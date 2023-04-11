@@ -1,0 +1,1065 @@
+﻿using Microsoft.VisualBasic.FileIO;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Telerik.Web.UI;
+
+namespace ems_app.modules.settings
+{
+    public partial class Ambassador : System.Web.UI.Page
+    {
+        NORCODataContext norco_db = new NORCODataContext();
+        private bool _readOnly = false;
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (Session["RoleName"].ToString() != "Ambassador")
+            {
+                _readOnly = true;
+            }
+
+            if (!IsPostBack)
+            {
+                rpbPrograms.CollapseAllItems();
+                rpbSLOs.CollapseAllItems();
+                rpbCrossListed.CollapseAllItems();
+                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+                if (dtAdditionalInformation != null)
+                {
+                    if (dtAdditionalInformation.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in dtAdditionalInformation.Rows)
+                        {
+                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                            rtbLeadEvaluator.Text = row["LEAD_EVALUATOR"].ToString();
+                            rtbLeadEvaluatorEmail.Text = row["LEAD_EVALUATOR_EMAIL"].ToString();
+                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+                            rtbVPAA.Text = row["VPAA"].ToString();
+                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+                            rtbCEO.Text = row["CEO"].ToString();
+                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+                            rtbITContact.Text = row["IT_CONTACT"].ToString();
+                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+                            rtbStatus.Text = row["STATUS"].ToString();
+                            rtbVeterans.Text = row["VETERANS"].ToString();
+                        }
+                    }
+                }
+
+                
+                rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
+
+                ViewState["ContactInfoSaved"] = false;
+
+                InitializeCollegeLevelCheckboxes();
+                toggleSharedCurriculum(chkSharedCurriculum.Checked);
+                ducCourses.SampleFilePath = "~/Common/sampleFiles/CoursesSample.csv?v=3";
+                ducSLOs.SampleFilePath = "~/Common/sampleFiles/StudentLearningOutcomesSample.csv?v=0";
+                ducSLOs.EditChoiceVisible = false;
+                ducSLOs.DeleteAndReplaceWarning = true;
+                ducCrossListed.SampleFilePath = "~/Common/sampleFiles/CrossListedFamiliesSample.csv?v=0";
+                ducCrossListed.EditChoiceVisible = false;
+                ducCrossListed.DeleteAndReplaceWarning = true;
+                ducExistingArticulations.SampleFilePath = "~/Common/sampleFiles/ExistingArticulationsSample.csv?v=1";
+                ducExistingArticulations.EditChoiceVisible = false;
+                ducPrograms.SampleFilePath = "~/Common/sampleFiles/ProgramsSample.csv?v=0";
+
+                if (_readOnly)
+                {
+                    MakeFormReadOnly();
+                }
+            }
+        }
+
+        public void clearFields()
+        {
+
+        }
+
+        public DataTable GetAmbassadorSetup(int college_id)
+        {
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetAmbassadorSetup", conn);
+                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = college_id;
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return myDataTable;
+        }
+
+        public void UpdateAdditionalInformation()
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand cmd = new SqlCommand("UpdateMAPCohort", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+            cmd.Parameters.AddWithValue("PrimaryContact", rtbPrimaryContact.Text);
+            cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
+            cmd.Parameters.AddWithValue("LeadEvaluator", rtbLeadEvaluator.Text);
+            cmd.Parameters.AddWithValue("LeadEvaluatorEmail", rtbLeadEvaluatorEmail.Text);
+            cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
+            cmd.Parameters.AddWithValue("ArticulationOfficerEmail", rtbArticulationOfficerEmail.Text);
+            cmd.Parameters.AddWithValue("AcademicSenatePresident", rtbAcademicSenatePresident.Text);
+            cmd.Parameters.AddWithValue("AcademicSenatePresidentEmail", rtbAcademicSenatePresidentEmail.Text);
+            cmd.Parameters.AddWithValue("FacultyLead", rtbFacultyLead.Text);
+            cmd.Parameters.AddWithValue("FacultyLeadEmail", rtbFacultyLeadEmail.Text);
+            cmd.Parameters.AddWithValue("SchoolCertifyingOfficial", rtbSchoolCertifyngOfficial.Text);
+            cmd.Parameters.AddWithValue("VeteranSchoolCertifyingOfficialEmail", rtbVeteranSchgoolCertifying.Text);
+            cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplication", rtbVRCOfficial.Text);
+            cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplicationEmail", rtbVRCOfficialEmail.Text);
+            cmd.Parameters.AddWithValue("VPAA", rtbVPAA.Text);
+            cmd.Parameters.AddWithValue("VPAAEmail", rtbVPAAEmail.Text);
+            cmd.Parameters.AddWithValue("LeadManager", rtbLeadManager.Text);
+            cmd.Parameters.AddWithValue("LeadManagerEmail", rtbLeadManagerEmail.Text);
+            cmd.Parameters.AddWithValue("CEO", rtbCEO.Text);
+            cmd.Parameters.AddWithValue("CEOEmail", rtbCEOEmail.Text);
+            cmd.Parameters.AddWithValue("ITContact", rtbITContact.Text);
+            cmd.Parameters.AddWithValue("ITContactEmail", rtbITContactEmail.Text);
+            cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
+            cmd.Parameters.AddWithValue("IEDRC", "");
+            cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
+            cmd.ExecuteReader();
+            conn.Close();
+        }
+
+        protected void RadWizard1_ActiveStepChanged(object sender, EventArgs e)
+        {
+            int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
+
+            if (activeStepIndex == 0)
+            {
+                ViewState["ContactInfoSaved"] = false;
+            }
+            else if (!(bool)ViewState["ContactInfoSaved"])
+            {
+                try
+                {
+                    UpdateAdditionalInformation();
+                    ViewState["ContactInfoSaved"] = true;
+                }
+                catch (Exception ex)
+                {
+                    HandleException(ex);
+                }
+            }
+
+            
+            ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
+            
+        }
+
+        
+
+        protected void rbBack_Click(object sender, EventArgs e)
+        {
+            Response.Redirect(Request.RawUrl);
+        }
+
+        protected void rgPrograms_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
+        {
+            foreach (GridBatchEditingCommand command in e.Commands)
+            {
+                if ((command.Type == GridBatchEditingCommandType.Update))
+                {
+                    Hashtable newValues = command.NewValues;
+                    Hashtable oldValues = command.OldValues;
+                    int issuedFormId = (int)newValues["issuedformid"];
+                    string programDescription = newValues["ProgramDescription"].ToString();
+
+                    try
+                    {
+                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"]);
+                    }
+                    catch (Exception ex)
+                    {
+                        HandleException(ex);
+                    }
+                }
+            }
+        }
+        public void UpdateCourse(int outlineID, string catalogDescription, int userID)
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand cmd = new SqlCommand("UpdateAmbassadorCourses", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("outline_id", outlineID);
+            cmd.Parameters.AddWithValue("CatalogDescription", catalogDescription);
+            cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.ExecuteReader();
+            conn.Close();
+        }
+
+        public void UpdateProgram(int issuedFormId, string programDescription, int userID)
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand cmd = new SqlCommand("UpdateAmbassadorProgram", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("issuedformid", issuedFormId);
+            cmd.Parameters.AddWithValue("ProgramDescription", programDescription);
+            cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.ExecuteReader();
+            conn.Close();
+        }
+
+        protected void ducCourses_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("Course", 0);
+                columns.Add("Course Description", 1);
+
+                var notMatched = new StringBuilder();
+
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ducCourses.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var course = cells[columns["Course"]];
+                        var outlineId = GetCourseOutlineId(course);
+                        if (outlineId == 0)
+                        {
+                            notMatched.AppendLine(course);
+                        }
+                        else
+                        {
+                            var description = cells[columns["Course Description"]];
+                            UpdateCourse(outlineId, description, (int)Session["UserID"]);
+                        }
+                        i++;
+                    }
+                }
+
+                if (notMatched.Length > 0)
+                {
+                    ducCourses.WarningMessage = "No updates were performed for the following courses because they were not found in MAP: " + notMatched.ToString();
+                }
+
+                ucCourseEdit.Rebind();
+                ducCourses.SuccessMessage = "Your upload has completed.  You may view the updated data on the left.";
+                File.Delete(csvPath);
+            }
+            catch (Exception ex)
+            {
+                ducCourses.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+        protected void ducSLOs_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("Course", 0);
+                columns.Add("SLO Description", 1);
+                columns.Add("Order", 2);
+
+                var notMatched = new StringBuilder();
+
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    var deleteAll = true;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ducSLOs.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var course = cells[columns["Course"]];
+                        var outlineId = GetCourseOutlineId(course);
+                        if (outlineId == 0)
+                        {
+                            notMatched.AppendLine(course);
+                        }
+                        else
+                        {
+                            var description = cells[columns["SLO Description"]];
+                            var sorder = cells[columns["Order"]];
+                            int order;
+                            int.TryParse(sorder, out order);
+                            var parameters = new SqlParameter[]
+                            {
+                            new SqlParameter("@OutlineId", outlineId),
+                            new SqlParameter("@SLODescription", description),
+                            new SqlParameter("@Order", order),
+                            new SqlParameter("@UserId", (int)Session["UserID"]),
+                            new SqlParameter("@CollegeId", (int)Session["CollegeId"]),
+                            new SqlParameter("@DeleteAllForCollege", deleteAll)
+                            };
+                            GetDataTable("LoadAmbassadorStudentLearningOutcome", CommandType.StoredProcedure, parameters);
+                            deleteAll = false;
+                        }
+                        i++;
+                    }
+                }
+
+                if (notMatched.Length > 0)
+                {
+                    ducSLOs.WarningMessage = "No updates were performed for the following courses because they were not found in MAP: " + notMatched.ToString();
+                }
+
+                rgSLOs.Rebind();
+                ducSLOs.SuccessMessage = "Your upload has completed.  You may view the updated data on the left.";
+                File.Delete(csvPath);
+            }
+            catch (Exception ex)
+            {
+                ducSLOs.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+        protected void ducCrossListed_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("Parent Course", 0);
+                columns.Add("Cross Listed Course", 1);
+                columns.Add("Order", 2);
+
+                var notMatched = new StringBuilder();
+
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    var deleteAll = true;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ducCrossListed.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var parentCourse = cells[columns["Parent Course"]];
+                        var parentOutlineId = GetCourseOutlineId(parentCourse);
+                        var childCourse = cells[columns["Cross Listed Course"]];
+                        var childOutlineId = GetCourseOutlineId(childCourse);
+                        if (parentOutlineId == 0 || childOutlineId == 0)
+                        {
+                            if (parentOutlineId == 0)
+                            {
+                                notMatched.AppendLine(parentCourse);
+                            }
+                            if (childOutlineId == 0)
+                            {
+                                notMatched.AppendLine(childCourse);
+                            }
+                        }
+                        else
+                        {
+                            var sorder = cells[columns["Order"]];
+                            int order;
+                            int.TryParse(sorder, out order);
+                            var parameters = new SqlParameter[]
+                            {
+                            new SqlParameter("@ParentOutlineId", parentOutlineId),
+                            new SqlParameter("@ChildOutlineId", childOutlineId),
+                            new SqlParameter("@Order", order),
+                            new SqlParameter("@CollegeId", (int)Session["CollegeId"]),
+                            new SqlParameter("@DeleteAllForCollege", deleteAll)
+                            };
+                            GetDataTable("LoadAmbassadorCrossListing", CommandType.StoredProcedure, parameters);
+                            deleteAll = false;
+                        }
+                        i++;
+                    }
+                }
+
+                if (notMatched.Length > 0)
+                {
+                    ducCrossListed.WarningMessage = "No updates were performed for the following courses because they were not found in MAP: " + notMatched.ToString();
+                }
+
+                rgCrossListed.Rebind();
+                ducCrossListed.SuccessMessage = "Your upload has completed.  You may view the updated data on the left.";
+                File.Delete(csvPath);
+            }
+            catch (Exception ex)
+            {
+                ducCrossListed.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+        protected void ducExistingArticulations_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("Course", 0);
+                columns.Add("ACE ID", 1);
+                columns.Add("Team Reviewed Date", 2);
+                columns.Add("Credit Recommendation(s)", 3);
+                columns.Add("Notes", 4);
+
+                var notMatchedCourses = new StringBuilder();
+                var notMatchedAceIds = new StringBuilder();
+
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ducExistingArticulations.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var course = cells[columns["Course"]];
+                        var outlineId = GetCourseOutlineId(course);
+                        var aceId = cells[columns["ACE ID"]];
+                        var sdate = cells[columns["Team Reviewed Date"]];
+                        DateTime teamRevisionDate;
+                        int aceExhibitId = 0;
+                        if (DateTime.TryParse(sdate, out teamRevisionDate))
+                        {
+                            aceExhibitId = GetAceExhibitId(aceId, teamRevisionDate);
+                        }
+
+                        if (outlineId == 0 || aceExhibitId == 0)
+                        {
+                            if (outlineId == 0)
+                            {
+                                notMatchedCourses.AppendLine(course);
+                            }
+                            if (aceExhibitId == 0)
+                            {
+                                notMatchedAceIds.AppendLine(aceId + " (" + cells[columns["Team Reviewed Date"]] + ")");
+                            }
+                        }
+                        else
+                        {
+                            string creditRecommendations = cells[columns["Credit Recommendation(s)"]];
+                            string notes = cells[columns["Notes"]];
+                            var parameters = new SqlParameter[]
+                            {
+                            new SqlParameter("@outline_id", outlineId),
+                            new SqlParameter("@AceID", aceId),
+                            new SqlParameter("@TeamRevd", teamRevisionDate),
+                            new SqlParameter("@notes", notes),
+                            new SqlParameter("@recommendation", creditRecommendations),
+                            new SqlParameter("@UserId", (int)Session["UserID"]),
+                            new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                            };
+                            GetDataTable("AddArticulationFromCohort", CommandType.StoredProcedure, parameters);
+                        }
+                        i++;
+                    }
+                }
+
+                if (notMatchedCourses.Length > 0)
+                {
+                    ducExistingArticulations.WarningMessage = "No updates were performed for the following courses because they were not found in MAP: " + notMatchedCourses.ToString();
+                }
+                if (notMatchedAceIds.Length > 0)
+                {
+                    ducExistingArticulations.WarningMessage += "\r\nNo updates were performed for the following ACE IDs because they were not found in MAP: " + notMatchedAceIds.ToString();
+                }
+
+                rgExistingArticulations.Rebind();
+                ducExistingArticulations.SuccessMessage = "Your upload has completed.  You may view the updated data on the left.  The MAP team will review your submission and contact you if more information is required.";
+                File.Delete(csvPath);
+            }
+            catch (Exception ex)
+            {
+                ducExistingArticulations.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+        protected void ducPrograms_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("Program of Study", 0);
+                columns.Add("Program Description", 1);
+
+                var notMatched = new StringBuilder();
+
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ducPrograms.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var programOfStudy = cells[columns["Program of Study"]];
+                        var issuedFormId = GetProgramIssuedFormId(programOfStudy);
+                        if (issuedFormId == 0)
+                        {
+                            notMatched.AppendLine(programOfStudy);
+                        }
+                        else
+                        {
+                            var description = cells[columns["Program Description"]];
+                            UpdateProgram(issuedFormId, description, (int)Session["UserID"]);
+                        }
+                        i++;
+                    }
+                }
+
+                if (notMatched.Length > 0)
+                {
+                    ducPrograms.WarningMessage = "No updates were performed for the following programs of study because they were not found in MAP: " + notMatched.ToString();
+                }
+
+                rgPrograms.Rebind();
+                ducPrograms.SuccessMessage = "Your upload has completed.  You may view the updated data on the left.";
+                File.Delete(csvPath);
+            }
+            catch (Exception ex)
+            {
+                ducPrograms.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+
+        private DataTable GetDataTable(string commandText, CommandType commandType, SqlParameter[] parameters)
+        {
+            ConvertNullToDbNull(parameters);
+            DataTable dataTable = new DataTable();
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection cn = new SqlConnection(connectionString))
+            {
+                cn.Open();
+                using (SqlCommand cmd = new SqlCommand())
+                {
+                    cmd.Connection = cn;
+                    cmd.CommandType = commandType;
+                    cmd.CommandText = commandText;
+                    if (parameters != null)
+                    {
+                        cmd.Parameters.AddRange(parameters);
+                    }
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                    {
+                        da.Fill(dataTable);
+                    }
+                }
+            }
+            return dataTable;
+        }
+
+        private static void ConvertNullToDbNull(SqlParameter[] parameters)
+        {
+            if (parameters == null)
+            {
+                return;
+            }
+            foreach (SqlParameter p in parameters)
+            {
+                if (p.Value == null)
+                {
+                    p.Value = DBNull.Value;
+                }
+            }
+        }
+
+        protected void rsTooltips_CheckedChanged(object sender, EventArgs e)
+        {
+            var userId = (int)Session["UserID"];
+            // this will toggle the welcome setting based on its current setting
+            norco_db.UpdateUserWelcome(userId);
+            // refresh the UI from the DB in case they get out of sync
+            var userData = norco_db.GetUserDataByID(userId).FirstOrDefault();
+            rsTooltips.Checked = userData.Welcome;
+            Session["OnBoarding"] = userData.Welcome.ToString();
+            if (rsTooltips.Checked ?? false)
+            {
+                ConfigureSelfGuidedTrainingToolForStep(RadWizard1.ActiveStep.Index);
+            }
+        }
+
+        private bool ValidateHeaders(string[] headerCells, string[] headerColumnNames)
+        {
+            if (headerCells.GetUpperBound(0) < headerColumnNames.GetUpperBound(0))
+            {
+                return false;
+            }
+            for(int i = 0; i < headerColumnNames.Length; i++)
+            {
+                if (headerCells[i].ToLower() != headerColumnNames[i].ToLower())
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private int GetCourseOutlineId(string course)
+        {
+            int outlineId = 0;
+            var courseSplit = course.Split(' ');
+            if (courseSplit.GetUpperBound(0) == 1)
+            {
+                var subject = courseSplit[0].Trim();
+                var courseNumber = courseSplit[1].Trim();
+
+                var parameters = new SqlParameter[]
+                {
+                            new SqlParameter("@Subject", subject),
+                            new SqlParameter("@CourseNumber", courseNumber),
+                            new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var dt = GetDataTable("GetCourseOutlineId", CommandType.StoredProcedure, parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    outlineId = (int)dt.Rows[0]["outline_id"];
+                }
+            }
+            return outlineId;
+        }
+
+        private int GetAceExhibitId(string aceId, DateTime teamRevisionDate)
+        {
+            int aceExhibitId = 0;
+
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("@AceID", aceId),
+                new SqlParameter("@TeamRevd", teamRevisionDate),
+            };
+            var sql = "SELECT ID FROM ACEExhibit WHERE AceID = @AceID AND TeamRevd = @TeamRevd";
+            var dt = GetDataTable(sql, CommandType.Text, parameters);
+            if (dt.Rows.Count > 0)
+            {
+                aceExhibitId = (int)dt.Rows[0]["ID"];
+            }
+            
+            return aceExhibitId;
+        }
+
+        private int GetProgramIssuedFormId(string programOfStudy)
+        {
+            int issuedFormId = 0;
+            
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("@Program", programOfStudy),
+                new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+            };
+            var sql = "SELECT issuedformid FROM Program_IssuedForm WHERE program = @Program AND college_id = @CollegeId AND status = 0";
+            var dt = GetDataTable(sql, CommandType.Text, parameters);
+            if (dt.Rows.Count > 0)
+            {
+                issuedFormId = (int)dt.Rows[0]["issuedformid"];
+            }
+            return issuedFormId;
+        }
+
+        protected void chkAutoApproveByMajority_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@AutoApproveByMajority", chkAutoApproveByMajority.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "UPDATE LookupColleges SET AutoApproveByMajority = @AutoApproveByMajority WHERE CollegeID = @CollegeId";
+                GetDataTable(sql, CommandType.Text, parameters);
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+            
+        }
+
+        protected void chkAutoPublish_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@AutoPublish", chkAutoApproveByMajority.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "UPDATE LookupColleges SET AutoPublish = @AutoPublish WHERE CollegeID = @CollegeId";
+                GetDataTable(sql, CommandType.Text, parameters);
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+            
+        }
+
+        protected void chkSharedCurriculum_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@SharedCurriculum", chkSharedCurriculum.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "";
+                if (chkSharedCurriculum.Checked)
+                {
+                    sql = "UPDATE LookupColleges SET SharedCurriculum = @SharedCurriculum WHERE CollegeID = @CollegeId";
+                } else
+                {
+                    sql = "UPDATE LookupColleges SET SharedCurriculum = 0, AllowFacultyNotifications = 0, AutoAdoptArticulations = 0, AutoApproveByMajority = 0 WHERE CollegeID = @CollegeId";
+                }
+                GetDataTable(sql, CommandType.Text, parameters);
+                InitializeCollegeLevelCheckboxes();
+                toggleSharedCurriculum(chkSharedCurriculum.Checked);
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+        }
+
+        private void toggleSharedCurriculum(bool toggle)
+        {
+            pnlSharedCurriculum.Visible = toggle;
+        }
+
+        private void InitializeCollegeLevelCheckboxes()
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "SELECT ISNULL(AutoApproveByMajority, 0) AS AutoApproveByMajority, ISNULL(AutoPublish, 0) AS AutoPublish, ISNULL(SharedCurriculum, 0) AS SharedCurriculum, ISNULL(AutoAdoptArticulations, 0) AS AutoAdoptArticulations, ISNULL(AllowFacultyNotifications, 0) AS AllowFacultyNotifications FROM LookupColleges WHERE CollegeID = @CollegeId";
+                var dt = GetDataTable(sql, CommandType.Text, parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    chkAutoApproveByMajority.Checked = (bool)dt.Rows[0]["AutoApproveByMajority"];
+                    chkAutoPublish.Checked = (bool)dt.Rows[0]["AutoPublish"];
+                    chkSharedCurriculum.Checked = (bool)dt.Rows[0]["SharedCurriculum"];
+                    chkAutoAdoptArticulations.Checked = (bool)dt.Rows[0]["AutoAdoptArticulations"];
+                    chkAllowFacultyNotifications.Checked = (bool)dt.Rows[0]["AllowFacultyNotifications"];
+                }
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+        }
+
+        private void HandleException(Exception ex)
+        {
+            lblMessage.Text = ex.ToString();
+            pnlMessage.Visible = true;
+        }
+
+        private void ConfigureSelfGuidedTrainingToolForStep(int activeStepIndex)
+        {
+            if (rsTooltips.Checked == true)
+            {
+                switch (activeStepIndex)
+                {
+                    case 0:
+                        ScriptManager.RegisterStartupScript(Page, typeof(Page), "AdditionalInformation", "AdditionalInformation();", true);
+                        break;
+                    case 1:
+                        ScriptManager.RegisterStartupScript(Page, typeof(Page), "WorkflowConfiguration", "Workflow();", true);
+                        break;
+                    case 2:
+                        ScriptManager.RegisterStartupScript(Page, typeof(Page), "DataUpload", "DataUpload();", true);
+                        break;
+                    case 3:
+                        ScriptManager.RegisterStartupScript(Page, typeof(Page), "Resources", "Resources();", true);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        private void MakeFormReadOnly()
+        {
+            pnlAdditionalContacts.Enabled = false;
+            chkAutoApproveByMajority.Enabled = false;
+            chkAutoPublish.Enabled = false;
+            chkSharedCurriculum.Enabled = false;
+            rgWorkflow.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+            rgWorkflow.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+            ucCourseEdit.ReadOnly = true;
+            ducCourses.Visible = false;
+            ducSLOs.Visible = false;
+            ducCrossListed.Visible = false;
+            ducExistingArticulations.Visible = false;
+            rgPrograms.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+            rgPrograms.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+            ducPrograms.Visible = false;
+
+
+        }
+
+        protected void chkAutoAdoptArticulations_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@AutoAdoptArticulations", chkAutoAdoptArticulations.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "UPDATE LookupColleges SET AutoAdoptArticulations = @AutoAdoptArticulations WHERE CollegeID = @CollegeId";
+                GetDataTable(sql, CommandType.Text, parameters);
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex); 
+            }
+        }
+
+        protected void chkAllowFacultyNotifications_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@AllowFacultyNotifications", chkAllowFacultyNotifications.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "UPDATE LookupColleges SET AllowFacultyNotifications = @AllowFacultyNotifications WHERE CollegeID = @CollegeId";
+                GetDataTable(sql, CommandType.Text, parameters);
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+        }
+        protected void rcbAreaCreditType_SelectedIndexChanged(object o, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            GridEditableItem editedItem = (o as RadComboBox).NamingContainer as GridEditableItem;
+
+            RadComboBox Combo = o as RadComboBox;
+            RadComboBox coursesCombo = editedItem["CourseName"].FindControl("rcbCourses") as RadComboBox;
+
+            coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),e.Value);
+            coursesCombo.DataBind();
+        }
+        protected DataTable LoadCourses(string CollegeID, string AreaCreditTypeID)
+        {
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetAreaCreditCourses", conn);
+                cmd.Parameters.AddWithValue("@CollegeID", CollegeID);
+                cmd.Parameters.AddWithValue("@AreaCreditTypeID", AreaCreditTypeID);
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return myDataTable;
+        }
+
+        protected void RadGrid1_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem editedItem = e.Item as GridEditableItem;
+
+                if (e.Item.OwnerTableView.IsItemInserted)
+                {
+                    RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
+                    RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
+                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),areaCombo.SelectedValue);
+                    coursesCombo.DataBind();
+                }
+                else
+                {
+                    DataRowView dataSourceRow = (DataRowView)e.Item.DataItem;
+                    RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
+                    RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
+                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
+                    coursesCombo.DataBind();
+                    coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
+                }
+            }
+        }
+
+        protected void RadGrid1_UpdateCommand(object source, GridCommandEventArgs e)
+        {
+            GridEditableItem editedItem = e.Item as GridEditableItem;
+            string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
+            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
+            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
+            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
+            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
+            string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+            string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
+            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
+            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as CheckBox).Checked;
+            string query = $"Update DefaultAreaEGlobalCredit SET Area='{area}', Title='{title}', AreaCreditTypeID={area_credit}, Outline_id={outline_id}, Min_Unit_id = {min_unit}, Max_Unit_id = {max_unit}, TranscriptCode = '{transcript_code}', Link = '{link}', Notes = '{notes}', CPLUnitLimit = {cpl_units}, WaiveAreaERequirement = '{waive_area}' Where ID={ID}";
+
+            sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
+            sqlDefaultAreaEGlobalCredit.Update();
+        }
+        protected void RadGrid1_InsertCommand(object source, GridCommandEventArgs e)
+        {
+            GridEditableItem editedItem = e.Item as GridEditableItem;
+            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
+            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
+            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
+            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
+            string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+            string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
+            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
+            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as CheckBox).Checked;
+            string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{Convert.ToInt32(Session["CollegeID"])})";
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES (@Area, @Title, @AreaCredit, @OutlineID, @MinUnit, @MaxUnit, @TranscriptCode, @Link, @Notes, @CPLUnits, @WaiveArea,@CollegeID)";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@Area", area);
+                    cmd.Parameters.AddWithValue("@Title", title);
+                    cmd.Parameters.AddWithValue("@AreaCredit", area_credit);
+                    cmd.Parameters.AddWithValue("@OutlineID", outline_id);
+                    cmd.Parameters.AddWithValue("@MinUnit", min_unit);
+                    cmd.Parameters.AddWithValue("@MaxUnit", max_unit);
+                    cmd.Parameters.AddWithValue("@TranscriptCode", transcript_code);
+                    cmd.Parameters.AddWithValue("@Link", link);
+                    cmd.Parameters.AddWithValue("@Notes", notes);
+                    cmd.Parameters.AddWithValue("@CPLUnits", cpl_units);
+                    cmd.Parameters.AddWithValue("@WaiveArea", waive_area);
+                    cmd.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"].ToString()));
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+            //sqlDefaultAreaEGlobalCredit.InsertCommand = query;
+            //sqlDefaultAreaEGlobalCredit.Insert();
+
+
+        }
+
+    }
+}

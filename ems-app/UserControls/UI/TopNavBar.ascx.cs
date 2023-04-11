@@ -1,0 +1,114 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+using System.Web.Configuration;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+
+namespace ems_app.UserControls.UI
+{
+    public partial class TopNavBar : System.Web.UI.UserControl
+    {
+        private string user_name = "";
+        private string role_name = "";
+        private string college = "";
+        private int user_id;
+
+        public string UserName
+        {
+            get { return user_name; }
+            set { user_name = value; }
+        }
+        public string RoleName
+        {
+            get { return role_name; }
+            set { role_name = value; }
+        }
+        public string College
+        {
+            get { return college; }
+            set { college = value; }
+        }
+        public int UserID { get { return user_id; } set { user_id = value; } }
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                lblUserName.Text = string.Format("<strong>{0}</strong> - {1}",UserName,RoleName);
+                lblRoleName.Text = RoleName;
+
+                HtmlGenericControl spanPopup = new HtmlGenericControl("span");
+                spanPopup.InnerText = "Logout";
+
+                HtmlGenericControl i = new HtmlGenericControl("i");
+                i.Attributes.Add("class", "fa fa-sign-out pull-right");
+
+                linkMenuLogout.Controls.Add(i);
+                linkMenuLogout.Controls.Add(spanPopup);
+
+                ChangeUserRole.Visible = false;
+                if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
+                {
+                    ChangeUserRole.CollegeID = Convert.ToInt32(Session["CollegeID"]);
+                    ChangeUserRole.ApplicationID = Convert.ToInt32(GlobalUtil.ReadSetting("AppID"));
+                    ChangeUserRole.UserID = Convert.ToInt32(Session["UserID"]);
+                    ChangeUserRole.RoleID = Convert.ToInt32(Session["RoleID"]);
+                    ChangeUserRole.Visible = true;
+                }
+
+                if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
+                {
+                    litSuperUserMenuItem.Text = "<li><a class=\"dropdown-item\" href=\"../../modules/dashboard/SuperUser.aspx\">Choose Another College</a></li>";
+                    litSuperUserMenuItem.Visible = true;
+                }
+                PotentialBlurb.Visible = false;
+                if (Session["RoleName"].ToString() == "Ambassador" && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0 )
+                {
+                    PotentialBlurb.Visible = true;
+                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} New Potential users. Click here to view.");
+                    PotentialBlurbText.InnerText = GetPotentialUsersCount(Session["CollegeID"].ToString());
+                }
+            }
+        }
+        protected void linkTopLogout_Click(object sender, EventArgs e)
+        {
+            FormsAuthentication.SignOut();
+            Session.Abandon();
+
+            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
+            cookie1.Expires = DateTime.Now.AddYears(-1);
+            Response.Cookies.Add(cookie1);
+
+            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
+            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
+            cookie2.Expires = DateTime.Now.AddYears(-1);
+            Response.Cookies.Add(cookie2);
+
+            Response.Redirect(GlobalUtil.ReadSetting("RedirectLoginPage"));
+        }
+
+        private string GetPotentialUsersCount(string CollegeID)
+        {
+            string total = "";
+            string queryString = $"select isnull(count(*),0) from veteran where PotentialStudent = 1 and CollegeID = {@CollegeID} ";
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", CollegeID));
+                var i = cmd.ExecuteScalar();
+                if (i != null)
+                    total = Convert.ToString(i);
+            }
+
+            return total;
+        }
+        
+    }
+}

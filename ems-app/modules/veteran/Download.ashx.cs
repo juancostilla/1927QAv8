@@ -1,0 +1,46 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+
+namespace ems_app.modules.veteran
+{
+    /// <summary>
+    /// Summary description for Download
+    /// </summary>
+    public class Download : IHttpHandler
+    {
+
+        public void ProcessRequest(HttpContext context)
+        {
+            context.Response.Buffer = true;
+            context.Response.Charset = "";
+            context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            context.Response.ContentType = "application/pdf";
+            var parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@ID", context.Request.QueryString["ID"])
+                    };
+            var dt = GlobalUtil.GetDataTableWithParameters("SELECT * FROM VeteranDocuments WHERE id = @ID", CommandType.Text, parameters);
+            Byte[] bytes = null;
+            if (dt.Rows.Count > 0)
+            {
+                context.Response.AddHeader($"content-disposition", $"attachment;filename={ dt.Rows[0]["FileName"].ToString() }");
+                bytes = (Byte[])dt.Rows[0]["BinaryData"];              
+            }
+            context.Response.BinaryWrite(bytes);
+            context.Response.Flush();
+            context.Response.End();
+        }
+
+        public bool IsReusable
+        {
+            get
+            {
+                return false;
+            }
+        }
+    }
+}
