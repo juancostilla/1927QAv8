@@ -38,6 +38,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:HiddenField ID="hfAmbassadorSetupID" runat="server" />
+   
     <div class="row d-flex justify-content-end">
         <telerik:RadLabel ID="RadLabel1" runat="server" Text="Show Tooltips" Width="100px"></telerik:RadLabel>
         <telerik:RadSwitch ID="rsTooltips" runat="server" Width="65px" AutoPostBack="true" Checked="true" OnCheckedChanged="rsTooltips_CheckedChanged">
@@ -273,6 +274,7 @@
                 </asp:Panel>
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="Set Up Workflow/Users" CssClass="workflow-configuration">
+
                 <div class="row">
                     <div class="col-12">
                         <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
@@ -308,6 +310,22 @@
                             <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
                             Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.
                         </p>
+                        
+                        <p>
+                            <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
+                             Allow Email Batch Notification
+                        </p>
+                         <asp:Panel ID="pnlSendEmailButton" runat="server">
+                            <p>
+                               <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                            </p>
+                         </asp:Panel>
+
+                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"
+                            Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
+                        </telerik:RadNotification>
+
+
                         <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                             <GroupingSettings CaseSensitive="false" />
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
