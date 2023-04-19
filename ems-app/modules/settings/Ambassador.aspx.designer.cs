@@ -69,6 +69,24 @@ namespace ems_app.modules.settings
         protected global::System.Web.UI.WebControls.Panel pnlAdditionalContacts;
 
         /// <summary>
+        /// legendMapWorkflow control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl legendMapWorkflow;
+
+        /// <summary>
+        /// RadToolTip1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip RadToolTip1;
+
+        /// <summary>
         /// rtbLeadManager control.
         /// </summary>
         /// <remarks>
@@ -213,6 +231,24 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbArticulationOfficerEmail;
 
         /// <summary>
+        /// legendVeteranResource control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl legendVeteranResource;
+
+        /// <summary>
+        /// RadToolTip2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip RadToolTip2;
+
+        /// <summary>
         /// rtbVPAA control.
         /// </summary>
         /// <remarks>
@@ -319,6 +355,24 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbVRCOfficialEmail;
+
+        /// <summary>
+        /// legendInstitutionContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl legendInstitutionContacts;
+
+        /// <summary>
+        /// RadToolTip3 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip RadToolTip3;
 
         /// <summary>
         /// rtbPrimaryContact control.
@@ -553,6 +607,42 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.CheckBox chkAutoPublish;
+
+        /// <summary>
+        /// chckAllowEmailNotif control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chckAllowEmailNotif;
+
+        /// <summary>
+        /// pnlSendEmailButton control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSendEmailButton;
+
+        /// <summary>
+        /// RadButton1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton RadButton1;
+
+        /// <summary>
+        /// RadNotification1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadNotification RadNotification1;
 
         /// <summary>
         /// rgWorkflow control.

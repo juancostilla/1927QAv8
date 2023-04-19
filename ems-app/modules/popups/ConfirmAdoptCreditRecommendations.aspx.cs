@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -37,20 +39,31 @@ namespace ems_app.modules.popups
         {
             try
             {
+                int counter = 0;
                 Label _outline_id = new Label();
                 Label _subject = new Label();
                 Label _course_number = new Label();
                 Label _cid_number = new Label();
                 Label _selected_criteria = new Label();
                 RadComboBox combobox = new RadComboBox();
-                DataTable selectedArticulations = GlobalUtil.GetAdoptSelectedArticulations(hfArticulations.Value);
+                foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
+                {
+                    GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
+                    combobox = (RadComboBox)nestedItem.FindControl("rcbCourses");
+                    if (CheckArticulationExists(Convert.ToInt32(combobox.SelectedValue), Convert.ToInt32(item["ExhibitID"].Text), Convert.ToInt32(item["CriteriaID"].Text)) == 1)
+                    {
+                        counter++;
+                    }
+                }
+                if (counter == 0)
+                {
+                    DataTable selectedArticulations = GlobalUtil.GetAdoptSelectedArticulations(hfArticulations.Value);
                     if (selectedArticulations != null)
                     {
                         if (selectedArticulations.Rows.Count > 0)
-
                         {
                             foreach (DataRow row in selectedArticulations.Rows)
-                            {                               
+                            {
                                 try
                                 {
                                     foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
@@ -71,7 +84,7 @@ namespace ems_app.modules.popups
                                             }
                                             break;
                                         }
-                                }
+                                    }
                                 }
                                 catch (Exception ex)
                                 {
@@ -88,11 +101,17 @@ namespace ems_app.modules.popups
                         }
                     }
 
-                //NOTIFY
-                Dictionary<int,int> arts = (from x in articulations
-                                                  select x).Distinct().ToDictionary(x => x, x => x);
-                Session["articulationList"] = arts;
-                NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
+                    //NOTIFY
+                    Dictionary<int, int> arts = (from x in articulations
+                                                 select x).Distinct().ToDictionary(x => x, x => x);
+                    Session["articulationList"] = arts;
+                    NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
+                } else
+                {
+                    rnMessage.Text = "Notice: One or more articulations you are attempting to adopt have already been adopted. Please review your selection and try again.";
+                    rnMessage.Show();
+                }
+
 
 
                 //if (articulations.Count() > 0)
@@ -119,6 +138,26 @@ namespace ems_app.modules.popups
             {
                 DisplayMessage(false, ex.ToString());
             }
+        }
+
+        public static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
+        {
+            int exists = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = string.Format("select [dbo].[CheckArticulationExist] ({0},'{1}','{2}');", outline_id, exhibit_id, criteria_id);
+                    exists = ((int)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return exists;
         }
 
         private void DisplayMessage(bool isError, string text)

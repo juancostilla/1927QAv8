@@ -31,6 +31,9 @@
         .rbShowAll {
             padding: 5px !important;
         }
+        .checkboxStage label {
+            display:none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -53,7 +56,8 @@
                 <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">
                     <div class="col-4">
                         <fieldset class="map-workflow">
-                            <legend>MAP Workflow</legend>
+                            <h2 id="legendMapWorkflow" style="font-size:18px !important; padding:10px 0;" runat="server">MAP Workflow <span style="font-size:13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Evaluator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
                                     <label>MAP Ambassador (Yourself)</label>
@@ -132,7 +136,8 @@
                     </div>
                     <div class="col-4">
                         <fieldset class="veterans-resources">
-                            <legend>Veterans Resource</legend>
+                            <h2 id="legendVeteranResource" style="font-size:18px !important; padding:10px 0;" runat="server">Veterans Resource <span style="font-size:13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip2" TargetControlID="legendVeteranResource" runat="server" Text="These representatives are the heart of military CPL at your campus. These contacts know the veteran student population and understand the skill sets they possess upon enrollment. Regarding articulation, these MAP team members are a vital resource in translating military learning to course credits." Width="500px"></telerik:RadToolTip>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>VPAA</label>
@@ -176,7 +181,7 @@
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVetRep" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="This is an optional contact to provide extra support through your veterans resource center. Any counselor or veterans representative on campus that can help with intake, articulation, transcripts, etc. will be a helpful contact." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student Intake and should therefore be assigned the Ambassador or Evaluator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
@@ -192,7 +197,8 @@
                     </div>
                     <div class="col-4">
                         <fieldset class="institution-contacts">
-                            <legend>Institution Contacts</legend>
+                            <h2 id="legendInstitutionContacts" style="font-size:18px !important; padding:10px 0;" runat="server">Institution Contacts <span style="font-size:13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip3" TargetControlID="legendInstitutionContacts" runat="server" Text="Individuals who may not necessarily have an active role in using the MAP Application but are part of the MAP Team at their college to promote CPL for their institution. Some roles within the institution contacts may need view access only to keep track of the CPL credits being awarded at their institutions." Width="500px"></telerik:RadToolTip>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>Primary Contact</label>
@@ -307,8 +313,24 @@
                         <p>
                             <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
                             Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.
+                        </p><%--Update by Pedro B.--%>
+                        <p>
+                            <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
+                             Allow Email Batch Notification
                         </p>
-                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
+                         <asp:Panel ID="pnlSendEmailButton" runat="server">
+                            <p>
+                               <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                            </p>
+                         </asp:Panel>
+                        <%--Update by Pedro B.--%>
+
+                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"
+                            Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
+                        </telerik:RadNotification>
+
+
+                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" OnItemDataBound="rgWorkflow_ItemDataBound">
                             <GroupingSettings CaseSensitive="false" />
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
@@ -337,7 +359,7 @@
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn DataField="BypassStage" DataType="System.Boolean" HeaderText="Bypass Stage" UniqueName="BypassStage" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="workflow-bypassstage">
                                         <ItemTemplate>
-                                            <asp:CheckBox runat="server" ID="CheckBox1" Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" />
+                                            <asp:CheckBox runat="server" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" />
                                         </ItemTemplate>
                                         <EditItemTemplate>
                                             <asp:CheckBox runat="server" ID="CheckBox2" />
@@ -941,9 +963,8 @@
             var initialValue = sender.checked;
             console.log(initialValue);
 
-
             if (initialValue) {
-                if (confirm("You are attempting to bypass faculty approval. Are you sure you want to remove faculty from your workflow?")) {
+                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove faculty from your workflow?")) {
 
                     var grid = $find("<%= rgWorkflow.ClientID %>");
                     var masterTableView = grid.get_masterTableView();
@@ -951,6 +972,7 @@
                     var parentCell = $telerik.$(sender).closest("td")[0];
                     var initialValue = sender.checked;
                     sender.checked = !sender.checked;
+
                     batchEditingManager.changeCellValue(parentCell, initialValue);
 
 

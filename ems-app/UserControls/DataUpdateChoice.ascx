@@ -5,7 +5,7 @@
 <p><b>How would you like to update the data in this category?</b></p>
 <div><asp:RadioButton runat="server" ID="radEdit" GroupName="radDataChoice" Text="Enter data on this page" AutoPostBack="true" OnCheckedChanged="radEdit_CheckedChanged" /></div>
 <div><asp:RadioButton runat="server" ID="radUpload" GroupName="radDataChoice" Text="Upload a file with the data" AutoPostBack="true" OnCheckedChanged="radUpload_CheckedChanged" /></div>
-<div><asp:RadioButton runat="server" ID="radIntegration" GroupName="radDataChoice" Text="API integration between MAP and your curriculum system" AutoPostBack="true" OnCheckedChanged="radIntegration_CheckedChanged" /></div>
+<div style="display:none;"><asp:RadioButton runat="server" ID="radIntegration" GroupName="radDataChoice" Text="API integration between MAP and your curriculum system" AutoPostBack="true" OnCheckedChanged="radIntegration_CheckedChanged" /></div>
 <asp:Panel runat="server" ID="pnlEdit" Visible="false" CssClass="mt-2 ms-2">
     <p><b>Please make changes directly in the grid to the left and click Save Changes when done and before switching pages.</b></p>
 </asp:Panel>

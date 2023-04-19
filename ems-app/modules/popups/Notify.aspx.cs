@@ -303,6 +303,11 @@ namespace ems_app.modules.popups
                     //    rnMessage.Show();
                     //}
 
+                    if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) > 1 )
+                    {
+                        divUploadDocument.Style["display"] = "none";
+                    }
+
                 }
                 catch (Exception ex)
                 {

@@ -115,8 +115,10 @@
                             <telerik:RadTextBox ID="rtbNotes" EmptyMessage="" runat="server" InputType="Text" TextMode="MultiLine" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox> 
                             <div style="display:flex; flex-direction:row; width:100%; margin-top:10px;">
                                   <div style="display: flex; flex-direction: column; flex-basis: 100%; flex: 1;">
-                                    <telerik:RadAsyncUpload Localization-Select="Upload Document(s)" RenderMode="Lightweight" runat="server" ID="AsyncUpload1" MultipleFileSelection="Automatic"/>
-                                    <telerik:RadProgressArea RenderMode="Lightweight" runat="server" ID="RadProgressArea1" />                                  
+                                      <div id="divUploadDocument" runat="server" >
+                                        <telerik:RadAsyncUpload Localization-Select="Upload Document(s)" RenderMode="Lightweight" runat="server" ID="AsyncUpload1" MultipleFileSelection="Automatic"/>
+                                        <telerik:RadProgressArea RenderMode="Lightweight" runat="server" ID="RadProgressArea1" />
+                                      </div>                                  
                                 </div>
                                 <div style="display: flex; flex-direction: column; flex-basis: 100%; flex:auto; justify-content:end;">
                                     <div style="width:100%; text-align:center;">

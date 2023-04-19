@@ -360,7 +360,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/ems-app/modules/military/StudentList.aspx.cs
-/ems-app/Utility/TelerikPDF.cs
 /ems-app/Properties/licenses.licx
 /ems-app/web.config
