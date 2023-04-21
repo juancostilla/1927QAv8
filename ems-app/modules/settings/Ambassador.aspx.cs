@@ -228,7 +228,7 @@ namespace ems_app.modules.settings
                     if (numrows == 1)
                     {
                         //Console.WriteLine($" {(int)readerMain1["CollegeID"]} ");
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()- 7) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()- 90) as date)";
 
                         //Console.WriteLine(sql);
 
@@ -254,7 +254,7 @@ namespace ems_app.modules.settings
 
                                     connection.Open();
                                     string sql2 = "";
-                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password]  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 10) as date)";
+                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password]  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 90) as date)";
 
                                     //Console.WriteLine(sql2);
 

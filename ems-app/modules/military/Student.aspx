@@ -772,7 +772,7 @@
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
                 <Scrolling AllowScroll="false" UseStaticHeaders="false" />
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
                 <CommandItemTemplate>
 
                     <div class="commandItems">

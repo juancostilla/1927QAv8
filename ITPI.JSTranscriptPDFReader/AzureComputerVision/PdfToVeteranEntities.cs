@@ -264,20 +264,20 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                     // Is the next line a continuation? 
                                     string rec = line[0].PdfText;
 
-                                    for (int n = 2; n < SummaryLines.Count - 1; i++)
-                                    {
-                                        List<PdfElement> nextline = SummaryLines[i + n];
+                                    //for (int n = 2; n < SummaryLines.Count - 1; i++)  // dt 04/20
+                                    //{
+                                    //    List<PdfElement> nextline = SummaryLines[i + n];
 
-                                        if (nextline[0].LeftPosition > 2.6315 && nextline[0].LeftPosition < 2.75 &&
-                                            nextline.Count == 1)
-                                        {
-                                            rec += " " + nextline[0].PdfText;
-                                        }
-                                        else
-                                        {
-                                            break;
-                                        }
-                                    }
+                                    //    if (nextline[0].LeftPosition > 2.6315 && nextline[0].LeftPosition < 2.75 &&
+                                    //        nextline.Count == 1)
+                                    //    {
+                                    //        rec += " " + nextline[0].PdfText;
+                                    //    }
+                                    //    else
+                                    //    {
+                                    //        break;
+                                    //    }
+                                    //}
                                     //
                                     this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
                                     (new CourseCreditRecommendation(rec, Convert.ToInt16(line[1].PdfText), line[2].PdfText));

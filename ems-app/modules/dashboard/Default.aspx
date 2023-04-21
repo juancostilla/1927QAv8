@@ -340,6 +340,7 @@
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
                             <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
+                                <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) "  />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
                                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" Text="MoveForward" CommandName="MoveForward" ToolTip="Approve selected articulation(s)">

@@ -1122,15 +1122,6 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.TextBox rtbTransferDestination;
 
         /// <summary>
-        /// btnNewStudent control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnNewStudent;
-
-        /// <summary>
         /// pnlStudentDocuments control.
         /// </summary>
         /// <remarks>
@@ -1219,6 +1210,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadSwitch rsbOptOut;
+
+        /// <summary>
+        /// btnNewStudent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnNewStudent;
 
         /// <summary>
         /// pnlStudentSummary control.

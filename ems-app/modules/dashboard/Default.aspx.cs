@@ -527,18 +527,20 @@ namespace ems_app
         protected void rgArticulationCourses_ItemDataBound(object sender, GridItemEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
-            var enableApprovalWorkflow = CheckEnableApprovalWorkflow(Convert.ToInt32(Session["CollegeID"]));
+            //var enableApprovalWorkflow = CheckEnableApprovalWorkflow(Convert.ToInt32(Session["CollegeID"]));
             if (e.Item is GridCommandItem)
             {
                 GridCommandItem cmditem = (GridCommandItem)e.Item;
+                RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
+                return_button.Visible = false;
                 //RadButton print_button = (RadButton)cmditem.FindControl("btnPrint");
                 //var url = string.Format("../reports/ArticulationsReport.aspx?CollegeID={0}?UserID={1}?RoleID={2}?OrderBy={3}?CollegeName={4}?Username={5}", Session["CollegeID"].ToString(), Session["UserID"].ToString(), Session["RoleID"].ToString(), rblSort.SelectedValue, Session["CollegeName"].ToString(), Session["UserName"].ToString());
                 //print_button.OnClientClicked = string.Format("ShowArticulations({0},100,650);", url);
-                RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
-                if (enableApprovalWorkflow == 1)
-                {
-                    return_button.Visible = false;
-                }
+                
+                //if (enableApprovalWorkflow == 1)
+                //{
+                //    return_button.Visible = false;
+                //}
 
             }
             if (e.Item is GridGroupHeaderItem)
@@ -641,7 +643,7 @@ namespace ems_app
             } else
             {
                 EnableCommandItemButton("btnMoveForward", true);
-                EnableCommandItemButton("btnReturn", true);
+                EnableCommandItemButton("btnReturn", false);
                 EnableCommandItemButton("btnDenied", true);
                // EnableCommandItemButton("rbDelete", false);
             }
