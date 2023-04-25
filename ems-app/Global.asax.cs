@@ -18,9 +18,10 @@ namespace ems_app
         protected void Session_Start(object sender, EventArgs e)
         {
             if (Session["UserID"] == null)
-            {   
+            {
                 //Redirect to Login Page if Session is null & Expires     
                 Response.Redirect("/modules/security/Login.aspx");
+                //Response.Redirect("/DOWN.HTM");  04 / 24 / 23
             }
         }
 

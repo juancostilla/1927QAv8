@@ -155,7 +155,7 @@ namespace ems_app.modules.users
                 if (dt.Rows.Count > 0)
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(dt.Rows[0].ItemArray[1].ToString().Trim());
-                    _body = string.Format("<p>Your Username is : {0}</p><p>Your Password is : {1}</p><p><a href='https://maptrainingplatform.azurewebsites.net/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>", dt.Rows[0].ItemArray[0].ToString().Trim(), decryptedPwd);
+                    _body = string.Format("<p>Your Username is : {0}</p><p>Your Password is : {1}</p><p><a href='https://mapqaplatform.azurewebsites.net/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>", dt.Rows[0].ItemArray[0].ToString().Trim(), decryptedPwd);
                 }
                 return _body;
             }

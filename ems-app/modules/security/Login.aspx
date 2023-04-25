@@ -45,7 +45,7 @@
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
         <div class="d-flex flex-column">
             <div class="logo d-flex justify-content-center">
-                <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer."  width="250"/>
+                <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer."  width="250"  style="padding-top:80px;"/>
             </div>
             <div class="map">
                 <div class="login-app-site-description" style="display: none;">
@@ -215,9 +215,19 @@
                         <h3 style="display: none;">
                             <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
                         <p>© 2017-2023 California MAP Initiative. All Rights Reserved.</p>
+                        <div style="width:490px; margin:0 auto;">
                         <p>The California MAP Initiative is funded by a legislative grant sponsored by <a href="https://a60.asmdc.org/" style="font-weight:bold;text-decoration:underline;" target="_blank">Assembly member Sabrina Cervantes</a> (60th Assembly District) and the <a href="https://latinocaucus.legislature.ca.gov/"  style="font-weight:bold;text-decoration:underline;" target="_blank">California Latino Legislative Caucus.</a></p>
                         <p class="text-center" style="display:none;"><a href="#">FERPA Compliance</a></p>
-                        <p>The Military Articulation Platform is hosted in the Microsoft Azure Cloud Environment, which supports FERPA Compliance. Best data governance practices are applied to ensure that procedure, personnel, physical, and technical controls remain effective throughout the platform's lifetime in response to changes in threat and technology developments.</p>
+                            <p style="text-align:left;">The MAP platform is hosted in a secure FERPA-compliant, Microsoft Azure cloud environment, and the following best practices for data governance are in place:</p>
+                            <ul style="text-align:left;">
+                                <li>Security protocols are utilized, and MAP SSL certificate and data encryption routines protect all student personal identifiable information (PII).</li>
+                                <li>The Server Firewall has been configured to secure both the QA Training and Production platforms; database and network security access have been configured.</li>
+                                <li>MAP Administrator and Ambassador accounts have been configured to give or restrict access to the platform.</li>
+                                <li>A security governance framework is in place to ensure that procedural, personnel, physical, and technical controls remain effective through the platform's lifetime and in response to changes in threat and technology developments.</li>
+                                <li>The MAP platform uses the Microsoft Azure Antimalware, which runs in real-time and provides protection that helps prevent, identify, and remove viruses, spyware, and other malicious software.</li>
+                                <li>MAP has embedded a security validation routine that alerts users when they are accessing copies of student documentation containing personal identifying information.</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>

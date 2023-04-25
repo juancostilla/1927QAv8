@@ -475,7 +475,7 @@ namespace ems_app.modules.military
                 aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate);
                 UpdateVeteranAceCourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
                 Convert.ToInt32(Session["CollegeID"].ToString()));
-                    //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
+                    //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString(), c.CourseVersion.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
                     //Convert.ToInt32(Session["CollegeID"].ToString()));
                 }
             }
