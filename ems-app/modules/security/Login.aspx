@@ -63,7 +63,7 @@
                     <ContentTemplate>
                         <div class="text-center m-3">
                         <p>
-                           Notice: The MAP Training Site will be disabled Starting on January 1, 2023. 
+                           Notice: The MAP Training Site will be disabled Starting on XXXXXXX, XXXX. 
                         </p>
                         <p>Please contact support <a style="color:#000;" href="mailto: mapadmin@militaryarticulationplatform.org">mapadmin@militaryarticulationplatform.org</a> if you wish to maintain your Training Site data.</p>
 
