@@ -102,16 +102,28 @@ namespace ems_app
                     var lastStage = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"]));
                     hfLastStageID.Value = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
 
-                    if (Convert.ToBoolean(Session["reviewArticulations"]))
+                    lbImplementedArticulations.Visible = false;
+                    rpbCollegeArticulations.Visible = false;
+
+                    if (IsVRCStaff(Session["RoleID"].ToString()))
                     {
-                        //rgAuditTrail.DataSourceID = "sqlAuditBySubject";
-                        //sqlAuditBySubject.SelectParameters["StageId"].DefaultValue = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
-                        //rgAuditTrail.DataBind();
-                        lbImplementedArticulations.Visible = false;
+                        rpbMyArticulations.Visible = false;
+                        rpbMyNotifications.Visible = false;
                         rpbCollegeArticulations.Visible = false;
+                        panelVCRStaff.Visible = true;
+                        rlbAdopt.Visible = false;
+                        rlbStudentIntake.Visible = false;
+                        rgArticulationCourses.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                        rgArticulationCourses.Rebind();
                     }
 
-                    RadComboBoxStageFilter.DataBind();
+                    if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
+                    {
+                        lbImplementedArticulations.Visible = true;
+                        rpbCollegeArticulations.Visible = true;
+                    }
+
+                        RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
                     {
@@ -171,17 +183,6 @@ namespace ems_app
 
                     EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
-                    if (IsVRCStaff(Session["RoleID"].ToString()))
-                    {
-                        rpbMyArticulations.Visible = false;
-                        rpbMyNotifications.Visible = false;
-                        rpbCollegeArticulations.Visible = false;
-                        panelVCRStaff.Visible = true;
-                        rlbAdopt.Visible = false;
-                        rlbStudentIntake.Visible = false;
-                        rgArticulationCourses.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                        rgArticulationCourses.Rebind();
-                    }
 
                     GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                     RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
@@ -196,6 +197,13 @@ namespace ems_app
                         //btnDelete.Visible = true;
                         btnDelete.Enabled = true;
 
+                    }
+                    RadButton return_button = (RadButton)cmdItem.FindControl("btnReturn");
+                    return_button.Visible = false;
+                    RadButton approve_button = (RadButton)cmdItem.FindControl("btnMoveForward");
+                    if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 4)
+                    {
+                        approve_button.Visible = false;
                     }
                 }
             }
@@ -527,22 +535,7 @@ namespace ems_app
         protected void rgArticulationCourses_ItemDataBound(object sender, GridItemEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
-            //var enableApprovalWorkflow = CheckEnableApprovalWorkflow(Convert.ToInt32(Session["CollegeID"]));
-            if (e.Item is GridCommandItem)
-            {
-                GridCommandItem cmditem = (GridCommandItem)e.Item;
-                RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
-                return_button.Visible = false;
-                //RadButton print_button = (RadButton)cmditem.FindControl("btnPrint");
-                //var url = string.Format("../reports/ArticulationsReport.aspx?CollegeID={0}?UserID={1}?RoleID={2}?OrderBy={3}?CollegeName={4}?Username={5}", Session["CollegeID"].ToString(), Session["UserID"].ToString(), Session["RoleID"].ToString(), rblSort.SelectedValue, Session["CollegeName"].ToString(), Session["UserName"].ToString());
-                //print_button.OnClientClicked = string.Format("ShowArticulations({0},100,650);", url);
-                
-                //if (enableApprovalWorkflow == 1)
-                //{
-                //    return_button.Visible = false;
-                //}
 
-            }
             if (e.Item is GridGroupHeaderItem)
             {
                 GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;

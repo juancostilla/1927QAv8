@@ -964,7 +964,7 @@
             console.log(initialValue);
 
             if (initialValue) {
-                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove faculty from your workflow?")) {
+                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove " + sender.nextSibling.innerHTML + " from your workflow?")) {
 
                     var grid = $find("<%= rgWorkflow.ClientID %>");
                     var masterTableView = grid.get_masterTableView();

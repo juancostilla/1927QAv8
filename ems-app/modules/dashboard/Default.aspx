@@ -287,7 +287,7 @@
                 <div id="pnlArticulationsInProcess" runat="server">
                 <div class="row" style="margin-bottom: 5px;">
                     <div class="col-sm-4  d-flex justify-content-start align-items-center gap-3" style="padding: 10px;">
-                        <telerik:RadLinkButton ID="rlbAdopt" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/military/AdoptArticulation.aspx"  Target="_blank" Text="Adopt Articulations" ToolTip="The Adopt Articulations feature allows MAP Evaluators to assume ownership of the articulations that have been made at other colleges using MAP. Once adoption takes place, you will be able to tailor the adoption according to your campus’ needs. These adoptions can be then processed through your campus’ workflow to further validate the articulations being made." Height="40px" Width="200px" ></telerik:RadLinkButton>
+                        <telerik:RadLinkButton ID="rlbAdopt" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/popups/AdoptArticulations.aspx"  Target="_blank" Text="Adopt Articulations" ToolTip="The Adopt Articulations feature allows MAP Evaluators to assume ownership of the articulations that have been made at other colleges using MAP. Once adoption takes place, you will be able to tailor the adoption according to your campus’ needs. These adoptions can be then processed through your campus’ workflow to further validate the articulations being made." Height="40px" Width="200px" ></telerik:RadLinkButton>
                         <telerik:RadLinkButton ID="rlbStudentIntake" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/military/StudentList.aspx"  Target="_blank" Text="Student Intake" ToolTip="" Height="40px" Width="200px" ></telerik:RadLinkButton>
                     </div>
                     <div class="col-sm-8 text-right d-flex align-items-center justify-content-end gap-1" style="padding: 10px;">
@@ -340,7 +340,7 @@
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
                             <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
-                                <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) "  />
+                                <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
                                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" Text="MoveForward" CommandName="MoveForward" ToolTip="Approve selected articulation(s)">
@@ -349,12 +349,14 @@
                                             </ContentTemplate>
                                             <ConfirmSettings ConfirmText="Are you sure you want to Approve the selected articulations?" />
                                         </telerik:RadButton>
+                                        <div style="display:none;">
                                         <telerik:RadButton runat="server" ID="btnReturn" OnClientClick="javascript:if(!confirm('Are you sure you want to Return this articulation(s) ?')){return false;}" ButtonType="StandardButton" Text="Return" CommandName="Return" ToolTip="Return selected articulation(s)">
                                             <ContentTemplate>
                                                 <i class='fa fa-hand-o-left'></i> Return
                                             </ContentTemplate>
                                             <ConfirmSettings ConfirmText="Are you sure you want to Return the selected articulations?" />
                                         </telerik:RadButton>
+                                        </div>
                                         <telerik:RadButton runat="server" ID="btnDenied" OnClientClick="javascript:if(!confirm('Are you sure you want to Deny this articulation(s) ?')){return false;}" ButtonType="StandardButton" Text="Deny" CommandName="Denied" ToolTip="Deny selected articulation(s)">
                                             <ContentTemplate>
                                                 <i class='fa fa-ban'></i> Deny
@@ -414,7 +416,7 @@
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
                                             <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="70px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false" ItemStyle-CssClass="row-buttons">
                                                 <ItemTemplate>
-                                                    <asp:LinkButton runat="server" ToolTip="Edit Articulation" CommandName="EditNotes" ID="btnEditNotes" Text='View/Edit ' CssClass="d-block" />
+                                                    <asp:LinkButton runat="server" ToolTip="Edit Articulation" CommandName="EditNotes" ID="btnEditNotes" Text='View Details ' CssClass="d-block" />
                                                     <asp:LinkButton runat="server" ToolTip="Audit Trail" CommandName="Audit" ID="btnAuditTrail" Text='Audit Trail' CssClass="d-block" />
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
