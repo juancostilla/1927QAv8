@@ -383,6 +383,9 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
+        var blurred = false;
+        window.onblur = function () { blurred = true; };
+        window.onfocus = function () { blurred && (location.reload()); };
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }

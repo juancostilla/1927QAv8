@@ -305,7 +305,7 @@
                 <div id="divDocUpload" runat="server">
                     <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;"></i>
                 </div>
-                <telerik:RadLabel ID="rlDocUpload" runat="server" Text="" Visible="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="rlDocUpload" runat="server" Text="" Visible="true"></telerik:RadLabel>
             </div>
             <div class="col text-center">
                 <p>2. ED. Plan Created</p>
@@ -650,7 +650,7 @@
     <div class="row" style="margin-bottom: 10px !important;">
         <div class="col-3 text-left">
             <b>Opt Out</b>
-            <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="false">
+            <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
         <!-- SAVE STUDENT -->

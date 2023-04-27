@@ -317,7 +317,7 @@ namespace ems_app.modules.military
                 connection.Open();
 
                 //Information veteran
-                using (SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID],[OriginID],[CPLStatusID],[TransferDestination],[StudentPlanNotes] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection))
+                using (SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID],[OriginID],[CPLStatusID],[TransferDestination],[StudentPlanNotes], [OptOut] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection))
 
 
                 {
@@ -344,6 +344,12 @@ namespace ems_app.modules.military
                         }
                         rtbTransferDestination.Text = dt.Rows[0].ItemArray[9].ToString().Trim();
                         txtNotes.Text = dt.Rows[0].ItemArray[10].ToString().Trim();
+						rsbOptOut.Checked = Convert.ToBoolean(dt.Rows[0].ItemArray[11].ToString());
+                        pnlMilitaryCredits.Visible = true;
+                        if (rsbOptOut.Checked == true)
+                        {
+                            pnlMilitaryCredits.Visible = false;
+                        }
                     }
                 }
                 //Program Goals
@@ -1988,6 +1994,7 @@ namespace ems_app.modules.military
             }
             rlvDocuments.DataBind();
         }
+
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
             var creds = hfCriteria.Value.ToString().Split(',').Length;
@@ -2034,5 +2041,29 @@ namespace ems_app.modules.military
             }
         }
         #endregion
+
+        protected void UpdateOptOut(bool opt_out)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[Veteran] SET [OptOut] = @OptOut WHERE [Id] = @VeteranId", connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                    cmd.Parameters.AddWithValue("@OptOut", opt_out);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+        protected void rsbOptOut_CheckedChanged(object sender, EventArgs e)
+        {
+            pnlMilitaryCredits.Visible = true;
+            if (rsbOptOut.Checked == true)
+            {
+                pnlMilitaryCredits.Visible = false;
+            }
+            UpdateOptOut((bool)rsbOptOut.Checked);
+        }
     }
 }
