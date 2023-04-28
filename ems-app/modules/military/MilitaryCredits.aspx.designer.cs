@@ -123,220 +123,94 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadNotification rnMessages;
 
         /// <summary>
-        /// RadLabel2 control.
+        /// hCollegeName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel2;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl hCollegeName;
 
         /// <summary>
-        /// txtName control.
+        /// rlname control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtName;
+        protected global::Telerik.Web.UI.RadLabel rlname;
 
         /// <summary>
-        /// RadLabel3 control.
+        /// rlEmail control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel3;
+        protected global::Telerik.Web.UI.RadLabel rlEmail;
 
         /// <summary>
-        /// txtEmail control.
+        /// rlLastName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEmail;
+        protected global::Telerik.Web.UI.RadLabel rlLastName;
 
         /// <summary>
-        /// RadLabel4 control.
+        /// rlPhone control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel4;
+        protected global::Telerik.Web.UI.RadLabel rlPhone;
 
         /// <summary>
-        /// txtEducBenef control.
+        /// rlBranch control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEducBenef;
+        protected global::Telerik.Web.UI.RadLabel rlBranch;
 
         /// <summary>
-        /// RadLabel5 control.
+        /// rlProgramStudy control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel5;
+        protected global::Telerik.Web.UI.RadLabel rlProgramStudy;
 
         /// <summary>
-        /// txtCPLType control.
+        /// rlCPLType control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCPLType;
+        protected global::Telerik.Web.UI.RadLabel rlCPLType;
 
         /// <summary>
-        /// RadLabel1 control.
+        /// rlCPLStatus control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel1;
+        protected global::Telerik.Web.UI.RadLabel rlCPLStatus;
 
         /// <summary>
-        /// txtID control.
+        /// rlID control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtID;
-
-        /// <summary>
-        /// RadLabel6 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel6;
-
-        /// <summary>
-        /// txtBranch control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtBranch;
-
-        /// <summary>
-        /// RadLabel7 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel7;
-
-        /// <summary>
-        /// txtProgramStudy control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtProgramStudy;
-
-        /// <summary>
-        /// RadLabel8 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel8;
-
-        /// <summary>
-        /// txtTransfDest control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtTransfDest;
-
-        /// <summary>
-        /// RadLabel9 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel9;
-
-        /// <summary>
-        /// txtPhone control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtPhone;
-
-        /// <summary>
-        /// RadLabel10 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel10;
-
-        /// <summary>
-        /// txtOrigin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOrigin;
-
-        /// <summary>
-        /// RadLabel11 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel11;
-
-        /// <summary>
-        /// txtProgramGoal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtProgramGoal;
-
-        /// <summary>
-        /// RadLabel12 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel12;
-
-        /// <summary>
-        /// txtCPLStatus control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCPLStatus;
+        protected global::Telerik.Web.UI.RadLabel rlID;
 
         /// <summary>
         /// btnPrintMilitaryCredits control.
@@ -348,31 +222,13 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.LinkButton btnPrintMilitaryCredits;
 
         /// <summary>
-        /// sqlPotentialCredits control.
+        /// sqlSelected control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlPotentialCredits;
-
-        /// <summary>
-        /// rgPotentialCredits control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgPotentialCredits;
-
-        /// <summary>
-        /// sqlApprovedCredits control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlApprovedCredits;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlSelected;
 
         /// <summary>
         /// rgSelected control.
@@ -384,6 +240,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgSelected;
 
         /// <summary>
+        /// rlAppliedCredits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlAppliedCredits;
+
+        /// <summary>
+        /// sqlApprovedCredits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlApprovedCredits;
+
+        /// <summary>
         /// rgApprovedCredits control.
         /// </summary>
         /// <remarks>
@@ -391,14 +265,5 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgApprovedCredits;
-
-        /// <summary>
-        /// sqlSelected control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlSelected;
     }
 }

@@ -1730,6 +1730,11 @@ namespace ems_app.modules.military
                 rnElegibleCredits.Show();
             }
         }
+		protected void btnDeleteExhibit_Click(object sender, EventArgs e)
+        {
+            sqlVeteranOccupations.Delete();
+            rgVeteranOccupations.Rebind();
+        }
         #endregion
         #endregion
 
