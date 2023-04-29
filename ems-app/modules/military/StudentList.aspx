@@ -71,7 +71,7 @@
                                 <li>1. Load a complete JST, including a summary page. </li>
                                 <li>2. File size must not exceed 4MB. </li>
                                 <li>3. Any information added to/removed from the default structure of the Summary Page may result in error.</li>
-                                <li>4. Scanned files containing visibly faded or altered text may result in error.</li>
+                                <li>4. Scanned files(images) that were saved as a PDF will result in errors and will be skipped.</li>
                                 <li>5. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                             </ul>
                             <ul style="display:none;">

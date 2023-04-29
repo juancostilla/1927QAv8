@@ -72,6 +72,8 @@ namespace ems_app.modules.military
             string msg = "";
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
+            List<string> veteransSkippedDueToImages = new List<string>();
+            List<string> veteransWithErrors = new List<string>();
 
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
 			List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> ();																															 
@@ -102,21 +104,31 @@ namespace ems_app.modules.military
                                     ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
                                     //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
-                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
-                                    {
-                                        crs = pdfreader.SummaryCourseList;
-                                        AddVeteran(pdfreader);
-                                        LoadACECourses(crs);
-                                        LoadCreditRecommendations(crs);
-                                        jstLooksGood = true;
-                                        JstProcessCount += 1;
+
+                                    // save records if not an image
+                                    if (validPdfFormat)
+                                    {                                  
+                                        if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                        {
+                                            crs = pdfreader.SummaryCourseList;
+                                            AddVeteran(pdfreader);
+                                            LoadACECourses(crs);
+                                            LoadCreditRecommendations(crs);
+                                            jstLooksGood = true;
+                                            JstProcessCount += 1;
+                                        }
+                                        else
+                                        {
+                                            JstErrorCount += 1;
+                                            //errors.Add(uploadedFile.GetName()); // 2022-11-28
+                                            //    DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
+                                            //}
+                                            veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        }
                                     }
                                     else
                                     {
-                                        JstErrorCount += 1;
-                                        errors.Add(uploadedFile.GetName()); // 2022-11-28
-                                        //    DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
-                                        //}
+                                        veteransSkippedDueToImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
                                     }
                                 }
                                 catch (Exception ex)
@@ -198,7 +210,6 @@ namespace ems_app.modules.military
                                 }
                             }
                         }
-
                     }
 
                     if (JstProcessCount > 0 || JstErrorCount > 0 || images.Count > 0)
@@ -207,17 +218,32 @@ namespace ems_app.modules.military
                         rnStudentIntake.Text = $" <bold> {JstProcessCount.ToString()} JST File(s) loaded successfully.</bold>";
                         if (JstErrorCount > 0)
                         {
-                            rnStudentIntake.Text += $"<br/><br/> <bold> {JstErrorCount.ToString()} JST File(s) had an error! Probably missing the summary page:</bold><br/> " +
-                                $"{string.Join(";<br/> ", errors)}";
+                            if (JstErrorCount == 1)
+                            {
+                                rnStudentIntake.Text += $"<br/><br/> <bold> {JstErrorCount.ToString()} JST File had an error.</bold><br/> " +
+                                "Veteran that had error: " + $"<br/>{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            }
+                            else
+                            {
+                                rnStudentIntake.Text += $"<br/><br/> <bold> {JstErrorCount.ToString()} JST Files had errors.</bold><br/> " +
+                                "Veterans that had errors: " + $"<br/>{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            }
+                                
                         }
 
-                        // 2022-11-28
                         if (images.Count > 0)
                         {
-                            rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST File(s) were images and may produce unreliable results:</bold><br/> " +
-                                $"{string.Join(";<br/> ", images)}";
+                            if (images.Count == 1)
+                            {
+                                rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST File was an image and was skipped.</bold><br/> " +
+                                "Veteran that was skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                            } 
+                            else
+                            {
+                                rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST Files were images and were skipped.</bold><br/> " +
+                                "Veterans that were skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                            }     
                         }
-                        // 2022-11-28
 
                     }
 
@@ -267,8 +293,8 @@ namespace ems_app.modules.military
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                             SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                            "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion]) " +
-                            "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion) ", conn);
+                            "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
+                            "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
                             // Added on 10/7/22 - to replace previous SqlCommand
 
                             conn.Open();
@@ -279,6 +305,7 @@ namespace ems_app.modules.military
                                 cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                                 cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
                                 cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
+                                cmd.Parameters.AddWithValue("@Level", item.Level);
                             int count = cmd.ExecuteNonQuery();
                             }
                         }
@@ -452,7 +479,7 @@ namespace ems_app.modules.military
 
             DataSet ds = new DataSet();
             //string aceFilter = "  (AE.AceID ='{0}' AND '{1}' BETWEEN ae.StartDate and ae.EndDate) ";
-            string aceFilter = "  (AE.AceID ='{0}' AND AE.TeamRevd = (SELECT TeamRevd FROM DBO.fn_GetAceIDbyCourseDate('{0}', '{1}')) ) ";
+            string aceFilter = "  (AE.AceID ='{0}' AND AE.TeamRevd = (SELECT TeamRevd FROM DBO.fn_GetAceIDbyCourseDate('{0}', '{1}', '{2}')) ) ";
             string aceWhereClause = "";
 
             string sql = "SELECT AceID = IDs.value,  ae.StartDate, ae.EndDate, " +
@@ -470,19 +497,19 @@ namespace ems_app.modules.military
                 if (c.CourseDate != null || Convert.ToString(c.CourseDate) != "")
                 {
                     ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
-                aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
+                    aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
                 
-                aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate);
-                UpdateVeteranAceCourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
-                Convert.ToInt32(Session["CollegeID"].ToString()));
+                    aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
+
+                    UpdateAceIDbyCourseDate(c);
+
+                    UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, _VeteranID, Convert.ToInt32(Session["CollegeID"].ToString()));
                     //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString(), c.CourseVersion.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
                     //Convert.ToInt32(Session["CollegeID"].ToString()));
                 }
             }
 
             sql = string.Format(sql, ids, aceWhereClause);
-
-
             using (var adapter = new SqlDataAdapter(sql,
                 ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -502,28 +529,46 @@ namespace ems_app.modules.military
             //    }
             //}
         }
-        public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate)
+        public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c)
         {
-            string result = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            DataSet ds = new DataSet();
+            string sql = $"select * from fn_GetAceIDbyCourseDate('{c.AceID}','{c.CourseDate}','{c.CourseVersion}');";
+
+            using (var adapter = new SqlDataAdapter(sql, ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
+                adapter.Fill(ds);
+
+                if (ds.Tables[0].Rows.Count > 0)
                 {
-                    cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}')) A;";
-                    //result = ((string)cmd.ExecuteScalar());
-                    result = cmd.ExecuteScalar().ToString();
-                }
-                finally
-                {
-                    connection.Close();
+                    DataRow dr = ds.Tables[0].Rows[0];
+                    c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());
+                    c.CourseVersion = dr["VersionNumber"].ToString();
                 }
             }
-            return result;
         }
 
-        private void UpdateVeteranAceCourse(string AceID, DateTime TeamRevd, string CourseNumber, string CourseVersion, int VeteranID, int CollegeID)
+        //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)
+        //{
+        //    string result = "";
+        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        //    {
+        //        SqlCommand cmd = connection.CreateCommand();
+        //        connection.Open();
+        //        try
+        //        {
+        //            cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}','{_CourseVersion}')) A;";
+        //            //result = ((string)cmd.ExecuteScalar());
+        //            result = cmd.ExecuteScalar().ToString();
+        //        }
+        //        finally
+        //        {
+        //            connection.Close();
+        //        }
+        //    }
+        //    return result;
+        //}
+
+        private void UpdateVeteranAceCourse(string AceID, DateTime? TeamRevd, string CourseNumber, string CourseVersion, int VeteranID, int CollegeID)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {

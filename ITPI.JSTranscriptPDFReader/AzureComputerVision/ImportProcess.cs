@@ -286,13 +286,13 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             SummaryCourseList = pdfToVet.SummaryCourseList;
 
 
-            Utilities.PrintDebugLines(InfoLines,
-                                  MilitaryCourseLines,
-                                 SummaryLines);
+            //Utilities.PrintDebugLines(InfoLines,
+            //                      MilitaryCourseLines,
+            //                     SummaryLines);
 
 
-            Utilities.PrintFormattedVeterans(CurrentVeteran,
-                                  SummaryCourseList);
+            //Utilities.PrintFormattedVeterans(CurrentVeteran,
+            //                      SummaryCourseList);
         }
  
     }
