@@ -4,6 +4,11 @@
         <name>Telerik.Web.UI</name>
     </assembly>
     <members>
+        <member name="T:Telerik.Web.UI.RadAutoCompleteSingleLineEntries">
+            <summary>
+            The Telerik.Web.UI.RadAutoCompleteSingleLineEntries enum the SingleLineEntries. Values are Enabled and Disabled.
+            </summary>
+        </member>
         <member name="T:Telerik.Web.UI.BreadcrumbClientEvents">
             <summary>
             Defines the client events handlers.
@@ -2147,6 +2152,11 @@
         <member name="T:Telerik.Web.UI.Export.ExportAutoFitWidthMode">
             <summary>
             Enumeration determining the autofit of Excel exported columns. Values are based on the Auto-fit methods of Telerik Document Processing Library <a href="https://docs.telerik.com/devtools/document-processing/libraries/radspreadprocessing/working-with-rows-and-columns/resizing#auto-fit-columns-width">https://docs.telerik.com/devtools/document-processing/libraries/radspreadprocessing/working-with-rows-and-columns/resizing#auto-fit-columns-width</a>
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadDropDownListDropDownAutoWidth">
+            <summary>
+            The Telerik.Web.UI.RadDropDownListDropDownAutoWidth enumeration supports two values - Enabled and Disabled.
             </summary>
         </member>
         <member name="T:Telerik.Web.UI.AlignOffset">
@@ -50232,6 +50242,23 @@
             after a <strong>SearchContextItem</strong> is bound to a dataItem as a result of a client-side binding to <strong>RadODataDataSource</strong> control
             </summary>
         </member>
+        <member name="P:Telerik.Web.UI.SearchContext.OnClientItemSelected">
+            <remarks>
+                <para>If specified, the <strong>OnClientItemSelected</strong> client-side event handler is
+                called after a <strong>SearchContextItem</strong> is selected.</para>
+                <para>The event handler receives two parameters: the instance of the searchBox context
+                client-side object and event args</para>
+                <para>This event cannot be cancelled.</para>
+            </remarks>
+            <value>
+            A string specifying the name of the JavaScript function that will handle the
+            event. The default value is empty string.
+            </value>
+            <summary>
+            Gets or sets a value indicating the client-side event handler that is called
+            after a <strong>SearchContextItem</strong> is selected
+            </summary>
+        </member>
         <member name="M:Telerik.Web.UI.SearchContextControl.CreateControlRenderer">
             <summary>
             This method should return object that implements ISearchBoxRenderer or Inherits the SearchBoxRenderer class.
@@ -50325,6 +50352,158 @@
             <summary>
             ImageUrl for the item to pass to the client.
             </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.SignatureClientEvents">
+            <summary>
+            Defines the client events handlers.
+            </summary>
+            <summary>
+            Defines the client events handlers.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.SignatureClientEvents.OnChange">
+            <summary>
+            Fired when the value of the RadSignature is changed by the user.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.SignatureClientEvents.OnClose">
+            <summary>
+            Fires when the value popup of the component gets closed.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.SignatureClientEvents.OnOpen">
+            <summary>
+            Fires when the value popup of the component gets opened.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.SignatureClientEvents.OnInitialize">
+            <summary>
+            Fired when the Signature control is initialized.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.SignatureClientEvents.OnLoad">
+            <summary>
+            Fired when the Signature control is loaded on the page.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadSignature">
+             <summary>
+            
+             </summary>
+            
+        </member>
+        <member name="M:Telerik.Web.UI.RadSignature.DescribeClientProperties(Telerik.Web.UI.IScriptDescriptor)">
+            <exclude/> 
+            <excludetoc/>
+        </member>
+        <member name="M:Telerik.Web.UI.RadSignature.DescribeClientEvents(Telerik.Web.UI.IScriptDescriptor)">
+            <exclude/> 
+            <excludetoc/>       
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.BackColor">
+            <summary>
+            Gets or sets the background color of the signature.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.ForeColor">
+            <summary>
+            The stroke color of the signature.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Enable">
+            <summary>
+            If set to false, the widget will be disabled and will not allow user input. The widget is enabled by default and allows user input.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.FillMode">
+            <summary>
+            Sets a value controlling how the color is applied. Can also be set to the following string values: "solid"; "flat"; "outline" or "none".
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.HideLine">
+            <summary>
+            A value indicating whether the dotted line should be displayed in the background.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Label">
+            <summary>
+            Specifies the label that will be rendered on the k-signature-canvas element of the component with the aria-label attribute.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Maximizable">
+            <summary>
+            A value indicating whether the component can be maximized
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.PopupScale">
+            <summary>
+            Defines a value indicating the scaling size of the popup signature pad
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.ReadOnly">
+            <summary>
+            If set to true, the widget will be readonly and will not allow user input. The widget is not readonly by default and allows user input.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Rounded">
+            <summary>
+            Sets a value controlling the border radius. Can also be set to the following string values: "small"; "medium"; "large" or "none".
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Size">
+            <summary>
+            Sets a value controlling the padding of the RadSignature DIV wrapper element. Can also be set to the following string values: "small"; "medium"; "large" or "none".
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Smooth">
+            <summary>
+            A value indicating whether to smoothen out the signature lines.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.StrokeWidth">
+            <summary>
+            Defines how wide will the stroke be.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.Value">
+            <summary>
+            A string value representing a Base64-encoded PNG image
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadSignature.ClientEvents">
+            <summary>
+            Defines the client events handlers.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadSignatureSize">
+            <summary>
+            Specifies value controlling the size of the RadSignature. Valid options are "small", "medium", "large", "none".
+            expanded.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadSignatureRounded">
+            <summary>
+            Specifies the value controlling the border radius of the RadSignature. Valid options are "large", "medium", "small", "none". 
+            expanded.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadSignatureFillMode">
+            <summary>
+            Specifies the fill mode of the RadSignature. Valid options are "solid", "flat", "outline", "none". 
+            expanded.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadSignatureConverter">
+            <summary>
+            Serialization JS converter class for RadSignature
+            </summary>
+        </member>
+        <member name="M:Telerik.Web.UI.SignatureUI.RadSignatureHelper.ColorToHex(System.Drawing.Color)">
+            <summary>
+            Converts a Color from a well-known name to a hex string, e.g. Black to #000000
+            </summary>
+            <param name="colorToConvert">The System.Drawing.Color instance that will be converted.</param>
+            <returns>The Color's hex representation in #abcdef format</returns>
         </member>
         <member name="T:Telerik.Web.UI.SliderItemBindingConverter">
             <summary>
@@ -61318,6 +61497,11 @@
             second delay.
             </remarks>
         </member>
+        <member name="P:Telerik.Web.UI.RadAutoCompleteBox.SingleLineEntries">
+            <summary>
+            Gets or sets the Single Line Entries mode of RadAutoCompleteBox.
+            </summary>
+        </member>
         <member name="E:Telerik.Web.UI.RadAutoCompleteBox.DropDownTemplateNeeded">
             <summary>Occurs before template is being applied to the dropdown item.</summary>
             <remarks>
@@ -70950,6 +71134,11 @@
         <member name="P:Telerik.Web.UI.RadDropDownList.DropDownWidth">
             <summary>
             Gets or sets the width of the dropdown in pixels.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadDropDownList.DropDownAutoWidth">
+            <summary>
+            Gets or sets whether to enable/disable the RadDropDownList drop down auto width.
             </summary>
         </member>
         <member name="P:Telerik.Web.UI.RadDropDownList.ZIndex">

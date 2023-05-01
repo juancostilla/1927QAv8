@@ -650,7 +650,7 @@
     <div class="row" style="margin-bottom: 10px !important;">
         <div class="col-3 text-left">
             <b>Opt Out</b>
-            <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="false">
+            <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
         <!-- SAVE STUDENT -->

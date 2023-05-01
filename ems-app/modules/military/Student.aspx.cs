@@ -317,7 +317,7 @@ namespace ems_app.modules.military
                 connection.Open();
 
                 //Information veteran
-                using (SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID],[OriginID],[CPLStatusID],[TransferDestination],[StudentPlanNotes] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection))
+                using (SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID],[OriginID],[CPLStatusID],[TransferDestination],[StudentPlanNotes], [OptOut] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection))
 
 
                 {
@@ -344,6 +344,12 @@ namespace ems_app.modules.military
                         }
                         rtbTransferDestination.Text = dt.Rows[0].ItemArray[9].ToString().Trim();
                         txtNotes.Text = dt.Rows[0].ItemArray[10].ToString().Trim();
+						rsbOptOut.Checked = Convert.ToBoolean(dt.Rows[0].ItemArray[11].ToString());
+                        pnlMilitaryCredits.Visible = true;
+                        if (rsbOptOut.Checked == true)
+                        {
+                            pnlMilitaryCredits.Visible = false;
+                        }
                     }
                 }
                 //Program Goals
@@ -980,7 +986,12 @@ namespace ems_app.modules.military
                     c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());
                     c.CourseVersion = dr["VersionNumber"].ToString();
                 }
+					   
+				 
+									   
+				 
             }
+						  
         }
         //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)
         //{
@@ -1040,6 +1051,10 @@ namespace ems_app.modules.military
                         //else 
                         if (item.Credit == 1)
                         {
+													   
+						 
+												  
+						 
                             credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
                         }
                         else
@@ -1063,7 +1078,7 @@ namespace ems_app.modules.military
                             cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                             cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
                             cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                            cmd.Parameters.AddWithValue("@Level", item.Level);
+							cmd.Parameters.AddWithValue("@Level", item.Level);
                             int count = cmd.ExecuteNonQuery();
                         }
                     }
@@ -1745,6 +1760,11 @@ namespace ems_app.modules.military
                 rnElegibleCredits.Show();
             }
         }
+		protected void btnDeleteExhibit_Click(object sender, EventArgs e)
+        {
+            sqlVeteranOccupations.Delete();
+            rgVeteranOccupations.Rebind();
+        }
         #endregion
         #endregion
 
@@ -2009,6 +2029,7 @@ namespace ems_app.modules.military
             }
             rlvDocuments.DataBind();
         }
+
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
             var creds = hfCriteria.Value.ToString().Split(',').Length;
@@ -2055,5 +2076,29 @@ namespace ems_app.modules.military
             }
         }
         #endregion
+
+        protected void UpdateOptOut(bool opt_out)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[Veteran] SET [OptOut] = @OptOut WHERE [Id] = @VeteranId", connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                    cmd.Parameters.AddWithValue("@OptOut", opt_out);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+        protected void rsbOptOut_CheckedChanged(object sender, EventArgs e)
+        {
+            pnlMilitaryCredits.Visible = true;
+            if (rsbOptOut.Checked == true)
+            {
+                pnlMilitaryCredits.Visible = false;
+            }
+            UpdateOptOut((bool)rsbOptOut.Checked);
+        }
     }
 }

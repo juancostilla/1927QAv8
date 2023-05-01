@@ -24,6 +24,7 @@ namespace ems_app.modules.military
             {
                 hfCollege.Value = Session["CollegeID"].ToString();
                 hfVeteranID.Value = Session["VeteranID"].ToString();
+                hCollegeName.InnerText += Session["College"].ToString();
                 GetStudent(hfVeteranID.Value);
                 total = 0;
 
@@ -33,6 +34,55 @@ namespace ems_app.modules.military
                 hfTotal.Value = total.ToString();
                 var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}'";
                 btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
+
+                GetStudentCredits();
+                GetStatusStudent();
+            }
+        }
+
+        private void GetStatusStudent()
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand("GetStudentStatus", connection);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@collegeid", hfCollege.Value);
+                command.Parameters.AddWithValue("@id", hfVeteranID.Value);
+                SqlDataAdapter adapter = new SqlDataAdapter();
+                adapter.SelectCommand = command;
+                connection.Open();
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    if (dt.Rows[0].ItemArray[8].ToString().Trim() == "1")
+                    {
+                        rlCPLStatus.Text += "Credits Applied to CPL Plan";
+                    }
+                }
+            }
+        }
+
+        private void GetStudentCredits()
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand("GetStudentCredits", connection);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@id", hfVeteranID.Value);
+                command.Parameters.AddWithValue("@CollegeID", hfCollege.Value);
+                SqlDataAdapter adapter = new SqlDataAdapter();
+                adapter.SelectCommand = command;
+
+                connection.Open();
+
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+
+                if (dt.Rows.Count > 0)
+                {
+                    rlAppliedCredits.Text = $"Articulated Credits : {dt.Rows[0].ItemArray[1].ToString().Trim()}";
+                }
             }
         }
 
@@ -41,7 +91,7 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 //SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection);
-                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', LS.Description as 'branch', PI.program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', case VPG.LocalAAAS when 1 then 'LocalAAAS' else ' ' end + case VPG.ADT when 1 then ', ADT' else ' ' end + case VPG.CSU when 1 then ', CSU' else ' ' end + case VPG.UC when 1 then ', UC' else ' ' end + case VPG.Certificate when 1 then ', Certificate' else ' ' end + case VPG.CareerAdvancement when 1 then ', Career Advancement' else ' ' end + case VPG.Other when 1 then ', Other' else ' ' end AS programgoals, CS.Description AS 'cplstatus' FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN Program_IssuedForm PI ON V.ProgramStudy = PI.program_id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE V.id = '" + id + "'", connection);
+                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', LS.Description as 'branch', (SELECT STUFF((SELECT ',' + PIF.program FROM VeteranProgramStudy VPS JOIN Program_IssuedForm PIF ON VPS.ProgramStudy = PIF.program_id WHERE VPS.VeteranID = v.id FOR XML PATH('')) ,1,1,'')) AS program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', case VPG.LocalAAAS when 1 then 'LocalAAAS' else ' ' end + case VPG.ADT when 1 then ', ADT' else ' ' end + case VPG.CSU when 1 then ', CSU' else ' ' end + case VPG.UC when 1 then ', UC' else ' ' end + case VPG.Certificate when 1 then ', Certificate' else ' ' end + case VPG.CareerAdvancement when 1 then ', Career Advancement' else ' ' end + case VPG.Other when 1 then ', Other' else ' ' end AS programgoals, CS.Description AS 'cplstatus' FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE  V.id = '" + id + "'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -50,25 +100,15 @@ namespace ems_app.modules.military
                 adapter.Fill(dt);
                 if (dt.Rows.Count > 0)
                 {
-                    //txtFirstName.Text = dt.Rows[0].ItemArray[0].ToString().Trim();
-                    txtName.Text = dt.Rows[0].ItemArray[1].ToString().Trim() + " " + dt.Rows[0].ItemArray[2].ToString().Trim() + " " + dt.Rows[0].ItemArray[3].ToString().Trim();
-
-                    txtEmail.Text = dt.Rows[0].ItemArray[6].ToString().Trim();
-                    txtEducBenef.Text = dt.Rows[0].ItemArray[9].ToString().Trim();
-                    txtCPLType.Text = dt.Rows[0].ItemArray[10].ToString().Trim();
-                    txtID.Text = dt.Rows[0].ItemArray[4].ToString().Trim();
-                    txtBranch.Text = dt.Rows[0].ItemArray[11].ToString().Trim();
-                    txtProgramStudy.Text = dt.Rows[0].ItemArray[12].ToString().Trim();
-                    txtTransfDest.Text = dt.Rows[0].ItemArray[13].ToString().Trim();
-                    txtPhone.Text = dt.Rows[0].ItemArray[5].ToString().Trim();
-                    txtOrigin.Text = dt.Rows[0].ItemArray[16].ToString().Trim();
-                    txtProgramGoal.Text = dt.Rows[0].ItemArray[17].ToString().Trim();
-                    txtCPLStatus.Text = dt.Rows[0].ItemArray[18].ToString().Trim();
-
-                    //txtFirstName.Text = dt.Rows[0].ItemArray[0].ToString().Trim();
-                    //txtLastName.Text = dt.Rows[0].ItemArray[2].ToString().Trim();
-                    //txtID.Text = dt.Rows[0].ItemArray[3].ToString().Trim();
-
+                    rlEmail.Text += dt.Rows[0].ItemArray[6].ToString().Trim();
+                    rlCPLType.Text += dt.Rows[0].ItemArray[10].ToString().Trim();
+                    rlID.Text += dt.Rows[0].ItemArray[4].ToString().Trim();
+                    rlBranch.Text += dt.Rows[0].ItemArray[11].ToString().Trim();
+                    rlProgramStudy.Text += dt.Rows[0].ItemArray[12].ToString().Trim();
+                    rlPhone.Text += dt.Rows[0].ItemArray[5].ToString().Trim();
+                    rlCPLStatus.Text += dt.Rows[0].ItemArray[18].ToString().Trim();
+                    rlname.Text += dt.Rows[0].ItemArray[1].ToString().Trim();
+                    rlLastName.Text += dt.Rows[0].ItemArray[3].ToString().Trim();
                 }
             }
         }
@@ -183,6 +223,21 @@ namespace ems_app.modules.military
                 if (dataBoundItem["CourseType"].Text == "2")
                 {
                     dataBoundItem.BackColor = Color.Honeydew;
+                }
+                Label label1 = (Label)dataBoundItem.FindControl("lblCPLStatus");
+                string columnValue = dataBoundItem["DNA"].Text;
+
+                // Set the label text based on the column value
+                if (columnValue == "True")
+                {
+                    label1.Text = "Not Applicable (NA)";
+                }
+                else if (columnValue == "False")
+                {
+                    dataBoundItem.Display = false;
+                } else
+                {
+                    label1.Text = "";
                 }
             }
         }

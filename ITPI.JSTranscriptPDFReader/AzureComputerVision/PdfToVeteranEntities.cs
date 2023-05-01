@@ -112,7 +112,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
                 try
                 {
-                    // GET LINE 1 - ACEID, COURSENUMBER, COURSETITLE, COURSEDATE
+					// GET LINE 1 - ACEID, COURSENUMBER, COURSETITLE, COURSEDATE
                     if (line[0].PdfText.Length < 25 && // eliminate extra lines  
                                        line[0].LeftPosition < 1 &&  //ACE tends to be around 0.4
                                        line[0].PdfText.Contains("-"))   // ACE Ids
@@ -175,7 +175,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     }
                     else
                     {
-                        // GET LINE 2+ - SUBJECT, CREDIT, LEVEL
+						// GET LINE 2+ - SUBJECT, CREDIT, LEVEL
                         // CASE 1 (BAD) MISSED CREDIT VALUE. LEVEL=L -> CREATE DUMMY     **DOESN'T FIRE FOR OTHER LEVELS**
                         // DT 2023-01-13
                         // special case - parser didn't "see" the credit in the summary section, so "L" is the 2nd item, where it expects the credit
@@ -190,7 +190,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                  (new CourseCreditRecommendation(line[0].PdfText, 3, "L"));
                         }
 
-                        // CASE 2 (BAD) LEVEL MISSING ON PDF -> CREATE DUMMY        **FIX ME - THIS SHOULD SAVE ZERO CREDIT WITH NO LEVEL
+						// CASE 2 (BAD) LEVEL MISSING ON PDF -> CREATE DUMMY        **FIX ME - THIS SHOULD SAVE ZERO CREDIT WITH NO LEVEL																												 
                         // DT 2023-04-06
                         // special case - no Level on PDF, but has a credit
                         // add a "dummy" credit rec 
@@ -221,8 +221,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
                                  (new CourseCreditRecommendation(rec, intCheck, "L"));
                         }
-
-                        // CREDIT CORRECTION - CREDIT=I -> CHANGE I TO 1
+						// CREDIT CORRECTION - CREDIT=I -> CHANGE I TO 1
                         // 02-08-2023  to edit alpha credit  (Mora)
                         if (line.Count >= 3 &&
                            line[1].LeftPosition > 5.9960 && line[0].LeftPosition < 6.4 &&
@@ -230,8 +229,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         {
                             line[1].PdfText = "1";
                         }
-
-                        // CREDIT CORRECTION - CREDIT MISSING -> SET TO 9 - **REMOVED
+						// CREDIT CORRECTION - CREDIT MISSING -> SET TO 9 - **REMOVED
                         // 02-08-2023
                         // DT 2023-01-13
                         if (line.Count >= 3 &&
@@ -241,14 +239,12 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             //this is a credit rec with missing credit - put 9 
                             //line[1].PdfText = "99";
                         }
-
-
-                        // CASE 3 (GOOD)
+						// CASE 3 (GOOD)
                         if (line.Count >= 3 &&
                             line[0].LeftPosition > 2.6
                             && int.TryParse(line[1].PdfText, out intCheck))
                         {
-                            // SUBJECT - CHECK FOR WRAPPING -> GET ADDITIONAL SUBJECT LINES
+							// SUBJECT - CHECK FOR WRAPPING -> GET ADDITIONAL SUBJECT LINES
                             // The next line might continue the Subject
                             if (line[0].Width > 1.4) // See if the credit subject is long and might wrap
                             {
@@ -267,7 +263,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             // This is a credit recommendation
                             if (SummaryCourseList.Count > 0)
                             {
-                                // CASE 3.1 (GOOD) - LEVEL LENGTH < 2 -> SAVE RECORD
+								// CASE 3.1 (GOOD) - LEVEL LENGTH < 2 -> SAVE RECORD
                                 // if (Convert.ToInt16(line[1].PdfText) > 0 &&     **** 01/16/23 To Include 0 Recommended Credit*****
                                 if (//Convert.ToInt16(line[1].PdfText) > 0 &&
                                     line[2].PdfText.Length < 2) // add code to check for value =  V L U or G ? 2/9/23
@@ -295,7 +291,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                     this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
                                     (new CourseCreditRecommendation(rec, Convert.ToInt16(line[1].PdfText), line[2].PdfText));
                                 }
-                                // CASE 3.2 (BAD) - LEVEL LENGTH > 2 -> DUMMY RECORD
+								// CASE 3.2 (BAD) - LEVEL LENGTH > 2 -> DUMMY RECORD
                                 // PC 2023-01-16
                                 // New special case - parser found SOC Course Category Code  instead if credit level "L" in the 2nd item
                                 // add a "dummy" credit Level and bypass the rest of the logic.
@@ -332,12 +328,10 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                     }
                                 }
                             }
-
-
                             // This is a credit recommendation
                             if (SummaryCourseList.Count > 0 && line.Count >= 4)
                             {
-                                // CASE 4.1 (GOOD) - LEVEL LENGTH < 2 -> SAVE RECORD
+								// CASE 4.1 (GOOD) - LEVEL LENGTH < 2 -> SAVE RECORD
                                 // if (Convert.ToInt16(line[1].PdfText) > 0 &&     **** 01/16/23 To Include 0 Recommended Credit*****
                                 if (//Convert.ToInt16(line[1].PdfText) > 0 &&
                                     line.Count >= 3 &&
@@ -347,7 +341,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                     this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
                                     (new CourseCreditRecommendation(line[1].PdfText, Convert.ToInt16(line[2].PdfText), line[3].PdfText));
                                 }
-                                // CASE 4.2 (BAD) - LEVEL LENGTH > 2 -> DUMMY RECORD
+								// CASE 4.2 (BAD) - LEVEL LENGTH > 2 -> DUMMY RECORD
                                 // PC 2023-01-16
                                 // New special case - parser found SOC Course Category Code  instead if credit level "L" in the 2nd item
                                 // add a "dummy" credit Level and bypass the rest of the logic.
@@ -364,7 +358,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             }
                         }
                             // 02-09-2023
-                    }
+                        }
                 }
                 catch (Exception ex)
                 {

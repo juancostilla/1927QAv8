@@ -72,9 +72,9 @@ namespace ems_app.modules.military
             string msg = "";
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
-            List<string> veteransSkippedDueToImages = new List<string>();
+			List<string> veteransSkippedDueToImages = new List<string>();
             List<string> veteransWithErrors = new List<string>();
-
+			
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
 			List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> ();																															 
             try
@@ -108,14 +108,14 @@ namespace ems_app.modules.military
                                     // save records if not an image
                                     if (validPdfFormat)
                                     {                                  
-                                        if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
-                                        {
-                                            crs = pdfreader.SummaryCourseList;
-                                            AddVeteran(pdfreader);
-                                            LoadACECourses(crs);
-                                            LoadCreditRecommendations(crs);
-                                            jstLooksGood = true;
-                                            JstProcessCount += 1;
+										if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+										{
+											crs = pdfreader.SummaryCourseList;
+											AddVeteran(pdfreader);
+											LoadACECourses(crs);
+											LoadCreditRecommendations(crs);
+											jstLooksGood = true;
+											JstProcessCount += 1;
                                         }
                                         else
                                         {
@@ -129,7 +129,10 @@ namespace ems_app.modules.military
                                     else
                                     {
                                         veteransSkippedDueToImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                    }
+																						 
+																																																																						 
+										   
+                                   }
                                 }
                                 catch (Exception ex)
                                 {
@@ -210,6 +213,7 @@ namespace ems_app.modules.military
                                 }
                             }
                         }
+
                     }
 
                     if (JstProcessCount > 0 || JstErrorCount > 0 || images.Count > 0)
@@ -231,20 +235,20 @@ namespace ems_app.modules.military
                                 
                         }
 
+
                         if (images.Count > 0)
                         {
                             if (images.Count == 1)
                             {
                                 rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST File was an image and was skipped.</bold><br/> " +
                                 "Veteran that was skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            } 
+                            }
                             else
                             {
                                 rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST Files were images and were skipped.</bold><br/> " +
                                 "Veterans that were skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            }     
+                            }
                         }
-
                     }
 
                     // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
@@ -305,7 +309,7 @@ namespace ems_app.modules.military
                                 cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                                 cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
                                 cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                                cmd.Parameters.AddWithValue("@Level", item.Level);
+                                cmd.Parameters.AddWithValue("@Level", item.Level);																				  
                             int count = cmd.ExecuteNonQuery();
                             }
                         }
@@ -497,19 +501,22 @@ namespace ems_app.modules.military
                 if (c.CourseDate != null || Convert.ToString(c.CourseDate) != "")
                 {
                     ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
-                    aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
+					aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
                 
-                    aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
+					aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
 
                     UpdateAceIDbyCourseDate(c);
 
                     UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, _VeteranID, Convert.ToInt32(Session["CollegeID"].ToString()));
+																  
                     //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString(), c.CourseVersion.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
                     //Convert.ToInt32(Session["CollegeID"].ToString()));
                 }
             }
 
             sql = string.Format(sql, ids, aceWhereClause);
+
+
             using (var adapter = new SqlDataAdapter(sql,
                 ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -539,12 +546,19 @@ namespace ems_app.modules.military
                 adapter.Fill(ds);
 
                 if (ds.Tables[0].Rows.Count > 0)
+				 
+																																			 
+															 
+															
+				 
+					   
                 {
                     DataRow dr = ds.Tables[0].Rows[0];
                     c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());
                     c.CourseVersion = dr["VersionNumber"].ToString();
                 }
             }
+						  
         }
 
         //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)

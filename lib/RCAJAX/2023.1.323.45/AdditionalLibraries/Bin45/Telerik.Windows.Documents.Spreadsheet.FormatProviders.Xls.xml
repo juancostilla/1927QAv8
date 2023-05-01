@@ -21880,7 +21880,7 @@
             Holds further metadata on our document 
         </member>
         <member name="F:NPOI.POIDocument.directory">
-            	The directory that our document lives in 
+            The directory that our document lives in 
         </member>
         <member name="M:NPOI.POIDocument.SetDirectoryNode(NPOI.POIFS.FileSystem.DirectoryNode)">
             <summary>

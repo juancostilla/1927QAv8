@@ -107,6 +107,7 @@
                         </div>
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
+                    <%--<div id="divCompleteUpload" class="row col-md-12 complete"  runat="server">--%>
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px"></telerik:RadButton>
                     </div>
@@ -383,6 +384,9 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
+        //var blurred = false;
+        //window.onblur = function () { blurred = true; };
+        //window.onfocus = function () { blurred && (location.reload()); };
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
