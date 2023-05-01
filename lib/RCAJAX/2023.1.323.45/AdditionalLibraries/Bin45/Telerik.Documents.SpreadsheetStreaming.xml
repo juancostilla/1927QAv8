@@ -584,6 +584,12 @@
             </summary>
             <value>The value.</value>
         </member>
+        <member name="P:Telerik.Documents.SpreadsheetStreaming.ICellImporter.FormulaValue">
+            <summary>
+            Gets the formula cached value.
+            </summary>
+            <value>The value.</value>
+        </member>
         <member name="P:Telerik.Documents.SpreadsheetStreaming.ICellImporter.ValueType">
             <summary>
             Gets the Value Type.

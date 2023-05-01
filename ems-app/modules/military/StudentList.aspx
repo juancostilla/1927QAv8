@@ -71,7 +71,7 @@
                                 <li>1. Load a complete JST, including a summary page. </li>
                                 <li>2. File size must not exceed 4MB. </li>
                                 <li>3. Any information added to/removed from the default structure of the Summary Page may result in error.</li>
-                                <li>4. Scanned files containing visibly faded or altered text may result in error.</li>
+                                <li>4. Scanned files(images) that were saved as a PDF will result in errors and will be skipped.</li>
                                 <li>5. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                             </ul>
                             <ul style="display:none;">
@@ -107,6 +107,7 @@
                         </div>
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
+                    <%--<div id="divCompleteUpload" class="row col-md-12 complete"  runat="server">--%>
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px"></telerik:RadButton>
                     </div>
@@ -383,9 +384,9 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
-        var blurred = false;
-        window.onblur = function () { blurred = true; };
-        window.onfocus = function () { blurred && (location.reload()); };
+        //var blurred = false;
+        //window.onblur = function () { blurred = true; };
+        //window.onfocus = function () { blurred && (location.reload()); };
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }

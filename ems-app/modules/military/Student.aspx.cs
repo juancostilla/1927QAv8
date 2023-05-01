@@ -925,7 +925,7 @@ namespace ems_app.modules.military
 
             DataSet ds = new DataSet();
             //string aceFilter = "  (AE.AceID ='{0}' AND '{1}' BETWEEN ae.StartDate and ae.EndDate) ";
-            string aceFilter = "  (AE.AceID ='{0}' AND AE.TeamRevd = (SELECT TeamRevd FROM DBO.fn_GetAceIDbyCourseDate('{0}', '{1}')) ) ";
+            string aceFilter = "  (AE.AceID ='{0}' AND AE.TeamRevd = (SELECT TeamRevd FROM DBO.fn_GetAceIDbyCourseDate('{0}', '{1}', '{2}')) ) ";
             string aceWhereClause = "";
 
             string sql = "SELECT AceID = IDs.value,  ae.StartDate, ae.EndDate, " +
@@ -943,8 +943,10 @@ namespace ems_app.modules.military
                 ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
 
                 aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
-                aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate);
-                UpdateVeteranAceCourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString())), c.CourseNumber, c.CourseVersion, Convert.ToInt32(hfVeteranID.Value), Convert.ToInt32(Session["CollegeID"].ToString()));
+                aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
+
+                UpdateAceIDbyCourseDate(c);
+                UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, Convert.ToInt32(hfVeteranID.Value), Convert.ToInt32(Session["CollegeID"].ToString()));
             }
 
             sql = string.Format(sql, ids, aceWhereClause);
@@ -969,28 +971,50 @@ namespace ems_app.modules.military
             }
         }
 
-        public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate)
+        public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c )
         {
-            string result = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}')) A;";
-                    //result = ((string)cmd.ExecuteScalar());
-                    result = cmd.ExecuteScalar().ToString();
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return result;
-        }
+            DataSet ds = new DataSet();
+            string sql = $"select * from fn_GetAceIDbyCourseDate('{c.AceID}','{c.CourseDate}','{c.CourseVersion}');";
 
-        private void UpdateVeteranAceCourse(string AceID, DateTime TeamRevd, string CourseNumber, string CourseVersion, int VeteranID, int CollegeID)
+            using (var adapter = new SqlDataAdapter(sql, ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                adapter.Fill(ds);
+
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    DataRow dr = ds.Tables[0].Rows[0];
+                    c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());
+                    c.CourseVersion = dr["VersionNumber"].ToString();
+                }
+					   
+				 
+									   
+				 
+            }
+						  
+        }
+        //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)
+        //{
+        //    string result = "";
+        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        //    {
+        //        SqlCommand cmd = connection.CreateCommand();
+        //        connection.Open();
+        //        try
+        //        {
+        //            cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}','{_CourseVersion}')) A;";
+        //            //result = ((string)cmd.ExecuteScalar());
+        //            result = cmd.ExecuteScalar().ToString();
+        //        }
+        //        finally
+        //        {
+        //            connection.Close();
+        //        }
+        //    }
+        //    return result;
+        //}
+
+        private void UpdateVeteranAceCourse(string AceID, DateTime? TeamRevd, string CourseNumber, string CourseVersion, int VeteranID, int CollegeID)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -1020,12 +1044,17 @@ namespace ems_app.modules.military
                     {
 
 
-                        if (item.Credit == 0)
+                        //if (item.Credit == 0)
+                        //{
+                        //    credit_recommendation = "";
+                        //}
+                        //else 
+                        if (item.Credit == 1)
                         {
-                            credit_recommendation = "";
-                        }
-                        else if (item.Credit == 1)
-                        {
+													   
+						 
+												  
+						 
                             credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
                         }
                         else
@@ -1036,8 +1065,8 @@ namespace ems_app.modules.military
                         using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                            "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion]) " +
-                            "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion) ", conn);
+                            "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
+                            "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
 
 
 
@@ -1049,6 +1078,7 @@ namespace ems_app.modules.military
                             cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                             cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
                             cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
+							cmd.Parameters.AddWithValue("@Level", item.Level);
                             int count = cmd.ExecuteNonQuery();
                         }
                     }

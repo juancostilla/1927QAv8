@@ -1026,6 +1026,59 @@
             <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" />
             structure that contains contextual information about the source or destination.</param>
         </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException">
+            <summary>
+            Represents not supported encryption revision exception.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException" /> class.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException" /> class.
+            </summary>
+            <param name="revisionCode">The encryption revision code.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor(System.Int32,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException" /> class.
+            </summary>
+            <param name="revisionCode">The encryption revision code.</param>
+            <param name="message">The message.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor(System.String,System.Exception)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException" /> class.
+            </summary>
+            <param name="message">The message.</param>
+            <param name="cause">The cause.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException" /> class.
+            </summary>
+            <param name="info">The info.</param>
+            <param name="context">The context.</param>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.RevisionCode">
+            <summary>
+            Gets or sets the encryption revision code.
+            </summary>
+            <value>The encryption revision code.</value>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <summary>
+            Provides COM objects with version-independent access to the <see cref="M:System.Exception.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)" />
+            method
+            </summary>SerializationInfo
+            <param name="info">The <see cref="T:System.Runtime.Serialization." />
+            object that holds the serialized object data about the exception being thrown.</param>
+            <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" />
+            structure that contains contextual information about the source or destination.</param>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedReservedMethodException">
             <summary>
             Occurs when a not supported FlateDecode reserved method is imported.
@@ -1744,14 +1797,42 @@
             </summary>
             <value>True by default.</value>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utilities.BytesHelper.GetUInt16BE(System.Byte[],System.Int32)">
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.EncryptionType">
             <summary>
-            Returns a 16-bit unsigned integer converted from two bytes at a specified position
-            in a byte array. The integer is converted using the Big Endian ordering.
+            Represents the possible encryption algorithm types.
             </summary>
-            <param name="bytes"></param>
-            <param name="startIndex"></param>
-            <returns></returns>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.EncryptionType.RC4">
+            <summary>
+            RC4 encryption.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.EncryptionType.AES256">
+            <summary>
+            AES-256 encryption.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes">
+            <summary>
+            Represents the possible image filter types.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes.Default">
+            <summary>
+            The image XObjects will be encoded but the images withing page contents stream won't be encoded.
+            This is the fastest approach.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes.None">
+            <summary>
+            The images won't be encoded.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes.FlateDecode">
+            <summary>
+            The images will be encoded with a FlateDecode filter.
+            Compresses data using the zlib/deflate compression method.
+            </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfSingleLineWriter">
             <summary>
@@ -1870,132 +1951,298 @@
             </summary>
             <value>True if the font files should be exported.</value>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfExportSettings.EncryptionType">
             <summary>
-            Provides API for handling the execution of delegates.
-            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
+            Gets or sets the encryption algorithm type.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``1(System.Action)">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfExportSettings.ImageCompression">
             <summary>
-            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
-            by trying to handle any exceptions of type <typeparamref name="E"/>.
-            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
-            </summary>
-            <typeparam name="E">The type of exceptions to be handled.</typeparam>
-            <param name="operation">The delegate to be executed.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``1(System.Action,System.Action{``0})">
-            <summary>
-            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
-            by trying to handle any exceptions of type <typeparamref name="E"/>.
-            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
-            </summary>
-            <typeparam name="E">The type of exceptions to be handled.</typeparam>
-            <param name="operation">The delegate to be executed.</param>
-            <param name="onException">The delegate to be executed when an exception is handled.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``2(System.Func{``1},System.Func{``0,``1},``1@)">
-            <summary>
-            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
-            by trying to handle any exceptions of type <typeparamref name="E"/>.
-            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
-            </summary>
-            <typeparam name="E">The type of exceptions to be handled.</typeparam>
-            <typeparam name="TResult">The return type of the delegate to be executed.</typeparam>
-            <param name="operation">The delegate to be executed.</param>
-            <param name="onException">The delegate to be executed when an exception is handled.</param>
-            <param name="result">The result of the executed delegate.</param>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager">
-            <summary>
-            Class responsible for page content caching operations.
+            Gets or sets the image compression type.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.SavePage(Telerik.Windows.Documents.Fixed.Model.RadFixedPage)">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision2">
             <summary>
-            Preserves all currently applied changes of the page content in memory.
-            </summary>
-            <param name="page">The page instance.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.BeginUsingPage(Telerik.Windows.Documents.Fixed.Model.RadFixedPage)">
-            <summary>
-            Loads the page content.
-            </summary>
-            <param name="page">The page instance.</param>
-            <returns>A disposable object responsible for 
-            unloading the page content.</returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.Clear">
-            <summary>
-            Clears the cached content.
+            If the document is encrypted with a V value less than 2 
+            and does not have any of the access permissions set to 0
+            that are designated "Security handlers of revision 3 or greater".
             </summary>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision3">
             <summary>
-            Represents password needed event args.
+            If the document is encrypted with a V value of 2 or 3, or has any "Security handlers of revision 3 or greater" access permissions set to 0.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs.#ctor">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision4">
             <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs" /> class.
+            If the document is encrypted with a V value of 4.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs.Password">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision5">
             <summary>
-            Gets or sets the password.
-            </summary>
-            <value>The password.</value>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings">
-            <summary>
-            Represents PDF import settings.
+            Shall not be used. This value was used by a deprecated proprietary Adobe extension.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.#ctor">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision6">
             <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings" /> class.
+            If the document is encrypted with a V value of 5.
             </summary>
         </member>
-        <member name="E:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.UserPasswordNeeded">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprepHelper.IsDefined(System.Int32)">
             <summary>
-            Occurs when the user password is needed.
+            Return true if the given <paramref name="codePoint"/> is a Unicode character.
+            </summary>
+            <param name="codePoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprepHelper.CharCount(System.Int32)">
+            <summary>
+            Returns the number of characters required to represent a specified Unicode character.
+            </summary>
+            <param name="codePoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprepHelper.IsRightToLeftDirectionality(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> has right to left directionality as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-D.1">RFC 3454, Appendix D.1</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprepHelper.IsLeftToRightDirectionality(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> has left to right directionality as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-D.2">RFC 3454, Appendix D.2</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType">
+            <summary>
+            Represents changing permission types.
             </summary>
         </member>
-        <member name="E:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.DocumentUnhandledException">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.None">
             <summary>
-            Occurs when unhandled exception is thrown during document import.
+            Specifies that no changing is allowed.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadAllAtOnce">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.DocumentAssembly">
             <summary>
-            Gets the default format provider settings for all at once reading mode: <code>{ ReadingMode = AllAtOnce, CopyStream = false }</code>
+            Specifies that inserting, deleting, and rotating pages changes is allowed.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadOnDemand">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.FormFieldFillingOrSigning">
             <summary>
-            Gets the default format provider settings for on demand reading mode: <code>{ ReadingMode = OnDemand, CopyStream = true }</code>
+            Specifies that filling in form fields and signing existing signature fields changes is allowed.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadingMode">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.FormFieldFillingOrSigningAndCommenting">
             <summary>
-            Gets or sets the mode for loading the document pages content on import. 
-            If AllAtOnce applied, the document pages content will be loaded on import. 
-            If OnDemand applied, the document pages content will be loaded on demand. 
-            <para>Currently, the OnDemand setting should be applied for use with viewers only.</para>
+            Specifies that commenting, filling in form fields, and signing existing signature fields changes is allowed.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.CopyStream">
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.AnyExceptExtractingPages">
             <summary>
-            Gets or sets whether to copy the document stream on import. 
-            When false and <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode"/> is OnDemand, 
-            the original stream must be kept open while the document is in use. 
-            When true, the original stream can be disposed after import, regardless of the reading mode.
+            Specifies that any changes except extracting pages is allowed.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.UseOldRendering">
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType">
             <summary>
-            This property is only applicable for RadPdfViewer. When true, it fallbacks internally to use the RadPdfViewer old model on document import.
+            Represents copying permission types.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.None">
+            <summary>
+            Specifies that no copying is allowed.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.Copying">
+            <summary>
+            Specifies that copying is allowed.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.TextAccess">
+            <summary>
+            Specifies that text access for screen reader devices for copying is allowed.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType">
+            <summary>
+            Represents printing permission types.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.None">
+            <summary>
+            Specifies that no printing is allowed.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.LowResolution">
+            <summary>
+            Specifies that low resolution (150 dpi) printing is allowed.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.HighResolution">
+            <summary>
+            Specifies that printing on the highest resolution is allowed.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.Query(System.String)">
+            <summary>
+            Return the SASLPrep-canonicalized version of the given <paramref name="str"/> for use as a query string. 
+            This implements the SASLPrep algorithm defined in <a href="https://tools.ietf.org/html/rfc4013">RFC 4013</a>.
+            </summary>
+            <param name="str">The string to canonicalize.</param>
+            <returns>The canonicalized string.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.Stored(System.String)">
+            <summary>
+            Return the SASLPrep-canonicalized version of the given <paramref name="str"/> for use as a stored string.
+            This implements the {@code SASLPrep} algorithm defined in <a href="https://tools.ietf.org/html/rfc4013">RFC 4013</a>.
+            </summary>
+            <param name="str">The string to canonicalize.</param>
+            <returns>The canonicalized string.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.Prohibited(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a prohibited character 
+            as defined by <a href="https://tools.ietf.org/html/rfc4013#section-2.3">RFC 4013, Section 2.3</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.Tagging(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a tagging character
+            as defined by <a href="https://tools.ietf.org/html/rfc3454#appendix-C.9">RFC 3454, Appendix C.9</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.ChangeDisplayProperties(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is change display properties
+            or deprecated characters as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-C.8">RFC 3454, Appendix C.8</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.InappropriateForCanonical(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is inappropriate for
+            canonical representation characters as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-C.7">RFC 3454, Appendix C.7</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.InappropriateForPlainText(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is inappropriate for plain
+            text characters as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-C.6">RFC 3454, Appendix C.6</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.SurrogateCodePoint(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a surrogate
+            code point as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-C.5">RFC 3454, Appendix C.5</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.NonCharacterCodePoint(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a non-character
+            code point as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-C.4">RFC 3454, Appendix C.4</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.PrivateUse(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a private use character
+            as defined by <a href="https://tools.ietf.org/html/rfc3454#appendix-C.3">RFC 3454, Appendix C.3</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.NonAsciiControl(System.Int32)">
+            <summary>
+            Return true if the given <paramref name="codepoint"/> is a non-ASCII control character
+            s defined by <a href="https://tools.ietf.org/html/rfc3454#appendix-C.2.2">RFC 3454, Appendix C.2.2</a>.
+            </summary>
+            <param name="codepoint"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.AsciiControl(System.Char)">
+            <summary>
+            Return true if the given <paramref name="ch"/> is an ASCII control character
+            s defined by <a href="https://tools.ietf.org/html/rfc3454#appendix-C.2.1">RFC 3454, appendix C.2.1</a>.
+            </summary>
+            <param name="ch"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.NonAsciiSpace(System.Char)">
+            <summary>
+            Return true if the given <paramref name="ch"/> is a non-ASCII space character
+            as defined by <a href="https://tools.ietf.org/html/rfc3454#appendix-C.1.2">RFC 3454, Appendix C.1.2</a>.
+            </summary>
+            <param name="ch"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.SASLprep.MappedToNothing(System.Char)">
+            <summary>
+            Return true if the given <paramref name="ch"/> is a "commonly mapped to nothing" character as defined by
+            <a href="https://tools.ietf.org/html/rfc3454#appendix-B.1">RFC 3454, Appendix B.1</a>.
+            </summary>
+            <param name="ch"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions">
+            <summary>
+            Represents UserAccessPermissions class.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Printing">
+            <summary>
+            Gets or sets the printing permission type.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Changing">
+            <summary>
+            Gets or sets the changing permission type.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Copying">
+            <summary>
+            Gets or sets the copying permission type.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CryptFilterMethod.None">
+            <summary>
+            No encryption.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CryptFilterMethod.V2">
+            <summary>
+            RC4 encryption.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CryptFilterMethod.AESV2">
+            <summary>
+            AES-128 encryption.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CryptFilterMethod.AESV3">
+            <summary>
+            AES-256 encryption.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverterWithParameter`2">
@@ -2190,94 +2437,146 @@
             <param name="gradient">The radial gradient.</param>
             <returns>The step.</returns>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utilities.BytesHelper.GetUInt16BE(System.Byte[],System.Int32)">
             <summary>
-            Represents changing permission types.
+            Returns a 16-bit unsigned integer converted from two bytes at a specified position
+            in a byte array. The integer is converted using the Big Endian ordering.
+            </summary>
+            <param name="bytes"></param>
+            <param name="startIndex"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler">
+            <summary>
+            Provides API for handling the execution of delegates.
+            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.None">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``1(System.Action)">
             <summary>
-            Specifies that no changing is allowed.
+            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
+            by trying to handle any exceptions of type <typeparamref name="E"/>.
+            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
+            </summary>
+            <typeparam name="E">The type of exceptions to be handled.</typeparam>
+            <param name="operation">The delegate to be executed.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``1(System.Action,System.Action{``0})">
+            <summary>
+            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
+            by trying to handle any exceptions of type <typeparamref name="E"/>.
+            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
+            </summary>
+            <typeparam name="E">The type of exceptions to be handled.</typeparam>
+            <param name="operation">The delegate to be executed.</param>
+            <param name="onException">The delegate to be executed when an exception is handled.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.ExceptionHandling.IExecutionHandler.TryHandleExecution``2(System.Func{``1},System.Func{``0,``1},``1@)">
+            <summary>
+            The implementers of this method should try executing the <paramref name="operation"/> delegate safely, 
+            by trying to handle any exceptions of type <typeparamref name="E"/>.
+            <strong>NOTE: Use the delegates API with caution. Creating non-cached delegate instances in hot codepath will lead to high memory traffic.</strong>
+            </summary>
+            <typeparam name="E">The type of exceptions to be handled.</typeparam>
+            <typeparam name="TResult">The return type of the delegate to be executed.</typeparam>
+            <param name="operation">The delegate to be executed.</param>
+            <param name="onException">The delegate to be executed when an exception is handled.</param>
+            <param name="result">The result of the executed delegate.</param>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager">
+            <summary>
+            Class responsible for page content caching operations.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.DocumentAssembly">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.SavePage(Telerik.Windows.Documents.Fixed.Model.RadFixedPage)">
             <summary>
-            Specifies that inserting, deleting, and rotating pages changes is allowed.
+            Preserves all currently applied changes of the page content in memory.
+            </summary>
+            <param name="page">The page instance.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.BeginUsingPage(Telerik.Windows.Documents.Fixed.Model.RadFixedPage)">
+            <summary>
+            Loads the page content.
+            </summary>
+            <param name="page">The page instance.</param>
+            <returns>A disposable object responsible for 
+            unloading the page content.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPagesCacheManager.Clear">
+            <summary>
+            Clears the cached content.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.FormFieldFillingOrSigning">
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs">
             <summary>
-            Specifies that filling in form fields and signing existing signature fields changes is allowed.
+            Represents password needed event args.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.FormFieldFillingOrSigningAndCommenting">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs.#ctor">
             <summary>
-            Specifies that commenting, filling in form fields, and signing existing signature fields changes is allowed.
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs" /> class.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.ChangingPermissionType.AnyExceptExtractingPages">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PasswordNeededEventArgs.Password">
             <summary>
-            Specifies that any changes except extracting pages is allowed.
+            Gets or sets the password.
+            </summary>
+            <value>The password.</value>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings">
+            <summary>
+            Represents PDF import settings.
             </summary>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType">
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.#ctor">
             <summary>
-            Represents copying permission types.
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings" /> class.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.None">
+        <member name="E:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.UserPasswordNeeded">
             <summary>
-            Specifies that no copying is allowed.
+            Occurs when the user password is needed.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.Copying">
+        <member name="E:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.OwnerPasswordNeeded">
             <summary>
-            Specifies that copying is allowed.
+            Occurs when the owner password is needed.
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.CopyingPermissionType.TextAccess">
+        <member name="E:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.DocumentUnhandledException">
             <summary>
-            Specifies that text access for screen reader devices for copying is allowed.
+            Occurs when unhandled exception is thrown during document import.
             </summary>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadAllAtOnce">
             <summary>
-            Represents printing permission types.
+            Gets the default format provider settings for all at once reading mode: <code>{ ReadingMode = AllAtOnce, CopyStream = false }</code>
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.None">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadOnDemand">
             <summary>
-            Specifies that no printing is allowed.
+            Gets the default format provider settings for on demand reading mode: <code>{ ReadingMode = OnDemand, CopyStream = true }</code>
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.LowResolution">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.ReadingMode">
             <summary>
-            Specifies that low resolution (150 dpi) printing is allowed.
+            Gets or sets the mode for loading the document pages content on import. 
+            If AllAtOnce applied, the document pages content will be loaded on import. 
+            If OnDemand applied, the document pages content will be loaded on demand. 
+            <para>Currently, the OnDemand setting should be applied for use with viewers only.</para>
             </summary>
         </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.PrintingPermissionType.HighResolution">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.CopyStream">
             <summary>
-            Specifies that printing on the highest resolution is allowed.
+            Gets or sets whether to copy the document stream on import. 
+            When false and <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode"/> is OnDemand, 
+            the original stream must be kept open while the document is in use. 
+            When true, the original stream can be disposed after import, regardless of the reading mode.
             </summary>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.UseOldRendering">
             <summary>
-            Represents UserAccessPermissions class.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Printing">
-            <summary>
-            Gets or sets the printing permission type.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Changing">
-            <summary>
-            Gets or sets the changing permission type.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.UserAccessPermissions.Copying">
-            <summary>
-            Gets or sets the copying permission type.
+            This property is only applicable for RadPdfViewer. When true, it fallbacks internally to use the RadPdfViewer old model on document import.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.ASCIIHexDecode">
@@ -4846,6 +5145,11 @@
         <member name="F:Telerik.Windows.Documents.Fixed.Model.Common.FixedDocumentElementType.NamedDestination">
             <summary>
             NamedDestination element type.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Common.FixedDocumentElementType.PositionMarker">
+            <summary>
+            Marker element type.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Common.IContainerElement">
@@ -9309,7 +9613,7 @@
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.InteractiveForms.TextBoxField.IsFileSelect">
             <summary>
-            Gets or sets boolean value indicating whether the field represents pathname of a file whose contents are to be sumbitted as the value of the field.
+            Gets or sets boolean value indicating whether the field represents pathname of a file whose contents are to be submitted as the value of the field.
             </summary>
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.InteractiveForms.TextBoxField.ShouldSpellCheck">
@@ -10250,6 +10554,63 @@
             </summary>
             <returns>The new RadFixedPage instance.</returns>
         </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Objects.Form">
+            <summary>
+            Represents form element which allows to reuse PDF content by using <see cref="T:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource"/>.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.FormSource">
+            <summary>
+            Gets or sets the form source.
+            </summary>
+            <value>The form source.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.Width">
+            <summary>
+            Gets or sets the width.
+            </summary>
+            <value>The width.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.Height">
+            <summary>
+            Gets or sets the height.
+            </summary>
+            <value>The height.</value>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Objects.Image">
+            <summary>
+            Represents image element.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Objects.Image.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Model.Objects.Image" /> class.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.ImageSource">
+            <summary>
+            Gets or sets the image source.
+            </summary>
+            <value>The image source.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.Width">
+            <summary>
+            Gets or sets the width.
+            </summary>
+            <value>The width.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.Height">
+            <summary>
+            Gets or sets the height.
+            </summary>
+            <value>The height.</value>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Objects.Image.GetBitmapSource">
+            <summary>
+            Creates <see cref="T:System.Windows.Media.Imaging.BitmapSource"/> from the image element.
+            </summary>
+            <returns>The <see cref="T:System.Windows.Media.Imaging.BitmapSource"/> instance.</returns>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.RadFixedDocumentInfo">
             <summary>
             Represent RadFixedDocument info class
@@ -10579,63 +10940,6 @@
             Gets or sets the clip.
             </summary>
             <value>The clip.</value>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Objects.Form">
-            <summary>
-            Represents form element which allows to reuse PDF content by using <see cref="T:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource"/>.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.FormSource">
-            <summary>
-            Gets or sets the form source.
-            </summary>
-            <value>The form source.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.Width">
-            <summary>
-            Gets or sets the width.
-            </summary>
-            <value>The width.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Form.Height">
-            <summary>
-            Gets or sets the height.
-            </summary>
-            <value>The height.</value>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Objects.Image">
-            <summary>
-            Represents image element.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Objects.Image.#ctor">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Model.Objects.Image" /> class.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.ImageSource">
-            <summary>
-            Gets or sets the image source.
-            </summary>
-            <value>The image source.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.Width">
-            <summary>
-            Gets or sets the width.
-            </summary>
-            <value>The width.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Objects.Image.Height">
-            <summary>
-            Gets or sets the height.
-            </summary>
-            <value>The height.</value>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Objects.Image.GetBitmapSource">
-            <summary>
-            Creates <see cref="T:System.Windows.Media.Imaging.BitmapSource"/> from the image element.
-            </summary>
-            <returns>The <see cref="T:System.Windows.Media.Imaging.BitmapSource"/> instance.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument">
             <summary>
@@ -11013,14 +11317,106 @@
             </summary>
             <returns>A string that represents the current object.</returns>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.SearchResult.GetWordBoundingRect">
+            <summary>
+            Gets the bounding rectangle of the result word.
+            </summary>
+            <returns>Returns the bounding rectangle of the result word.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.SearchResult.GetResultPage">
+            <summary>
+            Get the page where the current result is.
+            </summary>
+            <returns> Returns the page where the current result is.</returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Search.TextSearch">
+            <summary>
+            Used for searching text in pdf documents.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.#ctor(Telerik.Windows.Documents.Fixed.Model.RadFixedDocument)">
+            <summary>
+            Creates a new instance of the TextSearch class.
+            </summary>
+            <param name="fixedDocument">The Pdf document</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.Find(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions)">
+            <summary>
+            Finds a specific text within the document. 
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">Allows you to specify the search options.</param>
+            <returns>The SearchResult.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.Find(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextPosition)">
+            <summary>
+             Finds a specific text within the document. 
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">Allows you to specify the search options.</param>
+            <param name="startPosition">The initial position to start the search from.</param>
+            <returns>The SearchResult.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.Find(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextRange)">
+            <summary>
+             Finds a specific text within the document. 
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">Allows you to specify the search options.</param>
+            <param name="range">The range within the search is performed</param>
+            <returns>The SearchResult.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindPrevious(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions)">
+            <summary>
+            Finds the previous result. 
+            </summary>
+            <param name="text">The text to be searched.</param>
+            <param name="options">The search options to apply for the current search.</param>
+            <returns>The SearchResult.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindPrevious(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextPosition)">
+            <summary>
+             Finds the previous result from a known position.
+            </summary>
+            <param name="text">The text to be searched.</param>
+            <param name="options">The search options to apply for the current search.</param>
+            <param name="startPosition">The position to begin from.</param>
+            <returns>The SearchResult.</returns>
+        </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindPrevious(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextRange)">
             <summary>
             Finds the previous position in range. The search is executed in backward - the StartPosition of the range is greater than the EndPosition of the range.
             </summary>
             <param name="text">The text to be searched.</param>
             <param name="options">The search options to apply for the current search.</param>
-            <param name="range">The range of the search - StartPosition is greated than EndPosition.</param>
-            <returns></returns>
+            <param name="range">The range of the search - StartPosition is greater than EndPosition.</param>
+            <returns>The SearchResult.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindAll(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions)">
+            <summary>
+            Finds all occurrences in the document.
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">The search options to apply for the current search.</param>
+            <returns>A collection of the found results.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindAll(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextPosition)">
+            <summary>
+            Finds all occurrences in the document from a specific position.
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">The search options to apply for the current search.</param>
+            <param name="startPosition"></param>
+            <returns>A collection of the found results.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Search.TextSearch.FindAll(System.String,Telerik.Windows.Documents.Fixed.Search.TextSearchOptions,Telerik.Windows.Documents.Fixed.Text.TextRange)">
+            <summary>
+            Finds all occurrences in the document within a specific range.
+            </summary>
+            <param name="text">The searched text.</param>
+            <param name="options">The search options to apply for the current search.</param>
+            <param name="range">The range to search in.</param>
+            <returns>A collection of the found results.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Search.TextSearchOptions">
             <summary>
@@ -11280,6 +11676,12 @@
             Moves to end of document.
             </summary>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Text.TextPosition.GetWordBoundingRect">
+            <summary>
+            Returns the bounding rectangle of the current word.
+            </summary>
+            <returns>The bounding rectangle of the current word.</returns>
+        </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Text.TextPosition.ToString">
             <summary>
             Returns a string that represents the current object.
@@ -11324,6 +11726,19 @@
             Check if text range is empty.
             </summary>
             <value>Is empty.</value>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Text.TextRange.Equals(System.Object)">
+            <summary>
+             Returns a value indicating whether this instance is equal to a specified object.
+            </summary>
+            <param name="obj">An object to compare with this instance.</param>
+            <returns>true if obj equals the value of this instance; otherwise, false.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Text.TextRange.GetHashCode">
+            <summary>
+             Returns the hash code for this instance.
+            </summary>
+            <returns>A hash code for the current object.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Utilities.Rendering.FixedPageContentRenderingHelper">
             <summary>
@@ -11420,7 +11835,7 @@
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Utilities.Rendering.IFixedContentRenderer.RenderGlyph(Telerik.Windows.Documents.Fixed.Utilities.Rendering.GlyphRenderingContext)">
             <summary>
-            Renders glyph oulines geometry.
+            Renders glyph outlines geometry.
             </summary>
             <param name="renderingContext">The <see cref="T:Telerik.Windows.Documents.Fixed.Utilities.Rendering.GlyphRenderingContext"/> context.</param>        
         </member>

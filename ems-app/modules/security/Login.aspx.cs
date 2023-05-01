@@ -78,7 +78,11 @@ namespace ems_app.modules.users
                     Session["SystemNotificationUpdate"] = true;
                     Session["SystemNotificationAlert"] = true;
                 }
-
+                // 04-30-23
+                //if (Session["UserID"].ToString() != "1")
+                //{
+                //    Response.Redirect("~/Down.htm");
+                //};
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
                 {
                     FormsAuthentication.SetAuthCookie(Login1.UserName, false);
