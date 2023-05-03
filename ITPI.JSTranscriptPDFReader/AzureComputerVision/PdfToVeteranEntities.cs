@@ -109,7 +109,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             for (int i = 0; i < SummaryLines.Count - 1; i++)
             {
                 List<PdfElement> line = SummaryLines[i];
-
                 try
                 {
 					// GET LINE 1 - ACEID, COURSENUMBER, COURSETITLE, COURSEDATE
@@ -180,17 +179,17 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         // DT 2023-01-13
                         // special case - parser didn't "see" the credit in the summary section, so "L" is the 2nd item, where it expects the credit
                         // add a "dummy" credit rec and bypass the rest of the logic.
-                        if (line.Count == 2 &&
-                            //line[0].LeftPosition > 2.65 && line[0].LeftPosition < 2.75 &&
-                            line[0].LeftPosition > 2.6315 && line[0].LeftPosition < 2.75 &&  //02-08-23 to capture cr positioned at Left:2.6316 (Mora)
-                            line[1].PdfText == "L" &&
-                           !int.TryParse(line[1].PdfText, out intCheck))
-                        {
-                            this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
-                                 (new CourseCreditRecommendation(line[0].PdfText, 3, "L"));
-                        }
+                        // REMOVED DUMMY LINES 5/1/23
+                        //if (line.Count == 2 &&
+                        //    line[0].LeftPosition > 2.6315 && line[0].LeftPosition < 2.75 &&  //02-08-23 to capture cr positioned at Left:2.6316 (Mora)
+                        //    line[1].PdfText == "L" &&
+                        //   !int.TryParse(line[1].PdfText, out intCheck))
+                        //{
+                        //    this.SummaryCourseList.LastOrDefault().CreditRecommendations.Add
+                        //         (new CourseCreditRecommendation(line[0].PdfText, 3, "L"));
+                        //}
 
-						// CASE 2 (BAD) LEVEL MISSING ON PDF -> CREATE DUMMY        **FIX ME - THIS SHOULD SAVE ZERO CREDIT WITH NO LEVEL																												 
+						// CASE 2 (BAD) LEVEL MISSING ON PDF -> CREATE DUMMY        **NEEDED - THIS SHOULD SAVE ZERO CREDIT WITH NO LEVEL																												 
                         // DT 2023-04-06
                         // special case - no Level on PDF, but has a credit
                         // add a "dummy" credit rec 
@@ -248,20 +247,34 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             // The next line might continue the Subject
                             if (line[0].Width > 1.4) // See if the credit subject is long and might wrap
                             {
-                                foreach (PdfElement elem in SummaryLines[i + 1])
+                                // add additional loops for continued lines 
+                                var j = 1;
+                                while (SummaryLines[i + j].Count() <= 2)
                                 {
-                                    if (SummaryLines[i + 1].Count() <= 2 &&
-                                        elem.LeftPosition >= 2.6 &&
-                                        elem.LeftPosition <= 2.75 &&
-                                        Math.Abs(line[0].TopPosition - elem.TopPosition) < .2) // check if the offset is close)
+                                    foreach (PdfElement elem in SummaryLines[i + j])
                                     {
-                                        line[0].PdfText += string.Format(" {0}", elem.PdfText);
+                                        if (elem.LeftPosition >= 2.6 &&
+                                            elem.LeftPosition <= 2.75)
+                                        {
+                                            line[0].PdfText += string.Format(" {0}", elem.PdfText);
+                                        }
                                     }
+                                    j += 1;
                                 }
+                                //foreach (PdfElement elem in SummaryLines[i + 1])
+                                //{
+                                //    if (SummaryLines[i + 1].Count() <= 2 &&
+                                //        elem.LeftPosition >= 2.6 &&
+                                //        elem.LeftPosition <= 2.75 &&
+                                //        Math.Abs(line[0].TopPosition - elem.TopPosition) < .2) // check if the offset is close)
+                                //    {
+                                //        line[0].PdfText += string.Format(" {0}", elem.PdfText);
+                                //    }
+                                //}
                             }
 
-                            // This is a credit recommendation
-                            if (SummaryCourseList.Count > 0)
+                                // This is a credit recommendation
+                                if (SummaryCourseList.Count > 0)
                             {
 								// CASE 3.1 (GOOD) - LEVEL LENGTH < 2 -> SAVE RECORD
                                 // if (Convert.ToInt16(line[1].PdfText) > 0 &&     **** 01/16/23 To Include 0 Recommended Credit*****

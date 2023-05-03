@@ -808,25 +808,43 @@ namespace ems_app.modules.military
                     // File reading
                     using (Stream stream = e.File.InputStream)
                     {
+                        List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
+                        bool validPdfFormat = false;
                         // Identify if it is JST("1") or another type of file
                         if (htypeDocto.Value == "1")
                         {
+                            TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
+                            validPdfFormat = pdf.IsValidPDFFormat(stream);
+
                             bool jstLooksGood = false;
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                 ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(stream));
-                                List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
-                                if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
+
+                                // save records if not an image
+                                if (validPdfFormat)
                                 {
-                                    crs = pdfreader.SummaryCourseList;
-                                    LoadACECourses(crs);
-                                    LoadCreditRecommendations(crs);
-                                    jstLooksGood = true;
+                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                    {
+                                        crs = pdfreader.SummaryCourseList;
+                                        LoadACECourses(crs);
+                                        LoadCreditRecommendations(crs);
+                                        jstLooksGood = true;
+                                        rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
+                                        //rnStudent.Text = $"<strong>JST File loaded successfully.</strong> -" + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs";
+                                        rnStudent.Show();
+                                    }
+                                    else
+                                    {
+                                        rnStudent.Text = $"<strong>JST File had an error.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage;
+                                        rnStudent.Show();
+                                    }
                                 }
                                 else
                                 {
-                                    rnStudent.Text = pdfreader.ErrorMessage;
+                                    rnStudent.Text = $"<strong>JST File was not loaded successfully.</strong> The JST File was an image and was skipped";
                                     rnStudent.Show();
                                 }
 
@@ -940,13 +958,19 @@ namespace ems_app.modules.military
 
             foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in crs)
             {
-                ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
+                if (c.CourseDate != null || Convert.ToString(c.CourseDate) != "")
+                {
+                    ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
 
-                aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
-                aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
+                    aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
+                    aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
 
-                UpdateAceIDbyCourseDate(c);
-                UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, Convert.ToInt32(hfVeteranID.Value), Convert.ToInt32(Session["CollegeID"].ToString()));
+                    UpdateAceIDbyCourseDate(c);
+
+                    UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, Convert.ToInt32(hfVeteranID.Value), Convert.ToInt32(Session["CollegeID"].ToString()));
+
+                    //UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, Convert.ToInt32(hfVeteranID.Value), Convert.ToInt32(Session["CollegeID"].ToString()));
+                }
             }
 
             sql = string.Format(sql, ids, aceWhereClause);
@@ -960,15 +984,15 @@ namespace ems_app.modules.military
                 adapter.Fill(ds);
             }
 
-            if (ds.Tables[0].Rows.Count > 0)
-            {
-                foreach (DataRow dr in ds.Tables[0].Rows)
-                {
-                    norco_db.AddVeteranACECourse(dr["AceID"].ToString(), Convert.ToDateTime(dr["TeamRevd"].ToString()), dr["CourseNumber"].ToString(), dr["CourseVersion"].ToString(),
-                    Convert.ToInt32(hfVeteranID.Value),
-                    Convert.ToInt32(Session["CollegeID"].ToString()));
-                }
-            }
+            //if (ds.Tables[0].Rows.Count > 0)
+            //{
+            //    foreach (DataRow dr in ds.Tables[0].Rows)
+            //    {
+            //        norco_db.AddVeteranACECourse(dr["AceID"].ToString(), Convert.ToDateTime(dr["TeamRevd"].ToString()), dr["CourseNumber"].ToString(), dr["CourseVersion"].ToString(),
+            //        Convert.ToInt32(hfVeteranID.Value),
+            //        Convert.ToInt32(Session["CollegeID"].ToString()));
+            //    }
+            //}
         }
 
         public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c )

@@ -74,7 +74,8 @@ namespace ems_app.modules.military
             List<string> errors = new List<string>(); // 2022-11-28
 			List<string> veteransSkippedDueToImages = new List<string>();
             List<string> veteransWithErrors = new List<string>();
-			
+            List<string> veteransSuccessful = new List<string>();
+
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
 			List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> ();																															 
             try
@@ -116,6 +117,8 @@ namespace ems_app.modules.military
 											LoadCreditRecommendations(crs);
 											jstLooksGood = true;
 											JstProcessCount += 1;
+                                            veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                            //veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - " + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs");
                                         }
                                         else
                                         {
@@ -123,7 +126,7 @@ namespace ems_app.modules.military
                                             //errors.Add(uploadedFile.GetName()); // 2022-11-28
                                             //    DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
                                             //}
-                                            veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                            veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
                                         }
                                     }
                                     else
@@ -219,18 +222,29 @@ namespace ems_app.modules.military
                     if (JstProcessCount > 0 || JstErrorCount > 0 || images.Count > 0)
                     {
                         rgStudents.DataBind();
-                        rnStudentIntake.Text = $" <bold> {JstProcessCount.ToString()} JST File(s) loaded successfully.</bold>";
+                        rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File(s) loaded successfully.</strong>";
+                        if (JstProcessCount == 1)
+                        {
+                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File loaded successfully.</strong><br/>" +
+                            $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST Files loaded successfully.</strong><br/>" +
+                            $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
+                        }
+
                         if (JstErrorCount > 0)
                         {
                             if (JstErrorCount == 1)
                             {
-                                rnStudentIntake.Text += $"<br/><br/> <bold> {JstErrorCount.ToString()} JST File had an error.</bold><br/> " +
-                                "Veteran that had error: " + $"<br/>{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                                rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST File had an error.</strong><br/> " +
+                                $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
                             }
                             else
                             {
-                                rnStudentIntake.Text += $"<br/><br/> <bold> {JstErrorCount.ToString()} JST Files had errors.</bold><br/> " +
-                                "Veterans that had errors: " + $"<br/>{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                                rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST Files had errors.</strong><br/> " +
+                                $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
                             }
                                 
                         }
@@ -240,15 +254,17 @@ namespace ems_app.modules.military
                         {
                             if (images.Count == 1)
                             {
-                                rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST File was an image and was skipped.</bold><br/> " +
-                                "Veteran that was skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST File was an image and was skipped.</strong><br/> " +
+                                $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
                             }
                             else
                             {
-                                rnStudentIntake.Text += $" <br/><br/><bold> {images.Count.ToString()} JST Files were images and were skipped.</bold><br/> " +
-                                "Veterans that were skipped: " + $"<br/>{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and were skipped.</strong><br/> " +
+                                $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
                             }
                         }
+
+                        rnStudentIntake.Text += $" <br/><br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                     }
 
                     // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
@@ -508,7 +524,7 @@ namespace ems_app.modules.military
                     UpdateAceIDbyCourseDate(c);
 
                     UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, _VeteranID, Convert.ToInt32(Session["CollegeID"].ToString()));
-																  
+
                     //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString(), c.CourseVersion.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
                     //Convert.ToInt32(Session["CollegeID"].ToString()));
                 }
@@ -546,12 +562,6 @@ namespace ems_app.modules.military
                 adapter.Fill(ds);
 
                 if (ds.Tables[0].Rows.Count > 0)
-				 
-																																			 
-															 
-															
-				 
-					   
                 {
                     DataRow dr = ds.Tables[0].Rows[0];
                     c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());

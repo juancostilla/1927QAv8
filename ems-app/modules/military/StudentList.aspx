@@ -66,12 +66,12 @@
             <div class="col-9" style="border: thin; border-color: lightgray; padding: 10px;">
                     <div class="row">
                         <div class="col-8">
-                            <p style="font-weight:bold; margin-top:5px;">JST Upload Feature Requirements: </p>
+                            <p style="font-weight:bold; margin-top:5px;"> Upload Feature Requirements: </p>
                             <ul style="list-style:none;padding-left:0;">
-                                <li>1. Load a complete JST, including a summary page. </li>
+                                <li>1. JST must have a summary page and must be an original PDF downloaded from  </li>
                                 <li>2. File size must not exceed 4MB. </li>
-                                <li>3. Any information added to/removed from the default structure of the Summary Page may result in error.</li>
-                                <li>4. Scanned files(images) that were saved as a PDF will result in errors and will be skipped.</li>
+                                <li>3. Any information added or removed from the summary page may result in an error.</li>
+                                <li>4. Files containing visibly faded or altered text may result in an error.</li>
                                 <li>5. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                             </ul>
                             <ul style="display:none;">
