@@ -232,14 +232,18 @@ namespace TelerikPDF
 
         private void MarkCreditRec(RadFixedPage page, TextFragment fragment, List<string> creditRecommendations)
         {
-            if(fragment.Text.Length < 35)
+            if (fragment.Text.Length < 30)
             {
                 if (creditRecommendations.Contains(fragment.Text))
                 {
-                    DrawBullet(page, fragment);
+                        DrawBullet(page, fragment);
                 }
             }
             else if (creditRecommendations.Any(e => e.StartsWith(fragment.Text)))
+            {
+                DrawBullet(page, fragment);
+            }
+            else if (fragment.Text.ToLower().StartsWith("credit is not recommended"))
             {
                 DrawBullet(page, fragment);
             }
