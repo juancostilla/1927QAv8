@@ -82,9 +82,10 @@
     <asp:HiddenField ID="hfExhibitText" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfOutlineID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
+	<asp:HiddenField ID="hfDeleteId" runat="server" ClientIDMode="Static" />																		
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="550px" Height="180px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col-3">
@@ -123,28 +124,28 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalPrint" runat="server" Title="Print CPL" Width="800px" Height="600px" Modal="true" VisibleStatusbar="false">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add / Edit Exhibit" Width="800px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add / Edit Exhibit" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <h3>Manually Add Exhibits</h3>
                     <div class="row">
-                        <div class="col-8">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="ID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="450px"></telerik:RadAutoCompleteBox>
+                        <div class="col-10">
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
-                            <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT DISTINCT AE.ID, AE.AceID, AE.Title, AE.Exhibit, CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('Version : ' , AE.Exhibit)  END, AE.Title) FullCriteria FROM DBO.AceExhibit AE ORDER BY AE.AceID" SelectCommandType="Text"></asp:SqlDataSource>
+                            <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT DISTINCT AE.ID, AE.AceID, AE.Title, AE.Exhibit, EXC.CriteriaID, CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, AE.Title, ' - ',	EXC.Criteria) FullCriteria FROM DBO.AceExhibit AE INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID AND EXC.TeamRevd = AE.TeamRevd AND EXC.StartDate = AE.StartDate AND EXC.EndDate = AE.EndDate AND EXC.Criteria IS NOT NULL ORDER BY AE.AceID" SelectCommandType="Text"></asp:SqlDataSource>
                         </div>
-                        <div class="col-4">
+                        <div class="col-2">
                             <asp:Button ID="btnAddAceExhibit" runat="server" Text="Manually Add Exhibit IDs" CssClass="btn" Width="180px" ValidationGroup="AddAceExhibit" OnClick="btnAddAceExhibit_Click" BackColor="#203864" ForeColor="White" />
                         </div>
                     </div>
-                    <asp:SqlDataSource ID="sqlVeteranOccupations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                        SelectCommand="SELECT AC.ID AS Id, AC.AceID + ' ' + AC.Title AS Title FROM VeteranACECourse AS VC INNER JOIN ACEExhibit AS AC ON VC.AceID = AC.AceID AND VC.TeamRevd = AC.TeamRevd AND VC.StartDate = AC.StartDate AND VC.EndDate = AC.EndDate WHERE VC.VeteranId = @VeteranId AND VC.CollegeId = @CollegeId UNION SELECT AC.ID AS Id, AC.AceID + ' ' + AC.Title AS Title FROM VeteranOccupation AS VO INNER JOIN ACEExhibit AC ON VO.AceID = AC.AceID AND VO.TeamRevd = AC.TeamRevd AND VO.StartDate = AC.StartDate AND VO.EndDate = AC.EndDate WHERE VO.VeteranId = @VeteranId AND VO.CollegeId = @CollegeId"
+                    <asp:SqlDataSource ID="sqlVeteranOccupations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
+                        SelectCommand="SELECT EXC.CriteriaID AS Id, EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, EXC.CriteriaID as CriteriaID FROM VeteranACECourse AS VC INNER JOIN ACEExhibit AS EX ON VC.AceID = EX.AceID AND VC.TeamRevd = EX.TeamRevd AND VC.StartDate = EX.StartDate AND VC.EndDate = EX.EndDate INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = EX.AceID AND EXC.TeamRevd = EX.TeamRevd AND EXC.StartDate = EX.StartDate AND EXC.EndDate = EX.EndDate AND EXC.Criteria IS NOT NULL INNER JOIN VeteranCreditRecommendations AS CR ON CR.VeteranId = VC.VeteranId AND CR.AceID = EXC.AceID AND CR.TeamRevd = EXC.TeamRevd AND CR.StartDate = EXC.StartDate AND CR.EndDate = EXC.EndDate AND CR.CreditRecommendation = EXC.Criteria WHERE VC.VeteranId = @VeteranId AND VC.CollegeId = @CollegeId" 
                         DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
                         <DeleteParameters>
-                            <asp:Parameter Name="Id" Type="Int32" />
+                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </DeleteParameters>
@@ -162,7 +163,7 @@
                                 </telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">
                                     <ItemTemplate>
-                                        <asp:LinkButton ID="lbDelete" CommandName="Delete" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this occupation ?')){return false;}" runat="server"><i class='fa fa-trash'></i></asp:LinkButton>
+                                        <div class="btn btn-primary" onclick="ShowConfirmDeletedExhibits('<%#Eval("Id") %>')"><i class="fa fa-trash" aria-hidden="true"></i> </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
                             </Columns>
@@ -284,6 +285,25 @@
                         </div>
                         <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+			<telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDeletedExhibits" runat="server" Title="Deleted occupation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h4>Are you sure you want to remove this exhibit / credit recommendation?</h4>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnDeleteExhibit" runat="server" Text="Yes" OnClick="btnDeleteExhibit_Click" ></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="btnCancelExhibit" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmExhibit" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -781,7 +801,7 @@
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibit" CommandName="Exhibit" Text="ADD EXISTING ACE EXHIBIT" ToolTip=""  Font-Bold="true">
+                            <telerik:RadButton runat="server" ID="btnExhibit" CommandName="Exhibit" Text="MANUALLY ADD EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW CPL EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
@@ -1128,6 +1148,14 @@
             var wnd = $find("<%= modalElectiveUnits.ClientID %>");
             wnd.hide();
         }
-
+		function ShowConfirmDeletedExhibits(id) {
+            $('#hfDeleteId').val(id);
+            var wnd = $find("<%= modalConfirmDeletedExhibits.ClientID %>");
+             wnd.show();
+         }
+        function CancelModalConfirmExhibit() {
+            var wnd = $find("<%= modalConfirmDeletedExhibits.ClientID %>");
+            wnd.hide();
+        }
     </script>
 </asp:Content>
