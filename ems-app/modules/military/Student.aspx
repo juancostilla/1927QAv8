@@ -803,7 +803,7 @@
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnExhibit" CommandName="Exhibit" Text="MANUALLY ADD EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW CPL EXHIBIT" ToolTip=""  Font-Bold="true">
+                            <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW CPL EXHIBIT" ToolTip=""  Font-Bold="true" Visible="false">
                             </telerik:RadButton>
                         </div>
                         <div style="float:right;">

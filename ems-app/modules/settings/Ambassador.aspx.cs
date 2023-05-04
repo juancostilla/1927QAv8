@@ -199,7 +199,7 @@ namespace ems_app.modules.settings
         //Added by Pedro B. 04/13/2023
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
-            const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
+            const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_V2;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
 
             var smtpClient = new SmtpClient("usm105.siteground.biz")
             {
@@ -228,7 +228,7 @@ namespace ems_app.modules.settings
                     if (numrows == 1)
                     {
                         //Console.WriteLine($" {(int)readerMain1["CollegeID"]} ");
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()- 90) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()- 7) as date)";
 
                         //Console.WriteLine(sql);
 
@@ -254,7 +254,7 @@ namespace ems_app.modules.settings
 
                                     connection.Open();
                                     string sql2 = "";
-                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password]  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 90) as date)";
+                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password]  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 7) as date) and (m.CriteriaPackageID <> 0 or m.CriteriaPackageID IS NOT NULL)";
 
                                     //Console.WriteLine(sql2);
 
@@ -1298,8 +1298,8 @@ namespace ems_app.modules.settings
                 string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px;";
                 //string host = "http://localhost:49573";
-                //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-                string host = "https://mapqaplatform.azurewebsites.net/";
+                string host = "https://maptrainingplatformv2.azurewebsites.net/";
+                //string host = "https://mapqaplatform.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 string url = $"{host}modules/Notifications/Confirm.aspx";
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
@@ -1341,9 +1341,9 @@ namespace ems_app.modules.settings
                 string style_button = "text-align:center;display:flex;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px;";
                 //string host = "http://localhost:49573";
-                //string host = "https://maptrainingplatformv2.azurewebsites.net/";
+                string host = "https://maptrainingplatformv2.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-                string host = "https://mapqaplatform.azurewebsites.net/";
+                //string host = "https://mapqaplatform.azurewebsites.net/";
                 string url = $"{host}modules/Notifications/Confirm.aspx";
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))
