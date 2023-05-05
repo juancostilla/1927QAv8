@@ -238,7 +238,7 @@ namespace TelerikPDF
                 {
                         DrawBullet(page, fragment);
                 }
-				else if (fragment.Text.ToLower().StartsWith("credit is not recommended"))
+                else if (fragment.Text.ToLower().StartsWith("credit is not recommended"))
                 {
                     DrawBullet(page, fragment);
                 }

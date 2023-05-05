@@ -102,7 +102,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             int intCheck;
 
             //For debugging
-            PrintSummaryLines(); 
+            //PrintSummaryLines(); 
 
             this.SummaryCourseList = new List<SummaryCourse>();
 
@@ -179,7 +179,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         // DT 2023-01-13
                         // special case - parser didn't "see" the credit in the summary section, so "L" is the 2nd item, where it expects the credit
                         // add a "dummy" credit rec and bypass the rest of the logic.
-                        // REMOVED DUMMY LINES 5/1/23
+                        // REMOVED DUMMY LINE 5/1/23
                         //if (line.Count == 2 &&
                         //    line[0].LeftPosition > 2.6315 && line[0].LeftPosition < 2.75 &&  //02-08-23 to capture cr positioned at Left:2.6316 (Mora)
                         //    line[1].PdfText == "L" &&
@@ -322,7 +322,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             }
                         }
                         else
-                        {   // CASE 4 (GOOD)  **COURSE NUMBER IN LINE 0
+                        {   // CASE 4 (GOOD)  **WRAPPED COURSE NUMBER IN LINE 0
                             // SUBJECT - CHECK FOR WRAPPING -> GET ADDITIONAL SUBJECT LINES      
                             // 02-09-2023 when military course is in line(0)
                             if (line.Count > 1)

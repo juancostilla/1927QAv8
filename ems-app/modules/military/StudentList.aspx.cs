@@ -219,53 +219,73 @@ namespace ems_app.modules.military
 
                     }
 
-                    if (JstProcessCount > 0 || JstErrorCount > 0 || images.Count > 0)
-                    {
-                        rgStudents.DataBind();
-                        rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File(s) loaded successfully.</strong>";
+
+                    string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
+                    rnStudentIntake.Text = "";
+                    rgStudents.DataBind();
+
+                    if (JstProcessCount > 0 )
+                    {  
                         if (JstProcessCount == 1)
                         {
-                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File loaded successfully.</strong><br/>" +
+                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File was loaded successfully.</strong><br/>" +
                             $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+
                         }
                         else
                         {
-                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST Files loaded successfully.</strong><br/>" +
+                            rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST Files were loaded successfully.</strong><br/>" +
                             $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+
                         }
-
-                        if (JstErrorCount > 0)
-                        {
-                            if (JstErrorCount == 1)
-                            {
-                                rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST File had an error.</strong><br/> " +
-                                $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
-                            }
-                            else
-                            {
-                                rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST Files had errors.</strong><br/> " +
-                                $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
-                            }
-                                
-                        }
-
-
-                        if (images.Count > 0)
-                        {
-                            if (images.Count == 1)
-                            {
-                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST File was an image and was therefore not uploaded and a student profile was not created. Note that image files cannot be accurately parsed. </strong><br/> " +
-                                $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            }
-                            else
-                            {
-                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and were therefore not uploaded and a student profile was not created. Note that image files cannot be accurately parsed.</strong><br/> " +
-                                $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            }
-                        }
-
-                        rnStudentIntake.Text += $" <br/><br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                     }
+
+                    if (JstErrorCount > 0)
+                    {
+                        if (JstErrorCount == 1)
+                        {
+                            rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST File had an error and was not uploaded and a student profile was not created.</strong><br/> " +
+                            $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/>There are two options for this student:";
+                            rnStudentIntake.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
+                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
+
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST Files had errors and were not uploaded and student profiles were not created.</strong><br/> " +
+                            $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/>There are two options for these students:";
+                            rnStudentIntake.Text += $" <br/> 1.	Upload other PDF versions of the JST's (see " + link + " to obtain a JST).";
+                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the students; Click on the pencil icon to edit the student records; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary pages.";
+                        }
+                                
+                    }
+
+
+                    if (images.Count > 0)
+                    {
+                        if (images.Count == 1)
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST file was an image and not uploaded and a student profile was not created.</strong><br/> Note that image files cannot be accurately parsed.<br/> " +
+                            $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/>There are two options for this student:";
+                            rnStudentIntake.Text += $" <br/> 1.	Upload an original PDF version of the JST (see " + link + " to obtain a JST).";
+                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and not uploaded and student profiles were not created.</strong><br/> Note that image files cannot be accurately parsed.<br/> " +
+                            $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/>There are two options for these students:";
+                            rnStudentIntake.Text += $" <br/> 1.	Upload original PDF versions of the JST's (see " + link + " to obtain a JST).";
+                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the students; Click on the pencil icon to edit the student records; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary pages.";
+                        }
+                    }
+
+                    
 
                     // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
 
