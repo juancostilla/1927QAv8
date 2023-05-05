@@ -68,7 +68,7 @@
                         <div class="col-8">
                             <p style="font-weight:bold; margin-top:5px;"> Upload Feature Requirements: </p>
                             <ul style="list-style:none;padding-left:0;">
-                                <li>1. JST must have a summary page and must be an original PDF downloaded from  </li>
+                                <li>1. JST must have a summary page and must be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a></li>
                                 <li>2. File size must not exceed 4MB. </li>
                                 <li>3. Any information added or removed from the summary page may result in an error.</li>
                                 <li>4. Files containing visibly faded or altered text may result in an error.</li>

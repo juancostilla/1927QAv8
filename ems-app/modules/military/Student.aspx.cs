@@ -823,6 +823,9 @@ namespace ems_app.modules.military
                                 ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(stream));
                                 //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
 
+                                string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
+                                rnStudent.Text = "";
+
                                 // save records if not an image
                                 if (validPdfFormat)
                                 {
@@ -832,19 +835,26 @@ namespace ems_app.modules.military
                                         LoadACECourses(crs);
                                         LoadCreditRecommendations(crs);
                                         jstLooksGood = true;
-                                        rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
+                                        rnStudent.Text = $"<strong>JST File loaded successfully.</strong><br/>";
+                                        rnStudent.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                                         //rnStudent.Text = $"<strong>JST File loaded successfully.</strong> -" + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs";
                                         rnStudent.Show();
                                     }
                                     else
                                     {
-                                        rnStudent.Text = $"<strong>JST File had an error.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage;
+                                        rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
+                                        rnStudent.Text += $" <br/>There are two options for this student:";
+                                        rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
+                                        rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
                                         rnStudent.Show();
                                     }
                                 }
                                 else
                                 {
-                                    rnStudent.Text = $"<strong>JST File was not loaded successfully.</strong> The JST File was an image and was skipped";
+                                    rnStudent.Text = $"<strong>JST file was an image and not uploaded and a student profile was not created.</strong><br/> Note that image files cannot be accurately parsed.<br/>";
+                                    rnStudent.Text += $" <br/>There are two options for this student:";
+                                    rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
+                                    rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
                                     rnStudent.Show();
                                 }
 
