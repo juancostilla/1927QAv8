@@ -216,14 +216,6 @@ namespace ems_app.modules.military
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
-                if (dataBoundItem["Elective"].Text == "1")
-                {
-                    dataBoundItem.BackColor = Color.LightCyan;
-                }
-                if (dataBoundItem["CourseType"].Text == "2")
-                {
-                    dataBoundItem.BackColor = Color.Honeydew;
-                }
                 Label label1 = (Label)dataBoundItem.FindControl("lblCPLStatus");
                 string columnValue = dataBoundItem["DNA"].Text;
 
@@ -231,10 +223,6 @@ namespace ems_app.modules.military
                 if (columnValue == "True")
                 {
                     label1.Text = "Not Applicable (NA)";
-                }
-                else if (columnValue == "False")
-                {
-                    dataBoundItem.Display = false;
                 } else
                 {
                     label1.Text = "";
@@ -242,18 +230,6 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rgSelected_ItemDataBound(object sender, GridItemEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-            if (e.Item is GridDataItem)
-            {
-                GridDataItem dataBoundItem = e.Item as GridDataItem;
-                if (dataBoundItem["ArticulationID"].Text == "0" && dataBoundItem["id"].Text != "0" && dataBoundItem["DefaultAreaEGlobalCreditID"].Text == "")
-                {
-                    dataBoundItem.BackColor = System.Drawing.Color.LightCyan;
-                }
-            }
-        }
 
         protected void btnSendMail_Click(object sender, EventArgs e)
         {

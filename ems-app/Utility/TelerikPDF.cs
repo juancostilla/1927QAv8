@@ -238,6 +238,10 @@ namespace TelerikPDF
                 {
                         DrawBullet(page, fragment);
                 }
+				else if (fragment.Text.ToLower().StartsWith("credit is not recommended"))
+                {
+                    DrawBullet(page, fragment);
+                }
             }
             else if (creditRecommendations.Any(e => e.StartsWith(fragment.Text)))
             {

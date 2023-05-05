@@ -254,12 +254,12 @@ namespace ems_app.modules.military
                         {
                             if (images.Count == 1)
                             {
-                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST File was an image and was skipped.</strong><br/> " +
+                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST File was an image and was therefore not uploaded and a student profile was not created. Note that image files cannot be accurately parsed. </strong><br/> " +
                                 $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
                             }
                             else
                             {
-                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and were skipped.</strong><br/> " +
+                                rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and were therefore not uploaded and a student profile was not created. Note that image files cannot be accurately parsed.</strong><br/> " +
                                 $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
                             }
                         }
