@@ -78,13 +78,13 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
                 if (this.SummaryCourseList.Count == 0)
                 {
-                    ErrorMessage = "Your JST doesn't contain a Summary section. Please upload a more recent version with a Summary section";
+                    ErrorMessage = "Your JST doesn't contain a Summary section.";
                 }
                 else
                 { 
                     if (this.CurrentVeteran.LastName == null)
                     {
-                        ErrorMessage = "Couldn't find the Current Veteran's name. This may be an older version of your JST.";
+                        ErrorMessage = "Couldn't find the Current Veteran's name.";
                     }
                 }
             }
@@ -286,13 +286,13 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             SummaryCourseList = pdfToVet.SummaryCourseList;
 
 
-            Utilities.PrintDebugLines(InfoLines,
-                                  MilitaryCourseLines,
-                                 SummaryLines);
+            //Utilities.PrintDebugLines(InfoLines,
+            //                      MilitaryCourseLines,
+            //                     SummaryLines);
 
 
-            Utilities.PrintFormattedVeterans(CurrentVeteran,
-                                  SummaryCourseList);
+            //Utilities.PrintFormattedVeterans(CurrentVeteran,
+            //                      SummaryCourseList);
         }
  
     }

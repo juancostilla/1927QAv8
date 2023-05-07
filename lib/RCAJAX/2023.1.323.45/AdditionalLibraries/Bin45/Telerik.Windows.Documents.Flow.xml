@@ -3028,6 +3028,243 @@
             </summary>
             <param name="document">The document.</param>
         </member>
+        <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase">
+            <summary>
+            Represents the base class for tables fields.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase.#ctor(Telerik.Windows.Documents.Flow.Model.RadFlowDocument)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase" /> class.
+            </summary>
+            <param name="document">The document.</param>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase.Bookmark">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to collect entries only from the portion of the document marked by the specified bookmark.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase.IncludeSequenceName">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to include a number such as a chapter number before the page number. The chapter or other item must be numbered with a SEQ field. Identifier must match the identifier in the SEQ field.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase.IdentifierSeparator">
+            <summary>
+            Gets the value indicating the switch responsibility, namely when used with the \s switch, specifies the character that separates the sequence numbers and page numbers. Enclose the character in quotation marks.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.TableFieldBase.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.TaField">
+            <summary>
+            Represents a Table of Authorities Entry field.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.HasBoldFormating">
+            <summary>
+            Gets whether to apply bold formatting to the page number for the entry.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.Category">
+            <summary>
+            Gets the entry category, which is a number that corresponds to the order of categories in the Category box in the Mark Citation dialog box.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.HasItalicFormating">
+            <summary>
+            Gets whether to apply italic formatting to the page number for the entry.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.LongCitation">
+            <summary>
+            Gets the long citation for the entry in the table of authorities.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.Bookmark">
+            <summary>
+            Gets the entry's page number the range of pages marked by the specified bookmark.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TaField.ShortCitation">
+            <summary>
+            Gets the abbreviated form of the entry; this citation is from the Short citation box in the Mark Citation dialog box.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.TaField.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.TcField">
+            <summary>
+            Represents a Table of Contents Entry field.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TcField.Text">
+            <summary>
+            Gets text to appear in the table of contents for an entry.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TcField.ItemsType">
+            <summary>
+            Gets the type of items collected in a particular contents list.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TcField.Level">
+            <summary>
+            Gets the level of the TC entry.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TcField.ShouldOmitPageNumber">
+            <summary>
+            Gets whether to omit the page number for the entry.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.TcField.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.ToaField">
+            <summary>
+            Represents a Table of Authorities field.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.#ctor(Telerik.Windows.Documents.Flow.Model.RadFlowDocument)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Flow.Model.Fields.ToaField" /> class.
+            </summary>
+            <param name="document">The document.</param>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.Category">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table of authorities from TA fields that assign entries to one of the specified categories.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.EntrySeparator">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to specify the characters (up to fifteen) that separates an entry and its page number.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.KeepEntryFormatting">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to remove the formatting of the entry text in the document from the entry in the table of authorities.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.PageRangeSeparator">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to specify the characters (up to five) that separate a range of pages.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.IncludeCategoryHeader">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to include the category heading for the entries in a table of authorities.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.PageNumberSeparator">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to specify the characters (up to five) that separate multiple page references. Enclose the characters in quotation marks.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.Passim">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to replace five or more different page references to the same authority with "passim".
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.ToaField.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.TocField">
+            <summary>
+            Represents a Table of Contents field.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.Levels">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table of contents from paragraphs formatted with styles that include outline levels (most commonly, heading styles). 
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.StyleLevel">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table of contents from paragraphs formatted with styles other than the built-in styles. 
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.UseParagraphOutlineLevel">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table of contents from paragraphs whose formatting includes outline levels applied directly, in paragraph settings.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.SeqIdentifier">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to list figures, tables, charts, or other items that are numbered by a SEQ (Sequence) field.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.CaptionIdentifier">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to list items captioned with the Caption command (References > Insert Caption) but omits caption labels and numbers. 
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.EntryIdentifier">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table from TC fields.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.TcLevels">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to build a table of contents from TC fields that assign entries to one of the specified levels.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.Separator">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to specify the character that separates an entry and its page number.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.OmitPageNumber">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to omit page numbers from the table of contents. Page numbers are omitted from all levels unless a range of entry levels is specified.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.PreserveTabEntries">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to preserve tab entries within table entries.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.PreserveNewLineCharacters">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to preserve newline characters within table entries.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.HideTabLeaderAndPageNumbersInWebLayout">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to hide tab leader and page numbers in Web layout view.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Flow.Model.Fields.TocField.Hyperlink">
+            <summary>
+            Gets the value indicating the switch responsibility, namely to make the table of contents entries hyperlinks.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.TocField.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
+        </member>
         <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.SeqField">
             <summary>
             Represents a sequence field.
@@ -3067,6 +3304,13 @@
             <summary>
             Gets the value indicating whether resets the sequence number at the heading level following the "s".
             </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.SeqField.IsSwitchWithArgumentOverride(System.String)">
+            <summary>
+            Determines whether a switch can have an argument.
+            </summary>
+            <param name="switchKey">The switch key.</param>
+            <returns>True if the switch can have argument.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Flow.Model.Fields.CompareField">
             <summary>
@@ -3601,7 +3845,7 @@
             Gets the field result.
             </summary>
             <param name="context">The context.</param>
-            <returns></returns>
+            <returns>The field result.</returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Flow.Model.Fields.Field.UpdateResult(Telerik.Windows.Documents.Flow.Model.Fields.FieldUpdateContext)">
             <summary>
@@ -5073,6 +5317,42 @@
             Gets the id of the table of figures style.
             </summary>
             <value>Style id.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.TocHeadingStyleId">
+            <summary>
+            Gets the id of the table of contents heading style.
+            </summary>
+            <value>Style id.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.TocHeadingStyleName">
+            <summary>
+            Gets the name of the table of content heading style.
+            </summary>
+            <value>Style name.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.ToaStyleId">
+            <summary>
+            Gets the id of the table of authorities style.
+            </summary>
+            <value>Style id.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.ToaStyleName">
+            <summary>
+            Gets the name of the table of authorities style.
+            </summary>
+            <value>Style name.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.ToaHeadingStyleId">
+            <summary>
+            Gets the id of the table of authorities heading style.
+            </summary>
+            <value>Style id.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.ToaHeadingStyleName">
+            <summary>
+            Gets the name of the table of authorities heading style.
+            </summary>
+            <value>Style name.</value>
         </member>
         <member name="F:Telerik.Windows.Documents.Flow.Model.Styles.BuiltInStyleNames.TofStyleName">
             <summary>

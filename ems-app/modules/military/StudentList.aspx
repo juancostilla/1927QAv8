@@ -66,12 +66,12 @@
             <div class="col-9" style="border: thin; border-color: lightgray; padding: 10px;">
                     <div class="row">
                         <div class="col-8">
-                            <p style="font-weight:bold; margin-top:5px;">JST Upload Feature Requirements: </p>
+                            <p style="font-weight:bold; margin-top:5px;"> Upload Feature Requirements: </p>
                             <ul style="list-style:none;padding-left:0;">
-                                <li>1. Load a complete JST, including a summary page. </li>
+                                <li>1. JST must have a summary page and must be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a></li>
                                 <li>2. File size must not exceed 4MB. </li>
-                                <li>3. Any information added to/removed from the default structure of the Summary Page may result in error.</li>
-                                <li>4. Scanned files containing visibly faded or altered text may result in error.</li>
+                                <li>3. Any information added or removed from the summary page may result in an error.</li>
+                                <li>4. Files containing visibly faded or altered text may result in an error.</li>
                                 <li>5. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                             </ul>
                             <ul style="display:none;">
@@ -107,6 +107,7 @@
                         </div>
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
+                    <%--<div id="divCompleteUpload" class="row col-md-12 complete"  runat="server">--%>
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px"></telerik:RadButton>
                     </div>
@@ -197,14 +198,14 @@
                             <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn HeaderText="Report" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report.">
+                    <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report.">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="Edit Student" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="50px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student.">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" Text='<i class="fa fa-address-book-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
+                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                             <%--<asp:LinkButton runat="server" ToolTip="Edit student" CommandName="btnEditStudent"  ID="btnEditStudent" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' />--%>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -221,9 +222,9 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridCheckBoxColumn UniqueName="PotentialStudent" HeaderStyle-Font-Bold="true" HeaderText="Potential Student" HeaderStyle-Width="80px" DataField="PotentialStudent" AllowSorting="true" AllowFiltering="true" CurrentFilterFunction="EqualTo" AutoPostBackOnFilter="true" HeaderTooltip="Potential Students are those that searched for credit within the public MAP Search Tool. Once a student ID is applied, 'Potential' status will be removed." Visible="false">
                     </telerik:GridCheckBoxColumn>
-                    <telerik:GridNumericColumn DataField="EligibleUnits" UniqueName="EligibleUnits" HeaderText="Eligible" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="90px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits identified within the student's JST, ready to be articulated in MAP.">
+                    <telerik:GridNumericColumn DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Eligible" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="90px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits identified within the student's JST, ready to be articulated in MAP.">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn DataField="ArticulatedUnits" UniqueName="ArticulatedUnits" HeaderText="Articulated" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="90px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations.">
+                    <telerik:GridNumericColumn DataField="ArticulatedCredits" UniqueName="ArticulatedCredits" HeaderText="Articulated" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="90px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations.">
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="90px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription.">
                     </telerik:GridNumericColumn>
@@ -233,7 +234,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="MobilePhone" UniqueName="MobilePhone" HeaderText="Phone" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDropDownColumn DataField="ServiceID" HeaderText="Service" UniqueName="ServiceID" HeaderStyle-Width="150px" DataSourceID="sqlServices" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
+                    <telerik:GridDropDownColumn DataField="ServiceID" HeaderText="Service" UniqueName="ServiceID" HeaderStyle-Width="110px" DataSourceID="sqlServices" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxServiceID" DataSourceID="sqlServices" DataTextField="Description"
                                 DataValueField="id" Width="200px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("ServiceID").CurrentFilterValue %>'
@@ -252,7 +253,7 @@
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
-                    <telerik:GridDropDownColumn DataField="OriginID" HeaderText="Origin / Type" UniqueName="OriginID" HeaderStyle-Width="150px" DataSourceID="sqlOrigin" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
+                    <telerik:GridDropDownColumn DataField="OriginID" HeaderText="Origin / Type" UniqueName="OriginID" HeaderStyle-Width="110px" DataSourceID="sqlOrigin" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxOriginID" DataSourceID="sqlOrigin" DataTextField="Description"
                                 DataValueField="id" Width="200px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("OriginID").CurrentFilterValue %>'
@@ -322,7 +323,7 @@
                     <telerik:GridTemplateColumn UniqueName="Applied" DataField="Applied" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
                         <HeaderTemplate>
                             <div class="rotated">
-                                Apply CR
+                                CRs Reviewed
                             </div>
                         </HeaderTemplate>
                         <ItemTemplate>
@@ -383,9 +384,9 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
-        var blurred = false;
-        window.onblur = function () { blurred = true; };
-        window.onfocus = function () { blurred && (location.reload()); };
+        //var blurred = false;
+        //window.onblur = function () { blurred = true; };
+        //window.onfocus = function () { blurred && (location.reload()); };
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
