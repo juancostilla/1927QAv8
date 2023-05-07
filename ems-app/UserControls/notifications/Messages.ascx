@@ -47,6 +47,7 @@
                     <asp:ControlParameter Name="SubjectID" Type="Int32" PropertyName="SelectedValue" ControlID="rcbSubject" DefaultValue="" ConvertEmptyStringToNull="true" />
                     <asp:ControlParameter Name="Reviewed" ControlID="hfReviewed" Type="Boolean" PropertyName="Value" />
                     <asp:ControlParameter Name="AceIDs" ControlID="hfAceIds" Type="String" PropertyName="Value" />
+                    <asp:SessionParameter Name="SelectedRoleID" SessionField="RoleID" Type="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
             <asp:SqlDataSource ID="sqlMessagesCriteria" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetMessagesCriteria" CancelSelectOnNullParameter="false">
@@ -64,8 +65,8 @@
                         <Tabs>
                             <telerik:RadTab Text="Inbox" Value="inbox" Width="100px"></telerik:RadTab>
                             <telerik:RadTab Text="Reviewed" Value="reviewed" Width="100px" Visible="false"></telerik:RadTab>
-                            <telerik:RadTab Text="Sent" Value="sent" Width="100px"></telerik:RadTab>
-                            <telerik:RadTab Text="Deleted" Value="deleted" Width="100px"></telerik:RadTab>
+                            <telerik:RadTab Text="Sent" Value="sent" Width="100px" Visible="true"></telerik:RadTab>
+                            <telerik:RadTab Text="Archive" Value="deleted" Width="100px"></telerik:RadTab>
                         </Tabs>
                     </telerik:RadTabStrip>
                 </div>
@@ -185,6 +186,8 @@
                             <ItemStyle HorizontalAlign="Center" />
                         </telerik:GridDateTimeColumn>
                         <telerik:GridBoundColumn DataField="TookAction" UniqueName="TookAction" Display="false">
+                        </telerik:GridBoundColumn>
+                        <telerik:GridBoundColumn DataField="IsCC" UniqueName="IsCC" Display="false">
                         </telerik:GridBoundColumn>
                     </Columns>
                 </MasterTableView>

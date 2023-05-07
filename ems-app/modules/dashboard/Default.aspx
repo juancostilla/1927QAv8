@@ -222,7 +222,7 @@
                                 <HeaderTemplate>
                                     <div class="d-flex justify-content-between align-items-center bg-light">
                                         <div class="col-3" style="font-weight: bold;">
-                                            My Notifications
+                                            <asp:Label ID="lblMyNotifications" runat="server"></asp:Label>
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
                                         </div>

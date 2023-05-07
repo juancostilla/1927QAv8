@@ -138,7 +138,7 @@ namespace ems_app.UserControls.notifications
                                     rgFacultyReviewArticulations.MasterTableView.AllowPaging = true;
                                     rgFacultyReviewArticulations.Rebind();
                                 }
-                                if (item["TookAction"].Text == "True" || selectedTab.Text != "Inbox")
+                                if (item["TookAction"].Text == "True" || selectedTab.Text != "Inbox" || item["IsCC"].Text == "True")
                                 {
                                     GridCommandItem cmdItem = (GridCommandItem)rgFacultyReviewArticulations.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                                     RadButton btnAdopt = (RadButton)cmdItem.FindControl("btnAdopt");

@@ -45,6 +45,8 @@
                     <asp:HiddenField runat="server" ID="hvStageIDToNotify" />
                     <asp:HiddenField runat="server" ID="hvCollegeID" />
                     <asp:HiddenField runat="server" ID="hvTotalCoursesDistrict" />
+                    <asp:HiddenField runat="server" ID="hvSubjectCC" />
+
                     <div class="row">
                         <div class="col-sm-3">
                             <h3 id="headerAction" runat="server"></h3>
