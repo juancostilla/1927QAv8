@@ -65,7 +65,7 @@ namespace ems_app.modules.popups
                     var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
                     var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                     var firstStage = norco_db.GetMinimumStageId(college_id);
-                    if (articulationStageID == 0)
+                    if (articulationStageID == 0 || Request["CreatePackage"] != null)
                     {
                         articulationStageID = firstStage ?? 0;
                     }
@@ -163,16 +163,20 @@ namespace ems_app.modules.popups
                         
                         if (action == "Denied")
                         {
-                            // if the majority denied, or it's a single college workflow, it needs to go back to the first stage
-                            if (totalDenied > totalApproved || !(bool)ViewState["DistrictWorkflow"])
+                            if (!(bool)ViewState["WaitingForApproval"])
                             {
-                                ViewState["NextStageID"] = firstStage ?? 0;
-                                ViewState["NextOrder"] = 1;
+                                // if the majority denied, or it's a single college workflow, it needs to go back to the first stage
+                                if (totalDenied > totalApproved || !(bool)ViewState["DistrictWorkflow"])
+                                {
+                                    ViewState["NextStageID"] = firstStage ?? 0;
+                                    ViewState["NextOrder"] = 1;
+                                }
+                                else
+                                {
+                                    ViewState["DeniedMoveForward"] = true;
+                                }
                             }
-                            else
-                            {
-                                ViewState["DeniedMoveForward"] = true;
-                            }
+                            
                         }
                     }
 
@@ -297,9 +301,13 @@ namespace ems_app.modules.popups
                             {
                                 rlStage.Text = "N/A - Waiting for Majority Approval";
                             }
-                            else
+                            else if ((bool)ViewState["DeniedMoveForward"])
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
+                            }
+                            else
+                            {
+                                rlStage.Text = norco_db.GetRoleNameByStageId(firstStage);
                             }
                             
                             if ((bool)ViewState["DeniedMoveForward"])
@@ -707,7 +715,7 @@ namespace ems_app.modules.popups
                         stage_notify = nextStageID;
                         if (Request["CreatePackage"] == null)
                         {
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]));
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                         }
                         //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                         
@@ -720,16 +728,23 @@ namespace ems_app.modules.popups
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
                             Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text);
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]));
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                             break;
                         case "Return":
                             stage_notify = previousStageID;
                             //previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, articulation_stage, -1));
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, previousStageID, outline_id, -1, articulation_id, articulation_type, ace_id, team_revd, title);
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, -1, user_id, "", Convert.ToInt32(Session["RoleID"]));
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, -1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                             break;
                         case "Denied":
-                            stage_notify = user_stage_id;
+                            if ((bool)ViewState["DeniedMoveForward"])
+                            {
+                                stage_notify = nextStageID;
+                            }
+                            else
+                            {
+                                stage_notify = firstStage ?? 0;
+                            }
                             //norco_db.DontArticulate(articulation_id, articulation_type, user_id);
                             user = $"{Session["RoleName"].ToString()} from {Session["College"].ToString()}";
                             if (rcbCreditRecs.SelectedItem != null)
@@ -737,11 +752,8 @@ namespace ems_app.modules.popups
                                 message += $"</br></br>{user} has proposed the following Credit Recommendation : <strong>{rcbCreditRecs.SelectedItem.Text}</strong></br>";
                             }
                             //Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "");
-                            DenyArticulation(id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
-                            if ((bool)ViewState["DeniedMoveForward"])
-                            {
-                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]));
-                            }
+                            //ls DenyArticulation(id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
                             break;
                         case "Archive":
                             norco_db.ArchiveArticulation(articulation_id, articulation_type, user_id);
@@ -753,7 +765,7 @@ namespace ems_app.modules.popups
                         //    norco_db.CloneOtherCollegeArticulation(id, other_college_id, college_id, user_id, subject, course_number);
                         //    break;
                         case "Revise":
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 3, user_id, "", Convert.ToInt32(Session["RoleID"]));
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 3, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                              user = $"{Session["RoleName"].ToString()} from {Session["College"].ToString()}";
                             message += $"</br></br>{user} has proposed the following Credit Recommendation : <strong>{rcbCreditRecs.SelectedItem.Text}</strong></br>";
                             break;
@@ -793,15 +805,15 @@ namespace ems_app.modules.popups
                 System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmails = null;
                 if (!(bool)ViewState["WaitingForApproval"])
                 {
-                    if (action == "Denied")
+                    if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
                     {
-                        if (!(bool)ViewState["DistrictWorkflow"])
+                        if ((bool)ViewState["DistrictWorkflow"])
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCEvaluators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
                         }
                         else
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCEvaluators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true);
                         }
                     }
                     else
@@ -841,11 +853,16 @@ namespace ems_app.modules.popups
                         //GlobalUtil.SendEmail(mailSubject, message, from, item.email, from, true);
                         if (item.userid != Convert.ToInt32(Session["UserID"]))
                         {
-                            if ((Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1) || action == "Revise")
+                            if ((Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1) || action == "Revise" || (bool)ViewState["DistrictWorkflow"])
                             {
                                 notify_articulation_list = GetAutoAdoptedArticulationsList(articulation_list, (int)item.userid);
                             }
-                            Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                            var messageAction = action;
+                            if ((bool)ViewState["DeniedMoveForward"])
+                            {
+                                messageAction = "MoveForward";
+                            }
+                            Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                         }
                     }
                 }
