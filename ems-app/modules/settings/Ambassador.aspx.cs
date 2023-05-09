@@ -200,8 +200,8 @@ namespace ems_app.modules.settings
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
             //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_V2;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
-            //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
-            const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
+            const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
+            //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
 
             var smtpClient = new SmtpClient("usm105.siteground.biz")
             {
@@ -1301,8 +1301,8 @@ namespace ems_app.modules.settings
                 string style_cell = "padding:5px;";
                 //string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-                //string host = "https://mapqaplatform.azurewebsites.net/";
-                string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
+                string host = "https://mapqaplatform.azurewebsites.net/";
+                //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 string url = $"{host}modules/Notifications/Confirm.aspx";
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))
@@ -1345,8 +1345,8 @@ namespace ems_app.modules.settings
                 string style_cell = "padding:5px;";
                 //string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-                string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-                //string host = "https://mapqaplatform.azurewebsites.net/";
+                //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
+                string host = "https://mapqaplatform.azurewebsites.net/";
                 string url = $"{host}modules/Notifications/Confirm.aspx";
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))

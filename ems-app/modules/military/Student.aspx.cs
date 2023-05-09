@@ -1236,7 +1236,7 @@ namespace ems_app.modules.military
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
-                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit")
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
                     {
                         if (divOther != null)
                             divOther.Style.Add("Display", "none");
@@ -1785,7 +1785,7 @@ namespace ems_app.modules.military
             {
                 Controllers.VeteranEligibleCredits.DeleteVeteranEligibleCredit(hfVeteranID.Value, hfExhibitID.Value, hfOutlineID.Value, hfCriteria.Value);
                 rgMilitaryCredits.Rebind();
-                rnElegibleCredits.Text = "Eligible credits are reverse";
+                rnElegibleCredits.Text = "Eligible credits were reversed";
                 rnElegibleCredits.Show();
             }
             catch (Exception ex)
@@ -2085,7 +2085,18 @@ namespace ems_app.modules.military
                         }
                         else
                         {
-                            var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
+                           //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
+                            var unit_id = "0";
+                            if (rbcUnits.SelectedValue == "")
+                            {
+                                rbcUnits.DataBind();
+                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value: "0" ;
+                            }
+                            else
+                            {
+                                unit_id = rbcUnits.SelectedValue;
+                            }
+                            //
                             var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
                             if (result == -1)
                             {
