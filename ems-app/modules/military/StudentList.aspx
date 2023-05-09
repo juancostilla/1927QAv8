@@ -323,7 +323,7 @@
                     <telerik:GridTemplateColumn UniqueName="Applied" DataField="Applied" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
                         <HeaderTemplate>
                             <div class="rotated">
-                                Apply CR
+                                CRs Reviewed
                             </div>
                         </HeaderTemplate>
                         <ItemTemplate>

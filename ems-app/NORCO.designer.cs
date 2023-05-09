@@ -42,14 +42,14 @@ namespace ems_app
     partial void InserttblProgramCourse(tblProgramCourse instance);
     partial void UpdatetblProgramCourse(tblProgramCourse instance);
     partial void DeletetblProgramCourse(tblProgramCourse instance);
-    #endregion
-		
-		public NORCODataContext() : 
+		#endregion
+
+		public NORCODataContext() :
 				base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
 		{
 			OnCreated();
 		}
-		
+
 		public NORCODataContext(string connection) : 
 				base(connection, mappingSource)
 		{
@@ -950,13 +950,6 @@ namespace ems_app
 			return ((System.Nullable<int>)(this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), collegeID, program).ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddVeteranACECourse")]
-		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID,  [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "CourseNumber", DbType = "VarChar(50)")] string CourseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "CourseVersion", DbType = "VarChar(50)")] string CourseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, veteranID, collegeID);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.FacultyReviewFlagToBeNotified")]
 		public int FacultyReviewFlagToBeNotified([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationId", DbType="Int")] System.Nullable<int> articulationId)
 		{
@@ -1103,13 +1096,6 @@ namespace ems_app
 			return ((System.Nullable<bool>)(this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), collegeID, articulationList).ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.FacultyReviewGetEmails")]
-		public ISingleResult<FacultyReviewGetEmailsResult> FacultyReviewGetEmails([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string articulations, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> college_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SelectedStages", DbType="VarChar(30)")] string selectedStages, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_evaluators, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_evaluators, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_faculty, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_faculty, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_articulation, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_articulation)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulations, college_id, selectedStages, district_evaluators, iedrc_evaluators, district_faculty, iedrc_faculty, district_articulation, iedrc_articulation);
-			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ApprovalArticulationWorkflow")]
 		public ISingleResult<ApprovalArticulationWorkflowResult> ApprovalArticulationWorkflow([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserId", DbType="Int")] System.Nullable<int> userId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Direction", DbType="Int")] System.Nullable<int> direction, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Info", DbType="VarChar(MAX)")] string info, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeId", DbType="Int")] System.Nullable<int> collegeId, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> new_stage_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationType", DbType="Int")] System.Nullable<int> articulationType)
 		{
@@ -1192,6 +1178,20 @@ namespace ems_app
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), iD, otherCollegeId, collegeId, userID, subject, course_number, cloneToArticulationStage, cIDNumber, outline_id);
 			return ((ISingleResult<CloneOtherCollegeArticulationResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddVeteranACECourse")]
+		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseNumber", DbType="VarChar(50)")] string courseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseVersion", DbType="VarChar(50)")] string courseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, courseNumber, courseVersion, veteranID, collegeID);
+			return ((int)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.FacultyReviewGetEmails")]
+		public ISingleResult<FacultyReviewGetEmailsResult> FacultyReviewGetEmails([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string articulations, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> college_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SelectedStages", DbType="VarChar(30)")] string selectedStages, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_evaluators, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_evaluators, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_faculty, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_faculty, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> district_articulation, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> iedrc_articulation, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> isDenial)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulations, college_id, selectedStages, district_evaluators, iedrc_evaluators, district_faculty, iedrc_faculty, district_articulation, iedrc_articulation, isDenial);
+			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
 		}
 	}
 	
@@ -9411,68 +9411,6 @@ namespace ems_app
 		}
 	}
 	
-	public partial class FacultyReviewGetEmailsResult
-	{
-		
-		private string _email;
-		
-		private string _username;
-		
-		private System.Nullable<int> _userid;
-		
-		public FacultyReviewGetEmailsResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_email", DbType="VarChar(400)")]
-		public string email
-		{
-			get
-			{
-				return this._email;
-			}
-			set
-			{
-				if ((this._email != value))
-				{
-					this._email = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_username", DbType="VarChar(400)")]
-		public string username
-		{
-			get
-			{
-				return this._username;
-			}
-			set
-			{
-				if ((this._username != value))
-				{
-					this._username = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_userid", DbType="Int")]
-		public System.Nullable<int> userid
-		{
-			get
-			{
-				return this._userid;
-			}
-			set
-			{
-				if ((this._userid != value))
-				{
-					this._userid = value;
-				}
-			}
-		}
-	}
-	
 	public partial class ApprovalArticulationWorkflowResult
 	{
 		
@@ -10944,6 +10882,104 @@ namespace ems_app
 				if ((this._ArticulationID != value))
 				{
 					this._ArticulationID = value;
+				}
+			}
+		}
+	}
+	
+	public partial class FacultyReviewGetEmailsResult
+	{
+		
+		private string _email;
+		
+		private string _username;
+		
+		private System.Nullable<int> _userid;
+		
+		private System.Nullable<int> _ToRoleID;
+		
+		private bool _IsCC;
+		
+		public FacultyReviewGetEmailsResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_email", DbType="VarChar(400)")]
+		public string email
+		{
+			get
+			{
+				return this._email;
+			}
+			set
+			{
+				if ((this._email != value))
+				{
+					this._email = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_username", DbType="VarChar(400)")]
+		public string username
+		{
+			get
+			{
+				return this._username;
+			}
+			set
+			{
+				if ((this._username != value))
+				{
+					this._username = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_userid", DbType="Int")]
+		public System.Nullable<int> userid
+		{
+			get
+			{
+				return this._userid;
+			}
+			set
+			{
+				if ((this._userid != value))
+				{
+					this._userid = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ToRoleID", DbType="Int")]
+		public System.Nullable<int> ToRoleID
+		{
+			get
+			{
+				return this._ToRoleID;
+			}
+			set
+			{
+				if ((this._ToRoleID != value))
+				{
+					this._ToRoleID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsCC", DbType="Bit NOT NULL")]
+		public bool IsCC
+		{
+			get
+			{
+				return this._IsCC;
+			}
+			set
+			{
+				if ((this._IsCC != value))
+				{
+					this._IsCC = value;
 				}
 			}
 		}

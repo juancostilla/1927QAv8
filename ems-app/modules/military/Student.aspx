@@ -131,7 +131,8 @@
                         <div class="col-10">
                             <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
-                            <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT DISTINCT AE.ID, AE.AceID, AE.Title, AE.Exhibit, EXC.CriteriaID, CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, AE.Title, ' - ',	EXC.Criteria) FullCriteria FROM DBO.AceExhibit AE INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID AND EXC.TeamRevd = AE.TeamRevd AND EXC.StartDate = AE.StartDate AND EXC.EndDate = AE.EndDate AND EXC.Criteria IS NOT NULL ORDER BY AE.AceID" SelectCommandType="Text"></asp:SqlDataSource>
+                           <%-- <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT DISTINCT AE.ID, AE.AceID, AE.Title, AE.Exhibit, EXC.CriteriaID, CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, AE.Title, ' - ',	EXC.Criteria) FullCriteria FROM DBO.AceExhibit AE INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID AND EXC.TeamRevd = AE.TeamRevd AND EXC.StartDate = AE.StartDate AND EXC.EndDate = AE.EndDate AND EXC.Criteria IS NOT NULL ORDER BY AE.AceID" SelectCommandType="Text"></asp:SqlDataSource>--%>
+                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT DISTINCT AE.ID, AE.AceID, AE.Title, AE.Exhibit, EXC.CriteriaID, CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, AE.Title, ' - ',	EXC.Criteria) FullCriteria FROM DBO.AceExhibit AE INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID AND EXC.TeamRevd = AE.TeamRevd AND EXC.Criteria IS NOT NULL ORDER BY AE.AceID" SelectCommandType="Text"></asp:SqlDataSource>
                         </div>
                         <div class="col-2">
                             <asp:Button ID="btnAddAceExhibit" runat="server" Text="Manually Add Exhibit IDs" CssClass="btn" Width="180px" ValidationGroup="AddAceExhibit" OnClick="btnAddAceExhibit_Click" BackColor="#203864" ForeColor="White" />
@@ -263,7 +264,7 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate with Elective" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%MIL-CRE%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
@@ -824,8 +825,8 @@
                                 <Items>
                                     <telerik:DropDownListItem Text="ACTION" Value="0" />
                                     <telerik:DropDownListItem Text="Apply Credit" Value="1" />
-                                    <telerik:DropDownListItem Text="Articulate with Course" Value="2" />
-                                    <telerik:DropDownListItem Text="Articulate with Area" Value="3" />
+                                    <telerik:DropDownListItem Text="Articulate as Course" Value="2" />
+                                    <telerik:DropDownListItem Text="Articulate as Area" Value="3" />
                                     <telerik:DropDownListItem Text="Articulate as Elective" Value="4" />
                                     <telerik:DropDownListItem Text="Reverse Elective" Value="5" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="6" />

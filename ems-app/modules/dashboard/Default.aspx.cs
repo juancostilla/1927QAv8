@@ -36,6 +36,7 @@ namespace ems_app
             MyMessages.LastStage = (int)norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
             MyMessages.IsFaculty = Convert.ToBoolean(Session["reviewArticulations"].ToString());
             rpbCollegeArticulations.CollapseAllItems();
+            lblMyNotifications.Text = string.Format("{0} Notifications", Session["RoleName"].ToString());
 
             if (!IsPostBack)
             {

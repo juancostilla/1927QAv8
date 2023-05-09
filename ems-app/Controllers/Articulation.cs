@@ -126,7 +126,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static void ApprovalArticulationWorkflow(int articulation_id, int direction, int user_id,  string info, int role_id)
+        public static void ApprovalArticulationWorkflow(int articulation_id, int direction, int user_id,  string info, int role_id, bool deniedMoveForward)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -139,6 +139,8 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("@UserId", user_id));
                     cmd.Parameters.Add(new SqlParameter("@Info", info));
                     cmd.Parameters.Add(new SqlParameter("@RoleID", role_id));
+                    cmd.Parameters.Add(new SqlParameter("@Notify", false));
+                    cmd.Parameters.Add(new SqlParameter("@DeniedMoveForward", deniedMoveForward));
                     cmd.ExecuteReader();
                 }
             }

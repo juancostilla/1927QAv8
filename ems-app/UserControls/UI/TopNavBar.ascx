@@ -6,10 +6,11 @@
             <a data-toggle="tooltip" data-placement="top" title="Help" href="../../modules/messages/Default.aspx">
                 <%--- Production ---%>
                <%--<i class='fa fa-envelope' aria-hidden='true'></i>My Notifications--%>
+               <%-- <B> &nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>--%>
                  <%--- QA  ---%>
-                <%--<B> * MAP 2.0 QA SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>--%>
+                <B> * MAP 2.0 QA SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>
                 <%--- Training ---%>
-                <B> * MAP 2.0 SANDBOX SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>
+                <%--<B> * MAP 2.0 SANDBOX SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>--%>
             </a>
         </li>
         <%--<li class="nav-item">
