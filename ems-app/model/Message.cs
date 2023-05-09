@@ -84,7 +84,7 @@ namespace ems_app.Model
         //    return true;
         //}
         
-        public static void SendMessage(string body, int from_user_id, string from, int to_user_id, string email, string subject, string articulations, string action, int criteriaPackageID, string criteriaPackageCourses, string proposed_cr)
+        public static void SendMessage(string body, int from_user_id, string from, int to_user_id, string email, string subject, string articulations, string action, int criteriaPackageID, string criteriaPackageCourses, string proposed_cr, int fromRoleID, int toRoleID, bool isCC)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -104,6 +104,9 @@ namespace ems_app.Model
                     cmd.Parameters.AddWithValue("@CriteriaPackageID", criteriaPackageID);
                     cmd.Parameters.AddWithValue("@CriteriaPackageCourses", criteriaPackageID);
                     cmd.Parameters.AddWithValue("@ProposedCR", proposed_cr);
+                    cmd.Parameters.AddWithValue("@FromRoleID", fromRoleID);
+                    cmd.Parameters.AddWithValue("@ToRoleID", toRoleID);
+                    cmd.Parameters.AddWithValue("@IsCC", isCC);
                     cmd.ExecuteNonQuery();
                 }
             }
