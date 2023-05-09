@@ -299,7 +299,7 @@ namespace ems_app.modules.popups
                         case "Denied":
                             if ((bool)ViewState["WaitingForApproval"])
                             {
-                                rlStage.Text = "N/A - Waiting for Majority Approval";
+                                WaitingForApprovalDisplay();
                             }
                             else if ((bool)ViewState["DeniedMoveForward"])
                             {
@@ -342,7 +342,7 @@ namespace ems_app.modules.popups
                         case "MoveForward":
                             if ((bool)ViewState["WaitingForApproval"])
                             {
-                                rlStage.Text = "N/A - Waiting for Majority Approval";
+                                WaitingForApprovalDisplay();
                             }
                             else
                             {
@@ -1105,6 +1105,14 @@ namespace ems_app.modules.popups
             {
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
             }
+        }
+
+        private void WaitingForApprovalDisplay()
+        {
+            rlStage.Text = "N/A - Waiting for Majority Approval";
+            rlNotes.Visible = false;
+            rtbSubject.Visible = false;
+            reComments.Visible = false;
         }
     }
 }
