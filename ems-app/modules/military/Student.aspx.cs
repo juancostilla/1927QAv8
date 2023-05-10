@@ -1411,6 +1411,7 @@ namespace ems_app.modules.military
                 }
                 rgVeteranOccupations.DataBind();
                 rgMilitaryCredits.DataBind();
+                racbAceExhibit.Entries.Clear();
             }
             catch (Exception)
             {
