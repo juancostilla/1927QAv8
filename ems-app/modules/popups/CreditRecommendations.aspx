@@ -4,7 +4,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Search Articulations</title>
+    <title>Create Articulation</title>
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous" />
     <!-- Font Awesome -->
@@ -224,7 +224,7 @@
                                 <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="false" />
                                 <ClientEvents OnGridCreated="GridCreated" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
                             </ClientSettings>
-                          <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="TopAndBottom" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
+                          <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
                                     ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
                                 <DetailTables>

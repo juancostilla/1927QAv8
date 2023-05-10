@@ -206,6 +206,10 @@ namespace ems_app
                     {
                         approve_button.Visible = false;
                     }
+                    if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
+                    {
+                        btnDelete.Visible = false;
+                    }
                 }
             }
         }
@@ -606,10 +610,12 @@ namespace ems_app
             }
             EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
+			GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+            RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
             if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
             {
-                GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+               // GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                //RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
                 btnDelete.Enabled = false;
 
                 if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
@@ -624,6 +630,11 @@ namespace ems_app
 
             }
             
+			if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
+            {
+                btnDelete.Visible = false;
+            }
+			
         }
 
         private void EnableArticulationInProcessButtons(int selectedStage, int userStageID)

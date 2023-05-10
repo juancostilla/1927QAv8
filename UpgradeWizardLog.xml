@@ -4750,7 +4750,6 @@
   <event action="Analyze" type="Success" name="ITPI.JSTranscriptPDFReader" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\ITPI.JSTranscriptPDFReader\ITPI.JSTranscriptPDFReader.csproj" />
   <event action="Analyze" type="Success" name="norco-update-dev" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\norco-update-dev.sln" />
   <event action="Upgrade" type="Success" name="Assembly References" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\ems-app\ems_app.csproj" />
-  <event action="Upgrade" type="Success" name="Binary References" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\ems-app\bin\" />
   <event action="Upgrade" type="Success" name="ems_app" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\ems-app\ems_app.csproj" />
   <event action="Upgrade" type="Success" name="norco-update-dev" path="C:\Users\pedro\source\repos\CPL - Map Version 2\Credit for Prior Learning - MAP Version 2\norco-update-dev.sln" />
 </log>
