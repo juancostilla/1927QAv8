@@ -68,11 +68,12 @@
                         <div class="col-8">
                             <p style="font-weight:bold; margin-top:5px;"> Upload Feature Requirements: </p>
                             <ul style="list-style:none;padding-left:0;">
-                                <li>1. JST must have a summary page and must be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a></li>
-                                <li>2. File size must not exceed 4MB. </li>
-                                <li>3. Any information added or removed from the summary page may result in an error.</li>
-                                <li>4. Files containing visibly faded or altered text may result in an error.</li>
-                                <li>5. It is recommended to upload no more than five (5) JST(s) at the time.</li>
+                                <li>1. JST must have a summary page and any information added or removed from the summary page may result in an error.</li>
+                                <li>2. File size must not exceed 4MB.</li>
+                                <li>3. It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
+                                <li>4. Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>
+                                <li>5. Image files are not redacted; please ensure that the image file doesn’t contain any sensitive information.</li>                                
+                                <li>6. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                             </ul>
                             <ul style="display:none;">
                                 <li>Click on the "Select" button to upload Joint Services Transcript (JST) document(s). Then, click "Complete Upload".</li>
@@ -280,7 +281,8 @@
                         </HeaderTemplate>
                         <ItemTemplate>
                             <div id="divDocUpload" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
+                                <i aria-hidden="true" style="font-size: 2em;"></i>
+                                <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>--%>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
