@@ -33,16 +33,23 @@ namespace ems_app.modules.security
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-                if ((bool)Session["SuperUser"])
-                {
-                    rchkSuperUser.Visible = true;
-                    rchkDistrictAdministrator.Visible = true;
-                }
-                if ((bool)Session["DistrictAdministrator"])
-                {
-                    rchkDistrictAdministrator.Visible = true;
-                }
 
+                if (Session["CollegeID"].ToString() != "1" )
+                {
+                    rchkSuperUser.Visible = false;
+                    rchkDistrictAdministrator.Visible = false;
+                } else
+                {
+                    if ((bool)Session["SuperUser"])
+                    {
+                        rchkSuperUser.Visible = true;
+                        rchkDistrictAdministrator.Visible = true;
+                    }
+                    if ((bool)Session["DistrictAdministrator"])
+                    {
+                        rchkDistrictAdministrator.Visible = true;
+                    }
+                }
             }
         }
 
@@ -99,7 +106,6 @@ namespace ems_app.modules.security
                 toggleUserRoles(userID);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
-
             }
         }
 
