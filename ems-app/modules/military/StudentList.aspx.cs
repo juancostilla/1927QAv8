@@ -72,7 +72,7 @@ namespace ems_app.modules.military
             string msg = "";
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
-			List<string> veteransSkippedDueToImages = new List<string>();
+			List<string> veteransWithImages = new List<string>();
             List<string> veteransWithErrors = new List<string>();
             List<string> veteransSuccessful = new List<string>();
 
@@ -92,10 +92,10 @@ namespace ems_app.modules.military
                             // The challenge is that the user may upload a mix of images and pdfs, so we need to decide how to handle these.
                             validPdfFormat = pdf.IsValidPDFFormat(streamJST);
 
-                            if (!validPdfFormat)
-                            {
-                                images.Add(uploadedFile.GetName()); // 2022-11-28
-                            }
+                            //if (!validPdfFormat)
+                            //{
+                            //    images.Add(uploadedFile.GetName()); // 2022-11-28
+                            //}
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 try
@@ -106,10 +106,13 @@ namespace ems_app.modules.military
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
                                     //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
 
-                                    // save records if not an image
-                                    if (validPdfFormat)
-                                    {                                  
-										if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                    // save records, parse images but collect names of veterans with image JST's
+                                    if (!validPdfFormat)
+                                    {
+                                        images.Add(uploadedFile.GetName()); // 2022-11-28
+                                        veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                    }
+                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
 										{
 											crs = pdfreader.SummaryCourseList;
 											AddVeteran(pdfreader);
@@ -128,14 +131,14 @@ namespace ems_app.modules.military
                                             //}
                                             veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
                                         }
-                                    }
-                                    else
-                                    {
-                                        veteransSkippedDueToImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                    //}
+                                   // else
+                                   // {
+                                   //     veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
 																						 
 																																																																						 
 										   
-                                   }
+                                   //}
                                 }
                                 catch (Exception ex)
                                 {
@@ -181,8 +184,8 @@ namespace ems_app.modules.military
                                 //stream.Read(fileByes, 0, fileByes.Length);
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
-                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                         " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],IsValidPdfFormat)" +
+                                                         " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @IsValidPdfFormat)", conn);
                                     conn.Open();
                                     cmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
                                     cmd.Parameters.AddWithValue("@FileDescription", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
@@ -191,6 +194,7 @@ namespace ems_app.modules.military
                                     //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                     cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                     cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                    cmd.Parameters.AddWithValue("@IsValidPdfFormat", validPdfFormat);
                                     try
                                     {
                                         if (conn.State == ConnectionState.Open)
@@ -229,15 +233,15 @@ namespace ems_app.modules.military
                         if (JstProcessCount == 1)
                         {
                             rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File was loaded successfully.</strong><br/>" +
-                            $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+                            $"{ string.Join(";<br/> ", veteransSuccessful)}";
+                            //rnStudentIntake.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                         }
                         else
                         {
                             rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST Files were loaded successfully.</strong><br/>" +
-                            $"{ string.Join(";<br/> ", veteransSuccessful)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+                            $"{ string.Join(";<br/> ", veteransSuccessful)}";
+                            //rnStudentIntake.Text += $" <br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                         }
                     }
@@ -264,35 +268,43 @@ namespace ems_app.modules.military
                                 
                     }
 
-
                     if (images.Count > 0)
                     {
                         if (images.Count == 1)
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST file was an image and not uploaded and a student profile was not created.</strong><br/> Note that image files cannot be accurately parsed.<br/> " +
-                            $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/>There are two options for this student:";
-                            rnStudentIntake.Text += $" <br/> 1.	Upload an original PDF version of the JST (see " + link + " to obtain a JST).";
-                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
+                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST file was an image file rather than an original PDF.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithImages)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>";
+                            rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                            rnStudentIntake.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                            rnStudentIntake.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
+                            rnStudentIntake.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                         }
                         else
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were images and not uploaded and student profiles were not created.</strong><br/> Note that image files cannot be accurately parsed.<br/> " +
-                            $"{string.Join(";<br/> ", veteransSkippedDueToImages)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/>There are two options for these students:";
-                            rnStudentIntake.Text += $" <br/> 1.	Upload original PDF versions of the JST's (see " + link + " to obtain a JST).";
-                            rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the students; Click on the pencil icon to edit the student records; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary pages.";
+                            rnStudentIntake.Text += $" <br/><br/><strong> {images.Count.ToString()} JST Files were image files rather than original PDF's.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithImages)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>";
+                            rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                            rnStudentIntake.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                            rnStudentIntake.Text += $" <li>The files were uploaded and caution icons " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " were added to Step 1 for the students.</li>";
+                            rnStudentIntake.Text += $" <li>Please review JSTs and Student Information pages and manually add missing credit recommendations if needed.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST's (" + link + ") and reupload the JST's. </strong>";
                         }
                     }
 
-                    
+                    if (JstProcessCount > 0)
+                    {
+                        rnStudentIntake.Text += $" <br/><br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+                    }
 
-                    // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
+                        // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
 
-                    //{
-                    //    msg += "It looks like you are attempting to create a duplicate student record.";   
-                    //}   
-                    rgStudents.Rebind();
+                        //{
+                        //    msg += "It looks like you are attempting to create a duplicate student record.";   
+                        //}   
+                        rgStudents.Rebind();
                     rgCreditRecommendations.Rebind();
                     rnStudentIntake.Show();
                 }
@@ -642,13 +654,32 @@ namespace ems_app.modules.military
                 if (lk != null)
                     lk.Visible = chk.Checked;
 
-                if (((DataRowView)e.Item.DataItem)["DocUpload"].ToString() == "True")
+                HtmlControl divDocUpload = (HtmlControl)dataItem.FindControl("divDocUpload");
+                if (divDocUpload != null)
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divDocUpload");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    if (((DataRowView)e.Item.DataItem)["DocUpload"].ToString() == "True")
+                    {
+                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            divDocUpload.Style.Add("color", "yellow");
+                            divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            divDocUpload.Attributes.Add("title", "Image file uploaded");
+                        }
+                        else
+                        {
+                            divDocUpload.Style.Add("color", "green");
+                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                        }
+                    }
+                    else
+                    {
+                        divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        divDocUpload.Attributes.Add("title", "No file uploaded");
+                    }
                 }
+                
+
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
                     HtmlControl div = (HtmlControl)dataItem.FindControl("divEdPlan");
