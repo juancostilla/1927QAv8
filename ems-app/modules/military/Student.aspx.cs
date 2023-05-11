@@ -87,7 +87,21 @@ namespace ems_app.modules.military
                 {
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
-                        divDocUpload.Style.Add("color", "green");
+                        DataRow dr = dt.Rows[0];
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            divDocUpload.Style.Add("color", "yellow");
+                            divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            divDocUpload.Attributes.Add("title", "Image file uploaded");
+                        }
+                        else
+                        {
+                            divDocUpload.Style.Add("color", "green");
+                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                        }
+
+                        //divDocUpload.Style.Add("color", "green");
                     }
                     else
                     {
@@ -826,38 +840,37 @@ namespace ems_app.modules.military
                                 string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                                 rnStudent.Text = "";
 
-                                // save records if not an image
-                                if (validPdfFormat)
+                                // save records
+                                if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
                                 {
-                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                    crs = pdfreader.SummaryCourseList;
+                                    LoadACECourses(crs);
+                                    LoadCreditRecommendations(crs);
+                                    jstLooksGood = true;
+                                    rnStudent.Text = $"<strong>JST File loaded successfully.</strong><br/>";
+
+                                    if (!validPdfFormat)
                                     {
-                                        crs = pdfreader.SummaryCourseList;
-                                        LoadACECourses(crs);
-                                        LoadCreditRecommendations(crs);
-                                        jstLooksGood = true;
-                                        rnStudent.Text = $"<strong>JST File loaded successfully.</strong><br/>";
-                                        rnStudent.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
-                                        //rnStudent.Text = $"<strong>JST File loaded successfully.</strong> -" + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs";
-                                        rnStudent.Show();
+                                        rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
+                                        rnStudent.Text += $" <br/>Image files cannot be reliably parsed and may result in incomplete or incorrect results.";
+                                        rnStudent.Text += $" <br/>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.";
+                                        rnStudent.Text += $" <br/>Please review the results and make any corrections needed.";
+                                        rnStudent.Text += $" <br/><strong>Image files are not redacted; please ensure that the image file doesn’t contain any sensitive information</strong>";
+                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                            
                                     }
-                                    else
-                                    {
-                                        rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
-                                        rnStudent.Text += $" <br/>There are two options for this student:";
-                                        rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
-                                        rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
-                                        rnStudent.Show();
-                                    }
+                                    rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+
                                 }
                                 else
                                 {
-                                    rnStudent.Text = $"<strong>JST file was an image and not uploaded and a student profile was not created.</strong><br/> Note that image files cannot be accurately parsed.<br/>";
+                                    rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
                                     rnStudent.Text += $" <br/>There are two options for this student:";
                                     rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                     rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
-                                    rnStudent.Show();
                                 }
 
+                                rnStudent.Show();
                             }
                             if (jstLooksGood)
                             {
@@ -869,8 +882,8 @@ namespace ems_app.modules.military
                                     streamJST.Read(fileByes, 0, fileByes.Length);
                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                     {
-                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID])" +
-                                                             " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid)", conn);
+                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID],IsValidPdfFormat)" +
+                                                             " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid,@IsValidPdfFormat)", conn);
 
                                         conn.Open();
                                         cmd.Parameters.AddWithValue("@FileName", e.File.FileName.Replace(",", "_").Replace(";", "_"));
@@ -880,6 +893,8 @@ namespace ems_app.modules.military
                                         cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                         cmd.Parameters.AddWithValue("@Field", "student_joint_services");
                                         cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
+                                        cmd.Parameters.AddWithValue("@IsValidPdfFormat", validPdfFormat);
+
                                         if (conn.State == ConnectionState.Open)
                                         {
                                             conn.Close();
@@ -1411,7 +1426,7 @@ namespace ems_app.modules.military
                 }
                 rgVeteranOccupations.DataBind();
                 rgMilitaryCredits.DataBind();
-                racbAceExhibit.Entries.Clear();
+				racbAceExhibit.Entries.Clear();							   
             }
             catch (Exception)
             {
