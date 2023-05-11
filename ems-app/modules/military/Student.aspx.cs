@@ -847,15 +847,16 @@ namespace ems_app.modules.military
                                     LoadACECourses(crs);
                                     LoadCreditRecommendations(crs);
                                     jstLooksGood = true;
-                                    rnStudent.Text = $"<strong>JST File loaded successfully.</strong><br/>";
+                                    rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
 
                                     if (!validPdfFormat)
                                     {
                                         rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
-                                        rnStudent.Text += $" <br/>Image files cannot be reliably parsed and may result in incomplete or incorrect results.";
-                                        rnStudent.Text += $" <br/>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.";
-                                        rnStudent.Text += $" <br/>Please review the results and make any corrections needed.";
-                                        rnStudent.Text += $" <br/><strong>Image files are not redacted; please ensure that the image file doesn’t contain any sensitive information</strong>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>";
+                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                                        rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                                        rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
+                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                             
                                     }

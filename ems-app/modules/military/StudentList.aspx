@@ -56,7 +56,7 @@
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-        <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="400px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
+        <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
         <div class="row text-center">
@@ -70,10 +70,10 @@
                             <ul style="list-style:none;padding-left:0;">
                                 <li>1. JST must have a summary page and any information added or removed from the summary page may result in an error.</li>
                                 <li>2. File size must not exceed 4MB.</li>
-                                <li>3. It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
-                                <li>4. Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>
-                                <li>5. Image files are not redacted; please ensure that the image file doesn’t contain any sensitive information.</li>                                
-                                <li>6. It is recommended to upload no more than five (5) JST(s) at the time.</li>
+                                <li>3. It is recommended to upload no more than five (5) JST(s) at the time.</li>
+                                <li>4. It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
+                                <li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>
+                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>                                    
                             </ul>
                             <ul style="display:none;">
                                 <li>Click on the "Select" button to upload Joint Services Transcript (JST) document(s). Then, click "Complete Upload".</li>
@@ -81,6 +81,7 @@
                                 <li>To add a student manually, click "New Student". </li>
                                 <li>To edit a student's information, click on the "Edit Student" icon within the table below.</li>
                             </ul>
+
                         </div>
 <%--                         <div class="col-4">
                              <div class="d-flex justify-content-center align-items-center m-3" >
