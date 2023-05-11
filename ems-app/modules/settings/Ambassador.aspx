@@ -31,6 +31,7 @@
         .rbShowAll {
             padding: 5px !important;
         }
+
         .checkboxStage label {
             display: none !important;
         }
@@ -310,23 +311,25 @@
                                 Allow Faculty Notification where Faculty of sister college gets notified
                             </p>
                         </asp:Panel>
-						<div style="display:none;">							   
-                        <p>
+                        
+                            <div style="display:none;">
+                                <p>
                             <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
-                            Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.
-                        </p>
+                            Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.</p>
+                            </div>
+                        
                         <p>
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
-                             Allow Email Batch Notification
+                            Allow Email Batch Notification
                         </p>
-                         <asp:Panel ID="pnlSendEmailButton" runat="server">
+                        <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p>
-                               <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
-                         </asp:Panel>
-                        
+                        </asp:Panel>
 
-<%--                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"
+
+                        <%--                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"
                             Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
                         </telerik:RadNotification>--%>
 
@@ -924,23 +927,6 @@
                     </telerik:RadPanelBar>
                 </div>
             </telerik:RadWizardStep>
-            <telerik:RadWizardStep Title="Resources Outline" CssClass="resources-outline" ID="rwStep4">
-                <div>
-                    <img src="../../Common/images/Portal Sign Up Step 1.png" alt="Portal Sign Up Step 1" id="imgSignUp1" class="SignUpImageMargin" />
-                </div>
-                <div>
-                    <img src="../../Common/images/Portal Sign Up Step 2.png" alt="Portal Sign Up Step 2" id="imgSignUp2" class="SignUpImageMargin" />
-                </div>
-                <div>
-                    <img src="../../Common/images/Portal Sign Up Step 3.png" alt="Portal Sign Up Step 3" id="imgSignUp3" class="SignUpImageMargin" />
-                </div>
-                <div>
-                    <img src="../../Common/images/Portal Sign Up Step 4.png" alt="Portal Sign Up Step 4" id="imgSignUp4" class="SignUpImageMargin" />
-                </div>
-                <div>
-                    <img src="../../Common/images/Portal Sign Up Step 5.png" alt="Portal Sign Up Step 5" id="imgSignUp5" class="SignUpImageMargin" />
-                </div>
-            </telerik:RadWizardStep>
 
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
                 <p>MAP Cohort 2022 registration form completed.</p>
@@ -987,7 +973,7 @@
 
             }
 
-            
+
         }
     </script>
 </asp:Content>
