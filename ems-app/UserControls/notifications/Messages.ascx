@@ -65,7 +65,7 @@
                         <Tabs>
                             <telerik:RadTab Text="Inbox" Value="inbox" Width="100px"></telerik:RadTab>
                             <telerik:RadTab Text="Reviewed" Value="reviewed" Width="100px" Visible="false"></telerik:RadTab>
-                            <telerik:RadTab Text="Sent" Value="sent" Width="100px" Visible="true"></telerik:RadTab>
+                            <telerik:RadTab Text="Sent" Value="sent" Width="100px" Visible="false"></telerik:RadTab>
                             <telerik:RadTab Text="Archive" Value="deleted" Width="100px"></telerik:RadTab>
                         </Tabs>
                     </telerik:RadTabStrip>
