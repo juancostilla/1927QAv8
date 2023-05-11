@@ -230,7 +230,7 @@
                                 <div class="col-sm-6">
                                     <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help"></telerik:RadCheckBox>
                                 </div>
-                                <div class="col-sm-4">
+                                <div class="col-sm-6">
                                     <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district"></telerik:RadCheckBox>
                                 </div>
                             </div>
