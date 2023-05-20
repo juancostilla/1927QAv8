@@ -61,8 +61,21 @@
             <asp:HiddenField ID="hfOnlyImplemented" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfBySubjectCourseCIDNumber" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfArticulations" runat="server" ClientIDMode="Static" />
-            <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="0" Width="350" Height="150" Title="" EnableRoundedCorners="true" Animation="Fade" AnimationDuration="3">
-            </telerik:RadNotification>
+
+             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Title="NOTICE" TitleIcon="info"
+                    VisibleOnPageLoad="false" AutoCloseDelay="0" ShowCloseButton="true" 
+                    Position="Center" Height="180" Width="550"
+                    EnableRoundedCorners="true" EnableShadow="true">
+                    <ContentTemplate>
+                        <div class="mt-4 mb-3 d-flex justify-content-center" style="padding: 10px 20px">
+                            One or more articulations you are attempting to adopt have already been adopted. Please review your selection and try again.
+                        </div>
+                        <div class="d-flex justify-content-center" style="text-align: center; padding: 10px 0px"> 
+                            <telerik:RadButton ID="btnOk" runat="server" AutoPostBack="false" Text="Dismiss" OnClientClicked="OnClientClicked" PostBackUrl="~/modules/popups/AdoptArticulations.aspx" NavigateUrl="~/modules/popups/AdoptArticulations.aspx"></telerik:RadButton>
+                        </div>
+                    </ContentTemplate>
+                </telerik:RadNotification>
+
             <div style="padding: 15px;">
                 <div class="row">
                     <asp:SqlDataSource runat="server" ID="sqlArticulations" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
@@ -240,6 +253,11 @@
         }
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
+        }
+        function OnClientClicked(sender, args) {
+            var notification = $find("<%=rnMessage.ClientID %>");
+            notification._close(true);
+            CloseModal();
         }
     </script>
 </body>
