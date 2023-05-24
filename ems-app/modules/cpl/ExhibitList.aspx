@@ -11,7 +11,7 @@
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false"></telerik:RadWindowManager>
         <h2>CPL Exhibits</h2>
-        <p class="alert alert-warning mt-3" style="text-align:center;font-weight:bold">*** Beta Release ***</p>
+        <%--<p class="alert alert-warning mt-3" style="text-align:center;font-weight:bold">*** Beta Release ***</p>--%>
         <br />
         <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT T.Description, E.* FROM [dbo].[CPLExhibit] E JOIN [CPLExhibitType] T ON E.CPLType = T.ID WHERE E.CollegeID = @CollegeID" DeleteCommand="DELETE FROM [CPLExhibit] WHERE ID = @ID" DeleteCommandType="Text">
             <SelectParameters>

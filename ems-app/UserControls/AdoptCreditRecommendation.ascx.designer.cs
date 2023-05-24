@@ -186,6 +186,24 @@ namespace ems_app.UserControls
         protected global::System.Web.UI.WebControls.SqlDataSource sqlRoles;
 
         /// <summary>
+        /// hh2AdoptArticulations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl hh2AdoptArticulations;
+
+        /// <summary>
+        /// rttAdoptArticulations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip rttAdoptArticulations;
+
+        /// <summary>
         /// cboCriteria control.
         /// </summary>
         /// <remarks>

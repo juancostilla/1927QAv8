@@ -73,7 +73,7 @@
                                 <li>3. It is recommended to upload no more than five (5) JST(s) at the time.</li>
                                 <li>4. It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
                                 <li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>
-                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>                                    
+                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>
                             </ul>
                             <ul style="display:none;">
                                 <li>Click on the "Select" button to upload Joint Services Transcript (JST) document(s). Then, click "Complete Upload".</li>
@@ -81,7 +81,6 @@
                                 <li>To add a student manually, click "New Student". </li>
                                 <li>To edit a student's information, click on the "Edit Student" icon within the table below.</li>
                             </ul>
-
                         </div>
 <%--                         <div class="col-4">
                              <div class="d-flex justify-content-center align-items-center m-3" >
@@ -109,7 +108,6 @@
                         </div>
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
-                    <%--<div id="divCompleteUpload" class="row col-md-12 complete"  runat="server">--%>
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px"></telerik:RadButton>
                     </div>
@@ -178,7 +176,7 @@
             </ClientSettings>
             <GroupingSettings CaseSensitive="false" />
             <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false">
-              <CommandItemTemplate>
+                <CommandItemTemplate>
                     <asp:LinkButton ID="lknRefresh" runat="server" CommandName="Refresh" class="t-button t-button-icontext rgActionButton rgRefresh t-ripple-effect">
                         <span class="t-font-icon rgIcon rgRefreshIcon"></span>
                         <span class="t-text rgButtonText">Refresh</span>
@@ -186,13 +184,15 @@
                             <span class="t-ripple" style="background-color: rgb(69, 90, 100); width: 222px; height: 222px; transform: translate(-50%, -50%) translate(54px, 32px);"></span>
                         </span>
                     </asp:LinkButton>
-               <%--       <asp:LinkButton ID="lknNew" runat="server" CommandName="NewStudent" class="t-button t-button-icontext rgActionButton rgAdd t-ripple-effect" ToolTip="Click here to manually add a student">
+                    <%--
+                    <asp:LinkButton ID="lknNew" runat="server" CommandName="NewStudent" class="t-button t-button-icontext rgActionButton rgAdd t-ripple-effect" ToolTip="Click here to manually add a student">
                         <span class="t-font-icon rgIcon rgAddIcon"></span>
                         <span class="t-text rgButtonText"><b>New Student</b></span>
                         <span class="t-ripple-container">
                             <span class="t-ripple" style="background-color: rgb(69, 90, 100); width: 276px; height: 276px; transform: translate(-50%, -50%) translate(40px, 29px);"></span>
                         </span>
-                    </asp:LinkButton>--%>
+                    </asp:LinkButton>
+                    --%>
                 </CommandItemTemplate>
                 <Columns>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon.">
@@ -209,7 +209,7 @@
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                             <%--<asp:LinkButton runat="server" ToolTip="Edit student" CommandName="btnEditStudent"  ID="btnEditStudent" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' />--%>
-                        </ItemTemplate>
+                        </ItemTemplate> 
                     </telerik:GridTemplateColumn>
 
                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
@@ -314,7 +314,7 @@
                     <telerik:GridTemplateColumn UniqueName="Analysis" DataField="Analysis" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
                         <HeaderTemplate>
                             <div class="rotated">
-                                Articulate
+                                Analysis
                             </div>
                         </HeaderTemplate>
                         <ItemTemplate>
@@ -326,7 +326,7 @@
                     <telerik:GridTemplateColumn UniqueName="Applied" DataField="Applied" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
                         <HeaderTemplate>
                             <div class="rotated">
-                                CRs Reviewed
+                                CRs Revd
                             </div>
                         </HeaderTemplate>
                         <ItemTemplate>

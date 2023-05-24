@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Reporting;
 using Telerik.Web.UI;
 
 namespace ems_app.modules.security
@@ -324,5 +326,40 @@ namespace ems_app.modules.security
             }
             rgUsers.DataBind();
         }
+
+        protected void sqlUserRoles_Inserted(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            if (e.Exception == null && e.AffectedRows > 0)
+            {
+                int id = (int)e.Command.Parameters["@InsertedID"].Value;
+                pnlUserSubjects.Visible = false;
+                if (GetRoleName(id) == "Faculty")
+                {
+                    pnlUserSubjects.Visible = true;
+                }
+                rgUserSubjects.DataBind();
+            }
+        }
+
+        public static string GetRoleName(int role_user_id)
+        {
+            string result = string.Empty;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT r.RoleName FROM ROLES_USER ru JOIN ROLES R ON ru.RoleID = R.RoleID WHERE RoleUserID = {role_user_id};";
+                    result = ((string)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
     }
 }

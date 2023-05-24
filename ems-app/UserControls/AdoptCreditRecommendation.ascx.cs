@@ -438,5 +438,19 @@ namespace ems_app.UserControls
             }
             rgOtherCollegeArticulations.MasterTableView.ExportToExcel();
         }
+
+        protected void rgArticulations_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem )
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
+                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                hp.Text = item["Title"].Text;
+                HyperLink hpAceID = (HyperLink)item.FindControl("hlAceExhibit");
+                hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                hpAceID.Text = item["AceID"].Text;
+            }
+        }
     }
 }

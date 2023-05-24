@@ -358,7 +358,7 @@ namespace ems_app.modules.military
                         }
                         rtbTransferDestination.Text = dt.Rows[0].ItemArray[9].ToString().Trim();
                         txtNotes.Text = dt.Rows[0].ItemArray[10].ToString().Trim();
-						rsbOptOut.Checked = Convert.ToBoolean(dt.Rows[0].ItemArray[11].ToString());
+                        rsbOptOut.Checked = Convert.ToBoolean(dt.Rows[0].ItemArray[11].ToString());
                         pnlMilitaryCredits.Visible = true;
                         if (rsbOptOut.Checked == true)
                         {
@@ -825,6 +825,7 @@ namespace ems_app.modules.military
                         List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
                         bool validPdfFormat = false;
                         // Identify if it is JST("1") or another type of file
+
                         if (htypeDocto.Value == "1")
                         {
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
@@ -858,7 +859,7 @@ namespace ems_app.modules.military
                                         rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
                                         rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                            
+
                                     }
                                     rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
@@ -917,12 +918,13 @@ namespace ems_app.modules.military
 
                                 }
                             }
-							rgMilitaryCredits.DataBind();
+                            rgMilitaryCredits.DataBind();
                         }
                         else
                         {
                             byte[] fileByes = new byte[stream.Length];
                             stream.Read(fileByes, 0, fileByes.Length);
+
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1021,7 +1023,7 @@ namespace ems_app.modules.military
             //}
         }
 
-        public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c )
+        public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c)
         {
             DataSet ds = new DataSet();
             string sql = $"select * from fn_GetAceIDbyCourseDate('{c.AceID}','{c.CourseDate}','{c.CourseVersion}');";
@@ -1036,14 +1038,10 @@ namespace ems_app.modules.military
                     c.CourseDate = Convert.ToDateTime(dr["TeamRevd"].ToString());
                     c.CourseVersion = dr["VersionNumber"].ToString();
                 }
-					   
-				 
-									   
-				 
             }
-						  
         }
-        //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)
+
+        //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate)
         //{
         //    string result = "";
         //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1052,7 +1050,7 @@ namespace ems_app.modules.military
         //        connection.Open();
         //        try
         //        {
-        //            cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}','{_CourseVersion}')) A;";
+        //            cmd.CommandText = $"select TeamRevd from (select TeamRevd from fn_GetAceIDbyCourseDate('{_AceID}','{_TeamRevDate}')) A;";
         //            //result = ((string)cmd.ExecuteScalar());
         //            result = cmd.ExecuteScalar().ToString();
         //        }
@@ -1101,10 +1099,6 @@ namespace ems_app.modules.military
                         //else 
                         if (item.Credit == 1)
                         {
-													   
-						 
-												  
-						 
                             credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
                         }
                         else
@@ -1118,8 +1112,6 @@ namespace ems_app.modules.military
                             "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
                             "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
 
-
-
                             conn.Open();
 
                             cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
@@ -1128,7 +1120,7 @@ namespace ems_app.modules.military
                             cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                             cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
                             cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-							cmd.Parameters.AddWithValue("@Level", item.Level);
+                            cmd.Parameters.AddWithValue("@Level", item.Level);
                             int count = cmd.ExecuteNonQuery();
                         }
                     }
@@ -1419,7 +1411,8 @@ namespace ems_app.modules.military
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value.Trim());
+                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value.Trim().Split('|')[0]);
+                            cmd.Parameters.AddWithValue("@CriteriaID", racbAceExhibit.Entries[i].Value.Trim().Split('|')[1]);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
                         }
@@ -1429,8 +1422,9 @@ namespace ems_app.modules.military
                 rgMilitaryCredits.DataBind();
                 racbAceExhibit.Entries.Clear();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                String message = ex.Message;
             }
 
         }
@@ -1811,7 +1805,7 @@ namespace ems_app.modules.military
                 rnElegibleCredits.Show();
             }
         }
-		protected void btnDeleteExhibit_Click(object sender, EventArgs e)
+        protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
             sqlVeteranOccupations.Delete();
             rgVeteranOccupations.Rebind();
@@ -2080,7 +2074,6 @@ namespace ems_app.modules.military
             }
             rlvDocuments.DataBind();
         }
-
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
             var creds = hfCriteria.Value.ToString().Split(',').Length;
@@ -2102,12 +2095,12 @@ namespace ems_app.modules.military
                         }
                         else
                         {
-                           //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
+                            //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
                             var unit_id = "0";
                             if (rbcUnits.SelectedValue == "")
                             {
                                 rbcUnits.DataBind();
-                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value: "0" ;
+                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
                             }
                             else
                             {

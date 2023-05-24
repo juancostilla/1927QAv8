@@ -4340,6 +4340,9 @@
     <Compile Include="modules\document\Download.ashx.cs">
       <DependentUpon>Download.ashx</DependentUpon>
     </Compile>
+    <Compile Include="modules\document\DownloadExhibit.ashx.cs">
+      <DependentUpon>DownloadExhibit.ashx</DependentUpon>
+    </Compile>
     <Compile Include="modules\faculty\ArticulationsPendingToReview.aspx.cs">
       <DependentUpon>ArticulationsPendingToReview.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4628,6 +4631,13 @@
     </Compile>
     <Compile Include="modules\popups\ConfirmDownload.aspx.designer.cs">
       <DependentUpon>ConfirmDownload.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDownloadExhibit.aspx.cs">
+      <DependentUpon>ConfirmDownloadExhibit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDownloadExhibit.aspx.designer.cs">
+      <DependentUpon>ConfirmDownloadExhibit.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
@@ -5431,6 +5441,7 @@
     <Content Include="modules\popups\ConfirmAdoptCreditRecommendations.aspx" />
     <Content Include="modules\popups\ConfirmDenyArticulation.aspx" />
     <Content Include="modules\popups\ConfirmDownload.aspx" />
+    <Content Include="modules\popups\ConfirmDownloadExhibit.aspx" />
     <Content Include="modules\popups\CreateArticulation.aspx" />
     <Content Include="modules\popups\CreditRecommendations.aspx" />
     <Content Include="modules\popups\EmailVeteranLetter.aspx" />
@@ -6475,6 +6486,7 @@
     <Content Include="Common\vendors\fontawesome\webfonts\fa-v4compatibility.ttf" />
     <Content Include="Common\vendors\fontawesome\webfonts\fa-v4compatibility.woff2" />
     <Content Include="modules\document\Download.ashx" />
+    <Content Include="modules\document\DownloadExhibit.ashx" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP.pubxml" />
@@ -6594,7 +6606,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

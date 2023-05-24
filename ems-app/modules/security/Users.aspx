@@ -23,7 +23,7 @@
             <asp:Parameter Name="Id" Type="Int32" />
         </UpdateParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlUserRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommandType="StoredProcedure" DeleteCommand="spROLES_USER_Delete" InsertCommandType="StoredProcedure" InsertCommand="spROLES_USER_Insert" SelectCommandType="StoredProcedure" SelectCommand="spROLES_USER_GetByUserID">
+    <asp:SqlDataSource ID="sqlUserRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommandType="StoredProcedure" DeleteCommand="spROLES_USER_Delete" InsertCommandType="Text" InsertCommand="IF NOT EXISTS (SELECT * FROM ROLES_USER WHERE UserID = @UserID AND RoleID = @RoleID) BEGIN INSERT INTO ROLES_USER(UserID, RoleID, DefaultRole) VALUES (@UserID, @RoleID, @DefaultRole) END SET @InsertedID = SCOPE_IDENTITY()" SelectCommandType="StoredProcedure" SelectCommand="spROLES_USER_GetByUserID" OnInserted="sqlUserRoles_Inserted">
         <DeleteParameters>
             <asp:Parameter Name="RoleUserId" Type="Int32" />
         </DeleteParameters>
@@ -31,6 +31,7 @@
             <asp:ControlParameter Name="UserID" ControlID="hfUserID" PropertyName="Value" Type="Int32" />
             <asp:Parameter Name="RoleID" Type="Int32" />
             <asp:Parameter Name="DefaultRole" Type="Boolean" DefaultValue="false" />
+            <asp:Parameter Name="InsertedID" Type="Int32" Direction="Output"></asp:Parameter>
         </InsertParameters>
         <SelectParameters>
             <asp:ControlParameter Name="UserID" ControlID="hfUserID" PropertyName="Value" Type="Int32" />
@@ -259,7 +260,7 @@
                             </div>--%>
                         <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
                             <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
-                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles">
+                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" >
                                 <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">

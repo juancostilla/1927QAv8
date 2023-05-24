@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
+using System.IO.Pipes;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -13,14 +15,19 @@ namespace ems_app.modules.cpl
 {
     public partial class Exhibits : System.Web.UI.Page
     {
+        int fileId;
+        byte[] fileData;
+        string fileName;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 pnlExhibit.Visible = false;
+                pnlDocuments.Visible = false;
                 rtEstimatedHours.Enabled = false;
                 rtEndDate.Visible = false;
                 rtAceID.Visible = false;
+                divMAPCID.Visible = false;
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 if (Request["ID"] != null)
                 {
@@ -45,13 +52,16 @@ namespace ems_app.modules.cpl
             rtEstimatedHours.Enabled = true;
             rtUniformTitle.Enabled = false;
             rtTitleCode.Visible = false;
+            rtbNotes.Enabled = true;
             rtCPLType.Visible = false;
-            rtVersion.Visible = false;
+            rtVersion.Visible = true;
             rtAceID.Visible = true;
             var url = $"'../reports/CPLExhibits.aspx?ExhibitID={hfExhibitID.Value}&CollegeID={hfCollegeID.Value}'";
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
             rbUpdate.Text = "Update";
+            pnlDocuments.Visible = true;
+            divMAPCID.Visible = true;
         }
 
         private void NewExhibit()
@@ -220,7 +230,9 @@ namespace ems_app.modules.cpl
                         rtCPLName.Text = row["CPLName"].ToString();
                         rtUniformTitle.Text = row["Uniformtitle"].ToString();
                         rtLocalTitle.Text = row["LocalTitle"].ToString();
+                        rtbNotes.Text = row["Notes"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
+                        rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
                         rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
                         if (row["EndDate"].ToString() != "")
@@ -272,12 +284,14 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
+                    cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@CPLName", rtCPLName.Text == "" ? null : rtCPLName.Text));
                     cmd.Parameters.Add(new SqlParameter("@UniformTitle", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@LocalTitle", rtLocalTitle.Text == "" ? null : rtLocalTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@VersionNumber", rtVersion.Text == "" ? null : rtVersion.Text));
                     cmd.Parameters.Add(new SqlParameter("@Revision", rtRevision.Text == "" ? null : rtRevision.Text));
                     cmd.Parameters.Add(new SqlParameter("@EstimatedUnits", rtEstimatedHours.Text == "" ? null : rtEstimatedHours.Text.Trim()));
+                    cmd.Parameters.Add(new SqlParameter("@Notes", rtbNotes.Text == "" ? null : rtbNotes.Text));
                     cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
@@ -304,12 +318,14 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
+                    cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@CPLName", rtCPLName.Text == "" ? null : rtCPLName.Text));
                     cmd.Parameters.Add(new SqlParameter("@UniformTitle", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@LocalTitle", rtLocalTitle.Text == "" ? null : rtLocalTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@VersionNumber", rtVersion.Text == "" ? null : rtVersion.Text));
                     cmd.Parameters.Add(new SqlParameter("@Revision", rtRevision.Text == "" ? null : rtRevision.Text));
                     cmd.Parameters.Add(new SqlParameter("@EstimatedUnits", rtEstimatedHours.Text == "" ? null : rtEstimatedHours.Text));
+                    cmd.Parameters.Add(new SqlParameter("@Notes", rtbNotes.Text == "" ? null : rtbNotes.Text));
                     cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@ID", hfExhibitID.Value);
                     cmd.ExecuteNonQuery();
@@ -353,6 +369,94 @@ namespace ems_app.modules.cpl
         protected void rgCreditRecommendations_ItemUpdated(object sender, GridUpdatedEventArgs e)
         {
             GetExhibit(hfExhibitID.Value);
+        }
+
+        protected void rgCPLExhibitDocs_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            GridDataItem viewItem = e.Item as GridDataItem;
+            if (e.CommandName == "Delete")
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("DELETE FROM [CPLExhibitDocuments] WHERE id = @id", conn);
+                    conn.Open();
+                    cmd.Parameters.AddWithValue("@id", viewItem["id"].Text);
+                    try
+                    {
+                        if (conn.State == ConnectionState.Open)
+                        {
+                            conn.Close();
+                        }
+                        conn.Open();
+                        cmd.ExecuteScalar();
+                        rgCPLExhibitDocs.DataBind();
+                        RadWindowManager1.RadAlert("Document deleted", 330, 180, "Delete document", null);
+                    }
+                    catch (Exception ex)
+                    {
+                        RadWindowManager1.RadAlert(ex.Message, 330, 180, "Alert", null);
+                        Console.WriteLine(ex.Message);
+                    }
+                    conn.Close();
+                }
+            }
+            if (e.CommandName == "Download")
+            {
+                var id = viewItem["id"].Text;
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", $"window.open('/modules/popups/ConfirmDownloadExhibit.aspx?ID={id}');", true);
+            }
+        }
+
+
+        protected void btnComplete_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (AsyncUpload1.UploadedFiles.Count > 0)
+                {
+                    foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+                    {
+                        using (Stream stream = uploadedFile.InputStream)
+                        {
+                            byte[] fileBytes = new byte[stream.Length];
+                            stream.Read(fileBytes, 0, Convert.ToInt32(stream.Length));
+
+                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            {
+                                SqlCommand cmd = new SqlCommand("INSERT INTO [CPLExhibitDocuments] ([FileName], [FileDescription],  [BinaryData], [CPLExhibitID], [CreatedBy]) VALUES (@FileName, @FileDescription, @BinaryData, @CPLExhibitID, @UserID)", conn);
+                                conn.Open();
+                                cmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                                cmd.Parameters.AddWithValue("@FileDescription", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                                cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileBytes.Length).Value = fileBytes;
+                                cmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
+                                cmd.Parameters.AddWithValue("@UserID", Session["UserID"].ToString());
+                                try
+                                {
+                                    if (conn.State == ConnectionState.Open)
+                                    {
+                                        conn.Close();
+                                    }
+                                    conn.Open();
+                                    int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
+                                    rgCPLExhibitDocs.DataBind();
+                                    RadWindowManager1.RadAlert("Upload completed", 330, 180, "Upload document",null);
+                                }
+                                catch (Exception ex)
+                                {
+                                    RadWindowManager1.RadAlert(ex.Message, 330, 180, "Alert", null);
+                                    Console.WriteLine(ex.Message);
+                                }
+                                conn.Close();
+                            }
+                        }
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
 }
