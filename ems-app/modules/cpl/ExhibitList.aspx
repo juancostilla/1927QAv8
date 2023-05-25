@@ -33,12 +33,12 @@
                     <div class="commandItems">
                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" NavigateUrl="Exhibits.aspx" Target="_blank" Text="MoveForward" ToolTip="Add new Exhibit">
                             <ContentTemplate>
-                                <i class='fa fa-save'></i><span class="txtMoveForward">Add Exhibit</span>
+                                <i class='fa fa-save'></i><span class="txtMoveForward"> Add Exhibit</span>
                             </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
-                                <i class='fa fa-file-excel-o'></i>Export to Excel
+                                <i class='fa fa-file-excel-o'></i> Export to Excel
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
