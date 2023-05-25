@@ -106,9 +106,9 @@ namespace ems_app.modules.popups
                                                  select x).Distinct().ToDictionary(x => x, x => x);
                     Session["articulationList"] = arts;
                     NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
-                } else
+                }
+                else
                 {
-                    rnMessage.Text = "Notice: One or more articulations you are attempting to adopt have already been adopted. Please review your selection and try again.";
                     rnMessage.Show();
                 }
 
