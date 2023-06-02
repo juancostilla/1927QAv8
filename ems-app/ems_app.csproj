@@ -221,8 +221,6 @@
     <Content Include="App_Data\RadCaptcha\X.wav" />
     <Content Include="App_Data\RadCaptcha\Y.wav" />
     <Content Include="App_Data\RadCaptcha\Z.wav" />
-    <Content Include="bin\ems_app.dll" />
-    <Content Include="bin\ems_app.pdb" />
     <Content Include="bin\EntityFramework.dll" />
     <Content Include="bin\EntityFramework.SqlServer.dll" />
     <Content Include="bin\ITPI.JSTranscriptPDFReader.dll">
@@ -233,18 +231,32 @@
     </Content>
     <Content Include="bin\Microsoft.Web.Infrastructure.dll" />
     <Content Include="bin\Newtonsoft.Json.dll" />
+    <Content Include="bin\Telerik.Reporting.dll" />
+    <Content Include="bin\Telerik.Reporting.Services.WebApi.dll" />
+    <Content Include="bin\Telerik.Reporting.XpsRendering.dll" />
+    <Content Include="bin\Telerik.ReportViewer.Html5.WebForms.dll" />
+    <Content Include="bin\Telerik.Web.Design.dll" />
+    <Content Include="bin\Telerik.Web.Spreadsheet.dll" />
     <Content Include="bin\Telerik.Web.Spreadsheet.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="bin\Telerik.Web.UI.dll" />
+    <Content Include="bin\Telerik.Web.UI.Skins.dll" />
+    <Content Include="bin\Telerik.Windows.Documents.Core.dll" />
+    <Content Include="bin\Telerik.Windows.Documents.DrawingML.dll" />
+    <Content Include="bin\Telerik.Windows.Documents.Flow.dll" />
     <Content Include="bin\Telerik.Windows.Documents.Flow.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.dll" />
+    <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml.dll" />
     <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="bin\Telerik.Windows.Zip.dll" />
     <Content Include="bin\Telerik.Windows.Zip.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -4259,6 +4271,9 @@
     <Content Include="modules\dashboard\Default.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="web.config">
+      <SubType>Designer</SubType>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_GlobalResources\Messages.Designer.cs">
@@ -5567,9 +5582,6 @@
     </Content>
     <Content Include="UserControls\UnknownOccupationsNotification.ascx" />
     <Content Include="UserControls\VeteranArticulations.ascx" />
-    <Content Include="web.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="Common\templates\main.Master">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
