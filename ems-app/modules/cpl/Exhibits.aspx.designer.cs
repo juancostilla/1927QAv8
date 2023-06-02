@@ -51,6 +51,15 @@ namespace ems_app.modules.cpl
         protected global::System.Web.UI.WebControls.HiddenField hfUserID;
 
         /// <summary>
+        /// hfModeofLearningCode control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfModeofLearningCode;
+
+        /// <summary>
         /// RadAjaxLoadingPanel1 control.
         /// </summary>
         /// <remarks>
@@ -213,13 +222,40 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadTextBox rtbNotes;
 
         /// <summary>
-        /// divMAPCID control.
+        /// rtbTeamRevd control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMAPCID;
+        protected global::Telerik.Web.UI.RadDatePicker rtbTeamRevd;
+
+        /// <summary>
+        /// rtStartDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadDatePicker rtStartDate;
+
+        /// <summary>
+        /// rtEndDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadDatePicker rtEndDate;
+
+        /// <summary>
+        /// rtEstimatedHours control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtEstimatedHours;
 
         /// <summary>
         /// rlAceID control.
@@ -283,42 +319,6 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtRevision;
-
-        /// <summary>
-        /// rtbTeamRevd control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadDatePicker rtbTeamRevd;
-
-        /// <summary>
-        /// rtStartDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadDatePicker rtStartDate;
-
-        /// <summary>
-        /// rtEndDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadDatePicker rtEndDate;
-
-        /// <summary>
-        /// rtEstimatedHours control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtEstimatedHours;
 
         /// <summary>
         /// rbUpdate control.

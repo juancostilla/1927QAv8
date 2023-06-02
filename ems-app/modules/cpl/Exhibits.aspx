@@ -10,6 +10,7 @@
     <asp:HiddenField ID="hfAceID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" Value="9999999" />
     <asp:HiddenField ID="hfUserID" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfModeofLearningCode" runat="server" ClientIDMode="Static" />
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
@@ -37,7 +38,7 @@
                 <div class="col-11">
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-                    <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" BackColor="LightYellow" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled"  AppendDataBoundItems="true" EmptyMessage="Select a Model of Learning" OnSelectedIndexChanged="rcbCPLType_SelectedIndexChanged" AutoPostBack="true">
+                    <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" BackColor="LightYellow" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled"  AppendDataBoundItems="true" EmptyMessage="Select a Model of Learning" OnSelectedIndexChanged="rcbModelLearning_SelectedIndexChanged" AutoPostBack="true">
                         <Items>
                             <telerik:RadComboBoxItem Text="" Value="" />
                         </Items>
@@ -70,22 +71,9 @@
                 <div class="col-11">
                     <telerik:RadTextBox ID="rtbNotes" LabelWidth="100px" CssClass="mb-3"  runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" TextMode="MultiLine" Rows="2"></telerik:RadTextBox>
                 </div>
-                <div class="col-12" style="padding-left: 80px !important;" id="divMAPCID" runat="server">
-                    <span style="width: 60px; margin: 0 5px;" class="badge badge-secondary">CPL Type</span> - <span style="width: 60px; margin: 0 5px;" class="badge badge-secondary">Title Code</span> - <span style="width: 50px; margin: 0 5px;" class="badge badge-secondary">Version</span> - <span style="width: 50px; margin: 0 5px;" class="badge badge-secondary">Revision</span>
-                </div>
-                    <div class="col-6">
-                        <telerik:RadLabel ID="rlAceID" runat="server" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
-                        <telerik:RadTextBox ID="rtAceID" Label="MAP ID : " LabelWidth="70px" runat="server" Width="190px" ClientIDMode="Static"></telerik:RadTextBox>
-                        <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="CPL Type - Title Code - Version - Revision" Width="300px"></telerik:RadToolTip>
-                        <telerik:RadTextBox ID="rtCPLType" runat="server" Label="CPL Type" Width="120px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                        <telerik:RadTextBox ID="rtTitleCode" runat="server" Label="Title Code" Width="130px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtLocalTitle" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                        <telerik:RadTextBox ID="rtVersion" runat="server" Label="Version" Width="110px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtVersion" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                        <telerik:RadTextBox ID="rtRevision" Label="Revision" runat="server" Width="120px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtRevision" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                    </div>
+                <%--<div class="col-12" style="padding-left: 80px !important;" id="divMAPCID" runat="server">
+                    <span style="width: 60px; margin: 0 5px;" class="badge badge-secondary">CPL Type</span> - <span style="width: 100px; margin: 0 5px;" class="badge badge-secondary">Mode of Learning</span> - <span style="width: 60px; margin: 0 5px;" class="badge badge-secondary">Title Code</span> - <span style="width: 50px; margin: 0 5px;" class="badge badge-secondary">Version</span> - <span style="width: 50px; margin: 0 5px;" class="badge badge-secondary">Revision</span>
+                </div>--%>
                     <div class="col-4" style="display: flex;">
                         <telerik:RadDatePicker ID="rtbTeamRevd" DateInput-LabelWidth="50px" DateInput-Label="Team Revd" DateInput-BackColor="LightYellow" runat="server" Width="220px" ClientIDMode="Static"></telerik:RadDatePicker>
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtbTeamRevd" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
@@ -95,6 +83,19 @@
                     </div>
                     <div class="col-2">
                         <telerik:RadTextBox ID="rtEstimatedHours" runat="server" Label="Estimated Hours" Width="160px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                    </div>
+                    <div class="col-6">
+                        <telerik:RadLabel ID="rlAceID" runat="server" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
+                        <telerik:RadTextBox ID="rtAceID" Label="MAP ID : " LabelWidth="70px" runat="server" Width="190px" ClientIDMode="Static"></telerik:RadTextBox>
+                        <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="CPL Type - Mode of Learning Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
+                        <telerik:RadTextBox ID="rtCPLType" runat="server" Label="MAP ID" Width="120px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                        <telerik:RadTextBox ID="rtTitleCode" runat="server" Label="Title Code" Width="130px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtLocalTitle" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                        <telerik:RadTextBox ID="rtVersion" runat="server" Label="Version" Width="110px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtVersion" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                        <telerik:RadTextBox ID="rtRevision" Label="Revision" runat="server" Width="120px" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtRevision" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     </div>
                     <div class="container container d-flex justify-content-end">
                         <div class="mb-3 mt-3">

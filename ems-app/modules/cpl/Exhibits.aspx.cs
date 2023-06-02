@@ -10,6 +10,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using Telerik.Web.UI.com.hisoftware.api2;
 
 namespace ems_app.modules.cpl
 {
@@ -25,9 +26,10 @@ namespace ems_app.modules.cpl
                 pnlExhibit.Visible = false;
                 pnlDocuments.Visible = false;
                 rtEstimatedHours.Enabled = false;
+                rtStartDate.Visible = false;
                 rtEndDate.Visible = false;
                 rtAceID.Visible = false;
-                divMAPCID.Visible = false;
+                //divMAPCID.Visible = false;
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 if (Request["ID"] != null)
                 {
@@ -61,17 +63,18 @@ namespace ems_app.modules.cpl
             rbUpdate.CausesValidation = false;
             rbUpdate.Text = "Update";
             pnlDocuments.Visible = true;
-            divMAPCID.Visible = true;
+            //divMAPCID.Visible = true;
         }
 
         private void NewExhibit()
         {
             hfExhibitID.Value = "0";
             hfUserID.Value = Session["UserID"].ToString();
-            rtbTeamRevd.SelectedDate = DateTime.Now.AddDays(30);
+            //rtbTeamRevd.SelectedDate = DateTime.Now.AddDays(30);
+            rtbTeamRevd.SelectedDate = DateTime.Now;
             rtStartDate.SelectedDate = DateTime.Now;
             rtEndDate.SelectedDate = null;
-            rtVersion.Text = "001";
+            rtVersion.Text = "1";
             rtRevision.Text = "001";
             btnPrintExhibit.Visible = false;
         }
@@ -240,6 +243,7 @@ namespace ems_app.modules.cpl
                             rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
                         }
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
+                        rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();
                     }
                 }
@@ -314,6 +318,8 @@ namespace ems_app.modules.cpl
                 using (SqlCommand cmd = new SqlCommand("UpdateCPLExhibit", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    //cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value == "" ? null : hfAceID.Value));
+                    cmd.Parameters.Add(new SqlParameter("@AceID", rtAceID.Text == "" ? null : rtAceID.Text));
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
@@ -337,7 +343,8 @@ namespace ems_app.modules.cpl
         {
             if (hfExhibitID.Value == "0")
             {
-                hfAceID.Value = $"{rtCPLType.Text}-{rtTitleCode.Text}-{rtVersion.Text}";
+                //hfAceID.Value = $"{rtCPLType.Text}-{hfModeofLearningCode.Value}-{rtTitleCode.Text}-{rtVersion.Text}-{rtRevision.Text}";
+                hfAceID.Value = $"{rtCPLType.Text}-{rtTitleCode.Text}-{rtVersion.Text}-{rtRevision.Text}";
                 Save();
                 Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
                 
@@ -351,7 +358,8 @@ namespace ems_app.modules.cpl
 
         protected void rcbCPLType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            var result = rcbCPLType.SelectedItem.Text.Split(' ').Select(y => y[0]).ToList();
+            //var result = rcbCPLType.SelectedItem.Text.Split(' ').Select(y => y[0]).ToList();
+            var result = rcbCPLType.SelectedItem.Text.Substring(0, 1);
             rtCPLType.Text = String.Join("", result).ToUpper();
         }
 
@@ -457,6 +465,33 @@ namespace ems_app.modules.cpl
             {
                 Console.WriteLine(ex.Message);
             }
+        }
+        public static string GetModeofLearningCode(int id)
+        {
+            string result = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select ModeofLearningCode from CPLModeofLearning where id = {id};";
+                    //result = ((string)cmd.ExecuteScalar());
+                    result = cmd.ExecuteScalar().ToString();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        protected void rcbModelLearning_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            hfModeofLearningCode.Value = GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue));
+            var result = rcbCPLType.SelectedItem.Text.Substring(0, 1) + hfModeofLearningCode.Value.ToString();
+            rtCPLType.Text = String.Join("", result).ToUpper();
         }
     }
 }
