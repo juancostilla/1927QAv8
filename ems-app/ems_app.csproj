@@ -231,6 +231,8 @@
     </Content>
     <Content Include="bin\Microsoft.Web.Infrastructure.dll" />
     <Content Include="bin\Newtonsoft.Json.dll" />
+    <Content Include="bin\Telerik.Documents.Core.dll" />
+    <Content Include="bin\Telerik.Documents.Fixed.dll" />
     <Content Include="bin\Telerik.Reporting.dll" />
     <Content Include="bin\Telerik.Reporting.Services.WebApi.dll" />
     <Content Include="bin\Telerik.Reporting.XpsRendering.dll" />
