@@ -79,7 +79,7 @@
             <div style="padding: 15px;">
                 <div class="row">
                     <asp:SqlDataSource runat="server" ID="sqlArticulations" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                        SelectCommand="SELECT DISTINCT aec.Criteria AS SelectedCriteria, ac.CriteriaID, ac.ExhibitID, ac.outline_id, sub.subject , cif.course_number , cif.course_title,  ac.CollegeID, (SELECT PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID) CIDNumber, (select top 1 outline_id from Course_IssuedForm where college_id = @CollegeID and status = 0 and CIDNumber in (SELECT top(1) PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID)) _outline_college, (SELECT top 1 MM.[c-id_descriptor] FROM master_cid AS M CROSS apply (SELECT DISTINCT TOP 1 [c-id], [c-id_descriptor] FROM   master_cid WHERE  [c-id] = M.[c-id] ORDER  BY [c-id]) AS MM where mm.[C-ID] = (SELECT top(1) PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID)) CIDDescriptor FROM Articulation ac  JOIN Stages s on ac.ArticulationStage = s.Id JOIN Course_IssuedForm cif on ac.outline_id = cif.outline_id JOIN tblsubjects sub ON cif.subject_id = sub.subject_id join ACEExhibitCriteria aec on ac.CriteriaID = aec.CriteriaID  WHERE ac.id in (select value from [dbo].fn_split(@Articulations,',')) ">
+                        SelectCommand="SELECT DISTINCT aec.Criteria AS SelectedCriteria, ac.AceID, ac.TeamRevd, ac.Title, ac.CriteriaID, ac.ExhibitID, ac.outline_id, sub.subject , cif.course_number , cif.course_title,  ac.CollegeID, (SELECT PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID) CIDNumber, (select top 1 outline_id from Course_IssuedForm where college_id = @CollegeID and status = 0 and CIDNumber in (SELECT top(1) PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID)) _outline_college, (SELECT top 1 MM.[c-id_descriptor] FROM master_cid AS M CROSS apply (SELECT DISTINCT TOP 1 [c-id], [c-id_descriptor] FROM   master_cid WHERE  [c-id] = M.[c-id] ORDER  BY [c-id]) AS MM where mm.[C-ID] = (SELECT top(1) PropertyValue FROM IssuedFormProperties WHERE PropertyName = 'CIDnumber' AND IssuedFormID = CIF.IssuedFormID)) CIDDescriptor FROM Articulation ac  JOIN Stages s on ac.ArticulationStage = s.Id JOIN Course_IssuedForm cif on ac.outline_id = cif.outline_id JOIN tblsubjects sub ON cif.subject_id = sub.subject_id join ACEExhibitCriteria aec on ac.CriteriaID = aec.CriteriaID  WHERE ac.id in (select value from [dbo].fn_split(@Articulations,',')) ">
                         <SelectParameters>
                             <asp:Parameter Name="Articulations" Type="String" DefaultValue="" />
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" DefaultValue="" />
@@ -87,13 +87,12 @@
                     </asp:SqlDataSource>
                     <p>First, select or adjust your college course that best matches the course being adopted. If associated with C-ID, your course will already be selected. Next, choose the workflow member to receive/review this adoption, if not the default member is evaluator. Finally, select Adopt!
                     </p>
-                    <telerik:RadGrid ID="rgArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulations" AllowFilteringByColumn="false" AllowPaging="False" GroupingSettings-CaseSensitive="false" RenderMode="Lightweight" AllowMultiRowSelection="true" Width="100%" OnPreRender="rgArticulations_PreRender" OnItemDataBound="rgArticulations_ItemDataBound" OnItemCreated="rgArticulations_ItemCreated" GroupHeaderItemStyle-Font-Bold="true" Height="460px">
-                        <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
-                            <Scrolling AllowScroll="true" UseStaticHeaders="true" />
-                            <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
-                            <Resizing AllowResizeToFit="true" />
+                    <telerik:RadGrid ID="rgArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulations" AllowFilteringByColumn="false" AllowPaging="False" GroupingSettings-CaseSensitive="false" RenderMode="Lightweight" AllowMultiRowSelection="true" Width="1050px" OnPreRender="rgArticulations_PreRender" OnItemDataBound="rgArticulations_ItemDataBound" OnItemCreated="rgArticulations_ItemCreated" GroupHeaderItemStyle-Font-Bold="true" Height="460px">
+                        <ClientSettings AllowRowsDragDrop="false"  EnableRowHoverStyle="false" EnableAlternatingItems="false">
+                            <Scrolling AllowScroll="true" UseStaticHeaders="true"  />
+                            <Selecting AllowRowSelect="True"  />
                         </ClientSettings>
-                        <MasterTableView Name="ParentGrid" DataSourceID="sqlArticulations" PageSize="8" CommandItemDisplay="none" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#dbedff" AlternatingItemStyle-BackColor="#dbedff" HierarchyDefaultExpanded="true" RetainExpandStateOnRebind="true" EnableHierarchyExpandAll="false" >
+                        <MasterTableView Name="ParentGrid" DataSourceID="sqlArticulations" PageSize="8" CommandItemDisplay="none" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#dbedff" AlternatingItemStyle-BackColor="#dbedff" Width="100%" HierarchyDefaultExpanded="true" RetainExpandStateOnRebind="true" EnableHierarchyExpandAll="false" >
                             <GroupByExpressions>
                                 <telerik:GridGroupByExpression>
                                     <SelectFields>
@@ -109,21 +108,30 @@
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn SortExpression="_outline_college" DataField="_outline_college" UniqueName="_outline_college" Display="false">
                                 </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn DataField="subject" UniqueName="subject" HeaderText="Subject" HeaderStyle-Width="90px" FilterControlWidth="130px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                <telerik:GridBoundColumn DataField="subject" UniqueName="subject" HeaderText="Subject" HeaderStyle-Width="40px"  AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                 </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn DataField="course_number" UniqueName="course_number" HeaderText="Course Number" HeaderStyle-Width="70px" FilterControlWidth="40px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowSortIcon="true" AllowSorting="true">
+                                <telerik:GridBoundColumn DataField="course_number" UniqueName="course_number" HeaderText="Course Number" HeaderStyle-Width="40px"  AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowSortIcon="true" AllowSorting="true">
                                 </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn DataField="course_title" UniqueName="course_title" HeaderText="Course Title" FilterControlWidth="100px" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" HeaderStyle-Width="250px">
+<%--                                <telerik:GridBoundColumn DataField="course_title" HeaderStyle-Width="100px" UniqueName="course_title" HeaderText="Course Title"  AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false"  >
+                                </telerik:GridBoundColumn>--%>
+                                <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Title" DataField="course_title" UniqueName="course_title" AllowFiltering="false" HeaderStyle-Width="90px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" >
                                 </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn SortExpression="SelectedCriteria" DataField="SelectedCriteria" UniqueName="SelectedCriteria" Display="false">
+                                <telerik:GridBoundColumn DataField="CIDNumber" UniqueName="CIDNumber" HeaderText="C-ID Number" HeaderStyle-Width="50px"  AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" >
+                                </telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="CIDDescriptor" UniqueName="CIDDescriptor" HeaderText="C-ID Title" HeaderStyle-Width="50px"  AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true"  HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                </telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="70px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" >
+                                </telerik:GridBoundColumn>
+                                <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker"  HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </telerik:GridDateTimeColumn>
+                                <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="10px"   EnableHeaderContextMenu="false" >
+                                </telerik:GridBoundColumn>
+                                                                <telerik:GridBoundColumn SortExpression="SelectedCriteria" DataField="SelectedCriteria" UniqueName="SelectedCriteria" Display="false">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
-                                </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn DataField="CIDNumber" UniqueName="CIDNumber" HeaderText="C-ID Number" HeaderStyle-Width="70px" FilterControlWidth="40px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn DataField="CIDDescriptor" UniqueName="CIDDescriptor" HeaderText="C-ID Title" HeaderStyle-Width="70px" FilterControlWidth="40px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                 </telerik:GridBoundColumn>
                             </Columns>
                             <NestedViewTemplate>
@@ -135,7 +143,7 @@
                                 <asp:Label ID="lblSelectedCriteria" Font-Bold="true" Font-Italic="true" Text='<%# Eval("SelectedCriteria") %>' Visible="false" runat="server"></asp:Label>
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Search..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
+                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
                                         </telerik:RadComboBox>
                                         <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                             <SelectParameters>
