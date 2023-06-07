@@ -6492,6 +6492,7 @@
     <Content Include="Common\vendors\fontawesome\webfonts\fa-v4compatibility.woff2" />
     <Content Include="modules\document\Download.ashx" />
     <Content Include="modules\document\DownloadExhibit.ashx" />
+    <Content Include="Common\vendors\DateJS\reports\coverage.json" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP.pubxml" />
