@@ -107,18 +107,18 @@
         </telerik:RadButton>        
     </div>
 </div>
-<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges based on your search criteria. Please review your search options." Height="680px" GroupHeaderItemStyle-Font-Bold="true" EnableGroupsExpandAll="true" EnableHierarchyExpandAll="true" ClientSettings-ClientEvents-OnHierarchyExpanded="true" MasterTableView-AllowMultiColumnSorting="true" GroupingSettings-ExpandAllTooltip="Click to expand/collapse all credit recommendation and articulation details" HierarchySettings-ExpandAllTooltip="Click to expand/collapse college course articulation details." ShowFooter="true" ItemStyle-BackColor="LightGray" MasterTableView-HierarchyDefaultExpanded="false">
+<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges based on your search criteria. Please review your search options." Height="680px" GroupHeaderItemStyle-Font-Bold="true" EnableGroupsExpandAll="true"  MasterTableView-AllowMultiColumnSorting="true" GroupingSettings-ExpandAllTooltip="Click to expand/collapse all credit recommendation and articulation details" HierarchySettings-ExpandAllTooltip="Click to expand/collapse college course articulation details." ShowFooter="true" ItemStyle-BackColor="LightGray">
     <GroupingSettings CaseSensitive="false" />
     <PagerStyle PagerTextFormat="{4} {3} Articulations in {0} of {1} pages" />
     <ExportSettings ExportOnlyData="true" IgnorePaging="true" OpenInNewWindow="true" Excel-Format="Html">
     </ExportSettings>
     <ClientSettings AllowColumnsReorder="true">
         <Selecting AllowRowSelect="True" EnableDragToSelectRows="true" />
-        <ClientEvents OnRowContextMenu="GridRowClickEventHandler" OnFilterMenuShowing="FilterMenuShowing" />
+        <ClientEvents  OnFilterMenuShowing="FilterMenuShowing" />
         <Scrolling AllowScroll="true" UseStaticHeaders="true" />
         <Resizing AllowColumnResize="true" ResizeGridOnColumnResize="true" AllowResizeToFit="true" />
     </ClientSettings>
-    <MasterTableView Name="ParentGrid" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Bottom" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true">
+    <MasterTableView Name="ParentGrid" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Bottom" HierarchyLoadMode="Client" HierarchyDefaultExpanded="false" GroupsDefaultExpanded="false" GroupLoadMode="Client" >
         <CommandItemTemplate>
             <div class="commandItems text-right" style="margin: 5px !important;">
                 <telerik:RadButton runat="server" ID="btnAddOccupation" ToolTip="Check to adopt selected articulations." CommandName="Adopt" Text=" Adopt selected articulations" ButtonType="LinkButton" Primary="true">
@@ -341,4 +341,5 @@
             evt.preventDefault();
         }
     }
+    
 </script>

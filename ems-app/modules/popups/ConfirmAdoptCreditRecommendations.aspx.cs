@@ -250,10 +250,10 @@ namespace ems_app.modules.popups
                 Label lbl_course_number = (Label)nestedItem.FindControl("lblCourseNumber");
                 Label lbl_cid_number = (Label)nestedItem.FindControl("lblCIDNumber");
                 Label lbl_outline_id = (Label)nestedItem.FindControl("lblOutlineIDCollege");
-                if (GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text))
-                {
-                    rcb.SelectedValue = lbl_outline_id.Text;
-                } 
+                //if (GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text))
+                //{
+                //    rcb.SelectedValue = lbl_outline_id.Text;
+                //} 
                 //rcb.Visible = !GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text);
             }
         }
