@@ -5824,7 +5824,6 @@
     <Content Include="Common\vendors\DateJS\LICENSE" />
     <Content Include="Common\vendors\DateJS\package.json" />
     <Content Include="Common\vendors\DateJS\README.md" />
-    <Content Include="Common\vendors\DateJS\reports\coverage.json" />
     <Content Include="Common\vendors\DateJS\reports\lcov.info" />
     <Content Include="Common\vendors\dropzone\.bower.json" />
     <Content Include="Common\vendors\dropzone\bower.json" />
@@ -6612,7 +6611,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
