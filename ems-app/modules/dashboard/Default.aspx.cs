@@ -108,14 +108,15 @@ namespace ems_app
 
                     if (IsVRCStaff(Session["RoleID"].ToString()))
                     {
-                        rpbMyArticulations.Visible = false;
+                        //rpbMyArticulations.Visible = false;
                         rpbMyNotifications.Visible = false;
-                        rpbCollegeArticulations.Visible = false;
+                        //rpbCollegeArticulations.Visible = false;
                         panelVCRStaff.Visible = true;
-                        rlbAdopt.Visible = false;
-                        rlbStudentIntake.Visible = false;
-                        rgArticulationCourses.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                        rgArticulationCourses.Rebind();
+                        //rlbAdopt.Visible = false;
+                        rlbStudentIntake.Visible = true;
+                        pnlArticulationsInProcess.Visible = false;
+                        //rgArticulationCourses.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                        //rgArticulationCourses.Rebind();
                     }
 
                     if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
@@ -647,10 +648,13 @@ namespace ems_app
                 //EnableCommandItemButton("rbDelete", false);
             } else
             {
-                EnableCommandItemButton("btnMoveForward", true);
-                EnableCommandItemButton("btnReturn", false);
-                EnableCommandItemButton("btnDenied", true);
-               // EnableCommandItemButton("rbDelete", false);
+                if (selectedStage != 0)
+                { 
+                    EnableCommandItemButton("btnMoveForward", true);
+                    EnableCommandItemButton("btnReturn", false);
+                    EnableCommandItemButton("btnDenied", true);
+                    // EnableCommandItemButton("rbDelete", false);
+                }
             }
         }
 

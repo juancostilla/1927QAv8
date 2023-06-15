@@ -1761,41 +1761,80 @@
             <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" />
             structure that contains contextual information about the source or destination.</param>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings">
+        <member name="T:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames">
             <summary>
-            Represents settings that <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider"/> uses to import PDF.
+            Represents the 14 Standard Fonts name types.
             </summary>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings.ReadAllAtOnce">
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.Courier">
             <summary>
-            Gets the default format provider settings.
+            Courier font name.
             </summary>
-            <value>The default.</value>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings.ReadOnDemand">
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.CourierBold">
             <summary>
-            Gets the read on demand format provider settings.
+            CourierBold font name.
             </summary>
-            <value>The read on demand.</value>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings.#ctor(Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode)">
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.CourierBoldOblique">
             <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings" /> class.
+            CourierBoldOblique font name.
             </summary>
-            <param name="mode">The rendering mode.</param>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings.ReadingMode">
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.CourierOblique">
             <summary>
-            Gets or sets the reading mode.
+            CourierOblique font name.
             </summary>
-            <value>The reading mode.</value>
         </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings.UsePdfProcessingModel">
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.Helvetica">
             <summary>
-            Gets or sets whether to use the PdfProcessing model when importing the document for RadPdfViewer. 
-            This allows accessing the imported document page content.
+            Helvetica font name.
             </summary>
-            <value>True by default.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.HelveticaBold">
+            <summary>
+            HelveticaBold font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.HelveticaBoldOblique">
+            <summary>
+            HelveticaBoldOblique font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.HelveticaOblique">
+            <summary>
+            HelveticaOblique font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.TimesRoman">
+            <summary>
+            TimesRoman font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.TimesBold">
+            <summary>
+            TimesBold font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.TimesBoldItalic">
+            <summary>
+            TimesBoldItalic font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.TimesItalic">
+            <summary>
+            TimesItalic font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.Symbol">
+            <summary>
+            Symbol font name.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames.ZapfDingbats">
+            <summary>
+            ZapfDingbats font name.
+            </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.EncryptionType">
             <summary>
@@ -1819,7 +1858,7 @@
         </member>
         <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes.Default">
             <summary>
-            The image XObjects will be encoded but the images withing page contents stream won't be encoded.
+            The image compression will be preserved as it is in the original document.
             This is the fastest approach.
             </summary>
         </member>
@@ -1832,6 +1871,29 @@
             <summary>
             The images will be encoded with a FlateDecode filter.
             Compresses data using the zlib/deflate compression method.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.ImageFilterTypes.DCTDecode">
+            <summary>
+            The images will be encoded with a DCTDecode filter.
+            Compresses data using a DCT (discrete cosine transform) technique based on the JPEG standard.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.StreamFilterTypes">
+            <summary>
+            Represents the possible content stream filter types.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.StreamFilterTypes.None">
+            <summary>
+            The content streams won't be encoded.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.StreamFilterTypes.FlateDecode">
+            <summary>
+            The content streams will be encoded with a FlateDecode filter.
+            Compresses data using the zlib/deflate compression method.
+            This is the default approach.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfSingleLineWriter">
@@ -1960,6 +2022,24 @@
             <summary>
             Gets or sets the image compression type.
             </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfExportSettings.StreamCompression">
+            <summary>
+            Gets or sets the content stream compression type.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverterWithParameter`2">
+            <summary>
+            Converts a PDF dictionary to a concrete object instance based on some type property and some parameter property in the dictionary.
+            </summary>
+            <typeparam name="T">The type of the type property.</typeparam>
+            <typeparam name="P">The type of the parameter property.</typeparam>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverter`1">
+            <summary>
+            Converts a PDF dictionary to a concrete object instance based on some type property in the dictionary.
+            </summary>
+            <typeparam name="T">The type of the type property.</typeparam>
         </member>
         <member name="F:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Encryption.EncryptionRevisions.Revision2">
             <summary>
@@ -2245,19 +2325,6 @@
             AES-256 encryption.
             </summary>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverterWithParameter`2">
-            <summary>
-            Converts a PDF dictionary to a concrete object instance based on some type property and some parameter property in the dictionary.
-            </summary>
-            <typeparam name="T">The type of the type property.</typeparam>
-            <typeparam name="P">The type of the parameter property.</typeparam>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverter`1">
-            <summary>
-            Converts a PDF dictionary to a concrete object instance based on some type property in the dictionary.
-            </summary>
-            <typeparam name="T">The type of the type property.</typeparam>
-        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Elements.Annotations.AnnotationTypes">
             <summary>
             Represents annotation types.
@@ -2425,14 +2492,14 @@
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Elements.Patterns.GradientStopsCalculator.CalculateLinearGradientStopsMaximalStep(Telerik.Windows.Documents.Fixed.Model.ColorSpaces.IGradient)">
             <summary>
-            Calculates step appropriate for calculating neighbouring colors in a linear gradient.
+            Calculates step appropriate for calculating neighboring colors in a linear gradient.
             </summary>
             <param name="gradient">The linear gradient.</param>
             <returns>The step.</returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Elements.Patterns.GradientStopsCalculator.CalculateRadialGradientStopsMaximalStep(Telerik.Windows.Documents.Fixed.Model.ColorSpaces.IRadialGradient)">
             <summary>
-            Calculates step appropriate for calculating neighbouring colors in a radial gradient.
+            Calculates step appropriate for calculating neighboring colors in a radial gradient.
             </summary>
             <param name="gradient">The radial gradient.</param>
             <returns>The step.</returns>
@@ -2572,11 +2639,6 @@
             When false and <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode"/> is OnDemand, 
             the original stream must be kept open while the document is in use. 
             When true, the original stream can be disposed after import, regardless of the reading mode.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.UseOldRendering">
-            <summary>
-            This property is only applicable for RadPdfViewer. When true, it fallbacks internally to use the RadPdfViewer old model on document import.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.ASCIIHexDecode">
@@ -2765,11 +2827,6 @@
         <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.PdfObject.#ctor(Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.Parser.PostScriptReader,Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.IPdfImportContext,Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Types.PdfDictionary)">
             <summary>
             This constructor is used for decoding stream objects on RadPdfProcessing import.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.PdfObject.#ctor(Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.DocumentModel.Data.PdfDictionaryOld)">
-            <summary>
-            This constructor is used for decoding stream objects on RadPdfViewer import.
             </summary>
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.PdfObject.ColorSpace">
@@ -3111,7 +3168,7 @@
             <summary>
             Gets or sets the default image quality when exporting images to PDF. The default value is High.
             <para>
-            The value of this property will be overriden when specifying the ImageQuality in ImageSource constructor or when creating ImageSource from EncodedImageData.
+            The value of this property will be overridden when specifying the ImageQuality in ImageSource constructor or when creating ImageSource from EncodedImageData.
             The higher the quality, the bigger the document size.
             </para>
             </summary>
@@ -3123,74 +3180,20 @@
             </summary>
             <value>Value indication whether to write annotations.</value>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utils.FormatProviderSettingsTypeConverter">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Streaming.PdfStreamWriterSettings.StreamCompression">
             <summary>
-            Represents format provider settings converter.
+            Gets or sets the content stream compression type.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utils.FormatProviderSettingsTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext,System.Type)">
+        <member name="P:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Streaming.PdfStreamWriterSettings.ImageCompression">
             <summary>
-            Returns whether the type converter can convert an object from the specified
-            type to the type of this converter.
+            Gets or sets the image compression type.
             </summary>
-            <param name="context">An object that provides a format context.</param>
-            <param name="sourceType">The type you want to convert from.</param>
-            <returns>
-            true if this converter can perform the conversion; otherwise, false.
-            </returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utils.FormatProviderSettingsTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext,System.Type)">
-            <summary>
-            Returns whether the type converter can convert an object to the specified
-            type.
-            </summary>
-            <param name="context">An object that provides a format context.</param>
-            <param name="destinationType">The type you want to convert to.</param>
-            <returns>
-            true if this converter can perform the conversion; otherwise, false.
-            </returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Utils.FormatProviderSettingsTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext,System.Globalization.CultureInfo,System.Object)">
-            <summary>
-            Converts from the specified value to the intended conversion type of
-            the converter.
-            </summary>
-            <param name="context">An object that provides a format context.</param>
-            <param name="culture">The <see cref="T:System.Globalization.CultureInfo" /> to
-            use as the current culture.</param>
-            <param name="value">The value to convert to the type of this converter.</param>
-            <exception cref="T:System.NotImplementedException">
-            <see cref="M:System.ComponentModel.TypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext,System.Globalization.CultureInfo,System.Object)" />
-            not implemented in base <see cref="T:System.ComponentModel.TypeConverter" />.
-            </exception>
-            <returns>The converted value.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider">
             <summary>
-            Provides functionality for importing PDF documents.
-            </summary>
-            <summary>
             Represents PDF format provider.
             </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider.#ctor(System.IO.Stream)">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider" /> class.
-            </summary>
-            <param name="sourceStream">The source stream.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider.#ctor(System.IO.Stream,Telerik.Windows.Documents.Fixed.FormatProviders.FormatProviderSettings)">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider" /> class. This overload should be used in order to import a document in RadPdfViewer.
-            </summary>
-            <param name="sourceStream">The stream.</param>
-            <param name="settings">The settings.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider.Import">
-            <summary>
-            Creates a <see cref="T:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument"/> that represents the PDF file.
-            </summary>
-            <returns>The fixed document.</returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider.#ctor">
             <summary>
@@ -3278,28 +3281,6 @@
             use as the current culture.</param>
             <param name="value">The value to convert to the type of this converter.</param>
             <returns>The converted value.</returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.OldToProcessingTranslator.GetColorSpaceObjectFromColorSpaceOld(Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.DocumentModel.Core.ColorSpaces.ColorSpaceOld)">
-            <summary>
-            Returns <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Elements.ColorSpaces.ColorSpaceObject"/> from <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.DocumentModel.Core.ColorSpaces.ColorSpaceOld"/>. 
-            Not implemented for all types! Throws not implemented exception for the non-implemented conversion.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.PdfReader.PdfContentManager.#ctor">
-            <summary>
-            Use for test purposes only!
-            </summary>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.Filters.FiltersManagerOld">
-            <summary>
-            Represents the filters manager.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Old.Pdf.Filters.FiltersManagerOld.RegisterFilter(Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.IPdfFilter)">
-            <summary>
-            Registers the specified PDF filter.
-            </summary>
-            <param name="filter">The filter.</param>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode">
             <summary>
@@ -5039,7 +5020,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Common.PositionContentElement">
             <summary>
-            Represents a positionalbe content element.
+            Represents a positionable content element.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Model.Common.PositionContentElement.#ctor">
@@ -7756,6 +7737,14 @@
             <param name="fontWeight">The font weight.</param>
             <param name="data">The font data.</param>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Fonts.FontsRepository.ReplaceStandardFont(Telerik.Windows.Documents.Fixed.Fonts.StandardFontNames,System.Byte[])">
+            <summary>
+            Changes the default implementation of a Standard Font.
+            </summary>
+            <param name="name">The name of the standard font to be changed.</param>
+            <param name="data">The font data.</param>
+            <exception cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFontException">Thrown when an invalid font type is passed.</exception>
+        </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Model.Fonts.FontsRepository.ClearRegisteredFonts">
             <summary>
             Clears the registered fonts.
@@ -9838,87 +9827,6 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Internal.Collections.PagesCollection">
-            <summary>
-            Represents the pages collection.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.Collections.PagesCollection.Count">
-            <summary>
-            Gets the pages count.
-            </summary>
-            <value>The pages count.</value>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Internal.Collections.PagesCollection.GetEnumerator">
-            <summary>
-            Returns an enumerator that iterates through the collection.
-            </summary>
-            <returns>
-            A <see cref="T:System.Collections.Generic.IEnumerator`1" /> that can
-            be used to iterate through the collection.
-            </returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Internal.Collections.PagesCollection.System#Collections#IEnumerable#GetEnumerator">
-            <summary>
-            Returns an enumerator that iterates through a collection.
-            </summary>
-            <returns>
-            An <see cref="T:System.Collections.IEnumerator" /> object that can be
-            used to iterate through the collection.
-            </returns>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal">
-            <summary>
-            Hosts a fixed-format document.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal.#ctor(Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider,Telerik.Windows.Documents.Fixed.Model.RadFixedDocument)">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument"/> class.
-            </summary>
-        </member>
-        <member name="E:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal.OnException">
-            <summary>
-            Occurs when exception is thrown.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal.Pages">
-            <summary>
-            Gets the collection of the document pages.
-            </summary>
-            <value>
-            The pages collection.
-            </value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal.Destinations">
-            <summary>
-            Gets all destinations in the document.
-            </summary>
-            <value>The destinations.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedDocumentInternal.Annotations">
-            <summary>
-            Gets all annotations in the document.
-            </summary>
-            <value>The annotations.</value>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedPageInternal">
-            <summary>
-            Represents a fixed page.
-            </summary>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedPageInternal.HasContent">
-            <summary>
-            Gets a value indicating if the page has content.
-            </summary>
-            <value>A value indicating if the page has content.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.Internal.RadFixedPageInternal.Document">
-            <summary>
-            Gets the document that contains the page.
-            </summary>
-            <value>The document.</value>
-        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.MergedFormFieldNameResolvingEventArgs">
             <summary>
             Provides additional data for the <see cref="E:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument.MergedFieldNameResolving"/> event.
@@ -11014,13 +10922,6 @@
             </summary>
             <returns>The cloned RadFixedDocument instance.</returns>
         </member>
-        <member name="E:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument.OnException">
-            <summary>
-            Occurs when an exception is thrown while loading the document properties, e.g. page content and annotations. 
-            This event applies when the document is imported with the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.PdfFormatProvider"/> class 
-            using the <see cref="T:Telerik.Windows.Documents.Fixed.FormatProviders.ReadingMode"/>.OnDemand import setting. 
-            </summary>
-        </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument.Selection">
             <summary>
             Gets the selection of the document.
@@ -11089,30 +10990,6 @@
             Gets or sets the rotate angle.
             </summary>
             <value>The rotate angle.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedPage.ActualWidth">
-            <summary>
-            Gets the fixed page's width. This property only works with RadPdfViewer.
-            </summary>
-            <value>The width.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedPage.ActualHeight">
-            <summary>
-            Gets the fixed page's height. This property only works with RadPdfViewer.
-            </summary>
-            <value>The height.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedPage.HasContent">
-            <summary>
-            Gets a value indicating if the page has content. This property only works with RadPdfViewer.
-            </summary>
-            <value>A value indicating if the page has content.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedPage.Document">
-            <summary>
-            Gets the document that contains the page.
-            </summary>
-            <value>The document.</value>
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.RadFixedPage.PageNo">
             <summary>
@@ -11477,11 +11354,6 @@
             Gets or sets a value indicating whether only whole words should be matched.
             </summary>
             <value><c>true</c> if only whole words should be matched; otherwise, <c>false</c>.</value>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Text.Internal.TextDocumentOld.CreateTextPage(System.Int32)">
-            <summary>
-            TODO Make base method private when Old model is deleted.
-            </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Text.TextPosition">
             <summary>
@@ -11851,6 +11723,12 @@
             </summary>
             <param name="renderingContext">The <see cref="T:Telerik.Windows.Documents.Fixed.Utilities.Rendering.ImageRenderingContext"/> context.</param>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Utilities.Rendering.IFixedContentRenderer.GetDeviceThinnestLineThickness">
+            <summary>
+            Gets the thickness of the thinnest line that can be rendered at device resolution.
+            </summary>
+            <returns>Device thinnest line thickness.</returns>
+        </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Utilities.Rendering.ImageRenderingContext.ImageSource">
             <summary>
             The image source.
@@ -11989,12 +11867,6 @@
             Gets the selected text.
             </summary>
             <returns></returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Selection.TextSelection.GetSelectedTextAsync(System.Action{System.String})">
-            <summary>
-            Gets the selected text asynchronously. The callback is called on the Dispatcher.
-            </summary>
-            <param name="callback">The callback.</param>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Selection.TextSelection.GetSelectedTextAsync">
             <summary>

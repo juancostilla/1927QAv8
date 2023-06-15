@@ -202,8 +202,7 @@ namespace ems_app.modules.settings
         {
             //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_V2;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
             const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
-            //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;"
-            ;
+            //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
 
             var smtpClient = new SmtpClient("usm105.siteground.biz")
             {

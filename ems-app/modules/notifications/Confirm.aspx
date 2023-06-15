@@ -42,36 +42,14 @@
           body * {
             visibility: hidden;
           }
-          .section-to-print-title, .section-to-print-title * {
-            visibility: visible;
-          }
-          .section-to-print-title{
-            position: absolute;
-            left: -50px;
-            top: 150px;
-            border: 1px solid red;            
-          }
           .section-to-print, .section-to-print * {
             visibility: visible;
           }
           .section-to-print {
             position: absolute;
             left: 0;
-            top: 250px;
-            border: 1px solid red;
+            top: 30px;
           }
-          .section-to-print2, .section-to-print2 * 
-          {
-            visibility: visible;
-          } 
-          .section-to-print2
-          {
-            position: absolute;
-            left: 0;
-            top: 520px;
-            border: 1px solid purple;
-          }
-
         }
     </style>
 </head>
@@ -103,7 +81,6 @@
             <asp:HiddenField ID="hvFirstStage" runat="server" />
             <asp:HiddenField ID="hvLastStage" runat="server" />
             <asp:HiddenField ID="hvFromUserCollegeID" runat="server" />
-
             <asp:HiddenField ID="hvFromUserStageID" runat="server" />
             <asp:HiddenField ID="hvDisabledArticulationsCount" runat="server" Value="0" />
             <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
@@ -199,22 +176,15 @@
                     </telerik:RadPane>
                     <telerik:RadSplitBar ID="RadSplitbar1" runat="server" Height="100%">
                     </telerik:RadSplitBar>
-
                     <telerik:RadPane ID="MainPane" runat="server" Height="100%">
                         <div class="row">
-                            <div class="col-12">
-                                <h3 class="section-to-print-title">
+                            <div class="col-8">
+                                <h3 class="section-to-print">
                                     <label id="lblTitle" runat="server" style="margin: 5px;"></label>
                                 </h3>
                             </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-8">
-
-                            </div>
                             <div class="col-4">
-                                <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="hanntronico" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                                 <button type="button" class="btn btn-secondary" onclick="window.print();">Print</button> 
                                 <button type="button" class="btn btn-secondary" onclick="window.open('', '_self', ''); window.close();">Close</button> 
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator6" ValidationGroup="ConfirmAction" ControlToValidate="rtbNotes" runat="server" ErrorMessage="Please add some notes." CssClass="alert alert-warning" Display="Dynamic" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
@@ -246,8 +216,7 @@
                         <telerik:RadTextBox ID="rtbNotes" ValidationGroup="ConfirmAction" EmptyMessage="Please add some notes..." runat="server" InputType="Text" TextMode="MultiLine" Rows="4" Skin="Metro" Width="100%" BackColor="LightYellow"></telerik:RadTextBox>
                         <br />
                         <br />
-
-                        <div class="section-to-print2">
+                        <div class="section-to-print">
                         <telerik:RadGrid ID="rgFacultyReviewArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender">
                             <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
@@ -386,17 +355,7 @@
                                 </NestedViewTemplate>
                             </MasterTableView>
                         </telerik:RadGrid>
-
-                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"
-                            Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
-                        </telerik:RadNotification>
-
-
                         </div>
-
-
-
-
                         <input type="hidden" id="radGridClickedRowIndex" name="radGridClickedRowIndex" runat="server" />
                         <input type="hidden" id="radGridClickedRowIndexAdopt" name="radGridClickedRowIndexAdopt" runat="server" />
                         <input type="hidden" id="hvOutlineID" name="hvOutlineID" runat="server" />

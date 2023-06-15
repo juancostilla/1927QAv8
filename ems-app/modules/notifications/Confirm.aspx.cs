@@ -111,10 +111,6 @@ namespace ems_app.modules.notifications
                         }
                     }
                 }
-                else {
-                   
-                }
-                
                 DataTable user = GetUserDataByID(Convert.ToInt32(hfUserID.Value));
                 if (user != null)
                 {
@@ -123,16 +119,10 @@ namespace ems_app.modules.notifications
                         foreach (DataRow row in user.Rows)
                         {
                             hvUserName.Value = row["UserName"].ToString();
-                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), Convert.ToInt32(row["RoleID"].ToString())).ToString();
-                            hvCollegeID.Value = row["CollegeID"].ToString();
+                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), Convert.ToInt32(row["RoleID"].ToString())).ToString() ;
+                            hvCollegeID.Value = row["CollegeID"].ToString();                            
                         }
                     }
-                    else {
-                        RadNotification1.Title = "System message!";
-                        RadNotification1.Text = "Thank you! there are no articulation packages to be sent at this time.";
-                        RadNotification1.Show();
-                    }
-
                 }
                 hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
@@ -146,15 +136,9 @@ namespace ems_app.modules.notifications
                     {
                         case "Approve":
                             lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
-                            RadNotification1.Title = "System message!";
-                            RadNotification1.Text = "Thank you! Your message has been sent. You are now free to close this window.";
-                            RadNotification1.Show();
                             break;
                         case "Deny":
                             lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
-                            RadNotification1.Title = "System message!";
-                            RadNotification1.Text = "Thank you! Your message has been sent. You are now free to close this window.";
-                            RadNotification1.Show();
                             break;
                         default:
                             break;
@@ -163,8 +147,7 @@ namespace ems_app.modules.notifications
                     rbAction.Visible = true;
                     rbAction.Text = Decrypt(Request["Action"]);
                     lConfirmText.Visible = false;
-                }
-
+                } 
             }
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
@@ -172,8 +155,6 @@ namespace ems_app.modules.notifications
             {
                 rbAction.Enabled = false;
             }
-
-
         }
 
 
@@ -219,15 +200,9 @@ namespace ems_app.modules.notifications
                         {
                             case "MoveForward":
                                 NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                                RadNotification1.Title = "System message!";
-                                RadNotification1.Text = "Thank you! Your message has been sent. You are now free to close this window.";
-                                RadNotification1.Show();
                                 break;
                             case "Return":
                                 NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                                RadNotification1.Title = "System message!";
-                                RadNotification1.Text = "Thank you! Your message has been sent. You are now free to close this window.";
-                                RadNotification1.Show();
                                 break;
                             //case "Denied":
                             //    NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);

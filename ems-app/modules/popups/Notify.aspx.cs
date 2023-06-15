@@ -864,6 +864,22 @@ namespace ems_app.modules.popups
                             }
                             Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                         }
+                        else
+                        {
+                            if(item.ToRoleID != Convert.ToInt32(Session["RoleID"]))
+                                {
+                                if ((Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1) || action == "Revise" || (bool)ViewState["DistrictWorkflow"])
+                                {
+                                    notify_articulation_list = GetAutoAdoptedArticulationsList(articulation_list, (int)item.userid);
+                                }
+                                var messageAction = action;
+                                if ((bool)ViewState["DeniedMoveForward"])
+                                {
+                                    messageAction = "MoveForward";
+                                }
+                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                            }
+                        }
                     }
                 }
 

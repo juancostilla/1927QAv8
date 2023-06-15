@@ -359,7 +359,15 @@ namespace ems_app.modules.military
                         rtbTransferDestination.Text = dt.Rows[0].ItemArray[9].ToString().Trim();
                         txtNotes.Text = dt.Rows[0].ItemArray[10].ToString().Trim();
                         rsbOptOut.Checked = Convert.ToBoolean(dt.Rows[0].ItemArray[11].ToString());
-                        pnlMilitaryCredits.Visible = true;
+                        if (IsVRCStaff(Session["RoleID"].ToString()))
+                        {
+                            pnlMilitaryCredits.Visible = false;
+                        }
+                        else
+                        {
+                            pnlMilitaryCredits.Visible = true;
+                        }
+                            
                         if (rsbOptOut.Checked == true)
                         {
                             pnlMilitaryCredits.Visible = false;
@@ -1145,6 +1153,24 @@ namespace ems_app.modules.military
             }
 
             return TeamRevd;
+        }
+        private bool IsVRCStaff(string role_id)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"SELECT TOP (1) * FROM [dbo].[ROLES] WHERE [RoleID] = {role_id} and VRCStaff = 1", connection);
+                connection.Open();
+
+                SqlDataReader reader = command.ExecuteReader();
+
+                if (reader.HasRows)
+                {
+                    result = true;
+                }
+                reader.Close();
+            }
+            return result;
         }
         #endregion
 
@@ -2148,10 +2174,21 @@ namespace ems_app.modules.military
         }
         protected void rsbOptOut_CheckedChanged(object sender, EventArgs e)
         {
-            pnlMilitaryCredits.Visible = true;
+            //pnlMilitaryCredits.Visible = true;
             if (rsbOptOut.Checked == true)
             {
                 pnlMilitaryCredits.Visible = false;
+            }
+            else
+            {
+                if (IsVRCStaff(Session["RoleID"].ToString()))
+                {
+                    pnlMilitaryCredits.Visible = false;
+                }
+                else
+                {
+                    pnlMilitaryCredits.Visible = true;
+                }
             }
             UpdateOptOut((bool)rsbOptOut.Checked);
         }
