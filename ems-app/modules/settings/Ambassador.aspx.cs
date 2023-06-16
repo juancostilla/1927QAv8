@@ -72,6 +72,8 @@ namespace ems_app.modules.settings
                             rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
                             rtbStatus.Text = row["STATUS"].ToString();
                             rtbVeterans.Text = row["VETERANS"].ToString();
+                            rtbVPSS.Text = row["VPSS"].ToString();
+                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
                         }
                     }
                 }
@@ -160,6 +162,8 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
             cmd.Parameters.AddWithValue("IEDRC", "");
             cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
+            cmd.Parameters.AddWithValue("VPSS", rtbVPSS.Text);
+            cmd.Parameters.AddWithValue("VPSSEmail", rtbVPSSEmail.Text);
             cmd.ExecuteReader();
             conn.Close();
         }
