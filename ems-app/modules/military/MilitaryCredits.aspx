@@ -130,7 +130,7 @@
             <h2 class="section-header p-2 text-center">Applied MAP Credits</h2>
             <br />
             <div class="d-flex justify-content-center">
-                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  a.CourseType end end course_type,  units, AceID, Course   from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units > 0"
+                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  a.CourseType end end course_type,  units, AceID, Course, TeamRevd, CourseNumber, CourseVersion, Level  from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units > 0"
                     SelectCommandType="Text">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
@@ -160,6 +160,14 @@
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit" DataField="AceID" UniqueName="AceID" AllowFiltering="False" HeaderStyle-Width="250px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                             </telerik:GridBoundColumn>
+                             <telerik:GridBoundColumn SortExpression="CourseNumber" HeaderText="Course Number" DataField="CourseNumber" UniqueName="CourseNumber" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="CourseVersion" HeaderText="Course Version" DataField="CourseVersion" UniqueName="CourseVersion" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="Level" HeaderText="Level" DataField="Level" UniqueName="Level" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="Type" HeaderText="Type" DataField="Type" UniqueName="Type" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>
@@ -174,7 +182,7 @@
             <h2 class="section-header p-2 text-center">Eligible MAP Credits</h2>
             <br />
             <div class="d-flex justify-content-center">
-                <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  'Course' end end course_type, DNA,  units, AceID, Course   from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units = 0"
+                <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  'Course' end end course_type, DNA,  units, AceID, Course,  TeamRevd, CourseNumber, CourseVersion, Level   from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units = 0"
                     SelectCommandType="Text">
                     <SelectParameters>
                         <asp:SessionParameter SessionField="CollegeID" Name="CollegeId" Type="Int32" />
@@ -206,6 +214,14 @@
                                 </ItemTemplate>
                               </telerik:GridTemplateColumn>
                             <telerik:GridBoundColumn DataField="DNA" UniqueName="DNA" Display="false" >
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="CourseNumber" HeaderText="Course Number" DataField="CourseNumber" UniqueName="CourseNumber" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="CourseVersion" HeaderText="Course Version" DataField="CourseVersion" UniqueName="CourseVersion" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="Level" HeaderText="Level" DataField="Level" UniqueName="Level" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="Type" HeaderText="Type" DataField="Type" UniqueName="Type" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true">
                             </telerik:GridBoundColumn>
                         </Columns>
                     </MasterTableView>

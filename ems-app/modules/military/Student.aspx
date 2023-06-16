@@ -449,7 +449,7 @@
                     <telerik:RadLabel ID="rlCPLType" runat="server" Font-Bold="true" Text="CPL Type:"></telerik:RadLabel>
                 </div>
                 <div class="col-2">
-                    <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLType"></asp:SqlDataSource>
+                    <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode FROM   dbo.CPLType where Active = 1 order by SortOrder"></asp:SqlDataSource>
                     <telerik:RadComboBox ID="ddlCPLType" DataSourceID="sqlCPLType" DataTextField="CPLTypeDescription" DataValueField="ID" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="6">
                     </telerik:RadComboBox>
                 </div>

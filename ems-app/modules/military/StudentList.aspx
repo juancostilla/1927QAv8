@@ -255,7 +255,7 @@
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
-                    <telerik:GridDropDownColumn DataField="OriginID" HeaderText="Origin / Type" UniqueName="OriginID" HeaderStyle-Width="110px" DataSourceID="sqlOrigin" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
+<%--                    <telerik:GridDropDownColumn DataField="OriginID" HeaderText="Origin / Type" UniqueName="OriginID" HeaderStyle-Width="110px" DataSourceID="sqlOrigin" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxOriginID" DataSourceID="sqlOrigin" DataTextField="Description"
                                 DataValueField="id" Width="200px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("OriginID").CurrentFilterValue %>'
@@ -273,7 +273,9 @@
                                 </script>
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
-                    </telerik:GridDropDownColumn>
+                    </telerik:GridDropDownColumn>--%>
+                    <telerik:GridBoundColumn DataField="CPLTypeStudent" UniqueName="CPLTypeStudent" HeaderStyle-Width="120px" HeaderText="CPL Type" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
+                    </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
                         <HeaderTemplate>
                             <div class="rotated">
