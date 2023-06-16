@@ -2409,6 +2409,393 @@
             If set to false the gantt will not display the task tooltip. By default the task tooltip is displayed.
             </summary>
         </member>
+        <member name="T:Telerik.Web.UI.ArcGaugeColor">
+            <summary>
+            The color ranges of the value pointer. The pointer color will be set to the color from the range that contains the current value.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeColor.From">
+            <summary>
+            The lower range value of the applied color.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeColor.To">
+            <summary>
+            The upper range value of the applied color.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeColor.Color">
+            <summary>
+            The Color of the specified range.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.MarginConverter">
+            <summary>
+            Serialization JS converter class for Margin
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.Margin">
+            <summary>
+            The margin of the gauge area.
+            </summary>
+        </member>
+        <member name="M:Telerik.Web.UI.Gauge.Margin.Serialize">
+            <summary>
+            Serializes Margin into JSON object.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Margin.Top">
+            <summary>
+            The top margin of the gauge area.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Margin.Bottom">
+            <summary>
+            The bottom margin of the gauge area.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Margin.Left">
+            <summary>
+            The left margin of the gauge area.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Margin.Right">
+            <summary>
+            The right margin of the gauge area.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadArcGauge">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Telerik.Web.UI.RadArcGauge.DescribeClientProperties(Telerik.Web.UI.IScriptDescriptor)">
+            <exclude/> 
+            <excludetoc/>
+        </member>
+        <member name="M:Telerik.Web.UI.RadArcGauge.DescribeClientEvents(Telerik.Web.UI.IScriptDescriptor)">
+            <exclude/> 
+            <excludetoc/>       
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.CenterTemplate">
+            <summary>
+            The label template. Template variables: *   value - the value
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Color">
+            <summary>
+            The color of the value pointer. Accepts a valid CSS color string, including hex and rgb.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.ColorsCollection">
+            <summary>
+            The color ranges of the value pointer. The pointer color will be set to the color from the range that contains the current value.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Appearance">
+            <summary>
+            The gauge area configuration options. This is the entire visible area of the gauge.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Opacity">
+            <summary>
+            The opacity of the value pointer.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.RenderAs">
+            <summary>
+            Sets the preferred rendering engine. If it is not supported by the browser, the Gauge will switch to the first available mode.The supported values are: "svg" - renders the widget as inline SVG document, if available or "canvas" - renders the widget as a Canvas element, if available..
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Scale">
+            <summary>
+            Configures the scale.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Transitions">
+            <summary>
+            A value indicating if transition animations should be played.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.Value">
+            <summary>
+            The gauge value.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.RadArcGauge.ClientEvents">
+            <summary>
+            Defines the client events handlers.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.ArcGaugeClientEvents">
+            <summary>
+            Defines the client events handlers.
+            </summary>
+            <summary>
+            Defines the client events handlers.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeClientEvents.OnKendoWidgetInitializing">
+            <summary>
+            Fired just befor the ArcGauge Widget is being initialized.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeClientEvents.OnInitialize">
+            <summary>
+            Fired when the ArcGauge control is initialized.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.ArcGaugeClientEvents.OnLoad">
+            <summary>
+            Fired when the Signature control is loaded on the page.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.ArcGaugeColorConverter">
+            <summary>
+            Serialization JS converter class for ArcGaugeColor
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.Border">
+            <summary>
+            The border of the gauge area.
+            </summary>
+        </member>
+        <member name="M:Telerik.Web.UI.Gauge.Border.Serialize">
+            <summary>
+            Serializes Border into JSON object.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Border.Color">
+            <summary>
+            Gets or sets the color of the border
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "P:Telerik.Web.UI.Gauge.Border.DashType" -->
+        <member name="P:Telerik.Web.UI.Gauge.Border.Opacity">
+            <summary>
+            The opacity of the border. By default the border is opaque.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Border.Width">
+            <summary>
+            The width of the border.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.TicksConverter">
+            <summary>
+            Serialization JS converter class for Border
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.BorderConverter">
+            <summary>
+            Serialization JS converter class for Border
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.AppearanceConverter">
+            <summary>
+            Serialization JS converter class for GaugeArea
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.LabelsConverter">
+            <summary>
+            Serialization JS converter class for Labels
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadArcGaugeConverter">
+            <summary>
+            Serialization JS converter class for RadArcGauge
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.ArcGauge.ArcScaleConverter">
+            <summary>
+            Serialization JS converter class for Scale
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.RadCircularGauge">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.LineCap">
+            <summary>
+            The LineCap style of the ranges
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.LineCap.Butt">
+            <summary>
+            The ends of lines are squared off at the endpoints
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.LineCap.Round">
+            <summary>
+            The ends of lines are rounded. Default value
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.LineCap.Square">
+            <summary>
+            The ends of lines are squared off by adding a box with an equal width and half the height of the line's thickness
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.DashType">
+            <summary>
+            DashTypes for line dashing
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.Dash">
+            <summary>
+            a line consisting of dashes
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.DashDot">
+            <summary>
+            a line consisting of a repeating pattern of dash-dot
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.Dot">
+            <summary>
+            a line consisting of dots
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.LongDash">
+            <summary>
+            a line consisting of a repeating pattern of long-dash
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.LongDashDot">
+            <summary>
+            a line consisting of a repeating pattern of long-dash-dot
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.LongDashDotDot">
+            <summary>
+            a line consisting of a repeating pattern of long-dash-dot-dot
+            </summary>
+        </member>
+        <member name="F:Telerik.Web.UI.Gauge.DashType.Solid">
+            <summary>
+            a solid line
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.ArcScale">
+            <summary>
+            Represents the scale of a Arc Gauge.
+            </summary>
+        </member>
+        <member name="T:Telerik.Web.UI.Gauge.ScaleBase">
+            <summary>
+            The base class that should be inherited for implementing Gauge scale.
+            </summary>
+        </member>
+        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.LoadViewState(System.Object)">
+            <exclude/>
+            <excludetoc/>
+        </member>
+        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.SaveViewState">
+            <exclude/>
+            <excludetoc/>
+        </member>
+        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.TrackViewState">
+            <exclude/>
+            <excludetoc/>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Labels">
+            <summary>
+            Defines the settings of the Scale's Labels.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MinorTicks">
+            <summary>
+            Defines the settings of the Scale's Minor ticks.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MajorTicks">
+            <summary>
+            Defines the settings of the Scale's Major ticks.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Ranges">
+            <summary>
+            Defines a collection of gauge ranges.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Min">
+            <summary>
+            Gets or sets the minimum value of the scale.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Max">
+            <summary>
+            Gets or sets the maximum value of the scale.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MinorUnit">
+            <summary>
+            Gets or sets the interval between the minor divisions.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MajorUnit">
+            <summary>
+            Gets or sets the interval between the major divisions.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Reverse">
+            <summary>
+            Gets or sets a bool value indicating whether the direction of the scale values will be reversed.
+            <remarks>
+            RadialGauge: Values increase counter-clockwise.
+            LinearGauge: Values increase from right to left (if the LinearGauge is horizontal),
+            and from top to bottom (if the LinearGauge is vertical).
+            </remarks>
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.StartAngle">
+            <summary>
+            Gets or sets the start angle of the ArcGauge.
+            The gauge is rendered clockwise(0 degrees are the 180 degrees in the polar coordinate system).
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.EndAngle">
+            <summary>
+            Gets or sets the end angle of the ArcGauge.
+            The gauge is rendered clockwise(0 degrees are the 180 degrees in the polar coordinate system).
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.RangeSize">
+            <summary>
+            Gets or sets the width of the range indicators of the ArcGauge.
+            If the value is null, it will default to size equal to half of the MinorTick size.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.RangeDistance">
+            <summary>
+            Gets or sets the distance from the range indicators to the ticks. of the ArcGauge.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.RangePlaceholderColor">
+            <summary>
+            Gets or sets the placeholder color of the arc range.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.RangeLineCap">
+            <summary>
+            Gets or sets the LineCap style of the range.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.Labels">
+            <summary>
+            Defines the settings of the Scale's Labels.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.MinorTicks">
+            <summary>
+            Defines the settings of the Scale's Minor ticks.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.ArcScale.MajorTicks">
+            <summary>
+            Defines the settings of the Scale's Major ticks.
+            </summary>
+        </member>
         <member name="T:Telerik.Web.UI.HtmlChart.Appearance.NoteLabelBorderAppearance">
             <summary>
             Defines the visual appearance settings of the labels' border in series' notes
@@ -50410,11 +50797,6 @@
             The stroke color of the signature.
             </summary>
         </member>
-        <member name="P:Telerik.Web.UI.RadSignature.Enable">
-            <summary>
-            If set to false, the widget will be disabled and will not allow user input. The widget is enabled by default and allows user input.
-            </summary>
-        </member>
         <member name="P:Telerik.Web.UI.RadSignature.FillMode">
             <summary>
             Sets a value controlling how the color is applied. Can also be set to the following string values: "solid"; "flat"; "outline" or "none".
@@ -73524,6 +73906,31 @@
             Gets or sets the background color of the gauge.
             </summary>
         </member>
+        <member name="P:Telerik.Web.UI.Gauge.Appearance.Border">
+            <summary>
+            The border of the gauge area.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Appearance.MarginSettings">
+            <summary>
+            The margin of the gauge area.
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Appearance.Width">
+            <summary>
+            Get/Set the Width of the RadGauge control
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Appearance.Height">
+            <summary>
+            Get/Set the Height of the RadGauge control
+            </summary>
+        </member>
+        <member name="P:Telerik.Web.UI.Gauge.Appearance.Margin">
+            <summary>
+            Get/Set the Margin of the RadGauge control
+            </summary>
+        </member>
         <member name="T:Telerik.Web.UI.Gauge.GaugeTypesConverter">
             <summary>
             JavaScript converter that converts the Gauge related types to JSON objects.
@@ -73825,6 +74232,13 @@
             Defines the settings of the cap of the RadialGauge's pointer.
             </summary>
         </member>
+        <member name="P:Telerik.Web.UI.RadialPointer.Length">
+            <summary>
+            Pointer length based on the distance to the scale.
+            The default length of 1 makes the pointer exactly reache the scale.
+            Accepts values between 0.1 and 1.5.
+            </summary>
+        </member>
         <member name="T:Telerik.Web.UI.RadRadialGauge">
             <summary>
             Telerik RadialGauge control for data visualization.
@@ -73883,73 +74297,6 @@
         <member name="T:Telerik.Web.UI.Gauge.LinearScale">
             <summary>
             Represents the scale of a Linear Gauge.
-            </summary>
-        </member>
-        <member name="T:Telerik.Web.UI.Gauge.ScaleBase">
-            <summary>
-            The base class that should be inherited for implementing Gauge scale.
-            </summary>
-        </member>
-        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.LoadViewState(System.Object)">
-            <exclude/>
-            <excludetoc/>
-        </member>
-        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.SaveViewState">
-            <exclude/>
-            <excludetoc/>
-        </member>
-        <member name="M:Telerik.Web.UI.Gauge.ScaleBase.TrackViewState">
-            <exclude/>
-            <excludetoc/>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Labels">
-            <summary>
-            Defines the settings of the Scale's Labels.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MinorTicks">
-            <summary>
-            Defines the settings of the Scale's Minor ticks.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MajorTicks">
-            <summary>
-            Defines the settings of the Scale's Major ticks.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Ranges">
-            <summary>
-            Defines a collection of gauge ranges.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Min">
-            <summary>
-            Gets or sets the minimum value of the scale.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Max">
-            <summary>
-            Gets or sets the maximum value of the scale.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MinorUnit">
-            <summary>
-            Gets or sets the interval between the minor divisions.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.MajorUnit">
-            <summary>
-            Gets or sets the interval between the major divisions.
-            </summary>
-        </member>
-        <member name="P:Telerik.Web.UI.Gauge.ScaleBase.Reverse">
-            <summary>
-            Gets or sets a bool value indicating whether the direction of the scale values will be reversed.
-            <remarks>
-            RadialGauge: Values increase counter-clockwise.
-            LinearGauge: Values increase from right to left (if the LinearGauge is horizontal),
-            and from top to bottom (if the LinearGauge is vertical).
-            </remarks>
             </summary>
         </member>
         <member name="P:Telerik.Web.UI.Gauge.LinearScale.Vertical">
