@@ -361,3 +361,7 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /ems-app/Properties/licenses.licx
+/ems-app/bin/Telerik.Windows.Documents.Flow.xml
+/ems-app/bin/Telerik.Windows.Documents.Spreadsheet.xml
+/ems-app/bin/Telerik.Windows.Zip.xml
+/ems-app/Properties/licenses.licx
