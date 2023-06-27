@@ -91,7 +91,11 @@
 
                     <div class="col-sm-10">
                         <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
-                        <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure"></asp:SqlDataSource>
+                        <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
+                            <SelectParameters>
+                                <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
                         <asp:Label ID="lblAdvancedSearch" runat="server" CssClass="alert alert-warning" Text="Please Search by Exhibit ID or Keyword" Visible="false" />
                     </div>
                     <div class="col-sm-2">

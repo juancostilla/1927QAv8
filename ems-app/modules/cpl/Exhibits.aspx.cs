@@ -23,54 +23,86 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
-                pnlExhibit.Visible = false;
-                pnlDocuments.Visible = false;
-                rtEstimatedHours.Enabled = false;
-                rtStartDate.Visible = false;
-                rtEndDate.Visible = false;
-                rtAceID.Visible = false;
-                //divMAPCID.Visible = false;
                 hfCollegeID.Value = Session["CollegeID"].ToString();
+                rcbCPLType.DataBind();
+                rcbSourceCode.DataBind();
+                rcbModelLearning.DataBind();
                 if (Request["ID"] != null)
                 {
+                    hfExhibitID.Value = Request["ID"];
                     ShowExhibit(Request["ID"]);
                     if (Request["success"] != null)
                     {
                         rnMessage.Text = "CPL Exhibit Successfully saved.";
                         rnMessage.Show();
                     }
-                } else
+                    if (Request["ReadOnly"] != null)
+                    {
+                        if (Request["ReadOnly"] == "True")
+                        {
+                            showReadOnly();
+                        }
+                    }
+                }
+                else
                 {
+                    pnlExhibit.Visible = false;
+                    rtAceID.Visible = false;
+                    rtVersion.Visible = false;
+                    rtRevision.Visible = false;
+                    pnlEvidence.Visible = false;
                     NewExhibit();
                 }
             }
         }
 
+        private void showReadOnly()
+        {
+            rcbSourceCode.Enabled= false;
+            rcbCPLType.Enabled= false;
+            rcbModelLearning.Enabled= false;
+            rtbNotes.Enabled= false;
+            rtbTeamRevd.Enabled= false;
+            rtEstimatedHours.Enabled= false;
+            rtStartDate.Enabled= false;
+            rtEndDate.Enabled= false;
+            rtAceID.Enabled= false;
+            rgCPLExhibitDocs.Enabled= false;
+            rgCreditRecommendations.Enabled= false;
+            rgEvidenceCompetency.Enabled= false;
+            rbAddCourses.Enabled= false;
+            rbUpdate.Enabled= false;
+            rcbCourses.Enabled= false;
+            rbClear.Enabled= false;
+            rgRubricItems.Enabled= false;
+            AsyncUpload1.Enabled= false;
+            btnComple.Enabled= false;
+        }
+
         private void ShowExhibit(string id)
         {
-            hfExhibitID.Value = id;
             GetExhibit(id);
             pnlExhibit.Visible = true;
+            pnlEvidence.Visible = true;
             rtEstimatedHours.Enabled = true;
             rtUniformTitle.Enabled = false;
-            rtTitleCode.Visible = false;
             rtbNotes.Enabled = true;
-            rtCPLType.Visible = false;
             rtVersion.Visible = true;
             rtAceID.Visible = true;
+            rtVersion.Visible = true;
+            rtRevision.Visible = true;
             var url = $"'../reports/CPLExhibits.aspx?ExhibitID={hfExhibitID.Value}&CollegeID={hfCollegeID.Value}'";
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
-            rbUpdate.Text = "Update";
-            pnlDocuments.Visible = true;
-            //divMAPCID.Visible = true;
+            rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
         }
 
         private void NewExhibit()
         {
             hfExhibitID.Value = "0";
+            rcbSourceCode.SelectedValue= "4";
+            rbUpdate.ConfirmSettings.ConfirmText = "Are you sure all the information for this Exhibit is correct?";
             hfUserID.Value = Session["UserID"].ToString();
-            //rtbTeamRevd.SelectedDate = DateTime.Now.AddDays(30);
             rtbTeamRevd.SelectedDate = DateTime.Now;
             rtStartDate.SelectedDate = DateTime.Now;
             rtEndDate.SelectedDate = null;
@@ -107,7 +139,6 @@ namespace ems_app.modules.cpl
             {
                 foreach (var item in collection)
                 {
-                    AddCourse(hfExhibitID.Value,hfCollegeID.Value, item.Value, hfUserID.Value);
                     courses.Add(item.Value);
                 }
             }
@@ -118,75 +149,73 @@ namespace ems_app.modules.cpl
                 {
                     foreach (DataRow row in course_list.Rows)
                     {
-                        AddCreditRecommendation(hfExhibitID.Value, hfCollegeID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), hfUserID.Value);
+                        var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), rtbCRNotes.Text, hfUserID.Value);
+                        if (result==0)
+                        {
+                            rnMessage.Text = "Credit Recommendation already exists.";
+                        } else
+                        {
+                            rnMessage.Text = $"Credit Recommendation was added to exhibit {hfAceID.Value}.";
+                        }
+                        rnMessage.Show();
                     }
                 }
             }
-            GetExhibit(hfExhibitID.Value);
-            rgCPLCourses.DataBind();
             rgCreditRecommendations.DataBind();
             ClearCourses();
+            rtbCRNotes.Text = "";
         }
 
-        public static int AddCourse(string exhibit_id, string college_id, string outline_id, string created_by)
+        public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by )
         {
-            int NewIdentifier = 0;
+            int id = 0;
+
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                const string statement = "IF NOT EXISTS (SELECT * FROM [dbo].[CPLCourses] WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID AND OutlineID = @OutlineID) BEGIN INSERT INTO [dbo].[CPLCourses] ([ExhibitID],[CollegeID],[OutlineID],[CreatedBy],[CreatedOn]) VALUES (@ExhibitID, @CollegeID, @OutlineID, @CreatedBy, GETDATE()) END";
+                connection.Open();
 
-                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                using (SqlCommand cmd = new SqlCommand("AddCPLCreditRecommendation", connection))
                 {
-                    cmd.Parameters.AddWithValue("@ExhibitID", exhibit_id);
-                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
-                    cmd.Parameters.AddWithValue("@OutlineID", outline_id);
-                    cmd.Parameters.AddWithValue("@CreatedBy", created_by);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@ExhibitID", exhibit_id ));
+                    cmd.Parameters.Add(new SqlParameter("@OutlineID", outline_id ));
+                    cmd.Parameters.Add(new SqlParameter("@Criteria", criteria));
+                    cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@CreatedBy", created_by));
+                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                    outParm.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(outParm);
 
-                    try
-                    {
-                        connection.Open();
+                    cmd.ExecuteNonQuery();
 
-                        NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                    id = Convert.ToInt32(outParm.Value);
                 }
+                return id;
             }
-            return NewIdentifier;
         }
 
-        public static int AddCreditRecommendation(string exhibit_id, string college_id, string outline_id, string credit_recommendation, string created_by)
+        public static int DeleteCreditRecommendation(string criteria_id)
         {
-            int NewIdentifier = 0;
+            int id = 0;
+
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                const string statement = "INSERT INTO [dbo].[CPLCreditRecommendations] ([ExhibitID],[CollegeID],[OutlineID],[CreditRecommendation],[CreatedBy],[CreatedOn]) VALUES (@ExhibitID, @CollegeID, @OutlineID, @CreditRecommendation, @CreatedBy, GETDATE())";
+                connection.Open();
 
-                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                using (SqlCommand cmd = new SqlCommand("DeleteCreditRecommendation", connection))
                 {
-                    cmd.Parameters.AddWithValue("@ExhibitID", exhibit_id);
-                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
-                    cmd.Parameters.AddWithValue("@OutlineID", outline_id);
-                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
-                    cmd.Parameters.AddWithValue("@CreatedBy", created_by);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@CriteriaID", criteria_id));
+                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                    outParm.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(outParm);
 
-                    try
-                    {
-                        connection.Open();
+                    cmd.ExecuteNonQuery();
 
-                        NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                    id = Convert.ToInt32(outParm.Value);
                 }
+                return id;
             }
-            return NewIdentifier;
         }
 
         protected void rbClear_Click(object sender, EventArgs e)
@@ -206,19 +235,6 @@ namespace ems_app.modules.cpl
             rcbCourses.Focus();
         }
 
-        protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
-        {
-            var result = rtUniformTitle.Text.Split(' ').Select(y => y[0]).ToList();
-            if (result.Count > 3)
-            {
-                rtTitleCode.Text = String.Join("", result).Substring(0, 4).ToUpper();
-            } else
-            {
-                rtTitleCode.Text = String.Join("", result).Substring(0, result.Count).ToUpper();
-            }
-            
-        }
-
         private void GetExhibit(string id)
         {
             DataTable dtExhibit = GetCPLExhibit(id);
@@ -230,10 +246,11 @@ namespace ems_app.modules.cpl
                     {
                         hfAceID.Value = row["AceID"].ToString();
                         rtAceID.Text = row["AceID"].ToString();
-                        rtCPLName.Text = row["CPLName"].ToString();
-                        rtUniformTitle.Text = row["Uniformtitle"].ToString();
-                        rtLocalTitle.Text = row["LocalTitle"].ToString();
+                        rtOrigin.Text = row["College"].ToString();
+                        rtUniformTitle.Text = row["Title"].ToString();
+                        rtArticulatedAt.Text = row["ArticulatedAt"].ToString();
                         rtbNotes.Text = row["Notes"].ToString();
+                        rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
                         rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
@@ -245,6 +262,12 @@ namespace ems_app.modules.cpl
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();
+                        if (row["ArticulatedAt"].ToString() != "0")
+                        {
+                            rcbCPLType.Enabled = false;
+                            rcbModelLearning.Enabled = false;
+                            rcbSourceCode.Enabled = false;
+                        }
                     }
                 }
             }
@@ -255,7 +278,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT * FROM [dbo].[CPLExhibit] WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, C.College, ( SELECT STRING_AGG(ART.College, ', ') FROM ( SELECT DISTINCT COL.College FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -283,21 +306,20 @@ namespace ems_app.modules.cpl
                 using (SqlCommand cmd = new SqlCommand("AddCPLExhibit", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value == "" ? null : hfAceID.Value));
+                    cmd.Parameters.Add(new SqlParameter("@AceID", hfNewAceID.Value == "" ? null : hfNewAceID.Value));
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@CPLName", rtCPLName.Text == "" ? null : rtCPLName.Text));
-                    cmd.Parameters.Add(new SqlParameter("@UniformTitle", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
-                    cmd.Parameters.Add(new SqlParameter("@LocalTitle", rtLocalTitle.Text == "" ? null : rtLocalTitle.Text));
+                    cmd.Parameters.Add(new SqlParameter("@Title", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@VersionNumber", rtVersion.Text == "" ? null : rtVersion.Text));
                     cmd.Parameters.Add(new SqlParameter("@Revision", rtRevision.Text == "" ? null : rtRevision.Text));
                     cmd.Parameters.Add(new SqlParameter("@EstimatedUnits", rtEstimatedHours.Text == "" ? null : rtEstimatedHours.Text.Trim()));
                     cmd.Parameters.Add(new SqlParameter("@Notes", rtbNotes.Text == "" ? null : rtbNotes.Text));
                     cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                    cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -318,22 +340,17 @@ namespace ems_app.modules.cpl
                 using (SqlCommand cmd = new SqlCommand("UpdateCPLExhibit", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    //cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value == "" ? null : hfAceID.Value));
-                    cmd.Parameters.Add(new SqlParameter("@AceID", rtAceID.Text == "" ? null : rtAceID.Text));
+                    cmd.Parameters.Add(new SqlParameter("@ID", hfExhibitID.Value == "" ? null : hfExhibitID.Value));
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@CPLName", rtCPLName.Text == "" ? null : rtCPLName.Text));
-                    cmd.Parameters.Add(new SqlParameter("@UniformTitle", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
-                    cmd.Parameters.Add(new SqlParameter("@LocalTitle", rtLocalTitle.Text == "" ? null : rtLocalTitle.Text));
-                    cmd.Parameters.Add(new SqlParameter("@VersionNumber", rtVersion.Text == "" ? null : rtVersion.Text));
-                    cmd.Parameters.Add(new SqlParameter("@Revision", rtRevision.Text == "" ? null : rtRevision.Text));
+                    cmd.Parameters.Add(new SqlParameter("@Title", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
                     cmd.Parameters.Add(new SqlParameter("@EstimatedUnits", rtEstimatedHours.Text == "" ? null : rtEstimatedHours.Text));
                     cmd.Parameters.Add(new SqlParameter("@Notes", rtbNotes.Text == "" ? null : rtbNotes.Text));
                     cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
-                    cmd.Parameters.AddWithValue("@ID", hfExhibitID.Value);
+                    cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -341,32 +358,29 @@ namespace ems_app.modules.cpl
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            var title_code = "";
+            var result = rtUniformTitle.Text.Split(' ').Select(y => y[0]).ToList();
+            if (result.Count > 3)
+            {
+                title_code = String.Join("", result).Substring(0, 4).ToUpper();
+            }
+            else
+            {
+                title_code = String.Join("", result).Substring(0, result.Count).ToUpper();
+            }
             if (hfExhibitID.Value == "0")
             {
-                //hfAceID.Value = $"{rtCPLType.Text}-{hfModeofLearningCode.Value}-{rtTitleCode.Text}-{rtVersion.Text}-{rtRevision.Text}";
-                hfAceID.Value = $"{rtCPLType.Text}-{rtTitleCode.Text}-{rtVersion.Text}-{rtRevision.Text}";
+                hfNewAceID.Value = $"{GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper()}{GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper()}{GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper()}-{title_code}-{rtVersion.Text}-{rtRevision.Text}";
                 Save();
                 Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
-                
-            } else
+
+            }
+            else
             {
                 UpdateCPLExhibit();
                 rnMessage.Text = "CPL Exhibit Successfully Updated.";
                 rnMessage.Show();
             }
-        }
-
-        protected void rcbCPLType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
-        {
-            //var result = rcbCPLType.SelectedItem.Text.Split(' ').Select(y => y[0]).ToList();
-            var result = rcbCPLType.SelectedItem.Text.Substring(0, 1);
-            rtCPLType.Text = String.Join("", result).ToUpper();
-        }
-
-        protected void rgCPLCourses_ItemDeleted(object sender, GridDeletedEventArgs e)
-        {
-            GetExhibit(hfExhibitID.Value);
-            rgCreditRecommendations.DataBind();
         }
 
         protected void rgCreditRecommendations_ItemDeleted(object sender, GridDeletedEventArgs e)
@@ -447,7 +461,7 @@ namespace ems_app.modules.cpl
                                     conn.Open();
                                     int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
                                     rgCPLExhibitDocs.DataBind();
-                                    RadWindowManager1.RadAlert("Upload completed", 330, 180, "Upload document",null);
+                                    RadWindowManager1.RadAlert("Upload completed", 330, 180, "Upload document", null);
                                 }
                                 catch (Exception ex)
                                 {
@@ -476,7 +490,6 @@ namespace ems_app.modules.cpl
                 try
                 {
                     cmd.CommandText = $"select ModeofLearningCode from CPLModeofLearning where id = {id};";
-                    //result = ((string)cmd.ExecuteScalar());
                     result = cmd.ExecuteScalar().ToString();
                 }
                 finally
@@ -487,11 +500,91 @@ namespace ems_app.modules.cpl
             return result;
         }
 
-        protected void rcbModelLearning_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        public static string GetCPLTypeCode(int id)
         {
-            hfModeofLearningCode.Value = GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue));
-            var result = rcbCPLType.SelectedItem.Text.Substring(0, 1) + hfModeofLearningCode.Value.ToString();
-            rtCPLType.Text = String.Join("", result).ToUpper();
+            string result = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select CPLTypeCode from CPLType where id = {id};";
+                    result = cmd.ExecuteScalar().ToString();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        public static string GetSourceCode(int id)
+        {
+            string result = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select SourceCode from ACEExhibitSource where id = {id};";
+                    result = cmd.ExecuteScalar().ToString();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        public void CreateExhibitID(string initials, int version, bool createNewVersion)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select AceID, VersionNumber, Revision from  dbo.CreateCPLExhibitID('{initials}', {version}, {createNewVersion});";
+                    // Execute the query and read the results
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            // Retrieve the values of the three columns
+                            hfNewAceID.Value = reader.GetString(0); 
+                            hfVersionNumber.Value = reader.GetString(1);
+                            hfRevision.Value = reader.GetString(2); 
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+        }
+
+        protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            GridDataItem viewItem = e.Item as GridDataItem;
+            if (e.CommandName == "Delete")
+            {
+                var id = viewItem["CriteriaID"].Text;
+                var result = DeleteCreditRecommendation(id);
+                if (result == 0)
+                {
+                    rnMessage.Text = "There are articulation related to this Credit Recommendation.";
+                }
+                else
+                {
+                    rnMessage.Text = $"Credit Recommendation successfully deleted.";
+                }
+                rnMessage.Show();
+            }
         }
     }
 }

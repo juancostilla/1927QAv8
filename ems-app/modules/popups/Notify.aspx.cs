@@ -865,7 +865,7 @@ namespace ems_app.modules.popups
                             Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                         }
                         else
-                        {
+                        {   // When From User = To User but notification is sent to his/her secondary/extended roles ...PC
                             if(item.ToRoleID != Convert.ToInt32(Session["RoleID"]))
                                 {
                                 if ((Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1) || action == "Revise" || (bool)ViewState["DistrictWorkflow"])
