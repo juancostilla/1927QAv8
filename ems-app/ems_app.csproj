@@ -233,12 +233,6 @@
     <Content Include="App_Data\RadCaptcha\Z.wav" />
     <Content Include="bin\EntityFramework.dll" />
     <Content Include="bin\EntityFramework.SqlServer.dll" />
-    <Content Include="bin\ITPI.JSTranscriptPDFReader.dll">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="bin\ITPI.JSTranscriptPDFReader.pdb">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="bin\Microsoft.Web.Infrastructure.dll" />
     <Content Include="bin\Newtonsoft.Json.dll" />
     <Content Include="bin\Telerik.Documents.Core.dll" />
@@ -6451,9 +6445,6 @@
     <Content Include="Common\js\Guiders-JS-master\bower.json" />
     <Content Include="Common\js\Guiders-JS-master\guiders.jquery.json" />
     <Content Include="Common\js\Guiders-JS-master\README.md" />
-    <Content Include="bin\ITPI.JSTranscriptPDFReader.dll.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="Common\images\logos\CALBRIGHTCOLLEGELogo.webp">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
