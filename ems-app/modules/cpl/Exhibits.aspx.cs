@@ -11,6 +11,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using Telerik.Web.UI.com.hisoftware.api2;
+using Telerik.Web.UI.Skins;
 
 namespace ems_app.modules.cpl
 {
@@ -58,25 +59,38 @@ namespace ems_app.modules.cpl
 
         private void showReadOnly()
         {
+            rtArticulatedAt.BackColor = System.Drawing.Color.White;
+            rtOrigin.BackColor = System.Drawing.Color.White;
+            rtbNotes.BackColor = System.Drawing.Color.White;
+            rtEstimatedHours.BackColor = System.Drawing.Color.White;
+            rcbSourceCode.BackColor = System.Drawing.Color.White;
+            rcbCPLType.BackColor = System.Drawing.Color.White;
+            rcbModelLearning.BackColor = System.Drawing.Color.White;
+            rtUniformTitle.BackColor = System.Drawing.Color.White;
+            rtStartDate.DateInput.BackColor = System.Drawing.Color.White;
+            rtEndDate.DateInput.BackColor = System.Drawing.Color.White;
+            rtRevision.BackColor = System.Drawing.Color.White;
+            rtVersion.BackColor = System.Drawing.Color.White;
+            rtbTeamRevd.DateInput.BackColor = System.Drawing.Color.White;
+            rtAceID.BackColor = System.Drawing.Color.White;
+            rtbCRNotes.BackColor = System.Drawing.Color.White;
+            rcbCourses.BackColor = System.Drawing.Color.White;
+
             rcbSourceCode.Enabled= false;
             rcbCPLType.Enabled= false;
             rcbModelLearning.Enabled= false;
-            rtbNotes.Enabled= false;
             rtbTeamRevd.Enabled= false;
             rtEstimatedHours.Enabled= false;
             rtStartDate.Enabled= false;
             rtEndDate.Enabled= false;
             rtAceID.Enabled= false;
-            rgCPLExhibitDocs.Enabled= false;
-            rgCreditRecommendations.Enabled= false;
-            rgEvidenceCompetency.Enabled= false;
             rbAddCourses.Enabled= false;
-            rbUpdate.Enabled= false;
             rcbCourses.Enabled= false;
             rbClear.Enabled= false;
-            rgRubricItems.Enabled= false;
-            AsyncUpload1.Enabled= false;
-            btnComple.Enabled= false;
+            rgCreditRecommendations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+
+            rgCreditRecommendations.MasterTableView.GetColumn("DeleteColumn").Display = false;
+            rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
         }
 
         private void ShowExhibit(string id)
@@ -584,6 +598,11 @@ namespace ems_app.modules.cpl
                     rnMessage.Text = $"Credit Recommendation successfully deleted.";
                 }
                 rnMessage.Show();
+            }
+            if (e.CommandName == "StudentIntake")
+            {
+                Session["_CreditRecommendation"] = viewItem["Criteria"].Text;
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
         }
     }

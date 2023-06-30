@@ -4,6 +4,9 @@
         .buttons {
             top: 80px !important;
         }
+        .RadComboBox .rcbInput, .panel-body, .RadComboBox .rcbReadOnly .rcbInput, .RadComboBox .rcbDisabled .rcbInput {
+            font-size: 13px !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -75,7 +78,7 @@
                         </telerik:RadComboBox>
                     </div>
                     <div class="col-1" style="display:flex; justify-content:end;">
-                        <telerik:RadLabel ID="RadLabel2" runat="server" Text="Learning Model: " Font-Size="Small"  Font-Bold="false"></telerik:RadLabel>
+                        <telerik:RadLabel ID="RadLabel2" runat="server" Text="Learning Mode : " Font-Size="Small"  Font-Bold="false"></telerik:RadLabel>
                     </div>
                     <div class="col-3">
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
@@ -144,7 +147,7 @@
                             <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
                             </telerik:GridBoundColumn>
                             <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="250px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
-                                <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                <ColumnValidationSettings EnableRequiredFieldValidation="false">
                                     <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                                 </ColumnValidationSettings>
                             </telerik:GridDropDownColumn>
@@ -174,9 +177,9 @@
                 </div>
                 <div class="col-4">
                     <telerik:RadLabel ID="rlAceID" runat="server"  Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
-                    <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="false" Text="MAP ID : "></telerik:RadLabel>
+                    <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="false" Text="Exhibit ID : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="160px" ClientIDMode="Static" DisabledStyle-ForeColor="Black"> </telerik:RadTextBox>
-                    <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="CPL Type - Mode of Learning Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
+                    <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
                     <telerik:RadLabel ID="RadLabel4" runat="server"  Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="50px" ClientIDMode="Static" BackColor="LightYellow" DisabledStyle-ForeColor="Black"  ></telerik:RadTextBox>
                     <telerik:RadLabel ID="RadLabel8" runat="server"  Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
@@ -246,6 +249,11 @@
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                                         </telerik:GridBoundColumn>
+                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="">
+                                            <ItemTemplate>
+                                                <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View' CssClass="d-block" />
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>
                                         <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="300px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
@@ -263,120 +271,6 @@
 
                     </div>
                     <div class="row mb-3 mt-3">
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID" InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
-                                <SelectParameters>
-                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
-                                    <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
-                                </SelectParameters>
-                                <UpdateParameters>
-                                    <asp:Parameter Name="ID" Type="Int32" />
-                                    <asp:Parameter Name="Rubric" Type="String" />
-                                    <asp:Parameter Name="ScoreRange" Type="Double" />
-                                    <asp:Parameter Name="MinScore" Type="Double" />
-                                    <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UpdatedBy" Type="Int32" />
-                                </UpdateParameters>
-                                <InsertParameters>
-                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
-                                    <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
-                                    <asp:Parameter Name="Rubric" Type="String" />
-                                    <asp:Parameter Name="ScoreRange" Type="Double" />
-                                    <asp:Parameter Name="MinScore" Type="Double" />
-                                    <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="CreatedBy" Type="Int32" />
-                                </InsertParameters>
-                                <DeleteParameters>
-                                    <asp:Parameter Name="ID" Type="Int32" />
-                                </DeleteParameters>
-                            </asp:SqlDataSource>
-                            <h3 class="mt-3 mb-3">Rubric Items</h3>
-                            <telerik:RadGrid ID="rgRubricItems" runat="server" CellSpacing="-1" DataSourceID="sqlRubricItems" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true">
-                                <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
-                                </ExportSettings>
-                                <GroupingSettings CaseSensitive="false" />
-                                <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
-                                    <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
-                                </ClientSettings>
-                                <MasterTableView DataSourceID="sqlRubricItems" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditMode="Batch" CommandItemSettings-AddNewRecordText="Add Rubric Item">
-                                    <CommandItemSettings ShowExportToExcelButton="true" ShowAddNewRecordButton="true" ShowRefreshButton="false" />
-                                    <NoRecordsTemplate>
-                                        <p>No records to display</p>
-                                    </NoRecordsTemplate>
-                                    <BatchEditingSettings EditType="Row" />
-                                    <Columns>
-                                        <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn SortExpression="Rubric" HeaderText="Rubric Item" DataField="Rubric" UniqueName="Rubric" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" HeaderStyle-Width="300px">
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridNumericColumn SortExpression="ScoreRange" HeaderText="Score Range" DataField="ScoreRange" UniqueName="ScoreRange" AllowFiltering="false" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                        </telerik:GridNumericColumn>
-                                        <telerik:GridNumericColumn SortExpression="MinScore" HeaderText="Min Score" DataField="MinScore" UniqueName="MinScore" AllowFiltering="false" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                        </telerik:GridNumericColumn>
-                                        <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
-                                            <HeaderStyle Width="50px" />
-                                        </telerik:GridButtonColumn>
-                                    </Columns>
-                                </MasterTableView>
-                            </telerik:RadGrid>
-                        </div>
-                        <div class="col-6">
-                            <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [CPLExhibitDocuments] WHERE id = @id" DeleteCommandType="Text" SelectCommand="SELECT ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ad.CreatedBy FROM [CPLExhibitDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where (ad.CPLExhibitID = @CPLExhibitID)">
-                                <SelectParameters>
-                                    <asp:ControlParameter Name="CPLExhibitID" ControlID="hfExhibitID" PropertyName="Value" Type="Int32" />
-                                </SelectParameters>
-                            </asp:SqlDataSource>
-                            <asp:SqlDataSource ID="SqlDataSource1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                                SelectCommand="SELECT [id], [BinaryData] FROM [CPLExhibitDocuments] WHERE [CPLExhibitID] = @id">
-                                <SelectParameters>
-                                    <asp:Parameter Name="id" Type="Int32"></asp:Parameter>
-                                </SelectParameters>
-                            </asp:SqlDataSource>
-                            <h3 class="mt-3 mb-3">Documents</h3>
-                            <div class="row mb-5">
-                                <div class="col-6">
-                                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload Document" Font-Bold="true" MultipleFileSelection="Automatic" AllowedFileExtensions=".pdf" Width="100%" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
-                                </div>
-                                <div class="col-6">
-                                    <telerik:RadButton ID="btnComple" runat="server" OnClick="btnComplete_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" Font-Size="12px" Height="35px"></telerik:RadButton>
-                                </div>
-                            </div>
-
-
-                            <telerik:RadGrid ID="rgCPLExhibitDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" OnItemCommand="rgCPLExhibitDocs_ItemCommand" EditItemStyle-BackColor="#ffff66" Skin="Metro">
-                                <ClientSettings AllowDragToGroup="false">
-                                    <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
-                                </ClientSettings>
-                                <MasterTableView DataKeyNames="id" AutoGenerateColumns="false" CommandItemDisplay="None">
-                                    <Columns>
-                                        <telerik:GridBoundColumn DataField="id" FilterControlAltText="Filter id column" HeaderText="id" SortExpression="id" UniqueName="id" Display="false">
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn DataField="CreatedBy" FilterControlAltText="Filter CreatedBy column" HeaderText="CreatedBy" SortExpression="CreatedBy" UniqueName="CreatedBy" Display="false" ReadOnly="true">
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridTemplateColumn AllowFiltering="false" HeaderStyle-Width="10px" ItemStyle-Width="10px" Exportable="false" EnableHeaderContextMenu="false">
-                                            <ItemTemplate>
-                                                <asp:LinkButton runat="server" ToolTip="Downloaad/View file" CommandName="Download" ID="btnDownload" Text='<i class="fa fa-download" aria-hidden="true"></i>' />
-                                            </ItemTemplate>
-                                        </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn DataField="FileDescription" FilterControlAltText="Filter FileDescription column" HeaderText="File Description" SortExpression="FileDescription" UniqueName="FileDescription">
-                                            <ColumnValidationSettings EnableRequiredFieldValidation="true">
-                                                <RequiredFieldValidator SetFocusOnError="true" ForeColor="Red" Text="Please enter a file description." ToolTip="Please enter a file description."><span>Please enter a file description.</span>  </RequiredFieldValidator>
-                                            </ColumnValidationSettings>
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10485760" EditFormHeaderTextFormat="Upload File:" HeaderText="" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumnIcon" ButtonType="ImageButton" ImageUrl="~/Common/images/icons/baseline_attachment_black_18dp.png" ReadOnly="true" Display="false">
-                                        </telerik:GridAttachmentColumn>
-                                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10048576" EditFormHeaderTextFormat="Upload File:" HeaderText="Attachment" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumn" Display="false">
-                                        </telerik:GridAttachmentColumn>
-                                        <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Uploaded by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" ItemStyle-Wrap="false">
-                                        </telerik:GridBoundColumn>
-                                        <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this document ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
-                                            <HeaderStyle Width="50px" />
-                                        </telerik:GridButtonColumn>
-                                    </Columns>
-                                    <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
-                                </MasterTableView>
-                            </telerik:RadGrid>
-                        </div>
                     </div>
                     <div class="row">
                         <h3 class="mt-3 mb-3">Local College Course(s) Articulated To This Exhibit</h3>
@@ -540,6 +434,122 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                         <p style="display:none;" class="alert alert-warning mt-3">Note : The Articulations listed here are for demo purposes only.</p>
+                    </div>
+                    <div class="row mb-3 mt-3">
+                    </div>                    
+                    <div class="row">
+                        <div class="col-6">
+                            <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID" InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
+                                <SelectParameters>
+                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
+                                    <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
+                                </SelectParameters>
+                                <UpdateParameters>
+                                    <asp:Parameter Name="ID" Type="Int32" />
+                                    <asp:Parameter Name="Rubric" Type="String" />
+                                    <asp:Parameter Name="ScoreRange" Type="Double" />
+                                    <asp:Parameter Name="MinScore" Type="Double" />
+                                    <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UpdatedBy" Type="Int32" />
+                                </UpdateParameters>
+                                <InsertParameters>
+                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
+                                    <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
+                                    <asp:Parameter Name="Rubric" Type="String" />
+                                    <asp:Parameter Name="ScoreRange" Type="Double" />
+                                    <asp:Parameter Name="MinScore" Type="Double" />
+                                    <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="CreatedBy" Type="Int32" />
+                                </InsertParameters>
+                                <DeleteParameters>
+                                    <asp:Parameter Name="ID" Type="Int32" />
+                                </DeleteParameters>
+                            </asp:SqlDataSource>
+                            <h3 class="mt-3 mb-3">Rubric Items</h3>
+                            <telerik:RadGrid ID="rgRubricItems" runat="server" CellSpacing="-1" DataSourceID="sqlRubricItems" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true">
+                                <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
+                                </ExportSettings>
+                                <GroupingSettings CaseSensitive="false" />
+                                <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
+                                    <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                                </ClientSettings>
+                                <MasterTableView DataSourceID="sqlRubricItems" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditMode="Batch" CommandItemSettings-AddNewRecordText="Add Rubric Item">
+                                    <CommandItemSettings ShowExportToExcelButton="true" ShowAddNewRecordButton="true" ShowRefreshButton="false" />
+                                    <NoRecordsTemplate>
+                                        <p>No records to display</p>
+                                    </NoRecordsTemplate>
+                                    <BatchEditingSettings EditType="Row" />
+                                    <Columns>
+                                        <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn SortExpression="Rubric" HeaderText="Rubric Item" DataField="Rubric" UniqueName="Rubric" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" HeaderStyle-Width="300px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridNumericColumn SortExpression="ScoreRange" HeaderText="Score Range" DataField="ScoreRange" UniqueName="ScoreRange" AllowFiltering="false" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        </telerik:GridNumericColumn>
+                                        <telerik:GridNumericColumn SortExpression="MinScore" HeaderText="Min Score" DataField="MinScore" UniqueName="MinScore" AllowFiltering="false" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        </telerik:GridNumericColumn>
+                                        <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
+                                            <HeaderStyle Width="50px" />
+                                        </telerik:GridButtonColumn>
+                                    </Columns>
+                                </MasterTableView>
+                            </telerik:RadGrid>
+                        </div>
+                        <div class="col-6">
+                            <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [CPLExhibitDocuments] WHERE id = @id" DeleteCommandType="Text" SelectCommand="SELECT ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ad.CreatedBy FROM [CPLExhibitDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where (ad.CPLExhibitID = @CPLExhibitID)">
+                                <SelectParameters>
+                                    <asp:ControlParameter Name="CPLExhibitID" ControlID="hfExhibitID" PropertyName="Value" Type="Int32" />
+                                </SelectParameters>
+                            </asp:SqlDataSource>
+                            <asp:SqlDataSource ID="SqlDataSource1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                                SelectCommand="SELECT [id], [BinaryData] FROM [CPLExhibitDocuments] WHERE [CPLExhibitID] = @id">
+                                <SelectParameters>
+                                    <asp:Parameter Name="id" Type="Int32"></asp:Parameter>
+                                </SelectParameters>
+                            </asp:SqlDataSource>
+                            <h3 class="mt-3 mb-3">Documents</h3>
+                            <div class="row mb-5" id="divUpload" runat="server">
+                                <div class="col-6">
+                                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload Document" Font-Bold="true" MultipleFileSelection="Automatic" AllowedFileExtensions=".pdf" Width="100%" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
+                                </div>
+                                <div class="col-6">
+                                    <telerik:RadButton ID="btnComple" runat="server" OnClick="btnComplete_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" Font-Size="12px" Height="35px"></telerik:RadButton>
+                                </div>
+                            </div>
+
+
+                            <telerik:RadGrid ID="rgCPLExhibitDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" OnItemCommand="rgCPLExhibitDocs_ItemCommand" EditItemStyle-BackColor="#ffff66" Skin="Metro">
+                                <ClientSettings AllowDragToGroup="false">
+                                    <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
+                                </ClientSettings>
+                                <MasterTableView DataKeyNames="id" AutoGenerateColumns="false" CommandItemDisplay="None">
+                                    <Columns>
+                                        <telerik:GridBoundColumn DataField="id" FilterControlAltText="Filter id column" HeaderText="id" SortExpression="id" UniqueName="id" Display="false">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="CreatedBy" FilterControlAltText="Filter CreatedBy column" HeaderText="CreatedBy" SortExpression="CreatedBy" UniqueName="CreatedBy" Display="false" ReadOnly="true">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridTemplateColumn AllowFiltering="false" HeaderStyle-Width="10px" ItemStyle-Width="10px" Exportable="false" EnableHeaderContextMenu="false">
+                                            <ItemTemplate>
+                                                <asp:LinkButton runat="server" ToolTip="Downloaad/View file" CommandName="Download" ID="btnDownload" Text='<i class="fa fa-download" aria-hidden="true"></i>' />
+                                            </ItemTemplate>
+                                        </telerik:GridTemplateColumn>
+                                        <telerik:GridBoundColumn DataField="FileDescription" FilterControlAltText="Filter FileDescription column" HeaderText="File Description" SortExpression="FileDescription" UniqueName="FileDescription">
+                                            <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                                <RequiredFieldValidator SetFocusOnError="true" ForeColor="Red" Text="Please enter a file description." ToolTip="Please enter a file description."><span>Please enter a file description.</span>  </RequiredFieldValidator>
+                                            </ColumnValidationSettings>
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10485760" EditFormHeaderTextFormat="Upload File:" HeaderText="" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumnIcon" ButtonType="ImageButton" ImageUrl="~/Common/images/icons/baseline_attachment_black_18dp.png" ReadOnly="true" Display="false">
+                                        </telerik:GridAttachmentColumn>
+                                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10048576" EditFormHeaderTextFormat="Upload File:" HeaderText="Attachment" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumn" Display="false">
+                                        </telerik:GridAttachmentColumn>
+                                        <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Uploaded by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" ItemStyle-Wrap="false">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this document ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
+                                            <HeaderStyle Width="50px" />
+                                        </telerik:GridButtonColumn>
+                                    </Columns>
+                                    <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
+                                </MasterTableView>
+                            </telerik:RadGrid>
+                        </div>
                     </div>
                 </div>
             </div>

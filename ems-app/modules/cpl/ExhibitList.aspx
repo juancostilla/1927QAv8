@@ -207,15 +207,19 @@ order by college"></asp:SqlDataSource>
                     <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" >
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
-                    <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  FilterControlWidth="200px" EmptyDataText="">
+                    <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  FilterControlWidth="110px" EmptyDataText="">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="EstimatedUnits" HeaderText="Estimated Units" DataField="EstimatedUnits" UniqueName="EstimatedUnits" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  EmptyDataText="" HeaderStyle-Width="100px">
+                    <telerik:GridBoundColumn SortExpression="EstimatedUnits" HeaderText="Estimated Units" DataField="EstimatedUnits" UniqueName="EstimatedUnits" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  EmptyDataText="" HeaderStyle-Width="60px" FilterControlWidth="40px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn SortExpression="Revision" HeaderText="Revision" DataField="Revision" UniqueName="Revision" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  EmptyDataText="" HeaderStyle-Width="100px">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn SortExpression="Students" HeaderText="Students" DataField="Students" UniqueName="Students" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  EmptyDataText="" HeaderStyle-Width="100px" HeaderTooltip="Student count per exhibit">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn SortExpression="Articulations" HeaderText="Articulations" DataField="Articulations" UniqueName="Articulations" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains"  EmptyDataText="" HeaderStyle-Width="100px" HeaderTooltip="Articulation count per exhibit">
+                    </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="140px" ReadOnly="true" AllowFiltering="false"  Exportable="false" Groupable="false" >
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='Clone' CssClass="m-1" />
+                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" Visible="false" CommandName="Clone" ID="btnClone" Text='Clone' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='View' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='Edit' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='Delete' CssClass="m-1" />
@@ -249,6 +253,9 @@ order by college"></asp:SqlDataSource>
                                     <telerik:GridColumnGroup HeaderText="C-ID" Name="CID" HeaderStyle-HorizontalAlign="Center">
                                     </telerik:GridColumnGroup>
                                 </ColumnGroups>
+                                <NoRecordsTemplate>
+                                    <p>There are no existing Articulations for this exhibit.</p>
+                                </NoRecordsTemplate>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                     </telerik:GridBoundColumn>
@@ -394,16 +401,21 @@ order by college"></asp:SqlDataSource>
                                     <asp:ControlParameter ControlID="lblID" PropertyName="Text" Type="String" Name="ExhibitID" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
-                            <telerik:RadGrid ID="rgCreditRecommendations" runat="server" CellSpacing="-1" DataSourceID="sqlCreditRecommendations" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%">
+                            <telerik:RadGrid ID="rgCreditRecommendations" runat="server" CellSpacing="-1" DataSourceID="sqlCreditRecommendations" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" OnItemCommand="rgCreditRecommendations_ItemCommand">
                                 <MasterTableView DataSourceID="sqlCreditRecommendations" DataKeyNames="ExhibitID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true">
                                     <NoRecordsTemplate>
-                                        <p>No records to display</p>
+                                        <p>There are no existing Credit Recommendations for this exhibit.</p>
                                     </NoRecordsTemplate>
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation">
+                                        <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" Display="false">
                                         </telerik:GridBoundColumn>
+                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="Credit Recommendation">
+                                            <ItemTemplate>
+                                                <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='<%# Eval("Criteria") %>' CssClass="d-block" />
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>
                                         <telerik:GridBoundColumn DataField="Notes" UniqueName="Notes" HeaderText="Notes">
                                         </telerik:GridBoundColumn>
                                     </Columns>
@@ -424,11 +436,18 @@ order by college"></asp:SqlDataSource>
                 document.forms[0].target = "_blank";
             }
         }
-        function closeCustomConfirm() {
-            alert();
-            $find("<%=rw_customConfirm.ClientID %>").close();
-            var radWindow = GetRadWindow();
-            radWindow.close();
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+        function CloseModal() {
+            setTimeout(function () {
+                GetRadWindow().close();
+            }, 0);
         }
     </script>
 </asp:Content>

@@ -546,6 +546,24 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
+        /// sqlCoursesArticulated control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCoursesArticulated;
+
+        /// <summary>
+        /// rgCoursesArticulated control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgCoursesArticulated;
+
+        /// <summary>
         /// sqlRubricItems control.
         /// </summary>
         /// <remarks>
@@ -582,6 +600,15 @@ namespace ems_app.modules.cpl
         protected global::System.Web.UI.WebControls.SqlDataSource SqlDataSource1;
 
         /// <summary>
+        /// divUpload control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divUpload;
+
+        /// <summary>
         /// AsyncUpload1 control.
         /// </summary>
         /// <remarks>
@@ -607,23 +634,5 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgCPLExhibitDocs;
-
-        /// <summary>
-        /// sqlCoursesArticulated control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCoursesArticulated;
-
-        /// <summary>
-        /// rgCoursesArticulated control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgCoursesArticulated;
     }
 }

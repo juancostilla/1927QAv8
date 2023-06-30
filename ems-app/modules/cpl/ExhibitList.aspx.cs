@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using ems_app.modules.military;
 using System;
 using System.Collections.Generic;
@@ -52,13 +53,14 @@ namespace ems_app.modules.cpl
                 }
                 if (e.CommandName == "View")
                 {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}&ReadOnly=True";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
                 }
                 if (e.CommandName == "Delete")
                 {
                     rbDelete.Visible = false;
-                    confirmText.Text = "This Exhibit has existing articulations.";
+                    confirmText.Text = "This Exhibit have existing articulations.";
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text) == 0)
                     {
                         confirmText.Text = "Are you sure you want to delete this Exhibit ?";
@@ -93,7 +95,7 @@ namespace ems_app.modules.cpl
         protected void rgCPLExhibits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
-            if (e.Item is GridDataItem )
+            if (e.Item is GridDataItem)
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
                 LinkButton btnClone = e.Item.FindControl("btnClone") as LinkButton;
@@ -108,7 +110,7 @@ namespace ems_app.modules.cpl
                     btnView.Visible = true;
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
-                } 
+                }
             }
         }
 
@@ -250,7 +252,7 @@ namespace ems_app.modules.cpl
                 }
             }
         }
-        
+
         private static int CreateCPLExhibitNewVersion(string exhibit_id, string user_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -288,7 +290,8 @@ namespace ems_app.modules.cpl
             if (id == 0)
             {
                 rnLiteral.Text = $"Exhibit already exists.";
-            } else
+            }
+            else
             {
                 rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully cloned.";
                 HyperLink lnkClonedExhibit = new HyperLink();
@@ -297,10 +300,19 @@ namespace ems_app.modules.cpl
                 lnkClonedExhibit.Target = "_blank";
                 rnMessage.ContentContainer.Controls.Add(lnkClonedExhibit);
                 rgCPLExhibits.DataBind();
-            }     
+            }
             rnMessage.Show();
         }
 
-        
+        protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+            GridDataItem itemDetail = e.Item as GridDataItem;
+            if (e.CommandName == "StudentIntake")
+            {
+                Session["_CreditRecommendation"] = itemDetail["Criteria"].Text;
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
+            }
+        }
     }
 }
