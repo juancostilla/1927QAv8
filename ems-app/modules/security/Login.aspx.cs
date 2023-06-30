@@ -10,6 +10,7 @@ using System.Data.SqlClient;
 using System.Configuration;
 using System.Data;
 using System.Security.Policy;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.modules.users
 {
@@ -159,12 +160,9 @@ namespace ems_app.modules.users
                 if (dt.Rows.Count > 0)
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(dt.Rows[0].ItemArray[1].ToString().Trim());
-                    //**Production
-                    //_body = string.Format("<p>Your Username is : {0}</p><p>Your Password is : {1}</p><p><a href='https://militaryarticulationplatformweb.azurewebsites.net/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>", dt.Rows[0].ItemArray[0].ToString().Trim(), decryptedPwd);
-                    //**QA Site
-                    _body = string.Format("<p>Your Username is : {0}</p><p>Your Password is : {1}</p><p><a href='https://mapqaplatform.azurewebsites.net/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>", dt.Rows[0].ItemArray[0].ToString().Trim(), decryptedPwd);
-                    //**Sandbox Site
-                    //_body = string.Format("<p>Your Username is : {0}</p><p>Your Password is : {1}</p><p><a href='https://maptrainingplatformv2.azurewebsites.net/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>", dt.Rows[0].ItemArray[0].ToString().Trim(), decryptedPwd);
+                    var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+                    //_body = "Your Username is: " + dt.Rows[0].ItemArray[0].ToString().Trim() + "<br /> Your Password is: " + decryptedPwd + "<br /> <a href='" + siteName + "/modules/security/Login.aspx'>Click here to Sign into MAP";
+                    _body = $"Your Username is: {dt.Rows[0].ItemArray[0].ToString().Trim()}<br /> Your Password is: {decryptedPwd}<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP";
                 }
                 return _body;
             }

@@ -3,42 +3,10 @@
 <div class="navbar" id="navbarNavDropdown">
     <ul class="navbar-nav">
         <li class="nav-item">
-            <a data-toggle="tooltip" data-placement="top" title="Help" href="../../modules/messages/Default.aspx">
-                <%--- Production ---%>
-               <%--<i class='fa fa-envelope' aria-hidden='true'></i>My Notifications **no longer used in prod--%>
-                <%--<B> &nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>--%>
-                 <%--- QA  ---%>
-                <B> * MAP 2.0 QA SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>
-                <%--- Training ---%>
-                <%--<B> * MAP 2.0 SANDBOX SITE *&nbsp;&nbsp;&nbsp;&nbsp;</B> <div style="display:none"><i class='fa fa-envelope' aria-hidden='true'></i>My Notifications</div>--%>
-            </a>
-        </li>
-        <%--<li class="nav-item">
-            <a data-toggle="tooltip" data-placement="top" title="Help" href="https://forms.office.com/Pages/ResponsePage.aspx?id=F5tmSTP640qOzDzxFreQ5S3pcGlRH_NCq2XW1MNPN3RUNFdOVUU5MEFGUEROVUVNNjVSTlZCQjY4UC4u" target="_blank">
-                <i class='fa fa-pencil-square-o' aria-hidden='true'></i>CPL Form
-            </a>
-        </li>--%>
-        <%--<li class="nav-item">
-            <a data-toggle="tooltip" data-placement="top" title="Feedback" href="#" onclick="ShowFeedback();return false;">
-                <i class='fa fa-pencil-square-o' aria-hidden='true'></i>Feedback
-            </a>
-        </li>--%>
-       <%-- <li class="nav-item dropdown">
-            <a data-toggle="tooltip" data-placement="top" title="Help" href="http://knowledgebase.militaryarticulationplatform.org/" target="_blank">
-                <i class='fa fa-question-circle' aria-hidden='true'></i>Help
-            </a>
-           
-        </li>--%>
-        <%--<li class="nav-item">
-            <a data-toggle="tooltip" data-placement="top" title="Tickets" href="https://help.militaryarticulationplatform.org/support/login" target="_blank">
-                <i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal
-            </a>
-        </li--%>>
-        <%--<li class="nav-item">
-            <a data-toggle="tooltip" data-placement="top" title="Settings" href="../../modules/security/Profile.aspx">
-                <i class='fa fa-cog' aria-hidden='true'></i>Settings
-            </a>
-        </li>--%>
+            <asp:HyperLink ID="hlkTickets" runat="server" ToolTip="Tickets">
+                <asp:Literal ID="litTestEnvironmentDescription" runat="server" Text=""></asp:Literal>
+            </asp:HyperLink>
+        </li>         
     </ul>
 </div>
 <div class="d-flex justify-content-space-between">

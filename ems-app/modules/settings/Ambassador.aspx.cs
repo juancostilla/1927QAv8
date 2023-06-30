@@ -1329,10 +1329,7 @@ namespace ems_app.modules.settings
             string ArticulationList = "";
             string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px;";
-            //string host = "http://localhost:49573";
-            //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-            string host = "https://mapqaplatform.azurewebsites.net/";
-            //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
             string url = $"{host}modules/Notifications/Confirm.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))
@@ -1389,11 +1386,8 @@ namespace ems_app.modules.settings
             string CriteriaPackage = "";
             string style_button = "text-align:center;display:flex;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px;";
-                //string host = "http://localhost:49573";
-                //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-                //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-                string host = "https://mapqaplatform.azurewebsites.net/";
-                string url = $"{host}modules/Notifications/Confirm.aspx";
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
+            string url = $"{host}modules/Notifications/Confirm.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
             using (SqlConnection connection = new SqlConnection(db_connection))
             {

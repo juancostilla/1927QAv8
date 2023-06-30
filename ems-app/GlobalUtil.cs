@@ -13,6 +13,7 @@ using System.Net.Mail;
 using System.Text.RegularExpressions;
 using System.Net;
 using System.Data.SqlClient;
+using ems_app.Common.infrastructure;
 
 namespace ems_app
 {
@@ -413,6 +414,17 @@ namespace ems_app
         {
             var appSettings = ConfigurationManager.AppSettings;
             return appSettings[key] ?? string.Empty;
+        }
+
+        public static string GetDatabaseSetting(string settingName)
+        {
+            var settingValue = "";
+            var result = Database.ExecuteStoredProcedure("spSetting_GetSetting", new SqlParameter[] { new SqlParameter("Name", settingName) });
+            if (result.Rows.Count > 0)
+            {
+                settingValue = result.Rows[0]["Value"].ToString();
+            }
+            return settingValue;
         }
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml)

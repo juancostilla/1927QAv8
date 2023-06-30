@@ -9,6 +9,7 @@ using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.UserControls.UI
 {
@@ -73,8 +74,21 @@ namespace ems_app.UserControls.UI
                     PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} New Potential users. Click here to view.");
                     PotentialBlurbText.InnerText = GetPotentialUsersCount(Session["CollegeID"].ToString());
                 }
+
+                if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
+                {
+                    litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
+                    hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                }
+                else          // PRODUCTION
+                {
+                    litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
+                    hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
+                    hlkTickets.Target = "_blank";
+                }
             }
         }
+
         protected void linkTopLogout_Click(object sender, EventArgs e)
         {
             FormsAuthentication.SignOut();
