@@ -111,6 +111,7 @@ namespace ems_app.modules.cpl
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
                 }
+                btnClone.Enabled = false;
             }
         }
 
@@ -310,7 +311,7 @@ namespace ems_app.modules.cpl
             GridDataItem itemDetail = e.Item as GridDataItem;
             if (e.CommandName == "StudentIntake")
             {
-                Session["_CreditRecommendation"] = itemDetail["Criteria"].Text;
+                Session["SelectedCreditRecommendation"] = itemDetail["Criteria"].Text;
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
         }

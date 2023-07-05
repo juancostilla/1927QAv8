@@ -61,7 +61,6 @@ namespace ems_app.modules.cpl
         {
             rtArticulatedAt.BackColor = System.Drawing.Color.White;
             rtOrigin.BackColor = System.Drawing.Color.White;
-            rtbNotes.BackColor = System.Drawing.Color.White;
             rtEstimatedHours.BackColor = System.Drawing.Color.White;
             rcbSourceCode.BackColor = System.Drawing.Color.White;
             rcbCPLType.BackColor = System.Drawing.Color.White;
@@ -87,10 +86,17 @@ namespace ems_app.modules.cpl
             rbAddCourses.Enabled= false;
             rcbCourses.Enabled= false;
             rbClear.Enabled= false;
+            rtbCRNotes.Enabled= false;
             rgCreditRecommendations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-
             rgCreditRecommendations.MasterTableView.GetColumn("DeleteColumn").Display = false;
             rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
+
+            rgEvidenceCompetency.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgEvidenceCompetency.MasterTableView.GetColumn("ExhibitEvidenceID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+
+            rgRubricItems.MasterTableView.GetColumn("Rubric").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgRubricItems.MasterTableView.GetColumn("ScoreRange").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgRubricItems.MasterTableView.GetColumn("MinScore").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
         }
 
         private void ShowExhibit(string id)

@@ -4,7 +4,10 @@
         .buttons {
             top: 80px !important;
         }
-        .RadComboBox .rcbInput, .panel-body, .RadComboBox .rcbReadOnly .rcbInput, .RadComboBox .rcbDisabled .rcbInput {
+        .RadComboBox .rcbInput, .panel-body, .RadComboBox .rcbReadOnly .rcbInput, .RadComboBox .rcbDisabled .rcbInput, .grid-fonts {
+            font-size: 13px !important;
+        }
+        .RadGrid .rgRow > td, .RadGrid .rgAltRow > td, .RadGrid .rgEditRow > td, .RadGrid .rgFooter > td, .RadGrid .rgFilterRow > td, .RadGrid .rgHeader, .RadGrid .rgResizeCol, .RadGrid .rgGroupHeader td {
             font-size: 13px !important;
         }
     </style>
@@ -178,7 +181,7 @@
                 <div class="col-4">
                     <telerik:RadLabel ID="rlAceID" runat="server"  Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
                     <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="false" Text="Exhibit ID : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="160px" ClientIDMode="Static" DisabledStyle-ForeColor="Black"> </telerik:RadTextBox>
+                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="140px" ClientIDMode="Static" DisabledStyle-ForeColor="Black"> </telerik:RadTextBox>
                     <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
                     <telerik:RadLabel ID="RadLabel4" runat="server"  Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="50px" ClientIDMode="Static" BackColor="LightYellow" DisabledStyle-ForeColor="Black"  ></telerik:RadTextBox>
@@ -207,8 +210,11 @@
                                     </SelectParameters>
                                 </asp:SqlDataSource>
                             </div>
-                            <div class="col-6">
-                                <telerik:RadTextBox ID="rtbCRNotes" LabelWidth="100px" Label="Notes : " CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" TextMode="MultiLine" Rows="2"></telerik:RadTextBox>
+                            <div class="col-1" style="text-align:right;">
+                                <telerik:RadLabel ID="RadLabel13" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                            </div>
+                            <div class="col-5">
+                                <telerik:RadTextBox ID="rtbCRNotes" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" TextMode="MultiLine" Rows="2" ></telerik:RadTextBox>
                             </div>
                         </div>
 
@@ -256,7 +262,7 @@
                                             </telerik:GridTemplateColumn>
                                         <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="300px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ItemStyle-Font-Size="Large" ItemStyle-CssClass="grid-fonts">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                             <HeaderStyle Width="50px" />
