@@ -501,6 +501,15 @@ namespace ems_app.modules.cpl
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCourses;
 
         /// <summary>
+        /// RadLabel13 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel13;
+
+        /// <summary>
         /// rtbCRNotes control.
         /// </summary>
         /// <remarks>

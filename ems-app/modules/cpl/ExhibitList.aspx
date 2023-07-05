@@ -26,7 +26,7 @@
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfSelectedExhibitID" runat="server" ClientIDMode="Static" />
-        <asp:HiddenField ID="hfSelectedAceID" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hfSelectedAceID" runat="server" ClientIDMode="Static" Value="" />
         <telerik:RadWindowManager RenderMode="Lightweight" runat="server" ID="RadWindowManager1">
             <Windows>
                 <telerik:RadWindow RenderMode="Lightweight" ID="rw_customConfirm" Modal="true" Behaviors="Close, Move" VisibleStatusbar="false"
@@ -219,7 +219,7 @@ order by college"></asp:SqlDataSource>
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="140px" ReadOnly="true" AllowFiltering="false"  Exportable="false" Groupable="false" >
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" Visible="false" CommandName="Clone" ID="btnClone" Text='Clone' CssClass="m-1" />
+                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='Clone' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='View' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='Edit' CssClass="m-1" />
                             <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='Delete' CssClass="m-1" />

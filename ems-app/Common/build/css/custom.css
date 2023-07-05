@@ -618,10 +618,10 @@ main {
     align-items: center;
 }
 
-.RadGrid_Material .rgRow, .RadGrid_Material .rgAltRow, .RadGrid_Material .rgEditRow {
+/*.RadGrid_Material .rgRow, .RadGrid_Material .rgAltRow, .RadGrid_Material .rgEditRow {
     font-size: .2em !important;
     line-height: 1.3 !important;
-}
+}*/
 /** Fix bugs with Radgrid filter and sorting asc/desc icons **/
 .RadGrid .t-font-icon:before, .RadTreeList .t-font-icon:before, .RadCalendar .t-font-icon:before {
     display: block;
