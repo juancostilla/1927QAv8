@@ -10,7 +10,20 @@
     </ul>
 </div>
 <div class="d-flex justify-content-space-between">
-    <uc1:ChangeUserRole runat="server" ID="ChangeUserRole" />
+    <asp:HiddenField ID="hfUsername" runat="server" />
+    <asp:HiddenField ID="hfApplicationID" runat="server" />
+    <asp:Panel ID="pnlAvailableRoles" runat="server">
+        <asp:SqlDataSource ID="sqlUserAvailableRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="spROLES_USER_GetAvailableRolesByUserID">
+            <SelectParameters>
+                <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
+                <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
+                <asp:ControlParameter Name="ApplicationID" ControlID="hfApplicationID" PropertyName="Value" Type="Int32" />
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+            </SelectParameters>
+        </asp:SqlDataSource>
+        <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true" Width="150px" Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled" OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" Font-Bold="true" EmptyMessage="Select a role">
+        </telerik:RadComboBox>
+    </asp:Panel>
     <div class="dropdown text-end" style="padding-right: 10px; padding-left:10px;">
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-danger" title="You have New Potential users. Click here to view." id="PotentialBlurb" runat="server">
             <a href="/modules/military/StudentList.aspx" style="color:white;" id="PotentialBlurbText" runat="server">99+</a> 
