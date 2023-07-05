@@ -1402,7 +1402,12 @@ namespace ems_app.modules.military
                 {
                     rgMilitaryCredits.Rebind();
                 }
-                if (e.CommandName == "Exhibit")
+                if (e.CommandName == "ExhibitACE")
+                {
+                    string script = "function f(){$find(\"" + modalExhibitACE.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "Print", script, true);
+                }
+                if (e.CommandName == "ExhibitCPL")
                 {
                     string script = "function f(){$find(\"" + modalExhibit.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "Print", script, true);
@@ -1419,7 +1424,41 @@ namespace ems_app.modules.military
                 rnElegibleCredits.Show();
             }
         }
-        protected void btnAddAceExhibit_Click(object sender, EventArgs e)
+        protected void btnAddExhibitACE_Click(object sender, EventArgs e)
+
+        {
+            try
+
+            {
+                for (int i = 0; i < racbAceExhibitACE.Entries.Count; i++)
+
+                {
+                    using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+
+                    {
+                        connection.Open();
+                        using (SqlCommand cmd = new SqlCommand("AddVeteranAceExhibit", connection))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+
+                            cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[0]);
+                            cmd.Parameters.AddWithValue("@CriteriaID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[1]);
+                            cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+                rgVeteranOccupationsACE.DataBind();
+                rgMilitaryCredits.DataBind();
+                racbAceExhibitACE.Entries.Clear();
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        protected void btnAddExhibit_Click(object sender, EventArgs e)
 
         {
             try
@@ -1432,13 +1471,12 @@ namespace ems_app.modules.military
 
                     {
                         connection.Open();
-                        using (SqlCommand cmd = new SqlCommand("AddVeteranAceExhibit", connection))
+                        using (SqlCommand cmd = new SqlCommand("AddVeteranMAPAceExhibit", connection))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value.Trim().Split('|')[0]);
-                            cmd.Parameters.AddWithValue("@CriteriaID", racbAceExhibit.Entries[i].Value.Trim().Split('|')[1]);
+                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
                         }
@@ -1448,9 +1486,9 @@ namespace ems_app.modules.military
                 rgMilitaryCredits.DataBind();
                 racbAceExhibit.Entries.Clear();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                String message = ex.Message;
+
             }
 
         }
@@ -1655,6 +1693,11 @@ namespace ems_app.modules.military
                         script = "function f(){$find(\"" + modalApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
+                    case "10": // Adjust Credit Recomendation
+                        hfIDParent.Value = item["JSTOrder"].Text;
+                        script = "function f(){$find(\"" + modalAdjustCredit.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
                     default:
                         break;
                 }
@@ -1835,6 +1878,27 @@ namespace ems_app.modules.military
         {
             sqlVeteranOccupations.Delete();
             rgVeteranOccupations.Rebind();
+        }
+
+        protected void btnAdjustCredit_Click(object sender, EventArgs e)
+        {
+            string ids = hfIDCreditRecomendationsAdjust.Value;
+
+            ids = ids == string.Empty ? string.Empty : ids.Remove(ids.Length - 1);
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCreditRecommendationsAdjusted", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@IdParent", hfIDParent.Value);
+                    cmd.Parameters.AddWithValue("@ids", ids);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            rgMilitaryCredits.Rebind();
         }
         #endregion
         #endregion
