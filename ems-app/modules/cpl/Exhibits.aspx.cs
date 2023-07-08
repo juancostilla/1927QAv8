@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Web.Spreadsheet;
 using Telerik.Web.UI;
 using Telerik.Web.UI.com.hisoftware.api2;
 using Telerik.Web.UI.Skins;
@@ -266,9 +267,9 @@ namespace ems_app.modules.cpl
                     {
                         hfAceID.Value = row["AceID"].ToString();
                         rtAceID.Text = row["AceID"].ToString();
-                        rtOrigin.Text = row["College"].ToString();
+                        rtOrigin.Text = row["College"].ToString().ToCamelCase();
                         rtUniformTitle.Text = row["Title"].ToString();
-                        rtArticulatedAt.Text = row["ArticulatedAt"].ToString();
+                        rtArticulatedAt.Text = row["ArticulatedAt"].ToString().ToCamelCase();
                         rtbNotes.Text = row["Notes"].ToString();
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
@@ -298,7 +299,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT E.*, C.College, ( SELECT STRING_AGG(ART.College, ', ') FROM ( SELECT DISTINCT COL.College FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();

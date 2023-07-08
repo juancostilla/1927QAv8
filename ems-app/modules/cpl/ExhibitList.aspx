@@ -41,7 +41,7 @@
                                 </telerik:RadButton>
                                 <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmRevision_OK" Text="Create a Revision" OnClick="rbConfirmRevision_OK_Click">
                                 </telerik:RadButton>
-                                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" ID="rbViewExhibit" Text="View" Target="_blank"  >
+                                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" ID="rbViewExhibit" Text="View" Target="_blank" OnClientClicked="OnClientClicked"  >
                                 </telerik:RadLinkButton>
                             </div>
                         </div>
@@ -90,7 +90,7 @@
                 <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="300px" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 <asp:SqlDataSource ID="sqlColleges" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from LookupColleges lc join MAPCohort mc on lc.college = mc.COLLEGE_NAME where DistrictID is not null and lc.collegeid in(select distinct collegeid from ACEExhibit where SourceID = 4)
 order by college"></asp:SqlDataSource>
-                <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="150px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
+                <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
                     <Items>
                         <telerik:RadComboBoxItem Value="" Text="All" />
                     </Items>
@@ -436,18 +436,9 @@ order by college"></asp:SqlDataSource>
                 document.forms[0].target = "_blank";
             }
         }
-        function GetRadWindow() {
-            var oWindow = null;
-            if (window.radWindow)
-                oWindow = window.radWindow;
-            else if (window.frameElement && window.frameElement.radWindow)
-                oWindow = window.frameElement.radWindow;
-            return oWindow;
-        }
-        function CloseModal() {
-            setTimeout(function () {
-                GetRadWindow().close();
-            }, 0);
+        function OnClientClicked(sender, args) {
+            var window = $find('<%=rw_customConfirm.ClientID %>');
+            window.close();
         }
     </script>
 </asp:Content>

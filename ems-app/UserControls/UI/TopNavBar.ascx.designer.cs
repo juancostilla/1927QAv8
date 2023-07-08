@@ -15,6 +15,7 @@ namespace ems_app.UserControls.UI
     {
 
         /// <summary>
+
         /// hlkTickets control.
         /// </summary>
         /// <remarks>
@@ -33,43 +34,8 @@ namespace ems_app.UserControls.UI
         protected global::System.Web.UI.WebControls.Literal litTestEnvironmentDescription;
 
         /// <summary>
-        /// hfUsername control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfUsername;
+        /// ChangeUserRole control.
 
-        /// <summary>
-        /// hfApplicationID control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfApplicationID;
-
-        /// <summary>
-        /// pnlAvailableRoles control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlAvailableRoles;
-
-        /// <summary>
-        /// sqlUserAvailableRoles control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlUserAvailableRoles;
-
-        /// <summary>
-        /// rcbRoles control.
 
         /// </summary>
         /// <remarks>

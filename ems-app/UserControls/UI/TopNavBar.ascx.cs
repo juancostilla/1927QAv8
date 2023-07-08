@@ -40,10 +40,12 @@ namespace ems_app.UserControls.UI
         {
             if (!IsPostBack)
             {
+
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
-                lblUserName.Text = string.Format("<strong>{0}</strong> - {1}", hfUsername.Value, Session["RoleName"].ToString());
+                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
                 lblRoleName.Text = Session["RoleName"].ToString();
+
 
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";

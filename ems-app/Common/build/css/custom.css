@@ -1,7 +1,7 @@
 
 html, body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    width: 100%;
+    /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;*/
+    font-family:  "Roboto","Noto",sans-serif !important;
     height: 100%;
 }
 
@@ -96,10 +96,6 @@ main {
 .RadTreeView_Material {
     overflow: hidden !important;
 }
-
-    .RadTreeView_Material .rtLI {
-        font-size: 12px !important;
-    }
 
 .sidebar-footer {
     bottom: 0px;
@@ -1103,7 +1099,6 @@ a {
     font-weight: 400;
     color: #ffffff !important;
     margin-left: 0 !important;
-    font-size: 11px;
 }
 
 .site_title {
@@ -2493,7 +2488,6 @@ table.tableProgramCourses {
     display: flex !important;
     color: #fff;
     align-items: center;
-    font-size: 11px;
 }
 
 .rgCaption {
@@ -2552,6 +2546,36 @@ table.tableProgramCourses {
     height: 40px !important;
 }
 
+/* OVERRIDE TELERIK MATERIAL THEME CLASSES */
+
+.RadGrid_Material {
+    font-size: 13px !important;
+}
+
+.RadComboBox .rcbInput, .panel-body, .RadComboBox .rcbReadOnly .rcbInput, .RadComboBox .rcbDisabled .rcbInput, .grid-fonts, .RadLabel_Material {
+    font-size: 13px !important;
+    color: #455A64 !important;
+}
+
+.RadGrid .rgRow > td, .RadGrid .rgAltRow > td, .RadGrid .rgEditRow > td, .RadGrid .rgFooter > td, .RadGrid .rgFilterRow > td, .RadGrid .rgHeader, .RadGrid .rgResizeCol, .RadGrid .rgGroupHeader td {
+    font-size: 13px !important;
+}
+
+.RadInputDisabled a, .RadInputDisabled .riTextBox, .RadComboBox .rcbDisabled, .RadInput_Material .riDisabled, .RadInput_Disabled_Material, .RadComboBox .rcbEmptyMessage, .RadComboBox_Material .p-icon:before, .RadInput_Material .riEmpty, .RadInput_Empty_Material {
+    color: #455A64 !important;
+    font-style: normal !important;
+    opacity: 1 !important;
+}
+
+.RadInput_Material input.riTextBox, .RadComboBox .rcbInput {
+    padding: 10px !important;
+}
+
+.RadInput_Material .riDisabled, .RadInput_Disabled_Material {
+    border-bottom-color: #CFD8DC !important;
+}
+
+/* OVERRIDE TELERIK MATERIAL THEME CLASSES */
 
 @media print {
     .no-print, .no-print * {

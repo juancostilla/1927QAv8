@@ -4,12 +4,6 @@
         .buttons {
             top: 80px !important;
         }
-        .RadComboBox .rcbInput, .panel-body, .RadComboBox .rcbReadOnly .rcbInput, .RadComboBox .rcbDisabled .rcbInput, .grid-fonts {
-            font-size: 13px !important;
-        }
-        .RadGrid .rgRow > td, .RadGrid .rgAltRow > td, .RadGrid .rgEditRow > td, .RadGrid .rgFooter > td, .RadGrid .rgFilterRow > td, .RadGrid .rgHeader, .RadGrid .rgResizeCol, .RadGrid .rgGroupHeader td {
-            font-size: 13px !important;
-        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -33,31 +27,25 @@
                     <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
                     </telerik:RadButton>
                     &nbsp;
-                    <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Text='<i class="fa fa-print" aria-hidden="true"></i> Print' />&nbsp;
+                    <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Height="34px" Text='PRINT' />&nbsp;
                 </div>
             </div>
             <div class="container">
                 <div class="row">
-                    <div class="col-1">
-                        <telerik:RadLabel ID="rlArticulatedAt" runat="server" Text="Articulated at : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                    <div class="col-8 d-flex">
+                        <telerik:RadLabel ID="rlArticulatedAt" runat="server" Text="Articulated at : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
+                        <telerik:RadTextBox Enabled="false" ID="rtArticulatedAt" BackColor="LightYellow" CssClass="mb-3 text-capitalize" runat="server" Width="100%" ClientIDMode="Static" ></telerik:RadTextBox>
                     </div>
-                    <div class="col-5">
-                        <telerik:RadTextBox Enabled="false" ID="rtArticulatedAt" BackColor="LightYellow" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" DisabledStyle-ForeColor="Black"></telerik:RadTextBox>
-                    </div>
-                    <div class="col-1">
+                    <div class="col-1" style="display:flex; justify-content:end;">
                         <telerik:RadLabel ID="rlOriginInstitution" runat="server" Text="Origin Institution : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                     </div>
-                    <div class="col-4">
-                        <telerik:RadTextBox ID="rtOrigin" Enabled="false" BackColor="LightYellow" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" DisabledStyle-ForeColor="Black"></telerik:RadTextBox>
-                    </div>
-                    <div class="col-4">
+                    <div class="col-3">
+                        <telerik:RadTextBox ID="rtOrigin" Enabled="false" BackColor="LightYellow" CssClass="mb-3 text-capitalize" runat="server" Width="100%" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-1">
-                        <telerik:RadLabel ID="RadLabel7" runat="server" Text="Source : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
-                    </div>
-                    <div class="col-3">
+                    <div class="col-4 d-flex">
+                        <telerik:RadLabel ID="RadLabel7" runat="server" Text="Source : " Font-Size="Small" Font-Bold="false" Width="110px"></telerik:RadLabel>
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbSourceCode" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlSource" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ACEExhibitSource where CPLSource = 1 ORDER BY id"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbSourceCode" DataSourceID="sqlSource" CssClass="mb-3" DataTextField="SourceName" DataValueField="id" runat="server" BackColor="LightYellow" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a Exhibit Source">
@@ -93,22 +81,19 @@
                         </telerik:RadComboBox>
                     </div>
                 </div>
-                <div class="col-1">
-                    <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small"  Font-Bold="false"></telerik:RadLabel>
-                </div>
-                <div class="col-11">
+                <div class="col-12 d-flex">
+                    <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small"  Font-Bold="false" Width="100px"></telerik:RadLabel>
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow"   DisabledStyle-ForeColor="Black"></telerik:RadTextBox>
+                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" ></telerik:RadTextBox>
                 </div>
-                <div class="col-1">
-                    <telerik:RadLabel ID="RadLabel6" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
-                </div>
-                <div class="col-11">
-                    <telerik:RadTextBox ID="rtbNotes" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" TextMode="MultiLine" Rows="2"></telerik:RadTextBox>
+                <div class="col-12 d-flex">
+                    <telerik:RadLabel ID="RadLabel6" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
+                    <telerik:RadTextBox ID="rtbNotes" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
                 </div>
             </div>
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
+            <div class="container mt-3">
             <asp:Panel ID="pnlEvidence" runat="server">
                 <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitEvidence] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                 <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLEvidenceCompetency] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[CPLEvidenceCompetency] ([ExhibitID] ,[CollegeID] ,[ExhibitEvidenceID], [Notes], [CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@ExhibitEvidenceID , @Notes, @CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLEvidenceCompetency]  SET [ExhibitEvidenceID] = @ExhibitEvidenceID, [Notes] = @Notes, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLEvidenceCompetency] WHERE ID = @ID" DeleteCommandType="Text">
@@ -156,15 +141,16 @@
                             </telerik:GridDropDownColumn>
                             <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes">
                             </telerik:GridBoundColumn>
-                            <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
-                                <HeaderStyle Width="50px" />
+                            <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="70px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
+                                <HeaderStyle Width="70px" />
                             </telerik:GridButtonColumn>
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>
             </asp:Panel>
+            </div>
             <div class="container mt-3">
-                <div class="col-6" style="display: flex;">
+                <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server"  Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtbTeamRevd" DateInput-BackColor="LightYellow" runat="server" Width="145px"  Font-Size="Small" Font-Bold="false" ClientIDMode="Static"></telerik:RadDatePicker>
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtbTeamRevd" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
@@ -173,27 +159,27 @@
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtStartDate" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     &nbsp;&nbsp;&nbsp;&nbsp;<telerik:RadLabel ID="RadLabel12" runat="server"  Font-Size="Small" Font-Bold="false" Text="End Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtEndDate" DateInput-BackColor="LightYellow"  runat="server" Width="145px" ClientIDMode="Static"  Font-Size="Small" Font-Bold="false" ></telerik:RadDatePicker>
-                </div>
-                <div class="col-2">
+                    &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel3" runat="server"  Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtEstimatedHours" runat="server"  Width="60px" ClientIDMode="Static" BackColor="LightYellow" ></telerik:RadTextBox>
-                </div>
-                <div class="col-4">
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <telerik:RadLabel ID="RadLabel4" runat="server"  Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
+                    <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static" BackColor="LightYellow"   ></telerik:RadTextBox>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <telerik:RadLabel ID="RadLabel8" runat="server"  Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
+                    <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="70px" ClientIDMode="Static" BackColor="LightYellow"  ></telerik:RadTextBox>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="rlAceID" runat="server"  Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
                     <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="false" Text="Exhibit ID : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="140px" ClientIDMode="Static" DisabledStyle-ForeColor="Black"> </telerik:RadTextBox>
+                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="170px" ClientIDMode="Static" > </telerik:RadTextBox>
                     <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
-                    <telerik:RadLabel ID="RadLabel4" runat="server"  Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="50px" ClientIDMode="Static" BackColor="LightYellow" DisabledStyle-ForeColor="Black"  ></telerik:RadTextBox>
-                    <telerik:RadLabel ID="RadLabel8" runat="server"  Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="50px" ClientIDMode="Static" BackColor="LightYellow" DisabledStyle-ForeColor="Black" ></telerik:RadTextBox>
                 </div>
             </div>
             <div class="container">
 
                 <div id="pnlExhibit" runat="server">
                     <div class="row">
-                        <h3 class="mt-3 mb-3">Credit Recommendations / Courses</h3>
+                        <h3 class="mt-3 mb-3" style="padding-left:0px;">Credit Recommendations / Courses</h3>
                         <div class="row">
                             <div class="col-6">
                                 <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" AppendDataBoundItems="true" EmptyMessage="Please enter keyword to select course(s) (Multiple courses can be selected)." ToolTip="Search for a college course you wish to select. " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" CheckBoxes="true" CheckedItemsTexts="FitInInput" BackColor="#ffffe0" CssClass="RadComboBoxCourses">
@@ -214,7 +200,7 @@
                                 <telerik:RadLabel ID="RadLabel13" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                             </div>
                             <div class="col-5">
-                                <telerik:RadTextBox ID="rtbCRNotes" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow" TextMode="MultiLine" Rows="2" ></telerik:RadTextBox>
+                                <telerik:RadTextBox ID="rtbCRNotes" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
                             </div>
                         </div>
 
@@ -224,7 +210,7 @@
                         </div>
 
                     </div>
-                    <div class="row mb-3">
+                    <div class="mb-3">
                         <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ACEExhibitCriteria] WHERE ExhibitID = @ExhibitID" DeleteCommand="DELETE FROM [CPLCreditRecommendations] WHERE ID = @ID" DeleteCommandType="Text" UpdateCommand="UPDATE [ACEExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
@@ -255,12 +241,12 @@
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="">
+                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="" HeaderStyle-Width="120px">
                                             <ItemTemplate>
-                                                <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View' CssClass="d-block" />
+                                                <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View Students' CssClass="d-block" />
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="300px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="500px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ItemStyle-Font-Size="Large" ItemStyle-CssClass="grid-fonts">
                                         </telerik:GridBoundColumn>
@@ -279,7 +265,7 @@
                     <div class="row mb-3 mt-3">
                     </div>
                     <div class="row">
-                        <h3 class="mt-3 mb-3">Local College Course(s) Articulated To This Exhibit</h3>
+                        <h3 class="mt-3 mb-3" style="padding-left:0px;">Local College Course(s) Articulated To This Exhibit</h3>
                         <asp:SqlDataSource ID="sqlCoursesArticulated" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT a.id, a.outline_id, a.CriteriaID, aec.Criteria, U.unit, S.subject,C.course_number,C.course_title, c.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor FROM Articulation A JOIN ACEExhibit AE ON A.ExhibitID = AE.ID JOIN Course_IssuedForm C ON A.outline_id = C.outline_id JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID JOIN ACEExhibitCriteria AEC ON A.CriteriaID = AEC.CriteriaID  JOIN tblLookupUnits U ON C.unit_id = U.unit_id  WHERE A.ExhibitID = @ExhibitID and A.CollegeID = @CollegeID">
                             <SelectParameters>
                                 <asp:ControlParameter Name="ExhibitID" ControlID="hfExhibitID" PropertyName="Value" Type="Int32" />
@@ -442,9 +428,6 @@
                         <p style="display:none;" class="alert alert-warning mt-3">Note : The Articulations listed here are for demo purposes only.</p>
                     </div>
                     <div class="row mb-3 mt-3">
-                    </div>                    
-                    <div class="row">
-                        <div class="col-6">
                             <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID" InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
                                 <SelectParameters>
                                     <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
@@ -469,7 +452,7 @@
                                     <asp:Parameter Name="ID" Type="Int32" />
                                 </DeleteParameters>
                             </asp:SqlDataSource>
-                            <h3 class="mt-3 mb-3">Rubric Items</h3>
+                            <h3 class="mt-3 mb-3" style="padding-left:0px;">Rubric Items</h3>
                             <telerik:RadGrid ID="rgRubricItems" runat="server" CellSpacing="-1" DataSourceID="sqlRubricItems" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true">
                                 <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
                                 </ExportSettings>
@@ -498,8 +481,9 @@
                                     </Columns>
                                 </MasterTableView>
                             </telerik:RadGrid>
-                        </div>
-                        <div class="col-6">
+                    </div>    
+                    
+                    <div class="row mb-3 mt-3">
                             <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [CPLExhibitDocuments] WHERE id = @id" DeleteCommandType="Text" SelectCommand="SELECT ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ad.CreatedBy FROM [CPLExhibitDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where (ad.CPLExhibitID = @CPLExhibitID)">
                                 <SelectParameters>
                                     <asp:ControlParameter Name="CPLExhibitID" ControlID="hfExhibitID" PropertyName="Value" Type="Int32" />
@@ -511,7 +495,7 @@
                                     <asp:Parameter Name="id" Type="Int32"></asp:Parameter>
                                 </SelectParameters>
                             </asp:SqlDataSource>
-                            <h3 class="mt-3 mb-3">Documents</h3>
+                            <h3 class="mt-3 mb-3" style="padding-left:0px;">Documents</h3>
                             <div class="row mb-5" id="divUpload" runat="server">
                                 <div class="col-6">
                                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload Document" Font-Bold="true" MultipleFileSelection="Automatic" AllowedFileExtensions=".pdf" Width="100%" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
@@ -520,9 +504,7 @@
                                     <telerik:RadButton ID="btnComple" runat="server" OnClick="btnComplete_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" Font-Size="12px" Height="35px"></telerik:RadButton>
                                 </div>
                             </div>
-
-
-                            <telerik:RadGrid ID="rgCPLExhibitDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" OnItemCommand="rgCPLExhibitDocs_ItemCommand" EditItemStyle-BackColor="#ffff66" Skin="Metro">
+                            <telerik:RadGrid ID="rgCPLExhibitDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" OnItemCommand="rgCPLExhibitDocs_ItemCommand" EditItemStyle-BackColor="#ffff66">
                                 <ClientSettings AllowDragToGroup="false">
                                     <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
                                 </ClientSettings>
@@ -548,14 +530,13 @@
                                         </telerik:GridAttachmentColumn>
                                         <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Uploaded by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" ItemStyle-Wrap="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this document ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
+                                        <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this document ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                             <HeaderStyle Width="50px" />
                                         </telerik:GridButtonColumn>
                                     </Columns>
                                     <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
                                 </MasterTableView>
                             </telerik:RadGrid>
-                        </div>
                     </div>
                 </div>
             </div>

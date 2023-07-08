@@ -1,5 +1,10 @@
 ﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TopNavBar.ascx.cs" Inherits="ems_app.UserControls.UI.TopNavBar" %>
 <%@ Register Src="~/UserControls/ChangeUserRole.ascx" TagPrefix="uc1" TagName="ChangeUserRole" %>
+<style>
+    .role-dropdown .p-icon:before, .role-dropdown .rcbInput, .role-dropdown .rcbEmptyMessage {
+        color:#ffffff !important;
+    }
+</style>
 <div class="navbar" id="navbarNavDropdown">
     <ul class="navbar-nav">
         <li class="nav-item">
@@ -10,6 +15,7 @@
     </ul>
 </div>
 <div class="d-flex justify-content-space-between">
+
     <asp:HiddenField ID="hfUsername" runat="server" />
     <asp:HiddenField ID="hfApplicationID" runat="server" />
     <asp:Panel ID="pnlAvailableRoles" runat="server">
@@ -21,9 +27,10 @@
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true" Width="150px" Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled" OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" Font-Bold="true" EmptyMessage="Select a role">
+        <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true" Width="170px" Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled" OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" BorderStyle="None" EmptyMessage="Select a role" CssClass="role-dropdown">
         </telerik:RadComboBox>
     </asp:Panel>
+
     <div class="dropdown text-end" style="padding-right: 10px; padding-left:10px;">
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-danger" title="You have New Potential users. Click here to view." id="PotentialBlurb" runat="server">
             <a href="/modules/military/StudentList.aspx" style="color:white;" id="PotentialBlurbText" runat="server">99+</a> 
@@ -46,12 +53,3 @@
 
 
 
-<style>
-    .RadComboBox .rcbEmptyMessage, .RadComboBox_Material .p-icon:before {
-        color: #c7c0c0 !important;
-    }
-
-    .RadComboBox .rcbEmptyMessage {
-        font-weight: normal !important;
-    }
-</style>
