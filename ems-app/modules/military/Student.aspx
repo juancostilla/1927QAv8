@@ -130,6 +130,7 @@
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add ACE CR" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <h3>Add ACE Credit Recommendation</h3>
+
                     <div class="row">
                         <div class="col-10">
                             <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
@@ -420,6 +421,44 @@
                             <telerik:RadButton ID="btnCancelExhibit" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmExhibit" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalAdjustCredit" runat="server" Title="Add / Edit Adjust Credit Recomendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col-10">
+                            <h3>Please select all credit recommendations you wish to combine to articulate with a single college course.</h3>
+                        </div>
+                        <div class="col-2" style="text-align: left">
+                            <button onclick="buttonClick();" CssClass="btn btnprimary" style="width:160px">Combine Credit Recomendation</button>
+                            <asp:Button ID="btnAdjustCredit" ClientIDMode="Static" runat="server" Text="XXX" CssClass="btn btnHiden" OnClick="btnAdjustCredit_Click" />
+                        </div>
+                    </div>
+                    <asp:SqlDataSource ID="SqlDataSource2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"  
+                        SelectCommand="GetVeteranCreditRecommendationsAdjusted" SelectCommandType="StoredProcedure" >
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                            <asp:ControlParameter ControlID="hfIDParent" PropertyName="Value" Name="IdParent" Type="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadGrid ID="rgAdjustCreditsRecomendation" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" DataSourceID="SqlDataSource2" AllowPaging="false" AllowAutomaticInserts="true" ShowHeader="true">
+                        <ClientSettings></ClientSettings>
+                        <MasterTableView Name="ParentGrid" DataSourceID="SqlDataSource2" PageSize="12" DataKeyNames="Id">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="ID" UniqueName="Id" Display="false"  ReadOnly="true">
+                                </telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn DataField="IsSelected" UniqueName="IsSelected">
+                                     <ItemTemplate>
+                                        <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("IsSelected") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" HeaderText="Credit Recommendation" ReadOnly="true">
+                                </telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Criteria" ReadOnly="true">
+                                </telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalAdjustCredit" runat="server" Title="Add / Edit Adjust Credit Recomendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
@@ -998,6 +1037,7 @@
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
+
                             <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
                         </div>
