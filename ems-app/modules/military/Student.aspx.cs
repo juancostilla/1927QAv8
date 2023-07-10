@@ -1331,13 +1331,24 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    if (ddlAction != null && ddlAction.Items.Count >= 6)
-                    {
+                    if (dataBoundItem["Course"].Text == "&nbsp;") {
+                        
                         ddlAction.Items.Remove(ddlAction.Items[6]);
+                        //ddlAction.Items.Remove(ddlAction.Items[5]);
                         ddlAction.Items.Remove(ddlAction.Items[4]);
                         ddlAction.Items.Remove(ddlAction.Items[3]);
                         ddlAction.Items.Remove(ddlAction.Items[2]);
-                    }
+                        ddlAction.Items.Remove(ddlAction.Items[1]);
+
+                    } else {
+                        if (ddlAction != null && ddlAction.Items.Count >= 6)
+                        {
+                            ddlAction.Items.Remove(ddlAction.Items[6]);
+                            ddlAction.Items.Remove(ddlAction.Items[4]);
+                            ddlAction.Items.Remove(ddlAction.Items[3]);
+                            ddlAction.Items.Remove(ddlAction.Items[2]);
+                        }
+                    }  
                 }
 
                 if (((DataRowView)e.Item.DataItem)["Notes"].ToString() != "")
@@ -1648,7 +1659,7 @@ namespace ems_app.modules.military
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
-                    case "5": // Delete elective
+                    case "5": // Reverse elective
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfOutlineID.Value = item["outline_id"].Text;
                         hfCriteria.Value = item["Criteria"].Text;
@@ -2166,58 +2177,70 @@ namespace ems_app.modules.military
         }
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
-            var creds = hfCriteria.Value.ToString().Split(',').Length;
-            if (creds > 0)
+            try
             {
-                foreach (string credit_recommendation in hfCriteria.Value.ToString().Split(','))
+                var creds = hfCriteria.Value.ToString().Split(',').Length;
+                if (creds > 0)
                 {
-                    var units = new String(credit_recommendation.TakeWhile(Char.IsDigit).ToArray());
-                    //hfUnits.Value = units;
-
-                    if (GlobalUtil.IsNumeric(units))
+                    foreach (string credit_recommendation in hfCriteria.Value.ToString().Split(','))
                     {
-                        var outline_id = Controllers.Course.GetCourseIDByUnits(units, Convert.ToInt32(Session["CollegeID"]));
+                        var units = new String(credit_recommendation.TakeWhile(Char.IsDigit).ToArray());
+                        //hfUnits.Value = units;
 
-                        if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
+                        if (GlobalUtil.IsNumeric(units) && units != "")
                         {
-                            rnElegibleCredits.Text = "You can only add elective courses";
-                            rnElegibleCredits.Show();
-                        }
-                        else
-                        {
-                            //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
-                            var unit_id = "0";
-                            if (rbcUnits.SelectedValue == "")
+                            var outline_id = Controllers.Course.GetCourseIDByUnits(units, Convert.ToInt32(Session["CollegeID"]));
+
+                            if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                             {
-                                rbcUnits.DataBind();
-                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                            }
-                            else
-                            {
-                                unit_id = rbcUnits.SelectedValue;
-                            }
-                            //
-                            var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
-                            if (result == -1)
-                            {
-                                rnElegibleCredits.Text = "Eligible credits already exists";
+                                rnElegibleCredits.Text = "You can only add elective courses";
                                 rnElegibleCredits.Show();
                             }
                             else
                             {
-                                var course_description = "";
-                                var course_data = norco_db.GetCourseInformation(outline_id);
-                                foreach (var course in course_data)
+                                //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
+                                var unit_id = "0";
+                                if (rbcUnits.SelectedValue == "")
                                 {
-                                    course_description = $"{course.subject}-{course.course_number} {course.course_title}";
+                                    rbcUnits.DataBind();
+                                    unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
                                 }
-                                rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
-                                rnElegibleCredits.Show();
-                                rgMilitaryCredits.DataBind();
+                                else
+                                {
+                                    unit_id = rbcUnits.SelectedValue;
+                                }
+                                //
+                                var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
+                                if (result == -1)
+                                {
+                                    rnElegibleCredits.Text = "Eligible credits already exists";
+                                    rnElegibleCredits.Show();
+                                }
+                                else
+                                {
+                                    var course_description = "";
+                                    var course_data = norco_db.GetCourseInformation(outline_id);
+                                    foreach (var course in course_data)
+                                    {
+                                        course_description = $"{course.subject}-{course.course_number} {course.course_title}";
+                                    }
+                                    rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
+                                    rnElegibleCredits.Show();
+                                    rgMilitaryCredits.DataBind();
+
+
+
+                                }
                             }
                         }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                // Muestra información sobre la excepción en algún lugar apropiado (por ejemplo, un control Label en tu página)
+                rnElegibleCredits.Text = $"An error occurred: {ex.Message}";
+                rnElegibleCredits.Visible = true;
             }
         }
         #endregion
