@@ -19,7 +19,7 @@ namespace ems_app.UserControls.UI
         private string role_name = "";
         private string college = "";
         private int user_id;
-
+         
         public string UserName
         {
             get { return user_name; }
@@ -40,12 +40,10 @@ namespace ems_app.UserControls.UI
         {
             if (!IsPostBack)
             {
-
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
                 lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
                 lblRoleName.Text = Session["RoleName"].ToString();
-
 
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";

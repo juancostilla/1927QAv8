@@ -4,6 +4,9 @@
         .buttons {
             top: 80px !important;
         }
+        .btnHidden {
+            display:none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -498,10 +501,10 @@
                             <h3 class="mt-3 mb-3" style="padding-left:0px;">Documents</h3>
                             <div class="row mb-5" id="divUpload" runat="server">
                                 <div class="col-6">
-                                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload Document" Font-Bold="true" MultipleFileSelection="Automatic" AllowedFileExtensions=".pdf" Width="100%" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
+                                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload Document" Font-Bold="true" MultipleFileSelection="Automatic" AutoAddFileInputs="false" AllowedFileExtensions=".pdf" Width="100%" ToolTip="Click to choose file(s). Once chosen, select Complete Upload."  OnClientFileUploaded="OnClientFileUploaded" ClientIDMode="Static" />
                                 </div>
                                 <div class="col-6">
-                                    <telerik:RadButton ID="btnComple" runat="server" OnClick="btnComplete_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" Font-Size="12px" Height="35px"></telerik:RadButton>
+                                    <telerik:RadButton ID="btnComple" runat="server" OnClick="btnComplete_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" Font-Size="12px" Height="35px" CssClass="btnHidden" ClientIDMode="Static" AutoPostBack="true"></telerik:RadButton>
                                 </div>
                             </div>
                             <telerik:RadGrid ID="rgCPLExhibitDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" OnItemCommand="rgCPLExhibitDocs_ItemCommand" EditItemStyle-BackColor="#ffff66">
@@ -545,4 +548,9 @@
 
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <script>
+        function OnClientFileUploaded(sender, args) {
+            $('#btnComple').trigger('click');
+        }     
+    </script>
 </asp:Content>

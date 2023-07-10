@@ -612,5 +612,6 @@ namespace ems_app.modules.cpl
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
         }
+
     }
 }

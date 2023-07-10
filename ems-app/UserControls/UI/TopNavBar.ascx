@@ -2,7 +2,7 @@
 <%@ Register Src="~/UserControls/ChangeUserRole.ascx" TagPrefix="uc1" TagName="ChangeUserRole" %>
 <style>
     .role-dropdown .p-icon:before, .role-dropdown .rcbInput, .role-dropdown .rcbEmptyMessage {
-        color:#ffffff !important;
+        color:#ffffff !important; 
     }
 </style>
 <div class="navbar" id="navbarNavDropdown">
@@ -15,7 +15,6 @@
     </ul>
 </div>
 <div class="d-flex justify-content-space-between">
-
     <asp:HiddenField ID="hfUsername" runat="server" />
     <asp:HiddenField ID="hfApplicationID" runat="server" />
     <asp:Panel ID="pnlAvailableRoles" runat="server">
@@ -30,7 +29,6 @@
         <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true" Width="170px" Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled" OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" BorderStyle="None" EmptyMessage="Select a role" CssClass="role-dropdown">
         </telerik:RadComboBox>
     </asp:Panel>
-
     <div class="dropdown text-end" style="padding-right: 10px; padding-left:10px;">
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-danger" title="You have New Potential users. Click here to view." id="PotentialBlurb" runat="server">
             <a href="/modules/military/StudentList.aspx" style="color:white;" id="PotentialBlurbText" runat="server">99+</a> 
