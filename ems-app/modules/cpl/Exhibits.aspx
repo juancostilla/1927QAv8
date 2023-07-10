@@ -134,7 +134,7 @@
                         <Columns>
                             <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
                             </telerik:GridBoundColumn>
-                            <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="250px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
+                            <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
                                 <ColumnValidationSettings EnableRequiredFieldValidation="false">
                                     <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                                 </ColumnValidationSettings>
@@ -170,8 +170,8 @@
                     <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="70px" ClientIDMode="Static" BackColor="LightYellow"  ></telerik:RadTextBox>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="rlAceID" runat="server"  Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
-                    <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="false" Text="Exhibit ID : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Enabled="false" runat="server" Width="170px" ClientIDMode="Static" > </telerik:RadTextBox>
+                    <telerik:RadLabel ID="RadLabel9" runat="server"  Font-Size="Small" Font-Bold="true" Text="Exhibit ID : "></telerik:RadLabel>
+                    <telerik:RadTextBox ID="rtAceID" BackColor="LightYellow" Font-Bold="true" Enabled="false" runat="server" Width="170px" ClientIDMode="Static" > </telerik:RadTextBox>
                     <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
                 </div>
             </div>
@@ -246,7 +246,7 @@
                                                 <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View Students' CssClass="d-block" />
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="500px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="700px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ItemStyle-Font-Size="Large" ItemStyle-CssClass="grid-fonts">
                                         </telerik:GridBoundColumn>

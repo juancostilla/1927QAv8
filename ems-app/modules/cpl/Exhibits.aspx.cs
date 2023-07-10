@@ -267,9 +267,9 @@ namespace ems_app.modules.cpl
                     {
                         hfAceID.Value = row["AceID"].ToString();
                         rtAceID.Text = row["AceID"].ToString();
-                        rtOrigin.Text = row["College"].ToString().ToCamelCase();
+                        rtOrigin.Text = row["College"].ToString();
                         rtUniformTitle.Text = row["Title"].ToString();
-                        rtArticulatedAt.Text = row["ArticulatedAt"].ToString().ToCamelCase();
+                        rtArticulatedAt.Text = row["ArticulatedAt"].ToString();
                         rtbNotes.Text = row["Notes"].ToString();
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
