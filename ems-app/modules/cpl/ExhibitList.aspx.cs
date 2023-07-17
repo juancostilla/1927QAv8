@@ -27,7 +27,7 @@ namespace ems_app.modules.cpl
                 rcbColleges.SelectedValue = Session["CollegeID"].ToString();
             }
         }
-
+         
         protected void rgCPLExhibits_ItemCommand(object sender, GridCommandEventArgs e)
         {
             try

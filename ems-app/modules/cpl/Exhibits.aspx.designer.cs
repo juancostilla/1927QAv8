@@ -141,6 +141,15 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadTextBox rtArticulatedAt;
 
         /// <summary>
+        /// rchkCCFaculty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkCCFaculty;
+
+        /// <summary>
         /// rlOriginInstitution control.
         /// </summary>
         /// <remarks>
@@ -256,69 +265,6 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtUniformTitle;
-
-        /// <summary>
-        /// RadLabel6 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel6;
-
-        /// <summary>
-        /// rtbNotes control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbNotes;
-
-        /// <summary>
-        /// rnMessage control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadNotification rnMessage;
-
-        /// <summary>
-        /// pnlEvidence control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlEvidence;
-
-        /// <summary>
-        /// sqlEvidence control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlEvidence;
-
-        /// <summary>
-        /// sqlCPLEvidenceCompetency control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCPLEvidenceCompetency;
-
-        /// <summary>
-        /// rgEvidenceCompetency control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgEvidenceCompetency;
 
         /// <summary>
         /// RadLabel10 control.
@@ -465,6 +411,33 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadToolTip RadToolTip1;
 
         /// <summary>
+        /// RadLabel6 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel6;
+
+        /// <summary>
+        /// rtbNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbNotes;
+
+        /// <summary>
+        /// rnMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadNotification rnMessage;
+
+        /// <summary>
         /// pnlExhibit control.
         /// </summary>
         /// <remarks>
@@ -472,6 +445,24 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlExhibit;
+
+        /// <summary>
+        /// rpbCreditRecommendations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbCreditRecommendations;
+
+        /// <summary>
+        /// RadLabel13 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel13;
 
         /// <summary>
         /// rcbCourses control.
@@ -499,24 +490,6 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCourses;
-
-        /// <summary>
-        /// RadLabel13 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel13;
-
-        /// <summary>
-        /// rtbCRNotes control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbCRNotes;
 
         /// <summary>
         /// rbAddCourses control.
@@ -555,6 +528,15 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
+        /// rpbArticulations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbArticulations;
+
+        /// <summary>
         /// sqlCoursesArticulated control.
         /// </summary>
         /// <remarks>
@@ -573,6 +555,51 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadGrid rgCoursesArticulated;
 
         /// <summary>
+        /// rpbEvidenceCompetency control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbEvidenceCompetency;
+
+        /// <summary>
+        /// sqlEvidence control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlEvidence;
+
+        /// <summary>
+        /// sqlCPLEvidenceCompetency control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCPLEvidenceCompetency;
+
+        /// <summary>
+        /// rgEvidenceCompetency control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgEvidenceCompetency;
+
+        /// <summary>
+        /// rpbRubic control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbRubic;
+
+        /// <summary>
         /// sqlRubricItems control.
         /// </summary>
         /// <remarks>
@@ -589,6 +616,15 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgRubricItems;
+
+        /// <summary>
+        /// rpbDocuments control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbDocuments;
 
         /// <summary>
         /// sqlDocuments control.

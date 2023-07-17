@@ -2559,6 +2559,7 @@ table.tableProgramCourses {
 
 .RadGrid .rgRow > td, .RadGrid .rgAltRow > td, .RadGrid .rgEditRow > td, .RadGrid .rgFooter > td, .RadGrid .rgFilterRow > td, .RadGrid .rgHeader, .RadGrid .rgResizeCol, .RadGrid .rgGroupHeader td {
     font-size: 13px !important;
+    padding: 5px 10px !important;
 }
 
 .RadInputDisabled a, .RadInputDisabled .riTextBox, .RadComboBox .rcbDisabled, .RadInput_Material .riDisabled, .RadInput_Disabled_Material, .RadComboBox .rcbEmptyMessage, .RadComboBox_Material .p-icon:before, .RadInput_Material .riEmpty, .RadInput_Empty_Material {
@@ -2568,15 +2569,17 @@ table.tableProgramCourses {
 }
 
 .RadInput_Material input.riTextBox, .RadComboBox .rcbInput {
-    padding: 10px !important;
+    padding: 5px !important;
 }
 
 .RadInput_Material .riDisabled, .RadInput_Disabled_Material {
     border-bottom-color: #CFD8DC !important;
 }
 
+.RadGrid_Material .t-font-icon:before {
+    font-size : 14px !important;
+}
 /* OVERRIDE TELERIK MATERIAL THEME CLASSES */
-
 @media print {
     .no-print, .no-print * {
         display: none !important;

@@ -177,6 +177,15 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadTextBox rtbKeyword;
 
         /// <summary>
+        /// rchkCCFaculty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkCCFaculty;
+
+        /// <summary>
         /// sqlColleges control.
         /// </summary>
         /// <remarks>
@@ -184,6 +193,15 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.SqlDataSource sqlColleges;
+
+        /// <summary>
+        /// RadLabel7 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel7;
 
         /// <summary>
         /// rcbColleges control.
