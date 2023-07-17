@@ -27,7 +27,7 @@ namespace ems_app.modules.cpl
                 rcbColleges.SelectedValue = Session["CollegeID"].ToString();
             }
         }
-
+         
         protected void rgCPLExhibits_ItemCommand(object sender, GridCommandEventArgs e)
         {
             try
@@ -41,7 +41,7 @@ namespace ems_app.modules.cpl
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
                     rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
 
-                    if (CheckExhibitHaveArticulations(itemDetail["ID"].Text) == 0)
+                    if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
                     }
@@ -61,7 +61,7 @@ namespace ems_app.modules.cpl
                 {
                     rbDelete.Visible = false;
                     confirmText.Text = "This Exhibit have existing articulations.";
-                    if (CheckExhibitHaveArticulations(itemDetail["ID"].Text) == 0)
+                    if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
                         confirmText.Text = "Are you sure you want to delete this Exhibit ?";
                         hfSelectedExhibitID.Value = itemDetail["ID"].Text;
@@ -176,7 +176,7 @@ namespace ems_app.modules.cpl
             }
         }
 
-        public static int CheckExhibitHaveArticulations(string ExhibitID)
+        public static int CheckExhibitHaveArticulations(string ExhibitID, string CollegeID)
         {
             int result = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -185,7 +185,7 @@ namespace ems_app.modules.cpl
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select isnull(count(*),0) from Articulation where ExhibitID = {ExhibitID};";
+                    cmd.CommandText = $"select isnull(count(*),0) from Articulation where ExhibitID = {ExhibitID} and CollegeID = {CollegeID};";
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally

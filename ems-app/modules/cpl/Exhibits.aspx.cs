@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Web.Spreadsheet;
 using Telerik.Web.UI;
 using Telerik.Web.UI.com.hisoftware.api2;
 using Telerik.Web.UI.Skins;
@@ -51,7 +52,6 @@ namespace ems_app.modules.cpl
                     rtAceID.Visible = false;
                     rtVersion.Visible = false;
                     rtRevision.Visible = false;
-                    pnlEvidence.Visible = false;
                     NewExhibit();
                 }
             }
@@ -72,8 +72,8 @@ namespace ems_app.modules.cpl
             rtVersion.BackColor = System.Drawing.Color.White;
             rtbTeamRevd.DateInput.BackColor = System.Drawing.Color.White;
             rtAceID.BackColor = System.Drawing.Color.White;
-            rtbCRNotes.BackColor = System.Drawing.Color.White;
             rcbCourses.BackColor = System.Drawing.Color.White;
+            rchkCCFaculty.BackColor = System.Drawing.Color.White;
 
             rcbSourceCode.Enabled= false;
             rcbCPLType.Enabled= false;
@@ -86,7 +86,7 @@ namespace ems_app.modules.cpl
             rbAddCourses.Enabled= false;
             rcbCourses.Enabled= false;
             rbClear.Enabled= false;
-            rtbCRNotes.Enabled= false;
+            rchkCCFaculty.Enabled = false;
             rgCreditRecommendations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
             rgCreditRecommendations.MasterTableView.GetColumn("DeleteColumn").Display = false;
             rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
@@ -103,7 +103,6 @@ namespace ems_app.modules.cpl
         {
             GetExhibit(id);
             pnlExhibit.Visible = true;
-            pnlEvidence.Visible = true;
             rtEstimatedHours.Enabled = true;
             rtUniformTitle.Enabled = false;
             rtbNotes.Enabled = true;
@@ -111,6 +110,13 @@ namespace ems_app.modules.cpl
             rtAceID.Visible = true;
             rtVersion.Visible = true;
             rtRevision.Visible = true;
+            rtbTeamRevd.Enabled= false;
+            rtStartDate.Enabled = false;
+            rtEndDate.Enabled = false;
+            rchkCCFaculty.Enabled = true;
+            rtStartDate.DateInput.BackColor = System.Drawing.Color.White;
+            rtEndDate.DateInput.BackColor = System.Drawing.Color.White;
+
             var url = $"'../reports/CPLExhibits.aspx?ExhibitID={hfExhibitID.Value}&CollegeID={hfCollegeID.Value}'";
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
@@ -129,6 +135,22 @@ namespace ems_app.modules.cpl
             rtVersion.Text = "1";
             rtRevision.Text = "001";
             btnPrintExhibit.Visible = false;
+            rtEstimatedHours.BackColor = System.Drawing.Color.LightYellow;
+            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+            rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+            rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+            rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+            rchkCCFaculty.BackColor = System.Drawing.Color.LightYellow;
+            rtStartDate.DateInput.BackColor = System.Drawing.Color.LightYellow;
+            rtEndDate.DateInput.BackColor = System.Drawing.Color.LightYellow;
+            rtRevision.BackColor = System.Drawing.Color.LightYellow;
+            rtVersion.BackColor = System.Drawing.Color.LightYellow;
+            rtbTeamRevd.DateInput.BackColor = System.Drawing.Color.LightYellow;
+            rtAceID.BackColor = System.Drawing.Color.LightYellow;
+            rcbCourses.BackColor = System.Drawing.Color.LightYellow;
+            rcbSourceCode.CssClass = "dropdownLightYellow";
+            rcbCPLType.CssClass = "dropdownLightYellow";
+            rcbModelLearning.CssClass = "dropdownLightYellow";
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
@@ -169,7 +191,7 @@ namespace ems_app.modules.cpl
                 {
                     foreach (DataRow row in course_list.Rows)
                     {
-                        var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), rtbCRNotes.Text, hfUserID.Value);
+                        var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
                         if (result==0)
                         {
                             rnMessage.Text = "Credit Recommendation already exists.";
@@ -182,8 +204,8 @@ namespace ems_app.modules.cpl
                 }
             }
             rgCreditRecommendations.DataBind();
+            rgCoursesArticulated.DataBind();
             ClearCourses();
-            rtbCRNotes.Text = "";
         }
 
         public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by )
@@ -268,6 +290,7 @@ namespace ems_app.modules.cpl
                         rtAceID.Text = row["AceID"].ToString();
                         rtOrigin.Text = row["College"].ToString();
                         rtUniformTitle.Text = row["Title"].ToString();
+                        rchkCCFaculty.Checked = Convert.ToBoolean(row["CCFacultyWorkgroup"]);
                         rtArticulatedAt.Text = row["ArticulatedAt"].ToString();
                         rtbNotes.Text = row["Notes"].ToString();
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
@@ -298,7 +321,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT E.*, C.College, ( SELECT STRING_AGG(ART.College, ', ') FROM ( SELECT DISTINCT COL.College FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM VeteranACECourse A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -340,6 +363,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
+                    cmd.Parameters.AddWithValue("@CCFacultyWorkgroup", rchkCCFaculty.Checked);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -371,6 +395,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@Notes", rtbNotes.Text == "" ? null : rtbNotes.Text));
                     cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
+                    cmd.Parameters.AddWithValue("@CCFacultyWorkgroup", rchkCCFaculty.Checked);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -611,5 +636,6 @@ namespace ems_app.modules.cpl
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
         }
+
     }
 }

@@ -19,7 +19,7 @@ namespace ems_app.UserControls.UI
         private string role_name = "";
         private string college = "";
         private int user_id;
-
+         
         public string UserName
         {
             get { return user_name; }
@@ -40,8 +40,10 @@ namespace ems_app.UserControls.UI
         {
             if (!IsPostBack)
             {
-                lblUserName.Text = string.Format("<strong>{0}</strong> - {1}",UserName,RoleName);
-                lblRoleName.Text = RoleName;
+                hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
+                hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
+                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
+                lblRoleName.Text = Session["RoleName"].ToString();
 
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
@@ -52,14 +54,10 @@ namespace ems_app.UserControls.UI
                 linkMenuLogout.Controls.Add(i);
                 linkMenuLogout.Controls.Add(spanPopup);
 
-                ChangeUserRole.Visible = false;
+                pnlAvailableRoles.Visible = false;
                 if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
                 {
-                    ChangeUserRole.CollegeID = Convert.ToInt32(Session["CollegeID"]);
-                    ChangeUserRole.ApplicationID = Convert.ToInt32(GlobalUtil.ReadSetting("AppID"));
-                    ChangeUserRole.UserID = Convert.ToInt32(Session["UserID"]);
-                    ChangeUserRole.RoleID = Convert.ToInt32(Session["RoleID"]);
-                    ChangeUserRole.Visible = true;
+                    pnlAvailableRoles.Visible = true;
                 }
 
                 if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
@@ -123,6 +121,28 @@ namespace ems_app.UserControls.UI
 
             return total;
         }
-        
+
+        protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            Session["RoleName"] = rcbRoles.SelectedItem.Text;
+            Session["RoleID"] = rcbRoles.SelectedValue;
+            //lblUserName.Text = string.Format("<strong>{0}</strong> - {1}", hfUsername.Value, rcbRoles.SelectedItem.Text);
+            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+            {
+                Session["reviewArticulations"] = "true";
+            }
+            else
+            {
+                Session["reviewArticulations"] = "false";
+            }
+            if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
+            {
+                Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
+            } else
+            {
+                Response.Redirect(Request.RawUrl);
+            }
+        }
+
     }
 }
