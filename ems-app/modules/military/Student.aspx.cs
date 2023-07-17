@@ -1373,6 +1373,26 @@ namespace ems_app.modules.military
                     }
                 }
 
+                if (Convert.ToDouble(dataBoundItem["EligibleCredits"].Text) <= 0)
+                {
+                    var item = ddlAction.FindItemByText("Articulate as Course");
+                    if (item != null)
+                    {
+                        ddlAction.Items.Remove(item);
+                    }
+
+                    var item2 = ddlAction.FindItemByText("Articulate as Area");
+                    if (item2 != null)
+                    {
+                        ddlAction.Items.Remove(item2);
+                    }
+
+                    var item3 = ddlAction.FindItemByText("Articulate as Elective");
+                    if (item3 != null)
+                    {
+                        ddlAction.Items.Remove(item3);
+                    }
+                }
             }
 
         }
@@ -1654,7 +1674,7 @@ namespace ems_app.modules.military
                         hfCriteria.Value = item["Criteria"].Text;
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
-                        hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                        hfUnits.Value = item["EligibleCredits"].Text;
                         rbcUnits.DataBind();
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
