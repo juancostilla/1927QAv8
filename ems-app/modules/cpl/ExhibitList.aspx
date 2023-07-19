@@ -34,6 +34,7 @@
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfSelectedExhibitID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfSelectedAceID" runat="server" ClientIDMode="Static" Value="" />
+        <asp:HiddenField runat="server" ID="hvCollaborative" />
         <telerik:RadWindowManager RenderMode="Lightweight" runat="server" ID="RadWindowManager1">
             <Windows>
                 <telerik:RadWindow RenderMode="Lightweight" ID="rw_customConfirm" Modal="true" Behaviors="Close, Move" VisibleStatusbar="false"
@@ -96,7 +97,10 @@
             <div class="col-9" style="display: flex; justify-content: end; align-items:baseline;">
                 <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="300px" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 &nbsp;&nbsp;&nbsp;&nbsp;
-                <telerik:RadCheckBox ID="rchkCCFaculty" AutoPostBack="true" runat="server" CausesValidation="false" Text=" CC Faculty Workgroup"></telerik:RadCheckBox>
+                <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
+                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false" ></telerik:RadLabel>
+                <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="250px"  CheckBoxes="true" OnSelectedIndexChanged="rcbCollaborative_SelectedIndexChanged" EnableCheckAllItemsCheckBox="true" AppendDataBoundItems="true" AutoPostBack="true">
+                </telerik:RadComboBox>
                 <asp:SqlDataSource ID="sqlColleges" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from LookupColleges lc join MAPCohort mc on lc.college = mc.COLLEGE_NAME where DistrictID is not null and lc.collegeid in(select distinct collegeid from ACEExhibit where SourceID = 4)
 order by college"></asp:SqlDataSource>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -113,11 +117,11 @@ order by college"></asp:SqlDataSource>
 
         <%--<p class="alert alert-warning mt-3" style="text-align:center;font-weight:bold">*** Beta Release ***</p>--%>
         <br />
-        <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SearchCPLExhibits" SelectCommandType="StoredProcedure" DeleteCommand="DELETE FROM [CPLExhibit] WHERE ID = @ID" DeleteCommandType="Text" CancelSelectOnNullParameter="false">
+        <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SearchCPLExhibits" SelectCommandType="StoredProcedure" DeleteCommand="DELETE FROM [CPLExhibit] WHERE ID = @ID" DeleteCommandType="Text" CancelSelectOnNullParameter="false" OnSelecting="sqlExhibits_Selecting">
             <SelectParameters>
                 <asp:ControlParameter ControlID="rcbColleges" PropertyName="selectedValue" Name="CollegeID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter ControlID="rtbKeyword" PropertyName="Text" Name="Keyword" Type="String" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter ControlID="rchkCCFaculty" PropertyName="Checked" Name="CCFacultyWorkgroup" Type="Boolean" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="Collaborative" ControlID="hvCollaborative" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
             </SelectParameters>
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
@@ -133,17 +137,17 @@ order by college"></asp:SqlDataSource>
             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
             </ClientSettings>
-            <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerOnDemand">
+            <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerBind">
                 <CommandItemTemplate>
                     <div class="commandItems">
                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" NavigateUrl="Exhibits.aspx" Target="_blank" Text="MoveForward" ToolTip="Add new Exhibit">
                             <ContentTemplate>
-                                <i class='fa fa-save'></i><span class="txtMoveForward">Add Exhibit</span>
+                                <i class='fa fa-save'></i><span class="txtMoveForward"> Add Exhibit</span>
                             </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
-                                <i class='fa fa-file-excel-o'></i>Export to Excel
+                                <i class='fa fa-file-excel-o'></i> Export to Excel
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
@@ -256,7 +260,7 @@ order by college"></asp:SqlDataSource>
                             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
                             </ClientSettings>
-                            <MasterTableView DataSourceID="sqlCoursesArticulated" DataKeyNames="ID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" HierarchyLoadMode="ServerOnDemand">
+                            <MasterTableView DataSourceID="sqlCoursesArticulated" DataKeyNames="ID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" HierarchyLoadMode="ServerBind">
                                 <CommandItemSettings ShowExportToExcelButton="true" ShowRefreshButton="false" />
                                 <ColumnGroups>
                                     <telerik:GridColumnGroup HeaderText="Credit Recommendation" Name="CreditRecommendation" HeaderStyle-HorizontalAlign="Center">
@@ -309,6 +313,24 @@ order by college"></asp:SqlDataSource>
                                                 <ItemTemplate>
                                                     <tr>
                                                         <td>
+                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDNumber") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDTitle") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
                                                             <asp:Label runat="server" ID="Label9" Text='Course : ' Font-Bold="true" /></td>
                                                     </tr>
                                                     <tr>
@@ -354,24 +376,6 @@ order by college"></asp:SqlDataSource>
                                                     <tr>
                                                         <td>
                                                             <asp:Label runat="server" ID="Label14" Text='<%# Eval("_CourseNotes") %>' /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDNumber") %></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDTitle") %></div>
-                                                        </td>
                                                     </tr>
                                                 </ItemTemplate>
                                                 <FooterTemplate>
