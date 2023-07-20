@@ -1,4 +1,6 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2016.Excel;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -8,6 +10,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web;
+using System.Web.DynamicData;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -18,7 +21,7 @@ namespace ems_app.modules.notifications
     public partial class Confirm : System.Web.UI.Page
     {
         Dictionary<int, int> articulations = new Dictionary<int, int>();
-        NORCODataContext norco_db = new NORCODataContext();
+        NORCODataContext norco_db = new NORCODataContext(); 
         public static DataTable GetMessage(int message_id)
         {
             DataTable myDataTable = new DataTable();
@@ -60,6 +63,12 @@ namespace ems_app.modules.notifications
         }
         protected void Page_Load(object sender, EventArgs e)
         {
+            string MessageID = Decrypt(Request["MessageID"]);
+            string Action = Decrypt(Request["Action"]);
+            string AceID = Decrypt(Request["AceID"]);
+            string TeamRevd = Decrypt(Request["TeamRevd"]);
+            string ActionTaken = Decrypt(Request["ActionTaken"]);
+
             if (!IsPostBack)
             {
                 var authUser = norco_db.ValidateUser(Decrypt(Request["AceID"]), Decrypt(Request["TeamRevd"]));
@@ -155,6 +164,7 @@ namespace ems_app.modules.notifications
             {
                 rbAction.Enabled = false;
             }
+            
         }
 
 
@@ -231,6 +241,7 @@ namespace ems_app.modules.notifications
             lblMessages.InnerHtml = string.Concat(lblMessages.InnerHtml, string.Format("Note: the disabled (grey out) articulations require no action because they are either notifications only or you already took action", hfActionTaken.Value));
             var is_disable = false;
 
+           
             RadGrid grid = (RadGrid)sender;
             if (e.Item is GridDataItem && grid.ID == "rgFacultyReviewArticulations")
             {
@@ -292,6 +303,15 @@ namespace ems_app.modules.notifications
                 RadButton deny_button = (RadButton)cmditem.FindControl("btnDenied");
                 RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
                 RadButton archive_button = (RadButton)cmditem.FindControl("btnArchive");
+
+                string Action = Decrypt(Request["Action"]);
+                if (Action == "View") {
+                    approve_button.Visible = false;
+                    deny_button.Visible = false;
+                    return_button.Visible = false;
+                }
+                
+
                 if (hvUserStage.Value == hvFirstStage.Value)
                 {
                     return_button.Visible = false;

@@ -1,17 +1,7 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Confirm.aspx.cs" Inherits="ems_app.modules.notifications.Confirm" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Confirm.aspx.cs" Inherits="ems_app.modules.notifications.Confirm" MasterPageFile="~/Common/templates/main.Master" %>
 
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>MAP Notifications</title>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous" />
-    <!-- Font Awesome -->
-    <link href="<%= this.ResolveUrl("~/Common/vendors/font-awesome/css/font-awesome.min.css") %>" rel="stylesheet" />
-    <!-- Custom Theme Style -->
-    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>" rel="stylesheet" />
-    <style>
+<asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
+   <style>
         html, body, form {
             height: 100% !important;
             margin: 0px;
@@ -42,21 +32,44 @@
           body * {
             visibility: hidden;
           }
+          .section-to-print-title, .section-to-print-title * {
+            visibility: visible;
+          }
+          .section-to-print-title{
+            /*position: absolute;*/
+            left: 0px;
+            top: 50px;
+          }
           .section-to-print, .section-to-print * {
             visibility: visible;
           }
           .section-to-print {
             position: absolute;
             left: 0;
-            top: 30px;
+            top: 140px;
+            border-bottom: 1px solid black;
           }
+          .section-to-print2, .section-to-print2 * 
+          {
+            visibility: visible;
+          } 
+          .section-to-print2
+          {
+            position: absolute;
+            left: 0;
+            top: 480px;
+            border-bottom: 1px solid black;
+            width: 100%;
+          }
+
         }
     </style>
-</head>
-<body style="background-color: #fff;">
-    <form id="form1" runat="server">
-        <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
-        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
+    <p class="h2" id="SystemTitle" runat="server">MAP Notifications</p>
+</asp:Content>
+<asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" Height="100%" LoadingPanelID="RadAjaxLoadingPanel1">
             <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false"></telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="580px" Height="120px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
@@ -84,6 +97,15 @@
             <asp:HiddenField ID="hvFromUserStageID" runat="server" />
             <asp:HiddenField ID="hvDisabledArticulationsCount" runat="server" Value="0" />
             <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
+   
+            <div class="row" style="margin-bottom: 50px;">
+                <div class="col-8">
+                    <h3 class="section-to-print-title">
+                        <label id="lblTitle" runat="server" style="margin: 5px;"></label>
+                    </h3>
+                </div>
+            </div>
+
             <div class="container-fluid">
                 <telerik:RadSplitter RenderMode="Lightweight" ID="RadSplitter1" runat="server" Height="700px" Width="100%" LiveResize="true">
                     <telerik:RadPane ID="LeftPane" runat="server" Width="22" Scrolling="None">
@@ -179,9 +201,9 @@
                     <telerik:RadPane ID="MainPane" runat="server" Height="100%">
                         <div class="row">
                             <div class="col-8">
-                                <h3 class="section-to-print">
+<%--                                <h3 class="section-to-print-title">
                                     <label id="lblTitle" runat="server" style="margin: 5px;"></label>
-                                </h3>
+                                </h3>--%>
                             </div>
                             <div class="col-4">
                                 <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
@@ -216,7 +238,7 @@
                         <telerik:RadTextBox ID="rtbNotes" ValidationGroup="ConfirmAction" EmptyMessage="Please add some notes..." runat="server" InputType="Text" TextMode="MultiLine" Rows="4" Skin="Metro" Width="100%" BackColor="LightYellow"></telerik:RadTextBox>
                         <br />
                         <br />
-                        <div class="section-to-print">
+                        <div class="section-to-print2">
                         <telerik:RadGrid ID="rgFacultyReviewArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender">
                             <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
@@ -294,7 +316,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" Display="false">
                                     </telerik:GridBoundColumn>  
-                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title">
+                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title">
                                         <ItemTemplate>
                                             <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                         </ItemTemplate>
@@ -399,10 +421,8 @@
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-    </form>
-    <!-- jQuery -->
-    <script src="<%= this.ResolveUrl("~/Common/vendors/jquery/dist/jquery.min.js") %>"></script>
-    <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
+</asp:Content>
+<asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
         ; (function ($, undefined) {
             var menu;
@@ -475,5 +495,4 @@
 
 
     </script>
-</body>
-</html>
+</asp:Content>
