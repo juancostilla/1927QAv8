@@ -272,7 +272,7 @@
                                     <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                 </div>
                             </div>
-                            <div class="row">
+			<div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>VPSS</label>
                                 </div>

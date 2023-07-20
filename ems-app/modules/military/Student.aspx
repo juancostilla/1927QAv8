@@ -795,7 +795,7 @@
             </div>
             <div class="col-4">
                 <div class="student-box">
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="f.e., Student requested appeal of elegible credits 3 units in communication because it was listed as Do Not Articulate."></telerik:RadTextBox><br />
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit."></telerik:RadTextBox><br />
                 </div>
             </div>
             <div class="col-4">

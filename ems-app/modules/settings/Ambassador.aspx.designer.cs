@@ -519,42 +519,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbITContactEmail;
 
         /// <summary>
-        /// rtbVPSS control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbVPSS;
-
-        /// <summary>
-        /// iconVPSS control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label iconVPSS;
-
-        /// <summary>
-        /// rttVPSS control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadToolTip rttVPSS;
-
-        /// <summary>
-        /// rtbVPSSEmail control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbVPSSEmail;
-
-        /// <summary>
         /// rtbStatus control.
         /// </summary>
         /// <remarks>
