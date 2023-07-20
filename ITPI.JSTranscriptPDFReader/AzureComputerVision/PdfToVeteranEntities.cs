@@ -164,8 +164,20 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         }
                         else
                         {
-                            crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
-
+                            //CHECK FOR SPECIAL CASE: COURSEDATE IS MISSING AND INCLUDED IN TITLE
+                            if (line.Count == 3 && crs.CourseTitle.Length > 50 && !crs.CourseDate.HasValue)
+                            {
+                                var tmpDate = crs.CourseTitle.Substring(crs.CourseTitle.Length - 11);
+                                if (DateTime.TryParse(tmpDate, out dtCheck))
+                                {
+                                    crs.CourseDate = dtCheck;
+                                    crs.CourseTitle = crs.CourseTitle.Substring(0, crs.CourseTitle.Length - 12);
+                                }
+                                else
+                                    crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
+                            }
+                            else
+                                crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
                         }
 
                         crs.CourseVersion = GetCourseVersionFromMilitaryCourseSection(crs.AceID);

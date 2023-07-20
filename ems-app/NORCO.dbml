@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?><Database Name="NORCO" Class="NORCODataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
   <Table Name="dbo.AceCourseCatalog" Member="AceCourseCatalog">
     <Type Name="AceCourseCatalog">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="StartDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="EndDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
@@ -16,7 +16,7 @@
   </Table>
   <Table Name="dbo.AceCatalogDetail" Member="AceCatalogDetail">
     <Type Name="AceCatalogDetail">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="CourseDetail" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
       <Column Name="ID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsDbGenerated="true" CanBeNull="false" />
@@ -55,7 +55,7 @@
     <Type Name="ArticulationCourse">
       <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
       <Column Name="outline_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12) NOT NULL" CanBeNull="false" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30) NOT NULL" CanBeNull="false" />
       <Column Name="Title" Type="System.String" DbType="VarChar(200) NOT NULL" CanBeNull="false" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="condition_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
@@ -106,7 +106,7 @@
     <Type Name="CollegeCourseOccupation">
       <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsDbGenerated="true" CanBeNull="false" />
       <Column Name="outline_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="ArticulationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
@@ -153,13 +153,13 @@
   <Function Name="dbo.GetProgramSimilarities" Method="GetProgramSimilarities">
     <Parameter Name="program_id" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetProgramSimilaritiesResult">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="Title" Type="System.String" DbType="VarChar(200)" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.CheckExistArticulation" Method="CheckExistArticulation">
     <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Return Type="System.Int32" />
   </Function>
@@ -215,7 +215,7 @@
     <Return Type="System.String" />
   </Function>
   <Function Name="dbo.CourseHaveArticulation" Method="CourseHaveArticulation">
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <ElementType Name="CourseHaveArticulationResult">
@@ -223,7 +223,7 @@
     </ElementType>
   </Function>
   <Function Name="dbo.CourseHaveOccupations" Method="CourseHaveOccupations">
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <ElementType Name="CourseHaveOccupationsResult">
       <Column Name="Exist" Type="System.Int32" DbType="Int" CanBeNull="true" />
@@ -384,7 +384,7 @@
     </ElementType>
   </Function>
   <Function Name="dbo.AddOccupations" Method="AddOccupations">
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="OccupationID" Parameter="occupationID" Type="System.String" DbType="VarChar(50)" />
     <Return Type="System.Int32" />
@@ -407,7 +407,7 @@
   </Function>
   <Function Name="dbo.AddCollegeCourseOccupations" Method="AddCollegeCourseOccupations">
     <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
@@ -426,7 +426,7 @@
   </Function>
   <Function Name="dbo.AddMultipleOccupationArticulation" Method="AddMultipleOccupationArticulation">
     <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="Title" Parameter="title" Type="System.String" DbType="VarChar(200)" />
     <Parameter Name="notes" Type="System.String" DbType="VarChar(MAX)" />
@@ -708,7 +708,7 @@
     </ElementType>
   </Function>
   <Function Name="dbo.AddNewACEOccupation" Method="AddNewACEOccupation">
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="Description" Parameter="description" Type="System.String" DbType="VarChar(MAX)" />
     <Parameter Name="OccupationCode" Parameter="occupationCode" Type="System.String" DbType="VarChar(50)" />
@@ -722,7 +722,7 @@
   <Function Name="dbo.GetOccupationById" Method="GetOccupationById">
     <Parameter Name="ID" Parameter="iD" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetOccupationByIdResult">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="StartDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="EndDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
@@ -766,7 +766,7 @@
     <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.GetRecommendations" Method="GetRecommendations">
-    <Parameter Name="AceId" Parameter="aceId" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceId" Parameter="aceId" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.String" DbType="VarChar(100)" />
     <Parameter Name="LeadID" Parameter="leadID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetRecommendationsResult">
@@ -791,7 +791,7 @@
   </Function>
   <Function Name="dbo.GetCrossListingNoArticulations" Method="GetCrossListingNoArticulations" IsComposable="true">
     <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="Type" Parameter="type" Type="System.Int32" DbType="Int" />
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
@@ -906,7 +906,7 @@
   <Function Name="dbo.GetFacultyReviewSourceArticulation" Method="GetFacultyReviewSourceArticulation">
     <Parameter Name="subject" Type="System.String" DbType="VarChar(50)" />
     <Parameter Name="course_number" Type="System.String" DbType="VarChar(15)" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <ElementType Name="GetFacultyReviewSourceArticulationResult">
       <Column Name="outline_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
@@ -918,7 +918,7 @@
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <Parameter Name="subject" Type="System.String" DbType="VarChar(50)" />
     <Parameter Name="course_number" Type="System.String" DbType="VarChar(15)" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Return Type="System.Boolean" />
   </Function>
@@ -977,7 +977,7 @@
     <Parameter Name="CollegeId" Parameter="collegeId" Type="System.Int32" DbType="Int" />
     <Parameter Name="subject" Type="System.String" DbType="VarChar(50)" />
     <Parameter Name="course_number" Type="System.String" DbType="VarChar(15)" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="action" Type="System.Int32" DbType="Int" />
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
@@ -1100,7 +1100,7 @@
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <Parameter Name="subject" Type="System.String" DbType="VarChar(50)" />
     <Parameter Name="course_number" Type="System.String" DbType="VarChar(15)" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Return Type="System.Boolean" />
   </Function>
@@ -1321,7 +1321,7 @@
   </Function>
   <Function Name="dbo.AddArticulation" Method="AddArticulation">
     <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="Title" Parameter="title" Type="System.String" DbType="VarChar(200)" />
     <Parameter Name="notes" Type="System.String" DbType="VarChar(MAX)" />
@@ -1351,7 +1351,7 @@
     <Parameter Name="LeadId" Parameter="leadId" Type="System.Int32" DbType="Int" />
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetVeteranLeadAceExhibitsResult">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12) NOT NULL" CanBeNull="false" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30) NOT NULL" CanBeNull="false" />
       <Column Name="TeamRevd" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="Title" Type="System.String" DbType="VarChar(200)" CanBeNull="true" />
       <Column Name="ACEType" Type="System.String" DbType="VarChar(10) NOT NULL" CanBeNull="false" />
@@ -1402,7 +1402,7 @@
       <Column Name="LastName" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
       <Column Name="Service" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
       <Column Name="College" Type="System.String" DbType="VarChar(100)" CanBeNull="true" />
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="OccupationCode" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="OccupationDescription" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
@@ -1413,7 +1413,7 @@
     <Parameter Name="Criteria" Parameter="criteria" Type="System.String" DbType="VarChar(MAX)" />
     <Parameter Name="CriteriaDescription" Parameter="criteriaDescription" Type="System.String" DbType="VarChar(MAX)" />
     <ElementType Name="GetACEDataByCriteriaResult">
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30)" CanBeNull="true" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="Criteria" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
       <Column Name="CriteriaDescription" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
@@ -1444,7 +1444,7 @@
       <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="ArticulationID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
       <Column Name="outline_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="AceID" Type="System.String" DbType="VarChar(12) NOT NULL" CanBeNull="false" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30) NOT NULL" CanBeNull="false" />
       <Column Name="Title" Type="System.String" DbType="VarChar(300) NOT NULL" CanBeNull="false" />
       <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="Notes" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
@@ -1493,7 +1493,7 @@
     </ElementType>
   </Function>
   <Function Name="dbo.AddVeteranACECourse" Method="AddVeteranACECourse">
-    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(12)" />
+    <Parameter Name="AceID" Parameter="aceID" Type="System.String" DbType="VarChar(30)" />
     <Parameter Name="TeamRevd" Parameter="teamRevd" Type="System.DateTime" DbType="DateTime" />
     <Parameter Name="CourseNumber" Parameter="courseNumber" Type="System.String" DbType="VarChar(50)" />
     <Parameter Name="CourseVersion" Parameter="courseVersion" Type="System.String" DbType="VarChar(50)" />

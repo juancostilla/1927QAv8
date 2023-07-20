@@ -61,6 +61,8 @@
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn  DataField="id" UniqueName="id" Display="false">
                 </telerik:GridBoundColumn>
+                <telerik:GridBoundColumn  DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
+                </telerik:GridBoundColumn>
                 <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="40px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false">
                     <ItemTemplate>
                         <asp:LinkButton runat="server" ToolTip="Edit Articulation" OnClick="btnEditNotes_Click" ID="btnEditNotes" Text='Edit' CssClass="d-block" />
@@ -136,6 +138,8 @@
                     </FilterTemplate>
                 </telerik:GridDropDownColumn>
                 <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px">
+                </telerik:GridBoundColumn>
+                <telerik:GridBoundColumn SortExpression="ShortDescription" HeaderText="Source" DataField="ShortDescription" UniqueName="ShortDescription" AllowFiltering="false" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" EnableHeaderContextMenu="true">
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" EnableHeaderContextMenu="true">
                 </telerik:GridBoundColumn>

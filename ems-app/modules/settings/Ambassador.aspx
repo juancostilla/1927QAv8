@@ -272,6 +272,24 @@
                                     <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                 </div>
                             </div>
+			                <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>VPSS</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbVPSS" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <asp:Label runat="server" ID="iconVPSS" Text="<i class='fa fa-question-circle'></i>" />
+                                    <telerik:RadToolTip ManualClose="true" ID="rttVPSS" TargetControlID="iconVPSS" runat="server" Text="The Vice President of Student Services (VPSS) plays a vital role in providing support and advocacy for CPL collegewide. The VPSS often oversees important CPL areas such as the Veterans Resource Center, Counseling, A&amp;R, and outreach. This role facilitates the appointment process for the various MAP roles (evaluator, counselor, articulation officer) and often makes determinations concerning funding from a variety of sources to support CPL activities." Width="500px"></telerik:RadToolTip>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>VPSS Email</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbVPSSEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                </div>
+                            </div>
                             <telerik:RadTextBox ID="rtbStatus" runat="server" Visible="false" Label="Status" Width="90%" CssClass="mt-1 mb-1" Display="false"></telerik:RadTextBox>
                             <telerik:RadTextBox ID="rtbVeterans" runat="server" Visible="false" Label="Veterans" Width="90%" CssClass="mt-1 mb-1" Display="false"></telerik:RadTextBox>
                         </fieldset>

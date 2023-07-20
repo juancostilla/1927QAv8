@@ -1,6 +1,4 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using ems_app.modules.military;
+﻿using ems_app.modules.military;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -106,7 +104,7 @@ namespace ems_app.modules.cpl
                 btnView.Visible = false;
                 if (dataBoundItem["CollegeID"].Text != Session["CollegeID"].ToString())
                 {
-                    btnClone.Visible = true;
+                    btnClone.Visible = false;
                     btnView.Visible = true;
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
@@ -314,6 +312,45 @@ namespace ems_app.modules.cpl
                 Session["SelectedCreditRecommendation"] = itemDetail["Criteria"].Text;
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
+        }
+
+        protected void sqlExhibits_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 720;
+        }
+
+        protected void rcbCollaborative_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            hvCollaborative.Value = SetSelectedIndexChange("rcbCollaborative").ToString();
+            sqlExhibits.DataBind();
+            rgCPLExhibits.DataBind();
+        }
+        private Control FindControlRecursive(Control rootControl, string controlID)
+        {
+            if (rootControl.ID == controlID) return rootControl;
+
+            foreach (Control controlToSearch in rootControl.Controls)
+            {
+                Control controlToReturn = FindControlRecursive(controlToSearch, controlID);
+                if (controlToReturn != null) return controlToReturn;
+            }
+            return null;
+        }
+
+        public String SetSelectedIndexChange(string controlID)
+        {
+            RadComboBox listBox = (RadComboBox)FindControlRecursive(Page, controlID);
+            int itemschecked = listBox.CheckedItems.Count;
+            String[] DataFieldsArray = new String[itemschecked];
+            var collection = listBox.CheckedItems;
+            int i = 0;
+            foreach (var item in collection)
+            {
+                String value = item.Value;
+                DataFieldsArray[i] = value;
+                i++;
+            }
+            return String.Join(",", DataFieldsArray);
         }
     }
 }

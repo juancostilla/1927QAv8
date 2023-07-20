@@ -19,15 +19,20 @@ namespace ems_app.modules.dashboard
         {
             if (!Page.IsPostBack)
             {
-                lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
+                if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
+                {
+                    lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
 
-                // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID"))).LastOrDefault();
-                Session["RoleID"] = userData.RoleID;
-                Session["CollegeID"] = userData.CollegeID;
-                Session["College"] = userData.College;
-                Session["CollegeLogo"] = userData.CollegeLogo;
-
+                    // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
+                    var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID"))).LastOrDefault();
+                    //Session["RoleID"] = userData.RoleID;
+                    Session["CollegeID"] = userData.CollegeID;
+                    Session["College"] = userData.College;
+                    Session["CollegeLogo"] = userData.CollegeLogo;
+                } else
+                {
+                    Response.Redirect("Default.aspx");
+                }
             }
         }
 

@@ -13,7 +13,6 @@ namespace ems_app.modules.cpl
 
     public partial class ExhibitList
     {
-
         /// <summary>
         /// RadAjaxLoadingPanel1 control.
         /// </summary>
@@ -58,6 +57,15 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfSelectedAceID;
+
+        /// <summary>
+        /// hvCollaborative control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvCollaborative;
 
         /// <summary>
         /// RadWindowManager1 control.
@@ -177,13 +185,31 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadTextBox rtbKeyword;
 
         /// <summary>
-        /// rchkCCFaculty control.
+        /// sqlCollaborative control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkCCFaculty;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCollaborative;
+
+        /// <summary>
+        /// RadLabel1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel1;
+
+        /// <summary>
+        /// rcbCollaborative control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadComboBox rcbCollaborative;
 
         /// <summary>
         /// sqlColleges control.

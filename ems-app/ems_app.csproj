@@ -4290,6 +4290,7 @@
     <Content Include="modules\dashboard\Default.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="modules\notifications\Confirm_o.aspx" />
     <Content Include="web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -4574,6 +4575,13 @@
     </Compile>
     <Compile Include="modules\notifications\Confirm.aspx.designer.cs">
       <DependentUpon>Confirm.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\notifications\Confirm_o.aspx.cs">
+      <DependentUpon>Confirm_o.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\notifications\Confirm_o.aspx.designer.cs">
+      <DependentUpon>Confirm_o.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\notifications\Exhibits.aspx.cs">
       <DependentUpon>Exhibits.aspx</DependentUpon>
@@ -6656,7 +6664,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
