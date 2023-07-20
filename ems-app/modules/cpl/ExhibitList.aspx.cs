@@ -1,6 +1,4 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using ems_app.modules.military;
+﻿using ems_app.modules.military;
 using System;
 using System.Collections.Generic;
 using System.Configuration;

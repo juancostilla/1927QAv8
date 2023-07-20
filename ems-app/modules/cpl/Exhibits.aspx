@@ -7,6 +7,11 @@
             padding: 5px !important;
         }
 
+        .buttons .btn {
+           line-height: 1.42857143em !important;
+           font-weight: 500 !important;
+        }
+
         .btnHidden {
             display: none !important;
         }
@@ -58,6 +63,8 @@
                     </telerik:RadButton>
                     &nbsp;
                     <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Height="35px" Text='PRINT' />&nbsp;
+                    &nbsp;
+                    <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Close" ID="btnClose" OnClientClick="closeCurrentTab();" Width="80px" Height="35px" Text='CLOSE' />&nbsp;
                 </div>
             </div>
             <div class="container">
@@ -239,7 +246,7 @@
                                                 <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View Students' CssClass="d-block" />
                                             </ItemTemplate>
                                         </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn SortExpression="CRType" HeaderText="Type" DataField="CRType" UniqueName="CRType" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="80px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                        <telerik:GridBoundColumn SortExpression="CRType" HeaderText="Type" DataField="CRType" UniqueName="CRType" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="80px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ReadOnly="true">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="700px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
@@ -279,7 +286,7 @@
                                     </div>
                                 </HeaderTemplate>
                                 <ContentTemplate>
-                        <asp:SqlDataSource ID="sqlCoursesArticulated" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Not Started'' style=''color:red''></i>' StageIcon, 0 id, 0 outline_id, 0 CriteriaID, Criteria, '0' unit, S.subject, C.course_number, C.course_title, C.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor  FROM [ACEExhibitCriteria] AEC LEFT OUTER JOIN Course_IssuedForm c on aec.OutlineID = C.outline_id LEFT OUTER JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON c.college_id = COL.CollegeID WHERE ExhibitID = @ExhibitID UNION SELECT CASE WHEN st.[Order] = 4 THEN '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Implemented'' style=''color:green''></i>' ELSE '<i class=''fa fa-circle'' aria-hidden=''true'' title=''In Progress'' style=''color:yellow;''></i>' END StageIcon, a.id, a.outline_id, a.CriteriaID, aec.Criteria, U.unit, S.subject,C.course_number,C.course_title, c.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor FROM Articulation A JOIN Stages ST ON A.ArticulationStage = ST.Id JOIN ACEExhibit AE ON A.ExhibitID = AE.ID JOIN Course_IssuedForm C ON A.outline_id = C.outline_id JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID JOIN ACEExhibitCriteria AEC ON A.CriteriaID = AEC.CriteriaID  JOIN tblLookupUnits U ON C.unit_id = U.unit_id  WHERE A.ExhibitID = @ExhibitID and A.CollegeID = @CollegeID">
+                        <asp:SqlDataSource ID="sqlCoursesArticulated" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Not Started'' style=''color:red''></i>' StageIcon, 0 id, AEC.OutlineID as outline_id, aec.CriteriaID CriteriaID, Criteria, '0' unit, S.subject, C.course_number, C.course_title, C.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor  FROM [ACEExhibitCriteria] AEC LEFT OUTER JOIN Course_IssuedForm c on aec.OutlineID = C.outline_id LEFT OUTER JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON c.college_id = COL.CollegeID WHERE ExhibitID = @ExhibitID UNION SELECT CASE WHEN st.[Order] = 4 THEN '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Implemented'' style=''color:green''></i>' ELSE '<i class=''fa fa-circle'' aria-hidden=''true'' title=''In Progress'' style=''color:yellow;''></i>' END StageIcon, a.id, a.outline_id, a.CriteriaID, aec.Criteria, U.unit, S.subject,C.course_number,C.course_title, c.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor FROM Articulation A JOIN Stages ST ON A.ArticulationStage = ST.Id JOIN ACEExhibit AE ON A.ExhibitID = AE.ID JOIN Course_IssuedForm C ON A.outline_id = C.outline_id JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID JOIN ACEExhibitCriteria AEC ON A.CriteriaID = AEC.CriteriaID  JOIN tblLookupUnits U ON C.unit_id = U.unit_id  WHERE A.ExhibitID = @ExhibitID and A.CollegeID = @CollegeID">
                             <SelectParameters>
                                 <asp:ControlParameter Name="ExhibitID" ControlID="hfExhibitID" PropertyName="Value" Type="Int32" />
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -329,37 +336,33 @@
                                 <NestedViewTemplate>
                                     <asp:Label ID="lblOutlineID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("outline_id") %>' runat="server" Visible="false" />
                                     <asp:Label ID="lblCriteriaID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("CriteriaID") %>' runat="server" Visible="false" />
-                                    <div class="row">
-                                        <div class="col-8">
-                                            <asp:SqlDataSource ID="sqlCoursesDetails" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="PCCCourseDataSelect" SelectCommandType="StoredProcedure">
+                                    <asp:SqlDataSource ID="sqlCoursesDetails" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="PCCCourseDataSelect" SelectCommandType="StoredProcedure">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="lblOutlineID" PropertyName="Text" Type="Int32" Name="outline_id" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource>
+                                    <table>
+                                    <tr>
+                                        <td style="width:33%;vertical-align:top;padding-left:40px;padding-top:10px;">
+                                            <asp:SqlDataSource ID="sqlCreditRecommendationsNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT Notes FROM ACEExhibitCriteria WHERE CriteriaID = @CriteriaID">
                                                 <SelectParameters>
-                                                    <asp:ControlParameter ControlID="lblOutlineID" PropertyName="Text" Type="Int32" Name="outline_id" />
+                                                    <asp:ControlParameter ControlID="lblCriteriaID" PropertyName="Text" Type="Int32" Name="CriteriaID" />
                                                 </SelectParameters>
                                             </asp:SqlDataSource>
+                                            <h3>Credit Recommendation Notes</h3>
+                                            <asp:Repeater ID="rptNotes" runat="server" DataSourceID="sqlCreditRecommendationsNotes">
+                                                <ItemTemplate>
+                                                    <asp:Label runat="server" ID="lblNotes" Text='<%# Eval("Notes") %>' /></td>
+                                                </ItemTemplate>
+                                            </asp:Repeater>
+                                        </td>
+                                        <td style="width:33%;vertical-align:top;padding-left:20px;padding-top:10px;">
                                             <h3>Course Information</h3>
                                             <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                                                 <HeaderTemplate>
                                                     <table>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDNumber") %></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDTitle") %></div>
-                                                        </td>
-                                                    </tr>
                                                     <tr>
                                                         <td>
                                                             <asp:Label runat="server" ID="Label9" Text='Course : ' Font-Bold="true" /></td>
@@ -439,21 +442,49 @@
                                                     </Columns>
                                                 </MasterTableView>
                                             </telerik:RadGrid>
-                                        </div>
-                                        <div class="col-4">
-                                            <asp:SqlDataSource ID="sqlCreditRecommendationsNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT Notes FROM ACEExhibitCriteria WHERE CriteriaID = @CriteriaID">
-                                                <SelectParameters>
-                                                    <asp:ControlParameter ControlID="lblCriteriaID" PropertyName="Text" Type="Int32" Name="CriteriaID" />
-                                                </SelectParameters>
-                                            </asp:SqlDataSource>
-                                            <h3>Credit Recommendation Notes</h3>
-                                            <asp:Repeater ID="rptNotes" runat="server" DataSourceID="sqlCreditRecommendationsNotes">
+                                        </td>
+                                        <td style="width:33%;vertical-align:top;padding-left:20px;padding-top:10px;">
+                                            <h3>CID Information</h3>
+                                            <asp:Repeater ID="Repeater1" runat="server" DataSourceID="sqlCoursesDetails">
+                                                <HeaderTemplate>
+                                                    <table>
+                                                </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <asp:Label runat="server" ID="lblNotes" Text='<%# Eval("Notes") %>' /></td>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDNumber") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDTitle") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label1" Text='C-ID Descriptor : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDDescriptor") %></div>
+                                                        </td>
+                                                    </tr>
                                                 </ItemTemplate>
+                                                <FooterTemplate>
+                                                    </table>
+                                                </FooterTemplate>
                                             </asp:Repeater>
-                                        </div>
-                                    </div>
+                                        </td>
+                                    </tr>
+                                    </table>
                                 </NestedViewTemplate>
                             </MasterTableView>
                         </telerik:RadGrid>
@@ -693,6 +724,10 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+        function closeCurrentTab() {
+            const currentWindow = window.open('', '_self');
+            currentWindow.close();
+        }
         function OnClientFileUploaded(sender, args) {
             $('#btnComple').trigger('click');
         }

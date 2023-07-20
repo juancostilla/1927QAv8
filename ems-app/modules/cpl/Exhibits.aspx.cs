@@ -91,6 +91,7 @@ namespace ems_app.modules.cpl
             rgCreditRecommendations.MasterTableView.GetColumn("DeleteColumn").Display = false;
             rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
 
+            rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.White;
             rgEvidenceCompetency.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
             rgEvidenceCompetency.MasterTableView.GetColumn("ExhibitEvidenceID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
 
@@ -122,6 +123,7 @@ namespace ems_app.modules.cpl
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
+            rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
         }
 
         private void NewExhibit()
@@ -679,7 +681,7 @@ namespace ems_app.modules.cpl
             }
             if (e.CommandName == "StudentIntake")
             {
-                Session["_CreditRecommendation"] = viewItem["Criteria"].Text;
+                Session["SelectedCreditRecommendation"] = viewItem["Criteria"].Text;
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
         }

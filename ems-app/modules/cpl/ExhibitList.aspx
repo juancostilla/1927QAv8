@@ -263,11 +263,11 @@ order by college"></asp:SqlDataSource>
                             <MasterTableView DataSourceID="sqlCoursesArticulated" DataKeyNames="ID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" HierarchyLoadMode="ServerBind">
                                 <CommandItemSettings ShowExportToExcelButton="true" ShowRefreshButton="false" />
                                 <ColumnGroups>
-                                    <telerik:GridColumnGroup HeaderText="Credit Recommendation" Name="CreditRecommendation" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridColumnGroup HeaderText="Credit Recommendation" Name="CreditRecommendation" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="33%">
                                     </telerik:GridColumnGroup>
-                                    <telerik:GridColumnGroup HeaderText="College Course" Name="CollegeCourse" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridColumnGroup HeaderText="College Course" Name="CollegeCourse" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="33%">
                                     </telerik:GridColumnGroup>
-                                    <telerik:GridColumnGroup HeaderText="C-ID" Name="CID" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridColumnGroup HeaderText="C-ID" Name="CID" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="33%">
                                     </telerik:GridColumnGroup>
                                 </ColumnGroups>
                                 <NoRecordsTemplate>
@@ -298,37 +298,33 @@ order by college"></asp:SqlDataSource>
                                 <NestedViewTemplate>
                                     <asp:Label ID="lblOutlineID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("outline_id") %>' runat="server" Visible="false" />
                                     <asp:Label ID="lblCriteriaID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("CriteriaID") %>' runat="server" Visible="false" />
-                                    <div class="row">
-                                        <div class="col-8">
-                                            <asp:SqlDataSource ID="sqlCoursesDetails" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="PCCCourseDataSelect" SelectCommandType="StoredProcedure">
+                                    <asp:SqlDataSource ID="sqlCoursesDetails" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="PCCCourseDataSelect" SelectCommandType="StoredProcedure">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="lblOutlineID" PropertyName="Text" Type="Int32" Name="outline_id" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource>
+                                    <table>
+                                    <tr>
+                                        <td style="width:33%;vertical-align:top;padding-left:10px;padding-top:10px;">
+                                            <asp:SqlDataSource ID="sqlCreditRecommendationsNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT Notes FROM ACEExhibitCriteria WHERE CriteriaID = @CriteriaID">
                                                 <SelectParameters>
-                                                    <asp:ControlParameter ControlID="lblOutlineID" PropertyName="Text" Type="Int32" Name="outline_id" />
+                                                    <asp:ControlParameter ControlID="lblCriteriaID" PropertyName="Text" Type="Int32" Name="CriteriaID" />
                                                 </SelectParameters>
                                             </asp:SqlDataSource>
+                                            <h3>Credit Recommendation Notes</h3>
+                                            <asp:Repeater ID="rptNotes" runat="server" DataSourceID="sqlCreditRecommendationsNotes">
+                                                <ItemTemplate>
+                                                    <asp:Label runat="server" ID="lblNotes" Text='<%# Eval("Notes") %>' /></td>
+                                                </ItemTemplate>
+                                            </asp:Repeater>
+                                        </td>
+                                        <td style="width:33%;vertical-align:top;padding-left:10px;padding-top:10px;">
                                             <h3>Course Information</h3>
                                             <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                                                 <HeaderTemplate>
                                                     <table>
                                                 </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDNumber") %></div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <div><%# Eval("_CIDTitle") %></div>
-                                                        </td>
-                                                    </tr>
                                                     <tr>
                                                         <td>
                                                             <asp:Label runat="server" ID="Label9" Text='Course : ' Font-Bold="true" /></td>
@@ -382,7 +378,7 @@ order by college"></asp:SqlDataSource>
                                                     </table>
                                                 </FooterTemplate>
                                             </asp:Repeater>
-                                            <h3 class="mt-3 mb-3">Student Learning Outcomes</h3>
+                                            <h3 class="mt-3 mb-3" >Student Learning Outcomes</h3>
                                             <asp:SqlDataSource ID="sqlStudentLearningOutcome" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [StudentLearningOutcome] WHERE ([outline_id] = @outline_id) ORDER BY [id]">
                                                 <SelectParameters>
                                                     <asp:ControlParameter ControlID="lblOutlineID" PropertyName="Text" Type="Int32" Name="outline_id" />
@@ -408,21 +404,49 @@ order by college"></asp:SqlDataSource>
                                                     </Columns>
                                                 </MasterTableView>
                                             </telerik:RadGrid>
-                                        </div>
-                                        <div class="col-4">
-                                            <asp:SqlDataSource ID="sqlCreditRecommendationsNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT Notes FROM ACEExhibitCriteria WHERE CriteriaID = @CriteriaID">
-                                                <SelectParameters>
-                                                    <asp:ControlParameter ControlID="lblCriteriaID" PropertyName="Text" Type="Int32" Name="CriteriaID" />
-                                                </SelectParameters>
-                                            </asp:SqlDataSource>
-                                            <h3>Credit Recommendation Notes</h3>
-                                            <asp:Repeater ID="rptNotes" runat="server" DataSourceID="sqlCreditRecommendationsNotes">
+                                        </td>
+                                        <td style="width:33%;vertical-align:top;padding-left:10px;padding-top:10px;">
+                                            <h3>CID Information</h3>
+                                            <asp:Repeater ID="Repeater1" runat="server" DataSourceID="sqlCoursesDetails">
+                                                <HeaderTemplate>
+                                                    <table>
+                                                </HeaderTemplate>
                                                 <ItemTemplate>
-                                                    <asp:Label runat="server" ID="lblNotes" Text='<%# Eval("Notes") %>' /></td>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label2" Text='C-ID Number : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDNumber") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label6" Text='C-ID Title : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDTitle") %></div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <asp:Label runat="server" ID="Label1" Text='C-ID Descriptor : ' Font-Bold="true" /></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <div><%# Eval("_CIDDescriptor") %></div>
+                                                        </td>
+                                                    </tr>
                                                 </ItemTemplate>
+                                                <FooterTemplate>
+                                                    </table>
+                                                </FooterTemplate>
                                             </asp:Repeater>
-                                        </div>
-                                    </div>
+                                        </td>
+                                    </tr>
+                                    </table>
                                 </NestedViewTemplate>
                             </MasterTableView>
                         </telerik:RadGrid>

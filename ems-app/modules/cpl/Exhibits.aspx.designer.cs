@@ -13,7 +13,6 @@ namespace ems_app.modules.cpl
 
     public partial class Exhibits
     {
-
         /// <summary>
         /// hfCollegeID control.
         /// </summary>
@@ -121,6 +120,15 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.LinkButton btnPrintExhibit;
+
+        /// <summary>
+        /// btnClose control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnClose;
 
         /// <summary>
         /// rlArticulatedAt control.
