@@ -95,7 +95,7 @@
                 <h2>CPL Exhibits</h2>
             </div>
             <div class="col-9" style="display: flex; justify-content: end; align-items:baseline;">
-                <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="300px" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
+                <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="300px" BackColor="LightYellow" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
                 <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false" ></telerik:RadLabel>
@@ -160,7 +160,7 @@ order by college"></asp:SqlDataSource>
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="SourceName" UniqueName="SourceName" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="College" HeaderText="Originator College" DataField="College" UniqueName="College" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px">
+                    <telerik:GridBoundColumn SortExpression="College" HeaderText="Originator" DataField="College" UniqueName="College" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px">
                     </telerik:GridBoundColumn>
                     <telerik:GridDropDownColumn DataSourceID="sqlExhibitSource" ListTextField="SourceName" ListValueField="SourceName" UniqueName="SourceName" SortExpression="SourceName" HeaderText="Source" DataField="SourceName" AllowFiltering="true" HeaderStyle-Width="60px" ReadOnly="true">
                         <FilterTemplate>
@@ -219,20 +219,22 @@ order by college"></asp:SqlDataSource>
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
-                    <telerik:GridBoundColumn SortExpression="AceID" HeaderText="MAP ID" DataField="AceID" UniqueName="AceID" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px">
+                    <telerik:GridBoundColumn SortExpression="AceID" HeaderText="MAP ID" DataField="AceID" UniqueName="AceID" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center" FilterControlWidth="110px">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between">
+                    <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" >
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
                     <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="110px" EmptyDataText="">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="EstimatedUnits" HeaderText="Estimated Units" DataField="EstimatedUnits" UniqueName="EstimatedUnits" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="60px" FilterControlWidth="40px">
+                    <telerik:GridBoundColumn SortExpression="EstimatedUnits" HeaderText="Hours" DataField="EstimatedUnits" UniqueName="EstimatedUnits" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="50px" FilterControlWidth="40px">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="Revision" HeaderText="Revision" DataField="Revision" UniqueName="Revision" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px">
+                    <telerik:GridBoundColumn SortExpression="VersionNumber" HeaderText="Ver" DataField="VersionNumber" UniqueName="VersionNumber" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="40px">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="Students" HeaderText="Students" DataField="Students" UniqueName="Students" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px" HeaderTooltip="Student count per exhibit">
+                    <telerik:GridBoundColumn SortExpression="Revision" HeaderText="Rev" DataField="Revision" UniqueName="Revision" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="50px">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="Articulations" HeaderText="Articulations" DataField="Articulations" UniqueName="Articulations" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="100px" HeaderTooltip="Articulation count per exhibit">
+                    <telerik:GridBoundColumn SortExpression="Students" HeaderText="Stus" DataField="Students" UniqueName="Students" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="50px" HeaderTooltip="Student count per exhibit">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn SortExpression="Articulations" HeaderText="Artics" DataField="Articulations" UniqueName="Articulations" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="60px" HeaderTooltip="Articulation count per exhibit">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="140px" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
@@ -252,7 +254,7 @@ order by college"></asp:SqlDataSource>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                        <h3 class="m-2">Local College Course(s) Articulated To This Exhibit</h3>
+                        <h3 class="m-2">College Course(s) Articulated To This Exhibit</h3>
                         <telerik:RadGrid ID="rgCoursesArticulated" runat="server" CellSpacing="-1" DataSourceID="sqlCoursesArticulated" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true">
                             <ExportSettings ExportOnlyData="true" FileName="Articulations" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
                             </ExportSettings>

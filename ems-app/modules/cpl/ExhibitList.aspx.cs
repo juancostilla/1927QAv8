@@ -30,6 +30,7 @@ namespace ems_app.modules.cpl
         {
             try
             {
+
                 RadGrid grid = (RadGrid)sender;
                 GridDataItem itemDetail = e.Item as GridDataItem;
                 if (e.CommandName == "EditExhibit")
