@@ -1373,6 +1373,30 @@ namespace ems_app.modules.military
                     }
                 }
 
+                if (dataBoundItem["CourseType"].Text == "Area credit")
+                {
+                    var item = ddlAction.FindItemByText("Articulate as Course");
+                    if (item != null)
+                    {
+                        ddlAction.Items.Remove(item);
+                    }
+
+                    var item2 = ddlAction.FindItemByText("Articulate as Area");
+                    if (item2 != null)
+                    {
+                        ddlAction.Items.Remove(item2);
+                    }
+                }
+
+                if (dataBoundItem["CourseType"].Text.Contains("Course credit"))
+                {
+                    var item2 = ddlAction.FindItemByText("Articulate as Area");
+                    if (item2 != null)
+                    {
+                        ddlAction.Items.Remove(item2);
+                    }
+                }
+
                 if (Convert.ToDouble(dataBoundItem["EligibleCredits"].Text) <= 0)
                 {
                     var item = ddlAction.FindItemByText("Articulate as Course");
@@ -1595,7 +1619,10 @@ namespace ems_app.modules.military
                             RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
                             if (item["outline_id"].Text != "0")
                             {
-                                var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
+                                Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                                Session["Criteria"] = item["Criteria"].Text;
+                                Session["CriteriaID"] = item["CriteriaID"].Text;
+                                var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8&Units={item["EligibleCredits"].Text}";
                                 modalPopup.NavigateUrl = url;
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1614,6 +1641,7 @@ namespace ems_app.modules.military
                                 }
                                 Session["SelectedCriteriaText"] = rtbCreditRec.Text;
                                 Session["SelectedAceID"] = item["AceExhibitID"].Text;
+                                Session["UnitsAvailable"] = item["EligibleCredits"].Text;
                                 modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1632,7 +1660,10 @@ namespace ems_app.modules.military
                     case "3": // Articulate as area
                         if (item["outline_id"].Text != "0")
                         {
-                            var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
+                            Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["Criteria"] = item["Criteria"].Text;
+                            Session["CriteriaID"] = item["CriteriaID"].Text;
+                            var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID={item["outline_id"].Text}&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
                             url += "&AreaCredit=true";
                             modalPopup.NavigateUrl = url;
                             script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1665,6 +1696,7 @@ namespace ems_app.modules.military
                             }
                             Session["SelectedCriteriaText"] = rtbCreditRec2.Text;
                             Session["SelectedAceID"] = item["AceExhibitID"].Text;
+                            Session["UnitsAvailable"] = item["EligibleCredits"].Text;
                             modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
                             script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1674,7 +1706,7 @@ namespace ems_app.modules.military
                         hfCriteria.Value = item["Criteria"].Text;
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
-                        hfUnits.Value = item["EligibleCredits"].Text;
+                        hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                         rbcUnits.DataBind();
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1752,21 +1784,25 @@ namespace ems_app.modules.military
         public static int CheckCreditRecommendationExists(string credit_recommendation)
         {
             int result = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            if (credit_recommendation != "&nbsp;")
             {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] ('{credit_recommendation}');";
-                    result = ((int)cmd.ExecuteScalar());
+                    SqlCommand cmd = connection.CreateCommand();
+                    connection.Open();
+                    try
+                    {
+                        cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] ('{credit_recommendation}');";
+                        result = ((int)cmd.ExecuteScalar());
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
                 }
-                finally
-                {
-                    connection.Close();
-                }
-
             }
+            else
+                result = 1;
             return result;
         }
         protected int AddElegibleCredit(int veteran_id, int articulation_id, int ace_exibit_id, int user_id, int outline_id, string criteria, int area_e_global_credit_id)
@@ -2298,6 +2334,10 @@ namespace ems_app.modules.military
                 }
             }
             UpdateOptOut((bool)rsbOptOut.Checked);
+        }
+        protected void btnUpdateGrid_Click(object sender, EventArgs e)
+        {
+            rgMilitaryCredits.DataBind();
         }
     }
 }
