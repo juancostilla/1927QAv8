@@ -25,7 +25,6 @@ namespace ems_app.modules.security
                 hvFilterByFacultySubject.Value = "0";
                 Session["ApplicationID"] = GlobalUtil.ReadSetting("AppID");
                 //tbUserID.Style.Add("display", "none");
-                setNewUser();
                 foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
                 {
                     itm.Checked = true;
@@ -34,8 +33,6 @@ namespace ems_app.modules.security
                 sqlUsers.DataBind();
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
-
-
                 if (Session["CollegeID"].ToString() != "1" )
                 {
                     rchkSuperUser.Visible = false;
@@ -52,6 +49,7 @@ namespace ems_app.modules.security
                         rchkDistrictAdministrator.Visible = true;
                     }
                 }
+                setNewUser();
             }
         }
 
@@ -59,14 +57,17 @@ namespace ems_app.modules.security
         {
             rtFirstName.Text = "";
             rtLastName.Text = "";
-            rtPassword.Text = "";
-            rtUserName.Text = "";
+            rtUserName.Text = string.Empty;
+            rtPassword.Text = string.Empty;
+            rtUserName.AutoCompleteType = AutoCompleteType.Disabled;
+            rtPassword.AutoCompleteType = AutoCompleteType.Disabled;
             rtbEmail.Text = "";
             rchkAutomaticNotification.Checked = false;
             rchkWelcome.Checked = false;
             rchkSuperUser.Checked = false;
             rchkDistrictAdministrator.Checked = false;
-            rchkActive.Checked = false;
+            rchkActive.Checked = true;
+            rcbRoles.ClearSelection();
         }
         protected void rgUsers_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
@@ -104,7 +105,7 @@ namespace ems_app.modules.security
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString() ;
                 sqlUserSubjects.DataBind();
-
+                pnlUser.DefaultButton = "rbUpdate";
                 toggleUserRoles(userID);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
@@ -128,6 +129,7 @@ namespace ems_app.modules.security
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
                 rgUserRoles.DataBind();
+                rgUserSubjects.DataBind();
                 rgUsers.DataBind();
             } 
             catch (Exception ex)
@@ -139,7 +141,6 @@ namespace ems_app.modules.security
 
         protected void rbSave_Click(object sender, EventArgs e)
         {
-
             try
             {
                 if (Session["CollegeID"] == null)
@@ -168,15 +169,13 @@ namespace ems_app.modules.security
                         lblUserMessage.CssClass = "alert alert-warning";
                         lblUserMessage.Text = Resources.Messages.UserExist;
                     }
-                }
-                             
+                }                         
             }
             catch (Exception ex)
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
-
         }
 
         protected void rbNewUser_Click(object sender, EventArgs e)
@@ -187,7 +186,10 @@ namespace ems_app.modules.security
         public void setNewUser()
         {
             ClearInputs();
+            pnlUser.Enabled= true;
+            pnlUser.DefaultButton = "rbSave";
             rcbRoles.DataBind();
+            rcbRoles.ClearSelection();
             rcbRoles.Focus();
             rbUpdate.Visible = false;
             rbSave.Visible = true;
