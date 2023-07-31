@@ -18,7 +18,7 @@ namespace ems_app.modules.popups
             {
                 hvCollegeID.Value = Session["CollegeID"].ToString();
                 hvUserID.Value = Session["UserID"].ToString();
-                hvUnits.Value = Request["Units"].ToString();
+                //hvUnits.Value = Request["Units"].ToString();
                 if (Request["OutlineID"].ToString() != "0")
                 {
                     hvOutlineID.Value = Request["OutlineID"].ToString();
