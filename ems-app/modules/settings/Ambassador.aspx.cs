@@ -258,6 +258,7 @@ namespace ems_app.modules.settings
                                 while (readerMain.Read())
                                 {
 
+
                                     bool tookAction = readerMain.GetBoolean(readerMain.GetOrdinal("tookaction"));
 
                                     if (!tookAction)
@@ -267,12 +268,15 @@ namespace ems_app.modules.settings
                                         html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p>The articulation recommendations below were created by {(string)readerMain["FromUser"]}.You are listed as the designated discipline expert for <b>{(string)readerMain["Subjects"]}</b>.</p><p>Please determine if the course is an appropriate match for the credit recommendation(s) listed within the exhibit(s).To view/print the exhibit snapshot, select View Exhibit. To take action from within the Military Articulation Platform, select View Details.</p><p><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
 
 
+
                                         using (SqlConnection connection = new SqlConnection(dbConnection))
                                         {
                                             connection.Open();
                                             string sql2 = "";
 
+
                                             sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()) as date)";
+
 
 
                                             //Console.WriteLine(sql2);

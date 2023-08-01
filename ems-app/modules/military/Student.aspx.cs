@@ -1191,6 +1191,8 @@ namespace ems_app.modules.military
                 hp.Text = dataBoundItem["AceExhibit"].Text;
                 hp.NavigateUrl = "";
                 hp.Attributes.Add("onclick", "event.stopPropagation();");
+
+
                 if (dataBoundItem["AceID"].Text != "")
                 {
                     hp.Attributes.Remove("onclick");
@@ -1214,6 +1216,11 @@ namespace ems_app.modules.military
                     else
                     {
                         rlCreditRec.Visible = true;
+                        if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
+                        {
+                            rlCreditRec.CssClass = "credit-recommendation-needsfurtherreview";
+                            rlCreditRec.ToolTip = "Needs further review";
+                        }
                     }
                 }
                 if (dataBoundItem["Elective"].Text == "1")
