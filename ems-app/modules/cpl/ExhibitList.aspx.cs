@@ -46,8 +46,14 @@ namespace ems_app.modules.cpl
                     }
                     else
                     {
-                        string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                        } else
+                        {
+                            string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
                     }
                 }
                 if (e.CommandName == "View")

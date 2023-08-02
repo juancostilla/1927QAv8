@@ -204,15 +204,6 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadButton rbAssign;
 
         /// <summary>
-        /// rbDelete control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbDelete;
-
-        /// <summary>
         /// rbDontArticulate control.
         /// </summary>
         /// <remarks>
@@ -607,6 +598,33 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadToolTip RadToolTip2;
+
+        /// <summary>
+        /// sqlArticulationMatrix control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlArticulationMatrix;
+
+        /// <summary>
+        /// rptArticulationMatrix control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptArticulationMatrix;
+
+        /// <summary>
+        /// rbDelete control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbDelete;
 
         /// <summary>
         /// pnlNotes control.

@@ -51,14 +51,33 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfExhibitCollegeID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfAceID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" Value="9999999" />
     <asp:HiddenField ID="hfUserID" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfNewAceID" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfVersionNumber" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfRevision" runat="server" ClientIDMode="Static" />
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-    <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
+    <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
+        <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="rw_customConfirm" Modal="true" Behaviors="Close, Move" VisibleStatusbar="false"
+                Width="500px" Height="300px" runat="server" Title="Edit Exhibit">
+                <ContentTemplate>
+                    <div class="rwDialogPopup radconfirm">
+                        <div class="rwDialogText text-center">
+                            <p>This MAP ID you want to update already exists, Do you want to Create a New Version or make a Revision ?</p>
+                        </div>
+                        <div style="margin-top: 10px;" class="text-center">
+                            <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmNewVersion_OK" Text="Create a New Version" OnClick="rbConfirmNewVersion_OK_Click">
+                            </telerik:RadButton>
+                            <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmRevision_OK" Text="Create a Revision" OnClick="rbConfirmRevision_OK_Click">
+                            </telerik:RadButton>
+                            <telerik:RadLinkButton RenderMode="Lightweight" runat="server" ID="rbViewExhibit" Text="View" Target="_blank" >
+                            </telerik:RadLinkButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
         <div class="row">
@@ -166,8 +185,21 @@
                     <telerik:RadLabel ID="RadLabel6" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtbNotes" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
                 </div>
+                <div class="col-8 d-flex">
+                    <telerik:RadLabel ID="RadLabel15" runat="server" Text="Revised By : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
+                    <telerik:RadTextBox ID="rtbRevisedBy" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" BackColor="LightYellow"></telerik:RadTextBox>
+                </div>
+                <div class="col-1" style="display: flex;">
+                    <telerik:RadLabel ID="RadLabel16" runat="server" Text="Last Updated by : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                </div>
+                <div class="col-3 d-flex">
+                    <telerik:RadTextBox ID="rtbLastUpdated" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" Enabled="false"></telerik:RadTextBox>
+                </div>
             </div>
-            <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
+            <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="210" Title="Notification" EnableRoundedCorners="false">
+                <ContentTemplate>
+                    <asp:Literal ID="rnLiteral" runat="server"></asp:Literal>
+                </ContentTemplate>
             </telerik:RadNotification>
             <div class="container mb-3 mt-3">
                 <div id="pnlExhibit" runat="server">
@@ -194,7 +226,7 @@
                         <div class="col-12" style="display: flex; align-items: center; justify-content:start;">
                             <telerik:RadLabel ID="RadLabel13" runat="server" Font-Size="Small" Font-Bold="true" Text="Add Credit Recommendations based on Course Titles"></telerik:RadLabel>
                             &nbsp;&nbsp;
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="840px" AppendDataBoundItems="true" EmptyMessage="Please enter keyword to select course(s) (Multiple courses can be selected)." ToolTip="Search for a college course you wish to select. " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Disabled" CheckBoxes="true" CheckedItemsTexts="FitInInput" BackColor="LightYellow"  CssClass="dropdownLightYellow">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="840px" AppendDataBoundItems="true" EmptyMessage="Please enter keyword to select course(s) (Multiple courses can be selected)." ToolTip="Search for a college course you wish to select. " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Disabled" CheckBoxes="true" CheckedItemsTexts="FitInInput" BackColor="LightYellow"  >
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>

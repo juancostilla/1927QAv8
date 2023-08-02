@@ -103,7 +103,7 @@
                             <asp:ControlParameter Name="ArticulationID" ControlID="hvId" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="container">
+                    <div class="container credit-recommendations-area">
                         <div style="display:flex; align-items:center; justify-content:start;" >
                             <p>Credit Recommendation</p>
                             <telerik:RadGrid ID="rgCriteria" CssClass="hideBorder" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlCriteria" AllowFilteringByColumn="false" AllowPaging="false" ShowFooter="false" ShowHeader="false" BorderStyle="None" ItemStyle-BorderStyle="None" EditItemStyle-BorderStyle="None" AlternatingItemStyle-BorderStyle="None" HeaderStyle-BorderStyle="None" MasterTableView-BorderStyle="None" EditItemStyle-CssClass="hideBorder" ItemStyle-CssClass="hideBorder" AlternatingItemStyle-CssClass="hideBorder">
@@ -145,10 +145,6 @@
                         <telerik:RadButton ID="rbAssign" runat="server" Text="Save Articulation" OnClick="rbAssign_Click" Visible="false">
                             <Icon PrimaryIconCssClass="rbSave"></Icon>
                         </telerik:RadButton>
-                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" OnClick="rbDelete_Click" Visible="false">
-                            <Icon PrimaryIconCssClass="rbRemove"></Icon>
-                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation? If you proceed the articulation will be deleted and this page will be closed, please refresh the articulation in proces homepage." />
-                        </telerik:RadButton>
                         <telerik:RadButton ID="rbDontArticulate" runat="server" Text="Deny" OnClick="rbDontArticulate_Click" Visible="false">
                             <Icon PrimaryIconCssClass="rbCancel"></Icon>
                             <ConfirmSettings ConfirmText="Are you sure you want to Deny this articulation? " />
@@ -165,6 +161,7 @@
                     </div>
                 </div>
                 <div class="col-md-4" style="display: flex; justify-content: center; align-items: center;">
+
                 </div>
             </div>
             <div class="clearfix"></div>
@@ -232,7 +229,34 @@
                 <hr />
 
                 </asp:Panel>
-
+                    <div class="row">
+                    <div class="col-8">
+                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
+                            <SelectParameters>
+                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
+                            <HeaderTemplate>
+                                <table style="width:100%;">
+                            </HeaderTemplate>
+                            <ItemTemplate>
+                                <tr>
+                                    <td>
+                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
+                                </tr>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                </table>
+                            </FooterTemplate>
+                        </asp:Repeater>
+                    </div>
+                    <div class="col-4">
+                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab">
+                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+                        </telerik:RadButton>
+                    </div>
+                    </div>
                     <asp:Panel ID="pnlNotes" runat="server">
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12">
@@ -328,6 +352,7 @@
                                 HideEvent="LeaveTargetAndToolTip" Position="TopRight" Text="The Audit Trail captures action taken by a User on the Articulation">
                             </telerik:RadToolTip>
                     </div>
+
                 <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
             </div>
         </div>
@@ -369,12 +394,12 @@
                 criteria.push(masterTable.getCellByColumnUniqueName(masterTable.get_dataItems()[row], "Criteria").innerHTML);
             }
 
-            var instance = new Mark(document.querySelector("body"));
+            var instance = new Mark(document.querySelector(".credit-recommendations-area"));
 
             instance.mark(criteria, {
                 "separateWordSearch": false,
                 "ignoreJoiners": true,
-                "acrossElements": true,
+                "acrossElements": false,
             });
         }
 
@@ -426,20 +451,20 @@
             window.open(document.URL + '&NewWindow=true', '_blank');
         }
         function highlight() {
-            var $input = $("input[name='keyword']"),
-                $context = $("div.context table tbody tr");
-            $input.on("input", function () {
-                var term = $(this).val();
-                $context.show().unmark();
-                if (term) {
-                    $context.mark(term, {
-                        separateWordSearch: false,
-                        done: function () {
-                            $context.not(":has(mark)").hide();
-                        }
-                    });
-                }
-            });
+            //var $input = $("input[name='keyword']"),
+            //    $context = $("div.context table tbody tr");
+            //$input.on("input", function () {
+            //    var term = $(this).val();
+            //    $context.show().unmark();
+            //    if (term) {
+            //        $context.mark(term, {
+            //            separateWordSearch: false,
+            //            done: function () {
+            //                $context.not(":has(mark)").hide();
+            //            }
+            //        });
+            //    }
+            //});
         }
 
         function DoNotArticulateConfirm(sender, args) {
@@ -488,6 +513,11 @@
             var valueTitle = $telerik.$(cellTitle).text().trim();
             document.getElementById('selectedRowValue').value = value;
             document.getElementById('selectedCourseTitle').value = valueTitle;
+        }
+
+        function closeCurrentTab() {
+            const currentWindow = window.open('', '_self');
+            currentWindow.close();
         }
 
     </script>
