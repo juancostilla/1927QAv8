@@ -23,7 +23,7 @@ namespace ems_app.modules.popups
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
-                hfUnitsAvailable.Value = Session["UnitsAvailable"].ToString();
+                //hfUnitsAvailable.Value = Session["UnitsAvailable"].ToString();
                 CheckCriteriaHaveArticulations();
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";

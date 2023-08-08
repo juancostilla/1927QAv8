@@ -20,6 +20,10 @@
             font-size: 13px !important;
         }
 
+        .RadLabel_Material {
+            font-size: 13px !important;
+            color: #455A64;
+        }
         .credit-recommendation {
             font-size: 13px !important;
             font-weight: normal !important;
@@ -67,6 +71,11 @@
     <p class="h2" runat="server">Student Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <style>
+        .credit-recommendation-needsfurtherreview {
+            COLOR: orange !important;
+        }
+    </style>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -235,7 +244,7 @@
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
                                                 INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4
+                                                WHERE EXC.SourceID = 4 and AE.Status = 0
                                                 ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
                             </asp:SqlDataSource>

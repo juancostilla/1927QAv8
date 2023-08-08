@@ -1351,7 +1351,7 @@ namespace ems_app.modules.settings
             //string host = "https://maptrainingplatformv2.azurewebsites.net/";
             string host = GlobalUtil.GetDatabaseSetting("SiteName");
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-            string url = $"{host}modules/Notifications/Confirm_o.aspx";
+            string url = $"{host}/modules/Notifications/Confirm_o.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))
                 {
@@ -1388,7 +1388,7 @@ namespace ems_app.modules.settings
                             ArticulationList += $"<td width='30%' style='text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
                             ArticulationList += $"<td width='30%' style='text-align:center;{style_cell}'>{(string)reader["Exhibit"]}</td>";
 
-                            //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={cpi}' style='{style_button}'>View Exhibits</a></td>";
+                            //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={cpi}' style='{style_button}'>View Exhibits</a></td>";
 
                             ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='width:80px;{style_button}'>View Details</a></td></tr>";
                             ArticulationList += "</tbody></table>";
@@ -1410,8 +1410,8 @@ namespace ems_app.modules.settings
             //string host = "https://maptrainingplatformv2.azurewebsites.net/";
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
             string host = GlobalUtil.GetDatabaseSetting("SiteName");
-            string url = $"{host}modules/Notifications/Confirm_o.aspx";
-            //string url = $"{host}modules/popups/AssignOccupationArticulation.aspx";
+            string url = $"{host}/modules/Notifications/Confirm_o.aspx";
+            //string url = $"{host/}modules/popups/AssignOccupationArticulation.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
             
                 //articulationID = 13075 &
@@ -1451,14 +1451,14 @@ namespace ems_app.modules.settings
                     CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Criteria"]}</td>";
 
                     string occur = (string)reader["Ocurrences"];
-                    string urlhref = $"{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
+                    string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
                     string numLink = GetNumberLink(occur, urlhref);
 
                     //CriteriaPackage += $"<td width='30%' style='{style_cell}'>{(string)reader["Ocurrences"]}</td>";
                     CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
                     
 
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
+                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
                     CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
                     CriteriaPackage += "</tbody></table>";
 					 

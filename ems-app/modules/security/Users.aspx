@@ -71,7 +71,7 @@
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
-        <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server"  />
+        <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server" />
         <div class="row">
             <div class="col-9">
                 <div class="row">
@@ -87,14 +87,14 @@
                         </asp:Panel>
                     </div>
                     <div class="col-6 d-flex justify-content-end align-items-end">
-                        <div style="margin-right:10px;">
-                        <telerik:RadLabel ID="rlShowDisabled" Text="Show Disabled Accounts " runat="server"></telerik:RadLabel>
-                        <telerik:RadSwitch ID="rsShowDisbled" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDisbled_CheckedChanged">
-                            <ToggleStates>
-                                <ToggleStateOn Text="Yes" Value="true" />
-                                <ToggleStateOff Text="No" Value="false" />
-                            </ToggleStates>
-                        </telerik:RadSwitch>                            
+                        <div style="margin-right: 10px;">
+                            <telerik:RadLabel ID="rlShowDisabled" Text="Show Disabled Accounts " runat="server"></telerik:RadLabel>
+                            <telerik:RadSwitch ID="rsShowDisbled" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDisbled_CheckedChanged">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="Yes" Value="true" />
+                                    <ToggleStateOff Text="No" Value="false" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
                         </div>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="80px" ReadOnly="true" FilterControlWidth="80px">
                             </telerik:GridBoundColumn>
-                            <telerik:GridDateTimeColumn DataField="CreatedDate" DataType="System.DateTime" FilterControlAltText="Filter CreatedDate column" HeaderText="Created Date" SortExpression="CreatedDate" UniqueName="CreatedDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Created Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo"  Exportable="false">
+                            <telerik:GridDateTimeColumn DataField="CreatedDate" DataType="System.DateTime" FilterControlAltText="Filter CreatedDate column" HeaderText="Created Date" SortExpression="CreatedDate" UniqueName="CreatedDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Created Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Exportable="false">
                                 <HeaderStyle Width="130px" />
                             </telerik:GridDateTimeColumn>
                             <telerik:GridDateTimeColumn DataField="LastLoginDate" DataType="System.DateTime" FilterControlAltText="Filter LastLoginDate column" HeaderText="Last Login Date" SortExpression="LastLoginDate" UniqueName="LastLoginDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Last Login Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Display="false" Exportable="false">
@@ -172,7 +172,12 @@
                                 </div>
                                 <div class="col-sm-6">
                                     <%--<asp:TextBox ID="tbUserID" runat="server"></asp:TextBox>--%>
-                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
+                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" ValidationGroup="UserData" EmptyMessage="Select role">
+                                    <Items>
+                                        <telerik:RadComboBoxItem Value="Select role" Text="" />
+                                    </Items>
+                                </telerik:RadComboBox>
+                                <asp:RequiredFieldValidator ID="rfvRoles" runat="server"  ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="alert alert-danger" />
                                 </div>
                             </div>
                             <div class="row">
@@ -242,9 +247,9 @@
                             </div>
                             <div class="row">
                                 <div class="col-sm-12" style="text-align: center">
-                                    <telerik:RadButton ID="rbSave" CssClass="btn btn-default" runat="server" OnClick="rbSave_Click" Text="Save User Information" ValidationGroup="UserData"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbSave" CssClass="btn btn-default" runat="server" Primary="true" OnClick="rbSave_Click" Text="Save User Information" ValidationGroup="UserData"></telerik:RadButton>
                                     <br />
-                                    <telerik:RadButton ID="rbUpdate" CssClass="btn btn-default" runat="server" OnClick="rbUpdate_Click" Text="Update User Information" ValidationGroup="UserData"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbUpdate" CssClass="btn btn-default" Primary="true" runat="server" OnClick="rbUpdate_Click" Text="Update User Information" ValidationGroup="UserData" OnClientClicking="SaveGrids"></telerik:RadButton>
                                 </div>
                             </div>
                             <br />
@@ -260,7 +265,7 @@
                             </div>--%>
                         <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
                             <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
-                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" >
+                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles">
                                 <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">
@@ -317,6 +322,11 @@
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
         });
-
+        function SaveGrids(sender, args) {
+            var grid = $find('<%=rgUserSubjects.ClientID%>');
+            if (grid != null) {
+                grid.get_batchEditingManager().saveChanges(grid.get_masterTableView());
+            }
+        }
     </script>
 </asp:Content>

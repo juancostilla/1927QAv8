@@ -665,6 +665,12 @@ namespace ems_app.modules.military
                             divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
                             divDocUpload.Attributes.Add("title", "Image file uploaded");
                         }
+                        else if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
+                        {
+                            divDocUpload.Style.Add("color", "orange");
+                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                            divDocUpload.Attributes.Add("title", "Needs further review");
+                        }
                         else
                         {
                             divDocUpload.Style.Add("color", "green");

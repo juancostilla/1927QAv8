@@ -104,7 +104,7 @@
                 <asp:HiddenField ID="hfExcludeArticulationOverYears" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hfUnitsAvailable" runat="server" ClientIDMode="Static" />
+                <%--<asp:HiddenField ID="hfUnitsAvailable" runat="server" ClientIDMode="Static" />--%>
 
                 <asp:Panel ID="pnlCriteriaPackage" runat="server" class="row p-2 alert alert-info alert-dismissible fade show" role="alert">
                     <div class="row">
@@ -130,12 +130,12 @@
                             <asp:Panel ID="pnlDisclaimer" runat="server" Width="100%" CssClass="alert alert-warning" Text="" Visible="false" ClientIDMode="Static">
                                 <i class='fa fa-exclamation-triangle' aria-hidden='true'></i> Area credits must be configured by your MAP Ambassador within the Ambassador's Module. 
                             </asp:Panel>
-                            <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCoursesStudent" SelectCommandType="StoredProcedure">
+                            <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                     <asp:Parameter Name="CourseType" DbType="Int32" DefaultValue="1" />
                                     <asp:Parameter Name="All" DbType="Int32" DefaultValue="1" />
-                                    <asp:ControlParameter Name="Units" ControlID="hfUnitsAvailable" PropertyName="Value" DbType="Decimal" />
+                                    <%--<asp:ControlParameter Name="Units" ControlID="hfUnitsAvailable" PropertyName="Value" DbType="Decimal" />--%>
                                 </SelectParameters>
                             </asp:SqlDataSource>
                             <asp:RequiredFieldValidator runat="server" CssClass="alert alert-warning" ControlToValidate="rcbCourses" ErrorMessage="Please select a course." Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
