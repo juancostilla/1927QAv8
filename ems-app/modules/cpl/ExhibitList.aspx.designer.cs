@@ -274,6 +274,15 @@ namespace ems_app.modules.cpl
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCPLType;
 
         /// <summary>
+        /// sqlStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlStatus;
+
+        /// <summary>
         /// sqlModeLearning control.
         /// </summary>
         /// <remarks>

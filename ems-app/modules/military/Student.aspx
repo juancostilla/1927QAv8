@@ -24,7 +24,6 @@
             font-size: 13px !important;
             color: #455A64;
         }
-
         .credit-recommendation {
             font-size: 13px !important;
             font-weight: normal !important;
@@ -245,7 +244,7 @@
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
                                                 INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4
+                                                WHERE EXC.SourceID = 4 and AE.Status = 0
                                                 ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
                             </asp:SqlDataSource>
@@ -1007,12 +1006,12 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
-<%--                    <telerik:GridBoundColumn Display="false" UniqueName="Criteria" DataField="Criteria" SortExpression="Criteria" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
-                    </telerik:GridBoundColumn>--%>
-                    <telerik:GridTemplateColumn UniqueName="SelectedCreditRecommendation" HeaderText="CREDIT RECOMMENDATIONS (Units)" HeaderStyle-Font-Bold="true" AllowFiltering="False" EnableHeaderContextMenu="false" DataField="Criteria" SortExpression="Criteria">
+                    <telerik:GridBoundColumn UniqueName="Criteria" DataField="Criteria" SortExpression="Criteria" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridTemplateColumn UniqueName="SelectedCreditRecommendation" HeaderText="Credit Recommendation" HeaderStyle-Font-Bold="true" HeaderStyle-Width="360px" AllowFiltering="true" EnableHeaderContextMenu="false" HeaderTooltip="All Credit Recommendations for an exhibit are grouped in rows." DataField="Criteria" SortExpression="Criteria" Display="false">
                         <ItemTemplate>
-                            <telerik:RadTextBox Display="false" ID="rtbCreditRecommendation" Width="100%" runat="server" Wrap="true" Text='<%# Bind("Criteria")%>' RenderMode="Lightweight"></telerik:RadTextBox>
-                            <telerik:RadLabel ID="rlCreditRecommendations" CssClass="credit-recommendation" runat="server" Text='<%# Bind("Criteria")%>'></telerik:RadLabel>
+                            <telerik:RadTextBox ID="rtbCreditRecommendation" Width="100%" runat="server" Wrap="true" Text='<%# Bind("Criteria")%>' RenderMode="Lightweight"></telerik:RadTextBox>
+                            <telerik:RadLabel CssClass="credit-recommendation" ID="rlCreditRecommendations" runat="server" Text='<%# Bind("Criteria")%>'></telerik:RadLabel>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="Course" DataField="Course" SortExpression="Course" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">

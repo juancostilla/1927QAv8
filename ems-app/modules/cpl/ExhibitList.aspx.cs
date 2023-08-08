@@ -1,4 +1,6 @@
-﻿using ems_app.modules.military;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using ems_app.modules.military;
+using ems_app.UserControls;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -56,6 +58,13 @@ namespace ems_app.modules.cpl
                         }
                     }
                 }
+                //if (e.CommandName == RadGrid.ExpandCollapseCommandName)
+                //{
+                //    ExhibitArticulations uc = (ExhibitArticulations)((GridDataItem)e.Item).ChildItem.FindControl("ExhibitArticulations");
+                //    uc.ExhibitID = Convert.ToInt32(itemDetail["ID"].Text);
+                //    uc.DataBind();
+                //    uc.RefreshData();
+                //}
                 if (e.CommandName == "View")
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
@@ -117,7 +126,26 @@ namespace ems_app.modules.cpl
                     btnDelete.Visible = false;
                 }
                 btnClone.Enabled = false;
+
+                int id = Convert.ToInt32(dataBoundItem["ID"].Text);
+
+                GridNestedViewItem nestedViewItem = (GridNestedViewItem)dataBoundItem.ChildItem;
+                if (nestedViewItem != null)
+                {
+                    ExhibitArticulations uc = (ExhibitArticulations)nestedViewItem.FindControl("ExhibitArticulations");
+                    if (uc != null)
+                    {
+                        uc.ExhibitID = Convert.ToInt32(id);
+                    }
+                }
             }
+            //if (e.Item is GridNestedViewItem)
+            //{
+            //    Label id = (Label)((GridNestedViewItem)e.Item).FindControl("lblID");
+            //    ExhibitArticulations uc = (ExhibitArticulations)((GridNestedViewItem)e.Item).FindControl("ExhibitArticulations");
+            //    uc.ExhibitID = Convert.ToInt32(id.Text);
+            //    uc.DataBind();
+            //}
         }
 
         protected void rbConfirmNewVersion_OK_Click(object sender, EventArgs e)
@@ -359,5 +387,39 @@ namespace ems_app.modules.cpl
             }
             return String.Join(",", DataFieldsArray);
         }
+
+        protected void rgCoursesArticulated_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+            GridDataItem itemDetail = e.Item as GridDataItem;
+            if (e.CommandName == "View")
+            {
+                showArticulation(Convert.ToInt32(itemDetail["ID"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), Convert.ToInt32(itemDetail["ExhibitID"].Text));
+            }
+        }
+
+        protected void rgCoursesArticulated_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem dataBoundItem = e.Item as GridDataItem;
+
+                LinkButton lbView = e.Item.FindControl("btnView") as LinkButton;
+                lbView.Visible = false;
+                if (dataBoundItem["ID"].Text != "0")
+                {
+                    lbView.Visible = true;
+                }
+
+            }
+        }
+
+        public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
+        {
+            ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
+        }
+
     }
 }

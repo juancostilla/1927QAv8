@@ -257,8 +257,6 @@ namespace ems_app.modules.settings
 
                                 while (readerMain.Read())
                                 {
-
-
                                     bool tookAction = readerMain.GetBoolean(readerMain.GetOrdinal("tookaction"));
 
                                     if (!tookAction)
@@ -267,17 +265,11 @@ namespace ems_app.modules.settings
                                         //Console.WriteLine($"{(string)readerMain["ToUser"]} - {(int)readerMain["ToUserID"]}");
                                         html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p>The articulation recommendations below were created by {(string)readerMain["FromUser"]}.You are listed as the designated discipline expert for <b>{(string)readerMain["Subjects"]}</b>.</p><p>Please determine if the course is an appropriate match for the credit recommendation(s) listed within the exhibit(s).To view/print the exhibit snapshot, select View Exhibit. To take action from within the Military Articulation Platform, select View Details.</p><p><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
 
-
-
                                         using (SqlConnection connection = new SqlConnection(dbConnection))
                                         {
                                             connection.Open();
                                             string sql2 = "";
-
-
                                             sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()) as date)";
-
-
 
                                             //Console.WriteLine(sql2);
                                            
@@ -1359,7 +1351,7 @@ namespace ems_app.modules.settings
             //string host = "https://maptrainingplatformv2.azurewebsites.net/";
             string host = GlobalUtil.GetDatabaseSetting("SiteName");
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-            string url = $"{host}modules/Notifications/Confirm_o.aspx";
+            string url = $"{host}/modules/Notifications/Confirm_o.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
                 using (SqlConnection connection = new SqlConnection(db_connection))
                 {
@@ -1396,7 +1388,7 @@ namespace ems_app.modules.settings
                             ArticulationList += $"<td width='30%' style='text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
                             ArticulationList += $"<td width='30%' style='text-align:center;{style_cell}'>{(string)reader["Exhibit"]}</td>";
 
-                            //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={cpi}' style='{style_button}'>View Exhibits</a></td>";
+                            //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={cpi}' style='{style_button}'>View Exhibits</a></td>";
 
                             ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='width:80px;{style_button}'>View Details</a></td></tr>";
                             ArticulationList += "</tbody></table>";
@@ -1418,8 +1410,8 @@ namespace ems_app.modules.settings
             //string host = "https://maptrainingplatformv2.azurewebsites.net/";
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
             string host = GlobalUtil.GetDatabaseSetting("SiteName");
-            string url = $"{host}modules/Notifications/Confirm_o.aspx";
-            //string url = $"{host}modules/popups/AssignOccupationArticulation.aspx";
+            string url = $"{host}/modules/Notifications/Confirm_o.aspx";
+            //string url = $"{host/}modules/popups/AssignOccupationArticulation.aspx";
             string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
             
                 //articulationID = 13075 &
@@ -1459,14 +1451,14 @@ namespace ems_app.modules.settings
                     CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Criteria"]}</td>";
 
                     string occur = (string)reader["Ocurrences"];
-                    string urlhref = $"{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
+                    string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
                     string numLink = GetNumberLink(occur, urlhref);
 
                     //CriteriaPackage += $"<td width='30%' style='{style_cell}'>{(string)reader["Ocurrences"]}</td>";
                     CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
                     
 
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
+                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
                     CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
                     CriteriaPackage += "</tbody></table>";
 					 

@@ -161,7 +161,34 @@
                     </div>
                 </div>
                 <div class="col-md-4" style="display: flex; justify-content: center; align-items: center;">
-
+                    <div class="row">
+                    <div class="col-10">
+                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
+                            <SelectParameters>
+                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
+                            <HeaderTemplate>
+                                <table style="width:100%;">
+                            </HeaderTemplate>
+                            <ItemTemplate>
+                                <tr>
+                                    <td>
+                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
+                                </tr>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                </table>
+                            </FooterTemplate>
+                        </asp:Repeater>
+                    </div>
+                    <div class="col-2">
+                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab">
+                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+                        </telerik:RadButton>
+                    </div>
+                    </div>
                 </div>
             </div>
             <div class="clearfix"></div>
@@ -199,7 +226,7 @@
                     <asp:HiddenField ID="hvReviewArticulations" runat="server" ClientIDMode="Static" />
                     <uc:CourseInformation ID="CourseInformationControl" runat="server"></uc:CourseInformation>
                 </div>
-                <div class="col-md-4 col-sm-4 col-xs-12">
+                <div class="credit-recommendations-area col-md-4 col-sm-4 col-xs-12">
                     <uc:OccupationInformation ID="OccupationInformationControl" runat="server"></uc:OccupationInformation>
                 </div>
                 <div class="col-md-4 col-sm-4 col-xs-12">
@@ -229,34 +256,7 @@
                 <hr />
 
                 </asp:Panel>
-                    <div class="row">
-                    <div class="col-8">
-                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
-                            <SelectParameters>
-                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
-                            </SelectParameters>
-                        </asp:SqlDataSource>
-                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
-                            <HeaderTemplate>
-                                <table style="width:100%;">
-                            </HeaderTemplate>
-                            <ItemTemplate>
-                                <tr>
-                                    <td>
-                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
-                                </tr>
-                            </ItemTemplate>
-                            <FooterTemplate>
-                                </table>
-                            </FooterTemplate>
-                        </asp:Repeater>
-                    </div>
-                    <div class="col-4">
-                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab">
-                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
-                        </telerik:RadButton>
-                    </div>
-                    </div>
+
                     <asp:Panel ID="pnlNotes" runat="server">
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12">
@@ -394,12 +394,12 @@
                 criteria.push(masterTable.getCellByColumnUniqueName(masterTable.get_dataItems()[row], "Criteria").innerHTML);
             }
 
-            var instance = new Mark(document.querySelector(".credit-recommendations-area"));
+            var instance = new Mark("div.credit-recommendations-area");
 
             instance.mark(criteria, {
                 "separateWordSearch": false,
                 "ignoreJoiners": true,
-                "acrossElements": false,
+                "acrossElements": true,
             });
         }
 

@@ -4291,6 +4291,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\notifications\Confirm_o.aspx" />
+    <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -5310,6 +5311,13 @@
     </Compile>
     <Compile Include="UserControls\Eligibility.ascx.designer.cs">
       <DependentUpon>Eligibility.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ExhibitArticulations.ascx.cs">
+      <DependentUpon>ExhibitArticulations.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ExhibitArticulations.ascx.designer.cs">
+      <DependentUpon>ExhibitArticulations.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\ExhibitInformation.ascx.cs">
       <DependentUpon>ExhibitInformation.ascx</DependentUpon>
@@ -6547,8 +6555,11 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js.map" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - Web Deploy.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - Web Deploy1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP2.pubxml" />

@@ -24,6 +24,7 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
+                ViewState["NewAceID"] = "";
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbCPLType.DataBind();
                 rcbSourceCode.DataBind();
@@ -138,6 +139,7 @@ namespace ems_app.modules.cpl
             rcbCourses.BackColor = System.Drawing.Color.LightYellow;
             rcbCollaborative.BackColor = System.Drawing.Color.LightYellow;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.LightYellow;
+            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
 
             rcbCPLType.Enabled = true;
             rcbModelLearning.Enabled = true;
@@ -151,6 +153,7 @@ namespace ems_app.modules.cpl
             rbClear.Enabled = true;
             rcbCollaborative.Enabled = true;
             rtCollaborativeNotes.Enabled = true;
+            divCPLStatus.Style["display"] = "block";
         }
         private void ShowExhibit(string id)
         {
@@ -177,6 +180,7 @@ namespace ems_app.modules.cpl
             rbUpdate.CausesValidation = false;
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            divCPLStatus.Style["display"] = "none";
         }
 
         private void NewExhibit()
@@ -263,7 +267,7 @@ namespace ems_app.modules.cpl
                 }
             }
             rgCreditRecommendations.DataBind();
-            rgCoursesArticulated.DataBind();
+            ExhibitArticulations.RefreshData();
             ClearCourses();
         }
 
@@ -346,12 +350,14 @@ namespace ems_app.modules.cpl
                     foreach (DataRow row in dtExhibit.Rows)
                     {
                         hfAceID.Value = row["AceID"].ToString();
+                        ViewState["NewAceID"] = row["AceID"].ToString();
                         rtAceID.Text = row["AceID"].ToString();
                         rtOrigin.Text = row["College"].ToString();
                         rtUniformTitle.Text = row["Title"].ToString();
                         rtArticulatedAt.Text = row["ArticulatedAt"].ToString();
                         rtbNotes.Text = row["Notes"].ToString();
                         rtbRevisedBy.Text = row["RevisedBy"].ToString();
+                        rcbStatus.SelectedValue = row["Status"].ToString();
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
@@ -373,6 +379,7 @@ namespace ems_app.modules.cpl
                             rcbSourceCode.Enabled = false;
                         }
                         rtbLastUpdated.Text = row["LastUpdated"].ToString();
+                        ExhibitArticulations.ExhibitID = Convert.ToInt32(id);
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             using (SqlCommand command = new SqlCommand("SELECT [CollaborativeID], [Value] FROM CPLExhibitCollaborative WHERE ExhibitID = '" + id + "'", connection))
@@ -516,6 +523,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@CollaborativeNotes", rtCollaborativeNotes.Text == "" ? null : rtCollaborativeNotes.Text);
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
+                    cmd.Parameters.AddWithValue("@Status", rcbStatus.SelectedValue == "" ? null : rcbStatus.SelectedValue);
                     var outParm = new SqlParameter("@Output", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -813,34 +821,6 @@ namespace ems_app.modules.cpl
         public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
         {
             ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
-        }
-
-        protected void rgCoursesArticulated_ItemCommand(object sender, GridCommandEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-            GridDataItem itemDetail = e.Item as GridDataItem;
-            if (e.CommandName == "View")
-            {
-                showArticulation(Convert.ToInt32(itemDetail["ID"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), Convert.ToInt32(itemDetail["ExhibitID"].Text));
-            }
-        }
-
-        protected void rgCoursesArticulated_ItemDataBound(object sender, GridItemEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-
-            if (e.Item is GridDataItem )
-            {
-                GridDataItem dataBoundItem = e.Item as GridDataItem;
-
-                LinkButton lbView = e.Item.FindControl("btnView") as LinkButton;
-                lbView.Visible = false;
-                if (dataBoundItem["ID"].Text != "0" )
-                {
-                    lbView.Visible = true;
-                }
-
-            }
         }
 
         private static int CreateCPLExhibitNewVersion(string exhibit_id, string user_id)
