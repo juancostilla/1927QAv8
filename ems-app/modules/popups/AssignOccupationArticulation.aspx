@@ -112,7 +112,7 @@
                                 </ClientSettings>
                                 <MasterTableView Name="ParentGrid" DataSourceID="sqlCriteria" PageSize="12" DataKeyNames="CriteriaID" CommandItemDisplay="None" AllowFilteringByColumn="false">
                                     <Columns>
-                                        <telerik:GridBoundColumn DataField="CriteriaId" UniqueName="CriteriaId" Display="false">
+                                        <telerik:GridBoundColumn DataField="CriteriaId" UniqueName="CriteriaId" Display="false" HeaderStyle-HorizontalAlign="Center">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" ItemStyle-ForeColor="#ffffff" HeaderStyle-HorizontalAlign="Center">
                                         </telerik:GridBoundColumn>
