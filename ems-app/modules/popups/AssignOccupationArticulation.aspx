@@ -114,7 +114,7 @@
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="CriteriaId" UniqueName="CriteriaId" Display="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" ItemStyle-ForeColor="#ffffff">
+                                        <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" ItemStyle-ForeColor="#ffffff" HeaderStyle-HorizontalAlign="Center">
                                         </telerik:GridBoundColumn>
                                     </Columns>
                                 </MasterTableView>
