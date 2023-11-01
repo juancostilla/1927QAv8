@@ -62,6 +62,8 @@
             </telerik:RadToolTip>
             <asp:HiddenField ID="hvUserID" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hvCollegeID" runat="server" ClientIDMode="Static" />
+            <asp:HiddenField ID="hvOutlineID" runat="server" ClientIDMode="Static" />
+            <%--<asp:HiddenField ID="hvUnits" runat="server" ClientIDMode="Static" />--%>
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="0" Width="350" Height="150" Title="" EnableRoundedCorners="true" Animation="Fade" AnimationDuration="3">
             </telerik:RadNotification>
             <div style="padding: 15px;">
@@ -80,6 +82,7 @@
                                 <asp:ControlParameter Name="CollegeID" ControlID="hvCollegeID" PropertyName="Value" DbType="Int32" />
                                 <asp:Parameter Name="CourseType" DbType="Int32" DefaultValue="1" />
                                 <asp:Parameter Name="All" DbType="Int32" DefaultValue="1" />
+                                <%--<asp:ControlParameter Name="Units" ControlID="hvUnits" PropertyName="Value" DbType="Decimal" />--%>
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:RequiredFieldValidator runat="server" CssClass="alert alert-warning" ControlToValidate="rcbCourses" ErrorMessage="Please select a course." Display="Dynamic" ValidationGroup="CreateArticulation" EnableClientScript="true" />
@@ -114,7 +117,7 @@
                     </div>
                     <div class="col-sm-6" style="font-size: 10px !important;">
                         <div class="courseDetails context">
-                            <asp:SqlDataSource ID="sqlHighlightedCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT  ExhibitDisplay  FROM ACEExhibit ac  WHERE ac.AceID = @AceID and ac.TeamRevd = @TeamRevd and ac.EndDate = (select max(EndDate) from AceExhibit WHERE  AceID = @AceID and TeamRevd = @TeamRevd group by AceID, TeamRevd)" SelectCommandType="Text">
+                            <asp:SqlDataSource ID="sqlHighlightedCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT  ExhibitDisplay  FROM ACEExhibit ac  WHERE ac.AceID = @AceID and ac.TeamRevd = @TeamRevd and ISNULL(ac.EndDate, 0) = (select ISNULL(max(EndDate),0) from AceExhibit WHERE  AceID = @AceID and TeamRevd = @TeamRevd group by AceID, TeamRevd)" SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="AceID" />
                                     <asp:QueryStringParameter DefaultValue="0" Name="TeamRevd" QueryStringField="TeamRevd" />

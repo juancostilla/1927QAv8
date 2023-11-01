@@ -177,6 +177,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfIDCreditRecomendationsAdjust;
 
         /// <summary>
+        /// hfEligibleCredits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfEligibleCredits;
+
+        /// <summary>
         /// RadWindowManager1 control.
         /// </summary>
         /// <remarks>
@@ -202,6 +211,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLabel rlTypeDoctos;
+
+        /// <summary>
+        /// sqlDocumentType1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlDocumentType1;
 
         /// <summary>
         /// ddlDocumenttypeUpload control.
@@ -283,6 +301,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadWindow modalPopup;
+
+        /// <summary>
+        /// modalExclude control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalExclude;
 
         /// <summary>
         /// modalPrint control.
@@ -699,6 +726,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgAdjustCreditsRecomendation;
 
         /// <summary>
+        /// modalNAGroup control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalNAGroup;
+
+        /// <summary>
         /// rnStudent control.
         /// </summary>
         /// <remarks>
@@ -994,6 +1030,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLabel rlTranscribed;
+
+        /// <summary>
+        /// rpbStudentInfo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbStudentInfo;
 
         /// <summary>
         /// rlname control.
@@ -1381,6 +1426,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnNewStudent;
+
+        /// <summary>
+        /// btnUpdateGrid control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnUpdateGrid;
 
         /// <summary>
         /// pnlStudentSummary control.

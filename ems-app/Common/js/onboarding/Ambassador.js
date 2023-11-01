@@ -68,7 +68,7 @@ function Resources() {
         steps: [
             {
                 element: document.querySelector('#imgSignUp1'),
-                intro: 'To provide you with the best support, your MAP team has been provided with this Help Center Portal. To log in, simply click <a href="http://help.militaryarticulationplatform.org/support/tickets/new" target="_blank" class="link-primary">this</a> link and click “SIGN UP WITH US”. You can also access the Help Portal through MAP in the horizontal navigation menu at the top of your MAP screen. Enter your name and professional email address.',
+                intro: 'To provide you with the best support, your MAP team has been provided with this Help Center Portal. To log in, simply click <a href="http://help.mappingarticulatedpathways.org/support/tickets/new" target="_blank" class="link-primary">this</a> link and click “SIGN UP WITH US”. You can also access the Help Portal through MAP in the horizontal navigation menu at the top of your MAP screen. Enter your name and professional email address.',
                 position: 'top',
                 scrollTo: 'tooltip'
             },

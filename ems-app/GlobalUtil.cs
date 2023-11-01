@@ -446,7 +446,7 @@ namespace ems_app
             var smtpClient = new SmtpClient("usm105.siteground.biz")
             {
                 Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@militaryarticulationplatform.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
+                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
                 EnableSsl = false,
             };
             
@@ -479,7 +479,7 @@ namespace ems_app
             var smtpClient = new SmtpClient("usm105.siteground.biz")
             {
                 Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@militaryarticulationplatform.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
+                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
                 EnableSsl = false,
             };
 

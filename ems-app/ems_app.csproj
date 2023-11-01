@@ -4291,6 +4291,13 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\notifications\Confirm_o.aspx" />
+    <Content Include="modules\notifications\EmailAccess_o.aspx" />
+    <Content Include="modules\popups\CreditRecommendationsMultiple.aspx" />
+    <Content Include="modules\popups\CreditRecommendationsMultipleNA.aspx" />
+    <Content Include="modules\popups\ExcludeArticulationCourses.aspx" />
+    <Content Include="modules\security\EmailAccess.aspx" />
+    <Content Include="UserControls\ExhibitArticulations.ascx" />
+    <Content Include="UserControls\UploadStudents.ascx" />
     <Content Include="web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -4583,6 +4590,13 @@
     <Compile Include="modules\notifications\Confirm_o.aspx.designer.cs">
       <DependentUpon>Confirm_o.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\notifications\EmailAccess_o.aspx.cs">
+      <DependentUpon>EmailAccess_o.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\notifications\EmailAccess_o.aspx.designer.cs">
+      <DependentUpon>EmailAccess_o.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\notifications\Exhibits.aspx.cs">
       <DependentUpon>Exhibits.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4695,12 +4709,33 @@
     <Compile Include="modules\popups\CreditRecommendations.aspx.designer.cs">
       <DependentUpon>CreditRecommendations.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\CreditRecommendationsMultiple.aspx.cs">
+      <DependentUpon>CreditRecommendationsMultiple.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CreditRecommendationsMultiple.aspx.designer.cs">
+      <DependentUpon>CreditRecommendationsMultiple.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.cs">
+      <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.designer.cs">
+      <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\EmailVeteranLetter.aspx.cs">
       <DependentUpon>EmailVeteranLetter.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="modules\popups\EmailVeteranLetter.aspx.designer.cs">
       <DependentUpon>EmailVeteranLetter.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\ExcludeArticulationCourses.aspx.cs">
+      <DependentUpon>ExcludeArticulationCourses.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ExcludeArticulationCourses.aspx.designer.cs">
+      <DependentUpon>ExcludeArticulationCourses.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\Feedback.aspx.cs">
       <DependentUpon>Feedback.aspx</DependentUpon>
@@ -4960,6 +4995,13 @@
     </Compile>
     <Compile Include="modules\security\ChangePassword.aspx.designer.cs">
       <DependentUpon>ChangePassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\security\EmailAccess.aspx.cs">
+      <DependentUpon>EmailAccess.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\EmailAccess.aspx.designer.cs">
+      <DependentUpon>EmailAccess.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\security\NoAccess.aspx.cs">
       <DependentUpon>NoAccess.aspx</DependentUpon>
@@ -5311,6 +5353,13 @@
     <Compile Include="UserControls\Eligibility.ascx.designer.cs">
       <DependentUpon>Eligibility.ascx</DependentUpon>
     </Compile>
+    <Compile Include="UserControls\ExhibitArticulations.ascx.cs">
+      <DependentUpon>ExhibitArticulations.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ExhibitArticulations.ascx.designer.cs">
+      <DependentUpon>ExhibitArticulations.ascx</DependentUpon>
+    </Compile>
     <Compile Include="UserControls\ExhibitInformation.ascx.cs">
       <DependentUpon>ExhibitInformation.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5418,6 +5467,13 @@
     </Compile>
     <Compile Include="UserControls\UnknownOccupationsNotification.ascx.designer.cs">
       <DependentUpon>UnknownOccupationsNotification.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\UploadStudents.ascx.cs">
+      <DependentUpon>UploadStudents.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\UploadStudents.ascx.designer.cs">
+      <DependentUpon>UploadStudents.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\VeteranArticulations.ascx.cs">
       <DependentUpon>VeteranArticulations.ascx</DependentUpon>
@@ -6545,10 +6601,17 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.esm.min.js.map" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.js.map" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js.map" />
+    <Content Include="Common\sampleFiles\Students.csv" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\mappingarticulatedpathways - ReadOnly - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\mappingarticulatedpathways - Web Deploy.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - ReadOnly - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPQAPlatform - Web Deploy.pubxml" />
+    <None Include="Properties\PublishProfiles\MAPQAPlatform - Web Deploy1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP1.pubxml" />
     <None Include="Properties\PublishProfiles\MAPTrainingPlatform - FTP2.pubxml" />

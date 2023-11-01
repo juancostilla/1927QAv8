@@ -10295,8 +10295,8 @@ namespace ems_app
 		private string _course_number;
 		
 		private string _CIDNumber;
-		
-		public GetArticulationByIDResult()
+        private string _Criteria;
+        public GetArticulationByIDResult()
 		{
 		}
 		
@@ -10859,7 +10859,22 @@ namespace ems_app
 				}
 			}
 		}
-	}
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_Criteria", DbType = "VarChar(MAX)")]
+        public string Criteria
+        {
+            get
+            {
+                return this._Criteria;
+            }
+            set
+            {
+                if ((this._Criteria != value))
+                {
+                    this._Criteria = value;
+                }
+            }
+        }
+    }
 	
 	public partial class CloneOtherCollegeArticulationResult
 	{

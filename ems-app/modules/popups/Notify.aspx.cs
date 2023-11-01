@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using ems_app.Controllers;
 
 namespace ems_app.modules.popups
 {
@@ -689,6 +690,7 @@ namespace ems_app.modules.popups
                     var course_title = "";
                     var type = articulation_type == 1 ? "Course" : "Occupation";
                     var occupation = "";
+                    var credit_recommendation = "";
                     message = reComments.Content;
 
                     var articulation = norco_db.GetArticulationByID(id);
@@ -702,6 +704,7 @@ namespace ems_app.modules.popups
                         team_revd = Convert.ToDateTime(item.TeamRevd);
                         title = item.Title;
                         occupation = item.Occupation;
+                        credit_recommendation = item.Criteria;
                         var course_info = norco_db.GetCourseInformation(outline_id);
                         foreach (GetCourseInformationResult course in course_info)
                         {
@@ -761,9 +764,10 @@ namespace ems_app.modules.popups
                         case "Notify":
                             norco_db.FacultyReviewFlagToBeNotified(id);
                             break;
-                        //case "Adopt":
-                        //    norco_db.CloneOtherCollegeArticulation(id, other_college_id, college_id, user_id, subject, course_number);
-                        //    break;
+                        case "Adopt":
+                            stage_notify = nextStageID;
+                            //norco_db.CloneOtherCollegeArticulation(id, other_college_id, college_id, user_id, subject, course_number);
+                            break;
                         case "Revise":
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 3, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                              user = $"{Session["RoleName"].ToString()} from {Session["College"].ToString()}";
@@ -786,6 +790,72 @@ namespace ems_app.modules.popups
                         }                   
                     }
                     Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
+                    /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
+                    if (action=="Adopt")
+                    {
+                        /* CREATE PACKAGE */
+                        var package_id = Criteria.AddCriteriaPackage(outline_id.ToString(), credit_recommendation, Convert.ToInt32(Session["UserID"]));
+                        var criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id,credit_recommendation, 1, Convert.ToInt32(Session["UserID"]));
+                        Criteria.AddCriteriaPackageArticulation(package_id, id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
+                        /* CREATE PACKAGE */
+                        System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmailsAdopt = null;
+                        if (!(bool)ViewState["WaitingForApproval"])
+                        {
+                            if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
+                            {
+                                if ((bool)ViewState["DistrictWorkflow"])
+                                {
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCEvaluators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                                }
+                                else
+                                {
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                                }
+                            }
+                            else
+                            {
+                                var districtFaculty = false;
+                                var districtArticulation = false;
+                                if ((bool)ViewState["DistrictWorkflow"])
+                                {
+                                    switch ((int)ViewState["NextOrder"])
+                                    {
+                                        case 2: // faculty stage
+                                            districtFaculty = true;
+                                            break;
+                                        case 3: // articulation officer stage
+                                            districtArticulation = true;
+                                            break;
+                                    }
+                                }
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCEvaluators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                            }
+                        }
+
+
+                        if (reviewEmailsAdopt != null)
+                        {
+                            foreach (FacultyReviewGetEmailsResult item in reviewEmailsAdopt)
+                            {
+                                string mailSubject;
+                                if ((bool)item.IsCC)
+                                {
+                                    mailSubject = hvSubjectCC.Value;
+                                }
+                                else
+                                {
+                                    mailSubject = rtbSubject.Text;
+                                }
+                                var messageAction = action;
+                                if ((bool)ViewState["DeniedMoveForward"])
+                                {
+                                    messageAction = "MoveForward";
+                                }
+                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, id.ToString(), messageAction, Convert.ToInt32(package_id), outline_id.ToString(), rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                            }
+                        }
+                    }
+                    /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
                 }
 
 
@@ -862,7 +932,10 @@ namespace ems_app.modules.popups
                             {
                                 messageAction = "MoveForward";
                             }
-                            Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                            if (action != "Adopt")
+                            {
+                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                            }
                         }
                         else
                         {
@@ -877,7 +950,10 @@ namespace ems_app.modules.popups
                                 {
                                     messageAction = "MoveForward";
                                 }
-                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                if (action!="Adopt")
+                                {
+                                    Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                }
                             }
                         }
                     }

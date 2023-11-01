@@ -72,7 +72,7 @@
                                 <p>
                                     Notice: The MAP Training Site will be disabled Starting on XXXXXXX, XXXX. 
                                 </p>
-                                <p>Please contact support <a style="color: #000;" href="mailto: mapadmin@militaryarticulationplatform.org">mapadmin@militaryarticulationplatform.org</a> if you wish to maintain your Training Site data.</p>
+                                <p>Please contact support <a style="color: #000;" href="mailto: mappingarticulatedpathways.org">mapadmin@mappingarticulatedpathways.org</a> if you wish to maintain your Training Site data.</p>
 
                                 <p>
                                     <asp:LinkButton runat="server" ID="lnkDontShow" ClientIDMode="Static" CausesValidation="false" Text="Do not show this message again." CssClass="btn btn-light" />
@@ -94,7 +94,7 @@
                         <ContentTemplate>
                             <div class="text-center">
                                 <p>
-                                    Notice: The MAP Training Site will be disabled starting on January 1, 2023. Please contact support (link - mapadmin@militaryarticulationplatform.org) if you wish to maintain your Training Site data.
+                                    Notice: The MAP Training Site will be disabled starting on January 1, 2023. Please contact support (link - mapadmin@mappingarticulatedpathways.org) if you wish to maintain your Training Site data.
                                 </p>
                                 <telerik:RadButton ID="rbDismiss" runat="server" Text="Do not show this message again"></telerik:RadButton>
                             </div>
@@ -167,7 +167,7 @@
                         </div>
                         <div class="col-md-12">
                             <label class="d-flex justify-content-start" style="margin-top: 10px;">College </label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges"></asp:SqlDataSource>
+                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in(4,5) order by college "></asp:SqlDataSource>
                             <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
                                 <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
                             </asp:DropDownList>
@@ -223,7 +223,7 @@
                                 <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
                             <p>© 2017-2023 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 490px; margin: 0 auto;">
-                                <p>The California MAP Initiative is funded by a legislative grant sponsored by <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes</a> (60th Assembly District) and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a></p>
+                                <p>Funding is provided by: <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes,</a> District 60, and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a> and 2023 Federal Omnibus Community Project Sponsored by U.S. Representative Ken Calvert, 41st District, Chairman of the Defense Appropriations Subcommittee.</p>
                                 <br />
                                 <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                                     <Items>

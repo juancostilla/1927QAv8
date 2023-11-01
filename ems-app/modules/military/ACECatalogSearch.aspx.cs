@@ -16,7 +16,16 @@ namespace ems_app.modules.military
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!IsPostBack)
+            {
+                rcbColleges.DataBind();
+                hfCollegeID.Value = Session["CollegeID"].ToString();
+                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                var collegeId = Session["CollegeID"].ToString();
+                var districtId = GetCollegeDistrictID(collegeId);
+                hfDistrictID.Value = districtId.ToString();
 
+            }
         }
 
         protected void rgArticulationCourses_FilterCheckListItemsRequested(object sender, GridFilterCheckListItemsRequestedEventArgs e)
@@ -184,6 +193,26 @@ namespace ems_app.modules.military
             {
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
             }
+        }
+
+        public static int GetCollegeDistrictID(string CollegeID)
+        {
+            int districtId = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select distinct DistrictID from tblDistrictCollege where CollegeID = {CollegeID};";
+                    districtId = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return districtId;
         }
 
 

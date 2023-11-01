@@ -79,6 +79,9 @@
         .RadGrid_Material .rgDetailTable {
             margin:70px 0 !important;
         }*/
+        .RadButton_Material.k-switch {
+            height: fit-content !important;
+        }
     </style>
 </head>
 <body style="background-color: #fff;">
@@ -104,6 +107,7 @@
                 <asp:HiddenField ID="hfExcludeArticulationOverYears" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
                 
                 <asp:Panel ID="pnlCriteriaPackage" runat="server" class="row p-2 alert alert-info alert-dismissible fade show" role="alert">
                     <div class="row">
@@ -220,9 +224,9 @@
                         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="false">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
-                                <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" />
+                                <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="false" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
@@ -372,7 +376,9 @@
                 top.location.href = top.location.href;
             }, 0);
         }
-
+        function toggleSelection(sender, args) {
+            args.get_gridDataItem().set_selected(!args.get_gridDataItem().get_selected());
+        }
         function GridCreated(sender, eventArgs) {
             ////gets the main table scrollArea HTLM element  
             //var scrollArea = document.getElementById(sender.get_element().id + "_GridData");

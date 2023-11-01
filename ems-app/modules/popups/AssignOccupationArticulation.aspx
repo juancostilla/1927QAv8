@@ -40,6 +40,9 @@
         i {
             color:blue !important;
         }
+        .commandItems a {
+            color: inherit !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -103,7 +106,7 @@
                             <asp:ControlParameter Name="ArticulationID" ControlID="hvId" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="container">
+                    <div class="container credit-recommendations-area">
                         <div style="display:flex; align-items:center; justify-content:start;" >
                             <p>Credit Recommendation</p>
                             <telerik:RadGrid ID="rgCriteria" CssClass="hideBorder" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlCriteria" AllowFilteringByColumn="false" AllowPaging="false" ShowFooter="false" ShowHeader="false" BorderStyle="None" ItemStyle-BorderStyle="None" EditItemStyle-BorderStyle="None" AlternatingItemStyle-BorderStyle="None" HeaderStyle-BorderStyle="None" MasterTableView-BorderStyle="None" EditItemStyle-CssClass="hideBorder" ItemStyle-CssClass="hideBorder" AlternatingItemStyle-CssClass="hideBorder">
@@ -142,13 +145,6 @@
                         <telerik:RadButton runat="server" ID="btnSubmit" Text="Approve" ButtonType="LinkButton" OnClick="btnSubmit_Click" OnClientClicking="SubmitArticulationConfirm" CssClass="radButtonFontAwesome">
                             <Icon PrimaryIconCssClass="rbNext"></Icon>
                         </telerik:RadButton>
-                        <telerik:RadButton ID="rbAssign" runat="server" Text="Save Articulation" OnClick="rbAssign_Click" Visible="false">
-                            <Icon PrimaryIconCssClass="rbSave"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" OnClick="rbDelete_Click" Visible="false">
-                            <Icon PrimaryIconCssClass="rbRemove"></Icon>
-                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation? If you proceed the articulation will be deleted and this page will be closed, please refresh the articulation in proces homepage." />
-                        </telerik:RadButton>
                         <telerik:RadButton ID="rbDontArticulate" runat="server" Text="Deny" OnClick="rbDontArticulate_Click" Visible="false">
                             <Icon PrimaryIconCssClass="rbCancel"></Icon>
                             <ConfirmSettings ConfirmText="Are you sure you want to Deny this articulation? " />
@@ -165,6 +161,36 @@
                     </div>
                 </div>
                 <div class="col-md-4" style="display: flex; justify-content: center; align-items: center;">
+                    <div class="container">
+                    <div class="col-6">
+                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
+                            <SelectParameters>
+                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
+                            <HeaderTemplate>
+                                <table style="width:100%;">
+                            </HeaderTemplate>
+                            <ItemTemplate>
+                                <tr>
+                                    <td>
+                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
+                                </tr>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                </table>
+                            </FooterTemplate>
+                        </asp:Repeater>
+                    </div>
+                    <div class="col-6 d-flex justify-content-center ">
+                        <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
+                        </telerik:RadButton> &nbsp; &nbsp;
+                        <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
+                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+                        </telerik:RadButton>
+                    </div>
+                    </div>
                 </div>
             </div>
             <div class="clearfix"></div>
@@ -202,7 +228,7 @@
                     <asp:HiddenField ID="hvReviewArticulations" runat="server" ClientIDMode="Static" />
                     <uc:CourseInformation ID="CourseInformationControl" runat="server"></uc:CourseInformation>
                 </div>
-                <div class="col-md-4 col-sm-4 col-xs-12">
+                <div class="credit-recommendations-area col-md-4 col-sm-4 col-xs-12">
                     <uc:OccupationInformation ID="OccupationInformationControl" runat="server"></uc:OccupationInformation>
                 </div>
                 <div class="col-md-4 col-sm-4 col-xs-12">
@@ -252,7 +278,6 @@
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12 text-right">
                                 <telerik:RadButton ID="rbSaveEvaluatorNotes" Visible="false" runat="server" Text="Save" OnClick="rbAssign_Click" AutoPostBack="true">
-                                    <Icon PrimaryIconCssClass="rbSave"></Icon>
                                 </telerik:RadButton>
                             </div>
                         </div>
@@ -274,7 +299,6 @@
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12 text-right">
                                 <telerik:RadButton ID="RadButton1" Visible="false" runat="server" Text="Save" OnClick="rbAssign_Click" AutoPostBack="true">
-                                    <Icon PrimaryIconCssClass="rbSave"></Icon>
                                 </telerik:RadButton>
                             </div>
                         </div>
@@ -296,7 +320,6 @@
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12 text-right">
                                 <telerik:RadButton ID="RadButton2" Visible="false" runat="server" Text="Save" OnClick="rbAssign_Click" AutoPostBack="true">
-                                    <Icon PrimaryIconCssClass="rbSave"></Icon>
                                 </telerik:RadButton>
                             </div>
                         </div>
@@ -328,6 +351,7 @@
                                 HideEvent="LeaveTargetAndToolTip" Position="TopRight" Text="The Audit Trail captures action taken by a User on the Articulation">
                             </telerik:RadToolTip>
                     </div>
+
                 <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
             </div>
         </div>
@@ -343,6 +367,7 @@
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <script src="../../Common/js/TelerikControls.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/jquery.mark.es6.js"></script>
     <script>
 
@@ -369,7 +394,7 @@
                 criteria.push(masterTable.getCellByColumnUniqueName(masterTable.get_dataItems()[row], "Criteria").innerHTML);
             }
 
-            var instance = new Mark(document.querySelector("body"));
+            var instance = new Mark("div.credit-recommendations-area");
 
             instance.mark(criteria, {
                 "separateWordSearch": false,
@@ -426,20 +451,20 @@
             window.open(document.URL + '&NewWindow=true', '_blank');
         }
         function highlight() {
-            var $input = $("input[name='keyword']"),
-                $context = $("div.context table tbody tr");
-            $input.on("input", function () {
-                var term = $(this).val();
-                $context.show().unmark();
-                if (term) {
-                    $context.mark(term, {
-                        separateWordSearch: false,
-                        done: function () {
-                            $context.not(":has(mark)").hide();
-                        }
-                    });
-                }
-            });
+            //var $input = $("input[name='keyword']"),
+            //    $context = $("div.context table tbody tr");
+            //$input.on("input", function () {
+            //    var term = $(this).val();
+            //    $context.show().unmark();
+            //    if (term) {
+            //        $context.mark(term, {
+            //            separateWordSearch: false,
+            //            done: function () {
+            //                $context.not(":has(mark)").hide();
+            //            }
+            //        });
+            //    }
+            //});
         }
 
         function DoNotArticulateConfirm(sender, args) {
@@ -488,6 +513,11 @@
             var valueTitle = $telerik.$(cellTitle).text().trim();
             document.getElementById('selectedRowValue').value = value;
             document.getElementById('selectedCourseTitle').value = valueTitle;
+        }
+
+        function closeCurrentTab() {
+            const currentWindow = window.open('', '_self');
+            currentWindow.close();
         }
 
     </script>

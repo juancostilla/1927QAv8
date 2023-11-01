@@ -14,7 +14,7 @@ namespace ems_app.modules.settings.kml
     /// </summary>
     public class ExportKML : IHttpHandler
     {
-        const string itpi_website_url = @"https://learn.militaryarticulationplatform.org/";
+        const string itpi_website_url = @"https://learn.mappingarticulatedpathways.org/";
         const string veteran_search_tool_url = @"https://veteransmapsearch.azurewebsites.net/default.aspx";
         public class Placemark
         {

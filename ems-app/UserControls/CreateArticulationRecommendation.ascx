@@ -75,7 +75,7 @@
             <div class="col-sm-2 d-flex align-items-center">
                 <telerik:RadCheckBox ID="rchkShowAll" AutoPostBack="true" runat="server" Text=" Show All" ToolTip="Select to view any potential credit recommendations, regardless of their TOP Code association" Checked="true"></telerik:RadCheckBox>
                 <telerik:RadCheckBox ID="rchkkAdvancedSearch" AutoPostBack="true" runat="server" Text=" Advanced Search" ToolTip="" OnCheckedChanged="rchkkAdvancedSearch_CheckedChanged" Checked="true" Visible="false"></telerik:RadCheckBox>
-                <asp:SqlDataSource runat="server" ID="sqlSources" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT * FROM AceExhibitSource ORDER BY ShortDescription" SelectCommandType="Text" CancelSelectOnNullParameter="false">
+                <asp:SqlDataSource runat="server" ID="sqlSources" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT * FROM AceExhibitSource  ORDER BY ShortDescription" SelectCommandType="Text" CancelSelectOnNullParameter="false">
                  </asp:SqlDataSource>
                 <div style="margin-left:10px;">
                 <telerik:RadComboBox ID="rcbSources" Label="Source :" DataSourceID="sqlSources" DataTextField="ShortDescription" DataValueField="Id" MaxHeight="200px" Width="150px" AppendDataBoundItems="true" EmptyMessage="Select" ToolTip="Select the source for the Credit Recommandations" runat="server" CssClass="ml-2" DropDownAutoWidth="Enabled" AutoPostBack="true" >

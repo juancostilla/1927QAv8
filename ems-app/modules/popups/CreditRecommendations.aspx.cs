@@ -1,4 +1,5 @@
-﻿using ems_app.Controllers;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -23,6 +24,7 @@ namespace ems_app.modules.popups
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
                 CheckCriteriaHaveArticulations();
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
@@ -448,7 +450,7 @@ namespace ems_app.modules.popups
 
         protected void rgCreditRecommendations_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            if (Session["SelectedAceID"] != null)
+            if (Session["SelectedAceID"] != null || Session["SelectedAceExhibitID"] != null) 
             {
                 List<string> aceIDs = new List<string>(Session["SelectedAceID"].ToString().Split(','));
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
@@ -457,33 +459,52 @@ namespace ems_app.modules.popups
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                     hp.Text = item["Title"].Text;
-                    if (Session["SelectedAceID"] != null)
+                    if (Session["SelectedAceExhibitID"] != null)
                     {
-                        foreach (var aceID in aceIDs)
+                        if (Session["SelectedAceExhibitID"].ToString() != String.Empty)
                         {
-                            if (Request["AreaCredit"] != null)
+                            if (item["ExhibitID"].Text == Session["SelectedAceExhibitID"].ToString() && aceIDs.Count == 1) 
                             {
-                                if (item["ExhibitID"].Text == aceID)
-                                {
-                                    item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                    item.Selected = true;
-                                    tbSelectedItems.Text = "1";
-                                } else
-                                {
-                                    item.Display = false;
-                                }
-                            } else
+                                item.BackColor = System.Drawing.Color.LightSkyBlue;
+                                item.Selected = true;
+                                tbSelectedItems.Text = "1";
+                                return;
+                            }
+                        }
+                    else
+                        {
+                            if (Session["SelectedAceID"] != null)
                             {
-                                if (item["ExhibitID"].Text == aceID)
+                                foreach (var aceID in aceIDs)
                                 {
-                                    item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                    item.Selected = true;
-                                    tbSelectedItems.Text = "1";
+                                    if (Request["AreaCredit"] != null)
+                                    {
+                                        if (item["AceID"].Text == aceID)
+                                        {
+                                            item.BackColor = System.Drawing.Color.LightSkyBlue;
+                                            item.Selected = true;
+                                            tbSelectedItems.Text = "1";
+                                        }
+                                        else
+                                        {
+                                            item.Display = false;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (item["AceID"].Text == aceID)
+                                        {
+                                            item.BackColor = System.Drawing.Color.LightSkyBlue;
+                                            item.Selected = true;
+                                            tbSelectedItems.Text = "1";
+                                        }
+                                    }
+
                                 }
                             }
-
                         }
                     }
+                   
                 }
             }
 
@@ -523,6 +544,7 @@ namespace ems_app.modules.popups
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
+
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

@@ -76,6 +76,7 @@ namespace ems_app.modules.popups
                 CourseInformationControl.CollegeID = Convert.ToInt32(hvCollegeID.Value);
 
                 OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ExhibitID"]);
+                OccupationInformationControl.IsReadOnly = true;
 
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
@@ -162,8 +163,28 @@ namespace ems_app.modules.popups
                 reAssignNotes.Enabled = false;
                 reJustification.Enabled = false;
                 reArticulationOfficer.Enabled = false;
+                rbDelete.Visible= false;
+                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                        Session["RoleName"].ToString() == "Evaluator" ||
+                        Convert.ToBoolean(Session["SuperUser"]) == true ||
+                        Session["RoleName"].ToString() == "Ambassador")
+                {
+                    rbDelete.Visible = true;
+                    rbDelete.Enabled = true;
+                }
             }
-
+            if (Session["RoleName"].ToString() == "Ambassador")
+            {
+                reAssignNotes.Enabled = true;
+                rbSaveEvaluatorNotes.Visible= true;
+                reJustification.Enabled = true;
+                RadButton1.Visible= true;
+                reArticulationOfficer.Enabled= true;
+                RadButton2.Visible= true;
+                ArticulationDocumentsViewer.ReadOnly = false;
+                rbAssign.Visible= true;
+                rbAssign.Enabled= true;
+            }
         }
 
         public void AssignArticulation()
@@ -357,24 +378,12 @@ namespace ems_app.modules.popups
         {
             try
             {
-                if (tbID.Text != "")
+                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                        Session["RoleName"].ToString() == "Evaluator" ||
+                        Convert.ToBoolean(Session["SuperUser"]) == true ||
+                        Session["RoleName"].ToString() == "Ambassador")
                 {
-                    int isPublished = norco_db.CheckCourseIsPublished(Convert.ToInt32(Request.QueryString["outline_id"]));
-                    var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-                    if (isPublished == 1 )
-                    {
-                        DisplayMessagesControl.DisplayMessage(false, Resources.Messages.DeleteNoArticulate);
-                    }
-                    else
-                    {
-                        if (userStageID == Convert.ToInt32(hvArticulationStage.Value))
-                        {
-                            GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
-                            Session["Deleted"] = "true";
-                            disableButtons();
-                            DisplayMessagesControl.DisplayMessage(false, Resources.Messages.ArticulationSuccessfullyDeleted);
-                        }
-                    }
+                    GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                 }
             }
             catch (Exception ex1)

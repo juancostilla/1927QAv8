@@ -15,6 +15,15 @@ namespace ems_app.modules.military
     {
 
         /// <summary>
+        /// sqlColleges control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlColleges;
+
+        /// <summary>
         /// sqlArticulationType control.
         /// </summary>
         /// <remarks>
@@ -78,6 +87,24 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.SqlDataSource sqlArticulationCourses;
 
         /// <summary>
+        /// sqlArticulationStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlArticulationStatus;
+
+        /// <summary>
+        /// sqlRoles control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlRoles;
+
+        /// <summary>
         /// racbAceExhibit control.
         /// </summary>
         /// <remarks>
@@ -96,6 +123,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadAutoCompleteBox racbACECriteria;
 
         /// <summary>
+        /// RadLabel7 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel7;
+
+        /// <summary>
+        /// rcbColleges control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadComboBox rcbColleges;
+
+        /// <summary>
         /// rbSearch control.
         /// </summary>
         /// <remarks>
@@ -112,6 +157,24 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton rbClear;
+
+        /// <summary>
+        /// hfDistrictID control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfDistrictID;
+
+        /// <summary>
+        /// hfCollegeID control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCollegeID;
 
         /// <summary>
         /// hfSubjectFilter control.

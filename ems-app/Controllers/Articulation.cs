@@ -42,6 +42,40 @@ namespace ems_app.Controllers
             }
         }
 
+        public static int AddArticulation(int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, string criteria, string criteriaID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("AddArticulationStudent", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@outline_id", outline_id));
+                    cmd.Parameters.Add(new SqlParameter("@AceID", ace_id));
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", team_revd));
+                    cmd.Parameters.Add(new SqlParameter("@Title", title));
+                    cmd.Parameters.Add(new SqlParameter("@notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@Justification", justification));
+                    cmd.Parameters.Add(new SqlParameter("@ArticulationOfficerNotes", articulation_officer_notes));
+                    cmd.Parameters.Add(new SqlParameter("@recommendation", recommendation));
+                    cmd.Parameters.Add(new SqlParameter("@ArticulationType", articulation_type));
+                    cmd.Parameters.AddWithValue("@UserID", user_id);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    cmd.Parameters.AddWithValue("@haveAdditionalCriteria", have_additional_criteria);
+                    cmd.Parameters.AddWithValue("@SourceID", source_id);
+                    cmd.Parameters.AddWithValue("@Implemented", implemented);
+                    cmd.Parameters.AddWithValue("@ExhibitID", exhibit_id);
+                    cmd.Parameters.AddWithValue("@Criteria", criteria);
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteriaID);
+                    cmd.Parameters.Add("@Id", SqlDbType.Int);
+                    cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
+                    cmd.ExecuteReader();
+                    int id = Convert.ToInt32(cmd.Parameters["@Id"].Value);
+                    return id;
+                }
+            }
+        }
+
         public static int AddNewArticulation(int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -173,16 +207,21 @@ namespace ems_app.Controllers
             int exists = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand cmd = connection.CreateCommand();
+
                 connection.Open();
-                try
+                using (SqlCommand cmd = new SqlCommand("CheckExistArticulation", connection))
                 {
-                    cmd.CommandText = string.Format("select [dbo].[CheckArticulationExist] ({0},'{1}','{2}');", outline_id, ace_id, team_revd);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@outline_id", outline_id));
+                    cmd.Parameters.Add(new SqlParameter("@AceID", ace_id));
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", team_revd));
+
+                    // @ReturnVal could be any name
+                    var returnParameter = cmd.Parameters.Add("@ReturnVal", SqlDbType.Int);
+                    returnParameter.Direction = ParameterDirection.ReturnValue;
+
+                    cmd.ExecuteNonQuery();
+                    exists = ((int)returnParameter.Value);
                 }
             }
             return exists;
