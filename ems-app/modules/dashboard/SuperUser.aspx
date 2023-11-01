@@ -136,8 +136,8 @@ div.RadListView {
                                                 
                                                 <td class="title">Ambassador Email:</td>
                                                 <td><%# Eval("LEAD_MANAGER_EMAIL") %></td>
-                                                <td class="title">Articulation Officer:</td>
-                                                <td><%# Eval("ARTICULATION_OFFICER") %></td>
+                                                <td class="title">Lead Evaluator Email:</td>
+                                                <td><%# Eval("LEAD_EVALUATOR_EMAIL") %></td>
                                                 <td class="title">Faculty Lead Email:</td>
                                                 <td><%# Eval("FACULTY_LEAD_EMAIL") %></td>
                                                 <td class="title">School Certifying Official Email:</td>
@@ -146,23 +146,23 @@ div.RadListView {
                                             <tr>
                                                 <td class="title"></td>
                                                 <td></td>
-                                                <td class="title">Articulation Officer Email:</td>
-                                                <td><%# Eval("ARTICULATION_OFFICER_EMAIL") %></td>
+                                                <td class="title">Articulation Officer:</td>
+                                                <td><%# Eval("ARTICULATION_OFFICER") %></td>
                                                 <td class="title">Primary Contact:</td>
                                                 <td><%# Eval("PRIMARY_CONTACT") %></td>
-                                                <td class="title"></td>
-                                                <td></td>
+                                                <td class="title">Veteran Rep:</td>
+                                                <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION") %></td>
                                             </tr>
                                             <tr>
                                                 
                                                 <td class="title"></td>
                                                 <td></td>
-                                                <td class="title"></td>
-                                                <td></td>
+                                                <td class="title">Articulation Officer Email:</td>
+                                                <td><%# Eval("ARTICULATION_OFFICER_EMAIL") %></td>
                                                 <td class="title">Primary Contact Email:</td>
                                                 <td><%# Eval("PRIMARY_CONTACT_EMAIL") %></td>
-                                                <td class="title">Veteran Rep:</td>
-                                                <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION") %></td>
+                                                <td class="title">Veteran Rep Email:</td>
+                                                <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %></td>
                                             </tr>
                                             <tr>
                                                 <td class="title">College President:</td>

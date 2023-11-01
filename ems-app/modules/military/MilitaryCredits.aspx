@@ -69,7 +69,7 @@
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom:40px;">
-        <h1 style="padding-bottom:10px;">MAP CPL Summary Report</h1>
+        <h1 style="padding-bottom:10px;">CPL Summary Report</h1>
         <h3 id="hCollegeName" runat="server">College: </h3>
     </div>
     <div id="section-to-print">

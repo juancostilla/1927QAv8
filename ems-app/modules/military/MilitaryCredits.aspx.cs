@@ -157,7 +157,7 @@ namespace ems_app.modules.military
                                "INNER JOIN tblSubjects as s on s.subject_id = c.subject_id \n" + 
                                "INNER JOIN Stages as st on a.ArticulationStage = st.id and st.[Order] = 4 \n" +
                                "INNER JOIN tblLookupUnits u on c.unit_id = u.unit_id \n" +
-                               "WHERE v.veteranid = @VeteranID and s.subject not in ('HES', 'MIL-CRE', 'MIL-SD', 'MIL-PE') and a.Articulate = 1";
+                               "WHERE v.veteranid = @VeteranID and s.subject not in ('HES', 'CPL', 'MIL-SD', 'MIL-PE') and a.Articulate = 1";
                 SqlCommand command = new SqlCommand(query, connection);
 
                 command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
@@ -189,7 +189,7 @@ namespace ems_app.modules.military
                                "INNER JOIN tblSubjects as s on s.subject_id = c.subject_id \n" +
                                "INNER JOIN Stages as st on a.ArticulationStage = st.id and st.[Order] = 4 \n" +
                                "INNER JOIN tblLookupUnits u on c.unit_id = u.unit_id \n" +
-                               "WHERE v.veteranid = @VeteranID and s.subject in ('HES', 'MIL-CRE', 'MIL-SD', 'MIL-PE') and a.Articulate = 1";
+                               "WHERE v.veteranid = @VeteranID and s.subject in ('HES', 'CPL', 'MIL-SD', 'MIL-PE') and a.Articulate = 1";
                 SqlCommand command = new SqlCommand(query, connection);
 
                 command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
@@ -256,7 +256,7 @@ namespace ems_app.modules.military
             if (!result.HasErrors)
             {
                 Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), "MilitaryCredits.pdf");
-                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@militaryarticulationplatform.org", txtSendEmail.Text, "", true, att))
+                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";
                     rnMessages.Show();

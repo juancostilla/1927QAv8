@@ -3336,6 +3336,74 @@
             </summary>
             <param name="extraData">Extra field data.</param>
         </member>
+        <member name="T:Telerik.Windows.Zip.EncryptionAlgorithmType">
+            <summary>
+            Represents identifier of the encryption algorithm described in the
+            ZIP File Format Specification v6.3.3, #7.2.3.2.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Unknown">
+            <summary>
+            Unknown algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Des">
+            <summary>
+            DES algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Rc2Old">
+            <summary>
+            RC2 algorithm.
+            The version needed to extract up to 5.2.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.TripleDes168">
+            <summary>
+            3DES 168 bit algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.TripleDes112">
+            <summary>
+            3DES 112 bit algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Aes128">
+            <summary>
+            AES 128 bit algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Aes192">
+            <summary>
+            AES 192 bit algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Aes256">
+            <summary>
+            AES 256 bit algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Rc2">
+            <summary>
+            RC2 algorithm.
+            The version needed to extract 5.2 and higher.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Blowfish">
+            <summary>
+            Blowfish algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Twofish">
+            <summary>
+            Twofish algorithm.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Zip.EncryptionAlgorithmType.Rc4">
+            <summary>
+            RC4 algorithm.
+            </summary>
+        </member>
         <member name="T:Telerik.Windows.Zip.ExtraFieldBase">
             <summary>
             Represents base class for extra field described in the

@@ -1,4 +1,5 @@
 ﻿
+using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ using System.IO.Pipes;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 
@@ -35,7 +37,7 @@ namespace ems_app.modules.cpl
                     ShowExhibit(Request["ID"]);
                     if (Request["success"] != null)
                     {
-                        rnLiteral.Text = $"CPL Exhibit { rtAceID.Text } Successfully saved.";
+                        rnLiteral.Text = $"CPL Exhibit {rtAceID.Text} Successfully saved.";
                         rnMessage.Show();
                     }
                     if (Request["ReadOnly"] != null)
@@ -64,7 +66,7 @@ namespace ems_app.modules.cpl
                             }
                         }
                     }
-                    if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
+                    if (Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
                     {
                         ShowSuperUser();
                     }
@@ -213,6 +215,7 @@ namespace ems_app.modules.cpl
             rcbCPLType.CssClass = "dropdownLightYellow";
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
+            divCPLStatus.Style["display"] = "none";
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
@@ -307,7 +310,7 @@ namespace ems_app.modules.cpl
             {
                 connection.Open();
 
-                using (SqlCommand cmd = new SqlCommand("DeleteCreditRecommendation", connection))
+                using (SqlCommand cmd = new SqlCommand("DeleteCPLCreditRecommendation", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add(new SqlParameter("@CriteriaID", criteria_id));
@@ -534,8 +537,7 @@ namespace ems_app.modules.cpl
             }
         }
 
-
-        protected void rbUpdate_Click(object sender, EventArgs e)
+        private void SaveChanges()
         {
             if (hfExhibitID.Value == "0")
             {
@@ -543,7 +545,7 @@ namespace ems_app.modules.cpl
                 Save();
                 if (hfExhibitID.Value == "-1")
                 {
-                    rnLiteral.Text = $"CPL Exhibit {ViewState["NewAceID"]} already exists.";
+                    rnLiteral.Text = $"MAP Exhibit {ViewState["NewAceID"]} already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                     rnMessage.Show();
                 }
                 else
@@ -552,7 +554,7 @@ namespace ems_app.modules.cpl
                     Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
                 }
             }
-            else 
+            else
             {
                 ViewState["ExhibitFound"] = UpdateCPLExhibit().ToString();
                 UpdateCollaborative();
@@ -563,7 +565,8 @@ namespace ems_app.modules.cpl
                     rgEvidenceCompetency.DataBind();
                     rnLiteral.Text = "CPL Exhibit Successfully Updated.";
                     rnMessage.Show();
-                } else
+                }
+                else
                 {
                     var url = $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
                     rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
@@ -572,16 +575,16 @@ namespace ems_app.modules.cpl
                 }
             }
         }
+        protected void rbUpdate_Click(object sender, EventArgs e)
+        {
+            SaveChanges();
+        }
 
         protected void rgCreditRecommendations_ItemDeleted(object sender, GridDeletedEventArgs e)
         {
             GetExhibit(hfExhibitID.Value);
         }
 
-        protected void rgCreditRecommendations_ItemUpdated(object sender, GridUpdatedEventArgs e)
-        {
-            GetExhibit(hfExhibitID.Value);
-        }
 
         protected void rgCPLExhibitDocs_ItemCommand(object sender, GridCommandEventArgs e)
         {
@@ -767,7 +770,7 @@ namespace ems_app.modules.cpl
                 var result = DeleteCreditRecommendation(id);
                 if (result == 0)
                 {
-                    rnLiteral.Text = "There are articulation related to this Credit Recommendation.";
+                    rnLiteral.Text = "There are articulations related to this Credit Recommendation.";
                 }
                 else
                 {
@@ -805,18 +808,10 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
+            SaveChanges();
         }
 
-        protected void rgCreditRecommendations_ItemDataBound(object sender, GridItemEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-            if (e.Item is GridDataItem)
-            {
-                GridDataItem dataBoundItem = e.Item as GridDataItem;
-                dataBoundItem["Notes"].ToolTip = "Enter any detail that might be used for this credit recommendation";
-            }
-
-        }
+        
 
         public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
         {
@@ -873,7 +868,7 @@ namespace ems_app.modules.cpl
                 rnMessage.Title = "Exhibit New Version";
                 if (id == 0)
                 {
-                    rnLiteral.Text = $"Exhibit already exists.";
+                    rnLiteral.Text = $"Exhibit already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                 }
                 else
                 {
@@ -902,7 +897,7 @@ namespace ems_app.modules.cpl
                 rnMessage.Title = "Exhibit Revision";
                 if (id == 0)
                 {
-                    rnLiteral.Text = $"Exhibit already exists.";
+                    rnLiteral.Text = $"Exhibit already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                 }
                 else
                 {
@@ -922,6 +917,54 @@ namespace ems_app.modules.cpl
                 rnMessage.Show();
             }
         }
+        protected void rgCreditRecommendations_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                RadEditor txt = (RadEditor)item["Notes"].Controls[0];
+                txt.Width = Unit.Pixel(500);
+                txt.BackColor = System.Drawing.Color.LightYellow;
+                txt.Attributes.Add("placeholder", "Enter any detail that might be used for this credit recommendation");
+                TextBox criteria = (TextBox)item["Criteria"].Controls[0];
+                criteria.Width = Unit.Pixel(500);
+                criteria.BackColor = System.Drawing.Color.LightYellow;
+            }
+        }
 
+        protected void rgEvidenceCompetency_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                TextBox txt = (TextBox)item["Notes"].Controls[0];
+                txt.Width = Unit.Pixel(500);
+                txt.Attributes.Add("placeholder", "Add notes here");
+                txt.BackColor = System.Drawing.Color.LightYellow;
+                RadComboBox combo = (RadComboBox)item["ExhibitEvidenceID"].Controls[0];
+                combo.Width = Unit.Pixel(525);
+                combo.BackColor = System.Drawing.Color.LightYellow;
+                CheckBox check = (CheckBox)item["ActiveCurrent"].Controls[0];
+                check.LabelAttributes.Add("background-color", "yellow");
+                check.BackColor = System.Drawing.Color.LightYellow;
+            }
+        }
+
+        protected void rgRubricItems_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                TextBox txt = (TextBox)item["Rubric"].Controls[0];
+                txt.Width = Unit.Pixel(500);
+                txt.BackColor = System.Drawing.Color.LightYellow;
+                RadNumericTextBox score = (RadNumericTextBox)item["ScoreRange"].Controls[0];
+                score.Width = Unit.Pixel(100);
+                score.BackColor = System.Drawing.Color.LightYellow;
+                RadNumericTextBox minScore = (RadNumericTextBox)item["MinScore"].Controls[0];
+                minScore.Width = Unit.Pixel(100);
+                minScore.BackColor = System.Drawing.Color.LightYellow;
+            }
+        }
     }
 }

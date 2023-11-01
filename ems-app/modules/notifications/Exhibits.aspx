@@ -1,5 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Exhibits.aspx.cs" Inherits="ems_app.modules.notifications.Exhibits" %>
 
+<%@ Register Src="~/UserControls/ExhibitInformation.ascx" TagPrefix="uc" TagName="OccupationInformation" %>
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -64,7 +66,7 @@
                 </asp:SqlDataSource>
                 <asp:Repeater ID="rptExhibits" runat="server" DataSourceID="sqlExhibits">
                     <ItemTemplate>
-                        <div class="col-4">
+                         <div class="col-md-4">
                             <div class="card" style="width:100%">
                                 <div class="card-header">
                                     <!--Ace ID : <%# Eval("AceID") %> Team Revd : <%# Eval("TeamRevd") %> Exhibit Date : <%# Eval("ExhibitDate") %>-->
@@ -73,12 +75,18 @@
                               <div class="card-body">
                                 <p class="card-text"><%# Eval("ExhibitDisplay") %></p>
                               </div>
+
+                         <div class="credit-recommendations-area col-md-12 col-sm-12 col-xs-12">
+                            <uc:OccupationInformation ID="OccupationInformationControl" runat="server"></uc:OccupationInformation>
+                         </div>
+
                             </div>
                                 <asp:Label Visible="false" runat="server" ID="Label2" Text='<%# Eval("ExhibitDisplay") %>' />
                         </div>
                     </ItemTemplate>
                 </asp:Repeater>
             </div>
+
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>

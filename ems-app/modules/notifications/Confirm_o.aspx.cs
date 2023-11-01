@@ -71,6 +71,9 @@ namespace ems_app.modules.notifications
             string AceID = Decrypt(Request["AceID"]);
             string TeamRevd = Decrypt(Request["TeamRevd"]);
             string ActionTaken = Decrypt(Request["ActionTaken"]);
+            string Criteria = Decrypt(Request["Criteria"]);
+
+
 
             if (!IsPostBack)
             {
@@ -119,7 +122,10 @@ namespace ems_app.modules.notifications
                             hfArticulations.Value = row["Articulations"].ToString();
                             hfUserID.Value = row["ToUserID"].ToString();
                             hvFromUserCollegeID.Value = row["FromUserCollegeID"].ToString();
-                            lblTitle.InnerText = row["Subject"].ToString();
+                            //lblTitle.InnerText = row["Subject"].ToString();
+                            lblTitle.InnerText = row["Subject"].ToString() + " | ";
+                            lblCriteria.InnerText = Criteria;
+
                         }
                     }
                 }
@@ -251,9 +257,14 @@ namespace ems_app.modules.notifications
                 var articulation_exist = dataBoundItem["ArticulationExists"].Text;
                 HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
                 HyperLink hpAceID = (HyperLink)dataBoundItem.FindControl("hlAceIDExhibit");
-                hp.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{dataBoundItem["Title"].Text}')";
+
+                string textTitle = dataBoundItem["Title"].Text;
+                string textTitleRep = textTitle.Replace('\'', ' ');
+
+                hp.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}',' {textTitleRep} ')";
                 hp.Text = dataBoundItem["Title"].Text;
-                hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{dataBoundItem["Title"].Text}')";
+                hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";
+
                 hpAceID.Text = dataBoundItem["AceID"].Text;
 
                 if (hvCollegeID.Value != hvFromUserCollegeID.Value)
