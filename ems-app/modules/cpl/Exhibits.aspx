@@ -49,6 +49,21 @@
             color: #455A64 !important;
             opacity: 1 !important;
         }
+        .RadGrid button, .RadGrid [type="button"] {
+            line-height: 1.42857143em !important;
+            font-weight: 500 !important;
+            border-color: #CFD8DC;
+            color: #455A64;
+            background-color: #f4f7f8;
+            transition: all .2s ease-in-out;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.2);
+            border: none;
+            padding: 5px;
+            text-transform: uppercase;
+        }
+        .reToolBarWrapper {
+            display:block !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -88,7 +103,7 @@
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="fixed bg-white buttons p-3">
-                    <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" OnClientClicking="SaveGrids" AutoPostBack="true">
+                    <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
                     </telerik:RadButton>
                     &nbsp;
                     <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Height="35px" Text='PRINT' />&nbsp;
@@ -170,7 +185,7 @@
                 <div class="col-12 d-flex">
                     <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged"></telerik:RadTextBox>
+                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true"></telerik:RadTextBox>
                 </div>
                 <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
@@ -276,23 +291,24 @@
                             </DeleteParameters>
                         </asp:SqlDataSource>
                         <div class="mt-3 mb-3">
-                            <telerik:RadGrid ID="rgCreditRecommendations" runat="server" CellSpacing="-1" DataSourceID="sqlCreditRecommendations" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" OnItemDeleted="rgCreditRecommendations_ItemDeleted" OnItemUpdated="rgCreditRecommendations_ItemUpdated" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowAutomaticDeletes="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound">
-                                <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
+                            <telerik:RadGrid ID="rgCreditRecommendations" runat="server" CellSpacing="-1" DataSourceID="sqlCreditRecommendations" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" OnItemDeleted="rgCreditRecommendations_ItemDeleted" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowAutomaticDeletes="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound">
+                                <ExportSettings ExportOnlyData="true" FileName="CreditRecommendations" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
                                 </ExportSettings>
                                 <GroupingSettings CaseSensitive="false" />
                                 <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                                     <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                                    <ClientEvents OnRowClick="OnRowClickCreditRecommendations" />
                                 </ClientSettings>
-                                <MasterTableView DataSourceID="sqlCreditRecommendations" DataKeyNames="CriteriaID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditMode="Batch" EditFormSettings-PopUpSettings-Modal="true">
+                                <MasterTableView DataSourceID="sqlCreditRecommendations" DataKeyNames="CriteriaID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" >
                                     <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
                                     <NoRecordsTemplate>
                                         <p>No records to display</p>
                                     </NoRecordsTemplate>
                                     <BatchEditingSettings EditType="Row" />
                                     <Columns>
-                                        <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
+                                        <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" ReadOnly="true">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="" HeaderStyle-Width="80px">
+                                        <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderText="" HeaderStyle-Width="80px" ReadOnly="true">
                                             <ItemTemplate>
                                                 <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='View Stus' CssClass="d-block" />
                                             </ItemTemplate>
@@ -301,13 +317,15 @@
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="700px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ItemStyle-Font-Size="Large" ItemStyle-CssClass="grid-fonts" EmptyDataText="Enter any detail that might be used for this credit recommendation">
-                                        </telerik:GridBoundColumn>
+<%--                                        <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Enter any detail that might be used for this credit recommendation">
+                                        </telerik:GridBoundColumn>--%>
+                                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Notes">
+                                        </telerik:GridHTMLEditorColumn>
                                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                             <HeaderStyle Width="50px" />
                                         </telerik:GridButtonColumn>
                                     </Columns>
-                                    <EditFormSettings EditColumn-ButtonType="FontIconButton" CaptionFormatString="Credit Recommendation: {0}" CaptionDataField="CreditRecommendation" FormCaptionStyle-Font-Bold="true" PopUpSettings-ShowCaptionInEditForm="true" ColumnNumber="2" EditColumn-CancelText="Cancel" EditColumn-UpdateText="Update">
+                                    <EditFormSettings EditColumn-ButtonType="PushButton" CaptionFormatString="Credit Recommendation: {0}" CaptionDataField="CreditRecommendation" FormCaptionStyle-Font-Bold="true" PopUpSettings-ShowCaptionInEditForm="true" ColumnNumber="2" EditColumn-CancelText="Cancel" EditColumn-UpdateText="Save">
                                         <PopUpSettings Height="300px" Modal="True" Width="800px" ScrollBars="None" KeepInScreenBounds="true" OverflowPosition="Center" />
                                     </EditFormSettings>
                                 </MasterTableView>
@@ -361,7 +379,7 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                         <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitEvidence] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-                        <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLEvidenceCompetency] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[CPLEvidenceCompetency] ([ExhibitID] ,[CollegeID] ,[ExhibitEvidenceID], [Notes], [CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@ExhibitEvidenceID , @Notes, @CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLEvidenceCompetency]  SET [ExhibitEvidenceID] = @ExhibitEvidenceID, [Notes] = @Notes, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLEvidenceCompetency] WHERE ID = @ID" DeleteCommandType="Text">
+                        <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLEvidenceCompetency] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[CPLEvidenceCompetency] ([ExhibitID] ,[CollegeID] ,[ExhibitEvidenceID], [Notes], [ActiveCurrent], [CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@ExhibitEvidenceID , @Notes, @ActiveCurrent, @CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLEvidenceCompetency]  SET [ExhibitEvidenceID] = @ExhibitEvidenceID, [Notes] = @Notes, ActiveCurrent = @ActiveCurrent, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLEvidenceCompetency] WHERE ID = @ID" DeleteCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                             </SelectParameters>
@@ -369,6 +387,7 @@
                                 <asp:Parameter Name="ID" Type="Int32" />
                                 <asp:Parameter Name="ExhibitEvidenceID" Type="Int32" />
                                 <asp:Parameter Name="Notes" Type="String" />
+                                <asp:Parameter Name="ActiveCurrent" Type="Boolean" />
                                 <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UpdatedBy" Type="Int32" />
                             </UpdateParameters>
                             <InsertParameters>
@@ -376,37 +395,42 @@
                                 <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                 <asp:Parameter Name="ExhibitEvidenceID" Type="Int32" />
                                 <asp:Parameter Name="Notes" Type="String" />
+                                <asp:Parameter Name="ActiveCurrent" Type="Boolean" />
                                 <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="CreatedBy" Type="Int32" />
                             </InsertParameters>
                             <DeleteParameters>
                                 <asp:Parameter Name="ID" Type="Int32" />
                             </DeleteParameters>
                         </asp:SqlDataSource>
-                        <telerik:RadGrid ID="rgEvidenceCompetency" runat="server" CellSpacing="-1" DataSourceID="sqlCPLEvidenceCompetency" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true">
-                            <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
+                        <telerik:RadGrid ID="rgEvidenceCompetency" runat="server" CellSpacing="-1" DataSourceID="sqlCPLEvidenceCompetency" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" OnItemDataBound="rgEvidenceCompetency_ItemDataBound">
+                            <ExportSettings ExportOnlyData="true" FileName="EvidenceCompetency" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
                             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                                <ClientEvents OnRowClick="OnRowClickEvidence" />
                             </ClientSettings>
-                            <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditMode="Batch" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true">
-                                <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true" ShowSaveChangesButton="false" ShowCancelChangesButton="false"  ShowRefreshButton="false" />
+                            
+                            <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
+                                <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true"  ShowRefreshButton="false" />
                                 <NoRecordsTemplate>
                                     <p>No records to display</p>
                                 </NoRecordsTemplate>
                                 <BatchEditingSettings EditType="Row" />
                                 <Columns>
-                                    <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
+                                    <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
                                         <ColumnValidationSettings EnableRequiredFieldValidation="false">
                                             <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                                         </ColumnValidationSettings>
                                     </telerik:GridDropDownColumn>
-                                    <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes">
+                                    <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Please add notes">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridCheckBoxColumn UniqueName="ActiveCurrent" DataField="ActiveCurrent" HeaderText="Current / Active">                                    </telerik:GridCheckBoxColumn>
                                     <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="70px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                         <HeaderStyle Width="70px" />
+                                        <ItemStyle Width="200px" />
                                     </telerik:GridButtonColumn>
                                 </Columns>
                             </MasterTableView>
@@ -457,21 +481,22 @@
                                 <asp:Parameter Name="ID" Type="Int32" />
                             </DeleteParameters>
                         </asp:SqlDataSource>
-                        <telerik:RadGrid ID="rgRubricItems" runat="server" CellSpacing="-1" DataSourceID="sqlRubricItems" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true">
+                        <telerik:RadGrid ID="rgRubricItems" runat="server" CellSpacing="-1" DataSourceID="sqlRubricItems" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" AllowAutomaticInserts="true" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" OnItemDataBound="rgRubricItems_ItemDataBound">
                             <ExportSettings ExportOnlyData="true" FileName="RubricItems" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
                             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                                <ClientEvents OnRowClick="OnRowClickRubric" />
                             </ClientSettings>
-                            <MasterTableView DataSourceID="sqlRubricItems" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditMode="Batch" CommandItemSettings-AddNewRecordText="Add Rubric Item">
-                                <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true" ShowRefreshButton="false" ShowSaveChangesButton="false" ShowCancelChangesButton="false" />
+                            <MasterTableView DataSourceID="sqlRubricItems" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add Rubric Item">
+                                <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true" ShowRefreshButton="false"  />
                                 <NoRecordsTemplate>
                                     <p>No records to display</p>
                                 </NoRecordsTemplate>
                                 <BatchEditingSettings EditType="Row" />
                                 <Columns>
-                                    <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false">
+                                    <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="Rubric" HeaderText="Rubric Item" DataField="Rubric" UniqueName="Rubric" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                     </telerik:GridBoundColumn>
@@ -580,20 +605,22 @@
         function OnClientFileUploaded(sender, args) {
             $('#btnComple').trigger('click');
         }
-        function SaveGrids(sender, args) {
-            //args.set_cancel(!window.confirm("Are you sure you want to submit the page?"));
-            var grid = $find('<%=rgCreditRecommendations.ClientID%>');
-            if (grid != null) {
-                grid.get_batchEditingManager().saveChanges(grid.get_masterTableView());
-            }                      
-            var gridRubric = $find('<%=rgRubricItems.ClientID%>');
-            if (gridRubric != null) { gridRubric.get_batchEditingManager().saveChanges(gridRubric.get_masterTableView()); }
-            var gridEvidence = $find('<%=rgEvidenceCompetency.ClientID%>');
-            if (gridEvidence != null) { gridEvidence.get_batchEditingManager().saveChanges(gridEvidence.get_masterTableView()); }
-        }
         function OnClientClicked(sender, args) {
             var window = $find('<%=rw_customConfirm.ClientID %>');
                     window.close();
-                }
+        }
+        function OnRowClickCreditRecommendations(sender, eventArgs) {
+            editedRow = eventArgs.get_itemIndexHierarchical();
+            $find("<%= rgCreditRecommendations.ClientID %>").get_masterTableView().editItem(editedRow);
+        }
+        function OnRowClickEvidence(sender, eventArgs) {
+            editedRow = eventArgs.get_itemIndexHierarchical();
+            $find("<%= rgEvidenceCompetency.ClientID %>").get_masterTableView().editItem(editedRow);
+        }
+        function OnRowClickRubric(sender, eventArgs) {
+            editedRow = eventArgs.get_itemIndexHierarchical();
+            $find("<%= rgRubricItems.ClientID %>").get_masterTableView().editItem(editedRow);
+        }
+
     </script>
 </asp:Content>

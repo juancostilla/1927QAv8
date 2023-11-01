@@ -1,9 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="ems_app.Default1" %>
 
 <%@ Register Src="~/UserControls/UnknownOccupationsNotification.ascx" TagPrefix="uc" TagName="UnknownOccupations" %>
-<%@ Register Src="../../UserControls/UI/Favorites.ascx" TagName="Favorites" TagPrefix="uc1" %>
 <%@ Register Src="../../UserControls/CollegeSummary.ascx" TagName="CollegeSummary" TagPrefix="uc2" %>
-<%@ Register Src="../../UserControls/AuditTrail.ascx" TagName="AuditTrail" TagPrefix="uc3" %>
 <%@ Register Src="~/UserControls/CollegeArticulationStats.ascx" TagPrefix="uc" TagName="CollegeArticulationStats" %>
 <%@ Register Src="~/UserControls/QualifiedVetsButtons.ascx" TagPrefix="uc" TagName="QualifiedVetsButtons" %>
 <%@ Register Src="~/UserControls/TopCollegeArticulations.ascx" TagPrefix="uc" TagName="TopCollegeArticulations" %>
@@ -414,7 +412,7 @@
                                         </GroupByExpressions>
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
-                                            <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="70px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false" ItemStyle-CssClass="row-buttons">
+                                            <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="75px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false" ItemStyle-CssClass="row-buttons">
                                                 <ItemTemplate>
                                                     <asp:LinkButton runat="server" ToolTip="Edit Articulation" CommandName="EditNotes" ID="btnEditNotes" Text='View Details ' CssClass="d-block" />
                                                     <asp:LinkButton runat="server" ToolTip="Audit Trail" CommandName="Audit" ID="btnAuditTrail" Text='Audit Trail' CssClass="d-block" />

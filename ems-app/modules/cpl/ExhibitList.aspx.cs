@@ -35,6 +35,7 @@ namespace ems_app.modules.cpl
 
                 RadGrid grid = (RadGrid)sender;
                 GridDataItem itemDetail = e.Item as GridDataItem;
+
                 if (e.CommandName == "EditExhibit")
                 {
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}";
@@ -116,6 +117,7 @@ namespace ems_app.modules.cpl
                 LinkButton btnView = e.Item.FindControl("btnView") as LinkButton;
                 LinkButton btnEdit = e.Item.FindControl("btnEdit") as LinkButton;
                 LinkButton btnDelete = e.Item.FindControl("btnDelete") as LinkButton;
+                LinkButton btnPrint = e.Item.FindControl("btnPrint") as LinkButton;
                 btnClone.Visible = false;
                 btnView.Visible = false;
                 if (dataBoundItem["CollegeID"].Text != Session["CollegeID"].ToString())
@@ -128,7 +130,8 @@ namespace ems_app.modules.cpl
                 btnClone.Enabled = false;
 
                 int id = Convert.ToInt32(dataBoundItem["ID"].Text);
-
+                var url = $"'../reports/CPLExhibits.aspx?ExhibitID={id}&CollegeID={hfCollegeID.Value}'";
+                btnPrint.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
                 GridNestedViewItem nestedViewItem = (GridNestedViewItem)dataBoundItem.ChildItem;
                 if (nestedViewItem != null)
                 {

@@ -15,6 +15,9 @@ using System.Web.UI.HtmlControls;
 using DocumentFormat.OpenXml.Wordprocessing;
 using CheckBox = System.Web.UI.WebControls.CheckBox;
 using GridColumn = Telerik.Web.UI.GridColumn;
+using Microsoft.VisualBasic.FileIO;
+using static ems_app.modules.military.VeteranManagement;
+using System.Text;
 
 namespace ems_app.modules.military
 {
@@ -22,6 +25,14 @@ namespace ems_app.modules.military
     {
         NORCODataContext norco_db = new NORCODataContext();
         int _VeteranID = 0;
+        public class ExhibitInfo
+        {
+            public int ExhibitID { get; set; }
+            public string AceID { get; set; }
+            public DateTime TeamRevd { get; set; }
+            public String StartDate { get; set; }
+            public String EndDate { get; set; }
+        }
         protected void Page_Load(object sender, EventArgs e)
         {
 			if (!IsPostBack)
@@ -29,6 +40,10 @@ namespace ems_app.modules.military
                 Session["PotentialStudent"] = 0;
                 Session["CPLSearchUpload"] = 0;
                 //Session["_CreditRecommendation"] = string.Empty;
+                ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
+                ucUploadStudents.DeleteAndReplaceWarning = false;
+                pnlUpload.Style["Display"] = "none";
+                rbCloseUpload.Visible = false;
             } 
         }
 
@@ -64,6 +79,7 @@ namespace ems_app.modules.military
 
         protected void btnCompleteUpload_Click(object sender, EventArgs e)
         {
+            //COMMENTED STUDENT INTAKE
             int JstUploadCount = 0;
             int JstProcessCount = 0;
             int JstErrorCount = 0;
@@ -72,12 +88,12 @@ namespace ems_app.modules.military
             string msg = "";
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
-			List<string> veteransWithImages = new List<string>();
+            List<string> veteransWithImages = new List<string>();
             List<string> veteransWithErrors = new List<string>();
             List<string> veteransSuccessful = new List<string>();
 
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
-			List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> ();																															 
+            List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
             try
             {
                 if (AsyncUpload1.UploadedFiles.Count > 0)
@@ -113,32 +129,32 @@ namespace ems_app.modules.military
                                         veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
                                     }
                                     if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
-										{
-											crs = pdfreader.SummaryCourseList;
-											AddVeteran(pdfreader);
-											LoadACECourses(crs);
-											LoadCreditRecommendations(crs);
-											jstLooksGood = true;
-											JstProcessCount += 1;
-                                            veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                            //veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - " + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs");
-                                        }
-                                        else
-                                        {
-                                            JstErrorCount += 1;
-                                            //errors.Add(uploadedFile.GetName()); // 2022-11-28
-                                            //    DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
-                                            //}
-                                            veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
-                                        }
+                                    {
+                                        crs = pdfreader.SummaryCourseList;
+                                        AddVeteran(pdfreader);
+                                        LoadACECourses(crs);
+                                        LoadCreditRecommendations(crs);
+                                        jstLooksGood = true;
+                                        JstProcessCount += 1;
+                                        veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        //veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - " + crs.Sum(x => x.CreditRecommendations.Count).ToString() + " Uploaded Credit Recs");
+                                    }
+                                    else
+                                    {
+                                        JstErrorCount += 1;
+                                        //errors.Add(uploadedFile.GetName()); // 2022-11-28
+                                        //    DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
+                                        //}
+                                        veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
+                                    }
                                     //}
-                                   // else
-                                   // {
-                                   //     veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-																						 
-																																																																						 
-										   
-                                   //}
+                                    // else
+                                    // {
+                                    //     veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+
+
+
+                                    //}
                                 }
                                 catch (Exception ex)
                                 {
@@ -154,10 +170,10 @@ namespace ems_app.modules.military
                             {
                                 byte[] fileByes;
                                 Stream outStream;
-								// Load the credit recs into a string List<> once for faster lookups
+                                // Load the credit recs into a string List<> once for faster lookups
                                 // and to pass into TelerikPDF without needing a reference to our entities
                                 List<string> creditRecommendations = new List<string>();
-                                foreach ( ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
+                                foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
                                 {
                                     foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
                                     {
@@ -228,19 +244,19 @@ namespace ems_app.modules.military
                     rnStudentIntake.Text = "";
                     rgStudents.DataBind();
 
-                    if (JstProcessCount > 0 )
-                    {  
+                    if (JstProcessCount > 0)
+                    {
                         if (JstProcessCount == 1)
                         {
                             rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File was loaded successfully.</strong><br/>" +
-                            $"{ string.Join(";<br/> ", veteransSuccessful)}";
+                            $"{string.Join(";<br/> ", veteransSuccessful)}";
                             //rnStudentIntake.Text += $" <br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                         }
                         else
                         {
                             rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST Files were loaded successfully.</strong><br/>" +
-                            $"{ string.Join(";<br/> ", veteransSuccessful)}";
+                            $"{string.Join(";<br/> ", veteransSuccessful)}";
                             //rnStudentIntake.Text += $" <br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                         }
@@ -251,7 +267,7 @@ namespace ems_app.modules.military
                         if (JstErrorCount == 1)
                         {
                             rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST File had an error and was not uploaded and a student profile was not created.</strong><br/> " +
-                            $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            $"{string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/>There are two options for this student:";
                             rnStudentIntake.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                             rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
@@ -260,12 +276,12 @@ namespace ems_app.modules.military
                         else
                         {
                             rnStudentIntake.Text += $"<br/><br/> <strong> {JstErrorCount.ToString()} JST Files had errors and were not uploaded and student profiles were not created.</strong><br/> " +
-                            $"{ string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
+                            $"{string.Join(";<br/> ", veteransWithErrors)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/>There are two options for these students:";
                             rnStudentIntake.Text += $" <br/> 1.	Upload other PDF versions of the JST's (see " + link + " to obtain a JST).";
                             rnStudentIntake.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the students; Click on the pencil icon to edit the student records; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary pages.";
                         }
-                                
+
                     }
 
                     if (images.Count > 0)
@@ -299,12 +315,12 @@ namespace ems_app.modules.military
                         rnStudentIntake.Text += $" <br/><br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                     }
 
-                        // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
+                    // 2022-11-28 - I'm not sure why this is here below. Maybe you don't have it in your code.
 
-                        //{
-                        //    msg += "It looks like you are attempting to create a duplicate student record.";   
-                        //}   
-                        rgStudents.Rebind();
+                    //{
+                    //    msg += "It looks like you are attempting to create a duplicate student record.";   
+                    //}   
+                    rgStudents.Rebind();
                     rgCreditRecommendations.Rebind();
                     rnStudentIntake.Show();
                 }
@@ -646,6 +662,16 @@ namespace ems_app.modules.military
 
         protected void rgStudents_ItemDataBound(object sender, GridItemEventArgs e)
         {
+            if (e.Item is GridFilteringItem)
+            {
+                GridFilteringItem filteringItem = (GridFilteringItem)e.Item;
+                DropDownList ddl = filteringItem.FindControl("RadComboBoxCPLType") as DropDownList;
+
+                if (ddl != null)
+                {
+                    ddl.SelectedValue = hfCPLType.Value;
+                }
+            }
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataItem = (GridDataItem)e.Item;
@@ -783,5 +809,343 @@ namespace ems_app.modules.military
             rgStudents.DataBind();
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
         }
+
+        //BATCH UPLAOD
+        private bool ValidateHeaders(string[] headerCells, string[] headerColumnNames)
+        {
+            if (headerCells.GetUpperBound(0) < headerColumnNames.GetUpperBound(0))
+            {
+                return false;
+            }
+            for (int i = 0; i < headerColumnNames.Length; i++)
+            {
+                if (headerCells[i].ToLower() != headerColumnNames[i].ToLower())
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        public static int CheckVeteranExists(string first_name, string last_name,  int college_id)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT id FROM Veteran WHERE FirstName = @FirstName AND LastName = @LastName AND CollegeID = @CollegeID) THEN (SELECT id FROM Veteran WHERE FirstName = @FirstName AND LastName = @LastName AND CollegeID = @CollegeID) ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@FirstName", first_name);
+                    cmd.Parameters.AddWithValue("@LastName", last_name);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    result = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        public static int CheckVeteranExhibitExists(int exhibit_id, int veteran_id)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = {veteran_id} AND ExhibitID = {exhibit_id}) THEN 1 ELSE 0 END AS Result;";
+                    result = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        public static ExhibitInfo GetExhibitInfo(string map_id, int college_id)
+        {
+            ExhibitInfo result = null;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    //cmd.CommandText = $"SELECT TOP 1 ID, AceID, TeamRevd, ISNULL(convert(varchar(20),StartDate,120),'') StartDate, ISNULL(convert(varchar(20),EndDate,120),'') EndDate FROM ACEExhibit WHERE AceID = '{map_id}' AND ( CollegeID IS NULL OR CollegeID = {college_id} ) ORDER BY EndDate DESC;";
+                    cmd.CommandText = $"SELECT TOP 1 ID, AceID, TeamRevd, ISNULL(convert(varchar(20),StartDate,120),'') StartDate, ISNULL(convert(varchar(20),EndDate,120),'') EndDate FROM ACEExhibit WHERE AceID = '{map_id}' AND Status = 0 ORDER BY StartDate DESC;";
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            if (reader.HasRows)
+                            {
+                                result = new ExhibitInfo
+                                {
+                                    ExhibitID = reader.GetInt32(0),
+                                    AceID = reader.GetString(1),
+                                    TeamRevd = reader.GetDateTime(2),
+                                    StartDate = reader.GetString(3),
+                                    EndDate = reader.GetString(4)
+                                };
+                            }
+                        } 
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+
+        public static int GetExhibitID(string map_id, int college_id)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT TOP 1 ISNULL(ID,0) FROM ACEExhibit WHERE AceID = '{map_id}' AND ( CollegeID IS NULL OR CollegeID = {college_id} ) ORDER BY EndDate DESC;";
+                    result = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+        public static int AddVeteran(string first_name, string middle_name, string last_name, string student_id, string mobile_phone, string email, int service_id, int origin_id, int? cpl_status, string transfer_destination, int college_id, int created_by, string notes)
+        {
+            int id = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("AddVeteran", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@FirstName", first_name));
+                    cmd.Parameters.Add(new SqlParameter("@MiddleName", middle_name));
+                    cmd.Parameters.Add(new SqlParameter("@LastName", last_name));
+                    cmd.Parameters.Add(new SqlParameter("@StudentID", student_id));
+                    cmd.Parameters.Add(new SqlParameter("@MobilePhone", mobile_phone));
+                    cmd.Parameters.Add(new SqlParameter("@Email", email));
+                    cmd.Parameters.Add(new SqlParameter("@ServiceID", service_id));
+                    cmd.Parameters.Add(new SqlParameter("@OriginID", origin_id));
+                    cmd.Parameters.Add(new SqlParameter("@CPLStatusID", cpl_status));
+                    cmd.Parameters.Add(new SqlParameter("@TransferDestination", transfer_destination));
+                    cmd.Parameters.Add(new SqlParameter("@CollegeID", college_id));
+                    cmd.Parameters.Add(new SqlParameter("@CreatedBy", created_by));
+                    cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                    outParm.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(outParm);
+                    cmd.ExecuteNonQuery();
+                    id = Convert.ToInt32(outParm.Value);
+                }
+                return id;
+            }
+        }
+        public static int AddVeteranExhibit(string map_id, DateTime teamr_revd, DateTime? start_date, DateTime? end_date, int veteran_id, int exhibit_id, int college_id)
+        {
+            int id = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("AddVeteranACECourseManually", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@AceID", map_id));
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", teamr_revd));
+                    cmd.Parameters.Add(new SqlParameter("@StartDate", start_date));
+                    cmd.Parameters.Add(new SqlParameter("@EndDate", end_date));
+                    cmd.Parameters.Add(new SqlParameter("@VeteranID", veteran_id));
+                    cmd.Parameters.Add(new SqlParameter("@ExhibitID", exhibit_id));
+                    cmd.Parameters.Add(new SqlParameter("@CollegeID", college_id));
+                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                    outParm.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(outParm);
+                    cmd.ExecuteNonQuery();
+                    id = Convert.ToInt32(outParm.Value);
+                }
+                return id;
+            }
+        }
+        protected void UploadStudents_FileUploaded(object sender, EventArgs e)
+        {
+            try
+            {
+                var file = ((FileUploadedEventArgs)e).File;
+                string csvPath = Server.MapPath("~/UploadedFiles/") + file.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + file.GetExtension();
+                file.SaveAs(csvPath);
+                var veteran_id = 0;
+                int student_added = 0;
+                int student_found = 0;
+                int exhibit_added = 0;
+                int exhibit_not_found = 0;
+
+                Dictionary<string, int> columns = new Dictionary<string, int>();
+                columns.Add("LastName", 0);
+                columns.Add("FirstName", 1);
+                columns.Add("StudentID", 2);
+                columns.Add("Email", 3);
+                columns.Add("Phone", 4);
+                columns.Add("Service", 5);
+                columns.Add("MAPID", 6);
+                columns.Add("CPLType", 7);
+
+                var notMatched = new StringBuilder();
+                using (TextFieldParser parser = new TextFieldParser(csvPath))
+                {
+                    parser.TextFieldType = FieldType.Delimited;
+                    parser.SetDelimiters(",");
+                    int i = 1;
+                    while (!parser.EndOfData)
+                    {
+                        string[] cells = parser.ReadFields();
+                        // validate header row
+                        if (i == 1)
+                        {
+                            if (!ValidateHeaders(cells, columns.Keys.ToArray()))
+                            {
+                                ucUploadStudents.ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                                return;
+                            }
+                            i++;
+                            continue;
+                        }
+                        var map_id = cells[columns["MAPID"]];
+                        var email = cells[columns["Email"]];
+                        var last_name = cells[columns["LastName"]];
+                        var first_name = cells[columns["FirstName"]];
+                        var student_id = cells[columns["StudentID"]];
+                        var phone = cells[columns["Phone"]];
+                        DateTime? start_date = null;
+                        DateTime? end_date = null;
+                        var veteran_exists = CheckVeteranExists(first_name, last_name, Convert.ToInt32(Session["CollegeID"]));
+                        if (veteran_exists == 0)
+                        {
+                            veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, 7, 1, null, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), string.Empty);
+                            student_added++;
+                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+
+                            if (exhibitInfo != null)
+                            {
+                                if (exhibitInfo.StartDate != "")
+                                {
+                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+                                }
+                                if (exhibitInfo.EndDate != "")
+                                {
+                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
+                                }
+                                else
+                                {
+                                    end_date = null;
+                                }
+                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_id);
+                                if (veteran_exhibit_exists == 0)
+                                {
+                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_id, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+                                    exhibit_added++;
+                                }
+                            }
+                            else
+                            {
+                                exhibit_not_found++;
+                            }
+                        }
+                        else
+                        {
+                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+                            if (exhibitInfo != null)
+                            {
+                                if (exhibitInfo.StartDate != "")
+                                {
+                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+                                }
+                                if (exhibitInfo.EndDate != "")
+                                {
+                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
+                                }
+                                else
+                                {
+                                    end_date = null;
+                                }
+                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_exists);
+                                if (veteran_exhibit_exists == 0)
+                                {
+                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_exists, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+                                    exhibit_added++;
+                                }
+                            }
+                            else
+                            {
+                                exhibit_not_found++;
+                            }
+                        }
+                        i++;
+                    }
+                }
+                if (student_added > 0 || student_found > 0 || exhibit_added > 0 || exhibit_not_found > 0)
+                {
+                    notMatched.AppendLine($"- {student_added} Students were added susccessfuly");
+                    notMatched.AppendLine($"- {student_found} Students already exists in MAP");
+                    notMatched.AppendLine($"- {exhibit_added} Exhibits were added successfuly");
+                    notMatched.AppendLine($"- {exhibit_not_found} Exhibits do not exists in MAP");
+                    ucUploadStudents.WarningMessage = "<h3>Summary : </h3>" + notMatched.ToString();
+                }
+                ucUploadStudents.SuccessMessage = "Your upload has completed.";
+                File.Delete(csvPath);
+                rgStudents.DataBind();
+            }
+            catch (Exception ex)
+            {
+                ucUploadStudents.ErrorMessage = "The following error occurred: " + ex.Message;
+            }
+        }
+
+        protected void rbUpload_Click(object sender, EventArgs e)
+        {
+            pnlUpload.Style["Display"] = "block";
+            rbCloseUpload.Visible = true;
+            //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+        }
+
+        protected void rbCloseUpload_Click(object sender, EventArgs e)
+        {
+            pnlUpload.Style["Display"] = "none";
+            rbCloseUpload.Visible = false;
+        }
+        //BATCH UPLOAD
+
+        protected void ddlCreditType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RadComboBox ddl = (RadComboBox)sender;
+            string selectedValue = ddl.SelectedValue;
+
+            if (selectedValue == "%") // If "All" is selected
+            {
+                hfCPLType.Value = string.Empty;
+            }
+            else
+            {
+                hfCPLType.Value = selectedValue;
+            }
+            sqlVeteran.DataBind();
+        }
+
     }
 }

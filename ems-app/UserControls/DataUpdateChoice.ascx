@@ -28,7 +28,7 @@
     </div>
 </asp:Panel>
 <asp:Panel runat="server" id="pnlIntegration" Visible="false" CssClass="mt-2 ms-2">
-    <p><b>To set up connectivity from MAP to your curriculum system, please submit a ticket through the MAP Portal here: </b><a href="http://help.militaryarticulationplatform.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a></p>
+    <p><b>To set up connectivity from MAP to your curriculum system, please submit a ticket through the MAP Portal here: </b><a href="http://help.mappingarticulatedpathways.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a></p>
 </asp:Panel>
 
 <script type="text/javascript">

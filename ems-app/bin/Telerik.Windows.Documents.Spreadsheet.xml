@@ -19526,102 +19526,6 @@
             <param name="format">The format.</param>
             <returns></returns>
         </member>
-        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.DocumentChartFactory">
-            <summary>
-            Provides methods for creation of DocumentChart object.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.DocumentChartFactory.CreateChartFromRangeOfType(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation,Telerik.Windows.Documents.Model.Drawing.Charts.ChartType[])">
-            <summary>
-            Creates a DocumentChart with structure based on the passed data.
-            </summary>
-            <param name="worksheet">The worksheet containing the chart data.</param>
-            <param name="initialRange">The range containing the chart data.</param>
-            <param name="seriesOrientation">A value indicating whether the series of the chart will refer to vertical or horizontal ranges or it will be determined automatically.</param>
-            <param name="chartTypes">The types of chart that will be created. Passing more than one type will create a combo chart.</param>
-            <returns>The result DocumentChart object.</returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.RangeChartParser.TryGetDataRangeFromDataPositioning(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Spreadsheet.Model.CellRange@)">
-            <summary>
-            This method looks for an empty range at the top left part of the range. If the top left cell is empty, it first goes along the top row,
-            to try and find the end of the empty range. If it finds non-empty cell, it concludes that this is the start of the top title range and the 
-            left title range starts from the second row below. If the entire first row is empty, it repeats the same along the first column. If the entire
-            first row and first column are empty, the first row and column are considered to be the title ranges.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.RangeChartParser.GetDataRangeFromContent(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange)">
-            <summary>
-            The range will be divided into a data range and "titles" ranges, starting from the bottom right cell and working our way to the top and left. The titles part contain the
-            ranges for the categories and the series titles. Where the data range ends is determined by going along the bottom row in a right-to-left direction and finding the first cell
-            that is considered title cell (that is, non-data). These are cells containing text or dates, in the case when the bottom right cell is not a date. If the bottom right cell
-            contains a date, dates are considered part of the value range.
-            </summary>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation">
-            <summary>
-            Represents the possible orientation of the series of a chart in a cell range.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Automatic">
-            <summary>
-            Denotes automatic orientation. The series direction will be determined according to the data.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Vertical">
-            <summary>
-            Denotes the vertical orientation.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Horizontal">
-            <summary>
-            Denotes the horizontal orientation.
-            </summary>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData">
-            <summary>
-            Represents workbook formula chart data. This type of chart data holds a formula which refers to the actual data in a workbook.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.#ctor(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange[])">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData" /> class.
-            </summary>
-            <param name="worksheet">The worksheet the ranges refer to.</param>
-            <param name="ranges">The ranges that refer to the chart data.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.#ctor(Telerik.Windows.Documents.Spreadsheet.Model.Workbook,System.String)">
-            <summary>
-            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData" /> class.
-            </summary>
-            <param name="workbook">The workbook the formula refer to.</param>
-            <param name="formula">The formula which refers to the chart data.</param>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.Workbook">
-            <summary>
-            Gets the workbook that the formula refers to get the chart data.
-            </summary>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.Clone">
-            <summary>
-            Creates a deep copy of the object.
-            </summary>
-            <returns>The deep copy of the object.</returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.EnumerateCellRanges(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet@)">
-            <summary>
-            Enumerates the cell ranges that contain the actual chart data.
-            </summary>
-            <returns>The result cell ranges.</returns>
-            <exception cref="T:System.FormatException">Thrown when the formula referring to the data cannot be parsed to cell ranges.</exception>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.TryEnumerateCellRanges(System.Collections.Generic.IEnumerable{Telerik.Windows.Documents.Spreadsheet.Model.CellRange}@,Telerik.Windows.Documents.Spreadsheet.Model.Worksheet@)">
-            <summary>
-            Enumerates the cell ranges that contain the actual chart data. Returns a value indicating whether the enumeration was successful.
-            </summary>
-            <param name="resultCellRanges">The result cell ranges.</param>
-            <param name="worksheet">The worksheet the cell ranges are located in.</param>
-            <returns>A value indicating whether the ranges have been retrieved.</returns>
-        </member>
         <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.ColumnRange">
             <summary>
             Represents a range of columns.
@@ -20191,6 +20095,102 @@
             <summary>
             Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Spreadsheet.Model.Comments.NoteShape" /> class.
             </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.DocumentChartFactory">
+            <summary>
+            Provides methods for creation of DocumentChart object.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.DocumentChartFactory.CreateChartFromRangeOfType(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation,Telerik.Windows.Documents.Model.Drawing.Charts.ChartType[])">
+            <summary>
+            Creates a DocumentChart with structure based on the passed data.
+            </summary>
+            <param name="worksheet">The worksheet containing the chart data.</param>
+            <param name="initialRange">The range containing the chart data.</param>
+            <param name="seriesOrientation">A value indicating whether the series of the chart will refer to vertical or horizontal ranges or it will be determined automatically.</param>
+            <param name="chartTypes">The types of chart that will be created. Passing more than one type will create a combo chart.</param>
+            <returns>The result DocumentChart object.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.RangeChartParser.TryGetDataRangeFromDataPositioning(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Spreadsheet.Model.CellRange@)">
+            <summary>
+            This method looks for an empty range at the top left part of the range. If the top left cell is empty, it first goes along the top row,
+            to try and find the end of the empty range. If it finds non-empty cell, it concludes that this is the start of the top title range and the 
+            left title range starts from the second row below. If the entire first row is empty, it repeats the same along the first column. If the entire
+            first row and first column are empty, the first row and column are considered to be the title ranges.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.RangeChartParser.GetDataRangeFromContent(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange)">
+            <summary>
+            The range will be divided into a data range and "titles" ranges, starting from the bottom right cell and working our way to the top and left. The titles part contain the
+            ranges for the categories and the series titles. Where the data range ends is determined by going along the bottom row in a right-to-left direction and finding the first cell
+            that is considered title cell (that is, non-data). These are cells containing text or dates, in the case when the bottom right cell is not a date. If the bottom right cell
+            contains a date, dates are considered part of the value range.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation">
+            <summary>
+            Represents the possible orientation of the series of a chart in a cell range.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Automatic">
+            <summary>
+            Denotes automatic orientation. The series direction will be determined according to the data.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Vertical">
+            <summary>
+            Denotes the vertical orientation.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation.Horizontal">
+            <summary>
+            Denotes the horizontal orientation.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData">
+            <summary>
+            Represents workbook formula chart data. This type of chart data holds a formula which refers to the actual data in a workbook.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.#ctor(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet,Telerik.Windows.Documents.Spreadsheet.Model.CellRange[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData" /> class.
+            </summary>
+            <param name="worksheet">The worksheet the ranges refer to.</param>
+            <param name="ranges">The ranges that refer to the chart data.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.#ctor(Telerik.Windows.Documents.Spreadsheet.Model.Workbook,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData" /> class.
+            </summary>
+            <param name="workbook">The workbook the formula refer to.</param>
+            <param name="formula">The formula which refers to the chart data.</param>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.Workbook">
+            <summary>
+            Gets the workbook that the formula refers to get the chart data.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.Clone">
+            <summary>
+            Creates a deep copy of the object.
+            </summary>
+            <returns>The deep copy of the object.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.EnumerateCellRanges(Telerik.Windows.Documents.Spreadsheet.Model.Worksheet@)">
+            <summary>
+            Enumerates the cell ranges that contain the actual chart data.
+            </summary>
+            <returns>The result cell ranges.</returns>
+            <exception cref="T:System.FormatException">Thrown when the formula referring to the data cannot be parsed to cell ranges.</exception>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Charts.WorkbookFormulaChartData.TryEnumerateCellRanges(System.Collections.Generic.IEnumerable{Telerik.Windows.Documents.Spreadsheet.Model.CellRange}@,Telerik.Windows.Documents.Spreadsheet.Model.Worksheet@)">
+            <summary>
+            Enumerates the cell ranges that contain the actual chart data. Returns a value indicating whether the enumeration was successful.
+            </summary>
+            <param name="resultCellRanges">The result cell ranges.</param>
+            <param name="worksheet">The worksheet the cell ranges are located in.</param>
+            <returns>A value indicating whether the ranges have been retrieved.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.NoteCollection">
             <summary>
@@ -23040,6 +23040,16 @@
             </summary>
             <value>The count of the shapes.</value>
         </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.Images">
+            <summary>
+            Gets all the images contained in the collection.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.Charts">
+            <summary>
+            Gets all the chart shapes in the collection.
+            </summary>
+        </member>
         <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.Worksheet">
             <summary>
             Gets the worksheet.
@@ -23063,6 +23073,25 @@
             Adds the specified shapes to the collection.
             </summary>
             <param name="shapes">The shapes.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.AddChart(Telerik.Windows.Documents.Spreadsheet.Model.CellIndex,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Model.Drawing.Charts.ChartType[])">
+            <summary>
+            Creates and adds a chart to the collection.
+            </summary>
+            <param name="cellIndex">The cell index where the top left corner of the shape is positioned.</param>
+            <param name="chartDataRange">The range containing the data that the chart will be based on.</param>
+            <param name="chartTypes">The types of chart that will be created. Passing more than one type will create a combo chart.</param>
+            <returns>The result chart shape.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.AddChart(Telerik.Windows.Documents.Spreadsheet.Model.CellIndex,Telerik.Windows.Documents.Spreadsheet.Model.CellRange,Telerik.Windows.Documents.Spreadsheet.Model.Charts.SeriesRangesOrientation,Telerik.Windows.Documents.Model.Drawing.Charts.ChartType[])">
+            <summary>
+            Creates and adds a chart to the collection.
+            </summary>
+            <param name="cellIndex">The cell index where the top left corner of the shape is positioned.</param>
+            <param name="chartDataRange">The range containing the data that the chart will be based on.</param>
+            <param name="seriesRangesOrientation">A value indicating whether the series of the chart will refer to vertical or horizontal ranges or the direction will be determined automatically.</param>
+            <param name="chartTypes">The types of chart that will be created. Passing more than one type will create a combo chart.</param>
+            <returns>The result chart shape.</returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.ShapeCollection.Remove(Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase)">
             <summary>
@@ -23159,6 +23188,24 @@
             </summary>
             <value>The worksheet.</value>
         </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.CellIndex">
+            <summary>
+            Gets or sets the cell index where the top left corner of the shape is positioned.
+            </summary>
+            <value>The cell index where the top left corner of the shape is positioned.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.OffsetX">
+            <summary>
+            Gets or sets the left offset of the top left corner of the shape relative to the top left corner of the cell index.
+            </summary>
+            <value>The left offset.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.OffsetY">
+            <summary>
+            Gets or sets the top offset of the top left corner of the shape relative to the top left corner of the cell index.
+            </summary>
+            <value>The top offset.</value>
+        </member>
         <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Id">
             <summary>
             Gets the id of the shape, which is unique for the worksheet it belongs to.
@@ -23171,11 +23218,58 @@
             </summary>
             <value>The name of the shape.</value>
         </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Width">
+            <summary>
+            Gets or sets the width of the shape.
+            </summary>
+            <value>The width of the shape.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Height">
+            <summary>
+            Gets or sets the height of the shape.
+            </summary>
+            <value>The height of the shape.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.IsHorizontallyFlipped">
+            <summary>
+            Gets or sets the value indicating whether the shape is horizontally flipped.
+            </summary>
+            <value>The value indicating whether the shape is horizontally flipped.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.IsVerticallyFlipped">
+            <summary>
+            Gets or sets the value indicating whether the shape is vertically flipped.
+            </summary>
+            <value>The value indicating whether the shape is vertically flipped.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.RotationAngle">
+            <summary>
+            Gets or sets the rotation angle of the shape.
+            </summary>
+            <value>The rotation angle of the shape.</value>
+        </member>
         <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.LockAspectRatio">
             <summary>
             Gets or sets the value indicating whether the aspect ratio between the width and height should remain constant.
             </summary>
             <value>The value indicating whether the aspect ratio between the width and height should remain constant.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Fill">
+            <summary>
+            Gets or sets the fill of the shape.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Outline">
+            <summary>
+            Gets the outline of the shape.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.SetRotationAngle(System.Double,System.Boolean)">
+            <summary>
+            Sets the rotation angle.
+            </summary>
+            <param name="rotationAngle">The rotation angle.</param>
+            <param name="adjustCellIndex">A value indicating whether the top cell index and offset of the image should be adjusted.</param>
         </member>
         <member name="M:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.SetWidth(System.Boolean,System.Double,System.Boolean)">
             <summary>
@@ -28929,11 +29023,6 @@
             <returns>True if any of the merged ranges within a cell range are split or reduced in size
             by hidden rows or columns. False if all merged ranges are entirely visible or entirely hidden.</returns>
         </member>
-        <member name="E:Telerik.Windows.Documents.Spreadsheet.Model.MergedCellRanges.FinishedChanging">
-            <summary>
-            The changing process has finished, but the merged cells have not necessarily changed.
-            </summary>
-        </member>
         <member name="T:Telerik.Windows.Documents.Spreadsheet.Model.MergedCellRangesChangedEventArgs">
             <summary>
             Arguments for the MergedCellRangesChanged event.
@@ -32095,12 +32184,6 @@
             Gets the collection of defined names of the worksheet.
             </summary>
             <value>The collection of defined names of the worksheet.</value>
-        </member>
-        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Worksheet.Shapes">
-            <summary>
-            Gets the collection of shapes inserted in the current worksheet.
-            </summary>
-            <value>The shapes.</value>
         </member>
         <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Worksheet.Notes">
             <summary>

@@ -11,6 +11,7 @@ using System.Configuration;
 using System.Data;
 using System.Security.Policy;
 using ems_app.Common.infrastructure;
+using Telerik.Barcode;
 
 namespace ems_app.modules.users
 {
@@ -23,6 +24,11 @@ namespace ems_app.modules.users
         }
         protected void Page_Load(object sender, EventArgs e)
         {
+            Session.Clear();
+            Session.Remove(".ASPXAUTH");
+            Session.Remove("ASP.NET_SessionId");
+            Session.Remove("_csrf");
+
             if (!IsPostBack)
             {         
                 this.Page.Title = GlobalUtil.ReadSetting("AppName");
@@ -101,7 +107,7 @@ namespace ems_app.modules.users
                 {
                     Login1.FailureText = Resources.Messages.InvalidCredentials;
                 } else {
-                    Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
+                    Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
             }
         }
@@ -131,9 +137,15 @@ namespace ems_app.modules.users
                     var _to = rtbUsername.Text;
                     var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _isBodyHtml = true;
-                    GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
-                    lblRememberPassword.Text = string.Format("<p>Your password has beeen successfully sent to {0}</p>", rtbUsername.Text.ToString());
-                    lblRememberPassword.Style.Add("color", "#000000");
+                    if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
+                    {
+                        lblRememberPassword.Text = string.Format("<p>Your password has been successfully sent to {0}</p>", rtbUsername.Text.ToString());
+                        lblRememberPassword.Style.Add("color", "#000000");
+                    } else
+                    {
+                        lblRememberPassword.Text = "<p>There was a problem sending the email.</p>";
+                        lblRememberPassword.Style.Add("color", "red");
+                    }
                     lblRememberPassword.Style.Add("font-weight", "bold");
                     lblRememberPassword.Style.Add("width", "100% !important");
                     lblRememberPassword.Style.Add("display", "flex");
@@ -150,20 +162,26 @@ namespace ems_app.modules.users
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand(string.Format("SELECT [UserName],[Password] FROM [dbo].[TBLUSERS] WHERE [Email] = '{0}'",email), connection);
+                SqlCommand command = new SqlCommand(string.Format("SELECT U.[UserName],U.[Password],C.College,R.RoleName FROM [dbo].[TBLUSERS] U LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID WHERE U.[Email] = '{0}'", email), connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
                 var _body = "";
+                var decryptedPwd = String.Empty;
+                var siteName = String.Empty;
                 DataTable dt = new DataTable();
                 adapter.Fill(dt);
                 if (dt.Rows.Count > 0)
                 {
-                    var decryptedPwd = GlobalUtil.Decrypt(dt.Rows[0].ItemArray[1].ToString().Trim());
-                    var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
-                    //_body = "Your Username is: " + dt.Rows[0].ItemArray[0].ToString().Trim() + "<br /> Your Password is: " + decryptedPwd + "<br /> <a href='" + siteName + "/modules/security/Login.aspx'>Click here to Sign into MAP";
-                    _body = $"Your Username is: {dt.Rows[0].ItemArray[0].ToString().Trim()}<br /> Your Password is: {decryptedPwd}<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP";
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
+                        siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+                        //_body = "Your Username is: " + dt.Rows[0].ItemArray[0].ToString().Trim() + "<br /> Your Password is: " + decryptedPwd + "<br /> <a href='" + siteName + "/modules/security/Login.aspx'>Click here to Sign into MAP";
+                        _body += $"<p>College : {row["College"].ToString().Trim()}</p><p>Role : {row["RoleName"].ToString().Trim()}</p><p>Username : {row["UserName"].ToString().Trim()}</p><p>Password : {decryptedPwd}</p>";
+                    }
                 }
+                _body += "<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP";
                 return _body;
             }
         }

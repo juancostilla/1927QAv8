@@ -1186,17 +1186,35 @@ namespace ems_app.modules.military
                 rtbCreditRec.Visible = false;
                 RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                 rlCreditRec.Visible = false;
-
-                HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
-                hp.Text = dataBoundItem["AceExhibit"].Text;
-                hp.NavigateUrl = "";
-                hp.Attributes.Add("onclick", "event.stopPropagation();");
-
-
                 if (dataBoundItem["AceID"].Text != "")
                 {
-                    hp.Attributes.Remove("onclick");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+                    System.Web.UI.WebControls.Literal literal = (System.Web.UI.WebControls.Literal)dataBoundItem.FindControl("lExhibit");
+
+                    if (dataBoundItem["AceID"].Text.Split(',').Length == 1)
+                    {
+                        HyperLink hp = new HyperLink();
+                        hp.Text = dataBoundItem["AceID"].Text;
+                        hp.ToolTip = dataBoundItem["AceExhibit"].Text;
+                        hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+                        hp.Attributes.Add("onclick", "event.stopPropagation();");
+                        dataBoundItem["ExhibitLink"].Controls.Add(hp);
+                    }
+                    else
+                    {
+                        int counter = 0;
+                        foreach (var item in dataBoundItem["AceID"].Text.Split(','))
+                        {
+                            
+                            HyperLink hp = new HyperLink();
+                            hp.Text = item.Replace(" ", ", ");
+                            hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
+                            hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
+                            hp.Attributes.Add("onclick", "event.stopPropagation();");
+                            dataBoundItem["ExhibitLink"].Controls.Add(hp);
+                            counter++;
+
+                        }
+                    }
                 }
 
                 if (dataBoundItem["outline_id"].Text != "0")
@@ -1247,7 +1265,12 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(ddlAction.Items[8]);
                         ddlAction.Items.Remove(ddlAction.Items[7]);
                         ddlAction.Items.Remove(ddlAction.Items[6]);
-                        ddlAction.Items.Remove(ddlAction.Items[5]);
+                        //ddlAction.Items.Remove(ddlAction.Items[5]);
+                        var item = ddlAction.FindItemByText("Reverse Elective");
+                        if (item != null)
+                        {
+                            ddlAction.Items.Remove(item);
+                        }
                         ddlAction.Items.Remove(ddlAction.Items[4]);
                         ddlAction.Items.Remove(ddlAction.Items[3]);
                         ddlAction.Items.Remove(ddlAction.Items[2]);
@@ -1271,7 +1294,19 @@ namespace ems_app.modules.military
                 {
                     if (ddlAction != null && ddlAction.Items.Count > 9)
                     {
+                        //ddlAction.Items.Remove(ddlAction.Items[6]); // added on 10/18/23 to exclude single NA. User can do single NA using multiple NA. ** PC per Client Request ** 
                         ddlAction.Items.Remove(ddlAction.Items[9]);
+                    }
+
+                    var item = ddlAction.FindItemByText("Not Applicable (NA) Selected CR");
+                    {
+                        ddlAction.Items.Remove(item); 
+                    }
+
+                    var item2 = ddlAction.FindItemByText("Not Applicable (NA) Multiple CRs");
+                    if (item2 != null)
+                    {
+                        item2.Text = "Not Applicable (NA)";
                     }
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1333,13 +1368,20 @@ namespace ems_app.modules.military
                 {
                     if (ddlAction != null && ddlAction.Items.Count >= 5)
                     {
-                        ddlAction.Items.Remove(ddlAction.Items[5]);
+                        //ddlAction.Items.Remove(ddlAction.Items[5]);
+                        var item = ddlAction.FindItemByText("Reverse Elective");
+                        if (item != null)
+                        {
+                            ddlAction.Items.Remove(item);
+                        }
                     }
                 }
                 else
                 {
-                    if (dataBoundItem["Course"].Text == "&nbsp;") {
-                        
+
+                    if (dataBoundItem["Course"].Text == "&nbsp;")
+                    {
+
                         ddlAction.Items.Remove(ddlAction.Items[6]);
                         //ddlAction.Items.Remove(ddlAction.Items[5]);
                         ddlAction.Items.Remove(ddlAction.Items[4]);
@@ -1347,7 +1389,9 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(ddlAction.Items[2]);
                         ddlAction.Items.Remove(ddlAction.Items[1]);
 
-                    } else {
+                    }
+                    else
+                    {
                         if (ddlAction != null && ddlAction.Items.Count >= 6)
                         {
                             ddlAction.Items.Remove(ddlAction.Items[6]);
@@ -1355,7 +1399,7 @@ namespace ems_app.modules.military
                             ddlAction.Items.Remove(ddlAction.Items[3]);
                             ddlAction.Items.Remove(ddlAction.Items[2]);
                         }
-                    }  
+                    }
                 }
 
                 if (((DataRowView)e.Item.DataItem)["Notes"].ToString() != "")
@@ -1363,8 +1407,16 @@ namespace ems_app.modules.military
                     HtmlControl divNotes = (HtmlControl)dataBoundItem.FindControl("divNotes");
                     if (divNotes != null)
                         divNotes.Style.Remove("Display");
+                }
+
+                if (((DataRowView)e.Item.DataItem)["AceExhibit"].ToString() != "")
+                {
+                    HtmlControl divAceExhibit = (HtmlControl)dataBoundItem.FindControl("divAceExhibit");
+                    if (divAceExhibit != null)
+                        divAceExhibit.Style.Remove("Display");
 
                 }
+
                 if (ddlAction != null && ddlAction.Items.Count > 3)
                 {
                     ddlAction.Items.Remove(ddlAction.Items[1]);
@@ -1373,7 +1425,12 @@ namespace ems_app.modules.military
                 {
                     if (ddlAction != null && ddlAction.Items.Count >= 5)
                     {
-                        ddlAction.Items.Remove(ddlAction.Items[5]);
+                        //ddlAction.Items.Remove(ddlAction.Items[5]);
+                        var item = ddlAction.FindItemByText("Reverse Elective");
+                        if (item != null)
+                        {
+                            ddlAction.Items.Remove(item);
+                        }
                         ddlAction.Items.Remove(ddlAction.Items[3]);
                         ddlAction.Items.Remove(ddlAction.Items[2]);
                         ddlAction.Items.Remove(ddlAction.Items[1]);
@@ -1424,6 +1481,16 @@ namespace ems_app.modules.military
                 //        ddlAction.Items.Remove(item3);
                 //    }
                 //}
+
+                if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
+                {
+                    var item = ddlAction.FindItemByText("Exclude Articulated Courses");
+                    if (item != null)
+                    {
+                        ddlAction.Items.Remove(item);
+                    }
+                }
+
             }
 
         }
@@ -1628,7 +1695,7 @@ namespace ems_app.modules.military
                             {
                                 Session["AceExhibitID"] = item["AceExhibitID"].Text;
                                 Session["Criteria"] = item["Criteria"].Text == "&nbsp;" ? "" : item["Criteria"].Text;
-                                Session["CriteriaID"] = item["CriteriaID"].Text == "&nbsp;" ? "": item["CriteriaID"].Text;
+                                Session["CriteriaID"] = item["CriteriaID"].Text == "&nbsp;" ? "" : item["CriteriaID"].Text;
                                 var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
                                 modalPopup.NavigateUrl = url;
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1642,13 +1709,10 @@ namespace ems_app.modules.military
                                 {
                                     Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
                                 }
-                                else
-                                {
-                                    Session["SelectedCriteria"] = item["Criteria2"].Text;
-                                }
-                                Session["SelectedCriteriaText"] = rtbCreditRec.Text;
-                                Session["SelectedAceID"] = item["AceExhibitID"].Text;
-                                //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
+                                Session["SelectedCriteria"] = item["Criteria"].Text;
+                                Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                                Session["SelectedAceID"] = item["AceID"].Text;
+                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
                                 modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1664,9 +1728,11 @@ namespace ems_app.modules.military
                         }
 
                         break;
+
                     case "3": // Articulate as area
                         if (item["outline_id"].Text != "0")
                         {
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
                             Session["AceExhibitID"] = item["AceExhibitID"].Text;
                             Session["Criteria"] = item["Criteria"].Text;
                             Session["CriteriaID"] = item["CriteriaID"].Text;
@@ -1685,24 +1751,24 @@ namespace ems_app.modules.military
                             Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
 
 
-
-
-
                             Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
                             Session["VeteranID"] = hfVeteranID.Value;
 
                             Session["SelectedCourse"] = "";
                             Session["SelectedCourseText"] = "";
-                            if (rtbCreditRec2.Visible)
-                            {
+                            //if (rtbCreditRec2.Visible)    commented out on 10/17/23
+                            //{
                                 Session["SelectedCriteria"] = rtbCreditRec2.Text.Replace(",", "|");
-                            }
-                            else
-                            {
-                                Session["SelectedCriteria"] = item["Criteria2"].Text;
-                            }
-                            Session["SelectedCriteriaText"] = rtbCreditRec2.Text;
-                            Session["SelectedAceID"] = item["AceExhibitID"].Text;
+                            //}
+                            //else
+                            //{
+                            //    Session["SelectedCriteria"] = item["Criteria2"].Text;
+                            //}
+                            //Session["SelectedCriteriaText"] = rtbCreditRec2.Text; commented out on 10/17/23
+                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                            //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
+                            Session["SelectedAceID"] = item["AceID"].Text;
                             //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
                             modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
                             script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1728,7 +1794,23 @@ namespace ems_app.modules.military
                     case "6": // Not Applicable
                         hfJSTOrder.Value = item["JSTOrder"].Text;
                         hfAceID2.Value = item["AceID"].Text;
-                        hfTeamRevd.Value = Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss");
+                        if (item["TeamRevd"] != null && !string.IsNullOrEmpty(item["TeamRevd"].Text))
+                        {
+                            DateTime teamRevdDate;
+                            if (DateTime.TryParse(item["TeamRevd"].Text, out teamRevdDate))
+                            {
+                                hfTeamRevd.Value = teamRevdDate.ToString("yyyy-MM-dd HH:mm:ss");
+                            }
+                            else
+                            {
+                                // Handle the case where the date couldn't be parsed
+                            }
+                        }
+                        else
+                        {
+                            // Handle the case where item["TeamRevd"] is null or empty
+                        }
+
                         hfCriteria.Value = item["Criteria"].Text;
                         script = "function f(){$find(\"" + modalNA.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1755,10 +1837,26 @@ namespace ems_app.modules.military
                         script = "function f(){$find(\"" + modalNotes.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
-                    case "9": // No Applicable
+                    case "9": // Not Applicable
                         hfJSTOrder.Value = item["JSTOrder"].Text;
                         hfAceID2.Value = item["AceID"].Text;
-                        hfTeamRevd.Value = Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss");
+                        if (item["TeamRevd"] != null && !string.IsNullOrEmpty(item["TeamRevd"].Text))
+                        {
+                            DateTime teamRevdDate;
+                            if (DateTime.TryParse(item["TeamRevd"].Text, out teamRevdDate))
+                            {
+                                hfTeamRevd.Value = teamRevdDate.ToString("yyyy-MM-dd HH:mm:ss");
+                            }
+                            else
+                            {
+                                // Handle the case where the date couldn't be parsed
+                            }
+                        }
+                        else
+                        {
+                            // Handle the case where item["TeamRevd"] is null or empty
+                        }
+                        
                         hfCriteria.Value = item["Criteria"].Text;
                         script = "function f(){$find(\"" + modalApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1766,6 +1864,53 @@ namespace ems_app.modules.military
                     case "10": // Adjust Credit Recomendation
                         hfIDParent.Value = item["JSTOrder"].Text;
                         script = "function f(){$find(\"" + modalAdjustCredit.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+                    case "11": // Exclude Articulted Courses
+                        if (CountArticulatedCourses(item["VeteranCreditRecommendationID"].Text) > 1 && item["VeteranCreditRecommendationID"].Text != "0")
+                        {
+                            var url = $"~/modules/popups/ExcludeArticulationCourses.aspx?VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&CreditRecommendation={item["Criteria"].Text}";
+                            modalExclude.NavigateUrl = url;
+                            script = "function f(){$find(\"" + modalExclude.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
+                        else
+                        {
+                            rnElegibleCredits.Text = "Not avalible";
+                            rnElegibleCredits.Show();
+                        }
+                        break;
+                    case "12": // Combine CR
+                        Session["outline_id"] = null;
+                        if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
+                        {
+                            RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+                            Session["SelectedCourse"] = "";
+                            Session["SelectedCourseText"] = "";
+                            Session["VeteranID"] = hfVeteranID.Value;
+                            if (rtbCreditRec.Visible)
+                            {
+                                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+                            }
+                            else
+                            {
+                                Session["SelectedCriteria"] = item["Criteria2"].Text;
+                            }
+                            Session["SelectedCriteriaText"] = rtbCreditRec.Text;
+                            Session["SelectedAceID"] = item["AceExhibitID"].Text;
+                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendationsMultiple.aspx?SourceID=8";
+                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
+                        else
+                        {
+                            rnElegibleCredits.Text = "Course Articulation is not available for credit recommendations not identified within the ACE Military Guide.";
+                            rnElegibleCredits.Show();
+                        }
+                        break;
+                    case "13": // Combine NA
+                        modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}";
+                        script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     default:
@@ -1791,25 +1936,21 @@ namespace ems_app.modules.military
         public static int CheckCreditRecommendationExists(string credit_recommendation)
         {
             int result = 0;
-            if (credit_recommendation != "&nbsp;")
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
-                    SqlCommand cmd = connection.CreateCommand();
-                    connection.Open();
-                    try
-                    {
-                        cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] ('{credit_recommendation}');";
-                        result = ((int)cmd.ExecuteScalar());
-                    }
-                    finally
-                    {
-                        connection.Close();
-                    }
+                    cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] ('{credit_recommendation}');";
+                    result = ((int)cmd.ExecuteScalar());
                 }
+                finally
+                {
+                    connection.Close();
+                }
+
             }
-            else
-                result = 1;
             return result;
         }
         protected int AddElegibleCredit(int veteran_id, int articulation_id, int ace_exibit_id, int user_id, int outline_id, string criteria, int area_e_global_credit_id)
@@ -1861,11 +2002,11 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                using (SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[CollegeNACreditRecommentations] ([AceID],[TeamRevd],[Criteria],[CollegeID]) VALUES (@AceID, @TeamRevd, @Criteria, @CollegeID)", connection))
+                using (SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[CollegeNACreditRecommentations] ([AceID],[Criteria],[CollegeID]) VALUES (@AceID, @Criteria, @CollegeID)", connection))
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@AceID", hfAceID2.Value);
-                    cmd.Parameters.AddWithValue("@TeamRevd", Convert.ToDateTime(hfTeamRevd.Value));
+                    //cmd.Parameters.AddWithValue("@TeamRevd", Convert.ToDateTime(hfTeamRevd.Value));
                     cmd.Parameters.AddWithValue("@Criteria", hfCriteria.Value);
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.ExecuteNonQuery();
@@ -2240,70 +2381,58 @@ namespace ems_app.modules.military
         }
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
-            try
+            var creds = hfCriteria.Value.ToString().Split(',').Length;
+            if (creds > 0)
             {
-                var creds = hfCriteria.Value.ToString().Split(',').Length;
-                if (creds > 0)
+                foreach (string credit_recommendation in hfCriteria.Value.ToString().Split(','))
                 {
-                    foreach (string credit_recommendation in hfCriteria.Value.ToString().Split(','))
+                    var units = new String(credit_recommendation.TakeWhile(Char.IsDigit).ToArray());
+                    //hfUnits.Value = units;
+
+                    if (GlobalUtil.IsNumeric(units))
                     {
-                        var units = new String(credit_recommendation.TakeWhile(Char.IsDigit).ToArray());
-                        //hfUnits.Value = units;
+                        var outline_id = Controllers.Course.GetCourseIDByUnits(units, Convert.ToInt32(Session["CollegeID"]));
 
-                        if (GlobalUtil.IsNumeric(units) && units != "")
+                        if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                         {
-                            var outline_id = Controllers.Course.GetCourseIDByUnits(units, Convert.ToInt32(Session["CollegeID"]));
-
-                            if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
+                            rnElegibleCredits.Text = "You can only add elective courses";
+                            rnElegibleCredits.Show();
+                        }
+                        else
+                        {
+                            //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
+                            var unit_id = "0";
+                            if (rbcUnits.SelectedValue == "")
                             {
-                                rnElegibleCredits.Text = "You can only add elective courses";
+                                rbcUnits.DataBind();
+                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
+                            }
+                            else
+                            {
+                                unit_id = rbcUnits.SelectedValue;
+                            }
+                            //
+                            var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
+                            if (result == -1)
+                            {
+                                rnElegibleCredits.Text = "Eligible credits already exists";
                                 rnElegibleCredits.Show();
                             }
                             else
                             {
-                                //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
-                                var unit_id = "0";
-                                if (rbcUnits.SelectedValue == "")
+                                var course_description = "";
+                                var course_data = norco_db.GetCourseInformation(outline_id);
+                                foreach (var course in course_data)
                                 {
-                                    rbcUnits.DataBind();
-                                    unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
+                                    course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                                 }
-                                else
-                                {
-                                    unit_id = rbcUnits.SelectedValue;
-                                }
-                                //
-                                var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
-                                if (result == -1)
-                                {
-                                    rnElegibleCredits.Text = "Eligible credits already exists";
-                                    rnElegibleCredits.Show();
-                                }
-                                else
-                                {
-                                    var course_description = "";
-                                    var course_data = norco_db.GetCourseInformation(outline_id);
-                                    foreach (var course in course_data)
-                                    {
-                                        course_description = $"{course.subject}-{course.course_number} {course.course_title}";
-                                    }
-                                    rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
-                                    rnElegibleCredits.Show();
-                                    rgMilitaryCredits.DataBind();
-
-
-
-                                }
+                                rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
+                                rnElegibleCredits.Show();
+                                rgMilitaryCredits.DataBind();
                             }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                // Muestra información sobre la excepción en algún lugar apropiado (por ejemplo, un control Label en tu página)
-                rnElegibleCredits.Text = $"An error occurred: {ex.Message}";
-                rnElegibleCredits.Visible = true;
             }
         }
         #endregion
@@ -2345,6 +2474,27 @@ namespace ems_app.modules.military
         protected void btnUpdateGrid_Click(object sender, EventArgs e)
         {
             rgMilitaryCredits.DataBind();
+        }
+        public static int CountArticulatedCourses(string veteran_credit_recommendation_id)
+        {
+            int result = 0;
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    connection.Open();
+                    try
+                    {
+                        cmd.CommandText = $"select [dbo].[CountArticultedCourses] ({veteran_credit_recommendation_id});";
+                        result = ((int)cmd.ExecuteScalar());
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
+                }
+                return result;
+            }
         }
     }
 }

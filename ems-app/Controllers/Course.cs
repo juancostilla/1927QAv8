@@ -37,7 +37,7 @@ namespace ems_app.Controllers
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select isnull( (select top 1 c.outline_id from Course_IssuedForm c join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where s.IsElective = 1 and cast(u.unit as decimal) = cast({units} as decimal)  and c.college_id = {college_id} and s.subject like 'MIL-CRE%'),0);";
+                    cmd.CommandText = $"select isnull( (select top 1 c.outline_id from Course_IssuedForm c join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where s.IsElective = 1 and cast(u.unit as decimal) = cast({units} as decimal)  and c.college_id = {college_id} and s.subject like 'CPL%'),0);";
                     exists = ((int)cmd.ExecuteScalar());
                 }
                 finally

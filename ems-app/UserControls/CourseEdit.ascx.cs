@@ -84,7 +84,7 @@ namespace ems_app.UserControls
                 var courseType = (int)dataItem.GetDataKeyValue("CourseType");
                 // if this is an elective course created by the user, all fields are editable
                 //if (courseStatus == 1)
-                if (courseStatus == "RCCD GE-A" | courseStatus == "RCCD GE-B1" | courseStatus == "RCCD GE-B2" | courseStatus == "RCCD GE-C" | courseStatus == "RCCD GE-D1" | courseStatus == "RCCD GE-D2" | courseStatus == "RCCD MATH" | courseStatus == "MIL-PE" | courseStatus == "MIL-HES" | courseStatus == "MIL-CRE" | courseStatus == "MIL-SD")
+                if (courseStatus == "RCCD GE-A" | courseStatus == "RCCD GE-B1" | courseStatus == "RCCD GE-B2" | courseStatus == "RCCD GE-C" | courseStatus == "RCCD GE-D1" | courseStatus == "RCCD GE-D2" | courseStatus == "RCCD MATH" | courseStatus == "MIL-PE" | courseStatus == "MIL-HES" | courseStatus == "CPL" | courseStatus == "MIL-SD")
                     {
                     dataItem["subject_id"].BackColor = Color.LightYellow;
                     dataItem["course_number"].BackColor = Color.LightYellow;

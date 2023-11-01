@@ -76,6 +76,7 @@ namespace ems_app.modules.popups
                 CourseInformationControl.CollegeID = Convert.ToInt32(hvCollegeID.Value);
 
                 OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ExhibitID"]);
+                OccupationInformationControl.IsReadOnly = true;
 
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
@@ -172,7 +173,18 @@ namespace ems_app.modules.popups
                     rbDelete.Enabled = true;
                 }
             }
-
+            if (Session["RoleName"].ToString() == "Ambassador")
+            {
+                reAssignNotes.Enabled = true;
+                rbSaveEvaluatorNotes.Visible= true;
+                reJustification.Enabled = true;
+                RadButton1.Visible= true;
+                reArticulationOfficer.Enabled= true;
+                RadButton2.Visible= true;
+                ArticulationDocumentsViewer.ReadOnly = false;
+                rbAssign.Visible= true;
+                rbAssign.Enabled= true;
+            }
         }
 
         public void AssignArticulation()

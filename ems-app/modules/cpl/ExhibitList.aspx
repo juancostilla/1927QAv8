@@ -27,6 +27,15 @@
             font-weight: normal !important;
             color: #455A64 !important;
         }
+        .linkButtons a {
+            color:blue !important;
+        }
+        .action-button {
+            color:blue !important;
+        }
+        .delete-button {
+            color:red !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -262,12 +271,15 @@ order by college"></asp:SqlDataSource>
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn SortExpression="Articulations" HeaderText="Artics" DataField="Articulations" UniqueName="Articulations" AllowFiltering="false" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="60px" HeaderTooltip="Articulation count per exhibit">
                     </telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
+                    <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='Clone' CssClass="m-1" />
-                            <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='View' CssClass="m-1" />
-                            <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='Edit' CssClass="m-1" />
-                            <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='Delete' CssClass="m-1" />
+                            <div style="display:flex; width:55px;">
+                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                            <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                            <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                            <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                            <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='<i class="fa fa-trash" aria-hidden="true"></i>' CssClass="m-1 delete-button"  />
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                 </Columns>
@@ -275,7 +287,7 @@ order by college"></asp:SqlDataSource>
                     <asp:Label ID="lblID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("ID") %>' runat="server" Visible="false" />
 
                     <div class="row">
-                        <asp:SqlDataSource ID="sqlCoursesArticulated" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT '' AceID, null TeamRevd, '' Title, 0 ExhibitID,  '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Not Started'' style=''color:red''></i>' StageIcon, 0 id, 0 as outline_id, AEC.OutlineID as outline_id_cid, aec.CriteriaID CriteriaID, Criteria, U.unit, '' subject, '' course_number, '' course_title, C.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor  FROM [ACEExhibitCriteria] AEC LEFT OUTER JOIN Course_IssuedForm c on aec.OutlineID = C.outline_id LEFT OUTER JOIN tblLookupUnits U ON C.unit_id = U.unit_id LEFT OUTER JOIN tblSubjects S ON C.subject_id = S.subject_id LEFT OUTER JOIN LookupColleges COL ON c.college_id = COL.CollegeID WHERE ExhibitID = @ExhibitID AND CriteriaID NOT IN (SELECT DISTINCT CriteriaID FROM Articulation WHERE ExhibitID = @ExhibitID) UNION SELECT A.AceID, A.TeamRevd, A.Title, A.ExhibitID, CASE WHEN st.[Order] = 4 THEN '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Implemented'' style=''color:green''></i>' ELSE '<i class=''fa fa-circle'' aria-hidden=''true'' title=''In Progress'' style=''color:yellow;''></i>' END StageIcon, a.id, a.outline_id, a.outline_id  outline_id_cid, a.CriteriaID, aec.Criteria, U.unit, S.subject,C.course_number,C.course_title, c.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor FROM Articulation A JOIN Stages ST ON A.ArticulationStage = ST.Id JOIN ACEExhibit AE ON A.ExhibitID = AE.ID JOIN Course_IssuedForm C ON A.outline_id = C.outline_id JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID JOIN ACEExhibitCriteria AEC ON A.CriteriaID = AEC.CriteriaID  JOIN tblLookupUnits U ON C.unit_id = U.unit_id  WHERE A.ExhibitID = @ExhibitID and A.CollegeID = @CollegeID">
+                        <asp:SqlDataSource ID="sqlCoursesArticulated" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT '' AceID, null TeamRevd, '' Title, 0 ExhibitID,  '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Not Started'' style=''color:red''></i>' StageIcon, 0 id, 0 as outline_id, AEC.OutlineID as outline_id_cid, aec.CriteriaID CriteriaID, Criteria, U.unit, s.subject, c.course_number, c.course_title, C.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor  FROM [ACEExhibitCriteria] AEC LEFT OUTER JOIN Course_IssuedForm c on aec.OutlineID = C.outline_id LEFT OUTER JOIN tblLookupUnits U ON C.unit_id = U.unit_id LEFT OUTER JOIN tblSubjects S ON C.subject_id = S.subject_id LEFT OUTER JOIN LookupColleges COL ON c.college_id = COL.CollegeID WHERE ExhibitID = @ExhibitID AND CriteriaID NOT IN (SELECT DISTINCT CriteriaID FROM Articulation WHERE ExhibitID = @ExhibitID) UNION SELECT A.AceID, A.TeamRevd, A.Title, A.ExhibitID, CASE WHEN st.[Order] = 4 THEN '<i class=''fa fa-circle'' aria-hidden=''true'' title=''Implemented'' style=''color:green''></i>' ELSE '<i class=''fa fa-circle'' aria-hidden=''true'' title=''In Progress'' style=''color:yellow;''></i>' END StageIcon, a.id, a.outline_id, a.outline_id  outline_id_cid, a.CriteriaID, aec.Criteria, U.unit, S.subject,C.course_number,C.course_title, c.CIDNumber, (SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= C.CIDNumber AND Institution LIKE '%'+col.College+'%' ORDER BY Approval_date DESC ) CIDDescriptor FROM Articulation A JOIN Stages ST ON A.ArticulationStage = ST.Id JOIN ACEExhibit AE ON A.ExhibitID = AE.ID JOIN Course_IssuedForm C ON A.outline_id = C.outline_id JOIN tblSubjects S ON C.subject_id = S.subject_id JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID JOIN ACEExhibitCriteria AEC ON A.CriteriaID = AEC.CriteriaID  JOIN tblLookupUnits U ON C.unit_id = U.unit_id  WHERE A.ExhibitID = @ExhibitID and A.CollegeID = @CollegeID">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="lblID" PropertyName="Text" Type="String" Name="ExhibitID" />
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -486,6 +498,24 @@ order by college"></asp:SqlDataSource>
                                                         <tr>
                                                             <td>
                                                                 <div><%# Eval("_CIDDescriptor") %></div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <asp:Label runat="server" ID="Label5" Text='Evaluation Methods : ' Font-Bold="true" /></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <div><%# Eval("_EvalutionMethods") %></div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <asp:Label runat="server" ID="Label17" Text='Course Objectives : ' Font-Bold="true" /></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <div><%# Eval("_CourseObejctives") %></div>
                                                             </td>
                                                         </tr>
                                                     </ItemTemplate>

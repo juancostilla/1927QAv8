@@ -34,7 +34,7 @@
     <ClientSettings AllowDragToGroup="false">
         <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
     </ClientSettings>
-    <MasterTableView DataKeyNames="id" AutoGenerateColumns="false" CommandItemDisplay="None">
+    <MasterTableView DataKeyNames="id" AutoGenerateColumns="false" CommandItemDisplay="Top">
         <CommandItemTemplate>
             <div class="commandItems">
                 <asp:LinkButton runat="server" CommandName="InitInsert" ID="btnAdd" Text="<i class='fa fa-upload'></i> Upload Document" ToolTip="Click here to upload documents" />
