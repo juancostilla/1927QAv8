@@ -982,6 +982,21 @@ namespace ems_app.modules.military
                 return id;
             }
         }
+        public static void UpdateVeteranCPLType(int veteran_id, string cpl_type)
+        {
+            int id = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLTypeBatch", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@VeteranID", veteran_id));
+                    cmd.Parameters.Add(new SqlParameter("@CPLTypeCode", cpl_type));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
             try
@@ -1031,6 +1046,7 @@ namespace ems_app.modules.military
                         var first_name = cells[columns["FirstName"]];
                         var student_id = cells[columns["StudentID"]];
                         var phone = cells[columns["Phone"]];
+                        var cpl_type = cells[columns["CPLType"]];
                         DateTime? start_date = null;
                         DateTime? end_date = null;
                         var veteran_exists = CheckVeteranExists(first_name, last_name, Convert.ToInt32(Session["CollegeID"]));
@@ -1038,6 +1054,7 @@ namespace ems_app.modules.military
                         {
                             veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, 7, 1, null, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), string.Empty);
                             student_added++;
+                            UpdateVeteranCPLType(veteran_id, cpl_type);
                             ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
 
                             if (exhibitInfo != null)
@@ -1068,6 +1085,7 @@ namespace ems_app.modules.military
                         }
                         else
                         {
+                            UpdateVeteranCPLType(veteran_id, cpl_type);
                             ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
                             if (exhibitInfo != null)
                             {
@@ -1094,7 +1112,7 @@ namespace ems_app.modules.military
                             {
                                 exhibit_not_found++;
                             }
-                        }
+                        }                       
                         i++;
                     }
                 }

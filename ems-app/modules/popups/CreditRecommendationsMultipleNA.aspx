@@ -45,7 +45,7 @@
                     </div>
                 </div>
                 <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="SELECT [ID], [AceID], [CreditRecommendation], ISNULL([DNA], CAST(0 AS BIT)) AS 'DNA' FROM [VeteranCreditRecommendations] WHERE [VeteranId] = @VeteranId and criteriaid not in (select criteriaid from articulation where collegeid = @CollegeID and criteriaid is not null)">
+                    SelectCommand="SELECT [ID], [AceID], [CreditRecommendation], ISNULL([DNA], CAST(0 AS BIT)) AS 'DNA' FROM [VeteranCreditRecommendations] WHERE [VeteranId] = @VeteranId">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />

@@ -1208,7 +1208,8 @@ namespace ems_app.modules.military
                             HyperLink hp = new HyperLink();
                             hp.Text = item.Replace(" ", ", ");
                             hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
-                            hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
+                            //hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
+                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
                             hp.Attributes.Add("onclick", "event.stopPropagation();");
                             dataBoundItem["ExhibitLink"].Controls.Add(hp);
                             counter++;
