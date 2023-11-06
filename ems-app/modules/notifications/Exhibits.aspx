@@ -64,10 +64,10 @@
                         <asp:QueryStringParameter DefaultValue="0" Name="CriteriaPackageID" QueryStringField="CriteriaPackageID" />
                     </SelectParameters>
                 </asp:SqlDataSource>
-                <asp:Repeater ID="rptExhibits" runat="server" DataSourceID="sqlExhibits">
+                <asp:Repeater ID="rptExhibits" runat="server" DataSourceID="sqlExhibits" OnItemDataBound="rptExhibits_ItemDataBound">
                     <ItemTemplate>
                          <div class="col-md-4">
-                            <div class="card" style="width:100%">
+                            <div class="card" style="width:100%;">
                                 <div class="card-header">
                                     <!--Ace ID : <%# Eval("AceID") %> Team Revd : <%# Eval("TeamRevd") %> Exhibit Date : <%# Eval("ExhibitDate") %>-->
                                     <span style="font-weight:bold;"><%# Eval("Title") %></span>
@@ -76,9 +76,24 @@
                                 <p class="card-text"><%# Eval("ExhibitDisplay") %></p>
                               </div>
 
-                         <div class="credit-recommendations-area col-md-12 col-sm-12 col-xs-12">
-                            <uc:OccupationInformation ID="OccupationInformationControl" runat="server"></uc:OccupationInformation>
-                         </div>
+                              <div class="credit-recommendations-area col-md-12 col-sm-12 col-xs-12">
+                                  <asp:Literal ID="litCPLEvidenceCompt" runat="server" />
+
+                                  <div class="credit-recommendations-area col-md-12 col-sm-12 col-xs-12">
+                                      <asp:Literal ID="litCPLRubric" runat="server" />
+
+                                      <div class="credit-recommendations-area col-md-12 col-sm-12 col-xs-12">
+                                          <asp:Literal ID="litCPLExhiDoc" runat="server" />
+                                      </div>
+
+                                  </div>
+
+
+
+                              </div>
+
+
+
 
                             </div>
                                 <asp:Label Visible="false" runat="server" ID="Label2" Text='<%# Eval("ExhibitDisplay") %>' />

@@ -20,7 +20,7 @@
             <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
                 <div class="row context">
                     <div class="col-md-12 col-sm-12 col-xs-12">
-                               <asp:SqlDataSource ID="sqlCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ExhibitDisplay FROM AceExhibit WHERE ID = @AceID" SelectCommandType="Text" CancelSelectOnNullParameter="false">
+                               <asp:SqlDataSource ID="sqlCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ExhibitDisplay FROM AceExhibit WHERE id = @AceID" SelectCommandType="Text" CancelSelectOnNullParameter="false">
                                     <SelectParameters>
                                         <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="ID" />
                                     </SelectParameters>

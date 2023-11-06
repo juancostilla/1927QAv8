@@ -153,7 +153,7 @@
                                                       AE.Title, 
                                                       AE.Exhibit, 
                                                       cast(AE.ID as nvarchar) + '|' + cast(EXC.CriteriaID as nvarchar) as 'CriteriaID', 
-                                                      CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, CASE WHEN EXC.SkillLevel IS NULL OR EXC.SkillLevel = '' THEN '' ELSE CONCAT('SK : ' , EXC.SkillLevel,' ')  END,  AE.Title, ' - ',	EXC.Criteria) FullCriteria  
+                                                      CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, CASE WHEN EXC.SkillLevel IS NULL OR EXC.SkillLevel = '' THEN '' ELSE CONCAT('SK : ' , EXC.SkillLevel)  END,  AE.Title, ' - ',	EXC.Criteria) FullCriteria 
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID 
                                                                                     AND EXC.TeamRevd = AE.TeamRevd 
