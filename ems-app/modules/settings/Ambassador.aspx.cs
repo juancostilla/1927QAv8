@@ -76,8 +76,6 @@ namespace ems_app.modules.settings
                             rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
                             rtbStatus.Text = row["STATUS"].ToString();
                             rtbVeterans.Text = row["VETERANS"].ToString();
-							rtbVPSS.Text = row["VPSS"].ToString();
-                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();	 
                         }
                     }
                 }
@@ -166,8 +164,6 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
             cmd.Parameters.AddWithValue("IEDRC", "");
             cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
-			cmd.Parameters.AddWithValue("VPSS", rtbVPSS.Text);
-            cmd.Parameters.AddWithValue("VPSSEmail", rtbVPSSEmail.Text);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -208,10 +204,9 @@ namespace ems_app.modules.settings
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
 
-            //const string dbConnection = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
             string dbConnection = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
-			string systemNotificationEmail = ConfigurationManager.AppSettings["SystemNotificationEmail"];
+            string systemNotificationEmail = ConfigurationManager.AppSettings["SystemNotificationEmail"];
             string feedbackNotificationEmail = ConfigurationManager.AppSettings["FeedbackNotificationEmail"];
             string networkCredentialPassword = ConfigurationManager.AppSettings["NetworkCredentialPassword"];
             string emailHost = ConfigurationManager.AppSettings["EmailHost"];
@@ -221,9 +216,9 @@ namespace ems_app.modules.settings
             var smtpClient = new SmtpClient(emailHost)
             {
                 Port = 2525,
+                //Credentials = new NetworkCredential("mapadmin@militaryarticulationplatform.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
                 //Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
-                //Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
+                Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
                 EnableSsl = false,
             };
 
@@ -239,17 +234,12 @@ namespace ems_app.modules.settings
                     SqlDataReader readerMain1 = commandMain1.ExecuteReader();
                     readerMain1.Read();
 
-                    //while (readerMain1.Read())
-                    //{
-
                     int numrows = (int)readerMain1["totalrows"];
 
                     if (numrows == 1)
                     {
-                        //Console.WriteLine($" {(int)readerMain1["CollegeID"]} ");
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {(int)Session["CollegeId"]} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-7) as date)";
 
-                        //Console.WriteLine(sql);
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -258,10 +248,10 @@ namespace ems_app.modules.settings
                             SqlCommand commandMain = new SqlCommand(sql, connectionMain);
                             SqlDataReader readerMain = commandMain.ExecuteReader();
                             MailMessage msg = new MailMessage();
-                           //msg.From = new MailAddress("mapadmin@militaryarticulationplatform.org");
                             msg.From = new MailAddress(systemNotificationEmail);
                             msg.IsBodyHtml = true;
                             string html_body = "";
+                            string subject_txt_0 = "";
                             string subject_txt = "";
                             int yy = 0;
                             int order_role = 0;
@@ -272,55 +262,40 @@ namespace ems_app.modules.settings
                                 while (readerMain.Read())
                                 {
                                     bool tookAction = readerMain.GetBoolean(readerMain.GetOrdinal("tookaction"));
-
                                     order_role = (int)readerMain["Order"];
                                     string action_email = (!tookAction) ? "approved" : "created";
 
-                                    if ((string)readerMain["Subjects"] != "" && yy == 0)
-                                    {
-                                        subject_txt = (string)readerMain["Subjects"];
-                                        yy++;
+                                    subject_txt = (string)readerMain["Subjects"];
+
+                                    if ((string)readerMain["Subjects"] != "") {
+                                        subject_txt_0 = $"You are listed as the designated discipline expert for < b >.{subject_txt}.</ b >.";
                                     }
-                                    else
-                                    {
-                                        yy = 0;
-                                    }
+
+                                    //if ((string)readerMain["Subjects"] != "" && yy == 0)
+                                    //{
+                                    //    subject_txt = (string)readerMain["Subjects"];
+                                    //    yy++;
+                                    //}
+                                    //else {
+                                    //    yy = 0;     
+                                    //} 
 
                                     if (!tookAction)
                                     {
-
                                         if (order_role != 1)
-
-
-
                                         {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.You are listed as either a workflow member to be notified or as the designated discipline expert for <b>{subject_txt}</b> (faculty role).</p><p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).To view or print the exhibit, select View Exhibit. To take action on the suggested articulation, select Approve or Deny. To view the details of the exhibit, select View Details.</p><p style='color:#000;'><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
-
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).To view or print the exhibit, select View Exhibit. To take action on the suggested articulation, select Approve or Deny. To view the details of the exhibit, select View Details.</p><p style='color:#000;'><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
                                         }
-                                        else
-                                        {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.You are listed as either a workflow member to be notified or as the designated discipline expert.</p><p style='color:#000;'>To view or print the exhibit, select View Exhibit. To view the details of the exhibit, select View Details.</p></div>";
-
+                                        else {
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>To view or print the exhibit, select View Exhibit. To view the details of the exhibit, select View Details.</p></div>";
                                         }
-
-
-
-
-
-
-
-
-
-
-
-
-
+                                        
 
                                         using (SqlConnection connection = new SqlConnection(dbConnection))
                                         {
                                             connection.Open();
                                             string sql2 = "";
-                                            sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u2.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()) as date)";
+                                            sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u2.CollegeID = {(int)Session["CollegeId"]} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 7) as date)";
 
                                             //Console.WriteLine(sql2);
                                            
@@ -332,30 +307,36 @@ namespace ems_app.modules.settings
                                                     {
                                                         bool tookAction2 = reader.GetBoolean(reader.GetOrdinal("tookaction"));
 
-                                                        if ((string)reader["ActionTaken"] == "CriteriaPackage")
+
+                                                        if (reader["ActionTaken"] != DBNull.Value)
                                                         {
-                                                            html_body += $"{CreditRecommendation.GetPackage((int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
-                                                        }
-                                                        else
-                                                        {
-                                                            int cpi = (int)reader["CriteriaPackageID"];
-                                                            html_body += $"{CreditRecommendation.GetArticulations((int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+                                                            if ((string)reader["ActionTaken"] == "CriteriaPackage")
+                                                            {
+                                                                html_body += $"{CreditRecommendation.GetPackage((int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+                                                            }
+                                                            else
+                                                            {
+                                                                int cpi = (int)reader["CriteriaPackageID"];
+                                                                html_body += $"{CreditRecommendation.GetArticulations( (int)Session["CollegeId"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+
+                                                            }
+
+                                                            if ((string)reader["ActionTaken"] == "CriteriaPackage")
+                                                            {
+                                                                StringBuilder sb = new StringBuilder();
+                                                                sb.Append($"{Exhibit.GetTopExhibits((string)reader["Criteria"], dbConnection)}");
+                                                                //msg.Attachments.Add(new Attachment(new MemoryStream(Report.ToPDF(sb)), $"{(string)reader["Criteria"]}.pdf"));
+                                                            }
+
 
                                                         }
-                                                        if ((string)reader["ActionTaken"] == "CriteriaPackage")
-                                                        {
-                                                            StringBuilder sb = new StringBuilder();
-                                                            sb.Append($"{Exhibit.GetTopExhibits((string)reader["Criteria"], dbConnection)}");
-                                                            //msg.Attachments.Add(new Attachment(new MemoryStream(Report.ToPDF(sb)), $"{(string)reader["Criteria"]}.pdf"));
+                                                        else {
+                                                            string response = "False";
                                                         }
-
 
                                                     }
                                                 }
                                             }
-
-
-
 
                                         }
 
@@ -368,20 +349,13 @@ namespace ems_app.modules.settings
                                         msg.Body = html_body;
                                         msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                         //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
+                                        //msg.To.Add("christopher.sferidis @theinfotechpartners.com");
                                         msg.To.Add((string)readerMain["Email"]);
                                         //msg.To.Add("pedro.bernal@theinfotechpartners.com");
-
-                                        //Console.WriteLine((string)readerMain["Email"]);
-                                        //smtpClient.Send(msg);
 
                                         try
                                         {
                                             smtpClient.Send(msg);
-
-                                            //string message = "Your email message was sent successfully.";
-                                            //string script = "alert('" + message + "');";
-                                            //ScriptManager.RegisterStartupScript(this, GetType(), "showalert", script, true);
-
                                             RadNotification1.Title = "Success message!";
                                             RadNotification1.Text = "Your email message was sent successfully.";
                                             RadNotification1.Show();
@@ -398,7 +372,6 @@ namespace ems_app.modules.settings
                                         html_body = "";
                                         msg.To.Clear();
                                         Console.WriteLine("Message sent successfully!");
-                                        //Console.WriteLine(html_body);
 
                                     }
 
@@ -407,19 +380,12 @@ namespace ems_app.modules.settings
                             }
                             else
                             {
-                                //string script2 = "alert('" + "You don't have any pending messages to send." + "');";
-                                //string message = "You don't have any pending messages to send.";
-                                //string script = "alert('" + message + "');";
-                                //ScriptManager.RegisterStartupScript(this, GetType(), "showalert", script, true);
 
                                 RadNotification1.Title = "Info message!";
                                 RadNotification1.Text = "You don't have any pending messages to send.";
                                 RadNotification1.Show();
 
                             }
-
-
-
 
                             readerMain.Close();
                         }
@@ -1393,7 +1359,7 @@ namespace ems_app.modules.settings
             return parte1 + "<b><a href='" + urlhr + "'>"+ parte2 + "</a></b>" + parte3;
         }
 
-        public static string GetArticulations(int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
+        public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
         {
             string ArticulationList = "";
             string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
@@ -1403,38 +1369,43 @@ namespace ems_app.modules.settings
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
               string host = GlobalUtil.GetDatabaseSetting("SiteName");
-
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
-                string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
+              string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
                 //string url = $"{host}/modules/security/Login.aspx";
 
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
+
                 int messageID = 0;
                 int cpID = 0;
                 string criteria_text = "";
+                string sql_2 = "";
+               
 
                 using (SqlConnection connection = new SqlConnection(db_connection))
                 {
                     connection.Open();
 
-                    //string sql = $"select distinct concat(s.subject, '-',c.course_number,' ',course_title, ' ', u.unit, ' Unit(s)' ) 'Course', ISNULL(STUFF((SELECT ',' + Criteria FROM ArticulationCriteria a join Articulation b on a.ArticulationID = b.ArticulationID and a.ArticulationType = b.ArticulationType where b.id = aa.id FOR XML PATH('') ), 1, 1, ''),'') CreditRecommendations, concat(aa.AceID,' ',FORMAT (aa.TeamRevd, 'MM/dd/yyyy '),' ',aa.Title) Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in ( select value from dbo.fn_Split('{articulations}',',') )";
-
-                    //string sql = $"select distinct aa.id, concat(s.subject, '-', c.course_number, ' ', course_title, ' ', u.unit, ' Unit(s)') 'Course', ISNULL(STUFF((SELECT ',' + Criteria FROM ACEExhibitCriteria a join Articulation b on a.CriteriaID = b.CriteriaID where b.id = aa.id FOR XML PATH('')), 1, 1, ''),'') CreditRecommendations, concat(aa.AceID, ' ', FORMAT(aa.TeamRevd, 'MM/dd/yyyy '), ' ', aa.Title) Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in ( select value from dbo.fn_Split('{articulations}',',') )";
-
-                    string sql_2 = $"SELECT m.MessageID, m.CriteriaPackageID, cp.Criteria FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.CollegeID = 114 and m.Articulations = '{articulations}' And m.tookaction = 1 AND  (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 13) as date)";
-
+                    sql_2 = $"SELECT m.MessageID, m.CriteriaPackageID, cp.Criteria FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.CollegeID = {collegeid} and m.Articulations = '{articulations}' And m.tookaction = 1 AND (Criteria is not null) AND  (m.CriteriaPackageId <>0 OR m.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 10) as date)";
+                    
                     using (SqlCommand command_2 = new SqlCommand(sql_2, connection))
                     {
                         SqlDataReader reader_2 = command_2.ExecuteReader();
-                        while (reader_2.Read())
+                        if (reader_2.HasRows)
                         {
-                            messageID = (int)reader_2["MessageID"];
-                            cpID = (int)reader_2["CriteriaPackageID"];
-                            criteria_text = (string)reader_2["Criteria"];
+                            while (reader_2.Read())
+                            {
+                                messageID = (int)reader_2["MessageID"];
+                                cpID = (int)reader_2["CriteriaPackageID"];
+                                criteria_text = (string)reader_2["Criteria"];
+                            }
+                            reader_2.Close();
                         }
-                        reader_2.Close();
                     }
+
+                    //    sql_2 = $"select distinct aa.id, concat(s.subject, '-', c.course_number, ' ', course_title, ' ', u.unit, ' Unit(s)') 'Course', ISNULL(STUFF((SELECT ',' + Criteria FROM ACEExhibitCriteria a join Articulation b on a.CriteriaID = b.CriteriaID where b.id = aa.id FOR XML PATH('')), 1, 1, ''),'') CreditRecommendations, concat(aa.AceID, ' ', FORMAT(aa.TeamRevd, 'MM/dd/yyyy '), ' ', aa.Title) Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in ( select value from dbo.fn_Split('{articulations}',',') )";
+
+                    
 
                     string sql = $"select count(aa.id) as total, concat(s.subject, '-', c.course_number, ' ', course_title, ' ', u.unit, ' Unit(s)') 'Course', isnull((SELECT distinct Criteria FROM ACEExhibitCriteria a join Articulation b on a.CriteriaID = b.CriteriaID where b.id in (select value from dbo.fn_Split('{articulations}', ',') )), '') CreditRecommendations, concat('This credit recommendation occurs in <b><u>', count(aa.id), '</u></b> Exhibit(s) course(s)') Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in (select value from dbo.fn_Split('{articulations}', ',') ) group by s.subject, c.course_number, course_title, u.unit";
 
@@ -1461,18 +1432,14 @@ namespace ems_app.modules.settings
                                 ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"{url_parameters}'>Deny</a></div></td>";
                             }
 
-
-                            ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
-                            ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["Exhibit"]}</td>";
-
                             string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={criteria_text}&CriteriaPackageID={cpID}" + $"{url_parameters}";
 
+                            string occur = (string)reader["Exhibit"];
+                            string numLink = GetNumberLink(occur, urlhref);
+
+                            ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
+                            ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{numLink}</td>";
                             ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
-
-
-                            //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_link}'>View Exhibit</a></td>";
-
-
                             ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='width:80px;{style_button}'>View Details</a></td></tr>";
                             ArticulationList += "</tbody></table>";
 
@@ -1490,9 +1457,10 @@ namespace ems_app.modules.settings
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px; color:#000;";
             //string host = "http://localhost:49573";
-            //string host = "https://maptrainingplatformv2.azurewebsites.net/";
-            //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-            string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = "https://maptrainingplatformv2.azurewebsites.net/";
+                //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
+
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
                 string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
@@ -1510,11 +1478,10 @@ namespace ems_app.modules.settings
                 command.Parameters.AddWithValue("CriteriaPackageID", criteria_package_id);
                 SqlDataReader reader = command.ExecuteReader();
                 CriteriaPackage += $"<h3><b style='color:#000;'>{subject}</b></h3>";
-
-
+                
                     while (reader.Read())
                     {
-						string encryptedCriteria = Security.Encrypt(reader.GetString(0));
+                        string encryptedCriteria = Security.Encrypt(reader.GetString(0));
                         //CriteriaPackage += $"<label><b>{(string)reader["Course"]}</b></label>";
                         CriteriaPackage += "<table class='styled-table' width='90%'><tbody>";
                         //CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:#76D7C4;{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"{url_parameters}'>Approve</a><a style='background-color:#F7DC6F;{style_button}' href='{url}?Action=" + Security.Encrypt("Return") + $"{url_parameters}'>Return</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"{url_parameters}'>Deny</a></div></td>";
@@ -1534,15 +1501,15 @@ namespace ems_app.modules.settings
 
                     string occur = (string)reader["Ocurrences"];
                     //string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
+                    
                     string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}" + $"{url_parameters}";
                     
                     string numLink = GetNumberLink(occur, urlhref);
 
-                    //CriteriaPackage += $"<td width='30%' style='{style_cell}'>{(string)reader["Ocurrences"]}</td>";
                     CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
 
 
-                        //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
+                        //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
                     CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_link}'>View Exhibit</a></td>";
 
                     //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
