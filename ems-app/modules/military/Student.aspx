@@ -171,44 +171,15 @@
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupationsACE" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
                         SelectCommand="SELECT EX.ID AS Id, 
-	                                           EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, 
-	                                           EXC.CriteriaID as CriteriaID 
-                                          FROM ACEExhibit AS EX 
-                                         INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = EX.AceID AND EXC.TeamRevd = EX.TeamRevd 
-														                                              AND EXC.StartDate = EX.StartDate 
-															                                          AND EXC.EndDate = EX.EndDate 
-															                                          AND EXC.Criteria IS NOT NULL
-                                                                                                      AND EXC.SourceID = 1 --ACE
-                                         LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID AND VC.TeamRevd = EX.TeamRevd 
-                                                                                                  AND VC.StartDate = EX.StartDate 
-													                                              AND VC.EndDate = EX.EndDate
-														                                          AND EXC.CriteriaID = VC.CriteriaID
-                                                                                                  AND VC.VeteranID = @VeteranId
-                                         LEFT OUTER JOIN VeteranCreditRecommendations AS CR ON CR.AceID = EXC.AceID 
-												                                          AND CR.TeamRevd = EXC.TeamRevd 
-												                                          AND CR.StartDate = EXC.StartDate
-												                                          AND CR.EndDate = EXC.EndDate 
-												                                          AND CR.CriteriaID = EXC.CriteriaID
-                                                                                          AND CR.VeteranID = @VeteranId
-                                         LEFT OUTER JOIN VeteranOccupation AS VO ON VO.AceID = EXC.AceID 
-												                                          AND VO.TeamRevd = EXC.TeamRevd 
-												                                          AND VO.StartDate = EXC.StartDate
-												                                          AND VO.EndDate = EXC.EndDate 
-												                                          AND VO.CriteriaID = EXC.CriteriaID
-                                                                                          AND VO.VeteranID = @VeteranId
-                                          WHERE (CR.VeteranId = @VeteranId OR VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
-                                          AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId)" 
-                        DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
+	                            EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, 
+	                            EXC.CriteriaID as CriteriaID FROM VeteranACECourse VC 
+	                            JOIN ACEExhibit EX ON VC.ExhibitID = EX.ID
+	                            JOIN ACEExhibitCriteria EXC ON VC.CriteriaID = EXC.CriteriaID
+	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId"  >
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
-                        <DeleteParameters>
-                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfDeleteCriteriaId" PropertyName="Value" Name="CriteriaID" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </DeleteParameters>
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupationsACE" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupationsACE" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -268,7 +239,7 @@
                                           INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid
                                           WHERE (VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
                                           AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId) AND EX.SOURCEID = 4" 
-                        DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
+                        DeleteCommand="DeleteVeteranMAPExhibit"  DeleteCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
