@@ -174,19 +174,35 @@ namespace TelerikPDF
                             }
 
                             // Look for SSN format
-                            if (this.SSN == "")
-                            {
-                                this.SSN = myRegex.Match(fragment.Text.Trim()).ToString();
-                                if (this.SSN != "")
-                                {
-                                    // Redact this one
-                                    fragment.Text = this.SSNMask;
-                                }
-                            }
+                            //if (this.SSN == "")
+                            //{
+                            //    this.SSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                            //    if (this.SSN != "")
+                            //    {
+                            //        // Redact this one
+                            //        fragment.Text = this.SSNMask;
+                            //    }
+                            //}
 
-                            if (fragment.Text == this.SSN)
+                            //if (fragment.Text == this.SSN)
+                            //{
+                            //    fragment.Text = this.SSNMask;
+                            //}
+                            //else if (fragment.Text.ToString().ToLower() == "date of birth:")
+                            //{
+                            //    DrawRectagle(page, fragment);
+                            //}
+
+                            // Look for SSN format
+                            if (myRegex.Match(fragment.Text.Trim()).ToString().Length > 0)
                             {
+                                if (this.SSN == "")
+                                {
+                                    this.SSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                                }
+                                // Redact this one
                                 fragment.Text = this.SSNMask;
+                                
                             }
                             else if (fragment.Text.ToString().ToLower() == "date of birth:")
                             {

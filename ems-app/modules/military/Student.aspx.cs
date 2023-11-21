@@ -862,7 +862,6 @@ namespace ems_app.modules.military
                                     {
                                         rnStudent.Text += $"<br/><br/><strong>The PDF contains multiple JST files</strong><br/>";
                                         rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                                        rnStudent.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
                                         rnStudent.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                     }
@@ -1631,6 +1630,11 @@ namespace ems_app.modules.military
             }
 
         }
+        protected void sqlVeteranOccupations_Deleted(object sender, SqlDataSourceStatusEventArgs e)
+
+        {
+            rgMilitaryCredits.Rebind();
+        }
         protected void ddlAction_SelectedIndexChanged(object sender, DropDownListEventArgs e)
         {
             if (e.Value != null)
@@ -2096,25 +2100,8 @@ namespace ems_app.modules.military
         }
         protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
-            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfCollegeID.Value, hfVeteranID.Value);
-            rgMilitaryCredits.Rebind();
+            sqlVeteranOccupations.Delete();
             rgVeteranOccupations.Rebind();
-        }
-        protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
-        {
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                connection.Open();
-                using (SqlCommand cmd = new SqlCommand("DeleteVeteranExhibit", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Id", id);
-                    cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
-                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
-                    cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
-                    cmd.ExecuteNonQuery();
-                }
-            }
         }
 
         protected void btnAdjustCredit_Click(object sender, EventArgs e)

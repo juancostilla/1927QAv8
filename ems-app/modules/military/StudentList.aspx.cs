@@ -322,7 +322,6 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $" <br/><br/><strong> 1 veteran's PDF contains multiple JST files.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                            rnStudentIntake.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
                             rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                         }
@@ -331,7 +330,6 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $" <br/><br/><strong> {veteransWithMultipleJSTs.Count.ToString()} veteran's PDFs contain multiple JST files</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li>span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                            rnStudentIntake.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
                             rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                         }
@@ -1082,69 +1080,62 @@ namespace ems_app.modules.military
                             veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, 7, 1, null, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), string.Empty);
                             student_added++;
                             UpdateVeteranCPLType(veteran_id, cpl_type);
-                            if (map_id != "")
-                            {
-                                ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
 
-                                if (exhibitInfo != null)
+                            if (exhibitInfo != null)
+                            {
+                                if (exhibitInfo.StartDate != "")
                                 {
-                                    if (exhibitInfo.StartDate != "")
-                                    {
-                                        start_date = Convert.ToDateTime(exhibitInfo.StartDate);
-                                    }
-                                    if (exhibitInfo.EndDate != "")
-                                    {
-                                        end_date = Convert.ToDateTime(exhibitInfo.EndDate);
-                                    }
-                                    else
-                                    {
-                                        end_date = null;
-                                    }
-                                    var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_id);
-                                    if (veteran_exhibit_exists == 0)
-                                    {
-                                        AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_id, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
-                                        exhibit_added++;
-                                    }
+                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+                                }
+                                if (exhibitInfo.EndDate != "")
+                                {
+                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
                                 }
                                 else
                                 {
-                                    exhibit_not_found++;
+                                    end_date = null;
+                                }
+                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_id);
+                                if (veteran_exhibit_exists == 0)
+                                {
+                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_id, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+                                    exhibit_added++;
                                 }
                             }
-
+                            else
+                            {
+                                exhibit_not_found++;
+                            }
                         }
                         else
                         {
                             UpdateVeteranCPLType(veteran_id, cpl_type);
-                            if (map_id != "")
+                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+                            if (exhibitInfo != null)
                             {
-                                ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
-                                if (exhibitInfo != null)
+                                if (exhibitInfo.StartDate != "")
                                 {
-                                    if (exhibitInfo.StartDate != "")
-                                    {
-                                        start_date = Convert.ToDateTime(exhibitInfo.StartDate);
-                                    }
-                                    if (exhibitInfo.EndDate != "")
-                                    {
-                                        end_date = Convert.ToDateTime(exhibitInfo.EndDate);
-                                    }
-                                    else
-                                    {
-                                        end_date = null;
-                                    }
-                                    var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_exists);
-                                    if (veteran_exhibit_exists == 0)
-                                    {
-                                        AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_exists, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
-                                        exhibit_added++;
-                                    }
+                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+                                }
+                                if (exhibitInfo.EndDate != "")
+                                {
+                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
                                 }
                                 else
                                 {
-                                    exhibit_not_found++;
+                                    end_date = null;
                                 }
+                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_exists);
+                                if (veteran_exhibit_exists == 0)
+                                {
+                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_exists, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+                                    exhibit_added++;
+                                }
+                            }
+                            else
+                            {
+                                exhibit_not_found++;
                             }
                         }                       
                         i++;
