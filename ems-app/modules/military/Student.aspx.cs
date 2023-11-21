@@ -858,6 +858,15 @@ namespace ems_app.modules.military
                                     jstLooksGood = true;
                                     rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
 
+                                    if (pdfreader.TranscriptCount > 1)
+                                    {
+                                        rnStudent.Text += $"<br/><br/><strong>The PDF contains multiple JST files</strong><br/>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                                        rnStudent.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
+                                        rnStudent.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                    }
+
                                     if (!validPdfFormat)
                                     {
                                         rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
@@ -872,7 +881,7 @@ namespace ems_app.modules.military
                                     rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                                 }
-                                else
+                                else 
                                 {
                                     rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
                                     rnStudent.Text += $" <br/>There are two options for this student:";

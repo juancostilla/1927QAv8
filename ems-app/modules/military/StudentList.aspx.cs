@@ -89,6 +89,7 @@ namespace ems_app.modules.military
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
             List<string> veteransWithImages = new List<string>();
+            List<string> veteransWithMultipleJSTs = new List<string>();
             List<string> veteransWithErrors = new List<string>();
             List<string> veteransSuccessful = new List<string>();
 
@@ -127,6 +128,10 @@ namespace ems_app.modules.military
                                     {
                                         images.Add(uploadedFile.GetName()); // 2022-11-28
                                         veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                    }
+                                    if (pdfreader.TranscriptCount > 1)
+                                    {
+                                        veteransWithMultipleJSTs.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
                                     }
                                     if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
                                     {
@@ -307,6 +312,28 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $" <li>The files were uploaded and caution icons " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " were added to Step 1 for the students.</li>";
                             rnStudentIntake.Text += $" <li>Please review JSTs and Student Information pages and manually add missing credit recommendations if needed.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST's (" + link + ") and reupload the JST's. </strong>";
+                        }
+                    }
+
+                    if (veteransWithMultipleJSTs.Count > 0)
+                    {
+                        if (veteransWithMultipleJSTs.Count == 1)
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> 1 veteran's PDF contains multiple JST files.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                            rnStudentIntake.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
+                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> {veteransWithMultipleJSTs.Count.ToString()} veteran's PDFs contain multiple JST files</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li>span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                            rnStudentIntake.Text += $" <li>Multiple JST files cannot be redacted reliably.</li>";
+                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                         }
                     }
 
@@ -581,12 +608,12 @@ namespace ems_app.modules.military
             sql = string.Format(sql, ids, aceWhereClause);
 
 
-            using (var adapter = new SqlDataAdapter(sql,
-                ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                adapter.SelectCommand.Parameters.Add(new SqlParameter("@VeteranID", _VeteranID));
-                adapter.Fill(ds);
-            }
+            //using (var adapter = new SqlDataAdapter(sql,
+            //    ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            //{
+            //    adapter.SelectCommand.Parameters.Add(new SqlParameter("@VeteranID", _VeteranID));
+            //    adapter.Fill(ds);
+            //}
 
             //if (ds.Tables[0].Rows.Count > 0)
             //{
