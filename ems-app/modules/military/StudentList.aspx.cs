@@ -19,6 +19,7 @@ using Microsoft.VisualBasic.FileIO;
 using static ems_app.modules.military.VeteranManagement;
 using System.Text;
 
+
 namespace ems_app.modules.military
 {
     public partial class StudentList : System.Web.UI.Page
@@ -478,6 +479,9 @@ namespace ems_app.modules.military
             }
             //INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID]) VALUES(@CampaignID,@StudentID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID
 
+            var lookup = new Common.models.GenericLookup();
+            var serviceID = lookup.GetServiceID(pdfreader.CurrentVeteran.Branch);
+
             if (id > 0)
             {
                _VeteranID = id;
@@ -512,10 +516,14 @@ namespace ems_app.modules.military
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
                 }
 
+                sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
+
                 int result = sqlVeteran.Insert();
                 _VeteranID = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
             }
         }
+
+        
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
             DateTime TeamRevd = System.DateTime.Now;

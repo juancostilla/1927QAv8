@@ -118,6 +118,11 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     {
                         crs = new SummaryCourse();
                         crs.AceID = line[0].PdfText;
+
+                        //get branch of service abbrev from ACEID
+                        if (string.IsNullOrEmpty(CurrentVeteran.Branch))
+                            CurrentVeteran.Branch = crs.AceID.Substring(0, crs.AceID.IndexOf("-"));
+
                         crs.CourseNumber = line[1].PdfText;
                         crs.CourseTitle = "";
                         if (line.Count > 2)
