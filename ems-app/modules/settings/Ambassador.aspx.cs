@@ -76,6 +76,8 @@ namespace ems_app.modules.settings
                             rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
                             rtbStatus.Text = row["STATUS"].ToString();
                             rtbVeterans.Text = row["VETERANS"].ToString();
+                            rtbVPSS.Text = row["VPSS"].ToString();
+                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
                         }
                     }
                 }
@@ -164,6 +166,8 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
             cmd.Parameters.AddWithValue("IEDRC", "");
             cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
+            cmd.Parameters.AddWithValue("VPSS", rtbVPSS.Text);
+            cmd.Parameters.AddWithValue("VPSSEmail", rtbVPSSEmail.Text);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -202,7 +206,7 @@ namespace ems_app.modules.settings
 
         //Added by Pedro B. 04/13/2023
         protected void rbSend_Noti_Click(object sender, EventArgs e)
-        {
+         {
 
             string dbConnection = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
@@ -268,7 +272,7 @@ namespace ems_app.modules.settings
                                     subject_txt = (string)readerMain["Subjects"];
 
                                     if ((string)readerMain["Subjects"] != "") {
-                                        subject_txt_0 = $"You are listed as the designated discipline expert for < b >.{subject_txt}.</ b >.";
+                                        subject_txt_0 = $"You are listed as the designated discipline expert for <b>{subject_txt}</b>.";
                                     }
 
                                     //if ((string)readerMain["Subjects"] != "" && yy == 0)
@@ -284,10 +288,10 @@ namespace ems_app.modules.settings
                                     {
                                         if (order_role != 1)
                                         {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).To view or print the exhibit, select View Exhibit. To take action on the suggested articulation, select Approve or Deny. To view the details of the exhibit, select View Details.</p><p style='color:#000;'><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).To view or print the exhibit, select View Exhibit. To take action on the suggested articulation, select Approve or Deny. To view the details of the exhibit, select View Details.</p><p style='color:#000;'><b>PLEASE APPROVE or DENY WITH NOTES THE FOLLOWING ARTICULATION RECOMMENDATION(S)</b></p></div>";
                                         }
                                         else {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>To view or print the exhibit, select View Exhibit. To view the details of the exhibit, select View Details.</p></div>";
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p><p style='color:#000;'>The articulation recommendations below were {action_email} for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p><p style='color:#000;'>To view or print the exhibit, select View Exhibit. To view the details of the exhibit, select View Details.</p></div>";
                                         }
                                         
 
@@ -349,7 +353,6 @@ namespace ems_app.modules.settings
                                         msg.Body = html_body;
                                         msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                         //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                        //msg.To.Add("christopher.sferidis @theinfotechpartners.com");
                                         msg.To.Add((string)readerMain["Email"]);
                                         //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
@@ -1399,14 +1402,12 @@ namespace ems_app.modules.settings
                                 cpID = (int)reader_2["CriteriaPackageID"];
                                 criteria_text = (string)reader_2["Criteria"];
                             }
-                            reader_2.Close();
+                            
                         }
+                        reader_2.Close();
                     }
 
                     //    sql_2 = $"select distinct aa.id, concat(s.subject, '-', c.course_number, ' ', course_title, ' ', u.unit, ' Unit(s)') 'Course', ISNULL(STUFF((SELECT ',' + Criteria FROM ACEExhibitCriteria a join Articulation b on a.CriteriaID = b.CriteriaID where b.id = aa.id FOR XML PATH('')), 1, 1, ''),'') CreditRecommendations, concat(aa.AceID, ' ', FORMAT(aa.TeamRevd, 'MM/dd/yyyy '), ' ', aa.Title) Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in ( select value from dbo.fn_Split('{articulations}',',') )";
-
-                    
-
                     string sql = $"select count(aa.id) as total, concat(s.subject, '-', c.course_number, ' ', course_title, ' ', u.unit, ' Unit(s)') 'Course', isnull((SELECT distinct Criteria FROM ACEExhibitCriteria a join Articulation b on a.CriteriaID = b.CriteriaID where b.id in (select value from dbo.fn_Split('{articulations}', ',') )), '') CreditRecommendations, concat('This credit recommendation occurs in <b><u>', count(aa.id), '</u></b> Exhibit(s) course(s)') Exhibit from articulation aa join Course_IssuedForm c on aa.outline_id = c.outline_id join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where aa.id in (select value from dbo.fn_Split('{articulations}', ',') ) group by s.subject, c.course_number, course_title, u.unit";
 
 
@@ -1459,7 +1460,6 @@ namespace ems_app.modules.settings
             //string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-
                 string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
@@ -1497,32 +1497,24 @@ namespace ems_app.modules.settings
                             CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";                        
                         }
 
-                    CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Criteria"]}</td>";
+                        CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Criteria"]}</td>";
 
-                    string occur = (string)reader["Ocurrences"];
-                    //string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
-                    
-                    string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}" + $"{url_parameters}";
-                    
-                    string numLink = GetNumberLink(occur, urlhref);
-
-                    CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
-
-
+                        string occur = (string)reader["Ocurrences"];
+                        //string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
+                        string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}" + $"{url_parameters}";
+                        string numLink = GetNumberLink(occur, urlhref);
+                        CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
                         //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_link}'>View Exhibit</a></td>";
+                        CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_link}'>View Exhibit</a></td>";
 
-                    //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
-
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
-
-
-
-                    CriteriaPackage += "</tbody></table>";
+                        //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
+                        CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
+                        CriteriaPackage += "</tbody></table>";
 					 
+                    }
+                    reader.Close();
+
                 }
-									   
-				}
                 return CriteriaPackage;
             }							   
         }
