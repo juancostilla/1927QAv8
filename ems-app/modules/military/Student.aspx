@@ -175,11 +175,18 @@
 	                            EXC.CriteriaID as CriteriaID FROM VeteranACECourse VC 
 	                            JOIN ACEExhibit EX ON VC.ExhibitID = EX.ID
 	                            JOIN ACEExhibitCriteria EXC ON VC.CriteriaID = EXC.CriteriaID
-	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId"  >
+	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId"  
+						DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">																												   
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
+						<DeleteParameters>				  
+                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
+                            <asp:ControlParameter ControlID="hfDeleteCriteriaId" PropertyName="Value" Name="CriteriaID" Type="Int32" />
+                            <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
+                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                        </DeleteParameters>   
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupationsACE" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupationsACE" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -239,7 +246,7 @@
                                           INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid
                                           WHERE (VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
                                           AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId) AND EX.SOURCEID = 4" 
-                        DeleteCommand="DeleteVeteranMAPExhibit"  DeleteCommandType="StoredProcedure">
+                        DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
@@ -287,7 +294,7 @@
                             <telerik:RadButton ID="btnNAOnlyOne" runat="server"  OnClick="btnNAOnlyOne_Click" Text="Only This Student"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:right">
-                            <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelModalNA"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelModalNA" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -324,7 +331,7 @@
                             <telerik:RadButton ID="btnApplicableOnlyOne" runat="server"  OnClick="btnApplicableOnlyOne_Click" Text="Only This Student"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:right">
-                            <telerik:RadButton ID="btnCancelAplicable" runat="server" Text="Cancel" OnClientClicked="CancelModalApplicable"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelAplicable" runat="server" Text="Cancel" OnClientClicked="CancelModalApplicable" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -358,7 +365,7 @@
                             <telerik:RadButton ID="btnReverseElective" runat="server" OnClick="btnReverseElective_Click" Text="Yes"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelReverseElective" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmReverseElective"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelReverseElective" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmReverseElective" AutoPostBack="false"></telerik:RadButton>
                         </div>
                      </div>
                 </ContentTemplate>
@@ -384,7 +391,7 @@
                             <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -999,8 +1006,8 @@
                                     <telerik:DropDownListItem Text="Make Applicable" Value="9" />
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
-                                    <telerik:DropDownListItem Text="Not Applicable (NA) Multiple CRs" Value="13" />
-  <%--                                  <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
+                                    <telerik:DropDownListItem Text="Non Applicable (NA)" Value="13" />
+  <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
                         </ItemTemplate>
@@ -1293,10 +1300,12 @@
         function CancelModalNA() {
             var wnd = $find("<%= modalNA.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirm() {
             var wnd = $find("<%= modalConfirm.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function ShowConfirmApplicable() {
             var wnd = $find("<%= modalConfirmApplicable.ClientID %>");
@@ -1305,18 +1314,23 @@
         function CancelModalApplicable() {
             var wnd = $find("<%= modalApplicable.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirmApplicable() {
             var wnd = $find("<%= modalConfirmApplicable.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirmReverseElective() {
             var wnd = $find("<%= modalConfirmReverseElective.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalElectiveUnits() {
             var wnd = $find("<%= modalElectiveUnits.ClientID %>");
             wnd.hide();
+            refreshGrid();
+
         }
         function ShowConfirmDeletedExhibits(id, criteriaID) {
             $('#hfDeleteId').val(id);
@@ -1327,6 +1341,7 @@
         function CancelModalConfirmExhibit() {
             var wnd = $find("<%= modalConfirmDeletedExhibits.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function buttonClick() {
             var grid = $find("<%= rgAdjustCreditsRecomendation.ClientID %>");
@@ -1350,6 +1365,11 @@
             $('#btnUpdateGrid').trigger('click');
         }
         function OnClientCloseExclude(sender, args) {
+            var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
+            radGrid.get_masterTableView().rebind();
+        }
+
+        function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
