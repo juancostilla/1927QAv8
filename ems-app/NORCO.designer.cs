@@ -10287,8 +10287,9 @@ namespace ems_app
 		private System.Nullable<bool> _PendingApproval;
 		
 		private System.Nullable<int> _SourceID;
-		
-		private string _Occupation;
+        private System.Nullable<int> _Order;
+
+        private string _Occupation;
 		
 		private string _subject;
 		
@@ -10795,8 +10796,23 @@ namespace ems_app
 				}
 			}
 		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Occupation", DbType="VarChar(50)")]
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_Order", DbType = "Int")]
+        public System.Nullable<int> Order
+        {
+            get
+            {
+                return this._Order;
+            }
+            set
+            {
+                if ((this._Order != value))
+                {
+                    this._Order = value;
+                }
+            }
+        }
+
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Occupation", DbType="VarChar(50)")]
 		public string Occupation
 		{
 			get
