@@ -142,9 +142,8 @@ main {
 
 .RadTabStrip_Material .rtsLevel1 .rtsLink,
 .RadTabStrip_Material .rtsLevel1 {
-    border-color: #f1f1f1 !important;
-    background-color: #f1f1f1 !important;
-    color:#242323 !important;
+    border-color: #ffffff !important;
+    background-color: #ffffff !important;
 }
 
 .RadWindow {
@@ -206,7 +205,7 @@ main {
 }
 
 .RadGrid_Material .t-button {
-    background-color: #455A6410 !important;
+    background: none !important;
 }
 
 /* END OVERRIDE THEME COLOR */
