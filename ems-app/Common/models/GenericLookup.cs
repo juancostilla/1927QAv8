@@ -198,5 +198,19 @@ namespace ems_app.Common.models
             else
                 return null;
         }
+
+        public int? GetServiceIDByDescription(string description)
+        {
+            var Parameters = new SqlParameter[]
+            {
+                new SqlParameter("@Description", description),
+            };
+
+            var dtResult = Database.ExecuteStoredProcedure("spLookupService_GetServiceIDByDescription", Parameters);
+            if (dtResult.Rows.Count > 0)
+                return Convert.ToInt32(dtResult?.Rows?[0]["ServiceID"].ToString());
+            else
+                return null;
+        }
     }
 }
