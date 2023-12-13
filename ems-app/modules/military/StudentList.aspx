@@ -28,6 +28,9 @@
         .delete-button {
             color:red !important;
         }
+        .btnHiden {
+            display:none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -99,7 +102,7 @@
                     <div class="row">
                         <div class="col-9">
                             <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload CPL Docs"  Font-Bold="true"
-                                OnClientFilesSelected="showUploadConfirm"
+                                OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" 
                                 MultipleFileSelection="Automatic" Width="530px" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
                             <p style="font-weight: bold; font-size:14px; margin-bottom:0px">Don't have CPL documentation?</p>
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
@@ -117,7 +120,7 @@
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
-                        <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px"></telerik:RadButton>
+                        <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
                     </div>
             </div>
             <div class="col-6">
@@ -414,8 +417,10 @@ SA:  Standarized Assessment	" >
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
         function showUploadConfirm() {
-
-            $(".complete").show();
+           $(".complete").show();
+        }
+        function OnClientFileUploaded(sender, args) {
+            $('#btnComple').trigger('click') ;
         }
     </script>
 </asp:Content>
