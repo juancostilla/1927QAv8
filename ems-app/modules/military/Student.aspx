@@ -118,7 +118,7 @@
                         </div>
                         <div class="col-3">
                             <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
-                            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf" TargetFolder="" MultipleFileSelection="Disabled"
+                            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
                                 OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Click to choose file(s). Once chosen, select Complete Upload.">
                             </telerik:RadAsyncUpload>
                             <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
@@ -171,44 +171,22 @@
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupationsACE" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
                         SelectCommand="SELECT EX.ID AS Id, 
-	                                           EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, 
-	                                           EXC.CriteriaID as CriteriaID 
-                                          FROM ACEExhibit AS EX 
-                                         INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = EX.AceID AND EXC.TeamRevd = EX.TeamRevd 
-														                                              AND EXC.StartDate = EX.StartDate 
-															                                          AND EXC.EndDate = EX.EndDate 
-															                                          AND EXC.Criteria IS NOT NULL
-                                                                                                      AND EXC.SourceID = 1 --ACE
-                                         LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID AND VC.TeamRevd = EX.TeamRevd 
-                                                                                                  AND VC.StartDate = EX.StartDate 
-													                                              AND VC.EndDate = EX.EndDate
-														                                          AND EXC.CriteriaID = VC.CriteriaID
-                                                                                                  AND VC.VeteranID = @VeteranId
-                                         LEFT OUTER JOIN VeteranCreditRecommendations AS CR ON CR.AceID = EXC.AceID 
-												                                          AND CR.TeamRevd = EXC.TeamRevd 
-												                                          AND CR.StartDate = EXC.StartDate
-												                                          AND CR.EndDate = EXC.EndDate 
-												                                          AND CR.CriteriaID = EXC.CriteriaID
-                                                                                          AND CR.VeteranID = @VeteranId
-                                         LEFT OUTER JOIN VeteranOccupation AS VO ON VO.AceID = EXC.AceID 
-												                                          AND VO.TeamRevd = EXC.TeamRevd 
-												                                          AND VO.StartDate = EXC.StartDate
-												                                          AND VO.EndDate = EXC.EndDate 
-												                                          AND VO.CriteriaID = EXC.CriteriaID
-                                                                                          AND VO.VeteranID = @VeteranId
-                                          WHERE (CR.VeteranId = @VeteranId OR VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
-                                          AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId)" 
-                        DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
+	                            EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, 
+	                            EXC.CriteriaID as CriteriaID FROM VeteranACECourse VC 
+	                            JOIN ACEExhibit EX ON VC.ExhibitID = EX.ID
+	                            JOIN ACEExhibitCriteria EXC ON VC.CriteriaID = EXC.CriteriaID
+	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId"  
+						DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">																												   
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
-                        <DeleteParameters>
+						<DeleteParameters>				  
                             <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
                             <asp:ControlParameter ControlID="hfDeleteCriteriaId" PropertyName="Value" Name="CriteriaID" Type="Int32" />
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </DeleteParameters>
+                        </DeleteParameters>   
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupationsACE" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupationsACE" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -316,7 +294,7 @@
                             <telerik:RadButton ID="btnNAOnlyOne" runat="server"  OnClick="btnNAOnlyOne_Click" Text="Only This Student"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:right">
-                            <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelModalNA"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelModalNA" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -353,7 +331,7 @@
                             <telerik:RadButton ID="btnApplicableOnlyOne" runat="server"  OnClick="btnApplicableOnlyOne_Click" Text="Only This Student"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:right">
-                            <telerik:RadButton ID="btnCancelAplicable" runat="server" Text="Cancel" OnClientClicked="CancelModalApplicable"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelAplicable" runat="server" Text="Cancel" OnClientClicked="CancelModalApplicable" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -387,7 +365,7 @@
                             <telerik:RadButton ID="btnReverseElective" runat="server" OnClick="btnReverseElective_Click" Text="Yes"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelReverseElective" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmReverseElective"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelReverseElective" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmReverseElective" AutoPostBack="false"></telerik:RadButton>
                         </div>
                      </div>
                 </ContentTemplate>
@@ -413,7 +391,7 @@
                             <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -1028,8 +1006,8 @@
                                     <telerik:DropDownListItem Text="Make Applicable" Value="9" />
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
-                                    <telerik:DropDownListItem Text="Not Applicable (NA) Multiple CRs" Value="13" />
-  <%--                                  <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
+                                    <telerik:DropDownListItem Text="Non Applicable (NA)" Value="13" />
+  <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
                         </ItemTemplate>
@@ -1061,9 +1039,13 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                     </telerik:GridBoundColumn>
-                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="ELIGIBLE CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="AVAILABLE CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    </telerik:GridNumericColumn>
+                    <telerik:GridNumericColumn UniqueName="CreditsInReview" DataField="CreditsInReview" SortExpression="CreditsInReview" HeaderText="CREDITS IN REVIEW" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="CREDITS IN REVIEW {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn UniqueName="Units" DataField="Units" SortExpression="Units" HeaderText="APPLIED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="APPLIED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
+                    </telerik:GridNumericColumn>
+                    <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>
@@ -1322,10 +1304,12 @@
         function CancelModalNA() {
             var wnd = $find("<%= modalNA.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirm() {
             var wnd = $find("<%= modalConfirm.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function ShowConfirmApplicable() {
             var wnd = $find("<%= modalConfirmApplicable.ClientID %>");
@@ -1334,18 +1318,23 @@
         function CancelModalApplicable() {
             var wnd = $find("<%= modalApplicable.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirmApplicable() {
             var wnd = $find("<%= modalConfirmApplicable.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalConfirmReverseElective() {
             var wnd = $find("<%= modalConfirmReverseElective.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function CancelModalElectiveUnits() {
             var wnd = $find("<%= modalElectiveUnits.ClientID %>");
             wnd.hide();
+            refreshGrid();
+
         }
         function ShowConfirmDeletedExhibits(id, criteriaID) {
             $('#hfDeleteId').val(id);
@@ -1356,6 +1345,7 @@
         function CancelModalConfirmExhibit() {
             var wnd = $find("<%= modalConfirmDeletedExhibits.ClientID %>");
             wnd.hide();
+            refreshGrid();
         }
         function buttonClick() {
             var grid = $find("<%= rgAdjustCreditsRecomendation.ClientID %>");
@@ -1379,6 +1369,11 @@
             $('#btnUpdateGrid').trigger('click');
         }
         function OnClientCloseExclude(sender, args) {
+            var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
+            radGrid.get_masterTableView().rebind();
+        }
+
+        function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }

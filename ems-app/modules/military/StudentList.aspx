@@ -28,7 +28,7 @@
         .delete-button {
             color:red !important;
         }
-        .btnHiden {
+		.btnHiden {
             display:none !important;
         }
     </style>
@@ -37,28 +37,6 @@
     <p class="h2" runat="server">Student Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-        SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
-        <DeleteParameters>
-            <asp:Parameter Name="ID" Type="Int32" />
-        </DeleteParameters>
-         <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue ="" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0"/>
-                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-            </SelectParameters>
-        <InsertParameters>
-                <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
-                <asp:Parameter Name="FirstName" Type="String" />
-                <asp:Parameter Name="LastName" Type="String" />
-                <asp:Parameter Name="BirthDate" Type="DateTime" />
-                <asp:Parameter Name="Rank" Type="String" />
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-            </InsertParameters>
-    </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
@@ -102,7 +80,7 @@
                     <div class="row">
                         <div class="col-9">
                             <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload CPL Docs"  Font-Bold="true"
-                                OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" 
+                                 OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" 
                                 MultipleFileSelection="Automatic" Width="530px" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
                             <p style="font-weight: bold; font-size:14px; margin-bottom:0px">Don't have CPL documentation?</p>
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
@@ -191,45 +169,114 @@
         
     </asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode FROM   dbo.CPLType where Active = 1 order by SortOrder"></asp:SqlDataSource>     
-        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" DataSourceID="sqlVeteran" Skin="Material" EnableHeaderContextMenu="true" AllowSorting="true"
+        <asp:HiddenField ID="_Uploaded" runat="server" Value="" />
+        <asp:HiddenField ID="_EdPlan" runat="server" Value="" />
+        <asp:HiddenField ID="_Analysis" runat="server" Value="" />
+        <asp:HiddenField ID="_Counselor" runat="server" Value="" />
+        <asp:HiddenField ID="_Student" runat="server" Value="" />
+        <asp:HiddenField ID="_Transcribed" runat="server" Value="" />
+        <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
+            <DeleteParameters>
+                <asp:Parameter Name="ID" Type="Int32" />
+            </DeleteParameters>
+             <SelectParameters>
+                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                    <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue ="" ConvertEmptyStringToNull="true" />
+                    <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0"/>
+                    <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                    <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                     <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
+                </SelectParameters>
+            <InsertParameters>
+                    <asp:Parameter Name="CampaignID" Type="Int32" />
+                    <asp:Parameter Name="StudentID" Type="String" />
+                    <asp:Parameter Name="FirstName" Type="String" />
+                    <asp:Parameter Name="LastName" Type="String" />
+                    <asp:Parameter Name="BirthDate" Type="DateTime" />
+                    <asp:Parameter Name="Rank" Type="String" />
+                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                    <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
+                </InsertParameters>
+        </asp:SqlDataSource>
+        <div class="row d-flex justify-content-around align-items-center" style="margin-bottom:5px !important;">
+            <telerik:RadLabel ID="rlIntro" runat="server"  Width="250px" Text="Current view is displaying filter(s)">
+            </telerik:RadLabel>
+            <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="Uploaded">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+            <telerik:RadLabel ID="RadLabel2" runat="server" Width="50px" Text="EdPlan">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+            <telerik:RadLabel ID="RadLabel3" runat="server" Width="50px" Text="Analysis">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+            <telerik:RadLabel ID="RadLabel4" runat="server" Width="50px" Text="Counselor">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+            <telerik:RadLabel ID="RadLabel5" runat="server" Width="50px" Text="Student">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsStudent" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+            <telerik:RadLabel ID="RadLabel6" runat="server" Width="50px" Text="Transcribed">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
+                    <ToggleStates>
+                        <ToggleStateOn Text="Yes" Value="true" />
+                        <ToggleStateOff Text="No"  Value="false"/>
+                    </ToggleStates>
+                </telerik:RadSwitch>
+        </div>
+        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material"  AllowSorting="true"
             AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
             OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" >
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
                 <Scrolling />
-                <ClientEvents OnFilterMenuShowing="FilterMenuShowing" />
+                <ClientEvents  />
             </ClientSettings>
             <GroupingSettings CaseSensitive="false" />
-            <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false">
-                <CommandItemTemplate>
-                    <asp:LinkButton ID="lknRefresh" runat="server" CommandName="Refresh" class="t-button t-button-icontext rgActionButton rgRefresh t-ripple-effect">
-                        <span class="t-font-icon rgIcon rgRefreshIcon"></span>
-                        <span class="t-text rgButtonText">Refresh</span>
-                        <span class="t-ripple-container">
-                            <span class="t-ripple" style="background-color: rgb(69, 90, 100); width: 222px; height: 222px; transform: translate(-50%, -50%) translate(54px, 32px);"></span>
-                        </span>
-                    </asp:LinkButton>
-                    <%--
-                    <asp:LinkButton ID="lknNew" runat="server" CommandName="NewStudent" class="t-button t-button-icontext rgActionButton rgAdd t-ripple-effect" ToolTip="Click here to manually add a student">
-                        <span class="t-font-icon rgIcon rgAddIcon"></span>
-                        <span class="t-text rgButtonText"><b>New Student</b></span>
-                        <span class="t-ripple-container">
-                            <span class="t-ripple" style="background-color: rgb(69, 90, 100); width: 276px; height: 276px; transform: translate(-50%, -50%) translate(40px, 29px);"></span>
-                        </span>
-                    </asp:LinkButton>
-                    --%>
-                </CommandItemTemplate>
+            <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true"  >
                 <Columns>
-                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon.">
+                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="55px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report.">
+                    <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="50px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student.">
+                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student.">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                             <%--<asp:LinkButton runat="server" ToolTip="Edit student" CommandName="btnEditStudent"  ID="btnEditStudent" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' />--%>
@@ -238,21 +285,21 @@
 
                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="StudentID" UniqueName="StudentID" FilterControlWidth="75px" HeaderText="Student ID" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Visible="true" HeaderStyle-Width="85px">
+                    <telerik:GridBoundColumn DataField="StudentID" UniqueName="StudentID" FilterControlWidth="75px" HeaderText="Student ID" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Visible="true" HeaderStyle-Width="85px" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="LastName" UniqueName="LastName" HeaderStyle-Width="120px" HeaderText="Last Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
+                    <telerik:GridBoundColumn DataField="LastName" UniqueName="LastName" HeaderStyle-Width="115px" HeaderText="Last Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="FirstName" UniqueName="FirstName" FilterControlWidth="70px" HeaderStyle-Width="120px" HeaderText="First Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
+                    <telerik:GridBoundColumn DataField="FirstName" UniqueName="FirstName" FilterControlWidth="60px" HeaderStyle-Width="110px" HeaderText="First Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="MiddleName" UniqueName="MiddleName" HeaderStyle-Width="80px" HeaderText="Middle Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="35px" Visible="false">
+                    <telerik:GridBoundColumn DataField="MiddleName" UniqueName="MiddleName" HeaderStyle-Width="80px" HeaderText="Middle Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="35px" Display="false" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn HeaderStyle-Width="100px" DataField="CPLTypeStudent" HeaderText="Credit Type" UniqueName="CreditTypeColumn" FilterControlAltText="Filter CPLTypeStudent column" Visible="true" HeaderStyle-Font-Bold="true">
+                    <telerik:GridTemplateColumn HeaderStyle-Width="60px" DataField="CPLTypeStudent" HeaderText="Credit Type" UniqueName="CreditTypeColumn" FilterControlAltText="Filter CPLTypeStudent column" FilterControlWidth="45px" Visible="true" HeaderStyle-Font-Bold="true"  EnableHeaderContextMenu="true">
                        <ItemTemplate>
                          <%# Eval("CPLTypeStudent") %>
                        </ItemTemplate>
                        <FilterTemplate>
                            <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxCPLType" DataSourceID="sqlCPLType" DataTextField="CPLTypeDescription"
-                            DataValueField="CPLTypeCode" Width="100px" AppendDataBoundItems="true" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlCreditType_SelectedIndexChanged" ToolTip="CBE: Credit By Exam		
+                            DataValueField="CPLTypeCode" Width="45px" AppendDataBoundItems="true" DropDownAutoWidth="Enabled" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlCreditType_SelectedIndexChanged" ToolTip="CBE: Credit By Exam		
 IC:  Industry Certification	
 M:   Military				
 PR:  Portfolio Review		
@@ -263,25 +310,26 @@ SA:  Standarized Assessment	" >
                         </telerik:RadComboBox>
                        </FilterTemplate>
                    </telerik:GridTemplateColumn>
-                    <telerik:GridCheckBoxColumn UniqueName="PotentialStudent" HeaderStyle-Font-Bold="true" HeaderText="Potential Student" HeaderStyle-Width="80px" DataField="PotentialStudent" AllowSorting="true" AllowFiltering="true" CurrentFilterFunction="EqualTo" AutoPostBackOnFilter="true" HeaderTooltip="Potential Students are those that searched for credit within the public MAP Search Tool. Once a student ID is applied, 'Potential' status will be removed." Visible="false">
+                    <telerik:GridCheckBoxColumn UniqueName="PotentialStudent" HeaderStyle-Font-Bold="true" HeaderText="Potential Student" HeaderStyle-Width="80px" DataField="PotentialStudent" AllowSorting="true" AllowFiltering="true" CurrentFilterFunction="EqualTo" AutoPostBackOnFilter="true" HeaderTooltip="Potential Students are those that searched for credit within the public MAP Search Tool. Once a student ID is applied, 'Potential' status will be removed." Visible="false"  EnableHeaderContextMenu="true">
                     </telerik:GridCheckBoxColumn>
-                    <telerik:GridNumericColumn DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Credit Found" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="120px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals.">
+                    <telerik:GridNumericColumn DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn DataField="ArticulatedCredits" UniqueName="ArticulatedCredits" HeaderText="Potential Credit" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations.">
+                    <telerik:GridNumericColumn DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Credit Granted" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="120px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription.">
+                    <telerik:GridNumericColumn DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true">
+                    </telerik:GridNumericColumn>
+                    <telerik:GridNumericColumn DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
-                    <telerik:GridBoundColumn DataField="Email" UniqueName="Email" HeaderStyle-Width="160px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
+                    <telerik:GridBoundColumn DataField="Email" UniqueName="Email" HeaderStyle-Width="160px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="MobilePhone" UniqueName="MobilePhone" HeaderText="Phone" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
-                    </telerik:GridBoundColumn>
-                   
-                    <telerik:GridDropDownColumn DataField="ServiceID" HeaderText="Service" UniqueName="ServiceID" HeaderStyle-Width="110px" DataSourceID="sqlServices" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true">
+                    <telerik:GridBoundColumn DataField="MobilePhone" UniqueName="MobilePhone" HeaderText="Phone" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Display="false" EnableHeaderContextMenu="true">
+                    </telerik:GridBoundColumn>                   
+                    <telerik:GridDropDownColumn DataField="ServiceID" HeaderText="Branch" UniqueName="ServiceID" HeaderStyle-Width="90px" DataSourceID="sqlServices" ListTextField="Description" ListValueField="id" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true">
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxServiceID" DataSourceID="sqlServices" DataTextField="Description"
-                                DataValueField="id" Width="200px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("ServiceID").CurrentFilterValue %>'
+                                DataValueField="id" Width="90px" AppendDataBoundItems="true" DropDownAutoWidth="Enabled" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("ServiceID").CurrentFilterValue %>'
                                 runat="server" OnClientSelectedIndexChanged="ServiceIDIndexChanged">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="All" />
@@ -297,12 +345,7 @@ SA:  Standarized Assessment	" >
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn> 
-                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Uploaded
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="Uploaded" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true">
                         <ItemTemplate>
                             <div id="divDocUpload" runat="server">
                                 <i aria-hidden="true" style="font-size: 2em;"></i>
@@ -310,91 +353,54 @@ SA:  Standarized Assessment	" >
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="EdPlan" DataField="EdPlan" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Ed Plan
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false"/>
+                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="true" AllowFiltering="false" EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <div id="divEdPlan" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="GlobalCR" DataField="GlobalCR" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Global CR
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="GlobalCR" UniqueName="GlobalCR" Display="false"/>
+                    <telerik:GridTemplateColumn UniqueName="GlobalCRTemplate" DataField="GlobalCR" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Global CR" SortExpression="GlobalCR" AllowSorting="true" Display="false" EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <div id="divGlobalCR" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnGlobalCR" CommandName="UpdateStatus" CommandArgument="GlobalCR" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconGlobalCR" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="Analysis" DataField="Analysis" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Analysis
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="Analysis" UniqueName="Analysis" Display="false"/>
+                    <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="true" EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <div id="divAnalysis" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnAnalysis" CommandName="UpdateStatus" CommandArgument="Analysis" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconAnalysis" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="Applied" DataField="Applied" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                CRs Revd
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="Applied" UniqueName="Applied" Display="false"/>
+                    <telerik:GridTemplateColumn UniqueName="AppliedTemplate" DataField="Applied" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="CRs Revd" SortExpression="Applied" AllowSorting="true" Display="false" EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <div id="divApplied" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnApplied" CommandName="UpdateStatus" CommandArgument="Applied" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconApplied" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="Counselor" DataField="Counselor" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Counselor
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="Counselor" UniqueName="Counselor" Display="false"/>
+                    <telerik:GridTemplateColumn UniqueName="CounselorTemplate" DataField="Counselor" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Counselor" SortExpression="Counselor" AllowSorting="true" EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <div id="divCounselor" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnCounselor" CommandName="UpdateStatus" CommandArgument="Counselor" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconCounselor" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="Student" DataField="Student" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
-                        <HeaderTemplate>
-                            <div class="rotated">
-                                Student
-                            </div>
-                        </HeaderTemplate>
+                    <telerik:GridBoundColumn DataField="Student" UniqueName="Student" Display="false" Exportable="true"/>
+                    <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Student" SortExpression="Student" AllowSorting="true" EnableHeaderContextMenu="true" Exportable="false">
                         <ItemTemplate>
-                            <div id="divStudent" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnStudent" CommandName="UpdateStatus" CommandArgument="Student" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconStudent" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="Transcribed" DataField="Transcribed" HeaderStyle-Width="40px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false">
+                    <telerik:GridBoundColumn DataField="Transcribed" UniqueName="Transcribed" Display="false" Exportable="true" />
+                    <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="true" EnableHeaderContextMenu="true" Exportable="false">
                         <HeaderTemplate>
                             <div class="rotated">
                                 Transcribed
                             </div>
                         </HeaderTemplate>
                         <ItemTemplate>
-                            <div id="divTranscribed" runat="server">
-                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
+                            <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""> <i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn DataField="CreatedOn" UniqueName="CreatedOn" HeaderText="Date Added" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="70px" HeaderStyle-Width="120px">
+                    <telerik:GridBoundColumn DataField="CreatedOn" UniqueName="CreatedOn" HeaderText="Date Added" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="70px" HeaderStyle-Width="120px" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">
                         <ItemTemplate>
@@ -417,9 +423,10 @@ SA:  Standarized Assessment	" >
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
         function showUploadConfirm() {
-           $(".complete").show();
+
+            $(".complete").show();								  
         }
-        function OnClientFileUploaded(sender, args) {
+		function OnClientFileUploaded(sender, args) {
             $('#btnComple').trigger('click') ;
         }
     </script>

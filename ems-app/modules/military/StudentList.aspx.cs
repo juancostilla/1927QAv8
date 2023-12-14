@@ -19,6 +19,7 @@ using Microsoft.VisualBasic.FileIO;
 using static ems_app.modules.military.VeteranManagement;
 using System.Text;
 
+
 namespace ems_app.modules.military
 {
     public partial class StudentList : System.Web.UI.Page
@@ -70,11 +71,37 @@ namespace ems_app.modules.military
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('../military/Student.aspx')", true);
             }
             */
-            if (e.CommandName == "Refresh")
+            if (e.CommandName == "UpdateStatus")
             {
+                GridDataItem itemDetail = (GridDataItem)e.Item;
+                switch (e.CommandArgument)
+                {
+                    case "EdPlan":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(),"2", itemDetail["EdPlan"].Text=="True"?"0":"1", itemDetail["id"].Text);
+                        break;
+                    case "Analysis":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "4", itemDetail["Analysis"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    case "Counselor":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "6", itemDetail["Counselor"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    case "Student":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "7", itemDetail["Student"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    case "Transcribed":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "8", itemDetail["Transcribed"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    case "GlobalCR":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "3", itemDetail["GlobalCR"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    case "Applied":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "5", itemDetail["Applied"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
+                    default:
+                        break;
+                }
                 rgStudents.Rebind();
-               // rgCreditRecommendations.Rebind();
-            } 
+            }
         }
 
         protected void btnCompleteUpload_Click(object sender, EventArgs e)
@@ -89,6 +116,7 @@ namespace ems_app.modules.military
             List<string> images = new List<string>(); // 2022-11-28
             List<string> errors = new List<string>(); // 2022-11-28
             List<string> veteransWithImages = new List<string>();
+			List<string> veteransWithMultipleJSTs = new List<string>();																   
             List<string> veteransWithErrors = new List<string>();
             List<string> veteransSuccessful = new List<string>();
 
@@ -127,6 +155,10 @@ namespace ems_app.modules.military
                                     {
                                         images.Add(uploadedFile.GetName()); // 2022-11-28
                                         veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                    }
+                                    if (pdfreader.TranscriptCount > 1)
+                                    {
+                                        veteransWithMultipleJSTs.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
                                     }
                                     if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
                                     {
@@ -309,6 +341,25 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST's (" + link + ") and reupload the JST's. </strong>";
                         }
                     }
+					if (veteransWithMultipleJSTs.Count > 0)
+                    {
+                        if (veteransWithMultipleJSTs.Count == 1)
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> 1 veteran's PDF contains multiple JST files.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text += $" <br/><br/><strong> {veteransWithMultipleJSTs.Count.ToString()} veteran's PDFs contain multiple JST files</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
+                            rnStudentIntake.Text += $" <br/><ul><li>span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                        }
+                    }
 
                     if (JstProcessCount > 0)
                     {
@@ -446,16 +497,20 @@ namespace ems_app.modules.military
 
             dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
 
-            if (pdfreader.CurrentVeteran.BirthDate != null) {
+            if (pdfreader.CurrentVeteran.BirthDate != null)
+            {
                 dtBirthDate = (DateTime)pdfreader.CurrentVeteran.BirthDate;
                 id = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
             }
             //INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID]) VALUES(@CampaignID,@StudentID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID
 
+            var lookup = new Common.models.GenericLookup();
+            var serviceID = lookup.GetServiceID(pdfreader.CurrentVeteran.Branch);
+
             if (id > 0)
             {
-               _VeteranID = id;
+                _VeteranID = id;
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
 
@@ -463,7 +518,7 @@ namespace ems_app.modules.military
             }
             else
             {
-                
+
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran.InsertParameters["FirstName"].DefaultValue = pdfreader.CurrentVeteran.FirstName;
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = pdfreader.CurrentVeteran.LastName;
@@ -479,7 +534,7 @@ namespace ems_app.modules.military
                 }
                 //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
                 if (Session["CollegeID"].ToString() != null)
-                { 
+                {
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
                 }
                 else
@@ -487,10 +542,14 @@ namespace ems_app.modules.military
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
                 }
 
+                sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
+
                 int result = sqlVeteran.Insert();
                 _VeteranID = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
             }
         }
+
+        
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
             DateTime TeamRevd = System.DateTime.Now;
@@ -710,56 +769,31 @@ namespace ems_app.modules.military
                         divDocUpload.Attributes.Add("title", "No file uploaded");
                     }
                 }
-                
 
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divEdPlan");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
-                }
-                if (((DataRowView)e.Item.DataItem)["GlobalCR"].ToString() == "True")
-                {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divGlobalCR");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconEdPlan");
+                    myITag?.Style.Add("color", "green");
                 }
                 if (((DataRowView)e.Item.DataItem)["Analysis"].ToString() == "True")
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divAnalysis");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
-                }
-                if (((DataRowView)e.Item.DataItem)["Applied"].ToString() == "True")
-                {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divApplied");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconAnalysis");
+                    myITag?.Style.Add("color", "green");
                 }
                 if (((DataRowView)e.Item.DataItem)["Counselor"].ToString() == "True")
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divCounselor");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconCounselor");
+                    myITag?.Style.Add("color", "green");
                 }
                 if (((DataRowView)e.Item.DataItem)["Student"].ToString() == "True")
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divStudent");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconStudent");
+                    myITag?.Style.Add("color", "green");
                 }
                 if (((DataRowView)e.Item.DataItem)["Transcribed"].ToString() == "True")
                 {
-                    HtmlControl div = (HtmlControl)dataItem.FindControl("divTranscribed");
-
-                    if (div != null)
-                        div.Style.Add("color", "green");
+                    HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconTranscribed");
+                    myITag?.Style.Add("color", "green");
                 }
             }
         }
@@ -1055,63 +1089,69 @@ namespace ems_app.modules.military
                             veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, 7, 1, null, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), string.Empty);
                             student_added++;
                             UpdateVeteranCPLType(veteran_id, cpl_type);
-                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+                            {
+								ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
 
-                            if (exhibitInfo != null)
-                            {
-                                if (exhibitInfo.StartDate != "")
-                                {
-                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
-                                }
-                                if (exhibitInfo.EndDate != "")
-                                {
-                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
-                                }
-                                else
-                                {
-                                    end_date = null;
-                                }
-                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_id);
-                                if (veteran_exhibit_exists == 0)
-                                {
-                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_id, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
-                                    exhibit_added++;
-                                }
-                            }
-                            else
-                            {
-                                exhibit_not_found++;
-                            }
+								if (exhibitInfo != null)
+								{
+									if (exhibitInfo.StartDate != "")
+									{
+										start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+									}
+									if (exhibitInfo.EndDate != "")
+									{
+										end_date = Convert.ToDateTime(exhibitInfo.EndDate);
+									}
+									else
+									{
+										end_date = null;
+									}
+									var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_id);
+									if (veteran_exhibit_exists == 0)
+									{
+										AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_id, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+										exhibit_added++;
+									}
+								}
+								else
+								{
+									exhibit_not_found++;
+								}
+							}
                         }
                         else
                         {
                             UpdateVeteranCPLType(veteran_id, cpl_type);
-                            ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
-                            if (exhibitInfo != null)
+							if (map_id != "")
+													
                             {
-                                if (exhibitInfo.StartDate != "")
-                                {
-                                    start_date = Convert.ToDateTime(exhibitInfo.StartDate);
-                                }
-                                if (exhibitInfo.EndDate != "")
-                                {
-                                    end_date = Convert.ToDateTime(exhibitInfo.EndDate);
-                                }
-                                else
-                                {
-                                    end_date = null;
-                                }
-                                var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_exists);
-                                if (veteran_exhibit_exists == 0)
-                                {
-                                    AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_exists, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
-                                    exhibit_added++;
-                                }
-                            }
-                            else
-                            {
-                                exhibit_not_found++;
-                            }
+								ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
+								if (exhibitInfo != null)
+								{
+									if (exhibitInfo.StartDate != "")
+									{
+										start_date = Convert.ToDateTime(exhibitInfo.StartDate);
+									}
+									if (exhibitInfo.EndDate != "")
+									{
+										end_date = Convert.ToDateTime(exhibitInfo.EndDate);
+									}
+									else
+									{
+										end_date = null;
+									}
+									var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, veteran_exists);
+									if (veteran_exhibit_exists == 0)
+									{
+										AddVeteranExhibit(map_id, exhibitInfo.TeamRevd, start_date, start_date, veteran_exists, exhibitInfo.ExhibitID, Convert.ToInt32(Session["CollegeID"]));
+										exhibit_added++;
+									}
+								}
+								else
+								{
+									exhibit_not_found++;
+								}
+							}
                         }                       
                         i++;
                     }
@@ -1165,5 +1205,53 @@ namespace ems_app.modules.military
             sqlVeteran.DataBind();
         }
 
+        protected void rsChange_CheckedChanged(object sender, EventArgs e)
+        {
+            RadSwitch changedSwitch = (RadSwitch)sender;
+            string switchId = changedSwitch.ID;
+            Boolean isChecked = (bool)changedSwitch.Checked;
+            switch (switchId)
+            {
+                case "rsUploaded":
+                    _Uploaded.Value = isChecked.ToString();
+                    break;
+                case "rsEdPlan":
+                    _EdPlan.Value = isChecked.ToString();
+                    break;
+                case "rsAnalysis":
+                    _Analysis.Value = isChecked.ToString();
+                    break;
+                case "rsCounselor":
+                    _Counselor.Value = isChecked.ToString();
+                    break;
+                case "rsStudent":
+                    _Student.Value = isChecked.ToString();
+                    break;
+                case "rsTranscribed":
+                    _Transcribed.Value = isChecked.ToString();
+                    break;
+                default:
+                    break;
+            }
+            rgStudents.DataBind();
+        }
+
+        private void UpdateStudentStatus( string college_id, string user_id, string nroStatus, string swStatus, string veteran_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateStudentStatus", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@collegeid", college_id);
+                    cmd.Parameters.AddWithValue("@nroStatus", nroStatus);
+                    cmd.Parameters.AddWithValue("@swStatus", swStatus);
+                    cmd.Parameters.AddWithValue("@upd_user", user_id);
+                    cmd.Parameters.AddWithValue("@ID", veteran_id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
     }
 }

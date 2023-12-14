@@ -837,6 +837,7 @@ namespace ems_app.modules.military
                         if (htypeDocto.Value == "1")
                         {
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
+
                             validPdfFormat = pdf.IsValidPDFFormat(stream);
 
                             bool jstLooksGood = false;
@@ -857,6 +858,14 @@ namespace ems_app.modules.military
                                     LoadCreditRecommendations(crs);
                                     jstLooksGood = true;
                                     rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
+
+                                    if (pdfreader.TranscriptCount > 1)
+                                    {
+                                        rnStudent.Text += $"<br/><br/><strong>The PDF contains multiple JST files</strong><br/>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
+                                        rnStudent.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                    }
 
                                     if (!validPdfFormat)
                                     {
@@ -1188,8 +1197,6 @@ namespace ems_app.modules.military
                 rlCreditRec.Visible = false;
                 if (dataBoundItem["AceID"].Text != "")
                 {
-                    System.Web.UI.WebControls.Literal literal = (System.Web.UI.WebControls.Literal)dataBoundItem.FindControl("lExhibit");
-
                     if (dataBoundItem["AceID"].Text.Split(',').Length == 1)
                     {
                         HyperLink hp = new HyperLink();
@@ -1304,10 +1311,10 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(item); 
                     }
 
-                    var item2 = ddlAction.FindItemByText("Not Applicable (NA) Multiple CRs");
+                    var item2 = ddlAction.FindItemByText("Non Applicable (NA)");
                     if (item2 != null)
                     {
-                        item2.Text = "Not Applicable (NA)";
+                        item2.Text = "Non Applicable (NA)";
                     }
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1449,7 +1456,7 @@ namespace ems_app.modules.military
                     var item2 = ddlAction.FindItemByText("Articulate as Area");
                     if (item2 != null)
                     {
-                        ddlAction.Items.Remove(item2);
+                        //ddlAction.Items.Remove(item2);
                     }
                 }
 
@@ -1694,7 +1701,8 @@ namespace ems_app.modules.military
                             RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
                             if (item["outline_id"].Text != "0")
                             {
-                                Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                               // modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+								Session["AceExhibitID"] = item["AceExhibitID"].Text;
                                 Session["Criteria"] = item["Criteria"].Text == "&nbsp;" ? "" : item["Criteria"].Text;
                                 Session["CriteriaID"] = item["CriteriaID"].Text == "&nbsp;" ? "" : item["CriteriaID"].Text;
                                 var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
@@ -2418,6 +2426,7 @@ namespace ems_app.modules.military
                             {
                                 rnElegibleCredits.Text = "Eligible credits already exists";
                                 rnElegibleCredits.Show();
+                                rgMilitaryCredits.DataBind();
                             }
                             else
                             {
@@ -2496,6 +2505,12 @@ namespace ems_app.modules.military
                 }
                 return result;
             }
+        }
+
+        protected void btnCancelElectiveUnits_Click(object sender, EventArgs e)
+        {
+            string script = "function f(){ closeRadWindow(); Sys.Application.remove_load(f); }; Sys.Application.add_load(f);";
+    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
     }
 }
