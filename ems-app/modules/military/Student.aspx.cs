@@ -861,9 +861,9 @@ namespace ems_app.modules.military
 
                                     if (pdfreader.TranscriptCount > 1)
                                     {
-                                        rnStudent.Text += $"<br/><br/><strong>The PDF contains multiple JST files</strong><br/>";
-                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                                        rnStudent.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
+                                        rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the first JST associated with the PDF was successfully uploaded.</li>";
+                                        rnStudent.Text += $" <li>Please upload one Official JST PDF per Student Veteran.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                     }
 
@@ -881,7 +881,7 @@ namespace ems_app.modules.military
                                     rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                                 }
-                                else 
+                                else
                                 {
                                     rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
                                     rnStudent.Text += $" <br/>There are two options for this student:";
@@ -1197,6 +1197,8 @@ namespace ems_app.modules.military
                 rlCreditRec.Visible = false;
                 if (dataBoundItem["AceID"].Text != "")
                 {
+					System.Web.UI.WebControls.Literal literal = (System.Web.UI.WebControls.Literal)dataBoundItem.FindControl("lExhibit");
+
                     if (dataBoundItem["AceID"].Text.Split(',').Length == 1)
                     {
                         HyperLink hp = new HyperLink();
@@ -1739,22 +1741,50 @@ namespace ems_app.modules.military
                         break;
 
                     case "3": // Articulate as area
-                        RadTextBox rtbCreditRec2 = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-                        var criteria = rtbCreditRec2.Text.Replace(",", "|");
-                        var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
-                        Session["criteria"] = criteria;
-                        Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
-                        Session["AceExhibitID"] = item["AceExhibitID"].Text;
-                        Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
-                        Session["VeteranID"] = hfVeteranID.Value;
-                        Session["SelectedCourse"] = "";
-                        Session["SelectedCourseText"] = "";
-                        Session["SelectedCriteria"] = rtbCreditRec2.Text.Replace(",", "|");
-                        Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                        Session["SelectedAceID"] = item["AceID"].Text;
-                        modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
-                        script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        if (item["outline_id"].Text != "0")
+                        {
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["Criteria"] = item["Criteria"].Text;
+                            Session["CriteriaID"] = item["CriteriaID"].Text;
+                            var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID={item["outline_id"].Text}&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
+                            url += "&AreaCredit=true";
+                            modalPopup.NavigateUrl = url;
+                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
+                        else
+                        {
+                            RadTextBox rtbCreditRec2 = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+                            var criteria = rtbCreditRec2.Text.Replace(",", "|");
+                            var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
+                            Session["criteria"] = criteria;
+                            Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
+
+
+                            Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
+                            Session["VeteranID"] = hfVeteranID.Value;
+
+                            Session["SelectedCourse"] = "";
+                            Session["SelectedCourseText"] = "";
+                            //if (rtbCreditRec2.Visible)    commented out on 10/17/23
+                            //{
+                                Session["SelectedCriteria"] = rtbCreditRec2.Text.Replace(",", "|");
+                            //}
+                            //else
+                            //{
+                            //    Session["SelectedCriteria"] = item["Criteria2"].Text;
+                            //}
+                            //Session["SelectedCriteriaText"] = rtbCreditRec2.Text; commented out on 10/17/23
+                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                            //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
+                            Session["SelectedAceID"] = item["AceID"].Text;
+                            //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
+                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
                         break;
                     case "4": // Articulate as elective
                         hfCriteria.Value = item["Criteria"].Text;
