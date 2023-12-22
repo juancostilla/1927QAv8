@@ -85,23 +85,18 @@ namespace ems_app.modules.military
 
                 if (dt.Rows.Count > 0)
                 {
+                    DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
-                        DataRow dr = dt.Rows[0];
-                        if (dr["IsValidPDFFormat"].ToString() == "False")
-                        {
-                            divDocUpload.Style.Add("color", "yellow");
-                            divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                            divDocUpload.Attributes.Add("title", "Image file uploaded");
-                        }
-                        else
-                        {
-                            divDocUpload.Style.Add("color", "green");
-                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
-                        }
-
-                        //divDocUpload.Style.Add("color", "green");
+                        divDocUpload.Style.Add("color", "green");
+                        divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                    }
+                    else if (dr["IsValidPDFFormat"].ToString() == "False")
+                    {
+                        divDocUpload.Style.Add("color", "yellow");
+                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                        divDocUpload.Attributes.Add("title", "The student JST file was unable to be saved due to Personal Identification Information not being redacted. ");
                     }
                     else
                     {
@@ -832,15 +827,46 @@ namespace ems_app.modules.military
                     {
                         List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
                         bool validPdfFormat = false;
+                        bool readablePDF = false;
+                        bool redactedSSN = false;
+                        bool jstLooksGood = false;
+
                         // Identify if it is JST("1") or another type of file
 
                         if (htypeDocto.Value == "1")
                         {
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
 
-                            validPdfFormat = pdf.IsValidPDFFormat(stream);
+                            //validPdfFormat = pdf.IsValidPDFFormat(stream);
 
-                            bool jstLooksGood = false;
+                            var valid = pdf.IsValidPDFFormatForScan(stream);
+                            switch (valid)
+                            {
+                                case 0:
+                                    jstLooksGood = false;
+                                    validPdfFormat = false;
+                                    readablePDF = false;
+                                    redactedSSN = false;
+                                    break;
+                                case 1:
+                                    jstLooksGood = false;
+                                    validPdfFormat = true;
+                                    readablePDF = false;
+                                    redactedSSN = false;
+                                    break;
+                                case 2:
+                                    jstLooksGood = true;
+                                    validPdfFormat = true;
+                                    readablePDF = true;
+                                    redactedSSN = false;
+                                    break;
+                                case 3:
+                                    jstLooksGood = true;
+                                    validPdfFormat = true;
+                                    readablePDF = true;
+                                    redactedSSN = true;
+                                    break;
+                            }
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
@@ -856,8 +882,19 @@ namespace ems_app.modules.military
                                     crs = pdfreader.SummaryCourseList;
                                     LoadACECourses(crs);
                                     LoadCreditRecommendations(crs);
-                                    jstLooksGood = true;
-                                    rnStudent.Text = $"<strong>JST File loaded successfully.</strong>";
+
+                                    //update Veteran table IsValidPDF
+                                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                    {
+                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat WHERE id = @VeteranID", conn);
+                                        conn.Open();
+
+                                        cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
+                                        cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
+                                        cmd.ExecuteNonQuery();
+                                    }
+
+                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
 
                                     if (pdfreader.TranscriptCount > 1)
                                     {
@@ -870,13 +907,19 @@ namespace ems_app.modules.military
                                     if (!validPdfFormat)
                                     {
                                         rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
-                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>";
-                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
-                                        rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
-                                        rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
+                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
                                         rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
 
+                                    }
+                                    else if (!readablePDF)
+                                    {
+                                        rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted.</strong><br/>";
+                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
+                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
+                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                     }
                                     rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
@@ -901,8 +944,8 @@ namespace ems_app.modules.military
                                     streamJST.Read(fileByes, 0, fileByes.Length);
                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                     {
-                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID],IsValidPdfFormat)" +
-                                                             " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid,@IsValidPdfFormat)", conn);
+                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID])" +
+                                                             " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid)", conn);
 
                                         conn.Open();
                                         cmd.Parameters.AddWithValue("@FileName", e.File.FileName.Replace(",", "_").Replace(";", "_"));
@@ -912,7 +955,6 @@ namespace ems_app.modules.military
                                         cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                         cmd.Parameters.AddWithValue("@Field", "student_joint_services");
                                         cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
-                                        cmd.Parameters.AddWithValue("@IsValidPdfFormat", validPdfFormat);
 
                                         if (conn.State == ConnectionState.Open)
                                         {
@@ -1123,28 +1165,55 @@ namespace ems_app.modules.military
                             credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
                         }
 
-                        using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        //check if credit recommendation exists
+                        var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
+                        if (veteran_cr_exists == 0)
                         {
-                            SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                            "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
-                            "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
+                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            {
+                                SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
+                                "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
+                                "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
 
-                            conn.Open();
+                                conn.Open();
 
-                            cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceID", c.AceID);
-                            cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                            cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
-                            cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
-                            cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                            cmd.Parameters.AddWithValue("@Level", item.Level);
-                            int count = cmd.ExecuteNonQuery();
+                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                cmd.Parameters.AddWithValue("@AceID", c.AceID);
+                                cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
+                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
+                                cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
+                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
+                                cmd.Parameters.AddWithValue("@Level", item.Level);
+                                int count = cmd.ExecuteNonQuery();
+                            }
                         }
                     }
                 }
 
             }
         }
+
+        public static int CheckVeteranCreditRecommendationsExists(int veteranID, string aceID, string creditRecommendation, string courseNumber, string level)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = {veteranID} AND AceID = '{aceID}' AND CreditRecommendation = '{creditRecommendation}'  AND MilitaryCourseNumber = '{courseNumber}'  AND Level = '{level}') THEN 1 ELSE 0 END AS Result;";
+                    result = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
             DateTime TeamRevd = System.DateTime.Now;

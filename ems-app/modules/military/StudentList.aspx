@@ -35,7 +35,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-        SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
+        SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],[IsValidPDFFormat]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
         <DeleteParameters>
             <asp:Parameter Name="ID" Type="Int32" />
         </DeleteParameters>
@@ -55,6 +55,7 @@
                 <asp:Parameter Name="Rank" Type="String" />
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                 <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
+                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean"  />
             </InsertParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
@@ -82,7 +83,7 @@
                                 <li>It is recommended to upload no more than five (5) JST(s) at the time.</li>
                                 <li>It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
                                 <li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>
-                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>
+                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but can not do so for imaged files. Please note this for student privacy purposes.</span></li>
                             </ul>
                             <ul style="display:none;">
                                 <li>Click on the "Select" button to upload Joint Services Transcript (JST) document(s). Then, click "Complete Upload".</li>
@@ -178,13 +179,18 @@
         </div>
         <br />
         <!-- BATCH UPLOAD -->
+        <div class="row" style="margin-top:20px; padding-left:15px !important;">
+            <telerik:RadButton RenderMode="Lightweight" Visible="false" runat="server" Width="200px" ID="rbScanJST" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
+        </div>
         <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-        UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID  WHERE [ID] = @id">
+        UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat WHERE [ID] = @id">
+        
         <UpdateParameters>
             <asp:Parameter Name="id" Type="Int32" />
             <asp:Parameter Name="CampaignID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:SessionParameter Name="UpdatedBy" SessionField="UserID" Type="Int32" />
+            <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
         </UpdateParameters>
         
     </asp:SqlDataSource>

@@ -58,6 +58,58 @@ namespace TelerikPDF
             return (maxPageContent > 5);
 
         }
+
+        public int IsValidPDFFormatForScan(Stream fileStream)
+        {
+            int maxPageContent = 0;
+            bool foundName = false;
+            bool foundSSL = false;
+            this.ErrorMessage = "";
+            this.InputStream = fileStream;
+            var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
+
+            OpenDocumentFromStream();
+
+            foreach (var page in this.PdfDocument.Pages)
+            {
+                if (page.Content.Count > maxPageContent)
+                {
+                    maxPageContent = page.Content.Count;
+                }
+
+                foreach (var item in page.Content.ToList())
+                {
+                    TextFragment fragment = item as TextFragment;
+                    if (fragment != null)
+                    {
+                        if (fragment.Text.ToString().ToLower() == "name:")
+                        {
+                            foundName = true;
+                        }
+                        var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                        if (matchSSN != "")
+                        {
+                            foundSSL = true;
+                        }
+                    }
+                }
+            }
+            //reset pointer to beginning
+            fileStream.Seek(0, SeekOrigin.Begin);
+
+            if (foundName)
+            {
+                if (!foundSSL)
+                    return 3;
+                else
+                    return 2;
+            }
+            else if (maxPageContent > 5)
+                return 1;
+            else
+                return 0;
+        }
+
         public bool ProcessStreamAndSave(Stream fileStream, List<string> creditRecommendations)
         {
             this.ErrorMessage = "";
