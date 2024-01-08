@@ -4336,6 +4336,7 @@
     <Compile Include="Controllers\ReportsController.cs" />
     <Compile Include="Controllers\Veteran.cs" />
     <Compile Include="Controllers\VeteranEligibleCredits.cs" />
+    <Compile Include="EmailProgram.cs" />
     <Compile Include="GenericControls.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>

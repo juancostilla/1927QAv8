@@ -130,7 +130,7 @@ namespace ems_app.Controllers
         }
 
         //UpdateArticulationNotes
-        public static void UpdateArticulationNotes(int articulation_id, string notes)
+        public static void UpdateArticulationNotes(int articulation_id, string notes, string signature)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -140,6 +140,7 @@ namespace ems_app.Controllers
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add(new SqlParameter("@ArticulationID", articulation_id));
                     cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.ExecuteReader();
                 }
             }

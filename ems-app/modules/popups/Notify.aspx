@@ -114,7 +114,9 @@
                                 </asp:SqlDataSource>                        
                             </asp:Panel>                            
                             <telerik:RadLabel ID="labelNotes" runat="server" Text="Add Articulation Notes : "></telerik:RadLabel>
-                            <telerik:RadTextBox ID="rtbNotes" EmptyMessage="" runat="server" InputType="Text" TextMode="MultiLine" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox> 
+                            <telerik:RadTextBox ID="rtbNotes" EmptyMessage="" runat="server" InputType="Text" TextMode="MultiLine" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox>
+                            <telerik:RadLabel ID="rlSignature" runat="server" Text="Add Signature : "></telerik:RadLabel>
+                            <telerik:RadTextBox ID="rtbSignature" EmptyMessage="" runat="server" InputType="Text" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox>
                             <div style="display:flex; flex-direction:row; width:100%; margin-top:10px;">
                                   <div style="display: flex; flex-direction: column; flex-basis: 100%; flex: 1;">
                                       <div id="divUploadDocument" runat="server" >

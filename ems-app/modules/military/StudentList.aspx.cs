@@ -255,10 +255,15 @@ namespace ems_app.modules.military
                             }
 
 
+
+
+
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 try
                                 {
+
+
                                     ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
                                     //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
@@ -287,12 +292,24 @@ namespace ems_app.modules.military
 
                                         JstProcessCount += 1;
                                         veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+
                                     }
                                     else
                                     {
                                         JstErrorCount += 1;
+
+
+
                                         veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
                                     }
+
+
+
+
+
+
+
+
                                 }
                                 catch (Exception ex)
                                 {
@@ -348,6 +365,7 @@ namespace ems_app.modules.military
                                     //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                     cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                     cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+
                                     try
                                     {
                                         if (conn.State == ConnectionState.Open)
@@ -383,8 +401,20 @@ namespace ems_app.modules.military
 
                     if (JstProcessCount > 0)
                     {
+
+
                         rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File information was loaded successfully.</strong><br/>" +
+
+
+
+
+
+
+
                         $"{string.Join(";<br/> ", veteransSuccessful)}";
+
+
+
                     }
 
                     if (JstErrorCount > 0)
@@ -417,6 +447,8 @@ namespace ems_app.modules.military
                             $"{string.Join(";<br/> ", veteransWithImages)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                            //rnStudentIntake.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                            //rnStudentIntake.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
                             rnStudentIntake.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                         }
@@ -426,10 +458,12 @@ namespace ems_app.modules.military
                             $"{string.Join(";<br/> ", veteransWithImages)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The students were created and the credit recommendations were uploaded but the JST's were not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                            //rnStudentIntake.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                            //rnStudentIntake.Text += $" <li>The files were uploaded and caution icons " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " were added to Step 1 for the students.</li>";
                             rnStudentIntake.Text += $" <li>Please review JSTs and Student Information pages and manually add missing credit recommendations if needed.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST's (" + link + ") and reupload the JST's. </strong>";
                         }
-                    }
+                    }                    
                     if (unreadable.Count > 0)
                     {
                         if (unreadable.Count == 1)
@@ -486,61 +520,72 @@ namespace ems_app.modules.military
         }
 
 
-        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)																	 
+        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
+        { 
+            var credit_recommendation = "";
+            foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
             {
-                var credit_recommendation = "";
-                foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
+                if (c.CreditRecommendations != null)
+																					 
                 {
-                    if (c.CreditRecommendations != null)
+                    foreach (var item in c.CreditRecommendations)
                     {
-                        foreach (var item in c.CreditRecommendations)
+
+                    // 02/01/23 if credit = 0 need to show credit recommendation text coming from JST
+                        //if (item.Credit == 0)
+                        //{
+                        //    credit_recommendation = "";
+                        //}
+                        //else 
+                        if (item.Credit == 1)
                         {
+                            credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
+                        }
+                        else
+                        {
+                            credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
+                        }
 
-                            // 02/01/23 if credit = 0 need to show credit recommendation text coming from JST
-                                //if (item.Credit == 0)
-                                //{
-                                //    credit_recommendation = "";
-                                //}
-                                //else 
-                                if (item.Credit == 1)
-                                {
-                                    credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
-                                }
-                                else
-                                {
-                                    credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
-                                }
+                        //check if credit recommendation exists
+                        var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(_VeteranID, c.AceID, credit_recommendation, c.CourseNumber, item.Level);
+                        if (veteran_cr_exists == 0)
+															 
+							   
+								   
+												 
+							 
+																													
+							 
+								
+							 
+                        {
+							 
 
-                            //check if credit recommendation exists
-                            var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(_VeteranID, c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                            if (veteran_cr_exists == 0)
+                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                                    "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
-                                    "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
-                                    // Added on 10/7/22 - to replace previous SqlCommand
+                                SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
+                                "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
+                                "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
+                                // Added on 10/7/22 - to replace previous SqlCommand
 
-                                    conn.Open();
+                                conn.Open();
 
-                                    cmd.Parameters.AddWithValue("@VeteranId", _VeteranID);
-                                    cmd.Parameters.AddWithValue("@AceID", c.AceID);
-                                    cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(_VeteranID), c.AceID));
-                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
-                                    cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
-                                    cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                                    cmd.Parameters.AddWithValue("@Level", item.Level);
-                                    int count = cmd.ExecuteNonQuery();
-                                }
+                                cmd.Parameters.AddWithValue("@VeteranId", _VeteranID);
+                                cmd.Parameters.AddWithValue("@AceID", c.AceID);
+                                cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(_VeteranID), c.AceID));
+                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
+                                cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
+                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
+                                cmd.Parameters.AddWithValue("@Level", item.Level);
+                                int count = cmd.ExecuteNonQuery();
                             }
                         }
                     }
-
                 }
             }
+        }
 
-        public static int CheckVeteranCreditRecommendationsExists(int veteranID, string aceID, string creditRecommendation, string courseNumber, string level)
+		public static int CheckVeteranCreditRecommendationsExists(int veteranID, string aceID, string creditRecommendation, string courseNumber, string level)
         {
             int result = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -556,10 +601,11 @@ namespace ems_app.modules.military
                 {
                     connection.Close();
                 }
+
+
             }
             return result;
         }
-
         private void AddVeteranDoc(string fileName, string fileDescription, byte[] fileData)
         {
             if (!VeteranDocExists(_VeteranID, fileName))
@@ -1343,7 +1389,40 @@ namespace ems_app.modules.military
                                 }
                             }
                         }
-													
+							
+						 
+																	   
+						
+			 
+							 
+																								
+								
+		 
+										 
+		  
+																 
+		  
+									   
+		  
+															 
+		  
+			 
+		  
+						  
+		  
+																									   
+										 
+		  
+																																								
+						  
+		  
+		 
+			
+		 
+							 
+		 
+		
+												
                     i++;
                     }
                 }
@@ -1394,6 +1473,37 @@ namespace ems_app.modules.military
                 hfCPLType.Value = selectedValue;
             }
             sqlVeteran.DataBind();
+        }
+
+		protected void rsChange_CheckedChanged(object sender, EventArgs e)
+        {
+            RadSwitch changedSwitch = (RadSwitch)sender;
+            string switchId = changedSwitch.ID;
+            Boolean isChecked = (bool)changedSwitch.Checked;
+            switch (switchId)
+            {
+                case "rsUploaded":
+                    _Uploaded.Value = isChecked.ToString();
+                    break;
+                case "rsEdPlan":
+                    _EdPlan.Value = isChecked.ToString();
+                    break;
+                case "rsAnalysis":
+                    _Analysis.Value = isChecked.ToString();
+                    break;
+                case "rsCounselor":
+                    _Counselor.Value = isChecked.ToString();
+                    break;
+                case "rsStudent":
+                    _Student.Value = isChecked.ToString();
+                    break;
+                case "rsTranscribed":
+                    _Transcribed.Value = isChecked.ToString();
+                    break;
+                default:
+                    break;
+            }
+            rgStudents.DataBind();
         }
 
         private void UpdateStudentStatus( string college_id, string user_id, string nroStatus, string swStatus, string veteran_id)

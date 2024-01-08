@@ -41,6 +41,7 @@ namespace ems_app.modules.military
                 togglePanels(false);
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
+                divDocUpload.Style.Add("color", "black");
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -66,6 +67,18 @@ namespace ems_app.modules.military
             pnlMilitaryCredits.Enabled = enable;
         }
 
+        private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
+        {
+            string currentClasses = control.Attributes["class"];
+
+            if (!String.IsNullOrEmpty(currentClasses))
+            {
+                List<string> classList = currentClasses.Split(' ').ToList();
+                classList.Remove(classToRemove);
+                control.Attributes["class"] = String.Join(" ", classList);
+            }
+        }
+
         #region STUDENT STATUS INFORMATION
         private void GetStatusStudent()
         {
@@ -85,22 +98,35 @@ namespace ems_app.modules.military
 
                 if (dt.Rows.Count > 0)
                 {
-                    DataRow dr = dt.Rows[0];
+					DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
-                    {
+                    { 
                         divDocUpload.Style.Add("color", "green");
                         divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                         divDocUpload.Attributes.Add("title", "File uploaded successfully");
                     }
                     else if (dr["IsValidPDFFormat"].ToString() == "False")
                     {
+												
+																		 
+						 
                         divDocUpload.Style.Add("color", "yellow");
+																			
                         divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
                         divDocUpload.Attributes.Add("title", "The student JST file was unable to be saved due to Personal Identification Information not being redacted. ");
+						 
+							
+						 
+																	 
+																								
+																							   
+						 
+
+																   
                     }
                     else
                     {
-                        divDocUpload.Style.Remove("color");
+                        divDocUpload.Style.Add("color", "black");
                     }
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
 
@@ -836,7 +862,6 @@ namespace ems_app.modules.military
                         if (htypeDocto.Value == "1")
                         {
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
-
                             //validPdfFormat = pdf.IsValidPDFFormat(stream);
 
                             var valid = pdf.IsValidPDFFormatForScan(stream);
@@ -867,6 +892,8 @@ namespace ems_app.modules.military
                                     redactedSSN = true;
                                     break;
                             }
+
+
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
@@ -882,6 +909,8 @@ namespace ems_app.modules.military
                                     crs = pdfreader.SummaryCourseList;
                                     LoadACECourses(crs);
                                     LoadCreditRecommendations(crs);
+
+																													   
 
                                     //update Veteran table IsValidPDF
                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -909,6 +938,8 @@ namespace ems_app.modules.military
                                         rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
                                         rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
                                         rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                                        //rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                                        //rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
                                         rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
 
@@ -955,6 +986,7 @@ namespace ems_app.modules.military
                                         cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                         cmd.Parameters.AddWithValue("@Field", "student_joint_services");
                                         cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
+
 
                                         if (conn.State == ConnectionState.Open)
                                         {
@@ -1164,8 +1196,7 @@ namespace ems_app.modules.military
                         {
                             credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
                         }
-
-                        //check if credit recommendation exists
+						//check if credit recommendation exists
                         var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
                         if (veteran_cr_exists == 0)
                         {
@@ -1212,8 +1243,6 @@ namespace ems_app.modules.military
             }
             return result;
         }
-
-
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
             DateTime TeamRevd = System.DateTime.Now;
@@ -2458,6 +2487,7 @@ namespace ems_app.modules.military
                 }
             }
             rlvDocuments.DataBind();
+            GetStatusStudent();
         }
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {

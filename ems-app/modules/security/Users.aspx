@@ -1,6 +1,26 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Users.aspx.cs" Inherits="ems_app.modules.security.Users" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
+    <style>
+        .ambassador-details .RadLabel_Material {
+            padding-bottom: 8px;
+            font-size: 11px !important;
+            display: block;
+            font-weight: normal;
+        }
+
+        .ambassador-details label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #607D8B;
+        }
+
+        .ambassador-details a {
+            color: darkblue;
+            font-size: 11px !important;
+        }
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2">Users</p>
@@ -74,19 +94,31 @@
         <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server" />
         <div class="row">
             <div class="col-9">
-                <div class="row">
-                    <div class="col-6">
-                        <div class="form-group">
-                            <asp:LinkButton ID="lbNewUser" OnClick="rbNewUser_Click" CssClass="btn btn-default" runat="server"><i class='fa fa-plus-circle'></i> Add New User</asp:LinkButton>
-                            <asp:Label ID="lblUserMessage" runat="server" />
-                        </div>
+                <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip2" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage2" SelectedIndex="0">
+                    <Tabs>
+                        <telerik:RadTab Text="College Roles"></telerik:RadTab>
+                    </Tabs>
+                </telerik:RadTabStrip>
+                <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
+                    <telerik:RadPageView ID="RadPageView2" runat="server" Style="overflow: hidden">
+                <div class="row" style="padding-top:5px !important;">
+                    <div class="col-4 d-flex justify-content-start align-items-center">
                         <telerik:RadCheckBox ID="rcbFilterBySubject" runat="server" Text="Filter Faculty Users by Subject(s)" AutoPostBack="true" OnCheckedChanged="rcbFilterBySubject_CheckedChanged" ToolTip=""></telerik:RadCheckBox>
                         <asp:Panel ID="pnlSubjects" runat="server" Font-Bold="true">
                             <telerik:RadComboBox ID="rcbSubjectsFilter" Text="" Label="Select a subject(s) : " runat="server" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" AutoPostBack="true" CheckBoxes="true" Width="100%" AppendDataBoundItems="true" Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Subject(s) to list the discipline faculty users" DropDownAutoWidth="Enabled" EnableCheckAllItemsCheckBox="true" OnSelectedIndexChanged="rcbSubjectsFilter_SelectedIndexChanged" Font-Bold="true">
                             </telerik:RadComboBox>
                         </asp:Panel>
                     </div>
-                    <div class="col-6 d-flex justify-content-end align-items-end">
+                    <div class="col-4 d-flex justify-content-center align-items-center">
+                        <div class="form-group">
+                            <asp:LinkButton ID="lbNewUser" Visible="false" OnClick="rbNewUser_Click" CssClass="btn btn-default"  runat="server"><i class='fa fa-plus-circle'></i> Add New User</asp:LinkButton>
+                            <telerik:RadButton ID="RadButton1" CssClass="btn btn-default" runat="server" OnClick="rbNewUser_Click" Text="Add New User" Primary="true">
+                                <Icon PrimaryIconCssClass="rbAdd"></Icon>
+                            </telerik:RadButton>
+                            <asp:Label ID="lblUserMessage" runat="server" />
+                        </div>
+                    </div>
+                    <div class="col-4 d-flex justify-content-end align-items-center">
                         <div style="margin-right: 10px;">
                             <telerik:RadLabel ID="rlShowDisabled" Text="Show Disabled Accounts " runat="server"></telerik:RadLabel>
                             <telerik:RadSwitch ID="rsShowDisbled" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDisbled_CheckedChanged">
@@ -138,7 +170,7 @@
                                     <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
                                         <script type="text/javascript">
                                             function RoleIndexChanged(sender, args) {
-                                                var tableView = $find("<%# ((GridItem)Container).OwnerTableView.ClientID %>");
+                                                var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
                                                 tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
                                             }
                                         </script>
@@ -156,28 +188,32 @@
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>
+                    </telerik:RadPageView>
+                </telerik:RadMultiPage>
                 <br />
+
             </div>
             <div class="col-3">
                 <div class="panel-heading">
-                    <h3 class="panel-title">User Information</h3>
                 </div>
                 <div class="panel-body">
+                    <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
+                        <Tabs>
+                            <telerik:RadTab Text="User Information"></telerik:RadTab>
+                        </Tabs>
+                    </telerik:RadTabStrip>
+                    <telerik:RadMultiPage ID="RadMultiPage1" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
+                        <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
                     <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
 
-                        <div class="form-group">
+                        <div class="form-group" style="margin-top:10px;">
                             <div class="row">
                                 <div class="col-sm-3">
                                     <label style="font-weight: bold;">Primary Role</label>
                                 </div>
                                 <div class="col-sm-6">
                                     <%--<asp:TextBox ID="tbUserID" runat="server"></asp:TextBox>--%>
-                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" ValidationGroup="UserData" EmptyMessage="Select role">
-                                    <Items>
-                                        <telerik:RadComboBoxItem Value="Select role" Text="" />
-                                    </Items>
-                                </telerik:RadComboBox>
-                                <asp:RequiredFieldValidator ID="rfvRoles" runat="server"  ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="alert alert-danger" />
+                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -247,9 +283,9 @@
                             </div>
                             <div class="row">
                                 <div class="col-sm-12" style="text-align: center">
-                                    <telerik:RadButton ID="rbSave" CssClass="btn btn-default" runat="server" Primary="true" OnClick="rbSave_Click" Text="Save User Information" ValidationGroup="UserData"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbSave" CssClass="btn btn-default" runat="server" OnClick="rbSave_Click" Text="Save" ValidationGroup="UserData" Primary="true"></telerik:RadButton>
                                     <br />
-                                    <telerik:RadButton ID="rbUpdate" CssClass="btn btn-default" Primary="true" runat="server" OnClick="rbUpdate_Click" Text="Update User Information" ValidationGroup="UserData" OnClientClicking="SaveGrids"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbUpdate" CssClass="btn btn-default" runat="server" OnClick="rbUpdate_Click" Text="Update User Information" ValidationGroup="UserData"></telerik:RadButton>
                                 </div>
                             </div>
                             <br />
@@ -298,10 +334,82 @@
                             </telerik:RadGrid>
                         </asp:Panel>
                     </asp:Panel>
+                        </telerik:RadPageView>
+                    </telerik:RadMultiPage>
                 </div>
             </div>
         </div>
-
+        <div class="row">
+            <telerik:RadTabStrip RenderMode="Lightweight" ID="tsVersions" runat="server" EnableDragToReorder="true" MultiPageID="rmpVersions" SelectedIndex="0">
+                <Tabs>
+                    <telerik:RadTab Text="Contact Log"></telerik:RadTab>
+                </Tabs>
+            </telerik:RadTabStrip>
+            <telerik:RadMultiPage ID="rmpVersions" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
+                <telerik:RadPageView ID="rpvCurrentVersion" runat="server" Style="overflow: hidden">
+                    <asp:SqlDataSource runat="server" ID="sqlAmbassador" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetMAPCohort" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeName" SessionField="College" Type="String" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <asp:Repeater ID="rptAmbassador" runat="server" DataSourceID="sqlAmbassador">
+                        <HeaderTemplate>
+                        </HeaderTemplate>
+                        <ItemTemplate>
+                            <div class="row ambassador-details">
+                                <div class="col-2">
+                                    <label>MAP Ambassador</label>
+                                    <telerik:RadLabel ID="rlAmbassador" runat="server" Text='<%# Eval("LEAD_MANAGER") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("LEAD_MANAGER_EMAIL") %>'><%# Eval("LEAD_MANAGER_EMAIL") %></a>
+                                    <label>Primary Contact</label>
+                                    <telerik:RadLabel ID="RadLabel2" runat="server" Text='<%# Eval("PRIMARY_CONTACT") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("PRIMARY_CONTACT_EMAIL") %>'><%# Eval("PRIMARY_CONTACT_EMAIL") %></a>
+                                </div>
+                                <div class="col-2">
+                                    <label>College President</label>
+                                    <telerik:RadLabel ID="RadLabel4" runat="server" Text='<%# Eval("CEO") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("CEO_EMAIL") %>'><%# Eval("CEO_EMAIL") %></a>
+                                    <label>Curriculum Specialist</label>
+                                    <telerik:RadLabel ID="RadLabel6" runat="server" Text='<%# Eval("IT_CONTACT") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("IT_CONTACT_EMAIL") %>'><%# Eval("IT_CONTACT_EMAIL") %></a>
+                                </div>
+                                <div class="col-2">
+                                    <label>Lead Evaluator</label>
+                                    <telerik:RadLabel ID="RadLabel8" runat="server" Text='<%# Eval("LEAD_EVALUATOR") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("LEAD_EVALUATOR_EMAIL") %>'><%# Eval("LEAD_EVALUATOR_EMAIL") %></a>
+                                    <label>School Certifying Official</label>
+                                    <telerik:RadLabel ID="RadLabel10" runat="server" Text='<%# Eval("SCHOOL_CERTIFYING_OFFICIAL") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %>'><%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %></a>
+                                </div>
+                                <div class="col-2">
+                                    <label>Articulation Officer</label>
+                                    <telerik:RadLabel ID="RadLabel12" runat="server" Text='<%# Eval("ARTICULATION_OFFICER") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("ARTICULATION_OFFICER_EMAIL") %>'><%# Eval("ARTICULATION_OFFICER_EMAIL") %></a>
+                                    <label>Veteran Rep/Counselor</label>
+                                    <telerik:RadLabel ID="RadLabel14" runat="server" Text='<%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %>'><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %></a>
+                                </div>
+                                <div class="col-2">
+                                    <label>Academic Senate President</label>
+                                    <telerik:RadLabel ID="RadLabel16" runat="server" Text='<%# Eval("ACADEMIC_SENATE_PRESIDENT") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL") %>'><%# Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL") %></a>
+                                    <label>VPAA</label>
+                                    <telerik:RadLabel ID="RadLabel18" runat="server" Text='<%# Eval("VPAA") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("VPAA_EMAIL") %>'><%# Eval("VPAA_EMAIL") %></a>
+                                </div>
+                                <div class="col-2">
+                                    <label>Faculty Lead</label>
+                                    <telerik:RadLabel ID="RadLabel20" runat="server" Text='<%# Eval("FACULTY_LEAD") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("FACULTY_LEAD_EMAIL") %>'><%# Eval("FACULTY_LEAD_EMAIL") %></a>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                        </FooterTemplate>
+                    </asp:Repeater>
+                </telerik:RadPageView>
+            </telerik:RadMultiPage>
+        </div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
@@ -322,11 +430,6 @@
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
         });
-        function SaveGrids(sender, args) {
-            var grid = $find('<%=rgUserSubjects.ClientID%>');
-            if (grid != null) {
-                grid.get_batchEditingManager().saveChanges(grid.get_masterTableView());
-            }
-        }
+
     </script>
 </asp:Content>

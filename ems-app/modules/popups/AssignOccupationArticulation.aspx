@@ -43,7 +43,7 @@
         .commandItems a {
             color: inherit !important;
         }
-        .delete {
+		.delete {
             background-color:darkred !important;
             color:white !important;
         }
@@ -166,35 +166,33 @@
                 </div>
                 <div class="col-md-4" style="display: flex; justify-content: center; align-items: center;">
                     <div class="container">
-                    <div class="col-6" runat="server">
-                        <div class="hidePanel">
-                            <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
-                                <SelectParameters>
-                                    <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
-                                </SelectParameters>
-                            </asp:SqlDataSource>
-                            <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
-                                <HeaderTemplate>
-                                    <table style="width:100%;">
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <tr>
-                                        <td>
-                                            <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
-                                    </tr>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    </table>
-                                </FooterTemplate>
-                            </asp:Repeater>
-                        </div>
+                    <div class="col-6">
+                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
+                            <SelectParameters>
+                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
+                            <HeaderTemplate>
+                                <table style="width:100%;">
+                            </HeaderTemplate>
+                            <ItemTemplate>
+                                <tr>
+                                    <td>
+                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
+                                </tr>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                </table>
+                            </FooterTemplate>
+                        </asp:Repeater>
                     </div>
                     <div class="col-6 d-flex justify-content-center ">
                         <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
                         </telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
                             <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
-                        </telerik:RadButton> &nbsp; &nbsp;
+						</telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbClose" runat="server" Text=" Close" OnClientClicked="closeCurrentTab" Height="32px" AutoPostBack="false">
                         </telerik:RadButton>
                     </div>
@@ -234,7 +232,6 @@
                     <asp:HiddenField ID="hvCriteriaID" runat="server" />
                     <asp:HiddenField ID="hvIsArticulationOfficer" runat="server" ClientIDMode="Static" />
                     <asp:HiddenField ID="hvReviewArticulations" runat="server" ClientIDMode="Static" />
-                    <asp:HiddenField ID="hvArticulationOrder" runat="server" ClientIDMode="Static" />
                     <uc:CourseInformation ID="CourseInformationControl" runat="server"></uc:CourseInformation>
                 </div>
                 <div class="credit-recommendations-area col-md-4 col-sm-4 col-xs-12">
@@ -254,7 +251,7 @@
                         <br />
                         <br />
                     </asp:Panel>
-                    <asp:Panel ID="pnlCriteria" runat="server" CssClass="hidePanel">
+                    <asp:Panel ID="pnlCriteria" runat="server">
 
                         <div style="display: flex; justify-content: center; align-items: center;">
                             <h2 style="text-align: center; width: 100%; font-weight: bold;">Notes & Audit Trail</h2>
@@ -268,7 +265,7 @@
 
                 </asp:Panel>
 
-                    <asp:Panel ID="pnlNotes" runat="server" CssClass="hidePanel">
+                    <asp:Panel ID="pnlNotes" runat="server">
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12">
                                 <h3>Evaluator Notes :</h3>
@@ -333,13 +330,13 @@
                             </div>
                         </div>
                     </asp:Panel>
-                <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false" CssClass="hidePanel">
+                <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false">
                     <br />
                     <h3>District Colleges Notes :</h3>
                     <br />
                     <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
                 </asp:Panel>
-                <asp:Panel ID="pnlDocuments" runat="server" CssClass="hidePanel">
+                <asp:Panel ID="pnlDocuments" runat="server">
                     <br />
                     <div style="display: flex; justify-content: start; align-items: center; margin-bottom:10px;">
                         <h3>Articulation Documents </h3>
@@ -352,7 +349,7 @@
                     <uc1:ArticulationDocuments ID="ArticulationDocumentsViewer" runat="server" />
                 </asp:Panel>
                 <br />
-                    <div style="display: flex; justify-content: start; align-items: center; margin-bottom:10px;" class="hidePanel">
+                    <div style="display: flex; justify-content: start; align-items: center; margin-bottom:10px;">
                         <h3>Audit Trail </h3>
                             &nbsp;<i id="tooltipAudit" class="fa-regular fa-circle-info"></i>
                             <telerik:RadToolTip RenderMode="Lightweight" runat="server" ID="RadToolTip4" Width="300px" ShowEvent="onmouseover"
@@ -360,10 +357,8 @@
                                 HideEvent="LeaveTargetAndToolTip" Position="TopRight" Text="The Audit Trail captures action taken by a User on the Articulation">
                             </telerik:RadToolTip>
                     </div>
-                    <div class="hidePanel">
-                        <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
-                    </div>
-                
+
+                <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
             </div>
         </div>
         <div style="display: none !important;">
@@ -395,14 +390,6 @@
                     }
                 }
                 HiglightCreditRecommendation();
-                var articulationOrder = document.getElementById('hvArticulationOrder').value;
-                // Check if the value is 4
-                if (articulationOrder === '4') {
-                    var divsToHide = document.querySelectorAll('.hidePanel');
-                    for (var i = 0; i < divsToHide.length; i++) {
-                        divsToHide[i].style.display = 'none';
-                    }
-                }
             }, false);
 
 

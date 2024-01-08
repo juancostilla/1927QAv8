@@ -195,7 +195,7 @@
                 <%--<asp:Panel runat="server" ID="pnlAlerts" class="alert alert-warning" HorizontalAlign="Center">
 
                 </asp:Panel>--%>
-                <asp:Panel runat="server" ID="pnlRgAlerts" CssClass="alert alert-warning" HorizontalAlign="Center">
+                <asp:Panel runat="server" ID="pnlRgAlerts" CssClass="alert alert-info" HorizontalAlign="Center">
                     <asp:LinkButton runat="server" OnClick="lbDismissAlert_Click" CssClass="dismiss-alert">X</asp:LinkButton>
                     <telerik:RadGrid ID="rgSystemAlerts" runat="server" DataSourceID="odsUpcomingUpdates" HorizontalAlign="Center" Width="90%" RenderMode="Lightweight" OnPreRender="rgSystemAlerts_PreRender" OnItemCommand="rgSystemAlerts_ItemCommand" OnItemDataBound="rgSystemAlerts_ItemDataBound">
                         <ItemStyle BackColor="Transparent" />
