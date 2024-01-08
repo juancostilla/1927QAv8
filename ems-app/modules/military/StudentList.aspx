@@ -301,12 +301,12 @@
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
+                            <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" ToolTip="View CPL Summary Report" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student.">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
+                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" ToolTip="Edit CPL Student"  Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
                             <%--<asp:LinkButton runat="server" ToolTip="Edit student" CommandName="btnEditStudent"  ID="btnEditStudent" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' />--%>
                         </ItemTemplate> 
                     </telerik:GridTemplateColumn>

@@ -80,8 +80,9 @@ namespace ems_app.UserControls.UI
                 }
                 else          // PRODUCTION
                 {
-                    litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
-                    hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
+                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
+                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i>";
+                    //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
                     hlkTickets.Target = "_blank";
                 }
             }

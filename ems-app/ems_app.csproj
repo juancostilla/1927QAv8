@@ -4296,6 +4296,7 @@
     <Content Include="modules\popups\CreditRecommendationsMultipleNA.aspx" />
     <Content Include="modules\popups\ExcludeArticulationCourses.aspx" />
     <Content Include="modules\security\EmailAccess.aspx" />
+    <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UploadStudents.ascx" />
     <Content Include="web.config">
@@ -6728,7 +6729,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

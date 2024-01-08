@@ -199,7 +199,7 @@ namespace ems_app.Common.models
                 return null;
         }
 
-        public int? GetServiceIDByDescription(string description)
+		public int? GetServiceIDByDescription(string description)
         {
             var Parameters = new SqlParameter[]
             {
@@ -211,6 +211,6 @@ namespace ems_app.Common.models
                 return Convert.ToInt32(dtResult?.Rows?[0]["ServiceID"].ToString());
             else
                 return null;
-        }
+        } 
     }
 }
