@@ -101,28 +101,15 @@ namespace ems_app.modules.military
 					DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     { 
-                        divDocUpload.Style.Add("color", "green");
                         divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                         divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                        divDocUpload.Attributes.Add("style", "font-size: 2.5em; color: green;");
                     }
                     else if (dr["IsValidPDFFormat"].ToString() == "False")
-                    {
-												
-																		 
-						 
-                        divDocUpload.Style.Add("color", "yellow");
-																			
+                    {	 																		
                         divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
                         divDocUpload.Attributes.Add("title", "The student JST file was unable to be saved due to Personal Identification Information not being redacted. ");
-						 
-							
-						 
-																	 
-																								
-																							   
-						 
-
-																   
+                        divDocUpload.Attributes.Add("style", "font-size: 2.5em; color: yellow;");
                     }
                     else
                     {
