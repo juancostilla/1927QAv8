@@ -246,7 +246,7 @@ namespace ems_app.modules.notifications
         {
             lblMessages.InnerHtml = "<i class='fa fa-exclamation - triangle' aria-hidden='true'></i> ";
             lblMessages.InnerHtml = string.Concat(lblMessages.InnerHtml, string.Format("Note: the disabled (grey out) articulations require no action because they are either notifications only or you already took action", hfActionTaken.Value));
-            var is_disable = false;
+             var is_disable = false;
 
             RadGrid grid = (RadGrid)sender;
             if (e.Item is GridDataItem && grid.ID == "rgFacultyReviewArticulations")
@@ -313,7 +313,7 @@ namespace ems_app.modules.notifications
                 RadButton approve_button = (RadButton)cmditem.FindControl("btnMoveForward");
                 RadButton deny_button = (RadButton)cmditem.FindControl("btnDenied");
                 RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
-                RadButton archive_button = (RadButton)cmditem.FindControl("btnArchive");
+                //RadButton archive_button = (RadButton)cmditem.FindControl("btnArchive");
 
                 string Action = Decrypt(Request["Action"]);
                 if (Action == "View")
@@ -340,7 +340,7 @@ namespace ems_app.modules.notifications
                     return_button.Visible = false;
                     deny_button.Visible = false;
                     approve_button.Visible = false;
-                    archive_button.Visible = false;
+                    //archive_button.Visible = false;
                 }
                 if (hvCriteriaPackageID.Value != "0")
                 {

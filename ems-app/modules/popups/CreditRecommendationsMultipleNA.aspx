@@ -5,13 +5,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Set Credit Recommendations to NA</title>
+    <title></title>
     <!-- Bootstrap -->
     <link href="<%= this.ResolveUrl("~/Common/vendors/bootstrap/dist/css/bootstrap.min.css") %>" rel="stylesheet" />
     <!-- Font Awesome -->
     <link href="<%= this.ResolveUrl("~/Common/vendors/font-awesome/css/font-awesome.min.css") %>" rel="stylesheet" />
     <!-- Custom Theme Style -->
     <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet" />
+    <style>
+        .RadWindow_Material .rwTitleBar .rwTitleWrapper {
+            display:none !important;
+        }
+    </style>
 </head>
 <body style="background-color: #fff;">
     <div style="padding: 15px !important;">

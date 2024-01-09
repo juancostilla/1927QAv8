@@ -195,6 +195,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton rbCloseUpload;
 
         /// <summary>
+        /// rbScanJST control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbScanJST;
+
+        /// <summary>
         /// sqlVeteran2 control.
         /// </summary>
         /// <remarks>

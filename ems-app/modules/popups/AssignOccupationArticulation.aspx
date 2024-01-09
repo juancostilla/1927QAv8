@@ -43,7 +43,7 @@
         .commandItems a {
             color: inherit !important;
         }
-        .delete {
+		.delete {
             background-color:darkred !important;
             color:white !important;
         }
@@ -194,7 +194,7 @@
                         </telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
                             <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
-                        </telerik:RadButton> &nbsp; &nbsp;
+						</telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbClose" runat="server" Text=" Close" OnClientClicked="closeCurrentTab" Height="32px" AutoPostBack="false">
                         </telerik:RadButton>
                     </div>

@@ -64,7 +64,7 @@
                             <div class="col-12 text-center">
                                 <h3 style="display: none;">
                                     <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
-                                <p>© 2017-2023 California MAP Initiative. All Rights Reserved.</p>
+                                <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                                 <p>The California MAP Initiative is funded by a legislative grant sponsored by <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes</a> (60th Assembly District) and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a></p>
                                 <%--<p class="text-center"><a href="#">FERPA Compliance</a></p>--%>
                             </div>

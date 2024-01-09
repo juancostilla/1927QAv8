@@ -98,7 +98,7 @@
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col-3">
@@ -126,7 +126,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage=""></telerik:RadTextBox>
                     <div style="float: right; padding-top: 15px">
@@ -136,11 +136,11 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="720px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalExclude" runat="server" Title="Exclude Articulated Courses" Width="1000px" Height="620px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ExcludeArticulationCourses.aspx" OnClientClose="OnClientCloseExclude">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalExclude" runat="server" Title="Exclude Articulated Courses" Width="1000px" Height="620px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ExcludeArticulationCourses.aspx" OnClientClose="OnClientCloseExclude" >
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPrint" runat="server" Title="Print CPL" Width="800px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPrint" runat="server" Title="Print CPL" Width="800px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove ACE Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove ACE Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <h3>Add ACE Credit Recommendation</h3>
                     <div class="row">
@@ -211,7 +211,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add/Remove MAP Exhibit" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add/Remove MAP Exhibit" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <h3>Add/Remove MAP Exhibit</h3>
                     <div class="row">
@@ -245,7 +245,7 @@
                                           LEFT OUTER JOIN VeteranOccupation AS VO ON VO.AceID = EX.AceID
                                           INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid
                                           WHERE (VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
-                                          AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId) AND EX.SOURCEID = 4" 
+                                          AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId) AND EX.SOURCEID = 4 and EX.Status = 0"
                         DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
@@ -279,7 +279,7 @@
                     <telerik:GridDropDownListColumnEditor ID="CEDropdown" DropDownStyle-Width="625px" runat="server" />
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNA" runat="server" Title="Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNA" runat="server" Title="Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col" style="text-align:center">
@@ -470,7 +470,7 @@
             <div class="col text-center">
                 <p>1. CPL Docs Verified</p>
                 <div id="divDocUpload" runat="server" title="CPL Document has been uploaded successfully (JST, Industry Certificate, AP Scores, etc.)">
-                    <i aria-hidden="true" style="font-size: 2.5em;"></i>
+                    <%--<i aria-hidden="true" class="fa fa-check-circle" style="font-size: 2.5em;"></i>--%>
                     <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;"></i>--%>
                 </div>
                 <telerik:RadLabel ID="rlDocUpload" runat="server" Text="" Visible="false"></telerik:RadLabel>

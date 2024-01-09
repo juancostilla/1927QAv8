@@ -97,7 +97,8 @@ namespace ems_app.UserControls
                 GridDataItem viewItem = e.Item as GridDataItem;
                 DeleteDocument(Convert.ToInt32(viewItem["id"].Text), Convert.ToInt32(hfUserID.Value) );
                 rgArticulationDocs.DataBind();
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "RefreshPage", "window.location.reload();", true);
+                //ScriptManager.RegisterStartupScript(this, this.GetType(), "RefreshPage", "window.location.reload();", true);
+                Response.Redirect(Request.RawUrl);
             }
             if (e.CommandName == RadGrid.UpdateCommandName || e.CommandName == RadGrid.PerformInsertCommandName)
             {
@@ -152,7 +153,7 @@ namespace ems_app.UserControls
 
                 var createdBy = item["CreatedBy"].Text;
 
-                if (createdBy == hfUserID.Value)
+                if (createdBy == hfUserID.Value || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
                 {
                     btnDelete.Enabled = true;
                     btnEdit.Enabled = true;

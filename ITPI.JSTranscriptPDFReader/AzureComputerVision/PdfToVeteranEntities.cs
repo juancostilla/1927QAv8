@@ -118,6 +118,11 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     {
                         crs = new SummaryCourse();
                         crs.AceID = line[0].PdfText;
+
+                        //get branch of service abbrev from ACEID
+                        if (string.IsNullOrEmpty(CurrentVeteran.Branch))
+                            CurrentVeteran.Branch = crs.AceID.Substring(0, crs.AceID.IndexOf("-"));
+
                         crs.CourseNumber = line[1].PdfText;
                         crs.CourseTitle = "";
                         if (line.Count > 2)
@@ -164,8 +169,20 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         }
                         else
                         {
-                            crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
-
+                            //CHECK FOR SPECIAL CASE: COURSEDATE IS MISSING AND INCLUDED IN TITLE
+                            if (line.Count == 3 && crs.CourseTitle.Length > 50 && !crs.CourseDate.HasValue)
+                            {
+                                var tmpDate = crs.CourseTitle.Substring(crs.CourseTitle.Length - 11);
+                                if (DateTime.TryParse(tmpDate, out dtCheck))
+                                {
+                                    crs.CourseDate = dtCheck;
+                                    crs.CourseTitle = crs.CourseTitle.Substring(0, crs.CourseTitle.Length - 12);
+                                }
+                                else
+                                    crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
+                            }
+                            else
+                                crs.JSTUploadErrorMessage = "Problem with a Credit Recommendation in this ACE - missing text or line alignment.";
                         }
 
                         crs.CourseVersion = GetCourseVersionFromMilitaryCourseSection(crs.AceID);

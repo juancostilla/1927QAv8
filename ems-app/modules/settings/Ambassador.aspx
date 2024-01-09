@@ -272,7 +272,7 @@
                                     <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                 </div>
                             </div>
-			<div class="row">
+			                <div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>VPSS</label>
                                 </div>
@@ -340,14 +340,6 @@
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
                             Allow Email Batch Notification
                         </p>
-                        <%--<p>
-                            <asp:CheckBox runat="server" ID="CheckBox3" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
-                            MAP CPL Exhibit Activation Requires Articulation Officer Approval (AO will get an Email Notification with a link to review/approve/deny MAP CPL Exhibit Activation)
-                        </p>
-                        <p>
-                            <asp:CheckBox runat="server" ID="CheckBox4" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
-                            Notify A&R Once Students have verified their CPL Plan (A&R will get an Email Notification to let them know that there students ready to Transcript.)
-                        </p>--%>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p>
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
@@ -913,7 +905,7 @@
                                 <ContentTemplate>
                                     <div class="row">
                                         <div class="col-8">
-                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.mappingarticulatedpathways.org/support/home" target="_blank" class="link-primary">Support: Mapping Articulated Pathways (MAP) Portal</a>.
+                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.militaryarticulationplatform.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a>.
                                         </div>
                                         <div class="col-4">
                                         </div>
@@ -942,7 +934,7 @@
                                 <ContentTemplate>
                                     <div class="row">
                                         <div class="col-8">
-                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.mappingarticulatedpathways.org/support/home" target="_blank" class="link-primary">Support: Mapping Articulated Pathways (MAP) Portal</a>.
+                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.militaryarticulationplatform.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a>.
                                         </div>
                                         <div class="col-4">
                                         </div>
