@@ -166,28 +166,26 @@
                 </div>
                 <div class="col-md-4" style="display: flex; justify-content: center; align-items: center;">
                     <div class="container">
-                    <div class="col-6" runat="server">
-                        <div class="hidePanel">
-                            <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
-                                <SelectParameters>
-                                    <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
-                                </SelectParameters>
-                            </asp:SqlDataSource>
-                            <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
-                                <HeaderTemplate>
-                                    <table style="width:100%;">
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <tr>
-                                        <td>
-                                            <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
-                                    </tr>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    </table>
-                                </FooterTemplate>
-                            </asp:Repeater>
-                        </div>
+                    <div class="col-6">
+                        <asp:SqlDataSource ID="sqlArticulationMatrix" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  [dbo].[GetArticulationMatrix](@id) Matrix" SelectCommandType="Text">
+                            <SelectParameters>
+                                <asp:QueryStringParameter Name="id" QueryStringField="articulationID" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptArticulationMatrix" runat="server" DataSourceID="sqlArticulationMatrix">
+                            <HeaderTemplate>
+                                <table style="width:100%;">
+                            </HeaderTemplate>
+                            <ItemTemplate>
+                                <tr>
+                                    <td>
+                                        <asp:Label runat="server" ID="Label10" Text='<%# Eval("Matrix") %>' /></td>
+                                </tr>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                </table>
+                            </FooterTemplate>
+                        </asp:Repeater>
                     </div>
                     <div class="col-6 d-flex justify-content-center ">
                         <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
