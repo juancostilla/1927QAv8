@@ -137,7 +137,7 @@
                                 <SelectParameters>
                                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                     <asp:Parameter Name="CourseType" DbType="Int32" DefaultValue="1" />
-                                    <asp:Parameter Name="All" DbType="Int32" DefaultValue="1" />
+                                    <asp:Parameter Name="All" DbType="Int32" DefaultValue="0" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
                             <asp:RequiredFieldValidator runat="server" CssClass="alert alert-warning" ControlToValidate="rcbCourses" ErrorMessage="Please select a course." Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />

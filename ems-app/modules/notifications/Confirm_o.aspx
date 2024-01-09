@@ -128,7 +128,7 @@
                 <div class="col-8">
                     <h3 class="section-to-print-title">
                         <label id="lblTitle" runat="server" style="margin: 5px;"></label>
-                        <label style="font-weight:bolder">Credit Recommendation:</label>
+                        <label style="font-weight:bolder">Criteria:</label>
                         <label id="lblCriteria" runat="server" style="margin: 3px;"></label>
                     </h3>
                 </div>
@@ -210,7 +210,7 @@
                                             <Columns>
                                                 <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" HeaderStyle-Width="20px">
                                                 </telerik:GridClientSelectColumn>
-                                                <telerik:GridBoundColumn SortExpression="Course" HeaderText="Course" DataField="Course" UniqueName="Course" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="150px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" HeaderStyle-HorizontalAlign="Center">
+                                                <telerik:GridBoundColumn SortExpression="Course" HeaderText="Course" DataField="Course" UniqueName="Course" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="150px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true">
                                                 </telerik:GridBoundColumn>
                                                 <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" ReadOnly="true" ItemStyle-Font-Bold="false" HeaderStyle-Width="150px">
                                                 </telerik:GridBoundColumn>

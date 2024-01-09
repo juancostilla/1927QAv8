@@ -66,13 +66,13 @@
                     </h3>
                     <!--<div class="separator"></div>-->
                     <br />
-                    <telerik:RadNotification RenderMode="Lightweight" ID="rnSystemNotification" ClientIDMode="Static" runat="server" Text="System Maintenance is scheduled for Tuesday March 30, 2022 03:00AM PST" Position="Center" AutoCloseDelay="0" Width="450" Height="220" Title="System Maintenance Notice" EnableRoundedCorners="true" Visible="false">
+                    <telerik:RadNotification RenderMode="Lightweight" ID="rnSystemNotification" ClientIDMode="Static" runat="server" Text="System Maintenance is scheduled for Sunday January 7, 2024 04:00PM PST" Position="Center" AutoCloseDelay="0" Width="450" Height="220" Title="System Maintenance Notice" EnableRoundedCorners="true" Visible="false">
                         <ContentTemplate>
                             <div class="text-center m-3">
                                 <p>
-                                    Notice: The MAP Training Site will be disabled Starting on XXXXXXX, XXXX. 
+                                    Notice: The Mapping Articulated Pathways Production Site will be disabled Starting on January 7th, 2024 4:00PM PST. 
                                 </p>
-                                <p>Please contact support <a style="color: #000;" href="mailto: mappingarticulatedpathways.org">mapadmin@mappingarticulatedpathways.org</a> if you wish to maintain your Training Site data.</p>
+                               <%-- <p>Please contact support <a style="color: #000;" href="mailto: mappingarticulatedpathways.org">mapadmin@mappingarticulatedpathways.org</a> if you wish to maintain your Training Site data.</p>--%>
 
                                 <p>
                                     <asp:LinkButton runat="server" ID="lnkDontShow" ClientIDMode="Static" CausesValidation="false" Text="Do not show this message again." CssClass="btn btn-light" />
@@ -221,7 +221,7 @@
                         <div class="col-12 text-center">
                             <h3 style="display: none;">
                                 <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
-                            <p>© 2017-2023 California MAP Initiative. All Rights Reserved.</p>
+                            <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 490px; margin: 0 auto;">
                                 <p>Funding is provided by: <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes,</a> District 60, and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a> and 2023 Federal Omnibus Community Project Sponsored by U.S. Representative Ken Calvert, 41st District, Chairman of the Defense Appropriations Subcommittee.</p>
                                 <br />

@@ -278,6 +278,7 @@ namespace ems_app.modules.popups
                     }
 
                     rtbNotes.EmptyMessage = "Notes added to this field are applied to each exhibit within the Articulation Package and viewable in the Articulation Details Screen.";
+                    rtbSignature.EmptyMessage = "Electronic signature required, enter first and last name here";
 
                     reComments.Content = "Please review articulation package<br/>";
                     if (Request["Action"] == "CriteriaPackage")
@@ -730,7 +731,7 @@ namespace ems_app.modules.popups
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text);
+                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text);
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
                             break;
                         case "Return":
@@ -786,7 +787,7 @@ namespace ems_app.modules.popups
                         }
                         else
                         {
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text);
+                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text);
                         }                   
                     }
                     Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
@@ -852,6 +853,8 @@ namespace ems_app.modules.popups
                                     messageAction = "MoveForward";
                                 }
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, id.ToString(), messageAction, Convert.ToInt32(package_id), outline_id.ToString(), rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+
+                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
                             }
                         }
                     }
@@ -935,10 +938,12 @@ namespace ems_app.modules.popups
                             if (action != "Adopt")
                             {
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                
+                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
                             }
                         }
                         else
-                        {   // When From User = To User but notification is sent to his/her secondary/extended roles ...PC
+                        {
                             if(item.ToRoleID != Convert.ToInt32(Session["RoleID"]))
                                 {
                                 if ((Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1) || action == "Revise" || (bool)ViewState["DistrictWorkflow"])
@@ -953,6 +958,8 @@ namespace ems_app.modules.popups
                                 if (action!="Adopt")
                                 {
                                     Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                    
+                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
                                 }
                             }
                         }

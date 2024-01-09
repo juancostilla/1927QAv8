@@ -167,7 +167,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CheckExistArticulation")]
-		public int CheckExistArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
+		public int CheckExistArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, aceID, teamRevd);
 			return ((int)(result.ReturnValue));
@@ -235,14 +235,14 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CourseHaveArticulation")]
-		public ISingleResult<CourseHaveArticulationResult> CourseHaveArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		public ISingleResult<CourseHaveArticulationResult> CourseHaveArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, collegeID);
 			return ((ISingleResult<CourseHaveArticulationResult>)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CourseHaveOccupations")]
-		public ISingleResult<CourseHaveOccupationsResult> CourseHaveOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
+		public ISingleResult<CourseHaveOccupationsResult> CourseHaveOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd);
 			return ((ISingleResult<CourseHaveOccupationsResult>)(result.ReturnValue));
@@ -377,7 +377,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddOccupations")]
-		public int AddOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="OccupationID", DbType="VarChar(50)")] string occupationID)
+		public int AddOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="OccupationID", DbType="VarChar(50)")] string occupationID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, occupationID);
 			return ((int)(result.ReturnValue));
@@ -398,7 +398,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddCollegeCourseOccupations")]
-		public int AddCollegeCourseOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID)
+		public int AddCollegeCourseOccupations([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, aceID, teamRevd, collegeID, userID);
 			return ((int)(result.ReturnValue));
@@ -419,7 +419,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddMultipleOccupationArticulation")]
-		public int AddMultipleOccupationArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Title", DbType="VarChar(200)")] string title, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string notes, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> condition, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		public int AddMultipleOccupationArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Title", DbType="VarChar(200)")] string title, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string notes, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> condition, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, aceID, teamRevd, title, notes, condition, userID, collegeID);
 			return ((int)(result.ReturnValue));
@@ -654,7 +654,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddNewACEOccupation")]
-		public int AddNewACEOccupation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Description", DbType="VarChar(MAX)")] string description, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="OccupationCode", DbType="VarChar(50)")] string occupationCode, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ServiceCode", DbType="VarChar(3)")] string serviceCode)
+		public int AddNewACEOccupation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Description", DbType="VarChar(MAX)")] string description, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="OccupationCode", DbType="VarChar(50)")] string occupationCode, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ServiceCode", DbType="VarChar(3)")] string serviceCode)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, description, occupationCode, serviceCode);
 			return ((int)(result.ReturnValue));
@@ -708,7 +708,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetRecommendations")]
-		public ISingleResult<GetRecommendationsResult> GetRecommendations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceId", DbType="VarChar(30)")] string aceId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="VarChar(100)")] string teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LeadID", DbType="Int")] System.Nullable<int> leadID)
+		public ISingleResult<GetRecommendationsResult> GetRecommendations([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceId", DbType="VarChar(12)")] string aceId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="VarChar(100)")] string teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LeadID", DbType="Int")] System.Nullable<int> leadID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceId, teamRevd, leadID);
 			return ((ISingleResult<GetRecommendationsResult>)(result.ReturnValue));
@@ -728,7 +728,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetCrossListingNoArticulations", IsComposable=true)]
-		public System.Nullable<bool> GetCrossListingNoArticulations([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Type", DbType="Int")] System.Nullable<int> type, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		public System.Nullable<bool> GetCrossListingNoArticulations([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Type", DbType="Int")] System.Nullable<int> type, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			return ((System.Nullable<bool>)(this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, aceID, teamRevd, type, collegeID).ReturnValue));
 		}
@@ -796,14 +796,14 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetFacultyReviewSourceArticulation")]
-		public ISingleResult<GetFacultyReviewSourceArticulationResult> GetFacultyReviewSourceArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
+		public ISingleResult<GetFacultyReviewSourceArticulationResult> GetFacultyReviewSourceArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), subject, course_number, aceID, teamRevd);
 			return ((ISingleResult<GetFacultyReviewSourceArticulationResult>)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CheckArticulationExistOtherColleges", IsComposable=true)]
-		public System.Nullable<bool> CheckArticulationExistOtherColleges([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
+		public System.Nullable<bool> CheckArticulationExistOtherColleges([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
 		{
 			return ((System.Nullable<bool>)(this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), collegeID, subject, course_number, aceID, teamRevd).ReturnValue));
 		}
@@ -860,7 +860,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.EnforceFacultyProccess")]
-		public int EnforceFacultyProccess([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ID", DbType="Int")] System.Nullable<int> iD, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeId", DbType="Int")] System.Nullable<int> collegeId, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> action, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Reason", DbType="VarChar(MAX)")] string reason)
+		public int EnforceFacultyProccess([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ID", DbType="Int")] System.Nullable<int> iD, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeId", DbType="Int")] System.Nullable<int> collegeId, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> action, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Reason", DbType="VarChar(MAX)")] string reason)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), iD, collegeId, subject, course_number, aceID, teamRevd, action, userID, reason);
 			return ((int)(result.ReturnValue));
@@ -927,7 +927,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CheckArticulationExistInCollege", IsComposable=true)]
-		public System.Nullable<bool> CheckArticulationExistInCollege([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
+		public System.Nullable<bool> CheckArticulationExistInCollege([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd)
 		{
 			return ((System.Nullable<bool>)(this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), collegeID, subject, course_number, aceID, teamRevd).ReturnValue));
 		}
@@ -1104,7 +1104,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddArticulation")]
-		public int AddArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Title", DbType="VarChar(200)")] string title, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string notes, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Justification", DbType="VarChar(MAX)")] string justification, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationOfficerNotes", DbType="VarChar(MAX)")] string articulationOfficerNotes, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(200)")] string recommendation, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationType", DbType="Int")] System.Nullable<int> articulationType, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> haveAdditionalCriteria, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SourceID", DbType="Int")] System.Nullable<int> sourceID)
+		public int AddArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Title", DbType="VarChar(200)")] string title, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(MAX)")] string notes, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Justification", DbType="VarChar(MAX)")] string justification, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationOfficerNotes", DbType="VarChar(MAX)")] string articulationOfficerNotes, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(200)")] string recommendation, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationType", DbType="Int")] System.Nullable<int> articulationType, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> haveAdditionalCriteria, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SourceID", DbType="Int")] System.Nullable<int> sourceID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, aceID, teamRevd, title, notes, justification, articulationOfficerNotes, recommendation, articulationType, userID, collegeID, haveAdditionalCriteria, sourceID);
 			return ((int)(result.ReturnValue));
@@ -1181,7 +1181,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddVeteranACECourse")]
-		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseNumber", DbType="VarChar(50)")] string courseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseVersion", DbType="VarChar(50)")] string courseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseNumber", DbType="VarChar(50)")] string courseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseVersion", DbType="VarChar(50)")] string courseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, courseNumber, courseVersion, veteranID, collegeID);
 			return ((int)(result.ReturnValue));
@@ -1225,7 +1225,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -1418,7 +1418,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -2083,7 +2083,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30) NOT NULL", CanBeNull=false)]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12) NOT NULL", CanBeNull=false)]
 		public string AceID
 		{
 			get
@@ -3134,7 +3134,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -3626,7 +3626,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -6194,7 +6194,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -9604,7 +9604,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30) NOT NULL", CanBeNull=false)]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12) NOT NULL", CanBeNull=false)]
 		public string AceID
 		{
 			get
@@ -9970,7 +9970,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -10062,7 +10062,7 @@ namespace ems_app
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12)")]
 		public string AceID
 		{
 			get
@@ -10348,7 +10348,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30) NOT NULL", CanBeNull=false)]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(12) NOT NULL", CanBeNull=false)]
 		public string AceID
 		{
 			get

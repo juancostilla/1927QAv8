@@ -43,6 +43,10 @@
         .commandItems a {
             color: inherit !important;
         }
+		.delete {
+            background-color:darkred !important;
+            color:white !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -186,8 +190,10 @@
                     <div class="col-6 d-flex justify-content-center ">
                         <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
                         </telerik:RadButton> &nbsp; &nbsp;
-                        <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
+                        <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
                             <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+						</telerik:RadButton> &nbsp; &nbsp;
+                        <telerik:RadButton ID="rbClose" runat="server" Text=" Close" OnClientClicked="closeCurrentTab" Height="32px" AutoPostBack="false">
                         </telerik:RadButton>
                     </div>
                     </div>

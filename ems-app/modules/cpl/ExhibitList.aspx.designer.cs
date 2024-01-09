@@ -10,8 +10,10 @@
 namespace ems_app.modules.cpl
 {
 
+
     public partial class ExhibitList
     {
+
         /// <summary>
         /// RadAjaxLoadingPanel1 control.
         /// </summary>

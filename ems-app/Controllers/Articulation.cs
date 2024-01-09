@@ -76,7 +76,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static int AddNewArticulation(int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id)
+        public static int AddNewArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -84,6 +84,7 @@ namespace ems_app.Controllers
                 using (SqlCommand cmd = new SqlCommand("sp_AddArticulationCReditReccommendation", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@package_id", package_id));
                     cmd.Parameters.Add(new SqlParameter("@outline_id", outline_id));
                     cmd.Parameters.Add(new SqlParameter("@AceID", ace_id));
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", team_revd));
@@ -129,7 +130,7 @@ namespace ems_app.Controllers
         }
 
         //UpdateArticulationNotes
-        public static void UpdateArticulationNotes(int articulation_id, string notes)
+        public static void UpdateArticulationNotes(int articulation_id, string notes, string signature)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -139,6 +140,7 @@ namespace ems_app.Controllers
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add(new SqlParameter("@ArticulationID", articulation_id));
                     cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.ExecuteReader();
                 }
             }

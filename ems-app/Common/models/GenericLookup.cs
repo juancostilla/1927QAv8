@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
 
@@ -184,5 +185,32 @@ namespace ems_app.Common.models
             return dtResult;
         }
 
+        public int? GetServiceID(string code)
+        {
+            var Parameters = new SqlParameter[]
+            {
+                new SqlParameter("@Code", code),
+            };
+
+            var dtResult = Database.ExecuteStoredProcedure("spLookupService_GetServiceID", Parameters);
+            if (dtResult.Rows.Count > 0)
+                return Convert.ToInt32(dtResult?.Rows?[0]["ServiceID"].ToString());
+            else
+                return null;
+        }
+
+		public int? GetServiceIDByDescription(string description)
+        {
+            var Parameters = new SqlParameter[]
+            {
+                new SqlParameter("@Description", description),
+            };
+
+            var dtResult = Database.ExecuteStoredProcedure("spLookupService_GetServiceIDByDescription", Parameters);
+            if (dtResult.Rows.Count > 0)
+                return Convert.ToInt32(dtResult?.Rows?[0]["ServiceID"].ToString());
+            else
+                return null;
+        } 
     }
 }
