@@ -495,25 +495,6 @@ namespace ems_app.modules.military
                         rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
 
                     }
-					if (veteransWithMultipleJSTs.Count > 0)
-                    {
-                        if (veteransWithMultipleJSTs.Count == 1)
-                        {
-                            rnStudentIntake.Text += $" <br/><br/><strong> 1 veteran's PDF contains multiple JST files.</strong><br/>" +
-                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
-                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                        }
-                        else
-                        {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {veteransWithMultipleJSTs.Count.ToString()} veteran's PDFs contain multiple JST files</strong><br/>" +
-                            $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
-                            rnStudentIntake.Text += $" <br/><ul><li>span style='font-weight:bold; font-style:italic;'>IMPORTANT: Only the JST for the first veteran was uploaded.</span></li>";
-                            rnStudentIntake.Text += $" <li>Please separate the PDF into multiple JST files and reupload for the additional veterans.</li></ul>";
-                            rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                        }
-                    }
 
                     if (JstProcessCount > 0)
                     {
