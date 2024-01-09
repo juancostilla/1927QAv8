@@ -669,7 +669,8 @@ namespace ems_app.modules.military
 
             dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
 
-            if (pdfreader.CurrentVeteran.BirthDate != null) {
+            if (pdfreader.CurrentVeteran.BirthDate != null)
+            {
                 dtBirthDate = (DateTime)pdfreader.CurrentVeteran.BirthDate;
                 id = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
@@ -685,7 +686,7 @@ namespace ems_app.modules.military
 
             if (id > 0)
             {
-               _VeteranID = id;
+                _VeteranID = id;
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
@@ -694,7 +695,7 @@ namespace ems_app.modules.military
             }
             else
             {
-                
+
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran.InsertParameters["FirstName"].DefaultValue = pdfreader.CurrentVeteran.FirstName;
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = pdfreader.CurrentVeteran.LastName;
@@ -712,7 +713,7 @@ namespace ems_app.modules.military
                 }
                 //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
                 if (Session["CollegeID"].ToString() != null)
-                { 
+                {
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
                 }
                 else

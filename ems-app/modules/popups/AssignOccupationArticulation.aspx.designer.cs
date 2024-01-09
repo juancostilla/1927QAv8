@@ -276,6 +276,15 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.WebControls.Repeater rptArticulationMatrix;
 
         /// <summary>
+        /// rbAssign control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbAssign;
+
+        /// <summary>
         /// rbDelete control.
         /// </summary>
         /// <remarks>
@@ -283,6 +292,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton rbDelete;
+
+        /// <summary>
+        /// rbClose control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbClose;
 
         /// <summary>
         /// tbID control.
@@ -553,6 +571,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hvReviewArticulations;
+
+        /// <summary>
+        /// hvArticulationOrder control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvArticulationOrder;
 
         /// <summary>
         /// CourseInformationControl control.
