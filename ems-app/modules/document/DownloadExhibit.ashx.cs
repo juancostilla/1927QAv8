@@ -18,15 +18,15 @@ namespace ems_app.modules.document
             context.Response.Buffer = true;
             context.Response.Charset = "";
             context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
-            context.Response.ContentType = "application/pdf";
             var parameters = new SqlParameter[]
                     {
                         new SqlParameter("@ID", context.Request.QueryString["ID"])
                     };
-            var dt = GlobalUtil.GetDataTableWithParameters("SELECT * FROM CPLExhibitDocuments WHERE id = @ID", CommandType.Text, parameters);
+            var dt = GlobalUtil.GetDataTableWithParameters("SELECT *, RIGHT(FileName, CHARINDEX('.', REVERSE(FileName)) - 1) AS Extension FROM CPLExhibitDocuments WHERE id = @ID", CommandType.Text, parameters);
             Byte[] bytes = null;
             if (dt.Rows.Count > 0)
             {
+                context.Response.ContentType = $"application/{dt.Rows[0]["Extension"].ToString()}";
                 context.Response.AddHeader($"content-disposition", $"attachment;filename={ dt.Rows[0]["FileName"].ToString() }");
                 bytes = (Byte[])dt.Rows[0]["BinaryData"];              
             }
