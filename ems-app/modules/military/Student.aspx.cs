@@ -100,16 +100,26 @@ namespace ems_app.modules.military
                 {
 					DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
-                    { 
-                        divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        divDocUpload.Attributes.Add("title", "File uploaded successfully");
-                        divDocUpload.Attributes.Add("style", "font-size: 2.5em; color: green;");
-                    }
-                    else if (dr["IsValidPDFFormat"].ToString() == "False")
-                    {	 																		
-                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "The student JST file was unable to be saved due to Personal Identification Information not being redacted. ");
-                        divDocUpload.Attributes.Add("style", "font-size: 2.5em; color: yellow;");
+                    {
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            divDocUpload.Style.Add("color", "yellow");
+                            RemoveCssClass(divDocUpload, "fa-check-circle");
+                            divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            divDocUpload.Attributes.Add("title", "Image file uploaded");
+                        }
+                        else if (dr["NeedsFurtherReview"].ToString() == "True")
+                        {
+                            divDocUpload.Style.Add("color", "orange");
+                            divDocUpload.Attributes.Add("title", "Needs further review");
+                        }
+                        else
+                        {
+                            divDocUpload.Style.Add("color", "green");
+                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                        }
+
+                        //divDocUpload.Style.Add("color", "green");
                     }
                     else
                     {
@@ -2005,7 +2015,7 @@ namespace ems_app.modules.military
                         }
                         break;
                     case "13": // Combine NA
-                        modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}";
+                        modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["Criteria"].Text}";
                         script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;

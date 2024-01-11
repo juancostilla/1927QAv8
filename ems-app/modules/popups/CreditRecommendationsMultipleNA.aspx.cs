@@ -18,7 +18,9 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 hfVeteranID.Value = Request["VeteranID"].ToString();
-                hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();  
+                hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();
+                hfAceID.Value = Request["AceID"].ToString();
+                hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString();
             }
         }
 
@@ -54,13 +56,26 @@ namespace ems_app.modules.popups
 
                 if (hfVeteranCreditRecommendationID.Value != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value)
+                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value )
+                    {
+                        CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                        checkBox.Checked = true;
+                        dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
+                        dataBoundItem.Selected = true;
+                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
                     }
+                }
+                else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                {
+                    CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                    checkBox.Checked = true;
+                    dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
+                    dataBoundItem.Selected = true;
                 }
             }
         }
