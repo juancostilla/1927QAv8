@@ -130,7 +130,7 @@
             <h2 class="section-header p-2 text-center">Applied MAP Credits</h2>
             <br />
             <div class="d-flex justify-content-center">
-                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  a.CourseType end end course_type,  units, AceID, Course, TeamRevd, CourseNumber, CourseVersion, Level  from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units > 0"
+                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  a.CourseType end end course_type,  units, AceID, Course, TeamRevd, CourseNumber, CourseVersion, Level  from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where units > 0 and isnull(DNA,0) <> 1"
                     SelectCommandType="Text">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
