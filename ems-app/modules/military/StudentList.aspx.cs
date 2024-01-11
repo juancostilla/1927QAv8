@@ -669,8 +669,7 @@ namespace ems_app.modules.military
 
             dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
 
-            if (pdfreader.CurrentVeteran.BirthDate != null)
-            {
+            if (pdfreader.CurrentVeteran.BirthDate != null) {
                 dtBirthDate = (DateTime)pdfreader.CurrentVeteran.BirthDate;
                 id = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
@@ -686,7 +685,7 @@ namespace ems_app.modules.military
 
             if (id > 0)
             {
-                _VeteranID = id;
+               _VeteranID = id;
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
@@ -695,7 +694,7 @@ namespace ems_app.modules.military
             }
             else
             {
-
+                
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran.InsertParameters["FirstName"].DefaultValue = pdfreader.CurrentVeteran.FirstName;
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = pdfreader.CurrentVeteran.LastName;
@@ -713,7 +712,7 @@ namespace ems_app.modules.military
                 }
                 //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
                 if (Session["CollegeID"].ToString() != null)
-                {
+                { 
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
                 }
                 else
@@ -1163,7 +1162,7 @@ namespace ems_app.modules.military
             }
             return result;
         }
-        public static int AddVeteran(string first_name, string middle_name, string last_name, string student_id, string mobile_phone, string email, int? service_id, int origin_id, int? cpl_status, string transfer_destination, int college_id, int created_by, string notes)
+        public static int AddVeteran(string first_name, string middle_name, string last_name, string student_id, string mobile_phone, string email, int? service_id, int origin_id, string cpl_status, string transfer_destination, int college_id, int created_by, string notes)
         {
             int id = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1217,21 +1216,6 @@ namespace ems_app.modules.military
                     id = Convert.ToInt32(outParm.Value);
                 }
                 return id;
-            }
-        }
-        public static void UpdateVeteranCPLType(int veteran_id, string cpl_type)
-        {
-            
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                connection.Open();
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLTypeBatch", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add(new SqlParameter("@VeteranID", veteran_id));
-                    cmd.Parameters.Add(new SqlParameter("@CPLTypeCode", cpl_type));
-                    cmd.ExecuteNonQuery();
-                }
             }
         }
         public static void UpdateVeteran(int veteran_id, string mobile_phone, string email, int? service_id, string student_id, string notes, int updatedBy)
@@ -1326,9 +1310,8 @@ namespace ems_app.modules.military
                         
                             if (veteran_exists == 0)
                             {
-                                veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, serviceID==null?7:serviceID, 1, null, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), "Student created by batch upload.");
+                                veteran_id = AddVeteran(first_name, string.Empty, last_name, student_id, phone, email, serviceID==null?7:serviceID, 1, cpl_type, null, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["UserID"]), "Student created by batch upload.");
                                 student_added++;
-                                UpdateVeteranCPLType(veteran_id, cpl_type);
                                 ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
 
                                 if (exhibitInfo != null)
@@ -1360,7 +1343,6 @@ namespace ems_app.modules.military
                             else
                             {
                                 student_found++;
-                                UpdateVeteranCPLType(veteran_exists, cpl_type);
                                 UpdateVeteran(veteran_exists, phone, email, serviceID, student_id, notes, Convert.ToInt32(Session["UserID"]));
                                 ExhibitInfo exhibitInfo = GetExhibitInfo(map_id, Convert.ToInt32(Session["CollegeID"]));
                                 if (exhibitInfo != null)
