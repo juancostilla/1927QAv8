@@ -189,6 +189,19 @@ namespace ems_app
                     GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                     RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
                     RadButton btnDenied = (RadButton)cmdItem.FindControl("btnDenied");
+                    
+                    //<---- Added by Pedro Bernal - 10_01_2024
+                    RadButton btnMoveForward = (RadButton)cmdItem.FindControl("btnMoveForward");
+                    RadButton btnReturn = (RadButton)cmdItem.FindControl("btnReturn");
+                    int collegID = (int)Session["CollegeID"];
+                    int userID = (int)Session["UserID"];
+                    if (IsOnlyAmbassador(userID, collegID))
+                    {
+                        btnMoveForward.Visible = false;
+                        btnDenied.Visible = false;
+                    }
+                    // Added by Pedro Bernal - 10_01_2024 //------>
+
                     //btnDelete.Visible = false;
                     btnDelete.Enabled = false;
                     if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
@@ -849,6 +862,29 @@ namespace ems_app
                 if (reader.HasRows)
                 {
                     result = true;
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
+        private bool IsOnlyAmbassador(int userid, int collegid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join [dbo].[ROLES] r ON ru.RoleID = r.RoleID  where UserID = {userid} AND (r.RoleName in ('Evaluator', 'Faculty', 'Articulation Officer', 'Implementation'))", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["total_roles"] == 0)
+                        {
+                            result = true;
+                        }
+                    }
                 }
                 reader.Close();
             }

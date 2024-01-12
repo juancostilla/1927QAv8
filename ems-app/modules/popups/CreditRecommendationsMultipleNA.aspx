@@ -23,6 +23,8 @@
         <form id="form1" runat="server">
             <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfVeteranCreditRecommendationID" runat="server" ClientIDMode="Static" />
+            <asp:HiddenField ID="hfAceID" runat="server" ClientIDMode="Static" />
+            <asp:HiddenField ID="hfCreditRecommendation" runat="server" ClientIDMode="Static" />
             <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
             <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
                 <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager3" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close">

@@ -173,7 +173,7 @@ namespace ems_app.modules.popups
                     rbDelete.Enabled = true;
                 }
             }
-            if (Session["RoleName"].ToString() == "Ambassador")
+            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
             {
                 reAssignNotes.Enabled = true;
                 rbSaveEvaluatorNotes.Visible= true;
@@ -219,7 +219,7 @@ namespace ems_app.modules.popups
                 hvArticulationStatus.Value = item.ArticulationStatus.ToString();
                 hvArticulate.Value = item.Articulate.ToString();
                 hvRoleName.Value = norco_db.GetRoleNameByStageId(item.ArticulationStage);
-                hvArticulationOrder.Value = item.Order.ToString();
+                
 
             }
             DataTable dtArticulaiton = GetArticulationByID(Convert.ToInt32(tbID.Text));
