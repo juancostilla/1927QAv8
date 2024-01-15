@@ -649,6 +649,10 @@ namespace ems_app.modules.popups
                     DisplayMessage(true, "Please select a credit recommendation.");
                     return;
                 }
+                if (rtbSignature.Text == "") {
+                    DisplayMessage(true, "Please add a signature.");
+                    return;
+                }
                 var user = "";
                 var user_id = Convert.ToInt32(Request.QueryString["UserID"].ToString());
                 var college_id = Convert.ToInt32(Request.QueryString["CollegeID"].ToString());

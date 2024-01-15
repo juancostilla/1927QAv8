@@ -81,7 +81,7 @@ namespace ems_app.modules.military
 
                 if (dt.Rows.Count > 0)
                 {
-                    rlAppliedCredits.Text = $"Articulated Credits : {dt.Rows[0].ItemArray[1].ToString().Trim()}";
+                    rlAppliedCredits.Text = $"Applied Credits : {dt.Rows[0].ItemArray[1].ToString().Trim()}";
                 }
             }
         }
