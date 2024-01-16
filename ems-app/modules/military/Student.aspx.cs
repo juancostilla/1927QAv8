@@ -921,7 +921,6 @@ namespace ems_app.modules.military
                                     }
 
                                     rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
-
                                     if (pdfreader.TranscriptCount > 1)
                                     {
                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
@@ -2197,8 +2196,25 @@ namespace ems_app.modules.military
         }
         protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
-            sqlVeteranOccupations.Delete();
+            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
+        }
+        protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteVeteranExhibit", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
         protected void btnAdjustCredit_Click(object sender, EventArgs e)

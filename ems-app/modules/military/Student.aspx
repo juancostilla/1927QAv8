@@ -65,6 +65,14 @@
         .btnHiden {
             display:none !important;
         }
+        .custom-tooltip {
+            position: absolute;
+            background-color: black;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -175,18 +183,11 @@
 	                            EXC.CriteriaID as CriteriaID FROM VeteranACECourse VC 
 	                            JOIN ACEExhibit EX ON VC.ExhibitID = EX.ID
 	                            JOIN ACEExhibitCriteria EXC ON VC.CriteriaID = EXC.CriteriaID
-	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId"  
-						DeleteCommand="DeleteVeteranExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">																												   
+	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId">																												   
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </SelectParameters>
-						<DeleteParameters>				  
-                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfDeleteCriteriaId" PropertyName="Value" Name="CriteriaID" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </DeleteParameters>   
+                        </SelectParameters> 
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupationsACE" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupationsACE" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -1048,16 +1049,9 @@
                     <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
-                        <ItemTemplate>
-							<telerik:RadToolTip RenderMode="Lightweight" runat="server" ID="ttNotes" ShowEvent="OnMouseOver" RelativeTo="Element" Animation="Slide" TargetControlID="divNotes" IsClientID="false" HideEvent="LeaveTargetAndToolTip" Position="MiddleLeft">
-                                <div>
-                                    <span>
-                                        <%# DataBinder.Eval(Container, "DataItem.Notes")%>
-                                    </span>
-                                </div>
-                            </telerik:RadToolTip>																						  				 
-                            <div id="divNotes" runat="server" style="display: none">
-                                <i class="fa fa-comments-o" aria-hidden="true" style="font-size: 2em; cursor: pointer;"></i>
+                        <ItemTemplate>																					  				 
+                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
+                                <i class="fa fa-comments-o" aria-hidden="true"  style="font-size: 2em; cursor: pointer;"></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -1377,6 +1371,24 @@
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
+        $(document).ready(function () {
+            $('.tooltip-element').hover(function () {
+                var title = $(this).attr('title');
+                $(this).data('tooltipText', title).removeAttr('title');
+                $('<div class="custom-tooltip"></div>')
+                    .text(title)
+                    .appendTo('body')
+                    .fadeIn('slow');
+            }, function () {
+                $(this).attr('title', $(this).data('tooltipText'));
+                $('.custom-tooltip').remove();
+            }).mousemove(function (e) {
+                $('.custom-tooltip').css({
+                    top: e.pageY + 10, 
+                    left: e.pageX + 10 
+                });
+            });
+        });
 
     </script>
 </asp:Content>

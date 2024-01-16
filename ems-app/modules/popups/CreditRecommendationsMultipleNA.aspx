@@ -52,10 +52,10 @@
                     </div>
                 </div>
                 <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="SELECT [ID], [AceID], [CreditRecommendation], ISNULL([DNA], CAST(0 AS BIT)) AS 'DNA' FROM [VeteranCreditRecommendations] WHERE [VeteranId] = @VeteranId">
+                    SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
                     </SelectParameters>
                 </asp:SqlDataSource>
                 <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound">
@@ -75,9 +75,19 @@
                                     <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" ReadOnly="true">
+                            <telerik:GridTemplateColumn HeaderText="Credit Type" UniqueName="Description"  HeaderStyle-Font-Bold="true">
+                               <ItemTemplate>
+                                   <table>
+                                    <tr>
+                                        <td style="padding:5px;"><%# Eval("AceID") %></td>
+                                        <td style="padding:5px; font-weight:bold;"><%# Eval("CreditRecommendation") %></td>
+                                    </tr>
+                                </table>
+                               </ItemTemplate>
+                            </telerik:GridTemplateColumn>
+                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" Display="false" HeaderText="Exhibit ID" ReadOnly="true">
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true">
+                            <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false" HeaderText="Credit Recommendation" ReadOnly="true">
                             </telerik:GridBoundColumn>
                         </Columns>
                     </MasterTableView>
