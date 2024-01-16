@@ -340,6 +340,10 @@
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
                             Allow Email Batch Notification
                         </p>
+                        <p>
+                            <asp:CheckBox runat="server" ID="chckAllowEmailNotifTriggered" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNotiTrig_CheckedChanged" />
+                            Allow Email Notification Triggered by Approve or Deny
+                        </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p>
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>

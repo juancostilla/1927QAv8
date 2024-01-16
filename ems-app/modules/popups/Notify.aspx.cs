@@ -858,7 +858,11 @@ namespace ems_app.modules.popups
                                 }
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, id.ToString(), messageAction, Convert.ToInt32(package_id), outline_id.ToString(), rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
 
-                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                {
+                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                }
+                                
                             }
                         }
                     }
@@ -942,8 +946,10 @@ namespace ems_app.modules.popups
                             if (action != "Adopt")
                             {
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
-                                
-                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                {
+                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                }
                             }
                         }
                         else
@@ -963,7 +969,10 @@ namespace ems_app.modules.popups
                                 {
                                     Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                                     
-                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                    if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                    {
+                                        int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                    }
                                 }
                             }
                         }
@@ -1216,6 +1225,31 @@ namespace ems_app.modules.popups
             rlNotes.Visible = false;
             rtbSubject.Visible = false;
             reComments.Visible = false;
+        }
+
+        private bool IsEmailNotifActive(int collegid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"SELECT ISNULL(AllowEmailNotificationTrigger, 0) AS AllowEmailNotificationTrigger from LookupColleges where CollegeID = {collegid}", connection);
+                connection.Open();
+
+                
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["AllowEmailNotificationTrigger"] == 1)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
         }
     }
 }

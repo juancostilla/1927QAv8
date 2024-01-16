@@ -654,6 +654,15 @@ namespace ems_app.modules.settings
         protected global::System.Web.UI.WebControls.CheckBox chckAllowEmailNotif;
 
         /// <summary>
+        /// Control chckAllowEmailNotifTriggered.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chckAllowEmailNotifTriggered;
+
+        /// <summary>
         /// Control pnlSendEmailButton.
         /// </summary>
         /// <remarks>
