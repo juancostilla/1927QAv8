@@ -391,10 +391,7 @@ namespace ems_app.modules.popups
                             else if (Request["AreaCredit"] != null)
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
-                                if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
-                                {
-                                    rlStage.Text = "Evaluator";
-                                }
+                                
                                 labelNotes.Text = "Add notes to articulation package: ";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
