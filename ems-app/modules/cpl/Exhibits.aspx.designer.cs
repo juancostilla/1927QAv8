@@ -10,10 +10,8 @@
 namespace ems_app.modules.cpl
 {
 
-
     public partial class Exhibits
     {
-
         /// <summary>
         /// hfCollegeID control.
         /// </summary>
