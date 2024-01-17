@@ -967,35 +967,9 @@ namespace ems_app.modules.military
                                 exists = false;
                                 using (Stream streamJST = e.File.InputStream)
                                 {
-                                    //byte[] fileByes = new byte[streamJST.Length];
-                                    byte[] fileByes;
-                                    Stream outStream;
-                                    // Load the credit recs into a string List<> once for faster lookups
-                                    // and to pass into TelerikPDF without needing a reference to our entities
-                                    List<string> creditRecommendations = new List<string>();
-                                    foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
-                                    {
-                                        foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
-                                        {
-                                            creditRecommendations.Add(rec.Criteria);
-                                        }
-                                    }
-                                    if (pdf.ProcessStreamAndSave(streamJST, creditRecommendations))
-                                    {
-                                        outStream = pdf.OutputStream;
-                                        fileByes = new byte[outStream.Length];
-                                    }
-                                    else
-                                    {
-                                        outStream = streamJST;
-                                        fileByes = new byte[stream.Length];
-                                    }
-
-
-                                    outStream.Position = 0;
-                                    outStream.Read(fileByes, 0, fileByes.Length);
-                                    //streamJST.Position = 0;
-                                    //streamJST.Read(fileByes, 0, fileByes.Length);
+                                    byte[] fileByes = new byte[streamJST.Length];
+                                    streamJST.Position = 0;
+                                    streamJST.Read(fileByes, 0, fileByes.Length);
                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                     {
                                         SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID])" +

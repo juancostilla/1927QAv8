@@ -88,7 +88,7 @@
                                 </table>
                                </ItemTemplate>
                             </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type" ReadOnly="true">
+                            <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type " ReadOnly="true">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="RoleName" DataField="RoleName" UniqueName="RoleName" Display="true" HeaderText="Stage" ReadOnly="true">
                             </telerik:GridBoundColumn>
