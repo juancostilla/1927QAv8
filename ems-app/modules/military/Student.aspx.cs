@@ -1321,7 +1321,6 @@ namespace ems_app.modules.military
                         }
                     }
                 }
-
                 if (dataBoundItem["outline_id"].Text != "0")
                 {
                     rlCreditRec.Visible = true;
@@ -1363,6 +1362,11 @@ namespace ems_app.modules.military
                 }
 
                 Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
+                if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                {
+                    var itemDefaultE = ddlAction.FindItemByText("Non Applicable (NA)");
+                    ddlAction.Items.Remove(itemDefaultE);
+                }
                 if (dataBoundItem["DNA"].Text == "True")
                 {
                     if (ddlAction != null)
@@ -2197,8 +2201,25 @@ namespace ems_app.modules.military
         }
         protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
-            sqlVeteranOccupations.Delete();
+            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
+        }
+        protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteVeteranExhibit", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
         protected void btnAdjustCredit_Click(object sender, EventArgs e)

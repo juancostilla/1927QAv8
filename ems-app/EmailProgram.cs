@@ -11,12 +11,14 @@ using System.Data;
 using System.IO;
 using System.Security.Cryptography;
 using ems_app.modules.settings;
+using System.Configuration;
 
 namespace ems_app
 {
     public class EmailProgram
     {
-        public static string dbConnectionString = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
+        //public static string dbConnectionString = "Server=tcp:mapwebsrv.database.windows.net,1433;Initial Catalog=NORCO_Training_QA;Persist Security Info=False;User ID=mapwebsrvadmin;Password=4874@dmin;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=120;";
+        public static string dbConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         public static int emails = 0;
 
         public static int Send_Email_Notif(int college_ID)
@@ -168,6 +170,7 @@ namespace ems_app
                                         try
                                         {
                                             smtpClient.Send(msg);
+                                            CreateArticulationLog(college_ID);
                                             emails++;
 
                                             //RadNotification1.Title = "Success message!";
@@ -216,6 +219,59 @@ namespace ems_app
             }
 
             return emails;
+        }
+        public static void CreateArticulationLog(int college_ID)
+        {
+            string dbConnection = dbConnectionString;
+            string sqlColleges = $"SELECT DISTINCT m.ToUserID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {college_ID} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-1) as date)";
+            using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
+            {
+                connectionMainColleges.Open();
+                SqlCommand commandMain1 = new SqlCommand(sqlColleges, connectionMainColleges);
+                SqlDataReader readerMain1 = commandMain1.ExecuteReader();
+                //List<DataItemArticulation> transformedList = new List<DataItemArticulation>();
+                if (readerMain1.HasRows)
+                {
+                    while (readerMain1.Read())
+                    {
+                        string ArticulationItems = (string)readerMain1["Articulations"];
+                        var articulations = ArticulationItems.Split(',');
+                        int larts = articulations.Length;
+                        foreach (string articulation in articulations)
+                        {
+                            //InsertArticulationLog((int)readerMain1["ToUserID"], (string)readerMain1["ToUser"], (int)readerMain1["Order"], articulation.TO );
+                            if (int.TryParse(articulation, out int articulationInt))
+                            {
+                                InsertArticulationLog((int)readerMain1["ToUserID"], (string)readerMain1["ToUser"], (int)readerMain1["Order"], articulationInt);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        public static void InsertArticulationLog(int ToUserID, string ToUser, int Order, int Articulation_ID)
+        {
+            string sqlColleges = $"SELECT * FROM ArticulationLog WHERE UserID={ToUserID} AND Articulation_ID={Articulation_ID} AND Info like '%articulation was submitted to%'";
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand commandMain1 = new SqlCommand(sqlColleges, conn);
+            SqlDataReader readerMain1 = commandMain1.ExecuteReader();
+            readerMain1.Read();
+
+            if (!readerMain1.HasRows)
+            {
+                SqlConnection conn2 = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+                conn2.Open();
+                SqlCommand cmd = new SqlCommand("CreateArticulationLog", conn2);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("Articulation_ID", Articulation_ID);
+                cmd.Parameters.AddWithValue("UserID", ToUserID);
+                cmd.Parameters.AddWithValue("info", "Articulation was submitted to " + ToUser);
+                cmd.ExecuteReader();
+                conn2.Close();
+            }
+            conn.Close();
         }
 
     }

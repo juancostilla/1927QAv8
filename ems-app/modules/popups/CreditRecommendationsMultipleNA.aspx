@@ -52,10 +52,10 @@
                     </div>
                 </div>
                 <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="SELECT [ID], [AceID], [CreditRecommendation], ISNULL([DNA], CAST(0 AS BIT)) AS 'DNA' FROM [VeteranCreditRecommendations] WHERE [VeteranId] = @VeteranId">
+                    SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
                     </SelectParameters>
                 </asp:SqlDataSource>
                 <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound">
@@ -63,7 +63,7 @@
                         <Selecting AllowRowSelect="true"></Selecting>
                         <ClientEvents />
                     </ClientSettings>
-                    <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID">
+                    <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
                         <Columns>
                             <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                             </telerik:GridBoundColumn>
@@ -75,10 +75,27 @@
                                     <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" ReadOnly="true">
+                            <telerik:GridBoundColumn SortExpression="CreditRecommendation" DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true" >
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true">
+                            <telerik:GridBoundColumn SortExpression="AceID" DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" HeaderStyle-Width="120px" ReadOnly="true">
                             </telerik:GridBoundColumn>
+                            <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description">
+                               <ItemTemplate>
+                                   <table>
+                                    <tr>
+                                        <td style="padding:5px;"><%# Eval("Course") %></td>
+                                    </tr>
+                                </table>
+                               </ItemTemplate>
+                            </telerik:GridTemplateColumn>
+                            <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type " ReadOnly="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="RoleName" DataField="RoleName" UniqueName="RoleName" Display="true" HeaderText="Stage" ReadOnly="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="MilitaryCourseNumber" DataField="MilitaryCourseNumber" UniqueName="MilitaryCourseNumber" Display="true" HeaderText="Military Course Number" ReadOnly="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
+                            </telerik:GridBoundColumn> 
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>

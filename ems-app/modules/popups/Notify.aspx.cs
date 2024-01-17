@@ -372,21 +372,39 @@ namespace ems_app.modules.popups
                             rtbSubject.Text = $"Revise { Request["Subject"] } ";
                             break;
                         case "CriteriaPackage":
-                            rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
-                            if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
+                            if (Request["AreaCredit"] == null) { 
+                                rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
+                                if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
+                                    {
+                                        rlStage.Text = "Evaluator";
+                                    }                               
+                                    labelNotes.Text = "Add notes to articulation package: ";
+                                    headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
+                                    if (Request["AreaCredit"] != null)
+                                    {
+                                        rtbSubject.Text = $"REVIEW Area Credit: {courseListString}";
+                                    } else
+                                    {
+                                        rtbSubject.Text = $"REVIEW Articulation Package associated with course {courseListString}";
+                                    }
+                            }
+                            else if (Request["AreaCredit"] != null)
                             {
-                                rlStage.Text = "Evaluator";
-                            }                               
-                            labelNotes.Text = "Add notes to articulation package: ";
-                            headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
-                            if (Request["AreaCredit"] != null)
-                            {
-                                rtbSubject.Text = $"REVIEW Area Credit: {courseListString}";
-                            } else
-                            {
-                                rtbSubject.Text = $"REVIEW Articulation Package associated with course {courseListString}";
+                                rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
+                                
+                                labelNotes.Text = "Add notes to articulation package: ";
+                                headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
+                                if (Request["AreaCredit"] != null)
+                                {
+                                    rtbSubject.Text = $"REVIEW Area Credit: {courseListString}";
+                                }
+                                else
+                                {
+                                    rtbSubject.Text = $"REVIEW Articulation Package associated with course {courseListString}";
+                                }
                             }
                             break;
+
                         default:
                             hvStageIDToNotify.Value = nextStageID.ToString();
                             break;
@@ -858,7 +876,11 @@ namespace ems_app.modules.popups
                                 }
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, id.ToString(), messageAction, Convert.ToInt32(package_id), outline_id.ToString(), rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
 
-                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                {
+                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                }
+                                
                             }
                         }
                     }
@@ -942,8 +964,10 @@ namespace ems_app.modules.popups
                             if (action != "Adopt")
                             {
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
-                                
-                                int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                {
+                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                }
                             }
                         }
                         else
@@ -963,7 +987,10 @@ namespace ems_app.modules.popups
                                 {
                                     Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                                     
-                                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                    if (IsEmailNotifActive((int)Session["CollegeId"]))
+                                    {
+                                        int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                                    }
                                 }
                             }
                         }
@@ -1216,6 +1243,31 @@ namespace ems_app.modules.popups
             rlNotes.Visible = false;
             rtbSubject.Visible = false;
             reComments.Visible = false;
+        }
+
+        private bool IsEmailNotifActive(int collegid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"SELECT ISNULL(AllowEmailNotificationTrigger, 0) AS AllowEmailNotificationTrigger from LookupColleges where CollegeID = {collegid}", connection);
+                connection.Open();
+
+                
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["AllowEmailNotificationTrigger"] == 1)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
         }
     }
 }
