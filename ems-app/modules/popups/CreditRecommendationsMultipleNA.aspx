@@ -63,7 +63,7 @@
                         <Selecting AllowRowSelect="true"></Selecting>
                         <ClientEvents />
                     </ClientSettings>
-                    <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID">
+                    <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
                         <Columns>
                             <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                             </telerik:GridBoundColumn>
@@ -75,20 +75,27 @@
                                     <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
-                            <telerik:GridTemplateColumn HeaderText="Credit Type" UniqueName="Description"  HeaderStyle-Font-Bold="true">
+                            <telerik:GridBoundColumn SortExpression="CreditRecommendation" DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true" >
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="AceID" DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" HeaderStyle-Width="120px" ReadOnly="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description">
                                <ItemTemplate>
                                    <table>
                                     <tr>
-                                        <td style="padding:5px;"><%# Eval("AceID") %></td>
-                                        <td style="padding:5px; font-weight:bold;"><%# Eval("CreditRecommendation") %></td>
+                                        <td style="padding:5px;"><%# Eval("Course") %></td>
                                     </tr>
                                 </table>
                                </ItemTemplate>
                             </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" Display="false" HeaderText="Exhibit ID" ReadOnly="true">
+                            <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type " ReadOnly="true">
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false" HeaderText="Credit Recommendation" ReadOnly="true">
+                            <telerik:GridBoundColumn SortExpression="RoleName" DataField="RoleName" UniqueName="RoleName" Display="true" HeaderText="Stage" ReadOnly="true">
                             </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="MilitaryCourseNumber" DataField="MilitaryCourseNumber" UniqueName="MilitaryCourseNumber" Display="true" HeaderText="Military Course Number" ReadOnly="true">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
+                            </telerik:GridBoundColumn> 
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>

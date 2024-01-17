@@ -921,6 +921,7 @@ namespace ems_app.modules.military
                                     }
 
                                     rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
+
                                     if (pdfreader.TranscriptCount > 1)
                                     {
                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
@@ -1320,7 +1321,6 @@ namespace ems_app.modules.military
                         }
                     }
                 }
-
                 if (dataBoundItem["outline_id"].Text != "0")
                 {
                     rlCreditRec.Visible = true;
@@ -1362,6 +1362,11 @@ namespace ems_app.modules.military
                 }
 
                 Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
+                if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                {
+                    var itemDefaultE = ddlAction.FindItemByText("Non Applicable (NA)");
+                    ddlAction.Items.Remove(itemDefaultE);
+                }
                 if (dataBoundItem["DNA"].Text == "True")
                 {
                     if (ddlAction != null)
