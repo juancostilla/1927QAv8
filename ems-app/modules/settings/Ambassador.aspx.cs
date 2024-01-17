@@ -91,6 +91,7 @@ namespace ems_app.modules.settings
 
                 InitializeCollegeLevelCheckboxes();
                 InitializeChkEmailBatchNotif();
+                InitializeChkEmailNotifTrigger();
                 toggleSharedCurriculum(chkSharedCurriculum.Checked);
                 togglePnlSendEmailButton(chckAllowEmailNotif.Checked);
                 ducCourses.SampleFilePath = "~/Common/sampleFiles/CoursesSample.csv?v=3";
@@ -864,6 +865,26 @@ namespace ems_app.modules.settings
 
         }
 
+        protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@AutoPublish", chckAllowEmailNotif.Checked),
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "UPDATE LookupColleges SET AllowEmailNotificationTrigger = @AutoPublish WHERE CollegeID = @CollegeId";
+                GetDataTable(sql, CommandType.Text, parameters);
+
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
+        }
+
+
         protected void chkSharedCurriculum_CheckedChanged(object sender, EventArgs e)
         {
             try
@@ -947,7 +968,28 @@ namespace ems_app.modules.settings
             {
                 HandleException(ex);
             }
+        }
 
+        private void InitializeChkEmailNotifTrigger()
+        {
+            try
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
+                };
+                var sql = "SELECT ISNULL(AllowEmailNotificationTrigger, 0) AS AllowEmailNotificationTrigger from LookupColleges where CollegeID = @CollegeId";
+                var dt = GetDataTable(sql, CommandType.Text, parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    chckAllowEmailNotifTriggered.Checked = (bool)dt.Rows[0]["AllowEmailNotificationTrigger"];
+                }
+
+            }
+            catch (Exception ex)
+            {
+                HandleException(ex);
+            }
         }
 
 
