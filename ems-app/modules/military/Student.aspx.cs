@@ -1364,7 +1364,7 @@ namespace ems_app.modules.military
                 Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
                 {
-                    var itemDefaultE = ddlAction.FindItemByText("Non Applicable (NA)");
+                    var itemDefaultE = ddlAction.FindItemByText("Not Applicable (NA)");
                     ddlAction.Items.Remove(itemDefaultE);
                 }
                 if (dataBoundItem["DNA"].Text == "True")
@@ -1412,10 +1412,10 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(item); 
                     }
 
-                    var item2 = ddlAction.FindItemByText("Non Applicable (NA)");
+                    var item2 = ddlAction.FindItemByText("Not Applicable (NA)");
                     if (item2 != null)
                     {
-                        item2.Text = "Non Applicable (NA)";
+                        item2.Text = "Not Applicable (NA)";
                     }
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
