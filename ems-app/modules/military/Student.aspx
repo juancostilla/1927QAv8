@@ -19,7 +19,7 @@
         {
             font-size: 13px !important;
         }
-
+            
         .RadLabel_Material {
             font-size: 13px !important;
             color: #455A64;

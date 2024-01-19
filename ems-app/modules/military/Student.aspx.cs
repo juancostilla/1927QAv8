@@ -1826,33 +1826,21 @@ namespace ems_app.modules.military
                         if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
                         {
                             RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-                            if (item["outline_id"].Text != "0")
+                            
+                            Session["SelectedCourse"] = "";
+                            Session["SelectedCourseText"] = "";
+                            if (rtbCreditRec.Visible)
                             {
-                               // modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-								Session["AceExhibitID"] = item["AceExhibitID"].Text;
-                                Session["Criteria"] = item["Criteria"].Text == "&nbsp;" ? "" : item["Criteria"].Text;
-                                Session["CriteriaID"] = item["CriteriaID"].Text == "&nbsp;" ? "" : item["CriteriaID"].Text;
-                                var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
-                                modalPopup.NavigateUrl = url;
-                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
                             }
-                            else
-                            {
-                                Session["SelectedCourse"] = "";
-                                Session["SelectedCourseText"] = "";
-                                if (rtbCreditRec.Visible)
-                                {
-                                    Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-                                }
-                                Session["SelectedCriteria"] = item["Criteria"].Text;
-                                Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                                Session["SelectedAceID"] = item["AceID"].Text;
-                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
+                            Session["SelectedCriteria"] = item["Criteria"].Text;
+                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                            Session["SelectedAceID"] = item["AceID"].Text;
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            
 
                         }
                         else
