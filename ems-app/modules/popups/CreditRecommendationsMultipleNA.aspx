@@ -134,7 +134,8 @@
                 GetRadWindow().close();
 
                 // Refresh the parent page
-                GetRadWindow().BrowserWindow.location.reload();
+                // GetRadWindow().BrowserWindow.location.reload();
+                window.location.reload();
             }
         }
 
