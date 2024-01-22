@@ -657,9 +657,6 @@ namespace ems_app.modules.popups
         protected void rbSubmit_Click(object sender, EventArgs e)
         {
             try {
-
-                
-                
                 var stage_notify = 0;
                 var action = Request.QueryString["Action"];
                 if (action == "Revise" && rcbCreditRecs.SelectedValue == "")
@@ -1252,14 +1249,12 @@ namespace ems_app.modules.popups
             {
                 SqlCommand command = new SqlCommand($"SELECT ISNULL(AllowEmailNotificationTrigger, 0) AS AllowEmailNotificationTrigger from LookupColleges where CollegeID = {collegid}", connection);
                 connection.Open();
-
-                
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
                 {
                     while (reader.Read())
                     {
-                        if ((int)reader["AllowEmailNotificationTrigger"] == 1)
+                        if ((bool)reader["AllowEmailNotificationTrigger"])
                         {
                             result = true;
                         }

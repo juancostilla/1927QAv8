@@ -19,7 +19,7 @@
         {
             font-size: 13px !important;
         }
-
+            
         .RadLabel_Material {
             font-size: 13px !important;
             color: #455A64;
@@ -454,7 +454,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Combine NA Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
@@ -1007,7 +1007,7 @@
                                     <telerik:DropDownListItem Text="Make Applicable" Value="9" />
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
-                                    <telerik:DropDownListItem Text="Non Applicable (NA)" Value="13" />
+                                    <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>

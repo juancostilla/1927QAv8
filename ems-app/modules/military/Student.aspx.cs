@@ -967,9 +967,35 @@ namespace ems_app.modules.military
                                 exists = false;
                                 using (Stream streamJST = e.File.InputStream)
                                 {
-                                    byte[] fileByes = new byte[streamJST.Length];
-                                    streamJST.Position = 0;
-                                    streamJST.Read(fileByes, 0, fileByes.Length);
+                                    byte[] fileByes;
+                                    Stream outStream;
+
+                                    // Load the credit recs into a string List<> once for faster lookups
+                                    // and to pass into TelerikPDF without needing a reference to our entities
+                                    List<string> creditRecommendations = new List<string>();
+                                    foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
+                                    {
+                                        foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
+                                        {
+                                            creditRecommendations.Add(rec.Criteria);
+                                        }
+                                    }
+                                    if (pdf.ProcessStreamAndSave(streamJST, creditRecommendations))
+                                    {
+                                        outStream = pdf.OutputStream;
+                                        fileByes = new byte[outStream.Length];
+                                    }
+                                    else
+                                    {
+                                        outStream = streamJST;
+                                        fileByes = new byte[stream.Length];
+                                    }
+
+
+                                    outStream.Position = 0;
+                                    outStream.Read(fileByes, 0, fileByes.Length);
+                                    //streamJST.Position = 0;
+                                    //streamJST.Read(fileByes, 0, fileByes.Length);
                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                     {
                                         SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID])" +
@@ -1364,7 +1390,7 @@ namespace ems_app.modules.military
                 Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
                 {
-                    var itemDefaultE = ddlAction.FindItemByText("Non Applicable (NA)");
+                    var itemDefaultE = ddlAction.FindItemByText("Not Applicable (NA)");
                     ddlAction.Items.Remove(itemDefaultE);
                 }
                 if (dataBoundItem["DNA"].Text == "True")
@@ -1412,10 +1438,10 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(item); 
                     }
 
-                    var item2 = ddlAction.FindItemByText("Non Applicable (NA)");
+                    var item2 = ddlAction.FindItemByText("Not Applicable (NA)");
                     if (item2 != null)
                     {
-                        item2.Text = "Non Applicable (NA)";
+                        item2.Text = "Not Applicable (NA)";
                     }
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1800,33 +1826,21 @@ namespace ems_app.modules.military
                         if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
                         {
                             RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-                            if (item["outline_id"].Text != "0")
+                            
+                            Session["SelectedCourse"] = "";
+                            Session["SelectedCourseText"] = "";
+                            if (rtbCreditRec.Visible)
                             {
-                               // modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-								Session["AceExhibitID"] = item["AceExhibitID"].Text;
-                                Session["Criteria"] = item["Criteria"].Text == "&nbsp;" ? "" : item["Criteria"].Text;
-                                Session["CriteriaID"] = item["CriteriaID"].Text == "&nbsp;" ? "" : item["CriteriaID"].Text;
-                                var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID=0&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
-                                modalPopup.NavigateUrl = url;
-                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
                             }
-                            else
-                            {
-                                Session["SelectedCourse"] = "";
-                                Session["SelectedCourseText"] = "";
-                                if (rtbCreditRec.Visible)
-                                {
-                                    Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-                                }
-                                Session["SelectedCriteria"] = item["Criteria"].Text;
-                                Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                                Session["SelectedAceID"] = item["AceID"].Text;
-                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
+                            Session["SelectedCriteria"] = item["Criteria"].Text;
+                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                            Session["SelectedAceID"] = item["AceID"].Text;
+                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            
 
                         }
                         else

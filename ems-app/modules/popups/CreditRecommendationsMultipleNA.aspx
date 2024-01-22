@@ -14,7 +14,7 @@
     <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet" />
     <style>
         .RadWindow_Material .rwTitleBar .rwTitleWrapper {
-            display:none !important;
+            display: none !important;
         }
     </style>
 </head>
@@ -44,61 +44,66 @@
                     </ContentTemplate>
                 </telerik:RadWindow>--%>
                 <div class="row">
-                    <div class="col-10">
+                    <div class="col-md-9">
                         <h3></h3>
                     </div>
-                    <div class="col-2" style="position: absolute;right:10px;">
-                        <asp:Button ID="btnAddNA" runat="server" Text="Set NA" CssClass="btn" Width="180px" OnClick="btnAddNA_Click" BackColor="#203864" ForeColor="White" ToolTip="This feature will SET the selected credit recommendations to NA. Not Selected credit recommendations will NOT be set to NA." />
+                    <div class="col-md-3" style="display:flex; justify-content:right; padding-right:5px;">
+                        <asp:Button ID="btnAddNA" runat="server" Text="Save" CssClass="btn" Width="100px" OnClick="btnAddNA_Click" BackColor="#203864" ForeColor="White" ToolTip="This feature will SET the selected credit recommendations to NA. Not Selected credit recommendations will NOT be set to NA." />
                     </div>
                 </div>
-                <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
-                    <SelectParameters>
-                        <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
-                    </SelectParameters>
-                </asp:SqlDataSource>
-                <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound">
-                    <ClientSettings AllowKeyboardNavigation="true">
-                        <Selecting AllowRowSelect="true"></Selecting>
-                        <ClientEvents />
-                    </ClientSettings>
-                    <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
-                        <Columns>
-                            <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridTemplateColumn DataField="DNA" UniqueName="DNA">
-                                <HeaderTemplate>
-                                    <asp:CheckBox runat="server" ID="chkSelectAll" onclick="toggleSelectAll(this);" />
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
-                                </ItemTemplate>
-                            </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn SortExpression="CreditRecommendation" DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true" >
-                            </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="AceID" DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" HeaderStyle-Width="120px" ReadOnly="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description">
-                               <ItemTemplate>
-                                   <table>
-                                    <tr>
-                                        <td style="padding:5px;"><%# Eval("Course") %></td>
-                                    </tr>
-                                </table>
-                               </ItemTemplate>
-                            </telerik:GridTemplateColumn>
-                            <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type " ReadOnly="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="RoleName" DataField="RoleName" UniqueName="RoleName" Display="true" HeaderText="Stage" ReadOnly="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="MilitaryCourseNumber" DataField="MilitaryCourseNumber" UniqueName="MilitaryCourseNumber" Display="true" HeaderText="Military Course Number" ReadOnly="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
-                            </telerik:GridBoundColumn> 
-                        </Columns>
-                    </MasterTableView>
-                </telerik:RadGrid>
+                <div class="row">
+                    <div class="col-md-12">
+                        <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
+                            <SelectParameters>
+                                <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound" Height="450px">
+                            <ClientSettings AllowKeyboardNavigation="true">
+                                <Selecting AllowRowSelect="true"></Selecting>
+                                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                                <ClientEvents />
+                            </ClientSettings>
+                            <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
+                                <Columns>
+                                    <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridTemplateColumn DataField="DNA" UniqueName="DNA" HeaderStyle-Width="30px">
+                                        <HeaderTemplate>
+                                            <asp:CheckBox runat="server" ID="chkSelectAll" onclick="toggleSelectAll(this);" />
+                                        </HeaderTemplate>
+                                        <ItemTemplate>
+                                            <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+                                    <telerik:GridBoundColumn SortExpression="CreditRecommendation" DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn SortExpression="AceID" DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" HeaderStyle-Width="120px" ReadOnly="true">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description">
+                                        <ItemTemplate>
+                                            <table>
+                                                <tr>
+                                                    <td style="padding: 5px;"><%# Eval("Course") %></td>
+                                                </tr>
+                                            </table>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+                                    <telerik:GridBoundColumn SortExpression="CreditType" DataField="CreditType" UniqueName="CreditType" Display="true" HeaderText="Type " ReadOnly="true" HeaderStyle-Width="100px">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn SortExpression="RoleName" DataField="RoleName" UniqueName="RoleName" Display="true" HeaderText="Stage" ReadOnly="true" HeaderStyle-Width="100px">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn SortExpression="MilitaryCourseNumber" DataField="MilitaryCourseNumber" UniqueName="MilitaryCourseNumber" Display="true" HeaderText="Exhibit Course Number" ReadOnly="true" HeaderStyle-Width="110px">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
+                                    </telerik:GridBoundColumn>
+                                </Columns>
+                            </MasterTableView>
+                        </telerik:RadGrid>
+                    </div>
+                </div>
             </telerik:RadAjaxPanel>
             <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         </form>
@@ -129,7 +134,8 @@
                 GetRadWindow().close();
 
                 // Refresh the parent page
-                GetRadWindow().BrowserWindow.location.reload();
+                // GetRadWindow().BrowserWindow.location.reload();
+                window.location.reload();
             }
         }
 

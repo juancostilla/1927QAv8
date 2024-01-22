@@ -44,7 +44,7 @@ namespace ems_app.modules.popups
 
             }
 
-            RadWindowManager3.RadAlert("Non Applicable Credit Recommendations have been updated.", 330, 180, "", "onRadAlertClose");
+            RadWindowManager3.RadAlert("Not Applicable Credit Recommendations have been updated.", 330, 180, "", "onRadAlertClose");
         }
 
         protected void radGroupNA_ItemDataBound(object sender, GridItemEventArgs e)
@@ -68,13 +68,13 @@ namespace ems_app.modules.popups
                         dataBoundItem.Selected = true;
                     }
                 }
-                else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
-                {
-                    CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
-                    checkBox.Checked = true;
-                    dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
-                    dataBoundItem.Selected = true; 
-                }
+                //else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                //{
+                //    CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                //    checkBox.Checked = true;
+                //    dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
+                //    dataBoundItem.Selected = true; 
+                //}
             }
         }
     }
