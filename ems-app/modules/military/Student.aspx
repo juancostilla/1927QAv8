@@ -19,7 +19,7 @@
         {
             font-size: 13px !important;
         }
-            
+
         .RadLabel_Material {
             font-size: 13px !important;
             color: #455A64;
@@ -454,7 +454,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Set Credit Recommendations to NA" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>

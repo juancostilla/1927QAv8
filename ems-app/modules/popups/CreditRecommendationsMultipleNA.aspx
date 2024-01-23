@@ -47,17 +47,28 @@
                     <div class="col-md-9">
                         <h3></h3>
                     </div>
-                    <div class="col-md-3" style="display:flex; justify-content:right; padding-right:5px;">
+                    <div class="col-md-3" style="display: flex; justify-content: right; padding-right: 5px;">
                         <asp:Button ID="btnAddNA" runat="server" Text="Save" CssClass="btn" Width="100px" OnClick="btnAddNA_Click" BackColor="#203864" ForeColor="White" ToolTip="This feature will SET the selected credit recommendations to NA. Not Selected credit recommendations will NOT be set to NA." />
                     </div>
                 </div>
+                <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                    SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfAceID" PropertyName="Value" Name="AceID" Type="String" />
+                        <asp:ControlParameter ControlID="hfCreditRecommendation" PropertyName="Value" Name="CreditRecommendation" Type="String" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
                 <div class="row">
                     <div class="col-md-12">
-                        <asp:SqlDataSource ID="sqlSearchNA" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                        <asp:SqlDataSource ID="SqlDataSource1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                             SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                                 <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
+
+
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound" Height="450px">
@@ -134,8 +145,7 @@
                 GetRadWindow().close();
 
                 // Refresh the parent page
-                // GetRadWindow().BrowserWindow.location.reload();
-                window.location.reload();
+                GetRadWindow().BrowserWindow.location.reload();
             }
         }
 

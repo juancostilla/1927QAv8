@@ -68,13 +68,13 @@ namespace ems_app.modules.popups
                         dataBoundItem.Selected = true;
                     }
                 }
-                //else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
-                //{
-                //    CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
-                //    checkBox.Checked = true;
-                //    dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
-                //    dataBoundItem.Selected = true; 
-                //}
+                else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                {
+                    CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                    checkBox.Checked = true;
+                    dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
+                    dataBoundItem.Selected = true; 
+                }
             }
         }
     }
