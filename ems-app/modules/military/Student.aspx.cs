@@ -1944,19 +1944,24 @@ namespace ems_app.modules.military
                         break;
                     case "8": // Add/Edit Notes
                         hfJSTOrder.Value = item["JSTOrder"].Text;
-                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        ViewState["CourseType"] = item["CourseType"].Text;
+                        if (item["CourseType"].Text == "Elective credit")
                         {
-                            var parameters = new SqlParameter[]
-                            {
-                                new SqlParameter("@VeteranID", hfVeteranID.Value),
-                                new SqlParameter("@id", hfJSTOrder.Value),
-                            };
 
-                            DataTable dt = GlobalUtil.GetDataTableWithParameters("SELECT [Notes] FROM [dbo].[VeteranCreditRecommendations] WHERE [VeteranId] = @VeteranID AND [Id] = @id", CommandType.Text, parameters);
-                            if (dt.Rows.Count > 0)
-                            {
-                                txtNotes2.Text = dt.Rows[0].ItemArray[0].ToString();
-                            }
+
+
+                            ShowNotes(true, hfJSTOrder.Value);
+
+
+
+
+
+
+
+                        }
+                        else
+                        {
+                            ShowNotes(false, hfJSTOrder.Value);
                         }
                         script = "function f(){$find(\"" + modalNotes.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -2104,20 +2109,45 @@ namespace ems_app.modules.military
 
         }
 
-        protected void btnInsertNotes_Click(object sender, EventArgs e)
+        private void ShowNotes(bool isElective, string id)
+
         {
+            var tableName = isElective ? "VeteranEligibleCredits" : "VeteranCreditRecommendations";
+            var sql = $"SELECT [Notes] FROM {tableName} WHERE [Id] = @id";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@id", id),
+                };
+                DataTable dt = GlobalUtil.GetDataTableWithParameters(sql, CommandType.Text, parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    txtNotes2.Text = dt.Rows[0].ItemArray[0].ToString();
+                }
+            }
+        }
+        private void UpdateNotes(string id, string notes, bool isElective)
+        {
+            var tableName = isElective ? "VeteranEligibleCredits" : "VeteranCreditRecommendations";
+            var sql = $"UPDATE [dbo].[{tableName}] SET [Notes] = @Notes WHERE [Id] = @id";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [Notes] = @Notes WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+                using (SqlCommand cmd = new SqlCommand(sql, connection))
                 {
                     cmd.CommandType = CommandType.Text;
-                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@id", hfJSTOrder.Value);
-                    cmd.Parameters.AddWithValue("@Notes", txtNotes2.Text.Trim());
+                    cmd.Parameters.AddWithValue("@id", id);
+
+                    cmd.Parameters.AddWithValue("@Notes", notes);
                     cmd.ExecuteNonQuery();
                 }
             }
+        }
+
+        protected void btnInsertNotes_Click(object sender, EventArgs e)
+        {
+            UpdateNotes(hfJSTOrder.Value, txtNotes2.Text, ViewState["CourseType"].ToString() == "Elective credit" ? true : false);
             rgMilitaryCredits.Rebind();
         }
 
