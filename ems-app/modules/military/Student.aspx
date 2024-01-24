@@ -66,12 +66,14 @@
             display:none !important;
         }
         .custom-tooltip {
+            width:500px;
             position: absolute;
             background-color: black;
             color: white;
             padding: 10px;
             border-radius: 5px;
             display: none;
+             z-index: 1000;      
         }
     </style>
 </asp:Content>
@@ -454,7 +456,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Set Credit Recommendations to NA" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
@@ -1383,12 +1385,22 @@
                 $(this).attr('title', $(this).data('tooltipText'));
                 $('.custom-tooltip').remove();
             }).mousemove(function (e) {
+                var tooltipWidth = $('.custom-tooltip').outerWidth();
+                var tooltipHeight = $('.custom-tooltip').outerHeight();
+                var leftPos = e.pageX - tooltipWidth - 10; // Adjust for tooltip width and desired offset
+                var topPos = e.pageY - tooltipHeight - 10; // Adjust for tooltip height and desired offset
+
+                // Ensure tooltip does not go off-screen
+                leftPos = leftPos < 0 ? 10 : leftPos;
+                topPos = topPos < 0 ? 10 : topPos;
+
                 $('.custom-tooltip').css({
-                    top: e.pageY + 10, 
-                    left: e.pageX + 10 
+                    top: topPos,
+                    left: leftPos
                 });
             });
         });
+
 
     </script>
 </asp:Content>
