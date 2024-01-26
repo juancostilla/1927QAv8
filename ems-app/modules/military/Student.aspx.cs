@@ -1854,20 +1854,7 @@ namespace ems_app.modules.military
                         break;
 
                     case "3": // Articulate as area
-                        if (item["outline_id"].Text != "0")
-                        {
-                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
-                            Session["AceExhibitID"] = item["AceExhibitID"].Text;
-                            Session["Criteria"] = item["Criteria"].Text;
-                            Session["CriteriaID"] = item["CriteriaID"].Text;
-                            var url = $"../popups/CreateArticulation.aspx?AceID={item["AceID"].Text}&OutlineID={item["outline_id"].Text}&TeamRevd={Convert.ToDateTime(item["TeamRevd"].Text).ToString("yyyy-MM-dd HH:mm:ss")}&Title={item["Title"].Text}&CreditRecommendations={item["Criteria"].Text}&ArticulationType={item["ArticulationType"].Text}&SourceID=8";
-                            url += "&AreaCredit=true";
-                            modalPopup.NavigateUrl = url;
-                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        }
-                        else
-                        {
+                      
                             RadTextBox rtbCreditRec2 = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
                             var criteria = rtbCreditRec2.Text.Replace(",", "|");
                             var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
@@ -1897,7 +1884,7 @@ namespace ems_app.modules.military
                             modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
                             script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        }
+                        
                         break;
                     case "4": // Articulate as elective
                         hfCriteria.Value = item["Criteria"].Text;
