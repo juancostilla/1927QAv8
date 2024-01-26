@@ -1927,7 +1927,7 @@ namespace ems_app.modules.military
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "7": // View Articulate
-                        showArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text));
+                        showArticulation(item["outline_id"].Text, item["CriteriaID"].Text, item["AceExhibitID"].Text, item["AceID"].Text);
                         break;
                     case "8": // Add/Edit Notes
                         hfJSTOrder.Value = item["JSTOrder"].Text;
@@ -2037,16 +2037,22 @@ namespace ems_app.modules.military
         }
 
         #region Action funtions
-        public void showArticulation(int id, int articulation_type, int outline_id, string AceID, string Title, DateTime TeamRevd)
+        public void showArticulation(string outline_id, string CriteriaID, string ExhibitID, string AceID)
         {
-            if (articulation_type == 1)
-
+            var sql = $"SELECT [id], [TeamRevd], [Title] FROM Articulation WHERE [outline_id] = @outline_id AND CriteriaID = @CriteriaID AND ExhibitID = @ExhibitID AND [CollegeID] = {Convert.ToInt32(Session["CollegeID"].ToString())}";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=true", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString("yyyy-MM-dd HH:mm:ss")) + "');", true);
-            }
-            else
-            {
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=true", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString("yyyy-MM-dd HH:mm:ss")) + "');", true);
+                var parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@outline_id", outline_id),
+                    new SqlParameter("@CriteriaID", CriteriaID),
+                    new SqlParameter("@ExhibitID", ExhibitID)
+                };
+                DataTable dt = GlobalUtil.GetDataTableWithParameters(sql, CommandType.Text, parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=false&ExhibitID={5}", dt.Rows[0].ItemArray[0].ToString(), outline_id, AceID, dt.Rows[0].ItemArray[2].ToString().Replace("'", ""), dt.Rows[0].ItemArray[1].ToString(), ExhibitID) + "');", true);
+                }
             }
         }
         public static int CheckCreditRecommendationExists(string credit_recommendation)
