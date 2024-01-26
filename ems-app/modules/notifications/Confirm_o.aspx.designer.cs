@@ -357,15 +357,6 @@ namespace ems_app.modules.notifications
         protected global::Telerik.Web.UI.RadButton rbAction;
 
         /// <summary>
-        /// Control RequiredFieldValidator6.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator RequiredFieldValidator6;
-
-        /// <summary>
         /// Control rlMessage.
         /// </summary>
         /// <remarks>
@@ -436,15 +427,6 @@ namespace ems_app.modules.notifications
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLabel rlCriteria;
-
-        /// <summary>
-        /// Control rtbNotes.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbNotes;
 
         /// <summary>
         /// Control rgFacultyReviewArticulations.

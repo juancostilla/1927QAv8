@@ -146,7 +146,7 @@ namespace ems_app.modules.notifications
                 hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
-                rtbNotes.Visible = false;
+                //rtbNotes.Visible = false;
                 if (Decrypt(Request["Action"]) != "View")
                 {
                     rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
@@ -161,7 +161,7 @@ namespace ems_app.modules.notifications
                         default:
                             break;
                     }
-                    rtbNotes.Visible = true;
+                    //rtbNotes.Visible = true;
                     rbAction.Visible = true;
                     rbAction.Text = Decrypt(Request["Action"]);
                     lConfirmText.Visible = false;
@@ -412,7 +412,8 @@ namespace ems_app.modules.notifications
 
         public void NotifyPopup(string action, string user_stage_id, string user_name, string user_id, string college_id, int width, int height)
         {
-            var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, rtbNotes.Text);
+            //var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, rtbNotes.Text);
+            var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, "");
             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
         }
         public void ConfirmDeny(string articulation_list, int width, int height)

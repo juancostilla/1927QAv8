@@ -158,14 +158,18 @@ namespace ems_app
                                                 }
                                             }
                                         }
-                                        html_body += "<div class='instructions' style='font-size:13px;color:#FF0000;margin-top:120px;'><p>If you forward this message the recipient will have access to take action on your behalf. Please advise any recipients to add notes including their name and title. For questions or assistance, please contact your campus MAP Ambassador.</p></div>";
+
+                                        if (order_role != 1)
+                                        {
+                                            html_body += "<div class='instructions' style='font-size:13px;color:#FF0000;margin-top:120px;'><p>If you forward this message the recipient will have access to take action on your behalf. Please advise any recipients to add notes including their name and title. For questions or assistance, please contact your campus MAP Ambassador.</p></div>";
+                                        }
 
                                         msg.Body = html_body;
                                         msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                         //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
                                         msg.To.Add((string)readerMain["Email"]);
                                         //msg.To.Add("pedro.bernal@theinfotechpartners.com");
-                                        
+
 
                                         try
                                         {

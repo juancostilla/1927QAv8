@@ -237,7 +237,7 @@
                                 <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                                 <button type="button" class="btn btn-secondary" onclick="window.print();">Print</button> 
                                 <button type="button" class="btn btn-secondary" onclick="window.open('', '_self', ''); window.close();">Close</button> 
-                                <asp:RequiredFieldValidator ID="RequiredFieldValidator6" ValidationGroup="ConfirmAction" ControlToValidate="rtbNotes" runat="server" ErrorMessage="Please add some notes." CssClass="alert alert-warning" Display="Dynamic" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
+                                <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator6" ValidationGroup="ConfirmAction" ControlToValidate="rtbNotes" runat="server" ErrorMessage="Please add some notes." CssClass="alert alert-warning" Display="Dynamic" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                             </div>
                         </div>
                         <telerik:RadLabel ID="rlMessage" runat="server"></telerik:RadLabel>
@@ -263,7 +263,7 @@
                                 </div>
                             </div>
                         </asp:Panel>
-                        <telerik:RadTextBox ID="rtbNotes" ValidationGroup="ConfirmAction" EmptyMessage="Please add some notes..." runat="server" InputType="Text" TextMode="MultiLine" Rows="4" Skin="Metro" Width="100%" BackColor="LightYellow"></telerik:RadTextBox>
+                        <%--<telerik:RadTextBox ID="rtbNotes" ValidationGroup="ConfirmAction" EmptyMessage="Please add some notes..." runat="server" InputType="Text" TextMode="MultiLine" Rows="4" Skin="Metro" Width="100%" BackColor="LightYellow"></telerik:RadTextBox>--%>
                         <br />
                         <br />
                         <div class="section-to-print2">
