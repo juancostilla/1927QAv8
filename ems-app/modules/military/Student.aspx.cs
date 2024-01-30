@@ -1626,6 +1626,16 @@ namespace ems_app.modules.military
                     }
                 }
 
+                // Add this block to remove the "View Articulate" option
+                if (ddlAction != null)
+                {
+                    var viewArticulateItem = ddlAction.FindItemByText("View Articulate");
+                    if (viewArticulateItem != null)
+                    {
+                        ddlAction.Items.Remove(viewArticulateItem);
+                    }
+                }
+
             }
 
         }
