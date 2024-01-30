@@ -11,7 +11,7 @@ namespace ems_app.modules.popups
 {
 
 
-    public partial class ShowExhibit
+    public partial class ShowExhibit 
     {
 
         /// <summary>

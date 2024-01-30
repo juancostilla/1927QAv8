@@ -27,7 +27,7 @@ namespace ems_app.modules.popups
                 }
 
                 OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ID"]);
-                OccupationInformationControl.IsReadOnly = true;
+                OccupationInformationControl.IsReadOnly = true ;
             }
         }
     }
