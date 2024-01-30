@@ -25,6 +25,9 @@ namespace ems_app.modules.popups
                         Session["SelectedOccupation"] = HttpUtility.UrlDecode(Request.QueryString["Title"].Replace("'", "\'"));
                     }
                 }
+
+                OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ID"]);
+                OccupationInformationControl.IsReadOnly = true;
             }
         }
     }
