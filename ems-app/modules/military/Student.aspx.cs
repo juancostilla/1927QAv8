@@ -2556,59 +2556,61 @@ namespace ems_app.modules.military
         }
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
-            var creds = hfCriteria.Value.ToString().Split(',').Length;
-            if (creds > 0)
+            // Using the entire value of hfCriteria.Value
+            string creditRecommendation = hfCriteria.Value.ToString();
+
+            // Extract the numeric part at the beginning of the string for units
+            var unitsPart = new String(creditRecommendation.TakeWhile(Char.IsDigit).ToArray());
+
+            if (GlobalUtil.IsNumeric(unitsPart) && int.TryParse(unitsPart, out int units))
             {
-                foreach (string credit_recommendation in hfCriteria.Value.ToString().Split(','))
+                var outline_id = Controllers.Course.GetCourseIDByUnits(unitsPart, Convert.ToInt32(Session["CollegeID"]));
+
+                if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                 {
-                    var units = new String(credit_recommendation.TakeWhile(Char.IsDigit).ToArray());
-                    //hfUnits.Value = units;
-
-                    if (GlobalUtil.IsNumeric(units))
+                    rnElegibleCredits.Text = "You can only add elective courses";
+                    rnElegibleCredits.Show();
+                }
+                else
+                {
+                    var unit_id = "0";
+                    if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
                     {
-                        var outline_id = Controllers.Course.GetCourseIDByUnits(units, Convert.ToInt32(Session["CollegeID"]));
+                        rbcUnits.DataBind();
+                        unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
+                    }
+                    else
+                    {
+                        unit_id = rbcUnits.SelectedValue;
+                    }
 
-                        if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8);
+
+                    if (result == -1)
+                    {
+                        rnElegibleCredits.Text = "Eligible credits already exist";
+                        rnElegibleCredits.Show();
+                        rgMilitaryCredits.DataBind();
+                    }
+                    else
+                    {
+                        var course_description = "";
+                        var course_data = norco_db.GetCourseInformation(outline_id);
+                        foreach (var course in course_data)
                         {
-                            rnElegibleCredits.Text = "You can only add elective courses";
-                            rnElegibleCredits.Show();
+                            course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        else
-                        {
-                            //var unit_id = rbcUnits.SelectedValue == "" ? "0" : rbcUnits.SelectedValue;
-                            var unit_id = "0";
-                            if (rbcUnits.SelectedValue == "")
-                            {
-                                rbcUnits.DataBind();
-                                unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                            }
-                            else
-                            {
-                                unit_id = rbcUnits.SelectedValue;
-                            }
-                            //
-                            var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, credit_recommendation, Convert.ToInt32(unit_id), 8);
-                            if (result == -1)
-                            {
-                                rnElegibleCredits.Text = "Eligible credits already exists";
-                                rnElegibleCredits.Show();
-                                rgMilitaryCredits.DataBind();
-                            }
-                            else
-                            {
-                                var course_description = "";
-                                var course_data = norco_db.GetCourseInformation(outline_id);
-                                foreach (var course in course_data)
-                                {
-                                    course_description = $"{course.subject}-{course.course_number} {course.course_title}";
-                                }
-                                rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
-                                rnElegibleCredits.Show();
-                                rgMilitaryCredits.DataBind();
-                            }
-                        }
+                        rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
+                        rnElegibleCredits.Show();
+                        rgMilitaryCredits.DataBind();
                     }
                 }
+            }
+            else
+            {
+                // Handle the case where the numeric part could not be extracted or is not valid
+                rnElegibleCredits.Text = "Invalid credit recommendation format";
+                rnElegibleCredits.Show();
             }
         }
         #endregion
