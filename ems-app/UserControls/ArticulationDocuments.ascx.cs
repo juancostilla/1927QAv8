@@ -73,6 +73,22 @@ namespace ems_app.UserControls
             if (fileData != null && fileData.Length > 0)
             {
                 UpdateFileData("UPDATE [ArticulationDocuments] SET [BinaryData] = @BinaryData, [FileName] = @FileName WHERE [id] = @id", fileId);
+                UploadCollegeDocuments(fileId);
+                Response.Redirect(Request.RawUrl);
+            }
+        }
+
+        private void UploadCollegeDocuments(int documentID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("CloneArticulationDocuments", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DocumentID", documentID);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 

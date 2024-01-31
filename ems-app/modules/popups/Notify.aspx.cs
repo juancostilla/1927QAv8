@@ -806,7 +806,10 @@ namespace ems_app.modules.popups
                             Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text);
                         }                   
                     }
-                    Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
+                    if (rtbNotes.Text != string.Empty)
+                    {
+                        Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
+                    }
                     /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
                     if (action=="Adopt")
                     {
