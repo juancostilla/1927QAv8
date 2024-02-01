@@ -338,6 +338,7 @@ namespace ems_app.modules.military
                 }
             }
             GetStatusStudent();
+            rgMilitaryCredits.DataBind();
         }
         #endregion
 
@@ -539,6 +540,7 @@ namespace ems_app.modules.military
                         }
                     }
                 }
+                rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
             {
@@ -921,7 +923,6 @@ namespace ems_app.modules.military
                                     }
 
                                     rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
-
                                     if (pdfreader.TranscriptCount > 1)
                                     {
                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
@@ -1032,7 +1033,6 @@ namespace ems_app.modules.military
 
                                 }
                             }
-                            rgMilitaryCredits.DataBind();
                         }
                         else
                         {
@@ -1064,6 +1064,7 @@ namespace ems_app.modules.military
                         }
                     }
                     htypeDocto.Value = "";
+                    rgMilitaryCredits.DataBind();
                 }
                 catch (Exception ex)
                 {
@@ -1691,6 +1692,7 @@ namespace ems_app.modules.military
                     string script = "javascript:window.open('/modules/cpl/exhibitList.aspx')";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "Exhibit", script, true);
                 }
+                rgMilitaryCredits.DataBind();
             }
             catch (Exception ex)
             {
@@ -2553,6 +2555,7 @@ namespace ems_app.modules.military
             }
             rlvDocuments.DataBind();
             GetStatusStudent();
+            rgMilitaryCredits.DataBind();
         }
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
@@ -2590,7 +2593,6 @@ namespace ems_app.modules.military
                     {
                         rnElegibleCredits.Text = "Eligible credits already exist";
                         rnElegibleCredits.Show();
-                        rgMilitaryCredits.DataBind();
                     }
                     else
                     {
@@ -2602,8 +2604,8 @@ namespace ems_app.modules.military
                         }
                         rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
                         rnElegibleCredits.Show();
-                        rgMilitaryCredits.DataBind();
                     }
+                    rgMilitaryCredits.DataBind();
                 }
             }
             else

@@ -62,7 +62,7 @@
             overflow: hidden !important;
             
         }
-        .btnHiden {
+        .btnHiden,.hideElement {
             display:none !important;
         }
         .custom-tooltip {
@@ -487,7 +487,7 @@
                 </div>
                 <telerik:RadLabel ID="rlEdPlan" runat="server" Text=""></telerik:RadLabel>
             </div>
-            <div class="col text-center" title="AREA E (JST/DD-214 or waived) credits have been verified via course catalog and applied.">
+            <div class="col text-center hideElement" title="AREA E (JST/DD-214 or waived) credits have been verified via course catalog and applied.">
                 <p>3. Global Credits Verified</p>
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
@@ -497,7 +497,7 @@
                 <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
             </div>
             <div class="col text-center" title="All Credit Recommendations (CRs) have been acted upon (Implemented, Not Applicable, etc.)  ">
-                <p>4. Analysis Complete</p>
+                <p>3. Analysis Complete</p>
                 <asp:Button runat="server" ID="btnAnalysis" ClientIDMode="Static" Style="display: none" OnClick="btnAnalysis_Click" />
                 <div id="divAnalysis" runat="server">
                     <asp:HiddenField ID="hAnalysis" runat="server" Value="0" />
@@ -505,7 +505,7 @@
                 </div>
                 <telerik:RadLabel ID="rlAnalysis" runat="server" Text=""></telerik:RadLabel>
             </div>
-            <div class="col text-center" title="Status of IMPLEMENTED articulations are accurate and true on student’s behalf.">
+            <div class="col text-center hideElement" title="Status of IMPLEMENTED articulations are accurate and true on student’s behalf.">
                 <p>5. Credits Applied to CPL Plan</p>
                 <asp:Button runat="server" ID="btnApplied" ClientIDMode="Static" Style="display: none" OnClick="btnApplied_Click" />
                 <div id="divApplied" runat="server">
@@ -515,7 +515,7 @@
                 <telerik:RadLabel ID="rlApplied" runat="server" Text=""></telerik:RadLabel>
             </div>
             <div class="col text-center" title="Counselor has reviewed ed. plan. Verifies all articulations (course, area, elective, global) are appropriate for SEP.  ">
-                <p>6. Counselor Verified</p>
+                <p>4. Counselor Verified</p>
                 <asp:Button runat="server" ID="btnCounselor" ClientIDMode="Static" Style="display: none" OnClick="btnCounselor_Click" />
                 <div id="divCounselor" runat="server">
                     <asp:HiddenField ID="hCounselor" runat="server" Value="0" />
@@ -524,7 +524,7 @@
                 <telerik:RadLabel ID="rlCounselor" runat="server" Text=""></telerik:RadLabel>
             </div>
             <div class="col text-center" title="Student given opportunity to ACCEPT/DENY/APPEAL CPL Plan.">
-                <p>7. Student Verified</p>
+                <p>5. Student Verified</p>
                 <asp:Button runat="server" ID="btnStudent" ClientIDMode="Static" Style="display: none" OnClick="btnStudent_Click" />
                 <div id="divStudent" runat="server">
                     <asp:HiddenField ID="hStudent" runat="server" Value="0" />
@@ -533,7 +533,7 @@
                 <telerik:RadLabel ID="rlStudent" runat="server" Text=""></telerik:RadLabel>
             </div>
             <div class="col text-center" title="Awarded CPL in CPL Plan officially applied to official transcript and verified by A&R (successfully transferred on institutions ERP system).">
-                <p>8. Transcribed</p>
+                <p>6. Transcribed</p>
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
                     <asp:HiddenField ID="hTranscribed" runat="server" Value="0" />
@@ -968,7 +968,7 @@
 
                     <div class="commandItems">
                         <div style="float:left;"> 
-                            <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN" ToolTip="" Font-Bold="true">
+                            <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
