@@ -320,6 +320,7 @@ namespace ems_app.modules.military
                 hTranscribed.Value = "0";
                 divTranscribed.Style.Remove("color");
             }
+            rgMilitaryCredits.DataBind();
         }
         private void UpdateStudentStatus(int nroStatus, int swStatus)
         {
