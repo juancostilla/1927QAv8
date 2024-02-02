@@ -52,7 +52,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {college_ID} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
 
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
@@ -116,7 +116,7 @@ namespace ems_app
                                         {
                                             connection.Open();
                                             string sql2 = "";
-                                            sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u2.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
+                                            sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u2.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND m.Deleted = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
 
 
                                             using (SqlCommand command = new SqlCommand(sql2, connection))
@@ -132,12 +132,12 @@ namespace ems_app
                                                         {
                                                             if ((string)reader["ActionTaken"] == "CriteriaPackage")
                                                             {
-                                                                html_body += $"{CreditRecommendation.GetPackage((int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+                                                                html_body += $"{CreditRecommendation.GetPackage((string)reader["body"], (int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
                                                             }
                                                             else
                                                             {
                                                                 int cpi = (int)reader["CriteriaPackageID"];
-                                                                html_body += $"{CreditRecommendation.GetArticulations(college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+                                                                html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
 
                                                             }
 
@@ -227,7 +227,7 @@ namespace ems_app
         public static void CreateArticulationLog(int college_ID)
         {
             string dbConnection = dbConnectionString;
-            string sqlColleges = $"SELECT DISTINCT m.ToUserID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {college_ID} and M.IsRead = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+            string sqlColleges = $"SELECT DISTINCT m.ToUserID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
             using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
             {
                 connectionMainColleges.Open();
@@ -304,7 +304,36 @@ namespace ems_app
             return parte1 + "<b><a href='" + urlhr + "'>" + parte2 + "</a></b>" + parte3;
         }
 
-        public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
+        private static string GetCourses(int cpi)
+        {
+            //int cpi = 0;
+            string courses2 = "";
+
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    //cmd.CommandText = $"select CPA.PackageId from Articulation a inner join CriteriaPackageArticulation CPA ON a.id = CPA.ArticulationId WHERE a.id = {id_articulaction}";
+                    //cpi = (int)cmd.ExecuteScalar();
+
+                    SqlCommand command = new SqlCommand("GetCriteriaPackage", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CriteriaPackageID", cpi);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    courses2 = (string)reader["Course2"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return courses2;
+        }
+
+        public static string GetArticulations(string msgrecipient, int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction, int cpi)
         {
             string ArticulationList = "";
             string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
@@ -325,6 +354,7 @@ namespace ems_app
             int cpID = 0;
             string criteria_text = "";
             string sql_2 = "";
+            string courses = "";
 
 
             using (SqlConnection connection = new SqlConnection(db_connection))
@@ -356,13 +386,15 @@ namespace ems_app
                 using (SqlCommand command = new SqlCommand(sql, connection))
                 {
                     SqlDataReader reader = command.ExecuteReader();
-                    ArticulationList += $"<h3><b style='color:#000;'>{subject}</b></h3>";
+                    //ArticulationList += $"<h3><b style='color:#000;'>{subject}</b></h3>";
                     while (reader.Read())
                     {
 
                         //ArticulationList += $"<label><b>{(string)reader["Course"]}</b></label>";
                         ArticulationList += "<table class='styled-table' width='90%'><tbody>";
                         //ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:#76D7C4;{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"{url_parameters}'>Approve</a><a style='background-color:#F7DC6F;{style_button}' href='{url}?Action=" + Security.Encrypt("Return") + $"{url_parameters}'>Return</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"{url_parameters}'>Deny</a></div></td>";
+
+                        string urlhref = url + $"?Action=" + Security.Encrypt("View") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}";
 
                         if (tookaction)
                         {
@@ -372,19 +404,22 @@ namespace ems_app
                         else
                         {
                             string style_gray = "#76D7C4";
-                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"{url_parameters}'>Deny</a></div></td>";
+                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Deny</a></div></td>";
                         }
 
-                        string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={criteria_text}&CriteriaPackageID={cpID}" + $"{url_parameters}";
+                        
 
                         string occur = (string)reader["Exhibit"];
                         string numLink = GetNumberLink(occur, urlhref);
 
-                        ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
-                        ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{numLink}</td>";
-                        ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
-                        ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='width:80px;{style_button}'>View Details</a></td>";
-                        ArticulationList += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px;'></td></tr>";
+                        courses = GetCourses(cpi);
+
+                        //ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
+                        ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{courses}</td>";
+                        //ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{numLink}</td>";
+                        //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
+                        ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='width:80px;{style_button}'>View Details</a></td>";
+                        ArticulationList += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC;' value='{msgrecipient.Replace("<br />", " ")}' readonly></td></tr>";
                         ArticulationList += "</tbody></table>";
 
 
@@ -393,7 +428,7 @@ namespace ems_app
             }
             return ArticulationList;
         }
-        public static string GetPackage(int criteria_package_id, int message_id, string action_taken, string username, string password, string subject, string db_connection, bool tookaction)
+        public static string GetPackage(string msgrecipient, int criteria_package_id, int message_id, string action_taken, string username, string password, string subject, string db_connection, bool tookaction)
         {
             string CriteriaPackage = "";
             string style_button = "text-align:center;display:flex;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
@@ -456,7 +491,7 @@ namespace ems_app
                     //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
 
                     CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}' style='{style_link}'>View Details</a></td>";
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px;'></td></tr>";
+                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC;' value='{msgrecipient.Replace("<br />", " ")}' readonly></td></tr>";
 
                     CriteriaPackage += "</tbody></table>";
 

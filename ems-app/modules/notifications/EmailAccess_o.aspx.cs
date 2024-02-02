@@ -83,8 +83,8 @@ namespace ems_app.modules.notifications
                         //string Criteria = Decrypt(Request["Criteria"]);
                         //string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
 
-                        string Criteria = Request["Criteria"];
-                        string CriteriaPackageID = Request["CriteriaPackageID"];
+                        string Criteria = Decrypt(Request["Criteria"]);
+                        string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
 
                         url = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={Criteria}&CriteriaPackageID={CriteriaPackageID}";
                         

@@ -636,6 +636,27 @@ namespace ems_app.modules.popups
             return subject;
         }
 
+        private static int GetCriteriaPackageID(int id_articulaction) 
+        {
+            int cpi = 0;
+
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select CPA.PackageId from Articulation a inner join CriteriaPackageArticulation CPA ON a.id = CPA.ArticulationId WHERE a.id = {id_articulaction}";
+                    cpi = (int)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cpi;
+        }
+
         public string getNextPreviousStage(int college_id, int stage_id)
         {
             var stage_description = "";
@@ -695,6 +716,17 @@ namespace ems_app.modules.popups
                 var selectedStages = "";
                 var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                 var package_criteria_id = Request.QueryString["CriteriaPackageID"] != null ? Request.QueryString["CriteriaPackageID"].ToString() : "0";
+
+                if (articulations.Count == 1)
+                {
+                    foreach (var p in articulations)
+                    {
+                        var IdArt = Convert.ToInt32(p.Key);
+                        package_criteria_id = GetCriteriaPackageID(IdArt).ToString();
+                    }
+
+                }
+                else { }
 
                 foreach (var p in articulations)
                 {

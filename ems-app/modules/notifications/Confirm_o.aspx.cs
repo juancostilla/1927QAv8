@@ -104,13 +104,13 @@ namespace ems_app.modules.notifications
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
                     }
                 }
-                if (Decrypt(Request["ActionTaken"]) != "CriteriaPackage")
-                {
-                    LeftPane.Visible = false;
-                    rgFacultyReviewArticulations.MasterTableView.GetColumn("subject").Display = true;
-                    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_number").Display = true;
-                    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_title").Display = true;
-                }
+                //if (Decrypt(Request["ActionTaken"]) != "CriteriaPackage")
+                //{
+                //    LeftPane.Visible = false;
+                //    rgFacultyReviewArticulations.MasterTableView.GetColumn("subject").Display = true;
+                //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_number").Display = true;
+                //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_title").Display = true;
+                //}
                 DataTable messages = GetMessage(Convert.ToInt32(Decrypt(Request["MessageID"])));
                 if (messages != null)
                 {
