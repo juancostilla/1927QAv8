@@ -30,14 +30,14 @@
     <p>Sample File: <asp:HyperLink runat="server" ID="lnkSampleFile"><i class="fa fa-download" style="color:black !important;" title=" Click to download sample file"></i></asp:HyperLink></p>
     <div id="divUploadContainer" style="display:flex;">
         <div id="divAsyncUpload" class="float-start">
-            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauUploadFile" MultipleFileSelection="Disabled" AllowedFileExtensions="csv" ToolTip="Select the file to upload" AutoAddFileInputs="false" OnFileUploaded="rauUploadFile_FileUploaded">
+            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauUploadFile" MultipleFileSelection="Disabled" AllowedFileExtensions="csv" ToolTip="Select the file to upload" AutoAddFileInputs="false" OnFileUploaded="rauUploadFile_FileUploaded" OnClientFileUploaded="OnClientFileUploadedBatchUpload">
                 <FileFilters>
                     <telerik:FileFilter Description="CSV Files(csv)" Extensions="csv" />
                 </FileFilters>
             </telerik:RadAsyncUpload>
         </div>
         <div id="divSubmitUpload" class="float-start align-bottom buttons btn" style="padding:2px;">
-            <asp:Button runat="server" ID="btnSubmitUpload" Text=" UPLOAD FILE" UseSubmitBehavior="true" CssClass="btn btn-primary" Enabled="false" Height="36px" />    
+            <asp:Button runat="server" ID="btnSubmitUpload" Text=" UPLOAD FILE" OnClick="btnSubmitUpload_Click" ClientIDMode="Static" CssClass="btnHiden" Height="36px" />    
         </div>
     </div>
 </asp:Panel>
@@ -46,5 +46,8 @@
 <script type="text/javascript">
     function enableSubmitButton_<%=this.ClientID%>(sender, args, clientId) {
         document.getElementById(clientId).disabled = false;
+    }
+    function OnClientFileUploadedBatchUpload(sender, args) {
+        $('#btnSubmitUpload').trigger('click');
     }
 </script>
