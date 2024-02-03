@@ -59,15 +59,15 @@ namespace ems_app
                     hfSkipped.Value = Session["Skipped"].ToString();
                 }
 
-                if (Session["RoleName"].ToString() == "Ambassador")
-                {
-                    if (CheckFacultyUsersHaveSubjects(Convert.ToInt32(hfCollege.Value)) == 1)
-                    {
-                        rnFacultyUsers.Show();
-                    }
-                }
+				//if (Session["RoleName"].ToString() == "Ambassador")
+				//{
+				//    if (CheckFacultyUsersHaveSubjects(Convert.ToInt32(hfCollege.Value)) == 1)
+				//    {
+				//        rnFacultyUsers.Show();
+				//    }
+				//}  It was requested that the pop up notification be disabled, DevOps User Story 769.
 
-                if (Convert.ToBoolean(Session["PendingDataIntake"]) == true)
+				if (Convert.ToBoolean(Session["PendingDataIntake"]) == true)
                 {
                     Response.Redirect("/modules/settings/DownloadTemplates.aspx");
                 }

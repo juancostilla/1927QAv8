@@ -566,7 +566,7 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                 </div>
-                <telerik:RadNotification RenderMode="Lightweight" ID="rnDashboardNotification" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="230" Title="Veteran Outreach" EnableRoundedCorners="true" >
+<%--                <telerik:RadNotification RenderMode="Lightweight" ID="rnDashboardNotification" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="230" Title="Veteran Outreach" EnableRoundedCorners="true" >
                 </telerik:RadNotification>
                 <telerik:RadNotification RenderMode="Lightweight" ID="rnFacultyUsers" runat="server" Title="NOTICE" TitleIcon="info"
                     VisibleOnPageLoad="false" AutoCloseDelay="0" ShowCloseButton="true" 
@@ -581,8 +581,8 @@
                             <telerik:RadButton ID="btnOk" runat="server" AutoPostBack="false" Text="Not Now" OnClientClicked="OnClientClicked" ></telerik:RadButton>
                         </div>
                     </ContentTemplate>
-                </telerik:RadNotification>
-            </div>
+                </telerik:RadNotification>--%> 
+            </div> 
         </div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -686,9 +686,9 @@
         function refreshInProcess() {
             location.reload(true);
         }
-        function OnClientClicked(sender, args) {
-            var notification = $find("<%=rnFacultyUsers.ClientID %>");
+<%--        function OnClientClicked(sender, args) {
+            var notification = $find("<%=rnFacultyUsers.ClientID %>");  It was requested that the pop up notification be disabled, DevOps User Story 769.
             notification._close(true);
-        }
+        }--%>
     </script>
 </asp:Content>
