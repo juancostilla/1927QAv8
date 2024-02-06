@@ -1258,7 +1258,23 @@ namespace ems_app.modules.military
             sqlVeteran.DataBind();
         }
 
-		protected void rsChange_CheckedChanged(object sender, EventArgs e)
+        protected void ddlLearningMode_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RadComboBox ddl = (RadComboBox)sender;
+            string selectedValue = ddl.SelectedValue;
+
+            if (selectedValue == "%") // If "All" is selected
+            {
+                hfLearningMode.Value = string.Empty;
+            }
+            else
+            {
+                hfLearningMode.Value = selectedValue;
+            }
+            sqlVeteran.DataBind();
+        }
+
+        protected void rsChange_CheckedChanged(object sender, EventArgs e)
         {
             RadSwitch changedSwitch = (RadSwitch)sender;
             string switchId = changedSwitch.ID;

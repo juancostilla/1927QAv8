@@ -453,6 +453,26 @@ namespace ems_app.modules.military
                     }
                 }
 
+                //Learning Mode
+                using (SqlCommand command = new SqlCommand("SELECT [LearningMode], [Value] FROM VeteranLearningMode WHERE VeteranID = '" + id + "'", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        rcbModelLearning.DataBind();
+                        foreach (RadComboBoxItem item in rcbModelLearning.Items)
+                        {
+                            if (dt.AsEnumerable().Any(x => x.Field<Int32>("LearningMode").ToString() == item.Value && x.Field<bool>("Value") == true))
+                            {
+                                item.Checked = true;
+                            }
+                        }
+                    }
+                }
+
                 //Program Study
                 using (SqlCommand command = new SqlCommand("SELECT [VeteranID],[ProgramStudy],[Value] FROM [dbo].[VeteranProgramStudy] WHERE VeteranID = '" + id + "'", connection))
                 {
@@ -607,7 +627,6 @@ namespace ems_app.modules.military
                     cmd.ExecuteNonQuery();
                 }
 
-
                 //CPL Type
                 string ids = string.Empty;
                 foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
@@ -624,6 +643,25 @@ namespace ems_app.modules.military
 
                     cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                     cmd.Parameters.AddWithValue("@CPLType", ids);
+                    cmd.ExecuteNonQuery();
+                }
+
+                //Learning Mode
+                ids = string.Empty;
+                foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
+                {
+                    ids = ids + item.Value + ",";
+                }
+                if (ids.Length > 0)
+                {
+                    ids = ids.Substring(0, ids.Length - 1);
+                }
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                    cmd.Parameters.AddWithValue("@LearningMode", ids);
                     cmd.ExecuteNonQuery();
                 }
 
@@ -717,6 +755,24 @@ namespace ems_app.modules.military
 
                     cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                     cmd.Parameters.AddWithValue("@CPLType", ids);
+                    cmd.ExecuteNonQuery();
+                }
+
+                ids = string.Empty;
+                foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
+                {
+                    ids = ids + item.Value + ",";
+                }
+                if (ids.Length > 0)
+                {
+                    ids = ids.Substring(0, ids.Length - 1);
+                }
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                    cmd.Parameters.AddWithValue("@LearningMode", ids);
                     cmd.ExecuteNonQuery();
                 }
 

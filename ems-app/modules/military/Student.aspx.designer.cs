@@ -1311,6 +1311,33 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfEmail;
 
         /// <summary>
+        /// RadLabel1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel1;
+
+        /// <summary>
+        /// sqlModelLearning control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlModelLearning;
+
+        /// <summary>
+        /// rcbModelLearning control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadComboBox rcbModelLearning;
+
+        /// <summary>
         /// rlTransfer control.
         /// </summary>
         /// <remarks>

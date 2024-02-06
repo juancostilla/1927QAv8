@@ -115,7 +115,9 @@
                 <div class="col-md-3">
                     <telerik:RadLabel ID="rlID" runat="server" Font-Bold="true" Text="ID #: "></telerik:RadLabel>
                 </div>
-                <div class="col-md-9"></div>
+                <div class="col-md-9">
+                    <telerik:RadLabel ID="rlLearningMode" runat="server" Font-Bold="true" Text="Learning Mode: "></telerik:RadLabel>
+                </div>
               </div>
             </div>
         </div> 

@@ -591,7 +591,7 @@
                     <telerik:RadComboBox ID="ddlCPLType" DataSourceID="sqlCPLType" DataTextField="CPLTypeDescription" DataValueField="ID" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="6">
                     </telerik:RadComboBox>
                 </div>
-                <div class="col-1 d-flex justify-content-end  align-items-center">
+                <div class="col-1 col-1 d-flex justify-content-end align-items-center">
                     <telerik:RadLabel ID="rllProgram" runat="server" Font-Bold="true" Text="Program of Study:"></telerik:RadLabel>
                 </div>
                 <div class="col-2">
@@ -659,7 +659,16 @@
                 </div>
                 <div class="col-3">
                 </div>
-                <div class="col-3">
+                <div class="col-1 d-flex justify-content-end align-items-center">
+                    <telerik:RadLabel ID="RadLabel1" runat="server" Font-Bold="true" Text="Learning Mode:"></telerik:RadLabel>
+                </div>
+                <div class="col-2">
+                    <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+                    <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" EmptyMessage="Select a Model of Learning" CheckBoxes="true" BackColor="#ffffe0">
+                        <Items>
+                            <telerik:RadComboBoxItem Text="" Value="" />
+                        </Items>
+                    </telerik:RadComboBox>                    
                 </div>
                 <div class="col-1 d-flex justify-content-end">
                     <telerik:RadLabel ID="rlTransfer" runat="server" Font-Bold="true" Text="Transfer Destination:"></telerik:RadLabel>
