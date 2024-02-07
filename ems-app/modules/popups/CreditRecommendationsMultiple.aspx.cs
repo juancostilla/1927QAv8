@@ -51,7 +51,7 @@ namespace ems_app.modules.popups
                 else
                 {
                     Session["CreditRecommendationCount"] = 1;
-                    Session["SelectedCriteriaText"] = Session["SelectedCriteria"].ToString();
+                    //Session["SelectedCriteriaText"] = Session["SelectedCriteria"].ToString();
                     rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"].ToString()}";
                 }
 
@@ -465,14 +465,11 @@ namespace ems_app.modules.popups
                 {
 
                     GridDataItem item = e.Item as GridDataItem;
-                    string vaue1 = item.Cells[1].Text;
-                    string vaue2 = item.Cells[2].Text;
-                    string vaue3 = item.Cells[3].Text;
-                    string vaue4 = item.Cells[4].Text;
-                    if (item.ItemIndex == 0)
+                    if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString()) || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text))
                     {
                         item.Selected = true;
-                        item.Enabled = false;
+                        item.Enabled = true;
+                        item.BackColor = System.Drawing.Color.LightSkyBlue;
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
