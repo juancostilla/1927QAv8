@@ -620,12 +620,15 @@
                     <asp:TextBox runat="server" ID="txtPhone" CssClass="form-control" placeholder="Enter phone" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="5"></asp:TextBox>
                 </div>
                 <div class="col-1 d-flex justify-content-end align-items-center">
-                    <telerik:RadLabel ID="rlBranch" runat="server" Font-Bold="true" Text="Branch:"></telerik:RadLabel>
+                    <telerik:RadLabel ID="RadLabel1" runat="server" Font-Bold="true" Text="Learning Mode:"></telerik:RadLabel>                    
                 </div>
                 <div class="col-2">
-                    <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
-                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true">
-                    </telerik:RadDropDownList>
+                    <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+                    <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" EmptyMessage="Select a Model of Learning" CheckBoxes="true" BackColor="#ffffe0">
+                        <Items>
+                            <telerik:RadComboBoxItem Text="" Value="" />
+                        </Items>
+                    </telerik:RadComboBox>   
                 </div>
                 <div class="col-1 d-flex justify-content-end  align-items-center">
                     <telerik:RadLabel ID="rlGoals" runat="server" Font-Bold="true" Text="Program Goals:"></telerik:RadLabel>
@@ -660,15 +663,12 @@
                 <div class="col-3">
                 </div>
                 <div class="col-1 d-flex justify-content-end align-items-center">
-                    <telerik:RadLabel ID="RadLabel1" runat="server" Font-Bold="true" Text="Learning Mode:"></telerik:RadLabel>
+                    <telerik:RadLabel ID="rlBranch" runat="server" Font-Bold="true" Text="Branch:"></telerik:RadLabel>
                 </div>
                 <div class="col-2">
-                    <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-                    <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" EmptyMessage="Select a Model of Learning" CheckBoxes="true" BackColor="#ffffe0">
-                        <Items>
-                            <telerik:RadComboBoxItem Text="" Value="" />
-                        </Items>
-                    </telerik:RadComboBox>                    
+                    <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
+                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true">
+                    </telerik:RadDropDownList>                                     
                 </div>
                 <div class="col-1 d-flex justify-content-end">
                     <telerik:RadLabel ID="rlTransfer" runat="server" Font-Bold="true" Text="Transfer Destination:"></telerik:RadLabel>
