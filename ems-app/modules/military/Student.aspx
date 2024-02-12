@@ -473,7 +473,7 @@
             <div class="col text-center">
                 <p>1. CPL Docs Verified</p>
                 <div id="divDocUpload" runat="server" title="CPL Document has been uploaded successfully (JST, Industry Certificate, AP Scores, etc.)">
-                    <i aria-hidden="true" class="fa fa-check-circle" style="font-size: 2.5em;"></i>
+                    <i aria-hidden="true" runat="server" id="DocUploadIcon" class="fa fa-check-circle" style="font-size: 2.5em;"></i>
                     <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;"></i>--%>
                 </div>
                 <telerik:RadLabel ID="rlDocUpload" runat="server" Text="" Visible="false"></telerik:RadLabel>
@@ -497,7 +497,7 @@
                 <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
             </div>
             <div class="col text-center" title="All Credit Recommendations (CRs) have been acted upon (Implemented, Not Applicable, etc.)  ">
-                <p>3. Analysis Complete</p>
+                <p>3. Analysis Completed</p>
                 <asp:Button runat="server" ID="btnAnalysis" ClientIDMode="Static" Style="display: none" OnClick="btnAnalysis_Click" />
                 <div id="divAnalysis" runat="server">
                     <asp:HiddenField ID="hAnalysis" runat="server" Value="0" />
