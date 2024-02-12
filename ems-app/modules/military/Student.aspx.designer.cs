@@ -1230,31 +1230,31 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.TextBox txtPhone;
 
         /// <summary>
-        /// rlBranch control.
+        /// RadLabel1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel rlBranch;
+        protected global::Telerik.Web.UI.RadLabel RadLabel1;
 
         /// <summary>
-        /// sqlBranch control.
+        /// sqlModelLearning control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlBranch;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlModelLearning;
 
         /// <summary>
-        /// ddlBranch control.
+        /// rcbModelLearning control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadDropDownList ddlBranch;
+        protected global::Telerik.Web.UI.RadComboBox rcbModelLearning;
 
         /// <summary>
         /// rlGoals control.
@@ -1320,7 +1320,34 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfEmail;
 
         /// <summary>
-        /// Control rlTransfer.
+        /// rlBranch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlBranch;
+
+        /// <summary>
+        /// sqlBranch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlBranch;
+
+        /// <summary>
+        /// ddlBranch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadDropDownList ddlBranch;
+
+        /// <summary>
+        /// rlTransfer control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
