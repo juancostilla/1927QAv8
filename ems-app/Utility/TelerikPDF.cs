@@ -62,6 +62,7 @@ namespace TelerikPDF
         public int IsValidPDFFormatForScan(Stream fileStream)
         {
             int maxPageContent = 0;
+            int transcriptCount = 0;
             bool foundName = false;
             bool foundSSL = false;
             this.ErrorMessage = "";
@@ -91,6 +92,11 @@ namespace TelerikPDF
                         {
                             foundSSL = true;
                         }
+                        //scan for multi JST's instead of SSL
+                        if (fragment.Text.ToString().ToLower() == "military courses")
+                        {
+                            transcriptCount++;
+                        }
                     }
                 }
             }
@@ -99,10 +105,10 @@ namespace TelerikPDF
 
             if (foundName)
             {
-                if (!foundSSL)
-                    return 3;
-                else
+                if (foundSSL)
                     return 2;
+                else
+                    return 3;
             }
             else if (maxPageContent > 5)
                 return 1;

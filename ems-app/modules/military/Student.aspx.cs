@@ -121,6 +121,13 @@ namespace ems_app.modules.military
 
                         //divDocUpload.Style.Add("color", "green");
                     }
+                    else if (dr["IsValidPDFFormat"].ToString() == "False")
+                    {
+                        divDocUpload.Style.Add("color", "yellow");
+                        RemoveCssClass(divDocUpload, "fa-check-circle");
+                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                        divDocUpload.Attributes.Add("title", "Image file uploaded");
+                    }
                     else
                     {
                         divDocUpload.Style.Add("color", "black");
@@ -949,6 +956,8 @@ namespace ems_app.modules.military
                                     break;
                             }
 
+                            int vetIndex = 0;
+                            bool vetFound = false;
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -959,64 +968,85 @@ namespace ems_app.modules.military
                                 string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                                 rnStudent.Text = "";
 
-                                // save records
-                                if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
+                                //TEMPORARY - set jstLooksGood to false if multiple transcripts in PDF
+                                if (pdfreader.TranscriptCount > 1)
                                 {
-                                    crs = pdfreader.SummaryCourseList;
-                                    LoadACECourses(crs);
-                                    LoadCreditRecommendations(crs);
-
-																													   
-
-                                    //update Veteran table IsValidPDF
-                                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                    {
-                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat WHERE id = @VeteranID", conn);
-                                        conn.Open();
-
-                                        cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
-                                        cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
-                                        cmd.ExecuteNonQuery();
-                                    }
-
-                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
-                                    if (pdfreader.TranscriptCount > 1)
-                                    {
-                                        rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the first JST associated with the PDF was successfully uploaded.</li>";
-                                        rnStudent.Text += $" <li>Please upload one Official JST PDF per Student Veteran.</li></ul>";
-                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                    }
-
-                                    if (!validPdfFormat)
-                                    {
-                                        rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
-                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
-                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
-                                        //rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
-                                        //rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
-                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
-                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-
-                                    }
-                                    else if (!readablePDF)
-                                    {
-                                        rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted.</strong><br/>";
-                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
-                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
-                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
-                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                    }
-                                    rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
-
+                                    jstLooksGood = false;
                                 }
-                                else
+
+                                foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
+                                { 
+                                    if (veteran.FirstName.Trim().ToLower() == txtFirstName.Text.Trim().ToLower() && veteran.LastName.Trim().ToLower() == txtLastName.Text.Trim().ToLower())
+                                    {
+                                        vetFound = true;
+
+                                        // save records
+                                        if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
+                                        {
+                                            crs = pdfreader.SummaryCourseLists[vetIndex];
+                                            LoadACECourses(crs);
+                                            LoadCreditRecommendations(crs);
+
+                                            //update Veteran table IsValidPDF
+                                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                            {
+                                                SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat WHERE id = @VeteranID", conn);
+                                                conn.Open();
+
+                                                cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
+                                                cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
+                                                cmd.ExecuteNonQuery();
+                                            }
+
+                                            rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
+                                            if (pdfreader.TranscriptCount > 1)
+                                            {
+                                                rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
+                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>The credit recommendations were uploaded but the JST was not saved due to the shared information.</li>";
+                                                rnStudent.Text += $" <li>Please upload one Official JST PDF per Student Veteran.</li></ul>";
+                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                            }
+
+                                            if (!validPdfFormat)
+                                            {
+                                                rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
+                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
+                                                rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                                                //rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                                                //rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
+                                                rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+
+                                            }
+                                            else if (!readablePDF)
+                                            {
+                                                rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted.</strong><br/>";
+                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
+                                                rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
+                                                rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                            }
+                                            rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
+
+                                        }
+                                        else
+                                        {
+                                            rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
+                                            rnStudent.Text += $" <br/>There are two options for this student:";
+                                            rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
+                                            rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
+                                        }
+
+                                    }
+                                    vetIndex++;
+                                }
+
+                                if (!vetFound)
                                 {
-                                    rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
-                                    rnStudent.Text += $" <br/>There are two options for this student:";
-                                    rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
-                                    rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
+                                    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", "+ txtFirstName.Text + " was not found on the PDF.<br/>";
+                                    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                 }
+
 
                                 rnStudent.Show();
                             }
