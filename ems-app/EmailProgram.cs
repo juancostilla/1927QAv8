@@ -12,6 +12,7 @@ using System.IO;
 using System.Security.Cryptography;
 using ems_app.modules.settings;
 using System.Configuration;
+using DocumentFormat.OpenXml.Vml.Spreadsheet;
 
 namespace ems_app
 {
@@ -136,10 +137,12 @@ namespace ems_app
                                                             }
                                                             else
                                                             {
-                                                                int cpi = (int)reader["CriteriaPackageID"];
-                                                                html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
-
-                                                            }
+                                                               if ((string)reader["ActionTaken"] != "Denied")
+                                                                {
+                                                                    int cpi = (int)reader["CriteriaPackageID"];
+                                                                    html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
+                                                                }
+                                                        }
 
                                                             if ((string)reader["ActionTaken"] == "CriteriaPackage")
                                                             {
@@ -391,7 +394,7 @@ namespace ems_app
                     {
 
                         //ArticulationList += $"<label><b>{(string)reader["Course"]}</b></label>";
-                        ArticulationList += "<table class='styled-table' width='90%'><tbody>";
+                        ArticulationList += "<table class='styled-table' width='100%'><tbody>";
                         //ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:#76D7C4;{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"{url_parameters}'>Approve</a><a style='background-color:#F7DC6F;{style_button}' href='{url}?Action=" + Security.Encrypt("Return") + $"{url_parameters}'>Return</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"{url_parameters}'>Deny</a></div></td>";
 
                         string urlhref = url + $"?Action=" + Security.Encrypt("View") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}";
@@ -399,12 +402,12 @@ namespace ems_app
                         if (tookaction)
                         {
                             string style_gray = "#B2B2B2";
-                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:#76D7C4;{style_button}' href='javascript:;'>Approve</a><a style='background-color:#F5B7B1;{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
+                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:#76D7C4;{style_button}' href='javascript:;'>Approve</a><a style='background-color:#F5B7B1;{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
                         }
                         else
                         {
                             string style_gray = "#76D7C4";
-                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Deny</a></div></td>";
+                            ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Deny</a></div></td>";
                         }
 
                         
@@ -416,13 +419,19 @@ namespace ems_app
 
                         //ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
                         ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{courses}</td>";
+                        ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["CreditRecommendations"]}</td>";
                         //ArticulationList += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{numLink}</td>";
                         //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
                         ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='width:80px;{style_button}'>View Details</a></td>";
-                        ArticulationList += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC;' value='{msgrecipient.Replace("<br />", " ")}' readonly></td></tr>";
+
+                        //ArticulationList += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<textarea name='txtMsgRecipient' id='txtMsgRecipient' readonly disabled style='color: #000; border: none; width: 300px; resize: none !important; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;' rows='4'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</textarea>" + $"</td></tr>";
+                        
+                        ArticulationList += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<div style='color: #000; border: none; width: 300px;'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</div>" + $"</td></tr>";
+
+                        //ArticulationList += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC; width: 200px; pointer-events: none; user-select: none;' value='{msgrecipient.Replace("<br />", " ")}' readonly disabled></td></tr>";
                         ArticulationList += "</tbody></table>";
 
-
+                        
                     }
                 }
             }
@@ -460,22 +469,22 @@ namespace ems_app
                 while (reader.Read())
                 {
                     string encryptedCriteria = Security.Encrypt(reader.GetString(0));
-                    CriteriaPackage += "<table class='styled-table' width='90%'><tbody>";
+                    CriteriaPackage += "<table class='styled-table' width='100%'><tbody>";
 
                     if (tookaction)
                     {
                         string style_gray = "#B2B2B2";
-                        CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
+                        CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
                     }
                     else
                     {
                         string style_gray = "#76D7C4";
 
-                        CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";
+                        CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";
                     }
-
-
+                    
                     CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Course2"]}</td>";
+                    CriteriaPackage += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["Criteria"]}</td>";
 
                     string occur = (string)reader["Ocurrences"];
                     //string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
@@ -491,7 +500,12 @@ namespace ems_app
                     //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"{url_parameters}' style='{style_link}'>View Details</a></td></tr>";
 
                     CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}' style='{style_link}'>View Details</a></td>";
-                    CriteriaPackage += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC;' value='{msgrecipient.Replace("<br />", " ")}' readonly></td></tr>";
+
+                    //CriteriaPackage += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<textarea name='txtMsgRecipient' readonly disabled style='color: #000; border: none; width: 300px; resize: none !important; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;' rows='4'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</textarea>" + $"</td></tr>";
+
+                    CriteriaPackage += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<div style='color: #000; border: none; width: 300px;'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</div>" + $"</td></tr>";
+
+                    //CriteriaPackage += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC; width: 200px; pointer-events: none; user-select: none;' value='{msgrecipient.Replace("<br />", " ")}' readonly disabled></td></tr>";
 
                     CriteriaPackage += "</tbody></table>";
 

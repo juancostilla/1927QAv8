@@ -99,7 +99,7 @@
                             </telerik:RadEditor>
                             <telerik:RadLabel ID="rlFacultyNotification" runat="server" Visible="true" ForeColor="Red"></telerik:RadLabel>
                             <br />
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator2" ControlToValidate="reComments" runat="server" ErrorMessage="Please add notes for returning or denying articulation." CssClass="alert alert-warning" ValidationGroup="notification-form" Display="Dynamic"></asp:RequiredFieldValidator>
+<%--                            <asp:RequiredFieldValidator ID="RequiredFieldValidator2" ControlToValidate="reComments" runat="server" ErrorMessage="Please add notes for returning or denying articulation." CssClass="alert alert-warning" ValidationGroup="notification-form" Display="Dynamic"></asp:RequiredFieldValidator>--%>
                             <asp:Panel ID="pnlCreditRecommendations" runat="server" Visible="false">
                                 <telerik:RadLabel ID="RadLabel1" runat="server" Text="Proposed Credit Recommendation : "></telerik:RadLabel>
                             <telerik:RadComboBox ID="rcbCreditRecs" DataSourceID="sqlCriteria" DataTextField="Criteria" DataValueField="Criteria" MaxHeight="200px" Width="100%" AppendDataBoundItems="true" EmptyMessage="Select a Credit Recommendation" ToolTip="" runat="server" MarkFirstMatch="true" Filter="Contains"  DropDownWidth="450px" AutoPostBack="true"  BackColor="#ffffe0" CssClass="RadComboBoxCourses">

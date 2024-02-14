@@ -1037,11 +1037,6 @@ namespace ems_app.modules.popups
                     }
                 }
 
-                if (IsEmailNotifActive((int)Session["CollegeId"]))
-                {
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                }
-
                 if (Request["MessageID"] != null)
                 {
                     SetTookAction(Convert.ToInt32(Session["RoleID"]), Convert.ToInt32(Request["MessageID"]), null);
@@ -1049,6 +1044,11 @@ namespace ems_app.modules.popups
                 else
                 {
                     SetTookAction(Convert.ToInt32(Session["RoleID"]), null, articulation_list);
+                }
+
+                if (IsEmailNotifActive((int)Session["CollegeId"]))
+                {
+                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
                 }
 
                 ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);

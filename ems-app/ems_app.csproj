@@ -244,19 +244,14 @@
     <Content Include="bin\Telerik.Web.Design.dll" />
     <Content Include="bin\Telerik.Web.Device.Detection.dll" />
     <Content Include="bin\Telerik.Web.Spreadsheet.dll" />
-    <Content Include="bin\Telerik.Web.Spreadsheet.xml" />
     <Content Include="bin\Telerik.Web.UI.dll" />
     <Content Include="bin\Telerik.Web.UI.Skins.dll" />
     <Content Include="bin\Telerik.Windows.Documents.Core.dll" />
     <Content Include="bin\Telerik.Windows.Documents.DrawingML.dll" />
     <Content Include="bin\Telerik.Windows.Documents.Flow.dll" />
-    <Content Include="bin\Telerik.Windows.Documents.Flow.xml" />
     <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.dll" />
     <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml.dll" />
-    <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml.xml" />
-    <Content Include="bin\Telerik.Windows.Documents.Spreadsheet.xml" />
     <Content Include="bin\Telerik.Windows.Zip.dll" />
-    <Content Include="bin\Telerik.Windows.Zip.xml" />
     <Content Include="Common\build\css\custom.css">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -4760,13 +4755,6 @@
     <Compile Include="modules\popups\ImplementedArticulations.aspx.designer.cs">
       <DependentUpon>ImplementedArticulations.aspx</DependentUpon>
     </Compile>
-    <Compile Include="modules\popups\Lead.aspx.cs">
-      <DependentUpon>Lead.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="modules\popups\Lead.aspx.designer.cs">
-      <DependentUpon>Lead.aspx</DependentUpon>
-    </Compile>
     <Compile Include="modules\popups\Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4913,13 +4901,6 @@
     </Compile>
     <Compile Include="modules\popups\VeteranArticulations.aspx.designer.cs">
       <DependentUpon>VeteranArticulations.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="modules\popups\Veterans.aspx.cs">
-      <DependentUpon>Veterans.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="modules\popups\Veterans.aspx.designer.cs">
-      <DependentUpon>Veterans.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\Welcome.aspx.cs">
       <DependentUpon>Welcome.aspx</DependentUpon>
@@ -5215,13 +5196,6 @@
     </Compile>
     <Compile Include="modules\veteran\Download.ashx.cs">
       <DependentUpon>Download.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="modules\veteran\Veterans.aspx.cs">
-      <DependentUpon>Veterans.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="modules\veteran\Veterans.aspx.designer.cs">
-      <DependentUpon>Veterans.aspx</DependentUpon>
     </Compile>
     <Compile Include="NORCO.designer.cs">
       <AutoGen>True</AutoGen>
@@ -5548,7 +5522,6 @@
     <Content Include="modules\popups\Feedback.aspx" />
     <Content Include="modules\popups\GroupInfo.aspx" />
     <Content Include="modules\popups\ImplementedArticulations.aspx" />
-    <Content Include="modules\popups\Lead.aspx" />
     <Content Include="modules\popups\Login.aspx" />
     <Content Include="modules\popups\METRICSReport.aspx" />
     <Content Include="modules\popups\Notifications.aspx" />
@@ -5571,7 +5544,6 @@
     <Content Include="modules\popups\UploadVeterans.aspx" />
     <Content Include="modules\popups\Veteran.aspx" />
     <Content Include="modules\popups\VeteranArticulations.aspx" />
-    <Content Include="modules\popups\Veterans.aspx" />
     <Content Include="modules\popups\Welcome.aspx" />
     <Content Include="modules\reports\ArticulationsReport.aspx" />
     <Content Include="modules\reports\CourseOutline.aspx" />
@@ -5620,7 +5592,6 @@
     <Content Include="modules\tutorial\highlightingcriteria.jpg" />
     <Content Include="modules\tutorial\index.html" />
     <Content Include="modules\tutorial\MovingForwardAllArticulations.jpg" />
-    <Content Include="modules\veteran\Veterans.aspx" />
     <Content Include="NORCO.designer.cs.dll" />
     <Content Include="Refactor.aspx" />
     <Content Include="renewSes.aspx" />

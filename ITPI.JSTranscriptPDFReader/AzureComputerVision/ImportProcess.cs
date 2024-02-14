@@ -20,19 +20,19 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
         string AzureSubscriptionKey { get; set; }
         string AzureEndPoint { get; set; }
 
-        public string ErrorMessage { get; set; }
+        public List<string> ErrorMessage { get; set; }
 
         public int TranscriptCount { get; set; }
 
         public string BirthDate { get; set; }
 
-        public List<List<PdfElement>> InfoLines { get; set; }
-        public List<List<PdfElement>> MilitaryCourseLines { get; set; }
-        public List<List<PdfElement>> SummaryLines { get; set; }
+        public List<List<List<PdfElement>>> InfoLines { get; set; }
+        public List<List<List<PdfElement>>> MilitaryCourseLines { get; set; }
+        public List<List<List<PdfElement>>> SummaryLines { get; set; }
 
-        public Veteran CurrentVeteran { get; set; }
+        public List<Veteran> CurrentVeterans { get; set; }
         public List<VeteranLevel> VeteranLevels { get; set; }
-        public List<SummaryCourse> SummaryCourseList { get; set; }
+        public List<List<SummaryCourse>> SummaryCourseLists { get; set; }
 
         public ImportProcess(string cvEndpoint, string cvSubscriptionKey)
         {
@@ -78,19 +78,41 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 TranscriptCount = 0;
                 ParseJST(results);
 
-                if (this.SummaryCourseList.Count == 0)
+                ErrorMessage = new List<string>();
+                int vetIndex = 0;
+
+                //foreach (List<SummaryCourse> vetSummaryCourseList in SummaryCourseLists)
+                //{
+                //    if (vetSummaryCourseList.Count == 0)
+                //    {
+                //        ErrorMessage.Add("Your JST doesn't contain a Summary section.");
+                //    }
+                //    else
+                //    {
+                //        ErrorMessage.Add(string.Empty);
+                //    }
+                //}
+
+                foreach (Veteran vetCurrentVeterans in CurrentVeterans)
                 {
-                    ErrorMessage = "Your JST doesn't contain a Summary section.";
-                }
-                else if (this.CurrentVeteran.LastName == null)
-                {
-                    ErrorMessage = "Couldn't find the Current Veteran's name.";
+                    if (vetCurrentVeterans.LastName == null)
+                    {
+                        ErrorMessage.Add("Couldn't find the Current Veteran's name.");
+                    }
+                    else if (SummaryCourseLists[vetIndex].Count == 0)
+                        {
+                            ErrorMessage.Add("Your JST doesn't contain a Summary section.");
+                        }
+                    else
+                    {
+                        ErrorMessage.Add(string.Empty);
+                    }
                 }
             }
 
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                ErrorMessage.Add(ex.Message);
             }
         }
 
@@ -111,10 +133,14 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             PdfElement pdfElem;
             List<PdfElement> pdfLine = new List<PdfElement>();
             Line line;
-            InfoLines = new List<List<PdfElement>>();
-            MilitaryCourseLines = new List<List<PdfElement>>();
-            SummaryLines = new List<List<PdfElement>>();
-
+            InfoLines = new List<List<List<PdfElement>>>();
+            MilitaryCourseLines = new List<List<List<PdfElement>>>();
+            SummaryLines = new List<List<List<PdfElement>>>();
+            CurrentVeterans = new List<Veteran>();
+            List<List<PdfElement>> InfoLine = new List<List<PdfElement>>();
+            List<List<PdfElement>> MilitaryCourseLine = new List<List<PdfElement>>();
+            List<List<PdfElement>> SummaryLine = new List<List<PdfElement>>();
+            Veteran CurrentVeteran = new Veteran();
 
             foreach (ReadResult page in textUrlFileResults)
             {
@@ -129,6 +155,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 //for (int idx = 0; idx < page.Lines.Count; idx++)
                 for (int idx = 0; idx < sortedList.Count; idx++)
                 {
+                    
                     // line = page.Lines[idx];
                     line = sortedList[idx];
 
@@ -139,162 +166,177 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
                     switch (line.Text.ToLower())
                     {
+                        case "transcript":  //reset counters for next veteran
+                            TranscriptCount = TranscriptCount + 1;
+                            militaryCoursesStarted = false;
+                            militaryCoursesEnded = false;
+                            summaryStarted = false;
+                            summaryEnded = false;
+                            vetLastName = "";
+                            InfoLine = new List<List<PdfElement>>();
+                            MilitaryCourseLine = new List<List<PdfElement>>();
+                            SummaryLine = new List<List<PdfElement>>();
+                            CurrentVeteran = new Veteran();
+                            break;
+                        
                         case "military courses":
                             militaryCoursesStarted = true;
+                            InfoLines.Add(InfoLine);
                             break;
                         case "college level test scores":
                         case "end of transcript":
                         case "military experience":
                         case "other learning experiences":
                             militaryCoursesEnded = true;
+
                             break;
                         case "summary":
                             summaryStarted = true;
+                            MilitaryCourseLines.Add(MilitaryCourseLine);
                             break;
                         case "education":
                             summaryEnded = true;
+                            SummaryLines.Add(SummaryLine);
+                            CurrentVeterans.Add(CurrentVeteran);
                             break;
-                        case "transcript":
-                            TranscriptCount = TranscriptCount + 1;
-                            break;
+                        
                     }
-                    if (TranscriptCount < 2)
+
+                    // Personal Info
+                    if (!militaryCoursesStarted && !summaryStarted)
                     {
-                        // Personal Info
-                        if (!militaryCoursesStarted && !summaryStarted)
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
+
+                        if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE)) // Continue on the same line
                         {
-                            pdfElem = new PdfElement(line.BoundingBox, line.Text);
-
-                            if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE)) // Continue on the same line
-                            {
-                                pdfLine.Add(pdfElem);
-                            }
-                            else
-                            {                                 // Finish the last line and start a new line
-                                if (pdfLine.Count > 1)
-                                {
-                                    if (pdfLine[0].LeftPosition < 1 &&  //info starts on the far left - around 0.4
-                                        pdfLine[0].PdfText.Contains("Name:") ||
-                                        pdfLine[0].PdfText.Contains("Rank:")
-                                    )
-                                    {
-                                        if (pdfLine[0].PdfText.Contains("Name:"))
-                                        {  //Sometimes this segment also contains the full name (usually just "Name:")
-                                            if (pdfLine[0].PdfText.Contains(","))
-                                            {
-                                                // save last name to pull birthdate from summary section
-                                                vetLastName = pdfLine[0].PdfText.ToLower().Substring(0,
-                                                        pdfLine[0].PdfText.IndexOf(','));
-                                            }
-                                            else
-                                            {
-                                                // save last name to pull birthdate from summary section  
-                                                if (pdfLine[1].PdfText.Contains(","))
-                                                {
-                                                    vetLastName = pdfLine[1].PdfText.ToLower().Substring(0,
-                                                        pdfLine[1].PdfText.IndexOf(','));
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    InfoLines.Add(pdfLine);
-                                }
-
-
-                                pdfLine = new List<PdfElement>();
-                                pdfLine.Add(pdfElem);
-                            }
-
-                            lastElem = pdfElem;
+                            pdfLine.Add(pdfElem);
                         }
-
-                        //
-                        // Military Courses
-                        //
-                        if (militaryCoursesStarted && !militaryCoursesEnded)
-                        {
-                            pdfElem = new PdfElement(line.BoundingBox, line.Text);
-
-                            if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE))
+                        else
+                        {                                 // Finish the last line and start a new line
+                            if (pdfLine.Count > 1)
                             {
-                                pdfLine.Add(pdfElem);
-                            }
-                            else
-                            {
-                                if ((pdfLine.Count > 2 &&
-                                    pdfLine[0].LeftPosition < 1 &&  //codes tends to be around 0.4
-                                    pdfLine[1].PdfText.Contains("-")) ||
-                                    (pdfLine.Count == 3 &&  //credit line
-                                     pdfLine[0].LeftPosition > 1.3 && pdfLine[0].LeftPosition < 1.6)
-                                    )
-                                    // Code
-                                    MilitaryCourseLines.Add(pdfLine);
-
-                                pdfLine = new List<PdfElement>();
-                                pdfLine.Add(pdfElem);
-                            }
-                            lastElem = pdfElem;
-                        }
-                        //
-                        // Summary
-                        //
-                        if (summaryStarted && !summaryEnded)
-                        { 
-                            pdfElem = new PdfElement(line.BoundingBox, line.Text);
-
-                            if (line.Text == "MC-0501-0003")
-                            {
-                            }
-
-                            var x = lastElem.PdfText;
-                            var y = pdfElem.PdfText;
-                            var i = Math.Abs(lastElem.LeftPosition - pdfElem.LeftPosition);
-
-                            if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE) && 
-                                Math.Abs(lastElem.LeftPosition - pdfElem.LeftPosition) > .1) // 2023-04-06 - on top of each other ( cred continuation )
-                            {
-                                // This element is still being appended to the current line
-                                pdfLine.Add(pdfElem);
-                            }
-                            else
-                            {
-                                if (pdfLine.Count > 2 &
-                                    pdfLine[0].PdfText.ToLower().StartsWith(vetLastName))
+                                if (pdfLine[0].LeftPosition < 1 &&  //info starts on the far left - around 0.4
+                                    pdfLine[0].PdfText.Contains("Name:") ||
+                                    pdfLine[0].PdfText.Contains("Rank:")
+                                )
                                 {
-                                    if (DateTime.TryParse(pdfLine[2].PdfText, out dtCheck))
-                                        BirthDate = dtCheck.ToShortDateString();
-                                    else
-                                    {
-                                        if (pdfLine.Count > 3)
+                                    if (pdfLine[0].PdfText.Contains("Name:"))
+                                    {  //Sometimes this segment also contains the full name (usually just "Name:")
+                                        if (pdfLine[0].PdfText.Contains(","))
                                         {
-                                            if (DateTime.TryParse(pdfLine[2].PdfText + " " + pdfLine[3].PdfText, out dtCheck))
-                                                BirthDate = dtCheck.ToShortDateString();
+                                            // save last name to pull birthdate from summary section
+                                            vetLastName = pdfLine[0].PdfText.ToLower().Substring(0,
+                                                    pdfLine[0].PdfText.IndexOf(','));
+                                        }
+                                        else
+                                        {
+                                            // save last name to pull birthdate from summary section  
+                                            if (pdfLine[1].PdfText.Contains(","))
+                                            {
+                                                vetLastName = pdfLine[1].PdfText.ToLower().Substring(0,
+                                                    pdfLine[1].PdfText.IndexOf(','));
+                                            }
+                                        }
+                                    }
+                                }                            
+                                InfoLine.Add(pdfLine);
+                            }
+
+
+                            pdfLine = new List<PdfElement>();
+                            pdfLine.Add(pdfElem);
+                        }
+
+                        lastElem = pdfElem;
+                    }
+
+                    //
+                    // Military Courses
+                    //
+                    if (militaryCoursesStarted && !militaryCoursesEnded)
+                    {
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
+
+                        if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE))
+                        {
+                            pdfLine.Add(pdfElem);
+                        }
+                        else
+                        {
+                            if ((pdfLine.Count > 2 &&
+                                pdfLine[0].LeftPosition < 1 &&  //codes tends to be around 0.4
+                                pdfLine[1].PdfText.Contains("-")) ||
+                                (pdfLine.Count == 3 &&  //credit line
+                                    pdfLine[0].LeftPosition > 1.3 && pdfLine[0].LeftPosition < 1.6)
+                                )
+                                // Code
+                                MilitaryCourseLine.Add(pdfLine);
+
+                            pdfLine = new List<PdfElement>();
+                            pdfLine.Add(pdfElem);
+                        }
+                        lastElem = pdfElem;
+                    }
+                    //
+                    // Summary
+                    //
+                    if (summaryStarted && !summaryEnded)
+                    { 
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
+
+                        if (line.Text == "MC-0501-0003")
+                        {
+                        }
+
+                        var x = lastElem.PdfText;
+                        var y = pdfElem.PdfText;
+                        var i = Math.Abs(lastElem.LeftPosition - pdfElem.LeftPosition);
+
+                        if (Utilities.IsLikelySameLine(lastElem, pdfElem, VARIANCE_HEIGHT_FOR_SAMELINE) && 
+                            Math.Abs(lastElem.LeftPosition - pdfElem.LeftPosition) > .1) // 2023-04-06 - on top of each other ( cred continuation )
+                        {
+                            // This element is still being appended to the current line
+                            pdfLine.Add(pdfElem);
+                        }
+                        else
+                        {
+                            if (pdfLine.Count > 2 &
+                                pdfLine[0].PdfText.ToLower().StartsWith(vetLastName))
+                            {
+                                if (DateTime.TryParse(pdfLine[2].PdfText, out dtCheck))
+                                    BirthDate = dtCheck.ToShortDateString();
+                                else
+                                {
+                                    if (pdfLine.Count > 3)
+                                    {
+                                        if (DateTime.TryParse(pdfLine[2].PdfText + " " + pdfLine[3].PdfText, out dtCheck)) {
+                                            CurrentVeteran.BirthDate = dtCheck;
                                         }
                                     }
                                 }
-
-                                SummaryLines.Add(pdfLine);
-
-                                pdfLine = new List<PdfElement>();
-                                pdfLine.Add(pdfElem);
                             }
+                            
+                            SummaryLine.Add(pdfLine);
 
-                            lastElem = pdfElem;
-                       
+                            pdfLine = new List<PdfElement>();
+                            pdfLine.Add(pdfElem);
                         }
+
+                        lastElem = pdfElem;
+                       
                     }
+                    //}
                 }
             }
 
 
 
-            PdfToVeteranEntities pdfToVet = new PdfToVeteranEntities(InfoLines, MilitaryCourseLines, SummaryLines);
+            PdfToVeteranEntities pdfToVet = new PdfToVeteranEntities(CurrentVeterans, InfoLines, MilitaryCourseLines, SummaryLines);
 
-            pdfToVet.Process(BirthDate);
-
-            CurrentVeteran = pdfToVet.CurrentVeteran;
-            SummaryCourseList = pdfToVet.SummaryCourseList;
+            //pdfToVet.Process(BirthDate);
+            pdfToVet.Process();
+            CurrentVeterans = pdfToVet.CurrentVeterans;
+            SummaryCourseLists = pdfToVet.SummaryCourseLists;
 
 
             //Utilities.PrintDebugLines(InfoLines,

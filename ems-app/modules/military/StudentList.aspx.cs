@@ -158,6 +158,7 @@ namespace ems_app.modules.military
                                 break;
                             case 2:
                                 //found SSN, update valid PDF flag in veteran document table = false
+                                //or multiple JST's in PDF(depending on scan)
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
                                     SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
@@ -254,56 +255,55 @@ namespace ems_app.modules.military
                                     break;
                             }
 
-
-
-
-
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 try
                                 {
-
+                                    int vetIndex = 0;
 
                                     ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
-                                    //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
 
-                                    // save records, parse images but collect names of veterans with image JST's
-                                    if (!validPdfFormat)
-                                    {
-                                        images.Add(uploadedFile.GetName());
-                                        veteransWithImages.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                    }
-                                    else if (!readablePDF)
-                                    {
-                                        unreadable.Add(uploadedFile.GetName());
-                                        veteransWithUnreadablePDF.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                    }
+                                    //TEMPORARY - set jstLooksGood to false if multiple transcripts in PDF
                                     if (pdfreader.TranscriptCount > 1)
                                     {
-                                        veteransWithMultipleJSTs.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                    }
-                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage))
-                                    {
-                                        crs = pdfreader.SummaryCourseList;
-                                        AddVeteran(pdfreader, jstLooksGood);
-                                        LoadACECourses(crs);
-                                        LoadCreditRecommendations(crs);
-
-                                        JstProcessCount += 1;
-                                        veteransSuccessful.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-
-                                    }
-                                    else
-                                    {
-                                        JstErrorCount += 1;
-
-
-
-                                        veteransWithErrors.Add(pdfreader.CurrentVeteran.LastName + ", " + pdfreader.CurrentVeteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
+                                        jstLooksGood = false;
                                     }
 
+                                    foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
+                                    { 
+                                        // save records, parse images but collect names of veterans with image JST's
+                                        if (!validPdfFormat)
+                                        {
+                                            images.Add(uploadedFile.GetName());
+                                            veteransWithImages.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        }
+                                        else if (!readablePDF)
+                                        {
+                                            unreadable.Add(uploadedFile.GetName());
+                                            veteransWithUnreadablePDF.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        }
+                                        if (pdfreader.TranscriptCount > 1)
+                                        {
+                                            veteransWithMultipleJSTs.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        }
+                                        if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
+                                        {
+                                            crs = pdfreader.SummaryCourseLists[vetIndex];
+                                            AddVeteran(veteran, jstLooksGood);
+                                            LoadACECourses(crs);
+                                            LoadCreditRecommendations(crs);
 
+                                            JstProcessCount += 1;
+                                            veteransSuccessful.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                        }
+                                        else
+                                        {
+                                            JstErrorCount += 1;
+                                            veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
+                                        }
+                                        vetIndex++;
+                                    }
 
 
 
@@ -490,7 +490,7 @@ namespace ems_app.modules.military
                     {
                         rnStudentIntake.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>" +
                         $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
-                        rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the first JST associated with the PDF was successfully uploaded.</li>";
+                        rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>The JST's were not saved due to the shared information.</li>";
                         rnStudentIntake.Text += $" <li>Please upload one Official JST PDF per Student Veteran.</li></ul>";
                         rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
 
@@ -548,19 +548,8 @@ namespace ems_app.modules.military
 
                         //check if credit recommendation exists
                         var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(_VeteranID, c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                        if (veteran_cr_exists == 0)
-															 
-							   
-								   
-												 
-							 
-																													
-							 
-								
-							 
+                        if (veteran_cr_exists == 0)	 
                         {
-							 
-
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
                                 SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
@@ -662,26 +651,25 @@ namespace ems_app.modules.military
             }
         }
 
-        private void AddVeteran(ImportProcess pdfreader, bool jstLooksGood)
+        private void AddVeteran(ITPI.JSTranscriptPDFReader.Entities.Veteran veteran, bool jstLooksGood)
         {
             int id = 0;
             DateTime dtBirthDate;
 
             dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
 
-            if (pdfreader.CurrentVeteran.BirthDate != null) {
-                dtBirthDate = (DateTime)pdfreader.CurrentVeteran.BirthDate;
-                id = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+            if (veteran.BirthDate != null) {
+                dtBirthDate = (DateTime)veteran.BirthDate;
+                id = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
             }
             else
             {
-                id = CheckVeteranExists(pdfreader.CurrentVeteran.FirstName, pdfreader.CurrentVeteran.LastName, Convert.ToInt32(Session["CollegeID"]));
+                id = CheckVeteranExists(veteran.FirstName, veteran.LastName, Convert.ToInt32(Session["CollegeID"]));
             }
-            //INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID]) VALUES(@CampaignID,@StudentID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID
 
             var lookup = new Common.models.GenericLookup();
-            var serviceID = lookup.GetServiceID(pdfreader.CurrentVeteran.Branch);
+            var serviceID = lookup.GetServiceID(veteran.Branch);
 
             if (id > 0)
             {
@@ -696,18 +684,18 @@ namespace ems_app.modules.military
             {
                 
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
-                sqlVeteran.InsertParameters["FirstName"].DefaultValue = pdfreader.CurrentVeteran.FirstName;
-                sqlVeteran.InsertParameters["LastName"].DefaultValue = pdfreader.CurrentVeteran.LastName;
-                sqlVeteran.InsertParameters["Rank"].DefaultValue = pdfreader.CurrentVeteran.Rank;
+                sqlVeteran.InsertParameters["FirstName"].DefaultValue = veteran.FirstName;
+                sqlVeteran.InsertParameters["LastName"].DefaultValue = veteran.LastName;
+                sqlVeteran.InsertParameters["Rank"].DefaultValue = veteran.Rank;
                 sqlVeteran.InsertParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
 
-                if (pdfreader.CurrentVeteran.BirthDate != null)
+                if (veteran.BirthDate != null)
                 {
-                    sqlVeteran.InsertParameters["BirthDate"].DefaultValue = ((DateTime)pdfreader.CurrentVeteran.BirthDate).ToShortDateString();
+                    sqlVeteran.InsertParameters["BirthDate"].DefaultValue = ((DateTime)veteran.BirthDate).ToShortDateString();
                 }
                 else
                 {
-                    pdfreader.CurrentVeteran.BirthDate = new DateTime(2021, 01, 01);
+                    veteran.BirthDate = new DateTime(2021, 01, 01);
                     sqlVeteran.InsertParameters["BirthDate"].DefaultValue = "01/01/2021";
                 }
                 //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
@@ -723,7 +711,7 @@ namespace ems_app.modules.military
                 sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
                 int result = sqlVeteran.Insert();
-                _VeteranID = GetVeteranId(pdfreader.CurrentVeteran.LastName, pdfreader.CurrentVeteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+                _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
             }
         }
 
@@ -774,68 +762,14 @@ namespace ems_app.modules.military
 
         private void LoadACECourses(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs)
         {
-            DateTime teamrevd = System.DateTime.Now;
-            string ids = "";
-            //string sql = "SELECT AceID, TeamRevd = MAX(TeamRevd) " +
-            //        "FROM AceExhibit acc " +
-            //        "WHERE AceID not in ( select AceID from VeteranACECourse where VeteranId = @VeteranID ) " +
-            //        "AND   AceID in ({0}) " +
-            //        "GROUP BY AceID ";
-
-            DataSet ds = new DataSet();
-            //string aceFilter = "  (AE.AceID ='{0}' AND '{1}' BETWEEN ae.StartDate and ae.EndDate) ";
-            string aceFilter = "  (AE.AceID ='{0}' AND AE.TeamRevd = (SELECT TeamRevd FROM DBO.fn_GetAceIDbyCourseDate('{0}', '{1}', '{2}')) ) ";
-            string aceWhereClause = "";
-
-            string sql = "SELECT AceID = IDs.value,  ae.StartDate, ae.EndDate, " +
-                 " TeamRevd = CASE WHEN ae.TeamRevd IS NULL THEN AEMAX.TeamRevd ELSE ae.TeamRevd END, " +
-                 " UsingMaxTeamRevd = CASE WHEN ae.TeamRevd IS NULL THEN 1 ELSE 0 END " +
-                 " FROM   STRING_split('{0}', ',') IDs " + 
-                 " LEFT JOIN AceExhibit AE ON IDs.value = AE.AceID AND ( {1} ) " +
-                 " LEFT JOIN " +
-                 "  (SELECT AceID, TeamRevd = MAX(TeamRevd) FROM AceExhibit GROUP BY AceID) AEMAX  ON IDs.value = AEMAx.AceID " +
-                 " WHERE ae.TeamRevd IS NOT NULL and IDs.value not in (select AceID from VeteranACECourse where VeteranId = @VeteranID ) ";
-
-
             foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in crs)
             {
                 if (c.CourseDate != null || Convert.ToString(c.CourseDate) != "")
                 {
-                    ids += (ids.Length != 0 ? "," : "") + string.Format("{0}", c.AceID);
-					aceWhereClause += aceWhereClause.Length > 0 ? " OR " : "";
-                
-					aceWhereClause += string.Format(aceFilter, c.AceID, c.CourseDate, c.CourseVersion);
-
                     UpdateAceIDbyCourseDate(c);
-
                     UpdateVeteranAceCourse(c.AceID, c.CourseDate, c.CourseNumber, c.CourseVersion, _VeteranID, Convert.ToInt32(Session["CollegeID"].ToString()));
-
-                    //norco_db.AddVeteranACECourse(c.AceID, Convert.ToDateTime(GetAceIDbyCourseDate(c.AceID, c.CourseDate.ToString(), c.CourseVersion.ToString())), c.CourseNumber, c.CourseVersion, _VeteranID,
-                    //Convert.ToInt32(Session["CollegeID"].ToString()));
                 }
             }
-
-            sql = string.Format(sql, ids, aceWhereClause);
-
-
-            //using (var adapter = new SqlDataAdapter(sql,
-            //    ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            //{
-            //    adapter.SelectCommand.Parameters.Add(new SqlParameter("@VeteranID", _VeteranID));
-            //    adapter.Fill(ds);
-            //}
-
-            //if (ds.Tables[0].Rows.Count > 0)
-            //{
-            //    foreach (DataRow dr in ds.Tables[0].Rows)
-            //    {
-                  
-
-            //        norco_db.AddVeteranACECourse(dr["AceID"].ToString(), Convert.ToDateTime(dr["TeamRevd"].ToString()), dr["CourseNumber"].ToString(), dr["CourseVersion"].ToString(),
-            //                _VeteranID,
-            //                Convert.ToInt32(Session["CollegeID"].ToString()));
-            //    }
-            //}
         }
         public static void UpdateAceIDbyCourseDate(ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c)
         {
@@ -937,9 +871,9 @@ namespace ems_app.modules.military
                     }
                     else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                     {
-                        divDocUpload.Style.Add("color", "yellow");
+                        divDocUpload.Style.Add("color", "orange");
                         divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "Warning: Please note that Student Credit Recommendations have been Successfully uploaded and saved. The student JST file was unable to be saved due to Personal Identification Information not being redacted. ");
+                        divDocUpload.Attributes.Add("title", "Warning: Please note that Student Credit Recommendations have been Successfully uploaded and saved. The student JST file was unable to be saved due to Personal Identification Information not being redacted or multiple veteran's information on the PDF.. ");
                     }
                     else
                     {
@@ -1022,7 +956,7 @@ namespace ems_app.modules.military
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
         }
 
-        //BATCH UPLAOD
+        //BATCH UPLOAD
         public static int CheckVeteranExists(string first_name, string last_name,  int college_id)
         {
             int result = 0;
@@ -1258,7 +1192,23 @@ namespace ems_app.modules.military
             sqlVeteran.DataBind();
         }
 
-		protected void rsChange_CheckedChanged(object sender, EventArgs e)
+        protected void ddlLearningMode_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RadComboBox ddl = (RadComboBox)sender;
+            string selectedValue = ddl.SelectedValue;
+
+            if (selectedValue == "%") // If "All" is selected
+            {
+                hfLearningMode.Value = string.Empty;
+            }
+            else
+            {
+                hfLearningMode.Value = selectedValue;
+            }
+            sqlVeteran.DataBind();
+        }
+
+        protected void rsChange_CheckedChanged(object sender, EventArgs e)
         {
             RadSwitch changedSwitch = (RadSwitch)sender;
             string switchId = changedSwitch.ID;

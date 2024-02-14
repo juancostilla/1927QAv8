@@ -204,6 +204,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadLabel rlCPLStatus;
 
         /// <summary>
+        /// rlLearningMode control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlLearningMode;
+
+        /// <summary>
         /// rlID control.
         /// </summary>
         /// <remarks>
