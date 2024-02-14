@@ -264,12 +264,6 @@ namespace ems_app.modules.military
                                     ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
 
-                                    //TEMPORARY - set jstLooksGood to false if multiple transcripts in PDF
-                                    if (pdfreader.TranscriptCount > 1)
-                                    {
-                                        jstLooksGood = false;
-                                    }
-
                                     foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
                                     { 
                                         // save records, parse images but collect names of veterans with image JST's
@@ -296,19 +290,101 @@ namespace ems_app.modules.military
 
                                             JstProcessCount += 1;
                                             veteransSuccessful.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+
+                                            if (jstLooksGood)   // save JST
+                                            {
+                                                using (Stream stream = uploadedFile.InputStream)
+                                                {
+                                                    byte[] fileByes;
+                                                    Stream outStream;
+                                                    // Load the credit recs into a string List<> once for faster lookups
+                                                    // and to pass into TelerikPDF without needing a reference to our entities
+                                                    List<string> creditRecommendations = new List<string>();
+
+                                                    foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
+                                                    {
+                                                        foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
+                                                        {
+                                                            creditRecommendations.Add(rec.Criteria);
+                                                        }
+                                                    }
+
+                                                    if (pdf.ProcessStreamAndSave(stream, creditRecommendations, veteran.JSTFirstPage, veteran.JSTLastPage))
+                                                    {
+                                                        outStream = pdf.OutputStream;
+                                                        fileByes = new byte[outStream.Length];
+                                                    }
+                                                    else
+                                                    {
+                                                        outStream = stream;
+                                                        fileByes = new byte[stream.Length];
+                                                    }
+
+                                                    string fileName;
+                                                    if (pdfreader.TranscriptCount > 1)
+                                                    {
+                                                        fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}{uploadedFile.GetExtension()}";
+                                                    }
+                                                    else
+                                                    {
+                                                        fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
+                                                    }
+
+                                                    outStream.Position = 0;
+                                                    outStream.Read(fileByes, 0, fileByes.Length);
+                                                    // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                    //stream.Position = 0;
+                                                    //stream.Read(fileByes, 0, fileByes.Length);
+                                                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                    {
+                                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
+                                                                                " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                        conn.Open();
+                                                        cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                        cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                        cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                        cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                        //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                        cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
+                                                        cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+
+                                                        try
+                                                        {
+                                                            if (conn.State == ConnectionState.Open)
+                                                            {
+                                                                conn.Close();
+                                                            }
+                                                            conn.Open();
+                                                            if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
+                                                            {
+                                                                int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
+                                                                JstUploadCount += 1;
+                                                            }
+                                                            else
+                                                            {
+                                                                exist = true;
+                                                            }
+                                                        }
+                                                        catch (Exception ex)
+                                                        {
+
+                                                        }
+                                                        conn.Close();
+
+                                                    }
+                                                }
+
+                                            }
+
                                         }
                                         else
                                         {
                                             JstErrorCount += 1;
                                             veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage);
                                         }
-                                        vetIndex++;
+
+                                            vetIndex++;
                                     }
-
-
-
-
-
 
                                 }
                                 catch (Exception ex)
@@ -319,79 +395,6 @@ namespace ems_app.modules.military
                                 }
                             }
                         }
-                        if (jstLooksGood)
-                        {
-                            using (Stream stream = uploadedFile.InputStream)
-                            {
-                                byte[] fileByes;
-                                Stream outStream;
-                                // Load the credit recs into a string List<> once for faster lookups
-                                // and to pass into TelerikPDF without needing a reference to our entities
-                                List<string> creditRecommendations = new List<string>();
-                                foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
-                                {
-                                    foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
-                                    {
-                                        creditRecommendations.Add(rec.Criteria);
-                                    }
-                                }
-                                if (pdf.ProcessStreamAndSave(stream, creditRecommendations))
-                                {
-                                    outStream = pdf.OutputStream;
-                                    fileByes = new byte[outStream.Length];
-                                }
-                                else
-                                {
-                                    outStream = stream;
-                                    fileByes = new byte[stream.Length];
-                                }
-                                //byte[] fileByes = new byte[stream.Length];
-                                /////////
-
-                                outStream.Position = 0;
-                                outStream.Read(fileByes, 0, fileByes.Length);
-                                // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
-                                //stream.Position = 0;
-                                //stream.Read(fileByes, 0, fileByes.Length);
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                         " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
-                                    conn.Open();
-                                    cmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
-                                    cmd.Parameters.AddWithValue("@FileDescription", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
-                                    cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
-                                    cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
-                                    //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                                    cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
-                                    cmd.Parameters.AddWithValue("@Field", "student_joint_services");
-
-                                    try
-                                    {
-                                        if (conn.State == ConnectionState.Open)
-                                        {
-                                            conn.Close();
-                                        }
-                                        conn.Open();
-                                        if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, uploadedFile.FileName.Replace(",", "_").Replace(";", "_"), uploadedFile.FileName.Replace(",", "_").Replace(";", "_")) == 0)
-                                        {
-                                            int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-                                            JstUploadCount += 1;
-                                        }
-                                        else
-                                        {
-                                            exist = true;
-                                        }
-                                    }
-                                    catch (Exception ex)
-                                    {
-
-                                    }
-                                    conn.Close();
-                                }
-                            }
-                        }
-
                     }
 
 
@@ -401,20 +404,8 @@ namespace ems_app.modules.military
 
                     if (JstProcessCount > 0)
                     {
-
-
                         rnStudentIntake.Text = $" <strong> {JstProcessCount.ToString()} JST File information was loaded successfully.</strong><br/>" +
-
-
-
-
-
-
-
                         $"{string.Join(";<br/> ", veteransSuccessful)}";
-
-
-
                     }
 
                     if (JstErrorCount > 0)
@@ -490,10 +481,8 @@ namespace ems_app.modules.military
                     {
                         rnStudentIntake.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>" +
                         $"{string.Join(";<br/> ", veteransWithMultipleJSTs)}" + $"<br/>";
-                        rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>The JST's were not saved due to the shared information.</li>";
-                        rnStudentIntake.Text += $" <li>Please upload one Official JST PDF per Student Veteran.</li></ul>";
+                        rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>The JST's were split and saved to each veterans profile.</li></ul>";
                         rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-
                     }
 
                     if (JstProcessCount > 0)

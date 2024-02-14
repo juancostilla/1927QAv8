@@ -41,6 +41,8 @@ namespace ITPI.JSTranscriptPDFReader.Entities
         public string Rank { get; set; }
         public int? LevelID { get; set; }
         public string Status { get; set; }
+        public int JSTFirstPage { get; set; }
+        public int JSTLastPage { get; set; }
     }
 
 }
