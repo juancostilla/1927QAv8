@@ -80,6 +80,13 @@ namespace ems_app.modules.military
         }
 
         #region STUDENT STATUS INFORMATION
+        private void IsInvalidPDF() {
+            divDocUpload.Style.Add("color", "orange");
+            divDocUpload.Style.Add("padding-top", "10px");
+            RemoveCssClass(DocUploadIcon, "fa-check-circle");
+            DocUploadIcon.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            divDocUpload.Attributes.Add("title", "Image file uploaded");
+        }
         private void GetStatusStudent()
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -95,7 +102,7 @@ namespace ems_app.modules.military
 
                 DataTable dt = new DataTable();
                 adapter.Fill(dt);
-
+                
                 if (dt.Rows.Count > 0)
                 {
 					DataRow dr = dt.Rows[0];
@@ -103,10 +110,7 @@ namespace ems_app.modules.military
                     {
                         if (dr["IsValidPDFFormat"].ToString() == "False")
                         {
-                            divDocUpload.Style.Add("color", "yellow");
-                            RemoveCssClass(divDocUpload, "fa-check-circle");
-                            divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                            divDocUpload.Attributes.Add("title", "Image file uploaded");
+                            IsInvalidPDF();
                         }
                         else if (dr["NeedsFurtherReview"].ToString() == "True")
                         {
@@ -130,7 +134,13 @@ namespace ems_app.modules.military
                     }
                     else
                     {
-                        divDocUpload.Style.Add("color", "black");
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            IsInvalidPDF();
+                        }
+                        else {
+                            divDocUpload.Style.Add("color", "black");
+                        }                       
                     }
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
 

@@ -176,12 +176,13 @@ namespace ems_app.modules.users
                     foreach (DataRow row in dt.Rows)
                     {
                         decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
-                        siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+                        //siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+                        siteName = HttpContext.Current.Request.Url.Host;
                         //_body = "Your Username is: " + dt.Rows[0].ItemArray[0].ToString().Trim() + "<br /> Your Password is: " + decryptedPwd + "<br /> <a href='" + siteName + "/modules/security/Login.aspx'>Click here to Sign into MAP";
                         _body += $"<p>College : {row["College"].ToString().Trim()}</p><p>Role : {row["RoleName"].ToString().Trim()}</p><p>Username : {row["UserName"].ToString().Trim()}</p><p>Password : {decryptedPwd}</p>";
                     }
                 }
-                _body += "<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP";
+                _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
                 return _body;
             }
         }

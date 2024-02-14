@@ -871,7 +871,7 @@ namespace ems_app.modules.military
                     }
                     else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                     {
-                        divDocUpload.Style.Add("color", "yellow");
+                        divDocUpload.Style.Add("color", "orange");
                         divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
                         divDocUpload.Attributes.Add("title", "Warning: Please note that Student Credit Recommendations have been Successfully uploaded and saved. The student JST file was unable to be saved due to Personal Identification Information not being redacted or multiple veteran's information on the PDF.. ");
                     }
