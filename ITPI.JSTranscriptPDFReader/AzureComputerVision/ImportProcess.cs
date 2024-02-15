@@ -128,7 +128,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             PdfElement lastElem = new PdfElement(new double?[] { 999, 9, 9, 9, 9, 9, 9, 9 }, "");
 
             DateTime dtCheck;
-            int intCheck;
+            int pageNumber = 0;
 
             PdfElement pdfElem;
             List<PdfElement> pdfLine = new List<PdfElement>();
@@ -144,6 +144,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
             foreach (ReadResult page in textUrlFileResults)
             {
+                pageNumber++;
                 //sort each page by line top down. sometimes it comes back in the wrong order, affecting the building of the lines`
                 IList<Line> srt = page.Lines;
 
@@ -176,7 +177,10 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             InfoLine = new List<List<PdfElement>>();
                             MilitaryCourseLine = new List<List<PdfElement>>();
                             SummaryLine = new List<List<PdfElement>>();
+                            if (TranscriptCount > 1) CurrentVeteran.JSTLastPage = pageNumber - 1;
                             CurrentVeteran = new Veteran();
+                            CurrentVeteran.JSTFirstPage = pageNumber;
+                            CurrentVeteran.JSTLastPage = 0;
                             break;
                         
                         case "military courses":
@@ -329,7 +333,8 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 }
             }
 
-
+            if (CurrentVeteran.JSTLastPage == 0)
+                CurrentVeteran.JSTLastPage = pageNumber;
 
             PdfToVeteranEntities pdfToVet = new PdfToVeteranEntities(CurrentVeterans, InfoLines, MilitaryCourseLines, SummaryLines);
 

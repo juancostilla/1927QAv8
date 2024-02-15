@@ -132,6 +132,22 @@ namespace TelerikPDF
             return this.ErrorMessage == "";
         }
 
+        public bool ProcessStreamAndSave(Stream fileStream, List<string> creditRecommendations, int firstPage, int lastPage)
+        {
+            this.ErrorMessage = "";
+            this.InputStream = fileStream;
+
+            OpenDocumentFromStream();
+
+            if (ErrorMessage == "")
+                PrepareDoc(creditRecommendations, firstPage, lastPage);
+
+            if (ErrorMessage == "")
+                PrepareOutputStream(firstPage, lastPage);
+
+            return this.ErrorMessage == "";
+        }
+
         public Boolean ProcessFileAndSave(string filePath, string resultFolder, List<string> creditRecommendations)
         {
             this.FilePath = filePath;
@@ -183,6 +199,7 @@ namespace TelerikPDF
             var provider = new PdfFormatProvider();
             try
             {
+
                 var x = provider.Export(this.PdfDocument);
                 this.OutputStream = new MemoryStream(x);
                  
@@ -193,6 +210,28 @@ namespace TelerikPDF
             }
         }
 
+        private void PrepareOutputStream(int firstPage, int lastPage)
+        {
+            var provider = new PdfFormatProvider();
+            try
+            {
+                RadFixedDocument outputDocument = new RadFixedDocument();
+                RadFixedPage page;
+                for (int i = 0; i < lastPage - firstPage + 1; i++)
+                {
+                    page = this.PdfDocument.Pages[firstPage - 1];
+                    this.PdfDocument.Pages.Remove(page);
+                    outputDocument.Pages.Add(page);
+                }
+                var x = provider.Export(outputDocument);
+                this.OutputStream = new MemoryStream(x);
+
+            }
+            catch (Exception ex)
+            {
+                this.ErrorMessage = string.Format("Error writing stream: {0}", ex.Message);
+            }
+        }
         private void WriteFile()
         {
             var provider = new PdfFormatProvider();
@@ -207,6 +246,61 @@ namespace TelerikPDF
             }
         }
 
+        private void PrepareDoc(List<string> creditRecommendations, int firstPage, int lastPage)
+        {
+            var provider = new PdfFormatProvider();
+            List<Annotation> widgetsToremove = new List<Annotation>();
+
+            this.SSN = "";
+
+            var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
+
+            try
+            {
+                for (int i = firstPage - 1; i < lastPage; i++)
+                {
+                    RadFixedPage page = this.PdfDocument.Pages[i];
+                    //foreach (var page in this.PdfDocument.Pages)
+                    //{
+                    foreach (var item in page.Content.ToList())
+                    {
+                        TextFragment fragment = item as TextFragment;
+                        if (fragment != null)
+                        {
+                            if (DebugMode)
+                            {
+                                Console.WriteLine(string.Format("{0}   {1} {2}", fragment.Text,
+                                    fragment.Position.Matrix.OffsetY.ToString(), fragment.Position.Matrix.OffsetX.ToString()));
+                            }
+
+                            // Look for SSN format
+                            if (myRegex.Match(fragment.Text.Trim()).ToString().Length > 0)
+                            {
+                                if (this.SSN == "")
+                                {
+                                    this.SSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                                }
+                                // Redact this one
+                                fragment.Text = this.SSNMask;
+
+                            }
+                            else if (fragment.Text.ToString().ToLower() == "date of birth:")
+                            {
+                                DrawRectagle(page, fragment);
+                            }
+
+                            MarkCreditRec(page, fragment, creditRecommendations);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                this.ErrorMessage = string.Format("Error in PDF file format: {0}", ex.Message);
+            }
+        }
+        
+        
         private void PrepareDoc(List<string> creditRecommendations)
         {
             var provider = new PdfFormatProvider();
