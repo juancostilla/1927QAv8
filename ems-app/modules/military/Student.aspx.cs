@@ -2359,6 +2359,12 @@ namespace ems_app.modules.military
             rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
         }
+        protected void btnDeleteMAPExhibit_Click(object sender, EventArgs e)
+        {
+            DeleteVeteranMAPExhibit(hfDeleteId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            rgMilitaryCredits.Rebind();
+            rgVeteranOccupations.Rebind();
+        }
         protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -2375,7 +2381,21 @@ namespace ems_app.modules.military
                 }
             }
         }
-
+        protected void DeleteVeteranMAPExhibit(string id, string college_id, string veteran_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteVeteranMAPExhibit", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
         protected void btnAdjustCredit_Click(object sender, EventArgs e)
         {
             string ids = hfIDCreditRecomendationsAdjust.Value;
