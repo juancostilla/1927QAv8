@@ -68,8 +68,17 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         name = line[1].PdfText.Split(' ');
                         if (name.Length > 0)
                         {
+                            if (name.Count() == 3)
+                            { 
                             CurrentVeterans[vetIndex].LastName = name[0].Replace(",", "");
                             CurrentVeterans[vetIndex].FirstName = name[1];
+                            CurrentVeterans[vetIndex].MiddleName = name[2];
+                            }
+                            else
+                            {
+                                CurrentVeterans[vetIndex].LastName = name[0].Replace(",", "");
+                                CurrentVeterans[vetIndex].FirstName = name[1];
+                            }
                         }
 
                         if (line.Count == 3)
