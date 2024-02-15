@@ -360,6 +360,3 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/ems-app/web.config
-/ems-app/web.Debug.config
-/ems-app/web.Release.config
