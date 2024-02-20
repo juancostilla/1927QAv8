@@ -43,7 +43,7 @@ namespace ems_app.modules.military
                 //Session["_CreditRecommendation"] = string.Empty;
                 ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
                 ucUploadStudents.DeleteAndReplaceWarning = false;
-                pnlUpload.Style["Display"] = "none";
+                pnlUpload.Style["display"] = "none";
                 rbCloseUpload.Visible = false;
             } 
         }
@@ -499,6 +499,7 @@ namespace ems_app.modules.military
                     rgCreditRecommendations.Rebind();
                     rnStudentIntake.Show();
                 }
+                loadingDiv.Style["display"] = "none";
 
             }
             catch (Exception ex)
@@ -1152,15 +1153,16 @@ namespace ems_app.modules.military
 
         protected void rbUpload_Click(object sender, EventArgs e)
         {
-            pnlUpload.Style["Display"] = "block";
+            pnlUpload.Style["display"] = "block";
             rbCloseUpload.Visible = true;
+            ucUploadStudents.ShowPanel = true;
             //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
 
         protected void rbCloseUpload_Click(object sender, EventArgs e)
         {
-            pnlUpload.Style["Display"] = "none";
+            pnlUpload.Style["display"] = "none";
             rbCloseUpload.Visible = false;
         }
         //BATCH UPLOAD

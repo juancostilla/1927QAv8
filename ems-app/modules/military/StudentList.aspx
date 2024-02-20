@@ -105,7 +105,7 @@
                     <div class="row">
                         <div class="col-9">
                             <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload CPL Docs"  Font-Bold="true"
-                                 OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" 
+                                 OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded" 
                                 MultipleFileSelection="Automatic" Width="530px" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
                             <p style="font-weight: bold; font-size:14px; margin-bottom:0px">Don't have CPL documentation?</p>
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
@@ -120,6 +120,9 @@
                                     </ToggleStates>
                                 </telerik:RadSwitch>
                         </div>
+                    </div>
+                    <div id="loadingDiv" class="loadingDiv" runat="server" style="display:none;">
+                        <img src="../../Common/images/hb.gif" height="95" width="340" />
                     </div>
                     <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
                         <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
@@ -471,8 +474,15 @@ SA:  Standarized Assessment	" >
 
             $(".complete").show();								  
         }
-		function OnClientFileUploaded(sender, args) {
+        function OnClientFileUploaded(sender, args) {
             $('#btnComple').trigger('click') ;
+        }
+        function OnClientFilesUploaded(sender, args) {
+            var elements = document.getElementsByClassName("loadingDiv");
+            if (elements.length > 0) {
+                var div = elements[0]; // Assuming there's only one element with the class "loadingDiv"
+                div.style.display = 'block';
+            } 
         }
     </script>
 </asp:Content>
