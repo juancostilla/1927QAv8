@@ -589,8 +589,6 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
-        //Refresh page of focus to view recent changes after openning articulations on new window tabs
-        //window.onblur = function () { window.onfocus = function () { location.reload(true) } };
 
         // Get all elements with "ARTICULATIONS WITHOUT CREDIT RECOMMENDATIONS" and change the font color to red
         var elements = document.querySelectorAll(".rgGroupHeader");
@@ -599,10 +597,6 @@
             if (child.textContent.indexOf("ARTICULATIONS WITHOUT CREDIT RECOMMENDATIONS") !== -1) {
                 element.style.color = "red";
             }
-        });
-
-        window.addEventListener('focus', function () {
-            location.reload();
         });
 
         window.addEventListener('load',
