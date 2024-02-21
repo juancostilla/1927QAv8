@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -42,7 +43,8 @@ namespace ems_app.modules.popups
                             if (art.ArticulationStatus != 2)
                             {
                                 norco_db.DontArticulate(art.ArticulationID, art.ArticulationType, Convert.ToInt32(Session["UserID"]));
-                                norco_db.UpdateArticulationNotes(art.id, rtbNotes.Text);
+                                //norco_db.UpdateArticulationNotes(art.id, rtbNotes.Text);
+                                Controllers.Articulation.UpdateArticulationNotes(art.id, rtbNotes.Text, "");
                             }
                         }
                     }

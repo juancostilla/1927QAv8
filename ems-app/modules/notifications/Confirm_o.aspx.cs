@@ -502,7 +502,8 @@ namespace ems_app.modules.notifications
                         NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
                         break;
                     case "Deny":
-                        ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
+                        //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
+                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
                         break;
                     default:
                         break;
