@@ -137,11 +137,11 @@ namespace ems_app
                                                             }
                                                             else
                                                             {
-                                                               if ((string)reader["ActionTaken"] != "Denied")
-                                                                {
+                                                               //if ((string)reader["ActionTaken"] != "Denied")
+                                                                //{
                                                                     int cpi = (int)reader["CriteriaPackageID"];
                                                                     html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
-                                                                }
+                                                                //}
                                                         }
 
                                                             if ((string)reader["ActionTaken"] == "CriteriaPackage")
