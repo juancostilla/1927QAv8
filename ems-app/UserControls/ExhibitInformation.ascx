@@ -291,5 +291,13 @@
             editedRow = eventArgs.get_itemIndexHierarchical();
             $find("<%= rgRubricItems.ClientID %>").get_masterTableView().editItem(editedRow);
         }
+        document.addEventListener('DOMContentLoaded', function () {
+            var elements = document.querySelectorAll('.courseDetails');
 
+            elements.forEach(function (element) {
+                var html = element.innerHTML;
+                var newHtml = html.replace(/Ace\s?ID:?/gi, 'ID:');
+                element.innerHTML = newHtml;
+            });
+        });
     </script>

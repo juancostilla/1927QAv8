@@ -54,9 +54,7 @@ namespace ems_app.UserControls
                     rgCPLExhibitDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
                     rgCPLExhibitDocs.MasterTableView.GetColumn("DeleteColumn").Display = false;
                     rgCPLExhibitDocs.MasterTableView.EditMode = GridEditMode.InPlace;
-                    divUpload.Disabled = false;
-                    AsyncUpload1.Enabled = false;
-                    btnComple.Enabled = false;
+                    divUpload.Visible = false;
                 }
             }
         }

@@ -241,14 +241,7 @@
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
-                       SelectCommand="SELECT EX.ID AS Id, 
-	                                            c.college + ' / ' + EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber AS Title
-                                          FROM ACEExhibit AS EX 
-                                          LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID 
-                                          LEFT OUTER JOIN VeteranOccupation AS VO ON VO.AceID = EX.AceID
-                                          INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid
-                                          WHERE (VC.VeteranId = @VeteranId OR VO.VeteranId = @VeteranId)
-                                          AND (VC.CollegeId = @CollegeId OR VO.CollegeId = @CollegeId) AND EX.SOURCEID = 4 and EX.Status = 0"
+                       SelectCommand="SELECT EX.ID AS Id, c.college + ' / ' + EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber AS Title FROM ACEExhibit AS EX LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid WHERE VC.VeteranId = @VeteranId AND VC.CollegeId = @CollegeId AND EX.SOURCEID = 4 and EX.Status = 0"
                         DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
@@ -273,7 +266,7 @@
                                 </telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">
                                     <ItemTemplate>
-                                        <div class="btn btn-primary" onclick="ShowConfirmDeletedExhibits('<%#Eval("Id") %>', '' )"><i class="fa fa-trash" aria-hidden="true"></i> </div>
+                                        <div class="btn btn-primary" onclick="ShowConfirmDeleteMAPExhibits('<%#Eval("Id") %>', '' )"><i class="fa fa-trash" aria-hidden="true"></i> </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
                             </Columns>
@@ -418,6 +411,25 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDeleteMAPExhibits" runat="server" Title="Delete confirmation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h4>Are you sure you want to remove this record?</h4>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnDeleteMAPExhibit" runat="server" Text="Yes" OnClick="btnDeleteMAPExhibit_Click" ></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="RadButton3" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmMAPExhibit" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>            
             <telerik:RadWindow RenderMode="Lightweight" ID="modalAdjustCredit" runat="server" Title="Add / Edit Adjust Credit Recomendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
@@ -1410,6 +1422,16 @@
             });
         });
 
+        function ShowConfirmDeleteMAPExhibits(id) {
+            $('#hfDeleteId').val(id);
+            var wnd = $find("<%= modalConfirmDeleteMAPExhibits.ClientID %>");
+            wnd.show();
+        }
+        function CancelModalConfirmMAPExhibit() {
+            var wnd = $find("<%= modalConfirmDeleteMAPExhibits.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
 
     </script>
 </asp:Content>

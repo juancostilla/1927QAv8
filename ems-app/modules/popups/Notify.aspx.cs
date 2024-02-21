@@ -1265,7 +1265,7 @@ namespace ems_app.modules.popups
             GridDataItem itemDetail = e.Item as GridDataItem;
             if (e.CommandName == "EditNotes")
             {
-                showAssignOccupationArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), true, Convert.ToInt32(itemDetail["ExhibitID"].Text));
+                showAssignOccupationArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), false, Convert.ToInt32(itemDetail["ExhibitID"].Text));
             }
             
         }

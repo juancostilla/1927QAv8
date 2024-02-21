@@ -15,6 +15,8 @@
     html .RadUpload_Material .ruSelectWrap .ruBrowse {
         margin:0px !important;
         padding: 8px 66px !important;
+        display: flex;            /* User Story 707: Center the text on the "button". */
+        justify-content: center;  /* User Story 707: Center the text on the "button". */
     }
 </style>
 <asp:Panel runat="server" ID="pnlSuccess" CssClass="alert alert-success"><pre style="white-space:pre-wrap"><asp:Label ID="lblSuccessMessage" runat="server"></asp:Label></pre></asp:Panel>

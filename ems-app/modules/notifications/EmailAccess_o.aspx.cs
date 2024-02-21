@@ -108,14 +108,15 @@ namespace ems_app.modules.notifications
                 }
                 else
                 {
-                    //if (authUser == -1)
-                    //{
-                    //    //Login1.FailureText = Resources.Messages.InvalidCredentials;
-                    //}
-                    //else
-                    //{
-                    //    //Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
-                    //}
+                    if (authUser == -1)
+                    {
+                        //Login1.FailureText = Resources.Messages.InvalidCredentials;
+                        FailureText.Text = "<h3 class='d-flex justify-content-start' style='font-weight:normal;color:darkblue !important;'>This link has expired, please log into MAP below</h3>";
+                    }
+                    else
+                    {
+                        //Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
+                    }
                 }
 
 
@@ -166,67 +167,21 @@ namespace ems_app.modules.notifications
             return clearText;
         }
 
-        protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
-        {
-            ////var authUser = norco_db.ValidateUser(Login1.UserName,  GlobalUtil.Encrypt(Login1.Password));
-            //var authUser = CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
-            //if (authUser == 1)
-            //{
-            //    //User Information
-            //    var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-            //    foreach (GetUserDataByUserNameResult p in userData)
-            //    {
-            //        Session["UserID"] = p.UserID;
-            //        Session["LastName"] = p.LastName;
-            //        Session["FirstName"] = p.FirstName;
-            //        Session["UserName"] = p.UserName;
-            //        Session["CollegeID"] = p.CollegeID;
-            //        Session["College"] = p.College;
-            //        Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
-            //        Session["RoleID"] = p.RoleID;
-            //        Session["RoleName"] = p.RoleName;
-            //        Session["StyleSheet"] = p.StyleSheet;
-            //        Session["isAdministrator"] = p.isAdministrator;
-            //        Session["reviewArticulations"] = p.reviewArticulations;
-            //        Session["isArticulationOfficer"] = p.isArticulationOfficer;
-            //        Session["PendingDataIntake"] = p.PendingDataIntake;
-            //        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-            //        Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
-            //        Session["CollegeLogo"] = p.CollegeLogo;
-            //        Session["OnBoarding"] = p.Welcome.ToString();
-            //        Session["SuperUser"] = p.SuperUser ?? false;
-            //        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
-            //        Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
-            //        Session["SystemNotificationUpdate"] = true;
-            //        Session["SystemNotificationAlert"] = true;
-            //    }
-            //    // 04-30-23
-            //    //if (Session["UserID"].ToString() != "1")
-            //    //{
-            //    //    Response.Redirect("~/Down.htm");
-            //    //};
-            //    if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-            //    {
-            //        FormsAuthentication.SetAuthCookie(Login1.UserName, false);
-            //        Response.Redirect("~/modules/dashboard/SuperUser.aspx");
-            //    }
-            //    else
-            //    {
-            //        FormsAuthentication.RedirectFromLoginPage(Login1.UserName, false);
-            //    }
-                
-            //}
-            //else
-            //{
-            //    if (authUser == -1)
-            //    {
-            //        Login1.FailureText = Resources.Messages.InvalidCredentials;
-            //    } else {
-            //        Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
-            //    }
-            //}
-        }
+        //protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
+        //{
+        //    string url = "";
+        //    string host = GlobalUtil.GetDatabaseSetting("SiteName");
+        //    url = $"{host}/modules/security/Login.aspx";
+        //    Response.Redirect("LoginPage.aspx");            
+        //}
 
+        protected void Login_Click(object sender, EventArgs e)
+        {
+            string href = "";
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
+            href = $"{host}/modules/security/Login.aspx";
+            Response.Redirect(href);
+        }
 
         protected void btnSend_Click(object sender, EventArgs e)
         {
@@ -288,6 +243,7 @@ namespace ems_app.modules.notifications
                 return _body;
             }
         }
+        ////////////////////////////////////// mycoments
 
         //protected void btnCancel_Click(object sender, EventArgs e)
         //{
@@ -315,6 +271,8 @@ namespace ems_app.modules.notifications
         //    divNewUser.Visible = false;
         //    lblUserMessage.Text = "";
         //}
+
+        ////////////////////////////////////// mycoments
 
         protected void btnRequestUser_Click(object sender, EventArgs e)
         {

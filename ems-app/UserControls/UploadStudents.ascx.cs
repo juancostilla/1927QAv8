@@ -17,7 +17,7 @@ namespace ems_app.UserControls
             pnlError.Visible = false;
             pnlWarning.Visible = false;
             pnlSuccess.Visible = false;
-
+            pnlUpload.Style["display"] = "block";
             //rauUploadFile.OnClientFileUploaded = "function(button, args){enableSubmitButton_" + this.ClientID + "(button, args, '" + btnSubmitUpload.ClientID + "');}";
             // set the async postback timeout to 60 minutes in case uploading the file takes a long time
             var rsm = (RadScriptManager)Page.Master.FindControl("RadScriptManager1");
@@ -90,10 +90,21 @@ namespace ems_app.UserControls
             }
         }
 
+        public bool ShowPanel
+        {
+            get
+            {
+                return pnlUpload.Visible;
+            }
+            set
+            {
+                pnlUpload.Visible = value;
+            }
+        }
+
         protected void radUpload_CheckedChanged(object sender, EventArgs e)
         {
             pnlEdit.Visible = false;
-            pnlUpload.Visible = true;
         }
 
         private bool ValidateHeaders(string[] headerCells, string[] headerColumnNames)
@@ -275,7 +286,7 @@ namespace ems_app.UserControls
                     }
                     SuccessMessage = "Your upload has completed.";
                     File.Delete(csvPath);
-                    pnlUpload.Visible = false;
+                    pnlUpload.Style["display"] = "none";
                 }
                 catch (Exception ex)
                 {

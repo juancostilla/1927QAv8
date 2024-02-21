@@ -330,6 +330,7 @@
     <Content Include="Common\images\filtroreloj64x64.png" />
     <Content Include="Common\images\Firefox-logo.png" />
     <Content Include="Common\images\gestionar64x64.png" />
+    <Content Include="Common\images\hb.gif" />
     <Content Include="Common\images\icons\account_tree-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -6700,7 +6701,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
