@@ -483,32 +483,34 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             string version = "";
             string[] arr;
 
-            // The pdf parser pulls the ACEID / Version as "AR-1728-0194 V02" in the Military Course section
-            foreach (List<PdfElement> line in MilitaryCourseLines[vetIndex])
+            if (MilitaryCourseLines.Count > vetIndex)
             {
-                if (line.Count > 1)
+                // The pdf parser pulls the ACEID / Version as "AR-1728-0194 V02" in the Military Course section
+                foreach (List<PdfElement> line in MilitaryCourseLines[vetIndex])
                 {
-                    if (line[1].PdfText.StartsWith(aceID))
+                    if (line.Count > 1)
                     {
-                        arr = line[1].PdfText.ToUpper().Split(' ');
-                        if (arr.Length > 0)
+                        if (line[1].PdfText.StartsWith(aceID))
                         {
-                            foreach (string s in arr)
+                            arr = line[1].PdfText.ToUpper().Split(' ');
+                            if (arr.Length > 0)
                             {
-                                if (s.StartsWith("V"))
+                                foreach (string s in arr)
                                 {
-                                    version = s;
+                                    if (s.StartsWith("V"))
+                                    {
+                                        version = s;
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                else
-                {
-                    break;
+                    else
+                    {
+                        break;
+                    }
                 }
             }
-
 
             return version;
 
