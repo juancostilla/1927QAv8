@@ -457,7 +457,7 @@
                                     </div>
                                 </HeaderTemplate>
                                 <ContentTemplate>
-                        <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID" InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
+                        <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID " InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
                                 <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
@@ -610,16 +610,28 @@
                     window.close();
         }
         function OnRowClickCreditRecommendations(sender, eventArgs) {
-            editedRow = eventArgs.get_itemIndexHierarchical();
-            $find("<%= rgCreditRecommendations.ClientID %>").get_masterTableView().editItem(editedRow);
+            var hfCollegeID = document.getElementById('hfCollegeID');
+            var hfExhibitCollegeID = document.getElementById('hfExhibitCollegeID');
+            if (hfCollegeID.value === hfExhibitCollegeID.value) {
+                editedRow = eventArgs.get_itemIndexHierarchical();
+                $find("<%= rgCreditRecommendations.ClientID %>").get_masterTableView().editItem(editedRow);                
+            }
         }
         function OnRowClickEvidence(sender, eventArgs) {
-            editedRow = eventArgs.get_itemIndexHierarchical();
-            $find("<%= rgEvidenceCompetency.ClientID %>").get_masterTableView().editItem(editedRow);
+            var hfCollegeID = document.getElementById('hfCollegeID');
+            var hfExhibitCollegeID = document.getElementById('hfExhibitCollegeID');
+            if (hfCollegeID.value === hfExhibitCollegeID.value) {
+                editedRow = eventArgs.get_itemIndexHierarchical();
+                $find("<%= rgEvidenceCompetency.ClientID %>").get_masterTableView().editItem(editedRow);
+            }
         }
         function OnRowClickRubric(sender, eventArgs) {
-            editedRow = eventArgs.get_itemIndexHierarchical();
-            $find("<%= rgRubricItems.ClientID %>").get_masterTableView().editItem(editedRow);
+            var hfCollegeID = document.getElementById('hfCollegeID');
+            var hfExhibitCollegeID = document.getElementById('hfExhibitCollegeID');
+            if (hfCollegeID.value === hfExhibitCollegeID.value) {
+                editedRow = eventArgs.get_itemIndexHierarchical();
+                $find("<%= rgRubricItems.ClientID %>").get_masterTableView().editItem(editedRow);                
+            }
         }
 
     </script>

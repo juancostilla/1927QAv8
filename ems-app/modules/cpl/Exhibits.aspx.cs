@@ -47,6 +47,16 @@ namespace ems_app.modules.cpl
                             showReadOnly();
                             if (hfCollegeID.Value != hfExhibitCollegeID.Value)
                             {
+                                rcbCollaborative.Enabled = false;
+                                rtCollaborativeNotes.Enabled = false;
+                                rcbCPLType.Enabled = false;
+                                rcbModelLearning.Enabled = false;
+                                rcbStatus.Enabled = false;
+                                rtbTeamRevd.Enabled = false;
+                                rtUniformTitle.Enabled = false;
+                                rtStartDate.Enabled = false;
+                                rtEndDate.Enabled = false;
+                                rtEstimatedHours.Enabled = false;
                                 rtbNotes.Enabled = false;
                                 rtbRevisedBy.Enabled = false;
                                 rbUpdate.Enabled = false;
@@ -66,7 +76,7 @@ namespace ems_app.modules.cpl
                             }
                         }
                     }
-                    if (Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                    if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
                         ShowSuperUser();
                     }
