@@ -125,13 +125,6 @@ namespace ems_app.modules.military
 
                         //divDocUpload.Style.Add("color", "green");
                     }
-                    else if (dr["IsValidPDFFormat"].ToString() == "False")
-                    {
-                        divDocUpload.Style.Add("color", "yellow");
-                        RemoveCssClass(divDocUpload, "fa-check-circle");
-                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "Image file uploaded");
-                    }
                     else
                     {
                         if (dr["IsValidPDFFormat"].ToString() == "False")
