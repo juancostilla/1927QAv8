@@ -99,14 +99,22 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     {
                         ErrorMessage.Add("Couldn't find the Current Veteran's name.");
                     }
-                    else if (SummaryCourseLists[vetIndex].Count == 0)
+                    else if (SummaryCourseLists.Count > vetIndex)
+                    {
+                        if (SummaryCourseLists[vetIndex].Count == 0)
                         {
                             ErrorMessage.Add("Your JST doesn't contain a Summary section.");
                         }
+                        else
+                        {
+                            ErrorMessage.Add(string.Empty);
+                        }
+                    }
                     else
                     {
                         ErrorMessage.Add(string.Empty);
                     }
+                    vetIndex++;
                 }
             }
 
@@ -165,43 +173,49 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     System.Diagnostics.Debug.WriteLine(string.Format("----- {0} {1} {2}", pdfTest.TopPosition, pdfTest.LeftPosition, pdfTest.PdfText));
 
 
-                    switch (line.Text.ToLower())
+                    switch (line.Text)
                     {
-                        case "transcript":  //reset counters for next veteran
+                        case "TRANSCRIPT":  //reset counters for next veteran
                             TranscriptCount = TranscriptCount + 1;
                             militaryCoursesStarted = false;
                             militaryCoursesEnded = false;
                             summaryStarted = false;
                             summaryEnded = false;
                             vetLastName = "";
+                            if (TranscriptCount > 1)
+                            {
+                                CurrentVeteran.JSTLastPage = pageNumber - 1;
+                                InfoLines.Add(InfoLine);
+                                MilitaryCourseLines.Add(MilitaryCourseLine);
+                                SummaryLines.Add(SummaryLine);
+                                CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
+                            }
                             InfoLine = new List<List<PdfElement>>();
                             MilitaryCourseLine = new List<List<PdfElement>>();
                             SummaryLine = new List<List<PdfElement>>();
-                            if (TranscriptCount > 1) CurrentVeteran.JSTLastPage = pageNumber - 1;
                             CurrentVeteran = new Veteran();
                             CurrentVeteran.JSTFirstPage = pageNumber;
                             CurrentVeteran.JSTLastPage = 0;
                             break;
                         
-                        case "military courses":
+                        case "Military Courses":
                             militaryCoursesStarted = true;
-                            InfoLines.Add(InfoLine);
+                            //InfoLines.Add(InfoLine);
                             break;
-                        case "college level test scores":
-                        case "end of transcript":
-                        case "military experience":
-                        case "other learning experiences":
+                        case "Military Experience":
+                        case "College Level Test Scores":
+                        case "Other Learning Experiences":
+                        case "END OF TRANSCRIPT":
                             militaryCoursesEnded = true;
-
                             break;
-                        case "summary":
+                        case "SUMMARY":
                             summaryStarted = true;
-                            MilitaryCourseLines.Add(MilitaryCourseLine);
+                            //MilitaryCourseLines.Add(MilitaryCourseLine);
                             break;
-                        case "education":
+                        case "EDUCATION":
                             summaryEnded = true;
-                            SummaryLines.Add(SummaryLine);
-                            CurrentVeterans.Add(CurrentVeteran);
+                            //SummaryLines.Add(SummaryLine);
+                            //CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
                             break;
                         
                     }
@@ -334,7 +348,14 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
             }
 
             if (CurrentVeteran.JSTLastPage == 0)
+            {
                 CurrentVeteran.JSTLastPage = pageNumber;
+                InfoLines.Add(InfoLine);
+                MilitaryCourseLines.Add(MilitaryCourseLine);
+                SummaryLines.Add(SummaryLine);
+                CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
+            }
+                
 
             PdfToVeteranEntities pdfToVet = new PdfToVeteranEntities(CurrentVeterans, InfoLines, MilitaryCourseLines, SummaryLines);
 
