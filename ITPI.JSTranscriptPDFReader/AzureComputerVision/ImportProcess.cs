@@ -182,9 +182,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             summaryStarted = false;
                             summaryEnded = false;
                             vetLastName = "";
-                            InfoLine = new List<List<PdfElement>>();
-                            MilitaryCourseLine = new List<List<PdfElement>>();
-                            SummaryLine = new List<List<PdfElement>>();
                             if (TranscriptCount > 1)
                             {
                                 CurrentVeteran.JSTLastPage = pageNumber - 1;
@@ -193,6 +190,9 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                 SummaryLines.Add(SummaryLine);
                                 CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
                             }
+                            InfoLine = new List<List<PdfElement>>();
+                            MilitaryCourseLine = new List<List<PdfElement>>();
+                            SummaryLine = new List<List<PdfElement>>();
                             CurrentVeteran = new Veteran();
                             CurrentVeteran.JSTFirstPage = pageNumber;
                             CurrentVeteran.JSTLastPage = 0;
