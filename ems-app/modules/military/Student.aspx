@@ -804,7 +804,7 @@
                                             <span style="font-size: 1.2em;"><%# Eval("filename") %></span>
                                         </div>
                                         <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}')") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.7em; color:black"></i></asp:LinkButton>
+                                            <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}'); return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.7em; color:black"></i></asp:LinkButton>
                                         </div>
                                         <%--<div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}')") %>><i class="fa fa-eye" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
