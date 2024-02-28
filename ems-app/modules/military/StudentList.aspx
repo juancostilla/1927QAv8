@@ -106,7 +106,7 @@
                         <div class="col-9">
                             <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload CPL Docs"  Font-Bold="true"
                                  OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded" 
-                                MultipleFileSelection="Automatic" Width="530px" ToolTip="Click to choose file(s). Once chosen, select Complete Upload." />
+                                MultipleFileSelection="Automatic" Width="530px" ToolTip="" />
                             <p style="font-weight: bold; font-size:14px; margin-bottom:0px">Don't have CPL documentation?</p>
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
                         </div>
