@@ -646,7 +646,7 @@ namespace ems_app.modules.popups
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select CPA.PackageId from Articulation a inner join CriteriaPackageArticulation CPA ON a.id = CPA.ArticulationId WHERE a.id = {id_articulaction}";
+                    cmd.CommandText = $"select ISNULL(MAX(CPA.PackageId), 0) from Articulation a inner join CriteriaPackageArticulation CPA ON a.id = CPA.ArticulationId WHERE a.id = {id_articulaction}";
                     cpi = (int)cmd.ExecuteScalar();
                 }
                 finally
