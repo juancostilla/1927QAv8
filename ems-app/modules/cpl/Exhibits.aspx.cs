@@ -76,6 +76,10 @@ namespace ems_app.modules.cpl
                             }
                         }
                     }
+                    if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
+                    {
+                        divCPLStatus.Style["display"] = "block";
+                    }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
                         ShowSuperUser();
