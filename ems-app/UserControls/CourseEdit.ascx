@@ -30,7 +30,7 @@
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, cast(unit as decimal(18,2)) unit FROM tblLookupUnits where college_id = 1 ORDER BY cast(unit as decimal(18,2))" SelectCommandType="Text">
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlTopsCode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT topscode_id, Program_Title FROM tblTOPSCodeLookup WHERE college_id = @CollegeID ORDER BY Program_Title" SelectCommandType="Text">
+<asp:SqlDataSource ID="sqlTopsCode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT topscode_id, Program_Title FROM tblTOPSCodeLookup WHERE college_id = 1 ORDER BY Program_Title" SelectCommandType="Text">
     <SelectParameters>
         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
     </SelectParameters>
@@ -66,7 +66,7 @@ Show:
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Title" DataField="course_title" UniqueName="course_title" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="Title (CB02)" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridBoundColumn>
-            <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units 123" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
+            <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridDropDownColumn>
             <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
