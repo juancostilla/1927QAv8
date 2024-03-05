@@ -1250,5 +1250,10 @@ namespace ems_app.modules.military
                 }
             }
         }
+
+        protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 60;
+        }
     }
 }

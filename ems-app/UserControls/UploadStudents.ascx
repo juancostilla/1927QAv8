@@ -32,7 +32,8 @@
     <p>Sample File: <asp:HyperLink runat="server" ID="lnkSampleFile"><i class="fa fa-download" style="color:black !important;" title=" Click to download sample file"></i></asp:HyperLink></p>
     <div id="divUploadContainer" style="display:flex;">
         <div id="divAsyncUpload" class="float-start">
-            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauUploadFile" MultipleFileSelection="Disabled" AllowedFileExtensions="csv" ToolTip="Select the file to upload" AutoAddFileInputs="false" OnFileUploaded="rauUploadFile_FileUploaded" OnClientFileUploaded="OnClientFileUploadedBatchUpload">
+            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauUploadFile" MultipleFileSelection="Disabled" AllowedFileExtensions="csv" ToolTip="Select the file to upload" AutoAddFileInputs="false" OnFileUploaded="rauUploadFile_FileUploaded"   OnClientFileUploaded="OnClientFileUploadedBatchUpload">
+                <Localization Select="Select File" />
                 <FileFilters>
                     <telerik:FileFilter Description="CSV Files(csv)" Extensions="csv" />
                 </FileFilters>

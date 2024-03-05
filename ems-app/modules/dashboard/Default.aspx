@@ -566,13 +566,14 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                 </div>
-<%--                <telerik:RadNotification RenderMode="Lightweight" ID="rnDashboardNotification" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="230" Title="Veteran Outreach" EnableRoundedCorners="true" >
+                <telerik:RadNotification RenderMode="Lightweight" ID="rnDashboardNotification" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="230" Title="Veteran Outreach" EnableRoundedCorners="true" >
                 </telerik:RadNotification>
-                <telerik:RadNotification RenderMode="Lightweight" ID="rnFacultyUsers" runat="server" Title="NOTICE" TitleIcon="info"
+               <!-- User Story 769: Prevent the window from populating.
+                   <telerik:RadNotification RenderMode="Lightweight" ID="rnFacultyUsers" runat="server" Title="NOTICE" TitleIcon="info"
                     VisibleOnPageLoad="false" AutoCloseDelay="0" ShowCloseButton="true" 
                     Position="Center" Height="200" Width="550"
                     EnableRoundedCorners="true" EnableShadow="true">
-                    <ContentTemplate>
+                    <ContentTemplate>                                                       
                         <div class="mt-4 mb-3 d-flex justify-content-center">
                             <p>One or more faculty members have no assigned subjects. Would you like to assign faculty subjects now?</p>
                         </div>
@@ -581,7 +582,8 @@
                             <telerik:RadButton ID="btnOk" runat="server" AutoPostBack="false" Text="Not Now" OnClientClicked="OnClientClicked" ></telerik:RadButton>
                         </div>
                     </ContentTemplate>
-                </telerik:RadNotification>--%> 
+                </telerik:RadNotification> 
+                 -->
             </div> 
         </div>
     </telerik:RadAjaxPanel>
@@ -680,9 +682,10 @@
         function refreshInProcess() {
             location.reload(true);
         }
-<%--        function OnClientClicked(sender, args) {
-            var notification = $find("<%=rnFacultyUsers.ClientID %>");  It was requested that the pop up notification be disabled, DevOps User Story 769.
-            notification._close(true);
-        }--%>
+       //DevOps User Story 769: It was requested that the pop up notification be disabled.
+       //function OnClientClicked(sender, args) {
+       //     var notification = $find("<%=rnFacultyUsers.ClientID %>");  
+       //     notification._close(true);
+       // }
     </script>
 </asp:Content>

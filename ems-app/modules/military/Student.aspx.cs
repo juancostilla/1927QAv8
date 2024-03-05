@@ -1422,9 +1422,21 @@ namespace ems_app.modules.military
                         }
                     }
                 }
+                Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["Elective"].Text == "1")
                 {
                     dataBoundItem.BackColor = Color.LightCyan;
+                    var item1 = ddlAction.FindItemByText("Not Applicable (NA)");
+                    var item2 = ddlAction.FindItemByText("Combine CRs");
+                    if (item1 != null)
+                    {
+                        ddlAction.Items.Remove(item1);
+                    }
+                    if (item2 != null)
+                    {
+                        ddlAction.Items.Remove(item2);
+                    }
+
                 }
                 else
                 {
@@ -1438,7 +1450,7 @@ namespace ems_app.modules.military
                     dataBoundItem.BackColor = Color.Honeydew;
                 }
 
-                Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
+                
                 if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
                 {
                     var itemDefaultE = ddlAction.FindItemByText("Not Applicable (NA)");

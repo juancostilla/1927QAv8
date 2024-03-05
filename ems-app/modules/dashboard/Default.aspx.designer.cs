@@ -690,6 +690,42 @@ namespace ems_app
 		protected global::Telerik.Web.UI.RadGrid rgArticulationCourses;
 
 		/// <summary>
+		/// rnDashboardNotification control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::Telerik.Web.UI.RadNotification rnDashboardNotification;
+
+		/// <summary>
+		/// rnFacultyUsers control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::Telerik.Web.UI.RadNotification rnFacultyUsers;
+
+		/// <summary>
+		/// RadButton1 control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::Telerik.Web.UI.RadButton RadButton1;
+
+		/// <summary>
+		/// btnOk control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::Telerik.Web.UI.RadButton btnOk;
+
+		/// <summary>
 		/// RadAjaxLoadingPanel1 control.
 		/// </summary>
 		/// <remarks>
