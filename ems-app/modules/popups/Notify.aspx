@@ -160,7 +160,7 @@
                                 <Columns>
                                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="20px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false" ItemStyle-CssClass="row-buttons">
                                         <ItemTemplate>
-                                            <asp:LinkButton runat="server" ToolTip="View Articulation Details" CommandName="EditNotes" ID="btnEditNotes" Text='' CssClass="d-block">
+                                            <asp:LinkButton runat="server" ToolTip="View Articulation Details" CommandName="EditNotes" ID="btnEditNotes" Text='' >
                                                 <i class='fa fa-eye fa-lg'></i>
                                             </asp:LinkButton>
                                         </ItemTemplate>
@@ -219,7 +219,7 @@
                 oWindow = window.radWindow;
             else if (window.frameElement && window.frameElement.radWindow)
                 oWindow = window.frameElement.radWindow;
-            return oWindow;
+            return oWindow; 
         }
         function CloseModal() {
             // GetRadWindow().close();
@@ -229,6 +229,18 @@
             }, 0);
         }
     </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!-- Place this before your closing </body> tag, assuming jQuery is loaded earlier in the page -->
+    <script>
+        $(document).ready(function () {
+            // Replace '.yourUniqueClass' with the actual class of your LinkButton or the appropriate selector
+            $(".fa.fa-eye.fa-lg").click(function (e) {
+                e.preventDefault();
+                __doPostBack('rgArticulations$ctl00$ctl05$btnEditNotes', '');
+            });
+        });
+    </script>
+
 </body>
 </html>
 
