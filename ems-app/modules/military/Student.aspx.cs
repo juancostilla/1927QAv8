@@ -546,6 +546,7 @@ namespace ems_app.modules.military
                                 else
                                 {
                                     Save();
+                                    Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                                 }
                             }
                         }
@@ -568,6 +569,7 @@ namespace ems_app.modules.military
                         else
                         {
                             Save();
+                            Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                         }
                     }
                 }
