@@ -1255,5 +1255,19 @@ namespace ems_app.modules.military
         {
             e.Command.CommandTimeout = 60;
         }
+
+        protected void rgStudents_PreRender(object sender, EventArgs e)
+        {
+            if (rgStudents.IsExporting)
+            {
+                foreach (GridColumn col in rgStudents.MasterTableView.RenderColumns)
+                {
+                    if (col.UniqueName == "EdPlanExport" || col.UniqueName == "AnalysisExport" || col.UniqueName == "CounselorExport" || col.UniqueName == "StudentExport" || col.UniqueName == "TranscribedExport" || col.UniqueName == "DocUploadExport")
+                    {
+                        col.HeaderStyle.Width = 50;
+                    }
+                }
+            }
+        }
     }
 }
