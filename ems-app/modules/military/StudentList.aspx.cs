@@ -1260,6 +1260,10 @@ namespace ems_app.modules.military
         {
             if (rgStudents.IsExporting)
             {
+                foreach (GridFilteringItem item in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
+                {
+                    item.Visible = false;
+                }
                 foreach (GridColumn col in rgStudents.MasterTableView.RenderColumns)
                 {
                     if (col.UniqueName == "EdPlanExport" || col.UniqueName == "AnalysisExport" || col.UniqueName == "CounselorExport" || col.UniqueName == "StudentExport" || col.UniqueName == "TranscribedExport" || col.UniqueName == "DocUploadExport")
