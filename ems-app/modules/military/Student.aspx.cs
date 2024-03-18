@@ -546,7 +546,6 @@ namespace ems_app.modules.military
                                 else
                                 {
                                     Save();
-                                    Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                                 }
                             }
                         }
@@ -569,7 +568,6 @@ namespace ems_app.modules.military
                         else
                         {
                             Save();
-                            Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                         }
                     }
                 }
@@ -601,11 +599,12 @@ namespace ems_app.modules.military
                     cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
                     cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
                     cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
+
+
                     cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ManuallyAdded", true);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);

@@ -509,14 +509,95 @@ namespace ems_app
         /// </remarks>
         protected global::ems_app.UserControls.notifications.Messages MyMessages;
 
-        /// <summary>
-        /// pnlArticulationsInProcess control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlArticulationsInProcess;
+		/// <summary>
+		/// rpbCollegeArticulations control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::Telerik.Web.UI.RadPanelBar rpbCollegeArticulations;
+
+		/// <summary>
+		/// QualifiedVetsButtons control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::ems_app.UserControls.QualifiedVetsButtons QualifiedVetsButtons;
+
+		/// <summary>
+		/// LinkBUtton2 control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::System.Web.UI.WebControls.LinkButton LinkBUtton2;
+
+		/// <summary>
+		/// LinkBUtton3 control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::System.Web.UI.WebControls.LinkButton LinkBUtton3;
+
+		/// <summary>
+		/// lbImplementedArticulations control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::System.Web.UI.WebControls.LinkButton lbImplementedArticulations;
+
+		/// <summary>
+		/// UnknownOccupationsNotificationControl control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::ems_app.UserControls.UnknownOccupationsNotification UnknownOccupationsNotificationControl;
+
+		/// <summary>
+		/// CollegeArticulationStats control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::ems_app.UserControls.CollegeArticulationStats CollegeArticulationStats;
+
+		/// <summary>
+		/// CollegeSummaryResults control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::ems_app.UserControls.CollegeSummary CollegeSummaryResults;
+
+		/// <summary>
+		/// TopCollegeArticulations control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::ems_app.UserControls.TopCollegeArticulations TopCollegeArticulations;
+
+		/// <summary>
+		/// pnlArticulationsInProcess control.
+		/// </summary>
+		/// <remarks>
+		/// Auto-generated field.
+		/// To modify move field declaration from designer file to code-behind file.
+		/// </remarks>
+		protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlArticulationsInProcess;
 
         /// <summary>
         /// rlbAdopt control.
