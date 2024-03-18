@@ -1,10 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="ems_app.Default1" %>
 
 <%@ Register Src="~/UserControls/UnknownOccupationsNotification.ascx" TagPrefix="uc" TagName="UnknownOccupations" %>
-<%@ Register Src="../../UserControls/CollegeSummary.ascx" TagName="CollegeSummary" TagPrefix="uc2" %>
 <%@ Register Src="~/UserControls/CollegeArticulationStats.ascx" TagPrefix="uc" TagName="CollegeArticulationStats" %>
-<%@ Register Src="~/UserControls/QualifiedVetsButtons.ascx" TagPrefix="uc" TagName="QualifiedVetsButtons" %>
-<%@ Register Src="~/UserControls/TopCollegeArticulations.ascx" TagPrefix="uc" TagName="TopCollegeArticulations" %>
 <%@ Register Src="~/UserControls/CreateArticulationRecommendation.ascx" TagPrefix="uc" TagName="CreateArticulationByCriteria" %>
 <%@ Register Src="~/UserControls/notifications/Messages.ascx" TagPrefix="uc8" TagName="NotificationMessages" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
@@ -237,50 +234,6 @@
                             </telerik:RadPanelItem>
                         </Items>
                     </telerik:RadPanelBar>
-                    <div class="row container-fluid">
-                        <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbCollegeArticulations" Width="100%" Enabled="false">
-                            <Items>
-                                <telerik:RadPanelItem Text="College Articulations Summary" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
-                                    <HeaderTemplate>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div class="col-3">
-                                                College Articulations Summary
-                                            </div>
-                                            <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                                <uc:QualifiedVetsButtons runat="server" ID="QualifiedVetsButtons" Visible="false" />
-                                                <asp:LinkButton runat="server" OnClientClick="ShowTESReport();return false;" ToolTip="" ID="LinkBUtton2" Text='<i class="fa fa-file-text" aria-hidden="true"></i> TES' CssClass="btn btn-light" Width="140px" Visible="false"></asp:LinkButton>
-                                                <asp:LinkButton runat="server" OnClientClick="ShowCollegeMetrics();return false;" ToolTip="" ID="LinkBUtton3" Text='<i class="fa fa-file-text" aria-hidden="true"></i> College Metrics' CssClass="btn btn-light" Width="250px" Visible="false"></asp:LinkButton>
-                                                <asp:LinkButton runat="server" OnClientClick="ShowImplementedArticulations();return false;" ToolTip="" ID="lbImplementedArticulations" Text='<i class="fa fa-file-text" aria-hidden="true"></i> Implemented Articulations Report' CssClass="btn btn-light" Width="350px"></asp:LinkButton>
-                                            </div>
-                                            <div class="col-1">
-                                                <a class="rpExpandable">
-                                                    <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </HeaderTemplate>
-                                    <ContentTemplate>
-                                        <div style="padding: 5px;">
-                                            <div class="row">
-                                                <uc:UnknownOccupations ID="UnknownOccupationsNotificationControl" runat="server" Visible="false"></uc:UnknownOccupations>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-sm-8">
-                                                    <uc:CollegeArticulationStats runat="server" ID="CollegeArticulationStats" />
-                                                    <uc2:CollegeSummary ID="CollegeSummaryResults" runat="server" Visible="false" />
-                                                </div>
-                                                <div class="col-sm-4">
-                                                    <uc:TopCollegeArticulations runat="server" ID="TopCollegeArticulations" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </ContentTemplate>
-                                </telerik:RadPanelItem>
-                            </Items>
-                            <ExpandAnimation Type="None" />
-                            <CollapseAnimation Type="None" />
-                        </telerik:RadPanelBar>
-                    </div>
                 </div>
                 <div id="pnlArticulationsInProcess" runat="server">
                 <div class="row" style="margin-bottom: 5px;">
@@ -634,25 +587,6 @@
             var showDenied = $get('<%=hfShowDenied.ClientID %>').value;
             console.log('showDenied : ' + showDenied);
 
-            //var fesubjectFilter;
-            //var fecourseFilter;
-            //var fetitleFilter;
-            //var filterExpressions = grid.get_masterTableView().get_filterExpressions();
-            //var column;
-            //var length = filterExpressions.length;
-            //for (var i = 0; i < filterExpressions.length; i++) {
-            //    column = filterExpressions[i].get_columnUniqueName();
-            //    if (filterExpressions[i].get_columnUniqueName() == "subject") {
-            //        fesubjectFilter = filterExpressions[i].get_fieldValue;
-            //    }
-            //    if (filterExpressions[i].get_columnUniqueName() == "course_number") {
-            //        fecourseFilter = filterExpressions[i].get_fieldValue;
-            //    }
-            //    if (filterExpressions[i].get_columnUniqueName() == "course_title") {
-            //        fetitleFilter = filterExpressions[i].get_fieldValue;
-            //    }
-            //}
-            //alert('fesubjectFilter:' + fesubjectFilter + ' fecourseFilter:' + fecourseFilter + ' fetitleFilter:' + fetitleFilter);
             var url = "../reports/ArticulationsReport.aspx?CollegeID=" + college_id + "&UserID=" + user_id + "&RoleID=" + role_id + "&OrderBy=" + order_by + "&CollegeName=" + college_name + "&Username=" + user_name + "&SubjectFilter=" + subjectFilter + "&CourseFilter=" + courseFilter + "&TitleFilter=" + titleFilter + "&ShowDenied=" + showDenied + "&StageFilter=" + stageFilter;
             ShowArticulations(url, 1100, 670);
             //var url = "../reports/ArticulationsReport.aspx?CollegeID="+college_id+"&UserID="+user_id+"&RoleID="+role_id+"&OrderBy="+order_by+"&CollegeName="+college_name+"&Username="+user_name; 
