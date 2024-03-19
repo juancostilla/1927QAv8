@@ -23,11 +23,6 @@ namespace ems_app
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            //Set College Summary User Control
-            CollegeSummaryResults.CollegeID = Convert.ToInt32(Session["CollegeID"]);
-            QualifiedVetsButtons.CollegeID = Convert.ToInt32(Session["CollegeID"]);
-            TopCollegeArticulations.TopNumber = 5;
-            TopCollegeArticulations.OnlyPublished = 0;
             MyMessages.UserName = Session["UserName"].ToString();
             MyMessages.CollegeID = Convert.ToInt32(Session["CollegeID"]);
             MyMessages.UserID = Convert.ToInt32(Session["UserID"]);
@@ -35,7 +30,6 @@ namespace ems_app
             MyMessages.FirstStage = (int)norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
             MyMessages.LastStage = (int)norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
             MyMessages.IsFaculty = Convert.ToBoolean(Session["reviewArticulations"].ToString());
-            rpbCollegeArticulations.CollapseAllItems();
             lblMyNotifications.Text = string.Format("{0} Notifications", Session["RoleName"].ToString());
 
             if (!IsPostBack)
@@ -86,9 +80,6 @@ namespace ems_app
                     //    }
                     //}
 
-                    UnknownOccupationsNotificationControl.isAdministrator = Convert.ToBoolean(Session["isAdministrator"]);
-                    CollegeArticulationStats.CollegeID = Convert.ToInt32(Session["CollegeID"]);
-
                     //manage articulations
                     //reset states
                     this._ordersExpandedState = null;
@@ -103,9 +94,6 @@ namespace ems_app
                     var lastStage = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"]));
                     hfLastStageID.Value = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
 
-                    lbImplementedArticulations.Visible = false;
-                    rpbCollegeArticulations.Visible = false;
-
                     if (IsVRCStaff(Session["RoleID"].ToString()))
                     {
                         //rpbMyArticulations.Visible = false;
@@ -119,16 +107,11 @@ namespace ems_app
                         //rgArticulationCourses.Rebind();
                     }
 
-                    if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
-                    {
-                        lbImplementedArticulations.Visible = true;
-                        rpbCollegeArticulations.Visible = true;
-                    }
-
                         RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
-                    if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    {
+                    //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
+                    if (Session["RoleName"].ToString() == "Ambassador")
+                        {
                         RadComboBoxStageFilter.SelectedValue = "0";
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
@@ -183,7 +166,7 @@ namespace ems_app
                         EnableCommandItemButton("btnMoveForward",false);
                     }
 
-                    EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
+                    //EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
 
                     GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
@@ -222,6 +205,11 @@ namespace ems_app
                     if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
                     {
                         btnDelete.Visible = false;
+                    }
+                    if (Session["RoleName"].ToString() == "Ambassador")
+                    {
+                        btnMoveForward.Visible = false;
+                        btnDenied.Visible = false;
                     }
                 }
             }
