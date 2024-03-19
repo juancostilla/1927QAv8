@@ -66,10 +66,10 @@ namespace ems_app.UserControls.UI
                     litSuperUserMenuItem.Visible = true;
                 }
                 PotentialBlurb.Visible = false;
-                if (Session["RoleName"].ToString() == "Ambassador" && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0 )
+                if ( ( Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator" )  && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0 )
                 {
                     PotentialBlurb.Visible = true;
-                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} New Potential users. Click here to view.");
+                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view.");
                     PotentialBlurbText.InnerText = GetPotentialUsersCount(Session["CollegeID"].ToString());
                 }
 
