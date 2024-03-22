@@ -111,14 +111,7 @@
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
                         </div>
                         <div class="col-3">
-                                <telerik:RadLabel ID="rlPotential" runat="server" Text="Show Potential Students" Visible="false">
-                                </telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px" Visible="false">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" Value="true" />
-                                        <ToggleStateOff Text="No" Value="false" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
+                                
                         </div>
                     </div>
                     <div id="loadingDiv" class="loadingDiv" runat="server" style="display:none;">
@@ -288,8 +281,16 @@
                     <ToggleStates>
                         <ToggleStateOn Text="Yes" Value="true" />
                         <ToggleStateOff Text="No"  Value="false"/>
-                    </ToggleStates>
-                </telerik:RadSwitch>
+                    </ToggleStates>              
+            </telerik:RadSwitch>
+            <telerik:RadLabel ID="rlPotential" runat="server" Width="140px" Text="Show Public Uploads">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px">
+                <ToggleStates>
+                    <ToggleStateOn Text="Yes" Value="true" />
+                    <ToggleStateOff Text="No" Value="false" />
+                </ToggleStates>
+            </telerik:RadSwitch>            
         </div>
         <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material"  AllowSorting="true"
             AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
@@ -301,7 +302,7 @@
             <GroupingSettings CaseSensitive="false" />
             <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true"  >
                 <Columns>
-                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true">
+                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false"/>
                         </ItemTemplate>

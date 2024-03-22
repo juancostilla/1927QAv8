@@ -702,6 +702,10 @@ namespace ems_app.modules.popups
                 var college_id = Convert.ToInt32(Request.QueryString["CollegeID"].ToString());
                 var user_stage_id = Convert.ToInt32(Request.QueryString["UserStageID"].ToString());
                 var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
+
+                //!= null ? Request.QueryString["StageToUserID"] : "";
+                var stageToUserID = Convert.ToInt32(Request.QueryString["StageToUserID"].ToString());
+                
                 //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                 var previousStageID = (int)ViewState["PreviousStageID"];
                 //var nextStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, user_stage_id, 1));
@@ -913,6 +917,23 @@ namespace ems_app.modules.popups
 
                         if (reviewEmailsAdopt != null)
                         {
+                            int userId = 0;
+                            string fromAddress = "";
+                            int toUserId = 0;
+                            string toEmail = "";
+                            string subject__ = "";
+                            string ids = "";
+                            string outlineId = "";
+                            string creditRecs = "";
+                            int roleId = 0;
+                            int toRoleId = 0;
+                            bool isCC = false;
+                            string messageAction__ = "";
+
+
+                            int orderStageID = 0;
+                            List<int> messagesIds = new List<int>();
+
                             foreach (FacultyReviewGetEmailsResult item in reviewEmailsAdopt)
                             {
                                 string mailSubject;
@@ -931,17 +952,45 @@ namespace ems_app.modules.popups
                                 }
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, id.ToString(), messageAction, Convert.ToInt32(package_id), outline_id.ToString(), rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
 
-                                //if (IsEmailNotifActive((int)Session["CollegeId"]))
-                                //{
-                                //    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                                //}
-                                
+                                if (stageToUserID != 0)
+                                {
+                                    userId = Convert.ToInt32(Session["UserID"]);
+                                    fromAddress = from;
+                                    toUserId = stageToUserID;
+                                    toEmail = item.email;
+                                    subject = mailSubject;
+                                    ids = id.ToString();
+                                    outlineId = outline_id.ToString();
+                                    creditRecs = rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue;
+                                    roleId = Convert.ToInt32(Session["RoleID"]);
+                                    toRoleId = item.ToRoleID ?? 0;
+                                    isCC = item.IsCC;
+                                    messageAction__ = messageAction;
+                                }
                             }
+                            
+                            if (stageToUserID != 0) 
+                            {
+                                orderStageID = GetStageFromStageID(stageToUserID);
+                                if (orderStageID == 3) {
+                                    Message.SendMessage(message, userId, fromAddress, toUserId, toEmail, subject__, ids, messageAction__, Convert.ToInt32(package_id), outlineId, creditRecs, roleId, toRoleId, isCC);
+                                    messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
+
+                                    foreach (int mid in messagesIds)
+                                    {
+                                        EmailProgram.SetIsSentMessage(mid);
+                                    }
+
+                                }
+                            }
+
+
                         }
                     }
                     /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
                 }
-
+                
+                
 
 
                 List<int> checkValues = new List<int>();
@@ -1054,8 +1103,20 @@ namespace ems_app.modules.popups
 
                 if (IsEmailNotifActive((int)Session["CollegeId"]))
                 {
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    if (stageToUserID != 0)
+                    {
+                        //int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list);
+                    }
+                    else
+                    {
+                        int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    }
+
                 }
+
+
+
+
 
                 ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
             }
@@ -1080,8 +1141,66 @@ namespace ems_app.modules.popups
                 }
             }
         }
-        
-        
+
+        private int GetStageFromStageID(int stageID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageID}", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["Order"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
+        public static List<int> NoSendMessage(int userid, int toUserId, string subject__, string art_ids, int package_Id, int roleId, int toRoleId)
+        {
+            List<int> newRecordIds = new List<int>();
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                SqlCommand cmd = new SqlCommand($"SELECT * FROM [Messages] m WHERE m.FromUserID = {userid} AND m.ToUserID = {toUserId} AND m.Subject = '{subject__}' AND m.Articulations = '{art_ids}' AND m.ActionTaken = 'Adopt'", connection);
+                using (SqlDataReader reader = cmd.ExecuteReader()) 
+                {
+                    if (reader.HasRows) 
+                    {
+                        while (reader.Read())
+                        {
+                            int messageID = (int)reader["MessageID"];
+                            newRecordIds.Add(messageID);
+                        }
+                    }
+                }
+            }
+            return newRecordIds;
+        }
+
+        public static void UpdateRecordStatus(List<int> recordIds, string newState)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                foreach (int id in recordIds)
+                {
+                    using (SqlCommand cmd = new SqlCommand("UpdateRecordStatus", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@RecordID", id);
+                        cmd.Parameters.AddWithValue("@NewState", newState);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
 
         private void SharedCurriculumMessages(string message, int from_user_id, string from_email, string email_subject, string email_action, int criteria_package_id, string criteria_package_courses, string proposed_cr, int articulation_id )
         {
