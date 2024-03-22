@@ -826,16 +826,6 @@ namespace ems_app.modules.military
 
         protected void rgStudents_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            if (e.Item is GridFilteringItem)
-            {
-                GridFilteringItem filteringItem = (GridFilteringItem)e.Item;
-                DropDownList ddl = filteringItem.FindControl("RadComboBoxCPLType") as DropDownList;
-
-                if (ddl != null)
-                {
-                    ddl.SelectedValue = hfCPLType.Value;
-                }
-            }
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataItem = (GridDataItem)e.Item;
@@ -1175,7 +1165,7 @@ namespace ems_app.modules.military
             RadComboBox ddl = (RadComboBox)sender;
             string selectedValue = ddl.SelectedValue;
 
-            if (selectedValue == "%") // If "All" is selected
+            if (selectedValue == "") // If "All" is selected
             {
                 hfCPLType.Value = string.Empty;
             }
@@ -1191,7 +1181,7 @@ namespace ems_app.modules.military
             RadComboBox ddl = (RadComboBox)sender;
             string selectedValue = ddl.SelectedValue;
 
-            if (selectedValue == "%") // If "All" is selected
+            if (selectedValue == "") // If "All" is selected
             {
                 hfLearningMode.Value = string.Empty;
             }
