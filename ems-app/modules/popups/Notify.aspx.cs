@@ -11,12 +11,6 @@ using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Wordprocessing;
-using System.IO.Packaging;
-using Telerik.Web.UI.com.hisoftware.api2;
-using DocumentFormat.OpenXml.Drawing.Spreadsheet;
-using System.Windows.Controls.Primitives;
-//using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 namespace ems_app.modules.popups
 {
