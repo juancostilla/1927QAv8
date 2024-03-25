@@ -61,6 +61,14 @@ namespace ems_app.modules.military
         {
             RadGrid grid = (RadGrid)sender;
 
+            if (e.CommandName == "ExportToExcel")
+            {
+                grid.MasterTableView.ExportToExcel();
+            }
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -851,8 +859,16 @@ namespace ems_app.modules.military
                 CheckBox chk = (CheckBox)dataItem["PotentialStudent"].Controls[0];
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
                 if (lk != null)
-                    lk.Visible = chk.Checked;
-                
+                {
+                    bool isPotentialStudent = dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase);
+                    lk.Visible = isPotentialStudent;
+                    if (!isPotentialStudent && dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
+                    {
+                        lk.Visible = true;
+                        lk.Style.Add("color","#c1c1c1 !important;");
+                        lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
+                    }
+                }      
                 HtmlControl divDocUpload = (HtmlControl)dataItem.FindControl("divDocUpload");
                 if (divDocUpload != null)
                 {
@@ -942,14 +958,39 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rbClear_Click(object sender, EventArgs e)
+        private void ClearFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
-            Session["PotentialStudent"] = 0; 
-            Session["CPLSearchUpload"] = 0;
             sqlVeteran.DataBind();
             rgStudents.DataBind();
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
+        }
+        private void ClearAllFilters()
+        {
+            Session["SelectedCreditRecommendation"] = string.Empty;
+            Session["PotentialStudent"] = 0;
+            Session["CPLSearchUpload"] = 0;
+            _Uploaded.Value = "";
+            _EdPlan.Value = "";
+            _Analysis.Value = "";
+            _Counselor.Value = "";
+            _Student.Value = "";
+            _Transcribed.Value = "";
+            rsAnalysis.Checked = false;
+            rsCounselor.Checked = false;
+            rsEdPlan.Checked = false;
+            rsPotential.Checked = false;
+            rsStudent.Checked = false;
+            rsTranscribed.Checked = false;
+            rsUploaded.Checked = false;
+            sqlVeteran.DataBind();
+            rgStudents.DataBind();
+            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
+        }
+
+        protected void rbClear_Click(object sender, EventArgs e)
+        {
+            ClearFilters();
         }
 
         //BATCH UPLOAD

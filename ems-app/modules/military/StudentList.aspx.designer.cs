@@ -303,6 +303,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadLabel rlIntro;
 
         /// <summary>
+        /// rlPotential control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlPotential;
+
+        /// <summary>
+        /// rsPotential control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadSwitch rsPotential;
+
+        /// <summary>
         /// RadLabel1 control.
         /// </summary>
         /// <remarks>

@@ -14,7 +14,6 @@ using System.Drawing;
 using DocumentFormat.OpenXml.Math;
 using Telerik.Web.Design;
 using DocumentFormat.OpenXml.Office2010.Excel;
-using Telerik.Web.UI.Skins;
 using Color = System.Drawing.Color;
 using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
@@ -698,7 +697,9 @@ namespace ems_app.modules.military
                 togglePanels(true);
 
                 rnStudent.Text = "Student updated successfully";
+                rnStudent.ShowCloseButton = false;
                 rnStudent.Show();
+
             }
 
         }
@@ -805,13 +806,23 @@ namespace ems_app.modules.military
                 }
             }
 
-
-            rnStudent.Text = "Student updated successfully";
+            RadButton btnOk = new RadButton();
+            btnOk.Text = "OK";
+            btnOk.OnClientClicking = "refreshPage";
+            Panel divPanel = new Panel();
+            divPanel.Style.Add("width", "100%");
+            divPanel.Style.Add("height", "100%");
+            divPanel.CssClass = "flex-container";
+            LiteralControl msg = new LiteralControl();
+            msg.Text = "Student updated successfully<br><br>";
             if (exists)
             {
-                rnStudent.Text += "<br>NOTICE : It looks like you are attempting to create a duplicate student record.";
+                msg.Text += "<br>NOTICE : It looks like you are attempting to create a duplicate student record.<br>";
             }
-            rnStudent.Show();
+            divPanel.Controls.Add(msg);
+            divPanel.Controls.Add(btnOk);
+            PlaceHolder1.Controls.Add(divPanel);
+            rnNotifications.Show();
         }
         private bool ExistEmail(string email, bool update)
         {

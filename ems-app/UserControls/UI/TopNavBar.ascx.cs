@@ -69,7 +69,7 @@ namespace ems_app.UserControls.UI
                 if ( ( Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator" )  && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0 )
                 {
                     PotentialBlurb.Visible = true;
-                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view.");
+                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
                     PotentialBlurbText.InnerText = GetPotentialUsersCount(Session["CollegeID"].ToString());
                 }
 

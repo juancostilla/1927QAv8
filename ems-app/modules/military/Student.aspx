@@ -75,6 +75,14 @@
             display: none;
              z-index: 1000;      
         }
+        .flex-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            flex-direction: column;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -473,6 +481,11 @@
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnNotifications" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="false" ContentScrolling="Y" AutoCloseDelay="0">
+        <ContentTemplate>
+            <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
+        </ContentTemplate>
+    </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
@@ -1432,6 +1445,9 @@
             wnd.hide();
             refreshGrid();
         }
-
+        function refreshPage(sender, args) {
+            window.location.reload(true); 
+            args.set_cancel(true); 
+        }
     </script>
 </asp:Content>
