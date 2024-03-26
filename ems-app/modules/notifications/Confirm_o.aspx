@@ -128,7 +128,7 @@
                 <div class="col-8">
                     <h3 class="section-to-print-title">
                         <label id="lblTitle" runat="server" style="margin: 5px;"></label>
-                        <label style="font-weight:bolder">Criteria:</label>
+                        <label style="font-weight:bolder">Credit Recommendation:</label>
                         <label id="lblCriteria" runat="server" style="margin: 3px;"></label>
                     </h3>
                 </div>
@@ -332,9 +332,10 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ACE ID" SortExpression="AceID">
+                                    <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID">
                                         <ItemTemplate>
-                                            <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlAceIDExhibit" Text="" Font-Underline="true"></asp:HyperLink>
+                                            <%--<asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlAceIDExhibit" Text="" Font-Underline="true"></asp:HyperLink>--%>
+                                            <asp:Label ID="lblAceIDExhibit" runat="server" />
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AllowFiltering="false">
