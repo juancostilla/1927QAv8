@@ -278,10 +278,10 @@ namespace ems_app.UserControls
                     }
                     if (student_added > 0 || student_found > 0 || exhibit_added > 0 || exhibit_not_found > 0)
                     {
-                        notMatched.AppendLine($"- {student_added} Students were added susccessfuly");
+                        notMatched.AppendLine($"- {student_added} Students were added successfully");
                         notMatched.AppendLine($"- {student_found} Students already exists in MAP");
-                        notMatched.AppendLine($"- {exhibit_added} Exhibits were added successfuly");
-                        notMatched.AppendLine($"- {exhibit_not_found} Exhibits do not exists in MAP");
+                        notMatched.AppendLine($"- {exhibit_added} Exhibits were added successfully");
+                        notMatched.AppendLine($"- {exhibit_not_found} Exhibits were not added successfully");
                         WarningMessage = "<h3>Summary : </h3>" + notMatched.ToString();
                     }
                     SuccessMessage = "Your upload has completed.";

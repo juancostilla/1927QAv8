@@ -771,6 +771,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadNotification rnStudent;
 
         /// <summary>
+        /// rnNotifications control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadNotification rnNotifications;
+
+        /// <summary>
+        /// PlaceHolder1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder PlaceHolder1;
+
+        /// <summary>
         /// lblError control.
         /// </summary>
         /// <remarks>
