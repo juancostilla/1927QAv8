@@ -148,6 +148,19 @@ namespace TelerikPDF
             return this.ErrorMessage == "";
         }
 
+        public bool ProcessAndSaveNoRedaction(Stream fileStream, int firstPage, int lastPage)
+        {
+            this.ErrorMessage = "";
+            this.InputStream = fileStream;
+
+            OpenDocumentFromStream();
+
+            if (ErrorMessage == "")
+                PrepareOutputStream(firstPage, lastPage);
+
+            return this.ErrorMessage == "";
+        }
+
         public Boolean ProcessFileAndSave(string filePath, string resultFolder, List<string> creditRecommendations)
         {
             this.FilePath = filePath;

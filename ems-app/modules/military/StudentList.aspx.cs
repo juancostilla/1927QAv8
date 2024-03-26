@@ -386,6 +386,57 @@ namespace ems_app.modules.military
 
                                                             }
                                                         }
+                                                        //save Education pages
+                                                        using (Stream stream = uploadedFile.InputStream)
+                                                        {
+                                                            byte[] fileByes;
+                                                            Stream outStream;
+
+                                                            pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                            outStream = pdf.OutputStream;
+                                                            fileByes = new byte[outStream.Length];          
+
+                                                            string fileName;
+                                                            fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
+
+                                                            outStream.Position = 0;
+                                                            outStream.Read(fileByes, 0, fileByes.Length);
+                                                            // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                            //stream.Position = 0;
+                                                            //stream.Read(fileByes, 0, fileByes.Length);
+                                                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                            {
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                                cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                                //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
+                                                                cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+
+                                                                try
+                                                                {
+                                                                    if (conn.State == ConnectionState.Open)
+                                                                    {
+                                                                        conn.Close();
+                                                                    }
+                                                                    conn.Open();
+                                                                    if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
+                                                                    {
+                                                                        cmd.ExecuteScalar();
+                                                                    }
+
+                                                                }
+                                                                catch (Exception ex)
+                                                                {
+
+                                                                }
+                                                                conn.Close();
+
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
