@@ -41,6 +41,7 @@ namespace ems_app.modules.military
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
                 divDocUpload.Style.Add("color", "black");
+                radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -2669,17 +2670,20 @@ namespace ems_app.modules.military
                 else
                 {
                     var unit_id = "0";
+                    string note = "";
                     if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
+                        note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
+                        note = radTextBoxNotes.Text;
                     }
 
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note);
 
                     if (result == -1)
                     {
