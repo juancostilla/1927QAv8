@@ -3,9 +3,6 @@
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
-        .customRadWindow .rwContent {
-            overflow: hidden !important;
-        }  
         .RadInput_Material input.riTextBox {
             color: #000 !important;
         }
@@ -78,6 +75,14 @@
             display: none;
              z-index: 1000;      
         }
+        .flex-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            flex-direction: column;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -102,7 +107,6 @@
     <asp:HiddenField ID="hfExistVeteran" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitText" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfOutlineID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfDeleteId" runat="server" ClientIDMode="Static" />
@@ -370,7 +374,7 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="580px" Height="280px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid"  OnClientBeforeShow="validateRadTextBox" CssClass="customRadWindow">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
@@ -378,19 +382,12 @@
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                   <div id="contenido" style="height: 280px; overflow-y: hidden;">
-                    <div class="row" >
+                    <div class="row">
                         <div class="col" style="text-align:center">
                             Applied Credits :
                             <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
                             </telerik:RadComboBox>
                             <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col" style="text-align:center">
-                            Note : 
-                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
                     <div class="row">
@@ -401,13 +398,6 @@
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
-                    <div class="row">
-                 <div class="col" style="text-align:center">
-                      <telerik:RadLabel runat="server" ID="radLabelMessage" Text="this CR has already been articulated with an Area Credit, please enter any note (if any)" CssClass="urlStyle"></telerik:RadLabel>
-                      </div>
-                  </div>
-                  
-                 </div>
                 </ContentTemplate>
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDeletedExhibits" runat="server" Title="Delete confirmation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
@@ -491,6 +481,11 @@
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnNotifications" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="false" ContentScrolling="Y" AutoCloseDelay="0">
+        <ContentTemplate>
+            <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
+        </ContentTemplate>
+    </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
@@ -1249,11 +1244,6 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
-    <style type="text/css">
-    .urlStyle {
-         color: red !important; /* Asegura que el color rojo tenga alta prioridad */
-    }
-    </style>
     <script type="text/javascript">
         /* OPEN POPUP */
         function OpenWnd() {
@@ -1455,21 +1445,9 @@
             wnd.hide();
             refreshGrid();
         }
-
-        function validateRadTextBox(sender, args) {
-            var courseType = document.getElementById('hfCourseType').value;
-            var radLabel = document.getElementById('<%= radLabelMessage.ClientID %>');
-            var modal = $find('<%= modalElectiveUnits.ClientID %>'); 
-        // Verifica si el RadTextBox está vacío
-            if (courseType.includes("Area credit") || courseType.includes("Course credit")) {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'block';
-                radLabel.style.display = 'block';
-
-              } else {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'none';
-                radLabel.style.display = 'none';
-            }
+        function refreshPage(sender, args) {
+            window.location.reload(true); 
+            args.set_cancel(true); 
         }
-
     </script>
 </asp:Content>
