@@ -339,10 +339,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="StudentID" UniqueName="StudentID" FilterControlWidth="75px" HeaderText="Student IDDDD" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Visible="true" HeaderStyle-Width="85px" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="StudentIDUpdated" UniqueName="StudentIDUpdated"  >
-                    </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="PotentialStudent" UniqueName="PotentialStudentStatus">
-                    </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="StudentIDUpdated" UniqueName="StudentIDUpdated" Display="false"  >
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="PotentialStudent" UniqueName="PotentialStudentStatus" Display="false">
