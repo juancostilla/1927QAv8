@@ -11,6 +11,12 @@ using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.IO.Packaging;
+using Telerik.Web.UI.com.hisoftware.api2;
+using DocumentFormat.OpenXml.Drawing.Spreadsheet;
+using System.Windows.Controls.Primitives;
+//using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 namespace ems_app.modules.popups
 {
@@ -428,10 +434,10 @@ namespace ems_app.modules.popups
                     //    rnMessage.Show();
                     //}
 
-                    //if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) > 1 )
-                    //{
-                    //    divUploadDocument.Style["display"] = "none";
-                    //}
+                    if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) > 1 )
+                    {
+                        divUploadDocument.Style["display"] = "none";
+                    }
 
                     hvSubjectCC.Value = $"The Articulation Package associated with course {courseListString} is now in the { rlStage.Text } stage";
                 }
@@ -950,9 +956,9 @@ namespace ems_app.modules.popups
                                 {
                                     userId = Convert.ToInt32(Session["UserID"]);
                                     fromAddress = from;
-                                    toUserId = stageToUserID;
+                                    //toUserId = (int)item.userid;
                                     toEmail = item.email;
-                                    subject = mailSubject;
+                                    subject__ = mailSubject;
                                     ids = id.ToString();
                                     outlineId = outline_id.ToString();
                                     creditRecs = rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue;
@@ -965,17 +971,25 @@ namespace ems_app.modules.popups
                             
                             if (stageToUserID != 0) 
                             {
-                                orderStageID = GetStageFromStageID(stageToUserID);
-                                if (orderStageID == 3) {
+                                int[] stageDataIDs = GetStageFromStageID2(stageToUserID);
+                                orderStageID = stageDataIDs[0];
+                                toUserId = stageDataIDs[1];
+                                if (orderStageID == 3)
+                                {
                                     Message.SendMessage(message, userId, fromAddress, toUserId, toEmail, subject__, ids, messageAction__, Convert.ToInt32(package_id), outlineId, creditRecs, roleId, toRoleId, isCC);
                                     messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
-
                                     foreach (int mid in messagesIds)
                                     {
                                         EmailProgram.SetIsSentMessage(mid);
                                     }
-
                                 }
+                                //if (orderStageID == 2) {
+                                //    messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
+                                //    foreach (int mid in messagesIds)
+                                //    {
+                                //        EmailProgram.SetIsSentMessage(mid);
+                                //    }
+                                //}
                             }
 
 
@@ -1100,9 +1114,9 @@ namespace ems_app.modules.popups
                     if (stageToUserID != 0)
                     {
                         //int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list);
-                    }
-                    else
-                    {
+                    //}
+                    //else
+                    //{
                         int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
                     }
 
@@ -1156,13 +1170,38 @@ namespace ems_app.modules.popups
             return result;
         }
 
+        private int[] GetStageFromStageID2(int stageID)
+        {
+            int[] result = null;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = $"SELECT u.UserID, s.[Order] FROM TBLUSERS u INNER JOIN ROLES r ON u.RoleID = r.RoleID INNER JOIN Stages s ON r.RoleID = s.RoleId WHERE active = 1 AND s.Id = {stageID}";
+                SqlCommand command = new SqlCommand(query, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        int order = reader.GetInt32(reader.GetOrdinal("Order"));
+                        int userID = reader.GetInt32(reader.GetOrdinal("UserID"));
+                        result = new int[] { order, userID };
+                        break;
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
         public static List<int> NoSendMessage(int userid, int toUserId, string subject__, string art_ids, int package_Id, int roleId, int toRoleId)
         {
             List<int> newRecordIds = new List<int>();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                SqlCommand cmd = new SqlCommand($"SELECT * FROM [Messages] m WHERE m.FromUserID = {userid} AND m.ToUserID = {toUserId} AND m.Subject = '{subject__}' AND m.Articulations = '{art_ids}' AND m.ActionTaken = 'Adopt'", connection);
+                string _query = $"SELECT * FROM [Messages] m WHERE m.FromUserID = {userid} AND m.ToUserID <> {toUserId} AND m.Subject = '{subject__}' AND m.Articulations = '{art_ids}' AND m.ActionTaken = 'Adopt'";
+                SqlCommand cmd = new SqlCommand(_query, connection);
                 using (SqlDataReader reader = cmd.ExecuteReader()) 
                 {
                     if (reader.HasRows) 
