@@ -109,8 +109,9 @@ namespace ems_app
 
                         RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
-                    if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    {
+                    //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
+                    if (Session["RoleName"].ToString() == "Ambassador")
+                        {
                         RadComboBoxStageFilter.SelectedValue = "0";
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();

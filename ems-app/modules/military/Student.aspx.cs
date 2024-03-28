@@ -14,7 +14,6 @@ using System.Drawing;
 using DocumentFormat.OpenXml.Math;
 using Telerik.Web.Design;
 using DocumentFormat.OpenXml.Office2010.Excel;
-using Telerik.Web.UI.Skins;
 using Color = System.Drawing.Color;
 using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
@@ -42,6 +41,7 @@ namespace ems_app.modules.military
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
                 divDocUpload.Style.Add("color", "black");
+                radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -546,7 +546,6 @@ namespace ems_app.modules.military
                                 else
                                 {
                                     Save();
-                                    Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                                 }
                             }
                         }
@@ -569,7 +568,6 @@ namespace ems_app.modules.military
                         else
                         {
                             Save();
-                            Response.Redirect($"Student.aspx?VeteranID={hfVeteranID.Value}");
                         }
                     }
                 }
@@ -605,7 +603,7 @@ namespace ems_app.modules.military
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
                     cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ManuallyAdded", true);
+                    cmd.Parameters.AddWithValue("@ManuallyAdded", true); 
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -699,7 +697,9 @@ namespace ems_app.modules.military
                 togglePanels(true);
 
                 rnStudent.Text = "Student updated successfully";
+                rnStudent.ShowCloseButton = false;
                 rnStudent.Show();
+
             }
 
         }
@@ -806,13 +806,23 @@ namespace ems_app.modules.military
                 }
             }
 
-
-            rnStudent.Text = "Student updated successfully";
+            RadButton btnOk = new RadButton();
+            btnOk.Text = "OK";
+            btnOk.OnClientClicking = "refreshPage";
+            Panel divPanel = new Panel();
+            divPanel.Style.Add("width", "100%");
+            divPanel.Style.Add("height", "100%");
+            divPanel.CssClass = "flex-container";
+            LiteralControl msg = new LiteralControl();
+            msg.Text = "Student updated successfully<br><br>";
             if (exists)
             {
-                rnStudent.Text += "<br>NOTICE : It looks like you are attempting to create a duplicate student record.";
+                msg.Text += "<br>NOTICE : It looks like you are attempting to create a duplicate student record.<br>";
             }
-            rnStudent.Show();
+            divPanel.Controls.Add(msg);
+            divPanel.Controls.Add(btnOk);
+            PlaceHolder1.Controls.Add(divPanel);
+            rnNotifications.Show();
         }
         private bool ExistEmail(string email, bool update)
         {
@@ -2660,17 +2670,20 @@ namespace ems_app.modules.military
                 else
                 {
                     var unit_id = "0";
+                    string note = "";
                     if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
+                        note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
+                        note = radTextBoxNotes.Text;
                     }
 
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note);
 
                     if (result == -1)
                     {

@@ -105,7 +105,8 @@ namespace ems_app.modules.popups
                     Dictionary<int, int> arts = (from x in articulations
                                                  select x).Distinct().ToDictionary(x => x, x => x);
                     Session["articulationList"] = arts;
-                    NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
+                    Session["stageID"] = Convert.ToInt32(rcbStages.SelectedValue);
+                    NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), Convert.ToInt32(rcbStages.SelectedValue), 1000, 700);
                 }
                 else
                 {
@@ -167,9 +168,9 @@ namespace ems_app.modules.popups
             RadToolTip1.Show();
         }
 
-        public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height)
+        public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int StageToUserID, int width, int height)
         {
-            var url = String.Format("../popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}", action, user_stage_id, user_name, user_id, college_id, width, height);
+            var url = String.Format("../popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&StageToUserID={5}", action, user_stage_id, user_name, user_id, college_id, StageToUserID, width, height);
             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
         }
 

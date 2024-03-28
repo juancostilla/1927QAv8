@@ -75,6 +75,14 @@
             display: none;
              z-index: 1000;      
         }
+        .flex-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            flex-direction: column;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -150,30 +158,33 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalPrint" runat="server" Title="Print CPL" Width="800px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove ACE Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <h3>Add Credit Recommendation</h3>
+                    <h3>Add ACE Credit Recommendation</h3>
                     <div class="row">
                         <div class="col-10">
                             <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibitACE" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibitACE" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearchACE" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="SELECT DISTINCT AE.ID, 
-            AE.AceID, 
-            AE.Title, 
-            AE.Exhibit, 
-            cast(AE.ID as nvarchar) + '|' + cast(EXC.CriteriaID as nvarchar) as 'CriteriaID', 
-            CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, CASE WHEN EXC.SkillLevel IS NULL OR EXC.SkillLevel = '' THEN '' ELSE CONCAT('SK : ' , EXC.SkillLevel)  END,  AE.Title, ' - ',	EXC.Criteria) FullCriteria 
-        FROM dbo.AceExhibit AE 
-    INNER JOIN ACEExhibitCriteria AS EXC ON EXC.ExhibitID = AE.ID 
-                                        AND EXC.Criteria IS NOT NULL 
-    WHERE AE.SourceID IN (1,4) --ACE
-    ORDER BY AE.AceID" 
+                                                      AE.AceID, 
+                                                      AE.Title, 
+                                                      AE.Exhibit, 
+                                                      cast(AE.ID as nvarchar) + '|' + cast(EXC.CriteriaID as nvarchar) as 'CriteriaID', 
+                                                      CONCAT(AE.AceID,  ' - ',CASE WHEN  AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ' , AE.Exhibit)  END, CASE WHEN EXC.SkillLevel IS NULL OR EXC.SkillLevel = '' THEN '' ELSE CONCAT('SK : ' , EXC.SkillLevel)  END,  AE.Title, ' - ',	EXC.Criteria) FullCriteria 
+                                                 FROM dbo.AceExhibit AE 
+                                                INNER JOIN ACEExhibitCriteria AS EXC ON EXC.AceID = AE.AceID 
+                                                                                    AND EXC.TeamRevd = AE.TeamRevd 
+                                                                                    AND EXC.StartDate = AE.StartDate 
+                                                                                    AND EXC.EndDate = AE.EndDate 
+                                                                                    AND EXC.Criteria IS NOT NULL 
+                                                WHERE EXC.SourceID = 1 --ACE
+                                                ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
                             </asp:SqlDataSource>
                         </div>
                         <div class="col-2">
-                            <asp:Button ID="btnAddAceExhibitACE" runat="server" Text="Add/Remove Credit Recommendation" CssClass="btn" Width="180px" ValidationGroup="AddAceExhibit" OnClick="btnAddExhibitACE_Click" BackColor="#203864" ForeColor="White" />
+                            <asp:Button ID="btnAddAceExhibitACE" runat="server" Text="Add/Remove ACE Credit Recommendation" CssClass="btn" Width="180px" ValidationGroup="AddAceExhibit" OnClick="btnAddExhibitACE_Click" BackColor="#203864" ForeColor="White" />
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupationsACE" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
@@ -470,6 +481,11 @@
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnNotifications" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="false" ContentScrolling="Y" AutoCloseDelay="0">
+        <ContentTemplate>
+            <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
+        </ContentTemplate>
+    </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
@@ -990,7 +1006,7 @@
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
+                            <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
                             <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
                             </telerik:RadButton>
@@ -1429,6 +1445,9 @@
             wnd.hide();
             refreshGrid();
         }
-
+        function refreshPage(sender, args) {
+            window.location.reload(true); 
+            args.set_cancel(true); 
+        }
     </script>
 </asp:Content>
