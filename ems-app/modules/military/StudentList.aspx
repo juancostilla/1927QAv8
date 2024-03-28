@@ -64,11 +64,11 @@
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
-        <asp:HiddenField ID="hfCPLType" runat="server" Value="%" />
-        <asp:HiddenField ID="hfLearningMode" runat="server" Value="%" />
+        <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
+        <asp:HiddenField ID="hfLearningMode" runat="server" Value="" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
         <div class="row text-center">
             <h2 class="d-block w-100"><strong>Credit For Prior Learning Student Log</strong></h2>
@@ -111,14 +111,7 @@
                             <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
                         </div>
                         <div class="col-3">
-                                <telerik:RadLabel ID="rlPotential" runat="server" Text="Show Potential Students" Visible="false">
-                                </telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px" Visible="false">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" Value="true" />
-                                        <ToggleStateOff Text="No" Value="false" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
+                                
                         </div>
                     </div>
                     <div id="loadingDiv" class="loadingDiv" runat="server" style="display:none;">
@@ -154,7 +147,7 @@
                             <telerik:GridTemplateColumn SortExpression="RecordCount" DataField="RecordCount" UniqueName="RecordCount" AllowFiltering="false" HeaderStyle-Width="100px">
                                 <HeaderTemplate>
                                     <div id="divAnalysis" runat="server" style="display: inline">
-                                        Count
+                                        Refresh
                                     &nbsp;&nbsp;&nbsp;&nbsp;
                                         <asp:LinkButton ID="rbClear" OnClick="rbClear_Click" runat="server" ToolTip="Clear Selected Credit Recommendation Filter"><i class="fa fa-refresh" aria-hidden="true" style="font-size: 2em;"></i></asp:LinkButton>
                                     
@@ -200,8 +193,10 @@
         </UpdateParameters>
         
     </asp:SqlDataSource>
-        <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode FROM   dbo.CPLType where Active = 1 order by SortOrder"></asp:SqlDataSource>  
-        <asp:SqlDataSource ID="sqlLearningMode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CPLModeofLearningDescription AS LearningModeDescription, ModeofLearningCode LearningModeCode FROM   dbo.CPLModeofLearning where Active = 1 order by SortOrder"></asp:SqlDataSource>  
+        <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode, SortOrder FROM   dbo.CPLType where Active = 1 union 
+SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>  
+        <asp:SqlDataSource ID="sqlLearningMode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT ID, CPLModeofLearningDescription AS LearningModeDescription, ModeofLearningCode LearningModeCode, SortOrder FROM   dbo.CPLModeofLearning where Active = 1 union 
+SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>  
         <asp:HiddenField ID="_Uploaded" runat="server" Value="" />
         <asp:HiddenField ID="_EdPlan" runat="server" Value="" />
         <asp:HiddenField ID="_Analysis" runat="server" Value="" />
@@ -242,6 +237,14 @@
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom:5px !important;">
             <telerik:RadLabel ID="rlIntro" runat="server"  Width="250px" Text="Current view is displaying filter(s)">
             </telerik:RadLabel>
+            <telerik:RadLabel ID="rlPotential" runat="server" Width="140px" Text="Show Public Uploads">
+            </telerik:RadLabel>
+            <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px">
+                <ToggleStates>
+                    <ToggleStateOn Text="Yes" Value="true" />
+                    <ToggleStateOff Text="No" Value="false" />
+                </ToggleStates>
+            </telerik:RadSwitch>  
             <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="Uploaded">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
@@ -288,22 +291,36 @@
                     <ToggleStates>
                         <ToggleStateOn Text="Yes" Value="true" />
                         <ToggleStateOff Text="No"  Value="false"/>
-                    </ToggleStates>
-                </telerik:RadSwitch>
+                    </ToggleStates>              
+            </telerik:RadSwitch>          
         </div>
         <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material"  AllowSorting="true"
             AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
-            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" >
+            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" >
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
                 <Scrolling />
                 <ClientEvents  />
             </ClientSettings>
             <GroupingSettings CaseSensitive="false" />
             <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true"  >
+                                <CommandItemTemplate>
+                                    <div class="commandItems">
+                                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear" ButtonType="StandardButton" CommandName="Clear">
+                                            <ContentTemplate>
+                                                <i class='fa fa-refresh'></i> Clear filters
+                                            </ContentTemplate>
+                                        </telerik:RadButton>
+                                        <telerik:RadButton ID="btnExcel" runat="server" Text="Print" ButtonType="StandardButton" CommandName="ExportToExcel">
+                                            <ContentTemplate>
+                                                <i class='fa fa-file-excel-o'></i> Export to Excel
+                                            </ContentTemplate>
+                                        </telerik:RadButton>
+                                    </div>
+                                </CommandItemTemplate>
                 <Columns>
-                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true">
+                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false"/>
+                            <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID."/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true">
@@ -320,7 +337,11 @@
 
                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="StudentID" UniqueName="StudentID" FilterControlWidth="75px" HeaderText="Student ID" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Visible="true" HeaderStyle-Width="85px" EnableHeaderContextMenu="true">
+                    <telerik:GridBoundColumn DataField="StudentID" UniqueName="StudentID" FilterControlWidth="75px" HeaderText="Student IDDDD" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Visible="true" HeaderStyle-Width="85px" EnableHeaderContextMenu="true">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="StudentIDUpdated" UniqueName="StudentIDUpdated" Display="false"  >
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="PotentialStudent" UniqueName="PotentialStudentStatus" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="LastName" UniqueName="LastName" HeaderStyle-Width="115px" HeaderText="Last Name" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true">
                     </telerik:GridBoundColumn>
@@ -340,7 +361,7 @@ M:   Military
 PR:  Portfolio Review		
 SA:  Standarized Assessment	" >
                             <Items>
-                                <telerik:RadComboBoxItem Text="All" Value="%" />
+                                <telerik:RadComboBoxItem Text="" Value="" />
                             </Items>
                         </telerik:RadComboBox>
                        </FilterTemplate>
@@ -353,7 +374,7 @@ SA:  Standarized Assessment	" >
                            <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxLearningMode" DataSourceID="sqlLearningMode" DataTextField="LearningModeDescription"
                             DataValueField="LearningModeCode" Width="45px" AppendDataBoundItems="true" DropDownAutoWidth="Enabled" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlLearningMode_SelectedIndexChanged" ToolTip="" >
                             <Items>
-                                <telerik:RadComboBoxItem Text="All" Value="%" />
+                                <telerik:RadComboBoxItem Text="" Value="" />
                             </Items>
                         </telerik:RadComboBox>
                        </FilterTemplate>
@@ -448,8 +469,9 @@ SA:  Standarized Assessment	" >
                             <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""> <i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn DataField="CreatedOn" UniqueName="CreatedOn" HeaderText="Date Added" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="70px" HeaderStyle-Width="120px" EnableHeaderContextMenu="true">
-                    </telerik:GridBoundColumn>
+                   <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true">
+                        <ItemStyle HorizontalAlign="Center" />
+                    </telerik:GridDateTimeColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">
                         <ItemTemplate>
                             <asp:LinkButton ID="lbDelete" ToolTip="Delete Student and all related information" CommandName="Delete" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this student ? all uploaded documents will be deleted as well.')){return false;}" runat="server" CssClass="delete-button"><i class='fa fa-trash' style="color:red !important;"></i></asp:LinkButton>
@@ -483,6 +505,12 @@ SA:  Standarized Assessment	" >
                 var div = elements[0]; // Assuming there's only one element with the class "loadingDiv"
                 div.style.display = 'block';
             } 
+        }
+        function onRequestStart(sender, args) {
+            if (args.get_eventTarget().indexOf("btnExcel") >= 0) {
+                args.set_enableAjax(false);
+                document.forms[0].target = "_blank";
+            }
         }
     </script>
 </asp:Content>

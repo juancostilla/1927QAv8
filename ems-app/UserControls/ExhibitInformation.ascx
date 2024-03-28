@@ -29,7 +29,7 @@
             <ItemTemplate>
                 <tr>
                     <td>
-                        <asp:Label runat="server" ID="Label2" Text='<%# Eval("ExhibitDisplay") %>' /></td>
+                        <asp:Label runat="server" ID="Label2" Text='<%# Eval("ExhibitDisplayText") %>' /></td>
                 </tr>
             </ItemTemplate>
             <FooterTemplate>
@@ -145,7 +145,8 @@
                         </telerik:GridDropDownColumn>
                         <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Please add notes">
                         </telerik:GridBoundColumn>
-                        <telerik:GridCheckBoxColumn UniqueName="ActiveCurrent" DataField="ActiveCurrent" HeaderText="Current / Active">                        </telerik:GridCheckBoxColumn>
+                        <telerik:GridCheckBoxColumn UniqueName="ActiveCurrent" DataField="ActiveCurrent" HeaderText="Current / Active">
+                        </telerik:GridCheckBoxColumn>
                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="70px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                             <HeaderStyle Width="70px" />
                             <ItemStyle Width="200px" />
@@ -291,13 +292,4 @@
             editedRow = eventArgs.get_itemIndexHierarchical();
             $find("<%= rgRubricItems.ClientID %>").get_masterTableView().editItem(editedRow);
         }
-        document.addEventListener('DOMContentLoaded', function () {
-            var elements = document.querySelectorAll('.courseDetails');
-
-            elements.forEach(function (element) {
-                var html = element.innerHTML;
-                var newHtml = html.replace(/Ace\s?ID:?/gi, 'ID:');
-                element.innerHTML = newHtml;
-            });
-        });
     </script>

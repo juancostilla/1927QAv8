@@ -45,6 +45,15 @@ namespace ems_app.modules.military
                 ucUploadStudents.DeleteAndReplaceWarning = false;
                 pnlUpload.Style["display"] = "none";
                 rbCloseUpload.Visible = false;
+                if (Request["PublicUpload"] == "true")
+                {
+                    var potentialUsres = GetPotentialStudentsCount(Session["CollegeID"].ToString());
+                    if (potentialUsres != "0")
+                    {
+                        rsPotential.Checked = true;
+                        Session["PotentialStudent"] = 1;
+                    }
+                }             
             } 
         }
 
@@ -52,6 +61,14 @@ namespace ems_app.modules.military
         {
             RadGrid grid = (RadGrid)sender;
 
+            if (e.CommandName == "ExportToExcel")
+            {
+                grid.MasterTableView.ExportToExcel();
+            }
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -842,8 +859,16 @@ namespace ems_app.modules.military
                 CheckBox chk = (CheckBox)dataItem["PotentialStudent"].Controls[0];
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
                 if (lk != null)
-                    lk.Visible = chk.Checked;
-
+                {
+                    bool isPotentialStudent = dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase);
+                    lk.Visible = isPotentialStudent;
+                    if (!isPotentialStudent && dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
+                    {
+                        lk.Visible = true;
+                        lk.Style.Add("color","#c1c1c1 !important;");
+                        lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
+                    }
+                }      
                 HtmlControl divDocUpload = (HtmlControl)dataItem.FindControl("divDocUpload");
                 if (divDocUpload != null)
                 {
@@ -908,13 +933,11 @@ namespace ems_app.modules.military
             if (rsPotential.Checked == true)
             {
                 Session["PotentialStudent"] = 1; // Set the @PotentialStudent parm to 1 - Get all students and potential students
-                Session["CPLSearchUpload"] = 1;  // Set the @CPLSearchUpload parm to 1 - Get all students and potential students
    
             }
             else
             {
                 Session["PotentialStudent"] = 0; // Set the @PotentialStudent parm to 0 - Get all students Only - No potential students
-                Session["CPLSearchUpload"] = 0;  // Set the @CPLSearchUpload parm to 0 - Get all students Only - No potential students
 
             }
 
@@ -935,18 +958,39 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rbClear_Click(object sender, EventArgs e)
+        private void ClearFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
-            Session["PotentialStudent"] = 0; 
-            Session["CPLSearchUpload"] = 0;
-            //sqlVeteran.SelectParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
-            //sqlVeteran.SelectParameters["_PotentialStudent"].DefaultValue = Session["PotentialStudent"].ToString();
-            //sqlVeteran.SelectParameters["_CPLSearchUpload"].DefaultValue = Session["CPLSearchUpload"].ToString();
-            //sqlVeteran.SelectParameters["_CreditRecommendation"].DefaultValue = string.Empty;
             sqlVeteran.DataBind();
             rgStudents.DataBind();
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
+        }
+        private void ClearAllFilters()
+        {
+            Session["SelectedCreditRecommendation"] = string.Empty;
+            Session["PotentialStudent"] = 0;
+            Session["CPLSearchUpload"] = 0;
+            _Uploaded.Value = "";
+            _EdPlan.Value = "";
+            _Analysis.Value = "";
+            _Counselor.Value = "";
+            _Student.Value = "";
+            _Transcribed.Value = "";
+            rsAnalysis.Checked = false;
+            rsCounselor.Checked = false;
+            rsEdPlan.Checked = false;
+            rsPotential.Checked = false;
+            rsStudent.Checked = false;
+            rsTranscribed.Checked = false;
+            rsUploaded.Checked = false;
+            sqlVeteran.DataBind();
+            rgStudents.DataBind();
+            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
+        }
+
+        protected void rbClear_Click(object sender, EventArgs e)
+        {
+            ClearFilters();
         }
 
         //BATCH UPLOAD
@@ -1250,10 +1294,45 @@ namespace ems_app.modules.military
                 }
             }
         }
+protected void rgStudents_PreRender(object sender, EventArgs e)
+        {
+            if (rgStudents.IsExporting)
+																																	
 
+																																			
+            {
+                foreach (GridColumn col in rgStudents.MasterTableView.RenderColumns)
+                {
+                    if (col.UniqueName == "EdPlanExport" || col.UniqueName == "AnalysisExport" || col.UniqueName == "CounselorExport" || col.UniqueName == "StudentExport" || col.UniqueName == "TranscribedExport" || col.UniqueName == "DocUploadExport")
+                    {
+                        col.HeaderStyle.Width = 50;
+                    }
+                }
+            }
+
+						 
+        }
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 60;
+        }
+
+        private string GetPotentialStudentsCount(string CollegeID)
+        {
+            string total = "";
+            string queryString = $"select isnull(count(*),0) from veteran where PotentialStudent = 1 and CollegeID = {@CollegeID} ";
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", CollegeID));
+                var i = cmd.ExecuteScalar();
+                if (i != null)
+                    total = Convert.ToString(i);
+            }
+
+            return total;
         }
     }
 }

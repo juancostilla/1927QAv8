@@ -147,8 +147,9 @@ namespace ems_app.modules.notifications
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
                 //rtbNotes.Visible = false;
-                if (Decrypt(Request["Action"]) != "View")
-                {
+
+                //if (Decrypt(Request["Action"]) != "View")
+                //{
                     rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
                     switch (Decrypt(Request["Action"]))
                     {
@@ -163,9 +164,18 @@ namespace ems_app.modules.notifications
                     }
                     //rtbNotes.Visible = true;
                     rbAction.Visible = true;
-                    rbAction.Text = Decrypt(Request["Action"]);
+                    
+                    if (Decrypt(Request["Action"]) != "View")
+                    {
+                        rbAction.Text = Decrypt(Request["Action"]);
+                    }
+                    else {
+                        rbAction.Text = "Approve";
+                    }
                     lConfirmText.Visible = false;
-                }
+                //}
+
+
             }
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
@@ -256,16 +266,18 @@ namespace ems_app.modules.notifications
                 var course_exist = dataBoundItem["CourseExists"].Text;
                 var articulation_exist = dataBoundItem["ArticulationExists"].Text;
                 HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
-                HyperLink hpAceID = (HyperLink)dataBoundItem.FindControl("hlAceIDExhibit");
+                //HyperLink hpAceID = (HyperLink)dataBoundItem.FindControl("hlAceIDExhibit");
+                Label lblAceID = (Label)dataBoundItem.FindControl("lblAceIDExhibit");
 
                 string textTitle = dataBoundItem["Title"].Text;
                 string textTitleRep = textTitle.Replace('\'', ' ');
 
                 hp.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}',' {textTitleRep} ')";
                 hp.Text = dataBoundItem["Title"].Text;
-                hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";
+                //hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";
 
-                hpAceID.Text = dataBoundItem["AceID"].Text;
+                //hpAceID.Text = dataBoundItem["AceID"].Text;
+                lblAceID.Text = dataBoundItem["AceID"].Text;
 
                 if (hvCollegeID.Value != hvFromUserCollegeID.Value)
                 {
@@ -504,6 +516,9 @@ namespace ems_app.modules.notifications
                     case "Deny":
                         //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
                         NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        break;
+                    case "View":
+                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
                         break;
                     default:
                         break;

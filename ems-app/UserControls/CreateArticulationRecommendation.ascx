@@ -75,7 +75,7 @@
             <div class="col-sm-2 d-flex align-items-center">
                 <telerik:RadCheckBox ID="rchkShowAll" AutoPostBack="true" runat="server" Text=" Show All" ToolTip="Select to view any potential credit recommendations, regardless of their TOP Code association" Checked="true"></telerik:RadCheckBox>
                 <telerik:RadCheckBox ID="rchkkAdvancedSearch" AutoPostBack="true" runat="server" Text=" Advanced Search" ToolTip="" OnCheckedChanged="rchkkAdvancedSearch_CheckedChanged" Checked="true" Visible="false"></telerik:RadCheckBox>
-                <asp:SqlDataSource runat="server" ID="sqlSources" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT * FROM AceExhibitSource  ORDER BY ShortDescription" SelectCommandType="Text" CancelSelectOnNullParameter="false">
+                <asp:SqlDataSource runat="server" ID="sqlSources" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT * FROM AceExhibitSource WHERE statusExhibitSource = 0 ORDER BY ShortDescription" SelectCommandType="Text" CancelSelectOnNullParameter="false">
                  </asp:SqlDataSource>
                 <div style="margin-left:10px;">
                 <telerik:RadComboBox ID="rcbSources" Label="Source :" DataSourceID="sqlSources" DataTextField="ShortDescription" DataValueField="Id" MaxHeight="200px" Width="150px" AppendDataBoundItems="true" EmptyMessage="Select" ToolTip="Select the source for the Credit Recommandations" runat="server" CssClass="ml-2" DropDownAutoWidth="Enabled" AutoPostBack="true" >
@@ -91,7 +91,8 @@
 
                     <div class="col-sm-10">
                         <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
-                        <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure"></asp:SqlDataSource>
+                        <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure">
+                        </asp:SqlDataSource>
                         <asp:Label ID="lblAdvancedSearch" runat="server" CssClass="alert alert-warning" Text="Please Search by Exhibit ID or Keyword" Visible="false" />
                     </div>
                     <div class="col-sm-2">
