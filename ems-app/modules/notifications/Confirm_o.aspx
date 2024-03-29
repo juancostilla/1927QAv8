@@ -390,7 +390,7 @@
                                             <%# Eval("Matrix") %>
                                         </div>
                                         <div class="col-sm-4">
-                                            <p class="bold">Evaluator Notes</p>
+                                            <p class="bold">Initiator Notes</p>
                                             <%# Eval("Notes") %>
                                             <p class="bold">Faculty Notes</p>
                                             <%# Eval("Justification") %>

@@ -861,7 +861,7 @@ namespace ems_app
             bool result = false;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join [dbo].[ROLES] r ON ru.RoleID = r.RoleID  where UserID = {userid} AND (r.RoleName in ('Evaluator', 'Faculty', 'Articulation Officer', 'Implementation'))", connection);
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join [dbo].[ROLES] r ON ru.RoleID = r.RoleID  where UserID = {userid} AND (r.RoleName in ('Initiator', 'Faculty', 'Articulation Officer', 'Implementation'))", connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)

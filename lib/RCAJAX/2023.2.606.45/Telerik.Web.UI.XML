@@ -101671,17 +101671,17 @@
             Occurs when the content of the RadEditor changes between posts to the server.
             </summary>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterDynamicLinqExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterDynamicLinqExpressionInitiator">
             <summary>
             Represents and expression initiator internally used to build filter expressions using Dynamic LINQ syntax.
             </summary>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterExpressionEvaluatorBase">
+        <member name="T:Telerik.Web.UI.RadFilterExpressionInitiatorBase">
             <summary>
             Represents a base for all initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterExpressionEvaluatorBase.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
+        <member name="M:Telerik.Web.UI.RadFilterExpressionInitiatorBase.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
             <summary>
             Evaluates the passes expression
             </summary>
@@ -101689,7 +101689,7 @@
             to be evaluated.</param>
             <returns>The string representation of the expression.</returns>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterExpressionEvaluatorBase.GetEvaluationData(Telerik.Web.UI.RadFilterNonGroupExpression)">
+        <member name="M:Telerik.Web.UI.RadFilterExpressionInitiatorBase.GetEvaluationData(Telerik.Web.UI.RadFilterNonGroupExpression)">
             <summary>
             Evaluates an expression and returns its evaluation data.
             </summary>
@@ -101697,24 +101697,24 @@
             to be evaluated.</param>
             <returns>The evaluation data for the expression.</returns>
         </member>
-        <member name="P:Telerik.Web.UI.RadFilterExpressionEvaluatorBase.IsCaseSensitive">
+        <member name="P:Telerik.Web.UI.RadFilterExpressionInitiatorBase.IsCaseSensitive">
             <summary>
             Gets or sets a value indicating whether the formatted field name and value are case sensitive
             </summary>
         </member>
-        <member name="P:Telerik.Web.UI.RadFilterExpressionEvaluatorBase.OnExpressionEvaluated">
+        <member name="P:Telerik.Web.UI.RadFilterExpressionInitiatorBase.OnExpressionEvaluated">
             <summary>
             Gets\sets a delegate that will be called after every expression evaluation.
             The property could be used to alter the result of the evaluation by changing
             the values or the format based on the expression.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterDynamicLinqExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterDynamicLinqExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Returns a reference to the RadFilterDynamicLinqExpressionEvaluator instance.
+            Returns a reference to the RadFilterDynamicLinqExpressionInitiator instance.
             </summary>
             <param name="function">The RadFilterFunction used in the evaluated filter expression.</param>
-            <returns>The RadFilterDynamicLinqExpressionEvaluator for the specific function provided.</returns>
+            <returns>The RadFilterDynamicLinqExpressionInitiator for the specific function provided.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterExpressionPreviewProvider">
             <summary>
@@ -123492,37 +123492,37 @@
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="T:Telerik.Web.UI.GridPropertyEvaluator">
+        <member name="T:Telerik.Web.UI.GridPropertyInitiator">
             <summary>
-            GridPropertyEvaluator
+            GridPropertyInitiator
             A DataBinder.Eval() workalike that is a bit more forgiving and does not throw exceptions when it can't find a property.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetDescriptorObject(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetDescriptorObject(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetDescriptor(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetDescriptor(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetPropertyObject(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetPropertyObject(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetPropertyValue(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetPropertyValue(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetPropertyValue(System.Object,System.String,System.Object)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetPropertyValue(System.Object,System.String,System.Object)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetCachedPropertyValue(System.Object,System.String,System.Object)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetCachedPropertyValue(System.Object,System.String,System.Object)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.GridPropertyEvaluator.GetCachedDescriptorObject(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.GridPropertyInitiator.GetCachedDescriptorObject(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
@@ -133953,23 +133953,23 @@
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="T:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator">
+        <member name="T:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.ExtractKeyValues(System.Object,System.Collections.Generic.IList{System.String})">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.ExtractKeyValues(System.Object,System.Collections.Generic.IList{System.String})">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.FindProperty(System.String)">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.FindProperty(System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.FindProperty(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.FindProperty(System.Object,System.String)">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.TypeDefaultValue(System.Object,System.String)">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.TypeDefaultValue(System.Object,System.String)">
             <summary>
             Builds default value for given property type.
             </summary>
@@ -133977,18 +133977,18 @@
             <param name="propertyName">property name</param>
             <returns>Returns value representing default value of given value type. If property type is not value returns null.</returns>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.TypeDefaultValue(System.ComponentModel.PropertyDescriptor)">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.TypeDefaultValue(System.ComponentModel.PropertyDescriptor)">
             <summary>
             Builds default value for given property type.
             </summary>
             <param name="descriptor">PropertyDescriptor of already extracted property</param>
             <returns>Returns value representing default value of given value type. If property type is not value returns null.</returns>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.IsRootItem(System.Object,System.Collections.Generic.IList{System.String},System.Collections.Generic.IList{System.String})">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.IsRootItem(System.Object,System.Collections.Generic.IList{System.String},System.Collections.Generic.IList{System.String})">
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemEvaluator.IsChildOf(System.Object,System.Object,System.Collections.Generic.IList{System.String},System.Collections.Generic.IList{System.String})">
+        <member name="M:Telerik.Web.UI.TreeListEnumerableHelper.TreeListDataItemInitiator.IsChildOf(System.Object,System.Object,System.Collections.Generic.IList{System.String},System.Collections.Generic.IList{System.String})">
             <exclude/>
             <excludetoc/>
         </member>
@@ -182493,7 +182493,7 @@
         </member>
         <member name="M:Telerik.Web.UI.RadFilterDynamicLinqQueryProvider.PrepareQuery(Telerik.Web.UI.RadFilterNonGroupExpression)">
             <summary>
-            Prepares a string query using the RadFilterDynamicLinqExpressionEvaluator.
+            Prepares a string query using the RadFilterDynamicLinqExpressionInitiator.
             </summary>
             <param name="expression">A RadFilterNonGroupExpression instance to build the query from.</param>
             <returns>A string representation of the filter expression using Dynamic LINQ syntax.</returns>
@@ -182684,17 +182684,17 @@
             should be case-sensitive.</param>
             <returns><returns>A formatted string representing the filter expression.</returns></returns>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterEntitySqlExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterEntitySqlExpressionInitiator">
             <summary>
             Represents and expression initiator internally used to build filter expressions using Entity SQL syntax.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterEntitySqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterEntitySqlExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Returns a reference to the RadFilterDynamicLinqExpressionEvaluator instance.
+            Returns a reference to the RadFilterDynamicLinqExpressionInitiator instance.
             </summary>
             <param name="function">The RadFilterFunction used in the filter expression.</param>
-            <returns>The RadFilterDynamicLinqExpressionEvaluator for the specific function provided.</returns>
+            <returns>The RadFilterDynamicLinqExpressionInitiator for the specific function provided.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterEntitySqlQueryProvider">
             <summary>
@@ -183842,17 +183842,17 @@
             </summary>
             <value>The string used for the "NotEqualTo" filter function used in the <see cref="T:Telerik.Web.UI.RadFilterExpressionPreviewProvider"/>.</value>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterOqlExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterOqlExpressionInitiator">
             <summary>
             Represents a base for the OQL expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterOqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterOqlExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Based on a passed RadFilterFunction object returns a specific RadFilterOqlExpressionEvaluator object.
+            Based on a passed RadFilterFunction object returns a specific RadFilterOqlExpressionInitiator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterOqlEvaluator inherited object representing a specific initiator, based on the
+            <returns>A RadFilterOqlInitiator inherited object representing a specific initiator, based on the
             provided function.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterOqlQueryProvider">
@@ -184574,60 +184574,60 @@
             Gets or sets a boolean value indicating whether the query will be case-sensitive.
             </summary>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterLinqRowExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterLinqRowExpressionInitiator">
             <summary>
             Represents a base for the expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             used for creating expressions for filtering RadGrid.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterLinqRowExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterLinqRowExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Returns a reference to the RadFilterLinqRowExpressionEvaluator instance.
+            Returns a reference to the RadFilterLinqRowExpressionInitiator instance.
             </summary>
             <param name="function">The RadFilterFunction used in the evaluated filter expression.</param>
-            <returns>The RadFilterDynamicLinqExpressionEvaluator for the specific function provided.</returns>
+            <returns>The RadFilterDynamicLinqExpressionInitiator for the specific function provided.</returns>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterGridBindableTypeExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterGridBindableTypeExpressionInitiator">
             <summary>
             Represents an expression initiator used for building filter expressions for
             <see cref="T:Telerik.Web.UI.RadGrid"/>.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterGridBindableTypeExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterGridBindableTypeExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Returns a reference to the RadFilterDynamicLinqExpressionEvaluator instance.
+            Returns a reference to the RadFilterDynamicLinqExpressionInitiator instance.
             </summary>
             <param name="function">The RadFilterFunction used in the evaluated filter expression.</param>
-            <returns>The RadFilterDynamicLinqExpressionEvaluator for the specific function provided.</returns>
+            <returns>The RadFilterDynamicLinqExpressionInitiator for the specific function provided.</returns>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterGridCalculatedColumnExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterGridCalculatedColumnExpressionInitiator">
             <summary>
             Represents an expression initiator used for building filter expressions for
             <see cref="T:Telerik.Web.UI.RadGrid"/> in scenarios where a calculated column is present.
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterGridCalculatedColumnExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterGridCalculatedColumnExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Returns a reference to the RadFilterDynamicLinqExpressionEvaluator instance.
+            Returns a reference to the RadFilterDynamicLinqExpressionInitiator instance.
             </summary>
             <param name="function">The RadFilterFunction used in the evaluated filter expression.</param>
-            <returns>The RadFilterDynamicLinqExpressionEvaluator for the specific function provided.</returns>
+            <returns>The RadFilterDynamicLinqExpressionInitiator for the specific function provided.</returns>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterListViewExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterListViewExpressionInitiator">
             <summary>
             Represents a base for the RadFilterListViewExpression initiator classes in
             <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterListViewExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterListViewExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Based on a passed RadFilterFunction object returns a specific RadFilterListViewExpressionEvaluator object.
+            Based on a passed RadFilterFunction object returns a specific RadFilterListViewExpressionInitiator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterListViewExpressionEvaluator inherited object representing a specific initiator,
+            <returns>A RadFilterListViewExpressionInitiator inherited object representing a specific initiator,
             based on the provided function.</returns>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterListViewExpressionEvaluator.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
+        <member name="M:Telerik.Web.UI.RadFilterListViewExpressionInitiator.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
             <summary>
             Evaluates the passed non-group expression to create a new RadListViewFilterExpression object.
             </summary>
@@ -184708,17 +184708,17 @@
             <exclude/>
             <excludetoc/>
         </member>
-        <member name="T:Telerik.Web.UI.RadFilterSqlExpressionEvaluator">
+        <member name="T:Telerik.Web.UI.RadFilterSqlExpressionInitiator">
             <summary>
             Represents a base for the SQL expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
-        <member name="M:Telerik.Web.UI.RadFilterSqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
+        <member name="M:Telerik.Web.UI.RadFilterSqlExpressionInitiator.GetInitiator(Telerik.Web.UI.RadFilterFunction)">
             <summary>
-            Based on a passed RadFilterFunction object returns a specific RadFilterSqlExpressionEvaluator object.
+            Based on a passed RadFilterFunction object returns a specific RadFilterSqlExpressionInitiator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterSqlEvaluator inherited object representing a specific initiator, based on the
+            <returns>A RadFilterSqlInitiator inherited object representing a specific initiator, based on the
             provided function.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterSqlQueryProvider">

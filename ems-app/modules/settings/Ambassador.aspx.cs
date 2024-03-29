@@ -56,8 +56,8 @@ namespace ems_app.modules.settings
                         {
                             rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
                             rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbLeadEvaluator.Text = row["LEAD_INITIATOR"].ToString();
-                            rtbLeadEvaluatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                             rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
                             rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
                             rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
@@ -146,8 +146,8 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
             cmd.Parameters.AddWithValue("PrimaryContact", rtbPrimaryContact.Text);
             cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
-            cmd.Parameters.AddWithValue("LeadEvaluator", rtbLeadEvaluator.Text);
-            cmd.Parameters.AddWithValue("LeadEvaluatorEmail", rtbLeadEvaluatorEmail.Text);
+            cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
+            cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
             cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
             cmd.Parameters.AddWithValue("ArticulationOfficerEmail", rtbArticulationOfficerEmail.Text);
             cmd.Parameters.AddWithValue("AcademicSenatePresident", rtbAcademicSenatePresident.Text);

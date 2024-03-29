@@ -367,7 +367,7 @@ namespace ems_app.modules.popups
             AssignArticulation();
             LoadArticulation();
             Response.Redirect(Request.RawUrl);
-            //If Evaluator, submit to Faculty
+            //If Initiator, submit to Faculty
             //if (hvUserStageID.Value == hvFirstStage.Value)
             //{
             //    Submit(1);
@@ -531,10 +531,10 @@ namespace ems_app.modules.popups
 
         protected void Submit(int direction)
         {
-            var isEvaluator = false;
+            var isInitiator = false;
             if (hvUserStageID.Value == hvFirstStage.Value)
             {
-                isEvaluator = true;
+                isInitiator = true;
             }
             if (hvUserStageID.Value != hvArticulationStage.Value)
             {

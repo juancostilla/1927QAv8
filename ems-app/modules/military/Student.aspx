@@ -9,7 +9,7 @@
 
         .RadGrid_Material .rgRow > td, .RadGrid_Material .rgAltRow > td, .RadGrid_Material .rgFooter > td, .RadGrid_Material .rgEditForm > td, .RadGrid_Material .rgEditRow > td, .RadGrid_Material .rgHoveredRow > td, .GridContextMenu_Material .rmContent .rgHCMClear {
             font-size: 13px !important;
-        }
+        } 
 
         .RadGrid_Material .rgMasterTable > tbody .rgRow > td
         {

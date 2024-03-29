@@ -191,7 +191,7 @@ namespace ems_app.modules.popups
                     //if (Session["reviewArticulations"].ToString() == "True")
                     //{
                     //    rchkDistrictFaculty.Enabled = true;
-                    //    rchkDistrictEvaluators.Checked = true;
+                    //    rchkDistrictInitiators.Checked = true;
                     //    rlFacultyNotification.Visible = true;
                     //    rlFacultyNotification.Text = "* If this course is only offered at one college in the district, then approved or denied articulation will be sent to the college Articulation Officer; otherwise, a discipline faculty member from at least two of the colleges must review and approved (or deny) the proposed articulation. District Faculty reviewers will respond withing 15 working days and no response will indicate approval of submitted Articulation.";
                     //    rlFacultyNotification.CssClass = "alert alert-warning";
@@ -210,7 +210,7 @@ namespace ems_app.modules.popups
 
                         if (Request["CreatePackage"] == null)
                         {
-                            rchkDistrictEvaluators.Checked = false;
+                            rchkDistrictInitiators.Checked = false;
                         }
                         
                         if (totalCoursesDistrict == 1)
@@ -492,7 +492,7 @@ namespace ems_app.modules.popups
         public void EvalutorWorkflow(int stageID)
         {
             pnlRecipients.Visible = false;
-            rchkDistrictEvaluators.Checked = true;
+            rchkDistrictInitiators.Checked = true;
             rchkDistrictFaculty.Visible = false;
             //rcbStages.SelectedValue = minimum_stage_id.ToString();
             rcbStages.SelectedValue = stageID.ToString();
@@ -520,7 +520,7 @@ namespace ems_app.modules.popups
                     {
                         //if (item.Text == "Initiator" && (bool)dt.Rows[0]["AutoAdoptArticulations"])
                         //{
-                        //    rchkDistrictEvaluators.Checked = true;
+                        //    rchkDistrictInitiators.Checked = true;
                         //}
                         if (item.Text == "Faculty" && (bool)dt.Rows[0]["AllowFacultyNotifications"])
                         {
@@ -904,7 +904,7 @@ namespace ems_app.modules.popups
                                             break;
                                     }
                                 }
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
                             }
                         }
 
@@ -1029,7 +1029,7 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
-                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
                     }
                 }
                     

@@ -271,7 +271,7 @@
                     <asp:Panel ID="pnlNotes" runat="server" CssClass="hidePanel">
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12">
-                                <h3>Evaluator Notes :</h3>
+                                <h3>Initiator Notes :</h3>
                             </div>
                         </div>
                         <telerik:RadEditor runat="server" ID="reAssignNotes" ContentAreaMode="Div" NewLineMode="Br" EditModes="Design" Height="100px" Width="100%" RenderMode="Lightweight" ToolTip="Enter notes here" OnClientLoad="editorLoad" ContentFilters="ConvertToXhtml" BackColor="ControlLightLight">

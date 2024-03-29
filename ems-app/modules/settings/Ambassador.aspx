@@ -58,7 +58,7 @@
                     <div class="col-4">
                         <fieldset class="map-workflow">
                             <h2 id="legendMapWorkflow" style="font-size: 18px !important; padding: 10px 0;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
-                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Evaluator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
+                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
                                     <label>MAP Ambassador (Yourself)</label>
@@ -79,20 +79,20 @@
                             </div>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
-                                    <label>Evaluator</label>
+                                    <label>Initiator</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadEvaluator" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconEvaluator" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttEvaluator" TargetControlID="iconEvaluator" runat="server" Text="Not all colleges have an Initiator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an initiator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Initiator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadTextBox ID="rtbLeadInitiator" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa fa-question-circle'></i>" />
+                                    <telerik:RadToolTip ManualClose="true" ID="rttInitiator" TargetControlID="iconInitiator" runat="server" Text="Not all colleges have an Initiator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an initiator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Initiator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
-                                    <label>Evaluator Email</label>
+                                    <label>Initiator Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadEvaluatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadInitiatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">

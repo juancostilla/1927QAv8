@@ -69,11 +69,11 @@
                             <telerik:RadLabel ID="rlStage" Font-Size="Large" runat="server"></telerik:RadLabel>
                             <asp:Panel ID="pnlCheckboxes" runat="server">
                                 <br />                               
-                                <telerik:RadCheckBox ID="rchkDistrictEvaluators" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Evaluators" Enabled="false"></telerik:RadCheckBox>
+                                <telerik:RadCheckBox ID="rchkDistrictInitiators" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Initiators" Enabled="false"></telerik:RadCheckBox>
                                 <br />
                                 <telerik:RadCheckBox ID="rchkDistrictFaculty" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Discipline Faculty" Enabled="true"></telerik:RadCheckBox>
                                 <br />
-                                <telerik:RadCheckBox ID="rchkIEDRCInitiators" AutoPostBack="false" runat="server" CausesValidation="false" Text="Cohort Colleges Evaluators" Enabled="false" Visible="false"></telerik:RadCheckBox>
+                                <telerik:RadCheckBox ID="rchkIEDRCInitiators" AutoPostBack="false" runat="server" CausesValidation="false" Text="Cohort Colleges Initiators" Enabled="false" Visible="false"></telerik:RadCheckBox>
                                 <br />
                                 <telerik:RadCheckBox ID="rchkIEDRCFaculty" AutoPostBack="false" runat="server" CausesValidation="false" Text="Cohort Colleges Discipline Faculty" Enabled="false" Visible="false"></telerik:RadCheckBox>
                                 <br />
