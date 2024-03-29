@@ -113,7 +113,7 @@ namespace ems_app.modules.popups
                         {
                             rnMessage.Text += $"<p class='alert alert-warning'>{item["subject"].Text} {item["course_number"].Text} - {item["course_title"].Text} could not be deleted because is in Implementation stage.</p>";
                         } else {
-                            if (Session["RoleName"].ToString() == "Evaluator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                            if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
                             {
                                 GlobalUtil.DeleteArticulation(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(Session["UserID"]));
                                 rnMessage.Text += $"<p class='alert alert-info'>{item["subject"].Text} {item["course_number"].Text} - {item["course_title"].Text} has been deleted.</p>";

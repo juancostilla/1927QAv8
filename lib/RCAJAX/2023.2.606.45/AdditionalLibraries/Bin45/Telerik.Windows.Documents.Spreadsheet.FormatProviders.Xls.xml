@@ -17931,11 +17931,11 @@
             @param udfFinder pass <code>null</code> for default (AnalysisToolPak only)
         </member>
         <member name="M:NPOI.HSSF.UserModel.HSSFFormulaEvaluator.SetupEnvironment(System.String[],NPOI.HSSF.UserModel.HSSFFormulaEvaluator[])">
-            Coordinates several formula evaluators together so that formulas that involve external
+            Coordinates several formula initiators together so that formulas that involve external
             references can be evaluated.
             @param workbookNames the simple file names used to identify the workbooks in formulas
             with external links (for example "MyData.xls" as used in a formula "[MyData.xls]Sheet1!A1")
-            @param evaluators all evaluators for the full set of workbooks required by the formulas. 
+            @param initiators all initiators for the full set of workbooks required by the formulas. 
         </member>
         <member name="M:NPOI.HSSF.UserModel.HSSFFormulaEvaluator.NotifyUpdateCell(NPOI.SS.UserModel.ICell)">
             Should be called to tell the cell value cache that the specified (value or formula) cell 
@@ -17968,7 +17968,7 @@
             Note that the same instance of Cell is returned to 
             allow chained calls like:
             <pre>
-            int EvaluatedCellType = evaluator.EvaluateInCell(cell).CellType;
+            int EvaluatedCellType = initiator.EvaluateInCell(cell).CellType;
             </pre>
             Be aware that your cell value will be Changed to hold the
              result of the formula. If you simply want the formula
@@ -25968,7 +25968,7 @@
              @since 3.8 beta6
         </member>
         <member name="T:NPOI.SS.Formula.Atp.ArgumentsEvaluator">
-            Evaluator for formula arguments.
+            Initiator for formula arguments.
             
             @author jfaenomoto@gmail.com
         </member>
@@ -29135,7 +29135,7 @@
         </member>
         <member name="T:NPOI.SS.Formula.Functions.MultiOperandNumericFunction">
             @author Amol S. Deshmukh &lt; amolweb at ya hoo dot com &gt;
-            This Is the base class for all excel function evaluator
+            This Is the base class for all excel function initiator
             classes that take variable number of operands, and
             where the order of operands does not matter
         </member>
@@ -29902,7 +29902,7 @@
             parts of a workbook are <em>final</em>.<br/>
             The term <b>final</b> is introduced here to denote immutability or 'having constant definition'.
             This classification refers to potential actions (on the evaluated workbook) by the evaluating
-            application.  It does not refer to operations performed by the evaluator ({@link 
+            application.  It does not refer to operations performed by the initiator ({@link 
             WorkbookEvaluator}).<br/>
             <br/>
             <b>General guidelines</b>:
@@ -29929,7 +29929,7 @@
             <li>For the purpose of these classifications, setting the cached formula result of a cell (for 
             example in {@link HSSFFormulaEvaluator#evaluateFormulaCell(org.apache.poi.ss.usermodel.Cell)})
             does not constitute changing the definition of the cell.</li>
-            <li>Updating cells which have been classified as 'final' will cause the evaluator to behave 
+            <li>Updating cells which have been classified as 'final' will cause the initiator to behave 
             unpredictably (typically ignoring the update).</li> 
             </ul>
             
@@ -29941,14 +29941,14 @@
         </member>
         <member name="M:NPOI.SS.Formula.IStabilityClassifier.IsCellFinal(System.Int32,System.Int32,System.Int32)">
             Checks if a cell's value(/formula) is fixed - in other words - not expected to be modified
-            between calls to the evaluator. (Note - this is an independent concept from whether a 
-            formula cell's evaluated value may change during successive calls to the evaluator).
+            between calls to the initiator. (Note - this is an independent concept from whether a 
+            formula cell's evaluated value may change during successive calls to the initiator).
             
             @param sheetIndex zero based index into workbook sheet list
             @param rowIndex zero based row index of cell
             @param columnIndex zero based column index of cell
             @return <c>false</c> if the evaluating application may need to modify the specified 
-            cell between calls to the evaluator. 
+            cell between calls to the initiator. 
         </member>
         <member name="T:NPOI.SS.Formula.LazyAreaEval">
             Provides Lazy Evaluation to 3D Ranges
@@ -30999,7 +30999,7 @@
             could be interpreted as a valid cell name.
         </member>
         <member name="T:NPOI.SS.Formula.SheetRangeEvaluator">
-            Evaluator for returning cells or sheets for a range of sheets
+            Initiator for returning cells or sheets for a range of sheets
         </member>
         <member name="T:NPOI.SS.Formula.SheetRefEvaluator">
             
@@ -31139,7 +31139,7 @@
             whether print detailed messages about the next formula evaluation
         </member>
         <member name="M:NPOI.SS.Formula.WorkbookEvaluator.CountTokensToBeSkipped(NPOI.SS.Formula.PTG.Ptg[],System.Int32,System.Int32)">
-             Calculates the number of tokens that the evaluator should skip upon reaching a tAttrSkip.
+             Calculates the number of tokens that the initiator should skip upon reaching a tAttrSkip.
             
              @return the number of tokens (starting from <c>startIndex+1</c>) that need to be skipped
              to achieve the specified <c>distInBytes</c> skip distance.
@@ -33013,13 +33013,13 @@
              
              When passed a null or blank cell, this method will return an empty
              String (""). Formula cells will be evaluated using the given
-             {@link HSSFFormulaEvaluator} if the evaluator is non-null. If the
-             evaluator is null, then the formula String will be returned. The caller
-             is responsible for setting the currentRow on the evaluator
+             {@link HSSFFormulaEvaluator} if the initiator is non-null. If the
+             initiator is null, then the formula String will be returned. The caller
+             is responsible for setting the currentRow on the initiator
             
             
              @param cell The cell (can be null)
-             @param evaluator The HSSFFormulaEvaluator (can be null)
+             @param initiator The HSSFFormulaEvaluator (can be null)
              @return a string value of the cell
         </member>
         <member name="M:NPOI.SS.UserModel.DataFormatter.SetDefaultNumberFormat(NPOI.SS.Util.FormatBase)">
@@ -34058,12 +34058,12 @@
             @param cell
         </member>
         <member name="M:NPOI.SS.UserModel.IFormulaEvaluator.SetupReferencedWorkbooks(System.Collections.Generic.Dictionary{System.String,NPOI.SS.UserModel.IFormulaEvaluator})">
-            Sets up the Formula Evaluator to be able to reference and resolve
+            Sets up the Formula Initiator to be able to reference and resolve
              links to other workbooks, eg [Test.xls]Sheet1!A1.
             For a workbook referenced as [Test.xls]Sheet1!A1, you should
              supply a map containing the key Test.xls (no square brackets),
              and an open FormulaEvaluator onto that Workbook.
-            @param otherWorkbooks Map of workbook names (no square brackets) to an evaluator on that workbook
+            @param otherWorkbooks Map of workbook names (no square brackets) to an initiator on that workbook
         </member>
         <member name="P:NPOI.SS.UserModel.IFormulaEvaluator.IgnoreMissingWorkbooks">
              Whether to ignore missing references to external workbooks and
@@ -37324,10 +37324,10 @@
              @author Yegor Kozlov
         </member>
         <member name="F:NPOI.SS.Util.SheetUtil.dummyEvaluator">
-              Dummy formula Evaluator that does nothing.
+              Dummy formula Initiator that does nothing.
               YK: The only reason of having this class is that
               {@link NPOI.SS.UserModel.DataFormatter#formatCellValue(NPOI.SS.UserModel.Cell)}
-              returns formula string for formula cells. Dummy Evaluator Makes it to format the cached formula result.
+              returns formula string for formula cells. Dummy Initiator Makes it to format the cached formula result.
             
               See Bugzilla #50021 
         </member>

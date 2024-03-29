@@ -101673,12 +101673,12 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterDynamicLinqExpressionEvaluator">
             <summary>
-            Represents and expression evaluator internally used to build filter expressions using Dynamic LINQ syntax.
+            Represents and expression initiator internally used to build filter expressions using Dynamic LINQ syntax.
             </summary>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterExpressionEvaluatorBase">
             <summary>
-            Represents a base for all evaluator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
+            Represents a base for all initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
         <member name="M:Telerik.Web.UI.RadFilterExpressionEvaluatorBase.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
@@ -182686,7 +182686,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterEntitySqlExpressionEvaluator">
             <summary>
-            Represents and expression evaluator internally used to build filter expressions using Entity SQL syntax.
+            Represents and expression initiator internally used to build filter expressions using Entity SQL syntax.
             </summary>
         </member>
         <member name="M:Telerik.Web.UI.RadFilterEntitySqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
@@ -183844,7 +183844,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterOqlExpressionEvaluator">
             <summary>
-            Represents a base for the OQL expression evaluator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>.
+            Represents a base for the OQL expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>.
             </summary>
         </member>
         <member name="M:Telerik.Web.UI.RadFilterOqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
@@ -183852,7 +183852,7 @@
             Based on a passed RadFilterFunction object returns a specific RadFilterOqlExpressionEvaluator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterOqlEvaluator inherited object representing a specific evaluator, based on the
+            <returns>A RadFilterOqlEvaluator inherited object representing a specific initiator, based on the
             provided function.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterOqlQueryProvider">
@@ -184576,7 +184576,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterLinqRowExpressionEvaluator">
             <summary>
-            Represents a base for the expression evaluator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
+            Represents a base for the expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             used for creating expressions for filtering RadGrid.
             </summary>
         </member>
@@ -184589,7 +184589,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterGridBindableTypeExpressionEvaluator">
             <summary>
-            Represents an expression evaluator used for building filter expressions for
+            Represents an expression initiator used for building filter expressions for
             <see cref="T:Telerik.Web.UI.RadGrid"/>.
             </summary>
         </member>
@@ -184602,7 +184602,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterGridCalculatedColumnExpressionEvaluator">
             <summary>
-            Represents an expression evaluator used for building filter expressions for
+            Represents an expression initiator used for building filter expressions for
             <see cref="T:Telerik.Web.UI.RadGrid"/> in scenarios where a calculated column is present.
             </summary>
         </member>
@@ -184615,7 +184615,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterListViewExpressionEvaluator">
             <summary>
-            Represents a base for the RadFilterListViewExpression evaluator classes in
+            Represents a base for the RadFilterListViewExpression initiator classes in
             <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
@@ -184624,7 +184624,7 @@
             Based on a passed RadFilterFunction object returns a specific RadFilterListViewExpressionEvaluator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterListViewExpressionEvaluator inherited object representing a specific evaluator,
+            <returns>A RadFilterListViewExpressionEvaluator inherited object representing a specific initiator,
             based on the provided function.</returns>
         </member>
         <member name="M:Telerik.Web.UI.RadFilterListViewExpressionEvaluator.Evaluate(Telerik.Web.UI.RadFilterNonGroupExpression)">
@@ -184710,7 +184710,7 @@
         </member>
         <member name="T:Telerik.Web.UI.RadFilterSqlExpressionEvaluator">
             <summary>
-            Represents a base for the SQL expression evaluator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
+            Represents a base for the SQL expression initiator classes in <see cref="T:Telerik.Web.UI.RadFilter"/>
             </summary>
         </member>
         <member name="M:Telerik.Web.UI.RadFilterSqlExpressionEvaluator.GetEvaluator(Telerik.Web.UI.RadFilterFunction)">
@@ -184718,7 +184718,7 @@
             Based on a passed RadFilterFunction object returns a specific RadFilterSqlExpressionEvaluator object.
             </summary>
             <param name="function">A RadFilterFunction instance representing the current filter function.</param>
-            <returns>A RadFilterSqlEvaluator inherited object representing a specific evaluator, based on the
+            <returns>A RadFilterSqlEvaluator inherited object representing a specific initiator, based on the
             provided function.</returns>
         </member>
         <member name="T:Telerik.Web.UI.RadFilterSqlQueryProvider">

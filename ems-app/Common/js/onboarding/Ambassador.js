@@ -29,7 +29,7 @@ function Workflow() {
             },
             {
                 element: document.querySelector('.workflow-bypassstage'),
-                intro: '<p>The required MAP workflow stages must include the roles of Evaluator and Implementation, so you may not select “Bypass Stage” for these roles. You may choose to bypass the Faculty and Articulation Officer stages. Bypassing a stage will remove that stage entirely in MAP.</p><br/><br/>'
+                intro: '<p>The required MAP workflow stages must include the roles of Initiator and Implementation, so you may not select “Bypass Stage” for these roles. You may choose to bypass the Faculty and Articulation Officer stages. Bypassing a stage will remove that stage entirely in MAP.</p><br/><br/>'
             },
             {
                 element: document.querySelector('.add-users'),

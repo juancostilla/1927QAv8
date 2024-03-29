@@ -21,7 +21,7 @@ namespace ems_app.UserControls
         private int outline_id = 0;
         private int user_id = 0;
         private int user_stage_id = 0;
-        private string evaluator_notes = "";
+        private string initiator_notes = "";
         private string faculty_notes = "";
         private string articulation_officer_notes = "";
 
@@ -70,10 +70,10 @@ namespace ems_app.UserControls
             get { return user_stage_id; }
             set { user_stage_id = value; }
         }
-        public string EvaluatorNotes
+        public string InitiatorNotes
         {
-            get { return evaluator_notes; }
-            set { evaluator_notes = value; }
+            get { return initiator_notes; }
+            set { initiator_notes = value; }
         }
         public string FacultyNotes
         {
@@ -105,7 +105,7 @@ namespace ems_app.UserControls
                 hfCollegeID.Value = CollegeID.ToString();
                 hfUserID.Value = UserID.ToString();
                 hfUserStageID.Value = UserStageID.ToString();
-                hfEvaluatorNotes.Value = EvaluatorNotes;
+                hfInitiatorNotes.Value = InitiatorNotes;
                 hfFacultyNotes.Value = FacultyNotes;
                 hfArticulationOfficerNotes.Value = ArticulationOfficerNotes;
 
@@ -191,7 +191,7 @@ namespace ems_app.UserControls
                             else
                             {
                                 var articulationId = 0;
-                                articulationId = Controllers.Articulation.AddArticulation(outline_id, hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), item["course_title"].Text, hfEvaluatorNotes.Value, hfFacultyNotes.Value, hfArticulationOfficerNotes.Value, "", Convert.ToInt32(hfArticulationType.Value), Convert.ToInt32(hfUserID.Value), Convert.ToInt32(hfCollegeID.Value), false,5,false,99999999);
+                                articulationId = Controllers.Articulation.AddArticulation(outline_id, hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), item["course_title"].Text, hfInitiatorNotes.Value, hfFacultyNotes.Value, hfArticulationOfficerNotes.Value, "", Convert.ToInt32(hfArticulationType.Value), Convert.ToInt32(hfUserID.Value), Convert.ToInt32(hfCollegeID.Value), false,5,false,99999999);
                                 //if Cross Listing courses exists
                                 //var crossListing = norco_db.GetCrossListingCourses(outline_id);
                                 //foreach (GetCrossListingCoursesResult cl in crossListing)
@@ -199,7 +199,7 @@ namespace ems_app.UserControls
                                 //    var exist = norco_db.GetCrossListingNoArticulations(cl.outline_id, hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), Convert.ToInt32(hfArticulationType.Value), Convert.ToInt32(hfCollegeID.Value));
                                 //    if (exist == false)
                                 //    {
-                                //        Controllers.Articulation.AddArticulation(cl.outline_id, hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), item["course_title"].Text, hfEvaluatorNotes.Value, hfFacultyNotes.Value, hfArticulationOfficerNotes.Value, "", Convert.ToInt32(hfArticulationType.Value), Convert.ToInt32(hfUserID.Value), Convert.ToInt32(hfCollegeID.Value), false);
+                                //        Controllers.Articulation.AddArticulation(cl.outline_id, hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), item["course_title"].Text, hfInitiatorNotes.Value, hfFacultyNotes.Value, hfArticulationOfficerNotes.Value, "", Convert.ToInt32(hfArticulationType.Value), Convert.ToInt32(hfUserID.Value), Convert.ToInt32(hfCollegeID.Value), false);
                                 //    }
                                 //}
                             }

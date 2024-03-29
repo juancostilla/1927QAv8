@@ -377,7 +377,7 @@ namespace ems_app.modules.popups
                                 rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
                                 if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
                                     {
-                                        rlStage.Text = "Evaluator";
+                                        rlStage.Text = "Initiator";
                                     }                               
                                     labelNotes.Text = "Add notes to articulation package: ";
                                     headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
@@ -496,7 +496,7 @@ namespace ems_app.modules.popups
             rchkDistrictFaculty.Visible = false;
             //rcbStages.SelectedValue = minimum_stage_id.ToString();
             rcbStages.SelectedValue = stageID.ToString();
-            //ls - rlStage.Text = "Evaluator";
+            //ls - rlStage.Text = "Initiator";
         }
         
 
@@ -518,7 +518,7 @@ namespace ems_app.modules.popups
                     }
                     foreach (var item in checkedItems)
                     {
-                        //if (item.Text == "Evaluator" && (bool)dt.Rows[0]["AutoAdoptArticulations"])
+                        //if (item.Text == "Initiator" && (bool)dt.Rows[0]["AutoAdoptArticulations"])
                         //{
                         //    rchkDistrictEvaluators.Checked = true;
                         //}
@@ -855,7 +855,7 @@ namespace ems_app.modules.popups
                     if (action != "MoveForward"  ) {
                         if (Request["CreatePackage"] != null && hvTotalCoursesDistrict.Value == "1")
                         {
-                            UpdateEvaluatorNotes(id, rtbNotes.Text);
+                            UpdateInitiatorNotes(id, rtbNotes.Text);
                         }
                         else
                         {
@@ -881,7 +881,7 @@ namespace ems_app.modules.popups
                             {
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCEvaluators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
                                 }
                                 else
                                 {
@@ -904,7 +904,7 @@ namespace ems_app.modules.popups
                                             break;
                                     }
                                 }
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCEvaluators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
                             }
                         }
 
@@ -1006,7 +1006,7 @@ namespace ems_app.modules.popups
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCEvaluators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
                         }
                         else
                         {
@@ -1029,7 +1029,7 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
-                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCEvaluators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictEvaluators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
                     }
                 }
                     
@@ -1284,7 +1284,7 @@ namespace ems_app.modules.popups
             }
         }
 
-        private void UpdateEvaluatorNotes(int id, string notes)
+        private void UpdateInitiatorNotes(int id, string notes)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {

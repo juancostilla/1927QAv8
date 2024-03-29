@@ -286,7 +286,7 @@
                         </telerik:RadEditor>
                         <div class="row" style="padding: 10px 0;">
                             <div class="col-sm-12 text-right">
-                                <telerik:RadButton ID="rbSaveEvaluatorNotes" Visible="false" runat="server" Text="Save" OnClick="rbAssign_Click" AutoPostBack="true">
+                                <telerik:RadButton ID="rbSaveInitiatorNotes" Visible="false" runat="server" Text="Save" OnClick="rbAssign_Click" AutoPostBack="true">
                                 </telerik:RadButton>
                             </div>
                         </div>
@@ -487,7 +487,7 @@
         }
 
         function DoNotArticulateConfirm(sender, args) {
-            var evaluatorNotes = $find("<%=reAssignNotes.ClientID%>");
+            var initiatorNotes = $find("<%=reAssignNotes.ClientID%>");
             var facultyNotes = $find("<%= reJustification.ClientID%>");
             var articulationOfficerNotes = $find("<%=reArticulationOfficer.ClientID%>");
 
@@ -497,9 +497,9 @@
             var reviewArticulations = document.getElementById('<%= hvReviewArticulations.ClientID %>').value;
 
             if (userStageID == firstStage) {
-                if (evaluatorNotes.get_text() == "<br />" || evaluatorNotes.get_text() == "") {
-                    alert("Please provide Evaluator Notes");
-                    evaluatorNotes.setFocus();
+                if (initiatorNotes.get_text() == "<br />" || initiatorNotes.get_text() == "") {
+                    alert("Please provide Initiator Notes");
+                    initiatorNotes.setFocus();
                     args.set_cancel(true);
                     return false;
                 }

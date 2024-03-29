@@ -165,7 +165,7 @@ namespace ems_app.modules.popups
                 reArticulationOfficer.Enabled = false;
                 rbDelete.Visible= false;
                 if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Evaluator" ||
+                        Session["RoleName"].ToString() == "Initiator" ||
                         Convert.ToBoolean(Session["SuperUser"]) == true ||
                         Session["RoleName"].ToString() == "Ambassador")
                 {
@@ -173,10 +173,10 @@ namespace ems_app.modules.popups
                     rbDelete.Enabled = true;
                 }
             }
-            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
+            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
             {
                 reAssignNotes.Enabled = true;
-                rbSaveEvaluatorNotes.Visible= true;
+                rbSaveInitiatorNotes.Visible= true;
                 reJustification.Enabled = true;
                 RadButton1.Visible= true;
                 reArticulationOfficer.Enabled= true;
@@ -379,7 +379,7 @@ namespace ems_app.modules.popups
             try
             {
                 if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Evaluator" ||
+                        Session["RoleName"].ToString() == "Initiator" ||
                         Convert.ToBoolean(Session["SuperUser"]) == true ||
                         Session["RoleName"].ToString() == "Ambassador")
                 {

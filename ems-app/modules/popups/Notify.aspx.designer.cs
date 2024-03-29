@@ -213,13 +213,13 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadCheckBox rchkDistrictFaculty;
 
         /// <summary>
-        /// Control rchkIEDRCEvaluators.
+        /// Control rchkIEDRCInitiators.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkIEDRCEvaluators;
+        protected global::Telerik.Web.UI.RadCheckBox rchkIEDRCInitiators;
 
         /// <summary>
         /// Control rchkIEDRCFaculty.

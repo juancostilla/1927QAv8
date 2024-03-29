@@ -56,8 +56,8 @@ namespace ems_app.modules.settings
                         {
                             rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
                             rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbLeadEvaluator.Text = row["LEAD_EVALUATOR"].ToString();
-                            rtbLeadEvaluatorEmail.Text = row["LEAD_EVALUATOR_EMAIL"].ToString();
+                            rtbLeadEvaluator.Text = row["LEAD_INITIATOR"].ToString();
+                            rtbLeadEvaluatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                             rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
                             rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
                             rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
