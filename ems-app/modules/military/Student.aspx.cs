@@ -2699,7 +2699,7 @@ namespace ems_app.modules.military
         }
         #endregion
 
-        protected void UpdateOptOut(bool opt_out)
+        protected void UpdateOptOut(bool opt_out) 
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
