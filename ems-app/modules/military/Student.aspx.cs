@@ -41,7 +41,7 @@ namespace ems_app.modules.military
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
                 divDocUpload.Style.Add("color", "black");
-                radTextBoxNotes.Text = "";
+                //radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
