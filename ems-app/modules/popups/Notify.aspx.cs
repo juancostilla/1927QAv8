@@ -434,10 +434,10 @@ namespace ems_app.modules.popups
                     //    rnMessage.Show();
                     //}
 
-                    if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) > 1 )
-                    {
-                        divUploadDocument.Style["display"] = "none";
-                    }
+                    //if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) > 1 )
+                    //{
+                    //    divUploadDocument.Style["display"] = "none";
+                    //}
 
                     hvSubjectCC.Value = $"The Articulation Package associated with course {courseListString} is now in the { rlStage.Text } stage";
                 }
@@ -700,12 +700,15 @@ namespace ems_app.modules.popups
                 var user = "";
                 var user_id = Convert.ToInt32(Request.QueryString["UserID"].ToString());
                 var college_id = Convert.ToInt32(Request.QueryString["CollegeID"].ToString());
-                var user_stage_id = Convert.ToInt32(Request.QueryString["UserStageID"].ToString());
+                int user_stage_id = Convert.ToInt32(Request.QueryString["UserStageID"].ToString());
                 var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
 
                 //!= null ? Request.QueryString["StageToUserID"] : "";
-                var stageToUserID = Convert.ToInt32(Request.QueryString["StageToUserID"].ToString());
-                
+                var stageToUserID = 0;
+                if (Request.QueryString["StageToUserID"] != null)
+                {
+                    stageToUserID = Convert.ToInt32(Request.QueryString["StageToUserID"].ToString());
+                }
                 //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                 var previousStageID = (int)ViewState["PreviousStageID"];
                 //var nextStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, user_stage_id, 1));
