@@ -125,7 +125,7 @@ div.RadListView {
                                             <tr>
                                                 <td class="title" width="7%">Ambassador:</td>
                                                 <td width="10%"><%# Eval("LEAD_MANAGER") %></td>
-                                                <td class="title" width="10%">Lead Initiator:</td>
+                                                <td class="title" width="10%">Lead INITIATOR:</td>
                                                 <td width="10%"><%# Eval("LEAD_INITIATOR") %></td>
                                                 <td class="title" width="10%">Faculty Lead:</td>
                                                 <td width="10%"><%# Eval("FACULTY_LEAD") %></td>
@@ -136,7 +136,7 @@ div.RadListView {
                                                 
                                                 <td class="title">Ambassador Email:</td>
                                                 <td><%# Eval("LEAD_MANAGER_EMAIL") %></td>
-                                                <td class="title">Lead Initiator Email:</td>
+                                                <td class="title">Lead INITIATOR Email:</td>
                                                 <td><%# Eval("LEAD_INITIATOR_EMAIL") %></td>
                                                 <td class="title">Faculty Lead Email:</td>
                                                 <td><%# Eval("FACULTY_LEAD_EMAIL") %></td>
@@ -237,7 +237,7 @@ div.RadListView {
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="PRIMARY_CONTACT" HeaderText="Ambassador" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
-                <telerik:GridBoundColumn DataField="LEAD_INITIATOR" HeaderText="Lead Initiator" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
+                <telerik:GridBoundColumn DataField="LEAD_INITIATOR" HeaderText="Lead INITIATOR" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="FACULTY_LEAD" HeaderText="Lead Faculty" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
