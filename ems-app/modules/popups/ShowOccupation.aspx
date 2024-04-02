@@ -28,7 +28,6 @@
                         <telerik:RadTabStrip RenderMode="Lightweight" ID="tsVersions" runat="server" EnableDragToReorder="true" MultiPageID="rmpVersions" SelectedIndex="0">
                             <Tabs>
                                 <telerik:RadTab Text="Current Version"></telerik:RadTab>
-                                <!--<telerik:RadTab Text="Legacy Version"></telerik:RadTab>-->
                                 <telerik:RadTab Text="Related Competencies / Learning Outcomes"></telerik:RadTab>
                             </Tabs>
                         </telerik:RadTabStrip>
