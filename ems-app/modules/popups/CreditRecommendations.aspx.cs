@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using ems_app.Controllers;
 using System;
@@ -69,6 +70,11 @@ namespace ems_app.modules.popups
                     rcbCourses.EmptyMessage = "Select Area Credit...";
                     rcbCourses.DataBind();
                     pnlDisclaimer.Visible = true;
+                }
+                if (Session["RoleName"].ToString() == "Ambassador")
+                {
+                    var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
         }
