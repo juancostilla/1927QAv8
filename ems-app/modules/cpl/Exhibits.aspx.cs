@@ -1,6 +1,9 @@
 ﻿
 using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.EMMA;
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -14,6 +17,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using Telerik.Web.UI.com.hisoftware.api2;
 
 namespace ems_app.modules.cpl
 {
@@ -22,6 +26,7 @@ namespace ems_app.modules.cpl
         int fileId;
         byte[] fileData;
         string fileName;
+        NORCODataContext db = new NORCODataContext();
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -254,38 +259,9 @@ namespace ems_app.modules.cpl
 
         protected void rbAddCourses_Click(object sender, EventArgs e)
         {
-            List<string> courses = new List<string>();
-            var collection = rcbCourses.CheckedItems;
-            if (collection.Count != 0)
-            {
-                foreach (var item in collection)
-                {
-                    courses.Add(item.Value);
-                }
-            }
-            DataTable course_list = GetCoursesCreditRecommendations(string.Join(",", courses));
-            if (course_list != null)
-            {
-                if (course_list.Rows.Count > 0)
-                {
-                    foreach (DataRow row in course_list.Rows)
-                    {
-                        var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
-                        if (result == 0)
-                        {
-                            rnLiteral.Text = "Credit Recommendation already exists.";
-                        }
-                        else
-                        {
-                            rnLiteral.Text = $"Credit Recommendation was added to exhibit {hfAceID.Value}.";
-                        }
-                        rnMessage.Show();
-                    }
-                }
-            }
-            rgCreditRecommendations.DataBind();
-            ExhibitArticulations.RefreshData();
-            ClearCourses();
+            var script = string.Empty;
+            script = "function f(){$find(\"" + modalWorkflow.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
 
         public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by)
@@ -367,6 +343,10 @@ namespace ems_app.modules.cpl
                     foreach (DataRow row in dtExhibit.Rows)
                     {
                         hfAceID.Value = row["AceID"].ToString();
+                        hfAceType.Value = row["AceType"].ToString();
+                        hfSourceID.Value = row["SourceID"].ToString();
+                        hfTitle.Value = row["Title"].ToString();
+                        hfTeamRevd.Value = row["TeamRevd"].ToString();
                         ViewState["NewAceID"] = row["AceID"].ToString();
                         rtAceID.Text = row["AceID"].ToString();
                         rtOrigin.Text = row["College"].ToString();
@@ -396,7 +376,6 @@ namespace ems_app.modules.cpl
                             rcbSourceCode.Enabled = false;
                         }
                         rtbLastUpdated.Text = row["LastUpdated"].ToString();
-                        ExhibitArticulations.ExhibitID = Convert.ToInt32(id);
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             using (SqlCommand command = new SqlCommand("SELECT [CollaborativeID], [Value] FROM CPLExhibitCollaborative WHERE ExhibitID = '" + id + "'", connection))
@@ -597,6 +576,7 @@ namespace ems_app.modules.cpl
         protected void rgCreditRecommendations_ItemDeleted(object sender, GridDeletedEventArgs e)
         {
             GetExhibit(hfExhibitID.Value);
+            rgCoursesArticulated.DataBind();
         }
 
 
@@ -980,5 +960,261 @@ namespace ems_app.modules.cpl
                 minScore.BackColor = System.Drawing.Color.LightYellow;
             }
         }
+
+        private void ClearCreateArticulationForm()
+        {
+            rcbRoles.ClearSelection();
+            rtOverrideNotes.Text = "";
+            rtbRequestNotes.Text = "";
+        }
+
+        protected void btnArticulateWorkflow_Click(object sender, EventArgs e)
+        {
+            var button = sender as RadButton; // Cast the sender to RadButton
+            if (button != null)
+            {
+                string script = string.Empty;
+                string commandArgument = button.CommandArgument;
+                ClearCreateArticulationForm();
+                hfWorkflow.Value = "3";
+                switch (commandArgument)
+                {
+                    case "Articulate":
+                        script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+                    case "Override":
+                        script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+                    case "NoAction":
+                        rnLiteral.Text = AddCourses(3);
+                        rgCoursesArticulated.DataBind();
+                        rnMessage.Show();
+                        break;
+                    default:
+                        // Optional: Handle any unexpected command arguments
+                        break;
+                }
+            }
+        }
+
+        protected void rgCoursesArticulated_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+            GridDataItem itemDetail = e.Item as GridDataItem;
+            if (e.CommandName == "View")
+            {
+                showArticulation(Convert.ToInt32(itemDetail["ID"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), Convert.ToInt32(itemDetail["ExhibitID"].Text));
+            }
+        }
+
+        public void RefreshData()
+        {
+            rgCoursesArticulated.DataBind();
+        }
+        protected void rgCoursesArticulated_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem dataBoundItem = e.Item as GridDataItem;
+                LinkButton lbView = e.Item.FindControl("btnView") as LinkButton;
+                RadDropDownList ddAction = e.Item.FindControl("ddlAction") as RadDropDownList;
+                lbView.Visible = false;
+                ddAction.Visible = true;
+                if (dataBoundItem["ID"].Text != "0")
+                {
+                    lbView.Visible = true;
+                    ddAction.Visible = false;
+                }
+            }
+        }
+
+        protected void ddlAction_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+        {
+            if (e.Value != null)
+            {
+                ClearCreateArticulationForm();
+                Telerik.Web.UI.RadDropDownList list = sender as Telerik.Web.UI.RadDropDownList;
+                GridDataItem item = (GridDataItem)list.NamingContainer;
+                hfOutlineID.Value = item["outline_id"].Text;
+                hfCriteria.Value = item["criteria"].Text;
+                hfCriteriaID.Value = item["CriteriaID"].Text;
+                string script = string.Empty;
+                switch (e.Value)
+                {
+                    case "1": // Request Articulate
+                        hfWorkflow.Value = "1";
+                        script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+                    case "2": // Override Approval Process
+                        hfWorkflow.Value = "2";
+                        script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+                }
+            }
+            rgCoursesArticulated.Rebind();
+        }
+
+        public static int GetStageOrder(string role_id)
+        {
+            int order = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select isnull(max([order]),1) from Stages where RoleID = {role_id}";
+                    order = ((int)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return order;
+        }
+        
+        private (int Id, string Message) AddArticulation(string notes, bool implemented, int stage_id)
+        {
+            string message = "";
+            int order = GetStageOrder(Session["RoleID"].ToString());
+            string evaluator_notes = "";
+            string faculty_notes = "";
+            string ao_notes = "";
+            switch (order)
+            {
+                case 1:
+                    evaluator_notes = notes;
+                    break;
+                case 2:
+                    faculty_notes = notes;
+                    break;
+                case 3:
+                    ao_notes = notes;
+                    break;
+                default:
+                    break;
+            }
+            var result = Articulation.CreateArticulation(Convert.ToInt32(hfOutlineID.Value), hfCriteria.Value, (int)Session["UserID"], (int)Session["CollegeID"], Convert.ToInt32(hfExhibitID.Value), Convert.ToInt32(hfCriteriaID.Value), (int)Session["RoleID"], hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), hfTitle.Value, evaluator_notes, faculty_notes, ao_notes, Convert.ToInt32(hfAceType.Value), Convert.ToInt32(hfSourceID.Value), stage_id);
+            if (result > 0)
+            {
+                message = implemented ? "Your articulation has been implemented." : "Your articulation was submitted.";
+            }
+            else if (result == -1)
+            {
+                message = "This articulation has already been submitted.";
+            }
+            return (result, message);
+        }
+        private string AddCourses(int workflow)
+        {
+            string message = "";
+            string info = "";
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            List<string> courses = new List<string>();
+            var collection = rcbCourses.CheckedItems;
+            if (collection.Count != 0)
+            {
+                foreach (var item in collection)
+                {
+                    courses.Add(item.Value);
+                }
+            }
+            DataTable course_list = GetCoursesCreditRecommendations(string.Join(",", courses));
+            if (course_list != null)
+            {
+                if (course_list.Rows.Count > 0)
+                {
+                    foreach (DataRow row in course_list.Rows)
+                    {
+                        var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
+                        if (result == 0)
+                        {
+                            message += "<p>Credit Recommendation already exists</p>"; 
+                        }
+                        else
+                        {
+                            hfOutlineID.Value = row["outline_id"].ToString();
+                            hfCriteriaID.Value = result.ToString();
+                            hfCriteria.Value = row["CourseDescription"].ToString();
+                            message += $"<p>Credit Recommendation {row["CourseDescription"]} was added to exhibit {hfAceID.Value}</p>";
+                            if (workflow == 1) { 
+                                (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
+                                if (articulationID > 0)
+                                {
+                                    info = $"{ role } : {Session["FirstName"]} {Session["LastName"]} submitted articulation to { rcbRoles.SelectedItem.Text } stage.";
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
+                                }
+                                message += $"<p>{articulationMessage}</p>";
+                            }
+                            if (workflow == 2) {
+                                (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
+                                if (articulationID > 0)
+                                {
+                                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage";
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
+                                }
+                                message += $"<p>{articulationMessage}</p>";
+                            } 
+                        }
+                    }
+                }
+            }
+            rgCreditRecommendations.DataBind();
+            ClearCourses();
+            return message;
+        }
+        protected void btnArticulate_Click(object sender, EventArgs e)
+        {
+            string info = "";
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            rnLiteral.Text = "";
+            if (hfWorkflow.Value == "1")
+            {
+                (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
+                if (articulationID > 0)
+                {
+                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to {rcbRoles.SelectedItem.Text} stage.";
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
+                }
+                rnLiteral.Text += $"<p>{articulationMessage}</p>";
+            }
+            if (hfWorkflow.Value == "3")
+            {
+                rnLiteral.Text += AddCourses(1);
+            }
+            rgCoursesArticulated.DataBind();
+            rnMessage.Show();
+        }
+
+        protected void btnOverride_Click(object sender, EventArgs e)
+        {
+            string info = "";
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            rnLiteral.Text = "";
+            if (hfWorkflow.Value == "2")
+            {
+                (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
+                if (articulationID > 0)
+                {
+                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage.";
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"],info);
+                }
+                rnLiteral.Text += $"<p>{articulationMessage}</p>";
+            }
+            if (hfWorkflow.Value == "3")
+            {
+                rnLiteral.Text +=  AddCourses(2);
+            }
+            rgCoursesArticulated.DataBind();
+            rnMessage.Show();
+        }
+
     }
 }
