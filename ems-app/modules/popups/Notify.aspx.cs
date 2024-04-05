@@ -697,9 +697,19 @@ namespace ems_app.modules.popups
                 var user_stage_id = Convert.ToInt32(Request.QueryString["UserStageID"].ToString());
                 var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
 
-                //!= null ? Request.QueryString["StageToUserID"] : "";
-                var stageToUserID = Convert.ToInt32(Request.QueryString["StageToUserID"].ToString());
-                
+                //var stageToUserID = Convert.ToInt32(Request.QueryString["StageToUserID"].ToString());
+                int stageToUserID;
+
+                var queryStringValue = Request.QueryString["StageToUserID"];
+                if (string.IsNullOrEmpty(queryStringValue))
+                {
+                    stageToUserID = 0;
+                }
+                else
+                {
+                    stageToUserID = queryStringValue == "0" ? 0 : Convert.ToInt32(queryStringValue);
+                }
+
                 //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                 var previousStageID = (int)ViewState["PreviousStageID"];
                 //var nextStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, user_stage_id, 1));
