@@ -149,7 +149,7 @@
                         </div>
                     </div>
                     <div class="container d-flex justify-content-center gap-2">
-                        <telerik:RadButton ID="btnArticulate" runat="server" CommandArgument="Articulate" Primary="true" OnClick="btnArticulateWorkflow_Click" Text="Request Articulate" ToolTip="This will begin the articulation at the workflow stage of your choice"></telerik:RadButton>
+                        <telerik:RadButton ID="btnArticulate" runat="server" CommandArgument="Articulate" Primary="true" OnClick="btnArticulateWorkflow_Click" Text="Request to Articulate" ToolTip="This will begin the articulation at the workflow stage of your choice"></telerik:RadButton>
                         <telerik:RadButton ID="btnOverride" runat="server" CommandArgument="Override" Primary="true" OnClick="btnArticulateWorkflow_Click" Text="Override Approval Process" ToolTip="Send articulation to implementation stage. Use this action if this CPL has already been approved at your school"></telerik:RadButton>
                         <telerik:RadButton ID="btnNoAction" runat="server" CommandArgument="NoAction" OnClick="btnArticulateWorkflow_Click" Text="Review Later" ToolTip="Credit recommendation will be saved. This credit recommendation can be articulated later."></telerik:RadButton>
                     </div>

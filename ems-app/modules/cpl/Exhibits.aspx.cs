@@ -1116,7 +1116,7 @@ namespace ems_app.modules.cpl
         {
             string message = "";
             string info = "";
-            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             List<string> courses = new List<string>();
             var collection = rcbCourses.CheckedItems;
             if (collection.Count != 0)
@@ -1173,7 +1173,7 @@ namespace ems_app.modules.cpl
         protected void btnArticulate_Click(object sender, EventArgs e)
         {
             string info = "";
-            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             rnLiteral.Text = "";
             if (hfWorkflow.Value == "1")
             {
@@ -1196,7 +1196,7 @@ namespace ems_app.modules.cpl
         protected void btnOverride_Click(object sender, EventArgs e)
         {
             string info = "";
-            string role = Session["RoleName"].ToString() == "Ambassador" ? "Evaluator" : Session["RoleName"].ToString();
+            string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             rnLiteral.Text = "";
             if (hfWorkflow.Value == "2")
             {
