@@ -349,6 +349,34 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="btnCancelDefaulAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Reverse Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmReverseElective" runat="server" Title="Make Applicable" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
@@ -1031,6 +1059,8 @@
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
+                                    <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
+                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
@@ -1429,6 +1459,18 @@
         }
         function CancelModalConfirmMAPExhibit() {
             var wnd = $find("<%= modalConfirmDeleteMAPExhibits.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
+        function CancelModalDefaultAreaCreditNotApplicable()
+        {
+            var wnd = $find("<%= modalDefaultAreaCreditNotApplicable.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
+        function CancelModalReverseDefaultAreaCreditNotApplicable()
+        {
+            var wnd= $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
             wnd.hide();
             refreshGrid();
         }
