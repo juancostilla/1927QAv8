@@ -1506,8 +1506,8 @@
     <Parameter Name="articulations" Type="System.String" DbType="VarChar(MAX)" />
     <Parameter Name="college_id" Type="System.Int32" DbType="Int" />
     <Parameter Name="SelectedStages" Parameter="selectedStages" Type="System.String" DbType="VarChar(30)" />
-    <Parameter Name="district_evaluators" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="iedrc_evaluators" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="district_initiators" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="iedrc_initiators" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="district_faculty" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="iedrc_faculty" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="district_articulation" Type="System.Boolean" DbType="Bit" />

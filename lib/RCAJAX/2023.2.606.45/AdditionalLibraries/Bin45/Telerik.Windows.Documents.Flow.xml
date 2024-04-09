@@ -29393,7 +29393,7 @@
              A new string.
              </returns>
         </member>
-        <member name="M:CsQuery.ExtensionMethods.ExtensionMethods.RegexReplace(System.String,System.String,System.Text.RegularExpressions.MatchEvaluator)">
+        <member name="M:CsQuery.ExtensionMethods.ExtensionMethods.RegexReplace(System.String,System.String,System.Text.RegularExpressions.MatchInitiator)">
              <summary>
              Perform a substring replace using a regular expression.
              </summary>
@@ -29404,8 +29404,8 @@
              <param name="pattern">
              The pattern to match.
              </param>
-             <param name="evaluator">
-             The evaluator.
+             <param name="initiator">
+             The initiator.
              </param>
             
              <returns>

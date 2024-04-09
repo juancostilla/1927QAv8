@@ -1,5 +1,8 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ConfirmAdoptCreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.ConfirmAdoptCreditRecommendations" %>
 
+<%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
+
+
 <!DOCTYPE html>
 
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -45,7 +48,15 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow"></telerik:RadWindowManager>
+            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow">
+                <Windows>
+                    <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
+                </ContentTemplate>
+                        </telerik:RadWindow>
+                </Windows>
+            </telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
                 <p id="divMsgs" runat="server">
                     <asp:Label ID="Label1" runat="server" EnableViewState="true" Font-Bold="True">
@@ -85,7 +96,7 @@
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" DefaultValue="" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <p>First, select or adjust your college course that best matches the course being adopted. If associated with C-ID, your course will already be selected. Next, choose the workflow member to receive/review this adoption, if not the default member is evaluator. Finally, select Adopt!
+                    <p>First, select or adjust your college course that best matches the course being adopted. If associated with C-ID, your course will already be selected. Next, choose the workflow member to receive/review this adoption, if not the default member is initiator. Finally, select Adopt!
                     </p>
                     <telerik:RadGrid ID="rgArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulations" AllowFilteringByColumn="false" AllowPaging="False" GroupingSettings-CaseSensitive="false" RenderMode="Lightweight" AllowMultiRowSelection="true" Width="1050px" OnPreRender="rgArticulations_PreRender" OnItemDataBound="rgArticulations_ItemDataBound" OnItemCreated="rgArticulations_ItemCreated" GroupHeaderItemStyle-Font-Bold="true" Height="460px">
                         <ClientSettings AllowRowsDragDrop="false"  EnableRowHoverStyle="false" EnableAlternatingItems="false">

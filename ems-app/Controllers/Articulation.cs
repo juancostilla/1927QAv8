@@ -115,6 +115,44 @@ namespace ems_app.Controllers
             }
         }
 
+        public static int sp_CreateArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, int stage_id, int last_submitted_by, bool auto_created )
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("sp_CreateArticulation", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@package_id", package_id));
+                    cmd.Parameters.Add(new SqlParameter("@outline_id", outline_id));
+                    cmd.Parameters.Add(new SqlParameter("@AceID", ace_id));
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", team_revd));
+                    cmd.Parameters.Add(new SqlParameter("@Title", title));
+                    cmd.Parameters.Add(new SqlParameter("@notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@Justification", justification));
+                    cmd.Parameters.Add(new SqlParameter("@ArticulationOfficerNotes", articulation_officer_notes));
+                    cmd.Parameters.Add(new SqlParameter("@recommendation", recommendation));
+                    cmd.Parameters.Add(new SqlParameter("@ArticulationType", articulation_type));
+                    cmd.Parameters.AddWithValue("@UserID", user_id);
+                    cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                    cmd.Parameters.AddWithValue("@haveAdditionalCriteria", have_additional_criteria);
+                    cmd.Parameters.AddWithValue("@SourceID", source_id);
+                    cmd.Parameters.AddWithValue("@Implemented", implemented);
+                    cmd.Parameters.AddWithValue("@ExhibitID", exhibit_id);
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
+                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
+                    cmd.Parameters.Add(new SqlParameter("StageID", stage_id));
+                    cmd.Parameters.Add(new SqlParameter("LastSubmmitedBy", last_submitted_by));
+                    cmd.Parameters.Add(new SqlParameter("AutoCreated", auto_created));
+                    cmd.Parameters.Add("@Id", SqlDbType.Int);
+                    cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
+                    cmd.ExecuteNonQuery();
+                    int id = Convert.ToInt32(cmd.Parameters["@Id"].Value);
+                    return id;
+                }
+            }
+        }
+
         public static void AutoAdoptArticulations(int id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -130,7 +168,7 @@ namespace ems_app.Controllers
         }
 
         //UpdateArticulationNotes
-        public static void UpdateArticulationNotes(int articulation_id, string notes, string signature)
+        public static void UpdateArticulationNotes(int articulation_id, string notes, string signature, int? roleID = null)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -141,6 +179,10 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("@ArticulationID", articulation_id));
                     cmd.Parameters.Add(new SqlParameter("@Notes", notes));
                     cmd.Parameters.Add(new SqlParameter("@Signature", signature));
+                    if (roleID.HasValue)
+                    {
+                        cmd.Parameters.Add(new SqlParameter("@RoleID", roleID.Value));
+                    }
                     cmd.ExecuteReader();
                 }
             }
@@ -247,6 +289,60 @@ namespace ems_app.Controllers
                 }
             }
             return exists;
+        }
+
+        private static int CheckIfArticulationExists(int outline_id, int exhibit_id, int criteria_id)
+        {
+            int exists = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select [dbo].[CheckArticulationExist] ({outline_id},{exhibit_id},{criteria_id});";
+                    exists = ((int)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return exists;
+        }
+
+        public static void AutoAdoptCriteriaPackage(int package_id)
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand cmd = new SqlCommand("AutoAdoptCriteriaPackage", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("PackageId", package_id);
+            cmd.ExecuteReader();
+            conn.Close();
+        }
+        public static int CreateArticulation(int outline_id, string criteria, int user_id, int college_id, int exhibit_id, int criteria_id, int role_id, string ace_id, DateTime team_revd, string title, string evaluator_notes, string faculty_notes, string ao_notes, int ace_type, int source_id, int stage_id)
+        {
+            NORCODataContext db = new NORCODataContext();
+            var articulation_id = 0;
+            int package_id = 0;
+            var criteria_package_id = 0;
+            if (db.CheckIsDisabledForArticulate(outline_id) == false)
+            {
+                var articulationExists = CheckIfArticulationExists(outline_id, exhibit_id, criteria_id);
+                if (articulationExists == 0)
+                {
+                    package_id = Criteria.AddCriteriaPackage(outline_id.ToString(), criteria, user_id);
+                    criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id,criteria, 1, user_id);
+                    articulation_id = sp_CreateArticulation(package_id, outline_id, ace_id, team_revd, title, evaluator_notes, faculty_notes, ao_notes, "", ace_type, user_id, college_id, false, source_id, false, exhibit_id, criteria_id, criteria, stage_id, user_id, false );
+                    Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, user_id, criteria_package_id);
+                }
+                if (package_id != 0)
+                {
+                    AutoAdoptCriteriaPackage(package_id);
+                }
+            }
+            return articulation_id;
         }
 
     }

@@ -25,7 +25,7 @@ namespace ems_app.modules.popups
             rbAssign.Enabled = false;
             rbDelete.Enabled = false;
             rbSaveFacultyNotes.Enabled = false;
-            rbSaveEvaluatorNotes.Enabled = false;
+            rbSaveInitiatorNotes.Enabled = false;
             rbSaveARticulationNotes.Enabled = false;
             //rbDontArticulate.Enabled = false;
             rbArchive.Enabled = false;
@@ -36,7 +36,7 @@ namespace ems_app.modules.popups
             btnPublish.Enabled = false;
             ArticulateWithOtherCourses1.SetEnabled = false;
             rbSaveARticulationNotes.Enabled = false;
-            rbSaveEvaluatorNotes.Enabled = false;
+            rbSaveInitiatorNotes.Enabled = false;
             rbSaveFacultyNotes.Enabled = false;
             rchkOverrideRecommendation.Enabled = false;
             reArticulationOfficer.Enabled = false;
@@ -112,7 +112,7 @@ namespace ems_app.modules.popups
                 ArticulateWithOtherCourses1.OutlineID = Convert.ToInt32(hvOutlineID.Value);
                 ArticulateWithOtherCourses1.UserID = Convert.ToInt32(hvUserID.Value);
                 ArticulateWithOtherCourses1.UserStageID = Convert.ToInt32(hvUserStageID.Value);
-                ArticulateWithOtherCourses1.EvaluatorNotes = reAssignNotes.Content;
+                ArticulateWithOtherCourses1.InitiatorNotes = reAssignNotes.Content;
                 ArticulateWithOtherCourses1.FacultyNotes = reJustification.Content;
                 ArticulateWithOtherCourses1.ArticulationOfficerNotes = reArticulationOfficer.Content;
 
@@ -282,7 +282,7 @@ namespace ems_app.modules.popups
                     rbDontArticulate.Enabled = true;
                     rbAssign.Enabled = true;
                     rbSaveFacultyNotes.Enabled = true;
-                    rbSaveEvaluatorNotes.Enabled = true;
+                    rbSaveInitiatorNotes.Enabled = true;
                     rbSaveARticulationNotes.Enabled = true;
                     rbAddCriteria.Enabled = true;
                     ArticulateWithOtherCourses1.SetEnabled = true;
@@ -418,7 +418,7 @@ namespace ems_app.modules.popups
             }
             LoadArticulation();
             Response.Redirect(Request.RawUrl);
-            ////If Evaluator, submit to Faculty
+            ////If Initiator, submit to Faculty
             //if (hvUserStageID.Value == hvFirstStage.Value)
             //{
             //    Submit(1);
@@ -626,10 +626,10 @@ namespace ems_app.modules.popups
 
         protected void Submit(int direction)
         {
-            var isEvaluator = false;
+            var isInitiator = false;
             if (hvUserStageID.Value == hvFirstStage.Value)
             {
-                isEvaluator = true;
+                isInitiator = true;
             }
             if (hvUserStageID.Value != hvArticulationStage.Value)
             {

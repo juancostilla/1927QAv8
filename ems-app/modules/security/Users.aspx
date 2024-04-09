@@ -374,9 +374,9 @@
                                     <a href='mailto:<%# Eval("IT_CONTACT_EMAIL") %>'><%# Eval("IT_CONTACT_EMAIL") %></a>
                                 </div>
                                 <div class="col-2">
-                                    <label>Lead Evaluator</label>
-                                    <telerik:RadLabel ID="RadLabel8" runat="server" Text='<%# Eval("LEAD_EVALUATOR") %>'></telerik:RadLabel>
-                                    <a href='mailto:<%# Eval("LEAD_EVALUATOR_EMAIL") %>'><%# Eval("LEAD_EVALUATOR_EMAIL") %></a>
+                                    <label>Lead Initiator</label>
+                                    <telerik:RadLabel ID="RadLabel8" runat="server" Text='<%# Eval("LEAD_INITIATOR") %>'></telerik:RadLabel>
+                                    <a href='mailto:<%# Eval("LEAD_INITIATOR_EMAIL") %>'><%# Eval("LEAD_INITIATOR_EMAIL") %></a>
                                     <label>School Certifying Official</label>
                                     <telerik:RadLabel ID="RadLabel10" runat="server" Text='<%# Eval("SCHOOL_CERTIFYING_OFFICIAL") %>'></telerik:RadLabel>
                                     <a href='mailto:<%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %>'><%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %></a>

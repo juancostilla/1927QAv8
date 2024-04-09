@@ -123,40 +123,40 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManagerEmail;
 
         /// <summary>
-        /// Control rtbLeadEvaluator.
+        /// Control rtbLeadInitiator.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbLeadEvaluator;
+        protected global::Telerik.Web.UI.RadTextBox rtbLeadInitiator;
 
         /// <summary>
-        /// Control iconEvaluator.
+        /// Control iconInitiator.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label iconEvaluator;
+        protected global::System.Web.UI.WebControls.Label iconInitiator;
 
         /// <summary>
-        /// Control rttEvaluator.
+        /// Control rttInitiator.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadToolTip rttEvaluator;
+        protected global::Telerik.Web.UI.RadToolTip rttInitiator;
 
         /// <summary>
-        /// Control rtbLeadEvaluatorEmail.
+        /// Control rtbLeadInitiatorEmail.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbLeadEvaluatorEmail;
+        protected global::Telerik.Web.UI.RadTextBox rtbLeadInitiatorEmail;
 
         /// <summary>
         /// Control rtbFacultyLead.

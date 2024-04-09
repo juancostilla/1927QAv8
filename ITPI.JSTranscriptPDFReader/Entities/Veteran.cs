@@ -43,6 +43,8 @@ namespace ITPI.JSTranscriptPDFReader.Entities
         public string Status { get; set; }
         public int JSTFirstPage { get; set; }
         public int JSTLastPage { get; set; }
+        public int EducationFirstPage { get; set; }
+        public int EducationLastPage { get; set; }
     }
 
 }

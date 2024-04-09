@@ -4293,6 +4293,7 @@
     <Content Include="modules\popups\ExcludeArticulationCourses.aspx" />
     <Content Include="modules\security\EmailAccess.aspx" />
     <Content Include="under-maintenance.html" />
+    <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UploadStudents.ascx" />
     <Content Include="web.config">
@@ -5301,6 +5302,13 @@
     </Compile>
     <Compile Include="UserControls\CreateArticulationRecommendation.ascx.designer.cs">
       <DependentUpon>CreateArticulationRecommendation.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ChangeAmbassadorRole.ascx.cs">
+      <DependentUpon>ChangeAmbassadorRole.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ChangeAmbassadorRole.ascx.designer.cs">
+      <DependentUpon>ChangeAmbassadorRole.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\CriteriaLegend.ascx.cs">
       <DependentUpon>CriteriaLegend.ascx</DependentUpon>
@@ -6701,7 +6709,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

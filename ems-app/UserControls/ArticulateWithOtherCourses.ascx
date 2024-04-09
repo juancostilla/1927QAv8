@@ -9,7 +9,7 @@
 <asp:HiddenField ID="hfUserID" runat="server" ClientIDMode="Static" />
 <asp:HiddenField ID="hfAceID" runat="server" ClientIDMode="Static" />
 <asp:HiddenField ID="hfTeamRevd" runat="server" ClientIDMode="Static" />
-<asp:HiddenField ID="hfEvaluatorNotes" runat="server" ClientIDMode="Static" />
+<asp:HiddenField ID="hfInitiatorNotes" runat="server" ClientIDMode="Static" />
 <asp:HiddenField ID="hfFacultyNotes" runat="server" ClientIDMode="Static" />
 <asp:HiddenField ID="hfArticulationOfficerNotes" runat="server" ClientIDMode="Static" />
 <telerik:RadWindowManager ID="RadWindowManager1" RenderMode="Lightweight" ShowContentDuringLoad="true" runat="server"  EnableViewState="false"></telerik:RadWindowManager>

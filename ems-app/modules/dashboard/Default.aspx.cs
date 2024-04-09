@@ -188,7 +188,7 @@ namespace ems_app
                     //btnDelete.Visible = false;
                     btnDelete.Enabled = false;
                     if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Evaluator" || 
+                        Session["RoleName"].ToString() == "Initiator" || 
                         Session["RoleName"].ToString() == "Ambassador")
                     {
                         //btnDelete.Visible = true;
@@ -273,7 +273,7 @@ namespace ems_app
                             var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
                             foreach (GridDataItem item in grid.SelectedItems)
                             { 
-                                if (Session["RoleName"].ToString() == "Evaluator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
                                 {
                                     GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                                 }
@@ -620,7 +620,7 @@ namespace ems_app
                 btnDelete.Enabled = false;
 
                 if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Evaluator" ||
+                        Session["RoleName"].ToString() == "Initiator" ||
                         Convert.ToBoolean(Session["SuperUser"]) == true ||
                         Session["RoleName"].ToString() == "Ambassador")
                 {
@@ -861,7 +861,7 @@ namespace ems_app
             bool result = false;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join [dbo].[ROLES] r ON ru.RoleID = r.RoleID  where UserID = {userid} AND (r.RoleName in ('Evaluator', 'Faculty', 'Articulation Officer', 'Implementation'))", connection);
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join [dbo].[ROLES] r ON ru.RoleID = r.RoleID  where UserID = {userid} AND (r.RoleName in ('Initiator', 'Faculty', 'Articulation Officer', 'Implementation'))", connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)

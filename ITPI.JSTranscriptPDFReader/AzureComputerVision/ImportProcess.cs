@@ -184,6 +184,8 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             vetLastName = "";
                             if (TranscriptCount > 1)
                             {
+                                if (CurrentVeteran.EducationLastPage == 0 )
+                                    CurrentVeteran.EducationLastPage = pageNumber - 1;
                                 CurrentVeteran.JSTLastPage = pageNumber - 1;
                                 InfoLines.Add(InfoLine);
                                 MilitaryCourseLines.Add(MilitaryCourseLine);
@@ -196,6 +198,8 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             CurrentVeteran = new Veteran();
                             CurrentVeteran.JSTFirstPage = pageNumber;
                             CurrentVeteran.JSTLastPage = 0;
+                            CurrentVeteran.EducationFirstPage = 0;
+                            CurrentVeteran.EducationLastPage = 0;
                             break;
                         
                         case "Military Courses":
@@ -213,11 +217,15 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             //MilitaryCourseLines.Add(MilitaryCourseLine);
                             break;
                         case "EDUCATION":
+                            if (CurrentVeteran.EducationFirstPage == 0 && summaryStarted)
+                                CurrentVeteran.EducationFirstPage = pageNumber;     // only set the start page number once
                             summaryEnded = true;
                             //SummaryLines.Add(SummaryLine);
                             //CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
                             break;
-                        
+                        case "JOINT SERVICES TRANSCRIPT (JST) CORRECTION/UPDATE":
+                            CurrentVeteran.EducationLastPage = pageNumber - 1;  //may occur after education pages
+                            break;
                     }
 
                     // Personal Info
@@ -346,6 +354,9 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     //}
                 }
             }
+
+            if (CurrentVeteran.EducationLastPage == 0)
+                CurrentVeteran.EducationLastPage = pageNumber;
 
             if (CurrentVeteran.JSTLastPage == 0)
             {

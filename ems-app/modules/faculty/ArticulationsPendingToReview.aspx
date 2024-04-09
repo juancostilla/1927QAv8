@@ -539,10 +539,10 @@
                 var user_stage = document.getElementById('<%= hvUserStage.ClientID %>').value;
                 var first_stage = document.getElementById('<%= hvFirstStage.ClientID %>').value;
                 if (user_stage == first_stage) {
-                    //hideEvaluatorMenuItems();
+                    //hideInitiatorMenuItems();
                 }
             }, false);
-        function hideEvaluatorMenuItems() {
+        function hideInitiatorMenuItems() {
             var radGrid = $get('rgFacultyReviewArticulations');
             var rbtDenied = $telerik.findControl(radGrid, 'btnDenied');
             var rbtMoveForward = $telerik.findControl(radGrid, 'btnMoveForward');
@@ -677,7 +677,7 @@
                 buttons: [{ name: "EXIT", onclick: guiders.hideAll },
                 { name: "BACK" },
                 { name: "NEXT", classString: "guiders_primary_button", onclick: guiders.next }],
-                description: "Enter your notes here.<br>FYI: In this window, you have the option to notify your Faculty and/ or District Evaluators regarding the approval of the articulation(s).<br/><br/>Click here to save your notes, and send notification (if applicable). <br/><br/> <img src=\"../../Common/images/onboarding/AproveArticulationPopup.gif\" style=\"border: 1px solid #333;\" width='580' height='474' border=0 />",
+                description: "Enter your notes here.<br>FYI: In this window, you have the option to notify your Faculty and/ or District Initiators regarding the approval of the articulation(s).<br/><br/>Click here to save your notes, and send notification (if applicable). <br/><br/> <img src=\"../../Common/images/onboarding/AproveArticulationPopup.gif\" style=\"border: 1px solid #333;\" width='580' height='474' border=0 />",
                 id: "guiderApprove5",
                 next: "guiderApprove7",
                 title: "Approve Articulations",

@@ -1440,21 +1440,26 @@ namespace ems_app.modules.military
                         }
                     }
                 }
+
                 Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["Elective"].Text == "1")
                 {
                     dataBoundItem.BackColor = Color.LightCyan;
+
                     var item1 = ddlAction.FindItemByText("Not Applicable (NA)");
                     var item2 = ddlAction.FindItemByText("Combine CRs");
-                    if (item1 != null)
+                    var item3 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
+                    var item4 = ddlAction.FindItemByText("Reverse Default Credit Not Applicable (NA)");
+                    var item5 = ddlAction.FindItemByText("Reverse Not Applicable (NA)");
+
+                    if (ddlAction != null)
                     {
                         ddlAction.Items.Remove(item1);
-                    }
-                    if (item2 != null)
-                    {
-                        ddlAction.Items.Remove(item2);
-                    }
-
+						ddlAction.Items.Remove(item2);
+						ddlAction.Items.Remove(item3);
+						ddlAction.Items.Remove(item4);
+                        ddlAction.Items.Remove(item5);
+					}
                 }
                 else
                 {
@@ -1463,34 +1468,93 @@ namespace ems_app.modules.military
                         hfAceID.Value = dataBoundItem["AceID"].Text;
                     }
                 }
+
                 if (dataBoundItem["CourseType"].Text == "2")
                 {
                     dataBoundItem.BackColor = Color.Honeydew;
                 }
+                                
+				if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
+				{
+				    var item1 = ddlAction.FindItemByText("Make Applicable");
+					var item2 = ddlAction.FindItemByText("Combine CRs");
+					var item3 = ddlAction.FindItemByText("Not Applicable (NA)");
 
-                
-                if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
+					if (ddlAction != null)
+                    {
+                        ddlAction.Items.Remove(item1);
+                        ddlAction.Items.Remove(item2);
+                        ddlAction.Items.Remove(item3);
+                    }
+				}
+                // Removes all but the "Reverse Default Credit Not Applicable (NA)" from the ddlAction dropdown menu and turns the icon into NA.
+                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text == "Defaul Area E Credit") 
                 {
-                    var itemDefaultE = ddlAction.FindItemByText("Not Applicable (NA)");
-                    ddlAction.Items.Remove(itemDefaultE);
-                }
+					var RemoveddlActionItems = new List<string>
+	                {
+		                "Apply Credit",
+		                "Articulate as Course",
+		                "Articulate as Area",
+		                "Articulate as Elective",
+		                "Reverse Elective",
+					    "Not Applicable (NA) Selected CR",
+					    "View Articulate",
+					    "Add/Edit Notes",
+					    "Make Applicable",
+					    "Exclude Articulated Courses",
+					    "Combine CRs",
+					    "Not Applicable (NA)",
+					    "Default Credit Not Applicable (NA)",
+				    };
+					if (ddlAction != null)
+					{
+						foreach (var item in RemoveddlActionItems)
+						{
+							var itemToRemove = ddlAction.FindItemByText(item);
+							ddlAction.Items.Remove(itemToRemove);
+						}
+					}
+
+					HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
+					HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
+					HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
+					HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+
+                    if (divImplementation != null)
+                        divImplementation.Style.Add("Display", "none");
+                    if (divOther != null)
+                        divOther.Style.Add("Display", "none");
+                    if (divNull != null)
+                        divNull.Style.Add("Display", "none");
+				}
+
                 if (dataBoundItem["DNA"].Text == "True")
                 {
+                    var item1 = ddlAction.FindItemByText("Apply Credit");
+                    var item2 = ddlAction.FindItemByText("Articulate as Course");
+                    var item3 = ddlAction.FindItemByText("Articulate as Area");
+                    var item4 = ddlAction.FindItemByText("Articulate as Elective");
+                    var item5 = ddlAction.FindItemByText("Reverse Elective");
+                    var item6 = ddlAction.FindItemByText("Not Applicable (NA) Selected CR");
+                    var item7 = ddlAction.FindItemByText("View Articulate");
+                    var item8 = ddlAction.FindItemByText("Add/Edit Notes");
+                    var item9 = ddlAction.FindItemByText("Combine CRs");
+                    var item10 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
+                    var item11 = ddlAction.FindItemByText("Reverse Default Credit Not Applicable (NA)");
+
                     if (ddlAction != null)
                     {
-                        ddlAction.Items.Remove(ddlAction.Items[8]);
-                        ddlAction.Items.Remove(ddlAction.Items[7]);
-                        ddlAction.Items.Remove(ddlAction.Items[6]);
-                        //ddlAction.Items.Remove(ddlAction.Items[5]);
-                        var item = ddlAction.FindItemByText("Reverse Elective");
-                        if (item != null)
-                        {
-                            ddlAction.Items.Remove(item);
-                        }
-                        ddlAction.Items.Remove(ddlAction.Items[4]);
-                        ddlAction.Items.Remove(ddlAction.Items[3]);
-                        ddlAction.Items.Remove(ddlAction.Items[2]);
-                        ddlAction.Items.Remove(ddlAction.Items[1]);
+                        ddlAction.Items.Remove(item1);
+                        ddlAction.Items.Remove(item2);
+                        ddlAction.Items.Remove(item3);
+                        ddlAction.Items.Remove(item4);
+                        ddlAction.Items.Remove(item5);
+                        ddlAction.Items.Remove(item6);
+                        ddlAction.Items.Remove(item7);
+                        ddlAction.Items.Remove(item8);
+                        ddlAction.Items.Remove(item9);
+                        ddlAction.Items.Remove(item10);
+                        ddlAction.Items.Remove(item11);
                     }
 
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
@@ -1516,7 +1580,7 @@ namespace ems_app.modules.military
 
                     var item = ddlAction.FindItemByText("Not Applicable (NA) Selected CR");
                     {
-                        ddlAction.Items.Remove(item); 
+                        ddlAction.Items.Remove(item);
                     }
 
                     var item2 = ddlAction.FindItemByText("Not Applicable (NA)");
@@ -1524,10 +1588,12 @@ namespace ems_app.modules.military
                     {
                         item2.Text = "Not Applicable (NA)";
                     }
+
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+
                     if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
                     {
                         if (divOther != null)
@@ -1574,10 +1640,15 @@ namespace ems_app.modules.military
 
                 if (dataBoundItem["Course"].Text == "&nbsp;")
                 {
-                    if (ddlAction != null && ddlAction.Items.Count >= 7)
+                    var item1 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
+                    var item2 = ddlAction.FindItemByText("Reverse Default Credit Not Applicable (NA)");
+
+					if (ddlAction != null && ddlAction.Items.Count >= 7)
                     {
                         ddlAction.Items.Remove(ddlAction.Items[7]);
-                    }
+						ddlAction.Items.Remove(item1);
+						ddlAction.Items.Remove(item2);
+					}
                 }
 
                 if (dataBoundItem["CourseType"].Text != "Elective credit")
@@ -1594,7 +1665,6 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-
                     if (dataBoundItem["Course"].Text == "&nbsp;")
                     {
 
@@ -1604,8 +1674,8 @@ namespace ems_app.modules.military
                         ddlAction.Items.Remove(ddlAction.Items[3]);
                         ddlAction.Items.Remove(ddlAction.Items[2]);
                         ddlAction.Items.Remove(ddlAction.Items[1]);
-
                     }
+
                     else
                     {
                         if (ddlAction != null && ddlAction.Items.Count >= 6)
@@ -1655,25 +1725,27 @@ namespace ems_app.modules.military
 
                 if (dataBoundItem["CourseType"].Text == "Area credit")
                 {
-                    var item = ddlAction.FindItemByText("Articulate as Course");
-                    if (item != null)
+                    var item1 = ddlAction.FindItemByText("Articulate as Course");
+					var item2 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
+					var item3 = ddlAction.FindItemByText("Reverse Default Credit Not Applicable (NA)");
+					if (ddlAction != null)
                     {
-                        ddlAction.Items.Remove(item);
-                    }
-
-                    var item2 = ddlAction.FindItemByText("Articulate as Area");
-                    if (item2 != null)
-                    {
-                        //ddlAction.Items.Remove(item2);
-                    }
+                        ddlAction.Items.Remove(item1);
+						ddlAction.Items.Remove(item2);
+						ddlAction.Items.Remove(item3);
+					}
                 }
 
                 if (dataBoundItem["CourseType"].Text.Contains("Course credit"))
                 {
-                    var item2 = ddlAction.FindItemByText("Articulate as Area");
-                    if (item2 != null)
+                    var item1 = ddlAction.FindItemByText("Articulate as Area");
+					var item2 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
+					var item3 = ddlAction.FindItemByText("Reverse Default Credit Not Applicable (NA)");
+					if (ddlAction != null)
                     {
+                        ddlAction.Items.Remove(item1);
                         ddlAction.Items.Remove(item2);
+                        ddlAction.Items.Remove(item3);
                     }
                 }
 
@@ -2121,7 +2193,18 @@ namespace ems_app.modules.military
                         script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
-                    default:
+                    case "14":
+						// when the option "Default Credit Not Applicable" in the action dropdown menu is selected, we need to insert the data 
+						//into the EligibleCredits table.
+						script = "function f(){$find(\"" + modalDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+					case "15":
+						//reverse case 14; delete record in EligibleCredits table.
+						script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        break;
+					default:
                         break;
                 }
             }
@@ -2390,6 +2473,36 @@ namespace ems_app.modules.military
             }
 
             rgMilitaryCredits.Rebind();
+        }
+        protected void btnDefaultAreaCreditNotApplicable(object sender, EventArgs e)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection)) 
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                    cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            rgMilitaryCredits.Rebind();
+        }
+        protected void btnReverseDefaultAreaCreditNotApplicable(object sender, EventArgs e) 
+        {
+			using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+			{
+				connection.Open();
+				using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection))
+				{
+					cmd.CommandType = CommandType.Text;
+					cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+					cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+					cmd.ExecuteNonQuery();
+				}
+			}
+			rgMilitaryCredits.Rebind();
         }
         #endregion
         #endregion
@@ -2720,7 +2833,7 @@ namespace ems_app.modules.military
         }
         #endregion
 
-        protected void UpdateOptOut(bool opt_out)
+        protected void UpdateOptOut(bool opt_out) 
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -2783,7 +2896,7 @@ namespace ems_app.modules.military
         protected void btnCancelElectiveUnits_Click(object sender, EventArgs e)
         {
             string script = "function f(){ closeRadWindow(); Sys.Application.remove_load(f); }; Sys.Application.add_load(f);";
-    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
     }
 }

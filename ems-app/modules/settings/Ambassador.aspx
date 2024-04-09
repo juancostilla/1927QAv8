@@ -58,7 +58,7 @@
                     <div class="col-4">
                         <fieldset class="map-workflow">
                             <h2 id="legendMapWorkflow" style="font-size: 18px !important; padding: 10px 0;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
-                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Evaluator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
+                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
                                     <label>MAP Ambassador (Yourself)</label>
@@ -79,20 +79,20 @@
                             </div>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
-                                    <label>Evaluator</label>
+                                    <label>Initiator</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadEvaluator" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconEvaluator" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttEvaluator" TargetControlID="iconEvaluator" runat="server" Text="Not all colleges have an Evaluator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an evaluator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Evaluator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadTextBox ID="rtbLeadInitiator" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa fa-question-circle'></i>" />
+                                    <telerik:RadToolTip ManualClose="true" ID="rttInitiator" TargetControlID="iconInitiator" runat="server" Text="Not all colleges have an Initiator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an initiator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Initiator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-3 d-flex align-items-end">
-                                    <label>Evaluator Email</label>
+                                    <label>Initiator Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadEvaluatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadInitiatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -121,7 +121,7 @@
                                 <div class="col-9">
                                     <telerik:RadTextBox ID="rtbArticulationOfficer" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconArticulationOfficer" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttArticulationOffier" TargetControlID="iconArticulationOfficer" runat="server" Text="Not all colleges have an Articulation Officer assigned to this role. Some colleges may choose to bypass this step in the 4-tier approval process; others may assign a counselor to add notes to articulation decisions in MAP.  Whether it is an articulation officer or a counselor or otherwise, the role is important to ensure that all transfer considerations are noted on approved articulations. The Articulation Officer reviews faculty approved articulations and adds notes or considerations with respect to transferability of the articulated credit. These notes are available to counselors and evaluators as they apply CPL to student records." Width="500px">
+                                    <telerik:RadToolTip ManualClose="true" ID="rttArticulationOffier" TargetControlID="iconArticulationOfficer" runat="server" Text="Not all colleges have an Articulation Officer assigned to this role. Some colleges may choose to bypass this step in the 4-tier approval process; others may assign a counselor to add notes to articulation decisions in MAP.  Whether it is an articulation officer or a counselor or otherwise, the role is important to ensure that all transfer considerations are noted on approved articulations. The Articulation Officer reviews faculty approved articulations and adds notes or considerations with respect to transferability of the articulated credit. These notes are available to counselors and initiators as they apply CPL to student records." Width="500px">
                                     </telerik:RadToolTip>
                                 </div>
                             </div>
@@ -182,7 +182,7 @@
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVetRep" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student Intake and should therefore be assigned the Ambassador or Evaluator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student Intake and should therefore be assigned the Ambassador or Initiator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
@@ -279,7 +279,7 @@
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbVPSS" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVPSS" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVPSS" TargetControlID="iconVPSS" runat="server" Text="The Vice President of Student Services (VPSS) plays a vital role in providing support and advocacy for CPL collegewide. The VPSS often oversees important CPL areas such as the Veterans Resource Center, Counseling, A&amp;R, and outreach. This role facilitates the appointment process for the various MAP roles (evaluator, counselor, articulation officer) and often makes determinations concerning funding from a variety of sources to support CPL activities." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttVPSS" TargetControlID="iconVPSS" runat="server" Text="The Vice President of Student Services (VPSS) plays a vital role in providing support and advocacy for CPL collegewide. The VPSS often oversees important CPL areas such as the Veterans Resource Center, Counseling, A&amp;R, and outreach. This role facilitates the appointment process for the various MAP roles (initiator, counselor, articulation officer) and often makes determinations concerning funding from a variety of sources to support CPL activities." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">

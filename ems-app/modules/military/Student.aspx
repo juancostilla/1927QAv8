@@ -9,7 +9,7 @@
 
         .RadGrid_Material .rgRow > td, .RadGrid_Material .rgAltRow > td, .RadGrid_Material .rgFooter > td, .RadGrid_Material .rgEditForm > td, .RadGrid_Material .rgEditRow > td, .RadGrid_Material .rgHoveredRow > td, .GridContextMenu_Material .rmContent .rgHCMClear {
             font-size: 13px !important;
-        }
+        } 
 
         .RadGrid_Material .rgMasterTable > tbody .rgRow > td
         {
@@ -343,6 +343,34 @@
                         </div>
                         <div class="col" style="text-align:left">
                             <telerik:RadButton ID="btnCancelConfirmApplicable" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmApplicable" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="btnCancelDefaulAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Reverse Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:center">
+                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" AutoPostBack="false">
+                            </telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -1034,6 +1062,8 @@
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
+                                    <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
+                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
@@ -1448,6 +1478,18 @@
 
             // Replace all occurrences of <div> tags and their contents with an empty string
             var newValue = value.replace(regex, '');
+        function CancelModalDefaultAreaCreditNotApplicable()
+        {
+            var wnd = $find("<%= modalDefaultAreaCreditNotApplicable.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
+        function CancelModalReverseDefaultAreaCreditNotApplicable()
+        {
+            var wnd= $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
 
             // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
             entry.set_text(newValue);

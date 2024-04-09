@@ -169,7 +169,7 @@ namespace ems_app.UserControls
 
                 var createdBy = item["CreatedBy"].Text;
 
-                if (createdBy == hfUserID.Value || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Evaluator")
+                if (createdBy == hfUserID.Value || Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
                 {
                     btnDelete.Enabled = true;
                     btnEdit.Enabled = true;

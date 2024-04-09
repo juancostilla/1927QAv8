@@ -49,7 +49,7 @@
                         <asp:LinkButton runat="server" ToolTip="Reverse Archive" CommandName="Archive" ID="btnReverse" Text='<i class="fa fa-undo fa-lg" aria-hidden="true"></i>' OnClientClick="javascript:if(!confirm('Are you sure you want to reverse archive for this articulation ?')){return false;}" />
                     </ItemTemplate>
                 </telerik:GridTemplateColumn>
-                <telerik:GridDropDownColumn DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleName" UniqueName="RoleName" SortExpression="RoleName" HeaderText="Filter by Role/Stage" DataField="RoleName" AllowFiltering="true" ItemStyle-Font-Size="15px" HeaderStyle-Width="60px" ReadOnly="true" FilterControlToolTip="Filter by workflow role or stage (i.e. Articulation Officer, Evaluator, Faculty, Implementation)" HeaderStyle-Font-Bold="true" FilterControlWidth="60px">
+                <telerik:GridDropDownColumn DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleName" UniqueName="RoleName" SortExpression="RoleName" HeaderText="Filter by Role/Stage" DataField="RoleName" AllowFiltering="true" ItemStyle-Font-Size="15px" HeaderStyle-Width="60px" ReadOnly="true" FilterControlToolTip="Filter by workflow role or stage (i.e. Articulation Officer, Initiator, Faculty, Implementation)" HeaderStyle-Font-Bold="true" FilterControlWidth="60px">
                     <FilterTemplate>
                         <telerik:RadComboBox ID="RadComboBoxRole" DataSourceID="sqlRoles" DataTextField="RoleName"
                             DataValueField="RoleName" Height="150px" Width="100px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleName").CurrentFilterValue %>'

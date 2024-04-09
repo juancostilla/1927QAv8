@@ -78,7 +78,7 @@ namespace ems_app.UserControls
             Session["VeteranEligibleCredits"] = null;
             if (db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"].ToString()),Convert.ToInt32(Session["RoleID"].ToString())) > 1)
             {
-                rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Evaluator or contact your MAP Ambassador to further adjust your assigned role(s).",Session["RoleName"].ToString());
+                rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Initiator or contact your MAP Ambassador to further adjust your assigned role(s).",Session["RoleName"].ToString());
                 rnCreateCreditRecommendation.Show();
             }
             else
