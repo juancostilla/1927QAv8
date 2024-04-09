@@ -70,7 +70,7 @@ namespace ems_app.UserControls.UI
                 {
                     PotentialBlurb.Visible = true;
                     PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
-                    PotentialBlurbText.InnerText = GetPotentialUsersCount(Session["CollegeID"].ToString());
+                    lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
                 }
 
                 if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
@@ -145,5 +145,10 @@ namespace ems_app.UserControls.UI
             }
         }
 
+        protected void lnkPublicUpload_Click(object sender, EventArgs e)
+        {
+            Session["PotentialStudent"] = 1;
+            Response.Redirect("/modules/military/StudentList.aspx");
+        }
     }
 }

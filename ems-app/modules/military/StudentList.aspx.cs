@@ -38,22 +38,20 @@ namespace ems_app.modules.military
         {
 			if (!IsPostBack)
             {
-                Session["PotentialStudent"] = 0;
                 Session["CPLSearchUpload"] = 0;
-                //Session["_CreditRecommendation"] = string.Empty;
                 ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
                 ucUploadStudents.DeleteAndReplaceWarning = false;
                 pnlUpload.Style["display"] = "none";
                 rbCloseUpload.Visible = false;
-                if (Request["PublicUpload"] == "true")
+                if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                 {
-                    var potentialUsres = GetPotentialStudentsCount(Session["CollegeID"].ToString());
-                    if (potentialUsres != "0")
-                    {
-                        rsPotential.Checked = true;
-                        Session["PotentialStudent"] = 1;
-                    }
-                }             
+                    rsPotential.Checked = true;
+                }
+                else
+                {
+                    rsPotential.Checked = false;
+                    Session["PotentialStudent"] = 1;
+                }          
             } 
         }
 
@@ -68,6 +66,7 @@ namespace ems_app.modules.military
             if (e.CommandName == "Clear")
             {
                 ClearAllFilters();
+                ClearGridFilters();
             }
             if (e.CommandName == "btnEditStudent")
             {
@@ -1321,22 +1320,19 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             e.Command.CommandTimeout = 60;
         }
 
-        private string GetPotentialStudentsCount(string CollegeID)
+        protected void ClearGridFilters()
         {
-            string total = "";
-            string queryString = $"select isnull(count(*),0) from veteran where PotentialStudent = 1 and CollegeID = {@CollegeID} ";
-
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            rgStudents.MasterTableView.FilterExpression = "";
+            foreach (GridColumn column in rgStudents.MasterTableView.Columns)
             {
-                SqlCommand cmd = new SqlCommand(queryString, conn);
-                conn.Open();
-                cmd.Parameters.Add(new SqlParameter("@VeteranID", CollegeID));
-                var i = cmd.ExecuteScalar();
-                if (i != null)
-                    total = Convert.ToString(i);
+                column.CurrentFilterFunction = GridKnownFunction.NoFilter;
+                column.CurrentFilterValue = string.Empty;
+                column.AndCurrentFilterFunction = GridKnownFunction.NoFilter;
+                column.AndCurrentFilterValue = string.Empty;
             }
-
-            return total;
+            rgStudents.Rebind();
         }
+
+
     }
 }

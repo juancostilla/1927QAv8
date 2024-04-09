@@ -31,7 +31,7 @@
     </asp:Panel>
     <div class="dropdown text-end" style="padding-right: 10px; padding-left:10px;">
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-danger" title="You have New Potential users. Click here to view." id="PotentialBlurb" runat="server">
-            <a href="/modules/military/StudentList.aspx?PublicUpload=true" style="color:white;" id="PotentialBlurbText" runat="server">99+</a> 
+                <asp:LinkButton ID="lnkPublicUpload" runat="server" OnClick="lnkPublicUpload_Click" CssClass="text-white"></asp:LinkButton>
             <span class="visually-hidden">unread messages</span>
             </span>
         <a href="#" class="d-block link-light text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
