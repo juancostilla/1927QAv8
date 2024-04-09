@@ -213,7 +213,7 @@
                                 </div>
                                 <div class="col-sm-6">
                                     <%--<asp:TextBox ID="tbUserID" runat="server"></asp:TextBox>--%>
-                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
+                                    <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select a role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -301,7 +301,7 @@
                             </div>--%>
                         <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
                             <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
-                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles">
+                            <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted">
                                 <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
                                     <Columns>
                                         <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">
@@ -318,7 +318,7 @@
                         </asp:Panel>
                         <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
                             <h3 style="text-align: center">Assigned subjects for faculty users</h3>
-                            <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects">
+                            <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted">
                                 <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
                                     <BatchEditingSettings EditType="Row" />
                                     <Columns>
@@ -430,6 +430,5 @@
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
         });
-
     </script>
 </asp:Content>

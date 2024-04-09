@@ -546,6 +546,7 @@ namespace ems_app.modules.military
                                 else
                                 {
                                     Save();
+                                    SaveNotification("Student updated successfully<br><br>", false, true);
                                 }
                             }
                         }
@@ -568,6 +569,7 @@ namespace ems_app.modules.military
                         else
                         {
                             Save();
+                            SaveNotification("Student updated successfully<br><br>", false, true);
                         }
                     }
                 }
@@ -696,10 +698,6 @@ namespace ems_app.modules.military
 
                 togglePanels(true);
 
-                rnStudent.Text = "Student updated successfully";
-                rnStudent.ShowCloseButton = false;
-                rnStudent.Show();
-
             }
 
         }
@@ -806,15 +804,24 @@ namespace ems_app.modules.military
                 }
             }
 
+            SaveNotification("Student updated successfully<br><br>", exists, false);
+        }
+
+        private void SaveNotification(string message, bool exists, bool manually_added)
+        {
             RadButton btnOk = new RadButton();
             btnOk.Text = "OK";
             btnOk.OnClientClicking = "refreshPage";
+            if (manually_added)
+            {
+                btnOk.OnClientClicking = "refreshPageManuallyAdded";
+            }
             Panel divPanel = new Panel();
             divPanel.Style.Add("width", "100%");
             divPanel.Style.Add("height", "100%");
             divPanel.CssClass = "flex-container";
             LiteralControl msg = new LiteralControl();
-            msg.Text = "Student updated successfully<br><br>";
+            msg.Text = message;
             if (exists)
             {
                 msg.Text += "<br>NOTICE : It looks like you are attempting to create a duplicate student record.<br>";

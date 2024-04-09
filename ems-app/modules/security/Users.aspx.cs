@@ -57,6 +57,7 @@ namespace ems_app.modules.security
 
         public void ClearInputs()
         {
+            rcbRoles.ClearSelection();
             rtFirstName.Text = "";
             rtLastName.Text = "";
             rtPassword.Text = "";
@@ -361,5 +362,36 @@ namespace ems_app.modules.security
             return result;
         }
 
+        protected void rgUserRoles_ItemInserted(object sender, GridInsertedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserRoles_ItemDeleted(object sender, GridDeletedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserSubjects_ItemDeleted(object sender, GridDeletedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserSubjects_ItemInserted(object sender, GridInsertedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
     }
 }
