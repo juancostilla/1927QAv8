@@ -377,5 +377,21 @@ namespace ems_app.modules.security
                 rgUsers.Rebind();
             }
         }
+
+        protected void rgUserSubjects_ItemDeleted(object sender, GridDeletedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserSubjects_ItemInserted(object sender, GridInsertedEventArgs e)
+        {
+            if (e.Exception == null)
+            {
+                rgUsers.Rebind();
+            }
+        }
     }
 }
