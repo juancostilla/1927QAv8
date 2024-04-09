@@ -31,6 +31,7 @@
 		.btnHiden {
             display:none !important;
         }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -501,7 +502,7 @@ SA:  Standarized Assessment	" >
                             <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""> <i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                   <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true" HeaderStyle-Font-Underline="true">
+                   <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">

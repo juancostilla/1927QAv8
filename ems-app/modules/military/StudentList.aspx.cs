@@ -851,6 +851,11 @@ namespace ems_app.modules.military
                 {
                     ddl.SelectedValue = hfCPLType.Value;
                 }
+                DropDownList ddlLM = filteringItem.FindControl("RadComboBoxLearningMode") as DropDownList;
+                if (ddlLM != null)
+                {
+                    ddlLM.SelectedValue = hfLearningMode.Value;
+                }
             }
             if (e.Item is GridDataItem)
             {
@@ -982,6 +987,8 @@ namespace ems_app.modules.military
             rsStudent.Checked = false;
             rsTranscribed.Checked = false;
             rsUploaded.Checked = false;
+            hfCPLType.Value = "";
+            hfLearningMode.Value = "";
             sqlVeteran.DataBind();
             rgStudents.DataBind();
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
@@ -1218,7 +1225,7 @@ namespace ems_app.modules.military
             RadComboBox ddl = (RadComboBox)sender;
             string selectedValue = ddl.SelectedValue;
 
-            if (selectedValue == "%") // If "All" is selected
+            if (selectedValue == "") // If "All" is selected
             {
                 hfCPLType.Value = string.Empty;
             }
@@ -1234,7 +1241,7 @@ namespace ems_app.modules.military
             RadComboBox ddl = (RadComboBox)sender;
             string selectedValue = ddl.SelectedValue;
 
-            if (selectedValue == "%") // If "All" is selected
+            if (selectedValue == "") // If "All" is selected
             {
                 hfLearningMode.Value = string.Empty;
             }
