@@ -50,7 +50,7 @@ namespace ems_app.modules.military
                 else
                 {
                     rsPotential.Checked = false;
-                    Session["PotentialStudent"] = 1;
+                    Session["PotentialStudent"] = 0;
                 }          
             } 
         }
