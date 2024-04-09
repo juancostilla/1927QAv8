@@ -75,7 +75,7 @@
           font-size: 13px;
           font-weight: normal;
           padding: 3px 6px;
-          border: 1px solid transparent;
+          border: 2px solid transparent;
           min-width: 10px;
           line-height: 1;
           color: #000;
@@ -86,28 +86,28 @@
           width:90px;
         }
         .grid-badge.grid-badge-success {
-          background-color: #1b7100
+          background-color: #02980a
         }
         .grid-badge.grid-badge-warning {
-          background-color: #c69601
+          background-color: #ffd304
         }
         .grid-badge.grid-badge-danger {
-          background-color: #910000
+          background-color: #ce0202
         }
         .grid-badge.grid-badge-outlined {
           background-color: transparent
         }
         .grid-badge.grid-badge-outlined.grid-badge-success {
-          border-color: #1b7100;
-          color: #1b7100;
+          border-color: #02980a;
+          /*color: #1b7100;*/
         }
         .grid-badge.grid-badge-outlined.grid-badge-warning {
-          border-color: #c69601;
-          color: #c69601;
+          border-color: #ffd304;
+          /*color: #c69601;*/
         }
         .grid-badge.grid-badge-outlined.grid-badge-danger {
-          border-color: #910000;
-          color: #910000;
+          border-color: #ce0202;
+          /*color: #910000;*/
         }
         .RadDropDownList .rddlEmptyMessage, .RadDropDownList .rddlDefaultMessage {
          font-style: normal !important; 
