@@ -1478,6 +1478,10 @@
 
             // Replace all occurrences of <div> tags and their contents with an empty string
             var newValue = value.replace(regex, '');
+
+            // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
+            entry.set_text(newValue);
+        }
         function CancelModalDefaultAreaCreditNotApplicable()
         {
             var wnd = $find("<%= modalDefaultAreaCreditNotApplicable.ClientID %>");
@@ -1489,10 +1493,6 @@
             var wnd= $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
             wnd.hide();
             refreshGrid();
-        }
-
-            // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
-            entry.set_text(newValue);
         }
     </script>
 </asp:Content>
