@@ -312,6 +312,33 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadTextBox rtCollaborativeNotes;
 
         /// <summary>
+        /// RadLabel18 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel18;
+
+        /// <summary>
+        /// rsIsPrivate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadSwitch rsIsPrivate;
+
+        /// <summary>
+        /// RadLabel19 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel19;
+
+        /// <summary>
         /// rlOriginInstitution control.
         /// </summary>
         /// <remarks>

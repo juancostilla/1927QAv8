@@ -67,6 +67,7 @@ namespace ems_app.modules.cpl
                                 rbUpdate.Enabled = false;
                                 divUpload.Disabled = true;
                                 AsyncUpload1.Enabled = false;
+                                rsIsPrivate.Enabled = false;
                                 rtbNotes.BackColor = System.Drawing.Color.White;
                                 rtbRevisedBy.BackColor = System.Drawing.Color.White;
                                 rgRubricItems.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
@@ -119,7 +120,7 @@ namespace ems_app.modules.cpl
             rcbCourses.BackColor = System.Drawing.Color.White;
             rcbCollaborative.BackColor = System.Drawing.Color.White;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
-
+            rsIsPrivate.Enabled = false;
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
             rcbModelLearning.Enabled = false;
@@ -161,7 +162,7 @@ namespace ems_app.modules.cpl
             rcbCollaborative.BackColor = System.Drawing.Color.LightYellow;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.LightYellow;
             rcbStatus.BackColor = System.Drawing.Color.LightYellow;
-
+            rsIsPrivate.Enabled = true;
             rcbCPLType.Enabled = true;
             rcbModelLearning.Enabled = true;
             rtbTeamRevd.Enabled = true;
@@ -196,6 +197,7 @@ namespace ems_app.modules.cpl
             rtStartDate.DateInput.BackColor = System.Drawing.Color.White;
             rtEndDate.DateInput.BackColor = System.Drawing.Color.White;
             rlExhibitID.Visible = false;
+            rsIsPrivate.Enabled = true;
             var url = $"'../reports/CPLExhibits.aspx?ExhibitID={hfExhibitID.Value}&CollegeID={hfCollegeID.Value}'";
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
@@ -235,6 +237,7 @@ namespace ems_app.modules.cpl
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
             divCPLStatus.Style["display"] = "none";
+            rsIsPrivate.Checked = false;
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
@@ -376,6 +379,7 @@ namespace ems_app.modules.cpl
                             rcbSourceCode.Enabled = false;
                         }
                         rtbLastUpdated.Text = row["LastUpdated"].ToString();
+                        rsIsPrivate.Checked = Convert.ToBoolean(row["IsPrivate"]);
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             using (SqlCommand command = new SqlCommand("SELECT [CollaborativeID], [Value] FROM CPLExhibitCollaborative WHERE ExhibitID = '" + id + "'", connection))
@@ -451,6 +455,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
                     cmd.Parameters.AddWithValue("@CollaborativeNotes", rtCollaborativeNotes.Text == "" ? null : rtCollaborativeNotes.Text);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
+                    cmd.Parameters.AddWithValue("@IsPrivate", rsIsPrivate.Checked);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -520,6 +525,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
                     cmd.Parameters.AddWithValue("@Status", rcbStatus.SelectedValue == "" ? null : rcbStatus.SelectedValue);
+                    cmd.Parameters.AddWithValue("@IsPrivate", rsIsPrivate.Checked);
                     var outParm = new SqlParameter("@Output", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);

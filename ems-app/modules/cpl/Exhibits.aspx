@@ -193,16 +193,28 @@
                     <div class="col-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="RadLabel14" runat="server" Text="Collaborative:" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed." Font-Size="Small" Font-Bold="false" Width="110px"></telerik:RadLabel>
                     </div>
-                    <div class="col-4 d-flex align-content-center">
+                    <div class="col-3 d-flex align-content-center">
                         <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="200px" CheckBoxes="true" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed.">
                         </telerik:RadComboBox>
                         <telerik:RadTextBox ID="rtCollaborativeNotes" CssClass="mb-3" EmptyMessage="Collaborative Notes" runat="server" Width="300px" ClientIDMode="Static" ToolTip="Collaborative Notes" Height="36px"></telerik:RadTextBox>
                     </div>
+                    <div class="col-2" style="display:flex; align-items:center; justify-content: center; gap:5px;">
+                        <telerik:RadLabel ID="RadLabel18" ToolTip="If the exhibit is made public, other schools can view/adopt." runat="server" Text="Public" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                        <telerik:RadSwitch ID="rsIsPrivate" runat="server" AutoPostBack="false" Checked="false" Width="45px">
+                            <ToggleStates>
+                                <ToggleStateOn Text="" Value="true" />
+                                <ToggleStateOff Text="" Value="false" />
+                            </ToggleStates>
+                        </telerik:RadSwitch>
+                        <div style="display:block; margin-left:20px;">
+                          <telerik:RadLabel ID="RadLabel19" ToolTip="If the exhibit is made private, only your school can view/use this exhibit." runat="server" Text="Private" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>                          
+                        </div>
+                    </div>
                     <div class="col-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="rlOriginInstitution" runat="server" Text="Exhibit Originator:" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                     </div>
-                    <div class="col-3">
+                    <div class="col-2">
                         <telerik:RadTextBox ID="rtOrigin" Enabled="false" CssClass="mb-3 remove-border" runat="server" Width="100%" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
                 </div>
