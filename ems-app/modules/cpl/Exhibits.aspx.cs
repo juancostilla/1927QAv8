@@ -259,6 +259,7 @@ namespace ems_app.modules.cpl
             rcbCPLType.CssClass = "dropdownLightYellow";
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
+            divCPLStatus.Style["display"] = "none";
             rsIsPrivate.Checked = false;
             rcbStatus.DataBind();
             rcbStatus.SelectedIndex = 1;
