@@ -1482,6 +1482,7 @@
             // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
             entry.set_text(newValue);
         }
+
         function CancelModalDefaultAreaCreditNotApplicable()
         {
             var wnd = $find("<%= modalDefaultAreaCreditNotApplicable.ClientID %>");
@@ -1494,5 +1495,18 @@
             wnd.hide();
             refreshGrid();
         }
+
+        function refreshPageManuallyAdded(sender, args) {
+            var hiddenFieldValue = document.getElementById('hfVeteranID').value;
+            var currentUrl = new URL(window.location.href);
+            var searchParams = new URLSearchParams(currentUrl.search);
+            searchParams.set('VeteranID', hiddenFieldValue);
+            currentUrl.search = searchParams.toString();
+            window.location.href = currentUrl.toString();
+            if (args && typeof args.set_cancel === 'function') {
+                args.set_cancel(true);
+            }							 
+        }
+
     </script>
 </asp:Content>
