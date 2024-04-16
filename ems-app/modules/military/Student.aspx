@@ -499,7 +499,7 @@
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
-    <telerik:RadNotification ID="rnNotifications" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="false" ContentScrolling="Y" AutoCloseDelay="0">
+    <telerik:RadNotification ID="rnNotifications" runat="server" Position="Center" Width="450px" Height="250px" ShowCloseButton="false" ContentScrolling="Y" AutoCloseDelay="0">
         <ContentTemplate>
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
