@@ -84,7 +84,7 @@ namespace ems_app
 
                                     if ((string)readerMain["Subjects"] != "")
                                     {
-                                        subject_txt_0 = $"You are listed as the designated discipline expert for <b>{subject_txt}</b>.";
+                                        subject_txt_0 = $"";
                                     }
 
                                     string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
@@ -105,14 +105,14 @@ namespace ems_app
                                                     if (order_role == 2)
                                                     {
                                                         html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                                     $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
+                                                                     $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
                                                                      $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                                     }
 
                                                     if (order_role == 3)
                                                     {
                                                         html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                                     $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
+                                                                     $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
                                                                      $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                                     }
                                                 }
@@ -304,7 +304,7 @@ namespace ems_app
 
                                     if ((string)readerMain["Subjects"] != "")
                                     {
-                                        subject_txt_0 = $"You are listed as the designated discipline expert for <b>{subject_txt}</b>.";
+                                        subject_txt_0 = $"";
                                     }
 
                                     if (!tookAction)
@@ -314,14 +314,14 @@ namespace ems_app
                                             if (order_role == 2)
                                             {
                                                 html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                             $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
+                                                             $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
                                                              $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                             }
 
                                             if (order_role == 3)
                                             {
                                                 html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                             $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
+                                                             $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
                                                              $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                             }
                                         }

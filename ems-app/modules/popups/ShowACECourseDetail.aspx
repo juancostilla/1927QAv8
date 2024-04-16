@@ -14,6 +14,15 @@
     <link href="<%= this.ResolveUrl("~/Common/vendors/iCheck/skins/flat/green.css") %>" rel="stylesheet" />
     <!-- Custom Theme Style -->
     <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet"/>
+
+
+    <style>
+        .credit-rec {
+            background: yellow !important;
+        }
+    </style>
+
+
 </head>
 <body style="background-color: #fff;" id="detailPopup" runat="server">
     <div style="padding: 15px !important;">
@@ -26,21 +35,58 @@
                         <telerik:RadTabStrip RenderMode="Lightweight" ID="tsVersions" runat="server" EnableDragToReorder="true" MultiPageID="rmpVersions" SelectedIndex="0">
                             <Tabs>
                                 <telerik:RadTab Text="Current Version"></telerik:RadTab>
-                                <telerik:RadTab Text="Legacy Version"></telerik:RadTab>
+                                <%--<telerik:RadTab Text="Legacy Version"></telerik:RadTab>--%>
                             </Tabs>
                         </telerik:RadTabStrip>
                         <telerik:RadMultiPage ID="rmpVersions" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
                             <telerik:RadPageView ID="rpvCurrentVersion" runat="server" Style="overflow: hidden">
-                                <asp:SqlDataSource ID="sqlCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetACEInformation" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
+<%--                                <asp:SqlDataSource ID="sqlCurrentVersion" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetACEInformation" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
                                     <SelectParameters>
                                         <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="AceID" />
                                         <asp:QueryStringParameter DefaultValue="0" Name="TeamRevd" QueryStringField="TeamRevd" />
                                         <asp:QueryStringParameter DefaultValue="0" Name="StartDate" QueryStringField="StartDate" ConvertEmptyStringToNull="false" />
                                          <asp:QueryStringParameter DefaultValue="0" Name="EndDate" QueryStringField="EndDate" ConvertEmptyStringToNull="false" />
                                     </SelectParameters>
-                                </asp:SqlDataSource>
+                                </asp:SqlDataSource>--%>
                                 <div class="courseDetails">
-                                    <asp:Repeater ID="rptCurrentVerion" runat="server" DataSourceID="sqlCurrentVersion">
+
+                                   <table>
+                                            <tr>
+                                                <td>
+                                                    <asp:Label runat="server" ID="Label2" Text='' />
+                                                </td>
+                                            </tr>
+                                    </table>
+
+ <%--                                   <table>
+                                        <tr>
+                                            <td>
+                                               <asp:Label runat="server" ID="Label7" Text='Location(s) : ' Font-Bold="true" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                               <asp:Label runat="server" ID="Label8" Text='' />
+                                            </td>
+                                        </tr>
+                                    </table>--%>
+
+<%--                                     <table>
+                                                <tr>
+                                                    <td>
+                                                        <asp:Label runat="server" ID="Label1" Text='Recommendation(s) : ' Font-Bold="true" /></td>
+                                                </tr>
+                                            <tr>
+                                                <td>
+                                                    <asp:Label runat="server" ID="Label3" Font-Bold="true" Text='<%# Eval("Recommendation") %>' /></td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <asp:Label runat="server" ID="Label11" Text='<%# Eval("LearningOutcome") %>' /></td>
+                                            </tr>
+                                      </table>--%>
+
+<%--                                    <asp:Repeater ID="rptCurrentVerion" runat="server" DataSourceID="sqlCurrentVersion">
                                         <HeaderTemplate>
                                             <table>
                                         </HeaderTemplate>
@@ -48,12 +94,14 @@
                                             <tr>
                                                 <td>
                                                     <asp:Label runat="server" ID="Label2" Text='<%# Eval("ExhibitDisplay") %>' /></td>
+                                                </td>
                                             </tr>
                                         </ItemTemplate>
                                         <FooterTemplate>
                                             </table>
                                         </FooterTemplate>
-                                    </asp:Repeater>
+                                    </asp:Repeater>--%>
+
                                     <asp:SqlDataSource ID="sqlLocations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct  Location  from AceExhibitLocation ac WHERE ac.AceID = @AceID and ac.TeamRevd = @TeamRevd and ac.EndDate = (select max(EndDate) from AceExhibitLocation WHERE  AceID = @AceID and TeamRevd = @TeamRevd group by AceID, TeamRevd)">
                                         <SelectParameters>
                                             <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="AceID" />
@@ -78,6 +126,8 @@
                                             </table>
                                         </FooterTemplate>
                                     </asp:Repeater>
+
+
                                     <asp:SqlDataSource ID="sqlRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select Recommendation, LearningOutcome  from ACEExhibitRecommendation ac WHERE ac.AceID = @AceID and ac.TeamRevd = @TeamRevd">
                                         <SelectParameters>
                                             <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="AceID" />
@@ -108,7 +158,7 @@
                                     </asp:Repeater>
                                 </div>
                             </telerik:RadPageView>
-                            <telerik:RadPageView ID="rpvLegacyVersion" runat="server" Style="overflow: hidden">
+<%--                            <telerik:RadPageView ID="rpvLegacyVersion" runat="server" Style="overflow: hidden">
                                 <asp:SqlDataSource ID="sqlACECoursesDetails" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT CourseDetail FROM AceCatalogDetail ac WHERE ac.AceID = @AceID and ac.TeamRevd = @TeamRevd">
                                     <SelectParameters>
                                         <asp:QueryStringParameter DefaultValue="0" Name="AceID" QueryStringField="AceID" />
@@ -179,7 +229,7 @@
                                         </FooterTemplate>
                                     </asp:Repeater>
                                 </div>
-                            </telerik:RadPageView>
+                            </telerik:RadPageView>--%>
                         </telerik:RadMultiPage>
 
 
