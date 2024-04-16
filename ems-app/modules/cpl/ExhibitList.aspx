@@ -177,7 +177,7 @@ order by college"></asp:SqlDataSource>
                     <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                         <FilterTemplate>
                             <telerik:RadComboBox ID="RadComboBoxStatus" DataSourceID="sqlStatus" DataTextField="Description"
-                                DataValueField="Description" Height="140px" Width="105px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
+                                DataValueField="Description" Height="130px" Width="130px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
                                 runat="server" OnClientSelectedIndexChanged="StatusIndexChanged" DropDownAutoWidth="Enabled">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="All" />
