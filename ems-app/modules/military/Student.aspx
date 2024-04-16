@@ -1062,8 +1062,8 @@
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
-                                    <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
-                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" />
+                                    <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" Visible="false"/>
+                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" Visible="false"/>
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
