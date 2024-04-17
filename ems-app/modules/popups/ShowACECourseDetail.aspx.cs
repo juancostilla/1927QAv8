@@ -28,8 +28,6 @@ namespace ems_app.modules.popups
                 string teamRevdString = Request["TeamRevd"];
                 DateTime date = DateTime.Parse(teamRevdString);
                 string formattedDate = date.ToString("yyyy-MM-dd HH:mm:ss");
-
-                string Title = Request["Title"];
                 string htmlContent = GetExhibitDisplay(AceID, formattedDate);
 
                 string oldTitle = "Ace Id:";
@@ -48,7 +46,7 @@ namespace ems_app.modules.popups
                     string firstPart = criteria.Substring(0, splitIndex).Trim();
                     string secondPart = criteria.Substring(splitIndex + 2).Trim();
 
-                    int foundCR = updatedHtmlContent.IndexOf(secondPart);
+                    int foundCR = updatedHtmlContent.IndexOf(secondPart.ToLower());
 
                     if (foundCR != -1)
                     {
@@ -56,14 +54,11 @@ namespace ems_app.modules.popups
                         fcr02 = "<span class=\"credit-rec\">" + fcr01 + "</span>";
                         updatedHtmlContent = updatedHtmlContent.Replace(fcr01, fcr02);
                         string lineToReplace = updatedHtmlContent.Substring(foundCR-220).Trim();
-                        string textToReplace = lineToReplace.Substring( 0, lineToReplace.IndexOf(secondPart) ).Trim();
+                        string textToReplace = lineToReplace.Substring( 0, lineToReplace.IndexOf(secondPart.ToLower()) ).Trim();
                         string textToReplace2 = textToReplace.Replace("creditREC", "credit-rec");
                         updatedHtmlContent = updatedHtmlContent.Replace(textToReplace, textToReplace2);
                     }
-                    else {
-                        updatedHtmlContent = htmlContent.Replace("credit-rec", "");
 
-                    }
                 }
 
                 Label2.Text = updatedHtmlContent;
