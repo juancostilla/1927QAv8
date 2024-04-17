@@ -1073,7 +1073,7 @@ namespace ems_app.modules.popups
                             }
                             if (action != "Adopt")
                             {
-                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, Convert.ToInt32(articulation_list)), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                             }
                         }
                         else
@@ -1091,7 +1091,7 @@ namespace ems_app.modules.popups
                                 }
                                 if (action!="Adopt")
                                 {
-                                    Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, Convert.ToInt32(articulation_list)), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                    Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                                 }
                             }
                         }
@@ -1147,12 +1147,13 @@ namespace ems_app.modules.popups
                 }
             }
         }
-        private int GetCriteriaPackageIDfromUser(int userid, int articula_id) 
+        private int GetCriteriaPackageIDfromUser(int userid, string articula_id_list) 
         {
             int result = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"select CPA.PackageId, col.CollegeID from CriteriaPackageArticulation CPA inner join Articulation a ON CPA.ArticulationId = a.id inner join LookupColleges col ON  a.CollegeID = col.CollegeID inner join tblDistrictCollege dcol ON col.CollegeID = dcol.CollegeID where dcol.CollegeID = (select CollegeID from TBLUSERS where Active = 1 AND UserID = {userid}) AND a.ExhibitID = (select ExhibitID from Articulation where id = {articula_id})", connection);
+                string fquery = $"select distinct CPA.PackageId, col.CollegeID from CriteriaPackageArticulation CPA inner join Articulation a ON CPA.ArticulationId = a.id inner join LookupColleges col ON  a.CollegeID = col.CollegeID inner join tblDistrictCollege dcol ON col.CollegeID = dcol.CollegeID where dcol.CollegeID = (select CollegeID from TBLUSERS where Active = 1 AND UserID = {userid}) AND a.ExhibitID in (select ExhibitID from Articulation where id in ({articula_id_list}))";
+                SqlCommand command = new SqlCommand(fquery, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
