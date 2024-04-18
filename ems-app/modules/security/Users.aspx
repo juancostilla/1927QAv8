@@ -203,7 +203,7 @@
                         </Tabs>
                     </telerik:RadTabStrip>
                     <telerik:RadMultiPage ID="RadMultiPage1" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
-                        <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
+                    <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
                     <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
 
                         <div class="form-group" style="margin-top:10px;">
@@ -255,7 +255,7 @@
                                     <label style="font-weight: bold">Current Password</label>
                                 </div>
                                 <div class="col-sm-6">
-                                    <telerik:RadTextBox ID="rtPassword" runat="server" MaxLength="15" Width="100%" TextMode="Password"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtPassword" runat="server" MaxLength="15" Width="100%" onkeyup="rtPassword_onkeyup();"></telerik:RadTextBox>
                                     <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="alert alert-danger" />
                                 </div>
                             </div>
@@ -416,6 +416,8 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+        var passwordChangedIndicator = false;
+
         function checkBoxClick(sender, args) {
             var grid = $find("<%= rgUserRoles.ClientID %>");
             var masterTableView = grid.get_masterTableView();
@@ -430,5 +432,20 @@
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
         });
+
+        function rtPassword_onkeyup() {
+            var passwordValue = document.getElementById('<%=rtPassword.ClientID %>').value;
+            if (passwordValue.trim() == "") {
+                passwordChangedIndicator = true;
+            }
+            if (passwordChangedIndicator ==false) {
+                document.getElementById('<%=rtPassword.ClientID %>').value = "".padStart(passwordValue.length, '*')
+            }
+        }
+
+        function Reset_passwordChangedIndicator() {
+            passwordChangedIndicator = false;
+        }
+
     </script>
 </asp:Content>

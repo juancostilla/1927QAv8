@@ -15,7 +15,8 @@ namespace ems_app.modules.security
     public partial class Users : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
-
+        public static string userPasswordValue;
+        public static string userPasswordDots;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -85,8 +86,9 @@ namespace ems_app.modules.security
                     rtLastName.Text = p.LastName;
                     rtUserName.Text = p.UserName;
                     rtbEmail.Text = p.Email;
-                    rtPassword.TextMode = InputMode.SingleLine;
-                    rtPassword.Text = GlobalUtil.Decrypt(p.Password);
+                    userPasswordValue = GlobalUtil.Decrypt(p.Password);
+                    userPasswordDots = "".Trim().PadRight(GlobalUtil.Decrypt(p.Password).Length, '*');
+                    rtPassword.Text = userPasswordDots;
                     rcbRoles.SelectedValue = p.RoleID.ToString();
                     isFaculty = Convert.ToBoolean(p.ReviewArticulations);
                     rchkAutomaticNotification.Checked = p.AutomaticNotify;
@@ -109,6 +111,9 @@ namespace ems_app.modules.security
                 toggleUserRoles(userID);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
+
+                string JavaScript = "Reset_passwordChangedIndicator();";
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
             }
         }
 
@@ -116,12 +121,16 @@ namespace ems_app.modules.security
         {
             try
             {
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text,  Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
+                userPasswordValue = userPasswordDots!= rtPassword.Text?rtPassword.Text: userPasswordValue;
+     
+                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text,  Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                 if (updUser == 0)
                 {
                     SetActiveUser(Convert.ToInt32(hfUserID.Value),(bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
                     lblUserMessage.Text = Resources.Messages.UserUpdated;
+                    userPasswordDots = "".Trim().PadRight(userPasswordValue.Length, '*');
+                    rtPassword.Text = userPasswordDots;
                 }
                 else
                 {
