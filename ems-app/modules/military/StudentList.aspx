@@ -246,7 +246,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     <ToggleStateOff Text="No" Value="false" />
                 </ToggleStates>
             </telerik:RadSwitch>  
-            <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="Uploaded">
+            <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="CPL Docs">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
                     <ToggleStates>
@@ -422,7 +422,7 @@ SA:  Standarized Assessment	" >
                            <asp:Label ID="lblDocUpload" runat="server" Text='<%# Convert.ToBoolean(Eval("DocUpload")) ? (Convert.ToBoolean(Eval("NeedsFurtherReview")) ? "Review" : "Yes") : "No" %>'></asp:Label>
                        </ItemTemplate>
                     </telerik:GridTemplateColumn>                    
-                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="Uploaded" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
                             <div id="divDocUpload" runat="server">
                                 <i aria-hidden="true" style="font-size: 2em;"></i>

@@ -933,25 +933,25 @@ namespace ems_app.modules.military
                         {
                             divDocUpload.Style.Add("color", "orange");
                             divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "Needs further review");
+                            divDocUpload.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                         }
                         else
                         {
                             divDocUpload.Style.Add("color", "green");
                             divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                            divDocUpload.Attributes.Add("title", "CPL documents successfully verified");
                         }
                     }
                     else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                     {
                         divDocUpload.Style.Add("color", "orange");
                         divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "Warning: Please note that Student Credit Recommendations have been Successfully uploaded and saved. The student JST file was unable to be saved due to Personal Identification Information not being redacted or multiple veteran's information on the PDF.. ");
+                        divDocUpload.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
                     }
                     else
                     {
                         divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        divDocUpload.Attributes.Add("title", "No file uploaded");
+                        divDocUpload.Attributes.Add("title", "CPL documents not verified");
                     }
                 }
 

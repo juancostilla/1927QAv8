@@ -515,7 +515,7 @@
         <div class="row" style="white-space: nowrap">
             <div class="col text-center">
                 <p>1. CPL Docs Verified</p>
-                <div id="divDocUpload" runat="server" title="CPL Document has been uploaded successfully (JST, Industry Certificate, AP Scores, etc.)">
+                <div id="divDocUpload" runat="server" title="CPL documents not verified">
                     <i aria-hidden="true" runat="server" id="DocUploadIcon" class="fa fa-check-circle" style="font-size: 2.5em;"></i>
                     <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;"></i>--%>
                 </div>

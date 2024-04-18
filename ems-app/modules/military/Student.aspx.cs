@@ -85,7 +85,7 @@ namespace ems_app.modules.military
             divDocUpload.Style.Add("padding-top", "10px");
             RemoveCssClass(DocUploadIcon, "fa-check-circle");
             DocUploadIcon.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-            divDocUpload.Attributes.Add("title", "Image file uploaded");
+            divDocUpload.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
         }
         private void GetStatusStudent()
         {
@@ -115,12 +115,12 @@ namespace ems_app.modules.military
                         else if (dr["NeedsFurtherReview"].ToString() == "True")
                         {
                             divDocUpload.Style.Add("color", "orange");
-                            divDocUpload.Attributes.Add("title", "Needs further review");
+                            divDocUpload.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                         }
                         else
                         {
                             divDocUpload.Style.Add("color", "green");
-                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
+                            divDocUpload.Attributes.Add("title", "CPL documents successfully verified");
                         }
 
                         //divDocUpload.Style.Add("color", "green");
