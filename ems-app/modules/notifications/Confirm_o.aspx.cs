@@ -285,6 +285,7 @@ namespace ems_app.modules.notifications
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
                 var articulation_stage = dataBoundItem["ArticulationStage"].Text;
+                var exhibitID = dataBoundItem["ExhibitID"].Text;
                 var course_exist = dataBoundItem["CourseExists"].Text;
                 var articulation_exist = dataBoundItem["ArticulationExists"].Text;
                 HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
@@ -295,7 +296,8 @@ namespace ems_app.modules.notifications
                 string textTitleRep = textTitle.Replace('\'', ' ');
                 string Criteria = Decrypt(Request["Criteria"]);
 
-                hp.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}',' {textTitleRep} ', '{Criteria}')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo({exhibitID}, '{Criteria}')";
+
                 hp.Text = dataBoundItem["Title"].Text;
                 //hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";
 

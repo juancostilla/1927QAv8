@@ -118,6 +118,7 @@ function RowDblClick(sender, eventArgs) {
     oWindow.center();
     oWindow.set_visibleStatusbar(false);
 }
+function showExhitbit() { }
 
 function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStartDate, valEndDate, valTitle, valCreditRecom) {
     if (valEntityType == "1") {

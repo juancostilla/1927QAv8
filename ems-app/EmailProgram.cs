@@ -52,7 +52,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -104,21 +104,21 @@ namespace ems_app
                                                 {
                                                     if (order_role == 2)
                                                     {
-                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                                      $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
                                                                      $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                                     }
 
                                                     if (order_role == 3)
                                                     {
-                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                                      $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
                                                                      $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                                  $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
                                                                  $"<p style='color:#000;'>View updates below:</p></div>";
                                                 }
@@ -181,9 +181,9 @@ namespace ems_app
                                                 msg.Body = html_body;
                                                 msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                                 //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                                //msg.To.Add((string)readerMain["Email"]);
+                                                msg.To.Add((string)readerMain["Email"]);
                                                 //msg.To.Add(userEmail);
-                                                msg.To.Add("pedro.bernal@theinfotechpartners.com");
+                                                //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
 
                                                 try
@@ -273,7 +273,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -313,21 +313,21 @@ namespace ems_app
                                         {
                                             if (order_role == 2)
                                             {
-                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                              $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
                                                              $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                             }
 
                                             if (order_role == 3)
                                             {
-                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                              $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
                                                              $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
                                             }
                                         }
                                         else
                                         {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
                                                          $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
                                                          $"<p style='color:#000;'>View updates below:</p></div>";
                                         }
