@@ -111,6 +111,8 @@ namespace ems_app.modules.notifications
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_number").Display = true;
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_title").Display = true;
                 //}
+
+
                 DataTable messages = GetMessage(Convert.ToInt32(Decrypt(Request["MessageID"])));
                 if (messages != null)
                 {
@@ -251,14 +253,34 @@ namespace ems_app.modules.notifications
                 DisplayMessage(true, ex.ToString());
             }
         }
-
         protected void rgFacultyReviewArticulations_ItemDataBound(object sender, GridItemEventArgs e)
         {
             lblMessages.InnerHtml = "<i class='fa fa-exclamation - triangle' aria-hidden='true'></i> ";
             lblMessages.InnerHtml = string.Concat(lblMessages.InnerHtml, string.Format("Note: the disabled (grey out) articulations require no action because they are either notifications only or you already took action", hfActionTaken.Value));
              var is_disable = false;
 
+            if (e.Item is GridHeaderItem)
+            {
+                GridHeaderItem item = (GridHeaderItem)e.Item;
+                TableCell cell = item["ClientSelectColumn"];
+                cell.CssClass = "MyCssClass";
+            }
+
+
+
             RadGrid grid = (RadGrid)sender;
+
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem dataItem = (GridDataItem)e.Item;
+                CheckBox checkBox = (CheckBox)dataItem["ClientSelectColumn"].Controls[0];
+                //checkBox.Enabled = false;
+                if (checkBox != null)
+                {
+                    checkBox.Enabled = false;
+                }
+            }
+
             if (e.Item is GridDataItem && grid.ID == "rgFacultyReviewArticulations")
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
