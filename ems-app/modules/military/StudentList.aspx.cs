@@ -92,6 +92,9 @@ namespace ems_app.modules.military
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 switch (e.CommandArgument)
                 {
+                    case "CPLDoc":
+                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        break;
                     case "EdPlan":
                         UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(),"2", itemDetail["EdPlan"].Text=="True"?"0":"1", itemDetail["id"].Text);
                         break;
@@ -923,38 +926,33 @@ namespace ems_app.modules.military
                         lk.Style.Add("color","#c1c1c1 !important;");
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }
-                }      
-                HtmlControl divDocUpload = (HtmlControl)dataItem.FindControl("divDocUpload");
-                if (divDocUpload != null)
+                }
+
+                HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
+                if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
-                    if (((DataRowView)e.Item.DataItem)["DocUpload"].ToString() == "True")
+                    linkIconCPLDoc.Style.Add("color", "green");
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
+                    if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
                     {
-                        if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
-                        {
-                            divDocUpload.Style.Add("color", "orange");
-                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                        }
-                        else
-                        {
-                            divDocUpload.Style.Add("color", "green");
-                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "CPL documents successfully verified");
-                        }
+                        linkIconCPLDoc.Style.Add("color", "orange");
+                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                     }
                     else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                     {
-                        divDocUpload.Style.Add("color", "orange");
-                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                    }
-                    else
-                    {
-                        divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        divDocUpload.Attributes.Add("title", "CPL documents not verified");
+                        linkIconCPLDoc.Style.Add("color", "orange");
+                        linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                        linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
                     }
                 }
-
+                else
+                {
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                }
+                
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
                     HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconEdPlan");

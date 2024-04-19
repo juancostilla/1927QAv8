@@ -40,7 +40,6 @@ namespace ems_app.modules.military
                 togglePanels(false);
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
-                divDocUpload.Style.Add("color", "black");
                 //radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
@@ -81,11 +80,11 @@ namespace ems_app.modules.military
 
         #region STUDENT STATUS INFORMATION
         private void IsInvalidPDF() {
-            divDocUpload.Style.Add("color", "orange");
-            divDocUpload.Style.Add("padding-top", "10px");
-            RemoveCssClass(DocUploadIcon, "fa-check-circle");
-            DocUploadIcon.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-            divDocUpload.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+            divCPLDoc.Style.Add("color", "orange");
+            divCPLDoc.Style.Add("padding-top", "10px");
+            RemoveCssClass(divCPLDoc, "fa-check-circle");
+            divCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
         }
         private void GetStatusStudent()
         {
@@ -108,22 +107,17 @@ namespace ems_app.modules.military
 					DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
+                        divCPLDoc.Style.Add("color", "green");
+                        divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
                         if (dr["IsValidPDFFormat"].ToString() == "False")
                         {
                             IsInvalidPDF();
                         }
                         else if (dr["NeedsFurtherReview"].ToString() == "True")
                         {
-                            divDocUpload.Style.Add("color", "orange");
-                            divDocUpload.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                            divCPLDoc.Style.Add("color", "orange");
+                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                         }
-                        else
-                        {
-                            divDocUpload.Style.Add("color", "green");
-                            divDocUpload.Attributes.Add("title", "CPL documents successfully verified");
-                        }
-
-                        //divDocUpload.Style.Add("color", "green");
                     }
                     else
                     {
@@ -132,7 +126,7 @@ namespace ems_app.modules.military
                             IsInvalidPDF();
                         }
                         else {
-                            divDocUpload.Style.Add("color", "black");
+                            divCPLDoc.Style.Remove("color");
                         }                       
                     }
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
@@ -2897,6 +2891,22 @@ namespace ems_app.modules.military
         {
             string script = "function f(){ closeRadWindow(); Sys.Application.remove_load(f); }; Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+        }
+
+        protected void btnCPLDoc_Click(object sender, EventArgs e)
+        {
+            if (hfCPLDoc.Value == "0")
+            {
+                UpdateStudentStatus(1, 1);
+                hfCPLDoc.Value = "1";
+                divCPLDoc.Style.Add("color", "green");
+            }
+            else
+            {
+                UpdateStudentStatus(1, 0);
+                hfCPLDoc.Value = "0";
+                divCPLDoc.Style.Remove("color");
+            }
         }
     }
 }

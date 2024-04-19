@@ -421,13 +421,12 @@ SA:  Standarized Assessment	" >
                        <ItemTemplate>
                            <asp:Label ID="lblDocUpload" runat="server" Text='<%# Convert.ToBoolean(Eval("DocUpload")) ? (Convert.ToBoolean(Eval("NeedsFurtherReview")) ? "Review" : "Yes") : "No" %>'></asp:Label>
                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>                    
+                    </telerik:GridTemplateColumn>  
+                    <telerik:GridBoundColumn DataField="CPLDoc" UniqueName="CPLDoc" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>                    
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
-                            <div id="divDocUpload" runat="server">
-                                <i aria-hidden="true" style="font-size: 2em;"></i>
-                                <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>--%>
-                            </div>
+                            <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false"/>
