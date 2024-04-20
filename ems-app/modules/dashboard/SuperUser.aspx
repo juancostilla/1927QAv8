@@ -237,7 +237,7 @@ div.RadListView {
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="PRIMARY_CONTACT" HeaderText="Ambassador" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
-                <telerik:GridBoundColumn DataField="LEAD_INITIATOR" HeaderText="Lead INITIATOR" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
+                <telerik:GridBoundColumn DataField="LEAD_INITIATOR" HeaderText="Lead Initiator" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="FACULTY_LEAD" HeaderText="Lead Faculty" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>

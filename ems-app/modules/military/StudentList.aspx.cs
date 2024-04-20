@@ -1040,6 +1040,7 @@ namespace ems_app.modules.military
             rsUploaded.Checked = false;
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
+            rgStudents.MasterTableView.SortExpressions.Clear();
             sqlVeteran.DataBind();
             rgStudents.DataBind();
             rgCreditRecommendations.MasterTableView.ClearSelectedItems();
