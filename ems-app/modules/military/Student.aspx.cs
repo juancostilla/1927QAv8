@@ -1597,7 +1597,6 @@ namespace ems_app.modules.military
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-
                     if (divImplementation != null)
                         divImplementation.Style.Add("Display", "none");
                     if (divOther != null)

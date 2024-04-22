@@ -1490,7 +1490,8 @@
             wnd.hide();
             refreshGrid();
         }
-        function CancelModalReverseDefaultAreaCreditNotApplicable() {
+        function CancelModalReverseDefaultAreaCreditNotApplicable() 
+        {
             var wnd = $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
             wnd.hide();
             refreshGrid();

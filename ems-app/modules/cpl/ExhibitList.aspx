@@ -175,10 +175,10 @@ order by college"></asp:SqlDataSource>
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="SourceName" UniqueName="SourceName" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="60px" ReadOnly="true">
+                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                         <FilterTemplate>
                             <telerik:RadComboBox ID="RadComboBoxStatus" DataSourceID="sqlStatus" DataTextField="Description"
-                                DataValueField="Description" Height="200px" Width="60px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
+                                DataValueField="Description" Height="140px" Width="105px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
                                 runat="server" OnClientSelectedIndexChanged="StatusIndexChanged" DropDownAutoWidth="Enabled">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="All" />
