@@ -369,7 +369,7 @@
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" AutoPostBack="false">
+                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
                     </div>
@@ -1479,9 +1479,15 @@
 
             // Replace all occurrences of <div> tags and their contents with an empty string
             var newValue = value.replace(regex, '');
+
         
 
+
             // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
+            entry.set_text(newValue);
+        }
+
+           // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
             entry.set_text(newValue);
         }
         function CancelModalDefaultAreaCreditNotApplicable()
@@ -1496,5 +1502,18 @@
             wnd.hide();
             refreshGrid();
         }
+
+        function refreshPageManuallyAdded(sender, args) {
+            var hiddenFieldValue = document.getElementById('hfVeteranID').value;
+            var currentUrl = new URL(window.location.href);
+            var searchParams = new URLSearchParams(currentUrl.search);
+            searchParams.set('VeteranID', hiddenFieldValue);
+            currentUrl.search = searchParams.toString();
+            window.location.href = currentUrl.toString();
+            if (args && typeof args.set_cancel === 'function') {
+                args.set_cancel(true);
+            }							 
+        }
+
     </script>
 </asp:Content>
