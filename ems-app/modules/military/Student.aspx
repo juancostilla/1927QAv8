@@ -369,7 +369,7 @@
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" AutoPostBack="false">
+                            <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
                     </div>
@@ -514,7 +514,7 @@
         <h2 class="section-header p-2 text-center">Student CPL Status</h2>
         <div class="row" style="white-space: nowrap">
             <div class="col text-center">
-                <p>1. CPL Docs Verified</p>
+                 <p>1. CPL Docs Verified</p>
                 <asp:Button runat="server" ID="btnCPLDoc" ClientIDMode="Static" Style="display: none" OnClick="btnCPLDoc_Click" />
                 <div id="divCPLDoc" runat="server">
                     <asp:HiddenField ID="hfCPLDoc" runat="server" Value="0" />
@@ -1467,8 +1467,8 @@
             refreshGrid();
         }
         function refreshPage(sender, args) {
-            window.location.reload(true); 
-            args.set_cancel(true); 
+            window.location.reload(true);
+            args.set_cancel(true);
         }
         function onEntryAdded(sender, eventArgs) {
             var entry = eventArgs.get_entry();
@@ -1479,22 +1479,34 @@
 
             // Replace all occurrences of <div> tags and their contents with an empty string
             var newValue = value.replace(regex, '');
-        
+
 
             // Update the entry's text. Use set_value(newValue) if you need to update the value instead.
             entry.set_text(newValue);
         }
-        function CancelModalDefaultAreaCreditNotApplicable()
-        {
+
+        function CancelModalDefaultAreaCreditNotApplicable() {
             var wnd = $find("<%= modalDefaultAreaCreditNotApplicable.ClientID %>");
             wnd.hide();
             refreshGrid();
         }
-        function CancelModalReverseDefaultAreaCreditNotApplicable()
-        {
-            var wnd= $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
+        function CancelModalReverseDefaultAreaCreditNotApplicable() {
+            var wnd = $find("<%= modalReverseDefaultAreaCreditNotApplicable.ClientID %>");
             wnd.hide();
             refreshGrid();
         }
+
+        function refreshPageManuallyAdded(sender, args) {
+            var hiddenFieldValue = document.getElementById('hfVeteranID').value;
+            var currentUrl = new URL(window.location.href);
+            var searchParams = new URLSearchParams(currentUrl.search);
+            searchParams.set('VeteranID', hiddenFieldValue);
+            currentUrl.search = searchParams.toString();
+            window.location.href = currentUrl.toString();
+            if (args && typeof args.set_cancel === 'function') {
+                args.set_cancel(true);
+            }
+        }
+
     </script>
 </asp:Content>
