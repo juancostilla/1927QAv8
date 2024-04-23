@@ -986,10 +986,22 @@ namespace ems_app.modules.cpl
                 switch (commandArgument)
                 {
                     case "Articulate":
+                        hfSubWorkflow.Value = "1";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "Override":
+                        hfSubWorkflow.Value = "2";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -1053,11 +1065,21 @@ namespace ems_app.modules.cpl
                 {
                     case "1": // Request Articulate
                         hfWorkflow.Value = "1";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "2": // Override Approval Process
                         hfWorkflow.Value = "2";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -1107,7 +1129,7 @@ namespace ems_app.modules.cpl
                 default:
                     break;
             }
-            var result = Articulation.CreateArticulation(Convert.ToInt32(hfOutlineID.Value), hfCriteria.Value, (int)Session["UserID"], (int)Session["CollegeID"], Convert.ToInt32(hfExhibitID.Value), Convert.ToInt32(hfCriteriaID.Value), (int)Session["RoleID"], hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), hfTitle.Value, evaluator_notes, faculty_notes, ao_notes, Convert.ToInt32(hfAceType.Value), Convert.ToInt32(hfSourceID.Value), stage_id);
+            var result = Articulation.CreateArticulation(Convert.ToInt32(hfOutlineID.Value), hfCriteria.Value, (int)Session["UserID"], (int)Session["CollegeID"], Convert.ToInt32(hfExhibitID.Value), Convert.ToInt32(hfCriteriaID.Value), Convert.ToInt32(Session["RoleID"]), hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), hfTitle.Value, evaluator_notes, faculty_notes, ao_notes, Convert.ToInt32(hfAceType.Value), Convert.ToInt32(hfSourceID.Value), stage_id);
             if (result > 0)
             {
                 message = implemented ? "Your articulation has been implemented." : "Your articulation was submitted.";
@@ -1222,5 +1244,36 @@ namespace ems_app.modules.cpl
             rnMessage.Show();
         }
 
+        protected void modalConfirm_PreRender(object sender, EventArgs e)
+        {
+            if (Role.InitiatorRoleIsAvailable(Session["UserID"].ToString()) == 1)
+            {
+                var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"])); ;
+                lblMessage.InnerText = $"Articulations can only be made from the {roleData.RoleName.ToString()} role. Would you like to switch roles?";
+            }
+            else
+            {
+                lblMessage.InnerText = "You are not authorized to make articulations.";
+                btnConfirm.Visible = false;
+            }
+        }
+        
+        
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+            var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            Session["RoleName"] = roleData.RoleName.ToString();
+            Session["RoleID"] = roleData.RolelID.ToString();
+            if (hfWorkflow.Value == "1" || hfSubWorkflow.Value == "1")
+            {
+                var script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+            if (hfWorkflow.Value == "2" || hfSubWorkflow.Value == "2")
+            {
+                var script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+        }
     }
 }

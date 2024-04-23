@@ -4332,6 +4332,7 @@
     <Compile Include="Controllers\Criteria.cs" />
     <Compile Include="Controllers\Exhibit.cs" />
     <Compile Include="Controllers\ReportsController.cs" />
+    <Compile Include="Controllers\Role.cs" />
     <Compile Include="Controllers\Veteran.cs" />
     <Compile Include="Controllers\VeteranEligibleCredits.cs" />
     <Compile Include="EmailProgram.cs" />
@@ -6709,7 +6710,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

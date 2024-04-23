@@ -1,5 +1,4 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Exhibits.aspx.cs" Inherits="ems_app.modules.cpl.Exhibits" %>
-
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         .buttons {
@@ -123,6 +122,19 @@
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
         <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false" OnPreRender="modalConfirm_PreRender">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col text-center m-4">
+                            <h4> <label id="lblMessage" runat="server"/> </h4>
+                        </div>
+                    </div>
+                    <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                        <telerik:RadButton ID="btnConfirm" runat="server"  Primary="true" OnClick="btnConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
+                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelChangeRole" AutoPostBack="false"></telerik:RadButton>
+                    </div>                    
+                </ContentTemplate>
+            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="rw_customConfirm" Modal="true" Behaviors="Close, Move" VisibleStatusbar="false"
                 Width="500px" Height="300px" runat="server" Title="Edit Exhibit">
                 <ContentTemplate>
@@ -173,6 +185,7 @@
         <asp:HiddenField ID="hfAceType" runat="server" />
         <asp:HiddenField ID="hfSourceID" runat="server" />
         <asp:HiddenField ID="hfWorkflow" runat="server" />
+        <asp:HiddenField ID="hfSubWorkflow" runat="server" />
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
@@ -446,7 +459,7 @@
                                             <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" >
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -1043,6 +1056,10 @@
         function refreshGrid() {
             var radGrid = $find("<%= rgCoursesArticulated.ClientID %>");
             radGrid.get_masterTableView().rebind();
+        }
+        function CancelChangeRole(sender, args) {
+            var wnd = $find("<%= modalConfirm.ClientID %>");
+            wnd.close();
         }
     </script>
 </asp:Content>

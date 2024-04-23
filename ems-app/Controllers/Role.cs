@@ -1,0 +1,49 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace ems_app.Controllers
+{
+    public class Role
+    {
+        public static (int RolelID, string RoleName) GetRoleData(int college_id)
+        {
+            NORCODataContext db = new NORCODataContext();
+            var minStageID = db.GetMinimumStageId(college_id);
+            var stageData = db.GetStageDataByID(college_id, minStageID).ToList();
+            int roleID = 0;
+            string roleName = "";
+            foreach (GetStageDataByIDResult item in stageData)
+            {
+                roleName = item.RoleName;
+                roleID = item.RoleId;
+            }
+            return (roleID, roleName);
+        }
+        public static int InitiatorRoleIsAvailable(string userID)
+        {
+            const string connectionString = "NORCOConnectionString";
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = "SELECT CASE WHEN EXISTS ( SELECT * FROM ROLES_USER RU JOIN ROLES R ON RU.RoleID = R.RoleID JOIN Stages S ON R.RoleID = S.RoleId WHERE RU.UserID = @UserID AND S.[Order] = 1 ) THEN 1 ELSE 0 END ;";
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+                    result = (int)cmd.ExecuteScalar();
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+            }
+            return result;
+        }
+    }
+}
