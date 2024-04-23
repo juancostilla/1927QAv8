@@ -128,7 +128,7 @@ namespace ems_app.modules.military
         {
 
             //for each veteranID
-            var dt = GlobalUtil.GetDataTable("SELECT id FROM Veteran order by id");
+            var dt = GlobalUtil.GetDataTable("SELECT Veteran.id FROM Veteran inner join VeteranDocuments vd on vd.VeteranID = Veteran.id order by Veteran.id");
             if (dt.Rows.Count > 0)
             {
                 for (int i = 0; i < dt.Rows.Count; i++)
@@ -140,7 +140,7 @@ namespace ems_app.modules.military
                         new SqlParameter("@VeteranID", VeteranID)
                     };
 
-                    var dt2 = GlobalUtil.GetDataTableWithParameters("SELECT * FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' ORDER BY [id] DESC", CommandType.Text, parameters);
+                    var dt2 = GlobalUtil.GetDataTableWithParameters("SELECT * FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' AND FileName not like '%EducationInformation.pdf' ORDER BY [id] DESC", CommandType.Text, parameters);
 
 
                     if (dt2.Rows.Count > 0)
@@ -153,28 +153,28 @@ namespace ems_app.modules.military
                         var valid = pdf.IsValidPDFFormatForScan(outStream);
                         switch (valid)
                         {
-                            case 0:
-                                //image file, update valid PDF flag in veteran document table = false
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
-                                    conn.Open();
+                            //case 0:
+                            //    //image file, update valid PDF flag in veteran document table = false
+                            //    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //    {
+                            //        SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
+                            //        conn.Open();
 
-                                    cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
-                                    cmd.ExecuteNonQuery();
-                                }
-                                break;
-                            case 1:
-                                //unreadable, update valid PDF flag in veteran document table = false
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
-                                    conn.Open();
+                            //        cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
+                            //        cmd.ExecuteNonQuery();
+                            //    }
+                            //    break;
+                            //case 1:
+                            //    //unreadable, update valid PDF flag in veteran document table = false
+                            //    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //    {
+                            //        SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
+                            //        conn.Open();
 
-                                    cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
-                                    cmd.ExecuteNonQuery();
-                                }
-                                break;
+                            //        cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
+                            //        cmd.ExecuteNonQuery();
+                            //    }
+                            //    break;
                             case 2:
                                 //found SSN, update valid PDF flag in veteran document table = false
                                 //or multiple JST's in PDF(depending on scan)
@@ -187,7 +187,8 @@ namespace ems_app.modules.military
                                     cmd.ExecuteNonQuery();
                                 }
                                 break;
-                            case 3:
+                            case 0:
+                            case 1:
                                 //OK update valid PDF flag in veteran document table = true
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
@@ -360,8 +361,8 @@ namespace ems_app.modules.military
                                                             //stream.Read(fileByes, 0, fileByes.Length);
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate)" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate)", conn);
                                                                 conn.Open();
                                                                 cmd.Parameters.AddWithValue("@FileName", fileName);
                                                                 cmd.Parameters.AddWithValue("@FileDescription", fileName);
@@ -370,6 +371,8 @@ namespace ems_app.modules.military
                                                                 //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 1);
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 try
                                                                 {
@@ -416,8 +419,8 @@ namespace ems_app.modules.military
                                                             //stream.Read(fileByes, 0, fileByes.Length);
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate)" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate)", conn);
                                                                 cmd.Parameters.AddWithValue("@FileName", fileName);
                                                                 cmd.Parameters.AddWithValue("@FileDescription", fileName);
                                                                 cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
@@ -425,6 +428,8 @@ namespace ems_app.modules.military
                                                                 //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 8);
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 try
                                                                 {

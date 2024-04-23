@@ -1061,8 +1061,8 @@ namespace ems_app.modules.military
                                                             //streamJST.Read(fileByes, 0, fileByes.Length);
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID])" +
-                                                                                     " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid)", conn);
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID], NewDate)" +
+                                                                                     " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid, @NewDate)", conn);
 
                                                                 conn.Open();
                                                                 cmd.Parameters.AddWithValue("@FileName", fileName);
@@ -1072,7 +1072,7 @@ namespace ems_app.modules.military
                                                                 cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
                                                                 cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
-
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 if (conn.State == ConnectionState.Open)
                                                                 {
