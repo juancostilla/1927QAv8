@@ -39,6 +39,7 @@ namespace ems_app
             try
             {
 
+                int id_order_role = GetOrderStage(stageIDstageToUserID);
                 string sqlColleges = $"select count(*) as totalrows from LookupColleges where CollegeID = {college_ID} AND AllowEmailFacultyNotification = 1";
 
                 using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
@@ -52,7 +53,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND S2.[Order] = {id_order_role} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -69,7 +70,6 @@ namespace ems_app
                             int yy = 0;
                             int order_role = 0;
                             List<int> messageIds = new List<int>();
-                            string userEmail = "";
 
                             if (readerMain.HasRows)
                             {
@@ -95,9 +95,9 @@ namespace ems_app
                                     SqlDataReader reader11 = command__.ExecuteReader();
                                     if (reader11.HasRows)
                                     {
-                                        order_role = (int)reader11["Order"];
                                         while (reader11.Read())
                                         {
+                                            order_role = (int)reader11["Order"];
                                             if (!tookAction)
                                             {
                                                 if (order_role != 1)
@@ -128,7 +128,7 @@ namespace ems_app
                                                 {
                                                     connection.Open();
                                                     string sql2 = "";
-                                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]}  AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
+                                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]}  AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND S2.[Order] = {order_role} AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
 
 
                                                     using (SqlCommand command = new SqlCommand(sql2, connection))
@@ -182,7 +182,6 @@ namespace ems_app
                                                 msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                                 //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
                                                 msg.To.Add((string)readerMain["Email"]);
-                                                //msg.To.Add(userEmail);
                                                 //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
 
@@ -496,6 +495,28 @@ namespace ems_app
             }
             conn.Close();
         }
+
+        private static int GetOrderStage(int stageIDstageToUserID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["Order"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
 
         public static void SetIsSentMessage(int msgid)
         {
