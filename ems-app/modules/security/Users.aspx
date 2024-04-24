@@ -101,7 +101,7 @@
                 </telerik:RadTabStrip>
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
                     <telerik:RadPageView ID="RadPageView2" runat="server" Style="overflow: hidden">
-                <div class="row" style="padding-top:5px !important;">
+                        <div class="row" style="padding-top: 5px !important;">
                             <div class="col-4 d-flex justify-content-start align-items-center">
                                 <telerik:RadCheckBox ID="rcbFilterBySubject" runat="server" Text="Filter Faculty Users by Subject(s)" AutoPostBack="true" OnCheckedChanged="rcbFilterBySubject_CheckedChanged" ToolTip=""></telerik:RadCheckBox>
                                 <asp:Panel ID="pnlSubjects" runat="server" Font-Bold="true">
@@ -111,7 +111,7 @@
                             </div>
                             <div class="col-4 d-flex justify-content-center align-items-center">
                                 <div class="form-group">
-                            <asp:LinkButton ID="lbNewUser" Visible="false" OnClick="rbNewUser_Click" CssClass="btn btn-default"  runat="server"><i class='fa fa-plus-circle'></i> Add New User</asp:LinkButton>
+                                    <asp:LinkButton ID="lbNewUser" Visible="false" OnClick="rbNewUser_Click" CssClass="btn btn-default" runat="server"><i class='fa fa-plus-circle'></i> Add New User</asp:LinkButton>
                                     <telerik:RadButton ID="RadButton1" CssClass="btn btn-default" runat="server" OnClick="rbNewUser_Click" Text="Add New User" Primary="true">
                                         <Icon PrimaryIconCssClass="rbAdd"></Icon>
                                     </telerik:RadButton>
@@ -212,7 +212,7 @@
                         <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
                             <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
 
-                        <div class="form-group" style="margin-top:10px;">
+                                <div class="form-group" style="margin-top: 10px;">
                                     <div class="row">
                                         <div class="col-sm-3">
                                             <label style="font-weight: bold;">Primary Role</label>
@@ -425,8 +425,8 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
-        var passwordChangedIndicator = false;
-
+        var passwordChangedIndicator = true;
+    
         function checkBoxClick(sender, args) {
             var grid = $find("<%= rgUserRoles.ClientID %>");
             var masterTableView = grid.get_masterTableView();
@@ -449,13 +449,15 @@
                 passwordChangedIndicator = true;
             }
             if (passwordChangedIndicator == false && isSuperUser == "False") {
-                document.getElementById('<%=rtPassword.ClientID %>').value = "".padStart(passwordValue.length, '*')
-                alert(isSuperUser);
-            }
+                document.getElementById('<%=rtPassword.ClientID %>').value = "".padStart(passwordValue.length, '*');
+             }
         }
 
         function Reset_passwordChangedIndicator() {
             passwordChangedIndicator = false;
+        }
+        function NewUser_passwordChangedIndicator() {
+            passwordChangedIndicator = true;
         }
 
     </script>

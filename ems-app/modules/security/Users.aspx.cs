@@ -53,7 +53,7 @@ namespace ems_app.modules.security
                         rchkDistrictAdministrator.Visible = true;
                     }
                 }
-                rtPassword.Enabled = (bool)Session["SuperUser"];
+              
             }
         }
 
@@ -112,6 +112,7 @@ namespace ems_app.modules.security
                 lblUserMessage.CssClass = string.Empty;
 
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rtPassword.Enabled = (bool)Session["SuperUser"];
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
@@ -120,14 +121,19 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            updateUserData();
+        }
+
+        private void updateUserData()
+        {
             try
             {
-                userPasswordValue = userPasswordDots!= rtPassword.Text?rtPassword.Text: userPasswordValue;
+                userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
 
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text,  Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
+                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                 if (updUser == 0)
                 {
-                    SetActiveUser(Convert.ToInt32(hfUserID.Value),(bool)rchkActive.Checked);
+                    SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
                     lblUserMessage.Text = Resources.Messages.UserUpdated;
                     rtPassword.Text = getUserPassword(userPasswordValue);
@@ -158,6 +164,7 @@ namespace ems_app.modules.security
         {
             try
             {
+                updateUserData();
                 var decryptedPwd = userPasswordValue;
                 var _subject = "Recover your password";
                 var _body = GetEmailBody_ResetPassword();
@@ -234,6 +241,8 @@ namespace ems_app.modules.security
         protected void rbNewUser_Click(object sender, EventArgs e)
         {
             setNewUser();
+            string JavaScript = "NewUser_passwordChangedIndicator();";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
         }
 
         public void setNewUser()
@@ -246,6 +255,9 @@ namespace ems_app.modules.security
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             rchkActive.Visible = false;
+            rbResetPassword.Visible = false;
+            rtPassword.Enabled = true;
+           
         }
 
         private Control FindControlRecursive(Control rootControl, string controlID)
