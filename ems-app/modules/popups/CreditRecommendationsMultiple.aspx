@@ -1,5 +1,8 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CreditRecommendationsMultiple.aspx.cs" Inherits="ems_app.modules.popups.CreditRecommendationsMultiple" %>
 
+<%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
+
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -335,6 +338,13 @@
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="2000" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+                    <Windows>
+        <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+    <ContentTemplate>
+        <uc1:ChangeAmbassadorRole runat="server" ID="ChangeAmbassadorRole" />
+    </ContentTemplate>
+</telerik:RadWindow>
+    </Windows>
             </telerik:RadWindowManager>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
             </telerik:RadWindowManager>
