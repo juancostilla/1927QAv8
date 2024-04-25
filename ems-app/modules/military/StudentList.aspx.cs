@@ -428,7 +428,7 @@ namespace ems_app.modules.military
                                                                 //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
-                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 8);
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
                                                                 cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 try
