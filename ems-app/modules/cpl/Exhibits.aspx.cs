@@ -808,7 +808,6 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
-            SaveChanges();
         }
 
         
