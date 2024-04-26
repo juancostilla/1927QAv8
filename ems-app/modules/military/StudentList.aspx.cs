@@ -93,7 +93,26 @@ namespace ems_app.modules.military
                 switch (e.CommandArgument)
                 {
                     case "CPLDoc":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        if (HaveVeteranDocs(Convert.ToInt32(itemDetail["id"].Text)))
+                        {
+                            if (itemDetail["CPLDoc"].Text == "True")
+                            {
+                                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            }
+                            else
+                            {
+                                if ((itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False") && itemDetail["CPLDoc"].Text == "False")
+                                {
+                                    hfStudentID.Value = itemDetail["id"].Text;
+                                    var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        }
                         break;
                     case "EdPlan":
                         UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(),"2", itemDetail["EdPlan"].Text=="True"?"0":"1", itemDetail["id"].Text);
@@ -932,32 +951,39 @@ namespace ems_app.modules.military
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }
                 }
-
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
+                if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
+                {
+                    linkIconCPLDoc.Style.Add("color", "orange");
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                }
                 if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
                     linkIconCPLDoc.Style.Add("color", "green");
                     linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                     linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
-                    if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
-                    {
-                        linkIconCPLDoc.Style.Add("color", "orange");
-                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                    }
-                    else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
-                    {
-                        linkIconCPLDoc.Style.Add("color", "orange");
-                        linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                    }
                 }
                 else
                 {
-                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                    linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                    if (HaveVeteranDocs(Convert.ToInt32(((DataRowView)e.Item.DataItem)["id"])))
+                    {
+
+                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
+                            linkIconCPLDoc.Style.Add("color", "orange");
+                            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                        }
+                    }
+                    else
+                    {
+                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                    }
                 }
-                
+
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
                     HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconEdPlan");
@@ -1394,7 +1420,40 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             }
             rgStudents.Rebind();
         }
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", hfStudentID.Value);
+            rgStudents.Rebind();
+        }
+        private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
+        {
+            string currentClasses = control.Attributes["class"];
 
+            if (!String.IsNullOrEmpty(currentClasses))
+            {
+                List<string> classList = currentClasses.Split(' ').ToList();
+                classList.Remove(classToRemove);
+                control.Attributes["class"] = String.Join(" ", classList);
+            }
+        }
+        private bool HaveVeteranDocs(int veteranID)
+        {
+            bool exists = false;
+            string queryString = "SELECT count(*) FROM VeteranDocuments" +
+              " WHERE VeteranID = @VeteranID ";
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
+
+                exists = (int)cmd.ExecuteScalar() > 0;
+            }
+
+            return exists;
+        }
 
     }
 }

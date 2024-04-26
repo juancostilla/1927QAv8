@@ -114,6 +114,8 @@
     <asp:HiddenField ID="hfIDParent" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIDCreditRecomendationsAdjust" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
@@ -496,6 +498,25 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirmCPLDoc" runat="server" Text="OK" OnClick="btnConfirmCPLDoc_Click"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="RadButton4" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmCPLDoc" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>            
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
@@ -536,9 +557,11 @@
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
                     <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
+                    <i class="fa fa-check-circle" id="CPLIcon" runat="server" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
                 </div>
-                <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
+                <div style="display:block;">
+                    <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
+                </div>
             </div>
             <div class="col text-center" title="All Credit Recommendations (CRs) have been acted upon (Implemented, Not Applicable, etc.)  ">
                 <p>3. Analysis Completed</p>
@@ -1509,6 +1532,9 @@
                 args.set_cancel(true);
             }
         }
-
+        function CancelModalConfirmCPLDoc() {
+            var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
+             wnd.close();
+         }
     </script>
 </asp:Content>

@@ -64,13 +64,36 @@
     </asp:SqlDataSource>--%>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
-    <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false">
+        <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirm" runat="server" Text="OK" OnClick="btnConfirm_Click"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="btnCancelConfirm" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirm" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
         <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
         <asp:HiddenField ID="hfLearningMode" runat="server" Value="" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
+         <asp:HiddenField ID="hfStudentID" runat="server" />
         <div class="row text-center">
             <h2 class="d-block w-100"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
@@ -423,7 +446,11 @@ SA:  Standarized Assessment	" >
                        </ItemTemplate>
                     </telerik:GridTemplateColumn>  
                     <telerik:GridBoundColumn DataField="CPLDoc" UniqueName="CPLDoc" Display="false" Exportable="false">
-                    </telerik:GridBoundColumn>                    
+                    </telerik:GridBoundColumn>              
+                    <telerik:GridBoundColumn DataField="NeedsFurtherReview" UniqueName="NeedsFurtherReview" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="IsValidPDFFormat" UniqueName="IsValidPDFFormat" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>                     
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
@@ -543,6 +570,10 @@ SA:  Standarized Assessment	" >
                 args.set_enableAjax(false);
                 document.forms[0].target = "_blank";
             }
+        }
+        function CancelModalConfirm() {
+            var wnd = $find("<%= modalConfirm.ClientID %>");
+            wnd.close();
         }
     </script>
 </asp:Content>

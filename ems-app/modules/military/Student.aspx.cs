@@ -79,12 +79,14 @@ namespace ems_app.modules.military
         }
 
         #region STUDENT STATUS INFORMATION
-        private void IsInvalidPDF() {
+        private void IsInvalidPDF()
+        {
             divCPLDoc.Style.Add("color", "orange");
             divCPLDoc.Style.Add("padding-top", "10px");
             RemoveCssClass(divCPLDoc, "fa-check-circle");
-            divCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-            divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+            RemoveCssClass(CPLIcon, "fa-check-circle");
+            CPLIcon.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
         }
         private void GetStatusStudent()
         {
@@ -101,33 +103,35 @@ namespace ems_app.modules.military
 
                 DataTable dt = new DataTable();
                 adapter.Fill(dt);
-                
+
                 if (dt.Rows.Count > 0)
                 {
-					DataRow dr = dt.Rows[0];
+                    DataRow dr = dt.Rows[0];
+                    // Needs further review
+                    if (dt.Rows[0].ItemArray[17].ToString() == "True")
+                    {
+                        divCPLDoc.Style.Add("color", "orange");
+                        divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                    }
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
                         divCPLDoc.Style.Add("color", "green");
                         divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
-                        if (dr["IsValidPDFFormat"].ToString() == "False")
-                        {
-                            IsInvalidPDF();
-                        }
-                        else if (dr["NeedsFurtherReview"].ToString() == "True")
-                        {
-                            divCPLDoc.Style.Add("color", "orange");
-                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                        }
                     }
                     else
                     {
-                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
                         {
-                            IsInvalidPDF();
+                            //Is Invalid PDF
+                            if (dt.Rows[0].ItemArray[16].ToString() == "False")
+                            {
+                                IsInvalidPDF();
+                            }
                         }
-                        else {
+                        else
+                        {
                             divCPLDoc.Style.Remove("color");
-                        }                       
+                        }
                     }
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
 
@@ -355,9 +359,7 @@ namespace ems_app.modules.military
                 connection.Open();
 
                 //Information veteran
-                using (SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID],[OriginID],[CPLStatusID],[TransferDestination],[StudentPlanNotes], [OptOut] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection))
-
-
+                using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, CAST(CASE WHEN EXISTS(SELECT * FROM VeteranDocuments WHERE VeteranID = v.id AND (DocumentTypeID = 1 OR Field = 'student_joint_services') AND IsValidPdfFormat = 1) THEN 1 ELSE 0 END AS BIT) AS IsValidPdfFormat  FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -396,6 +398,8 @@ namespace ems_app.modules.military
                         {
                             pnlMilitaryCredits.Visible = false;
                         }
+                        hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
+                        hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
                     }
                 }
                 //Program Goals
@@ -2953,16 +2957,63 @@ namespace ems_app.modules.military
         {
             if (hfCPLDoc.Value == "0")
             {
-                UpdateStudentStatus(1, 1);
-                hfCPLDoc.Value = "1";
-                divCPLDoc.Style.Add("color", "green");
+                if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+                {
+                    if (hfNeedsFurtherReview.Value == "True" || hfIsValidPDFFormat.Value == "False")
+                    {
+                        var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    }
+                }
+                else
+                {
+                    UpdateStudentStatus(1, 1);
+                    hfCPLDoc.Value = "1";
+                    divCPLDoc.Style.Add("color", "green");
+                }
             }
             else
             {
                 UpdateStudentStatus(1, 0);
                 hfCPLDoc.Value = "0";
                 divCPLDoc.Style.Remove("color");
+                if (hfNeedsFurtherReview.Value == "True")
+                {
+                    divCPLDoc.Style.Add("color", "orange");
+                }
+                if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)) && hfIsValidPDFFormat.Value == "False")
+                {
+                    IsInvalidPDF();
+                }
             }
+        }
+        private bool HaveVeteranDocs(int veteranID)
+        {
+            bool exists = false;
+            string queryString = "SELECT count(*) FROM VeteranDocuments" +
+              " WHERE VeteranID = @VeteranID ";
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
+
+                exists = (int)cmd.ExecuteScalar() > 0;
+            }
+
+            return exists;
+        }
+
+        protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
+        {
+            UpdateStudentStatus(1, 1);
+            hfCPLDoc.Value = "1";
+            divCPLDoc.Style.Add("color", "green");
+            RemoveCssClass(divCPLDoc, "fa-triangle-exclamation");
+            RemoveCssClass(CPLIcon, "fa-triangle-exclamation");
+            CPLIcon.Attributes.Add("class", "fa-solid fa-check-circle fa-2xl");
         }
     }
 }
