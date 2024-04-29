@@ -145,7 +145,8 @@ namespace ems_app
                             rlbStudentIntake.Visible = false;
                         }
                     }
-                    else if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1)
+                    // Check if active user role is the first role, then grant access to Adopt Articulations and Student Intake buttons
+                    else if ( norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1 )
                     {
                         rlbAdopt.Enabled = true;
                         rlbAdopt.Primary = true;
