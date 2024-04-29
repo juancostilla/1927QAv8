@@ -425,7 +425,7 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
-        var passwordChangedIndicator = true;
+        var passwordChangedIndicator = false;
     
         function checkBoxClick(sender, args) {
             var grid = $find("<%= rgUserRoles.ClientID %>");
