@@ -63,6 +63,25 @@ namespace ems_app.modules.notifications
             return myDataTable;
         }
 
+        private string GetSecondaryRole(int userid)
+        {
+            string result = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"SELECT a.RoleID, UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, CollegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID WHERE A.UserID = {userid} AND A.DefaultRole <> 1 AND R.ReviewArticulations = 1", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = reader["roleid"].ToString() + "|" + (string)reader["rolename"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -73,10 +92,25 @@ namespace ems_app.modules.notifications
             string ActionTaken = Decrypt(Request["ActionTaken"]);
             string Criteria = Decrypt(Request["Criteria"]);
 
-
-
             if (!IsPostBack)
             {
+                var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]));
+                var parts = user_data.Split('|');
+                int roleId = Convert.ToInt32(parts[0]);
+                string rolename = (string)parts[1];
+
+                Session["RoleID"] = roleId;
+                Session["RoleName"] = rolename;
+
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+                {
+                    Session["reviewArticulations"] = "true";
+                }
+                else
+                {
+                    Session["reviewArticulations"] = "false";
+                }
+
                 var authUser = norco_db.ValidateUser(Decrypt(Request["AceID"]), Decrypt(Request["TeamRevd"]));
                 if (authUser.Count() != 0)
                 {
@@ -89,8 +123,11 @@ namespace ems_app.modules.notifications
                         Session["UserName"] = p.UserName;
                         Session["CollegeID"] = p.CollegeID;
                         Session["College"] = p.College;
-                        Session["RoleID"] = p.RoleID;
-                        Session["RoleName"] = p.RoleName;
+                        //Session["RoleID"] = p.RoleID;
+                        //Session["RoleName"] = p.RoleName;
+                        Session["RoleID"] = roleId;
+                        Session["RoleName"] = rolename;
+
                         Session["StyleSheet"] = p.StyleSheet;
                         Session["isAdministrator"] = p.isAdministrator;
                         Session["reviewArticulations"] = p.reviewArticulations;
@@ -180,11 +217,11 @@ namespace ems_app.modules.notifications
 
             }
             rgFacultyReviewArticulations.DataBind();
-            int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
-            if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
-            {
-                rbAction.Enabled = false;
-            }
+            //int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
+            //if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
+            //{
+            //    rbAction.Enabled = false;
+            //}
         }
 
         protected void rgFacultyReviewArticulations_ItemCommand(object sender, GridCommandEventArgs e)
@@ -265,8 +302,6 @@ namespace ems_app.modules.notifications
                 TableCell cell = item["ClientSelectColumn"];
                 cell.CssClass = "MyCssClass";
             }
-
-
 
             RadGrid grid = (RadGrid)sender;
 
