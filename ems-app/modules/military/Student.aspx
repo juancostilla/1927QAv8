@@ -25,7 +25,7 @@
             color: #455A64;
         }
         .credit-recommendation {
-            font-size: 13px !important;
+            font-size: 13px !important; 
             font-weight: normal !important;
             COLOR: inherit !important;
         }
