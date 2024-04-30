@@ -351,9 +351,9 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
                 <ContentTemplate>
-                    <div class="row">
+                    <div class="row" style="padding: 35px !important">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits">
+                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
@@ -363,11 +363,11 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Reverse Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
-                    <div class="row">
+                    <div class="row" style="padding: 35px !important">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes">
+                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
@@ -1088,7 +1088,7 @@
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
                                     <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
-                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" />
+                                    <telerik:DropDownListItem Text="Undo NA - Default Credit" Value="15" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
