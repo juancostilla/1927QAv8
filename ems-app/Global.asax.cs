@@ -53,15 +53,15 @@ namespace ems_app
 
         protected void Application_Error(object sender, EventArgs e)
         {
-            Exception ex = Server.GetLastError();
-            if (ex is HttpUnhandledException)
-            {
-                var userMessage = "An error has occurred. " + Logger.GetStandardErrorMessageEnding();
-                Logger.LogException(ex, userMessage, null);
+            //Exception ex = Server.GetLastError();
+            //if (ex is HttpUnhandledException)
+            //{
+            //    var userMessage = "An error has occurred. " + Logger.GetStandardErrorMessageEnding();
+            //    Logger.LogException(ex, userMessage, null);
 
-                // pass the error to the error page
-                Response.Redirect("~/Error.aspx?message=" + userMessage);
-            }
+            //    // pass the error to the error page
+            //    Response.Redirect("~/Error.aspx?message=" + userMessage);
+            //}
 
         }
 
