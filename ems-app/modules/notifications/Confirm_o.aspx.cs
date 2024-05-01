@@ -63,12 +63,12 @@ namespace ems_app.modules.notifications
             return myDataTable;
         }
 
-        private string GetSecondaryRole(int userid)
+        private string GetSecondaryRole(int userid, int mess_id)
         {
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT a.RoleID, UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, CollegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID WHERE A.UserID = {userid} AND A.DefaultRole <> 1 AND R.ReviewArticulations = 1", connection);
+                SqlCommand command = new SqlCommand($"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id})", connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
@@ -94,7 +94,7 @@ namespace ems_app.modules.notifications
 
             if (!IsPostBack)
             {
-                var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]));
+                var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
                 var parts = user_data.Split('|');
                 int roleId = Convert.ToInt32(parts[0]);
                 string rolename = (string)parts[1];
@@ -176,7 +176,8 @@ namespace ems_app.modules.notifications
                         foreach (DataRow row in user.Rows)
                         {
                             hvUserName.Value = row["UserName"].ToString();
-                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), Convert.ToInt32(row["RoleID"].ToString())).ToString();
+                            var codRol = Convert.ToInt32(row["RoleID"].ToString());
+                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), roleId).ToString();
                             hvCollegeID.Value = row["CollegeID"].ToString();
                         }
                     }
