@@ -35,6 +35,10 @@
         .checkboxStage label {
             display: none !important;
         }
+
+        .rwzFinish {
+            display: none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
