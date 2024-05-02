@@ -10,6 +10,7 @@ using System.Linq;
 using System.Net.Mail;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 
@@ -39,7 +40,25 @@ namespace ems_app.modules.military
                 GetStatusStudent();
             }
         }
+        private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
+        {
+            string currentClasses = control.Attributes["class"];
 
+            if (!String.IsNullOrEmpty(currentClasses))
+            {
+                List<string> classList = currentClasses.Split(' ').ToList();
+                classList.Remove(classToRemove);
+                control.Attributes["class"] = String.Join(" ", classList);
+            }
+        }
+        private void IsInvalidPDF()
+        {
+            divCPLDoc.Style.Add("color", "orange");
+            divCPLDoc.Style.Add("padding-top", "10px");
+            RemoveCssClass(divCPLDoc, "fa-check-circle");
+            divCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+        }
         private void GetStatusStudent()
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -55,10 +74,83 @@ namespace ems_app.modules.military
                 adapter.Fill(dt);
                 if (dt.Rows.Count > 0)
                 {
-                    if (dt.Rows[0].ItemArray[8].ToString().Trim() == "1")
+                    DataRow dr = dt.Rows[0];
+                    if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
-                        rlCPLStatus.Text += "Credits Applied to CPL Plan";
+                        divCPLDoc.Style.Add("color", "green");
+                        divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            IsInvalidPDF();
+                        }
+                        else if (dr["NeedsFurtherReview"].ToString() == "True")
+                        {
+                            divCPLDoc.Style.Add("color", "orange");
+                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                        }
                     }
+                    else
+                    {
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            IsInvalidPDF();
+                        }
+                        else
+                        {
+                            divCPLDoc.Style.Remove("color");
+                        }
+                    }
+                    rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
+
+                    if (dt.Rows[0].ItemArray[2].ToString().Trim() == "1")
+                    {
+                        divEdPlan.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divEdPlan.Style.Remove("color");
+                    }
+                    rlEdPlan.Text = dt.Rows[0].ItemArray[3].ToString();
+
+                    if (dt.Rows[0].ItemArray[6].ToString().Trim() == "1")
+                    {
+                        divAnalysis.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divAnalysis.Style.Remove("color");
+                    }
+                    rlAnalysis.Text = dt.Rows[0].ItemArray[7].ToString();
+
+                    if (dt.Rows[0].ItemArray[10].ToString().Trim() == "1")
+                    {
+                        divCounselor.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divCounselor.Style.Remove("color");
+                    }
+                    rlCounselor.Text = dt.Rows[0].ItemArray[11].ToString();
+
+                    if (dt.Rows[0].ItemArray[12].ToString().Trim() == "1")
+                    {
+                        divStudent.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divStudent.Style.Remove("color");
+                    }
+                    rlStudent.Text = dt.Rows[0].ItemArray[13].ToString();
+
+                    if (dt.Rows[0].ItemArray[14].ToString().Trim() == "1")
+                    {
+                        divTranscribed.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divTranscribed.Style.Remove("color");
+                    }
+                    rlTranscribed.Text = dt.Rows[0].ItemArray[15].ToString();
                 }
             }
         }
@@ -282,5 +374,7 @@ namespace ems_app.modules.military
                 return false;
             }
         }
+
+        
     }
 }

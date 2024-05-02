@@ -27,12 +27,14 @@
             border-color: #f1f1f1 !important;
             border-width: 1px !important;
         }
+
         .thead-light th {
-                background-color: #f1f1f1 !important;
-                color: #455A64 !important;
+            background-color: #f1f1f1 !important;
+            color: #455A64 !important;
         }
+
         .thead-light th, .thead-dark td {
-            width:16.6% !important;
+            width: 16.6% !important;
         }
 
         @media print {
@@ -90,9 +92,61 @@
 
     </div>
     <div id="section-to-print">
-        <div class="container"> 
+        <div class="container">
+         <div id="student_status_section" runat="server">
+            <h2 class="section-header p-2 text-center">Student CPL Status</h2>
+            <div class="row" style="white-space: nowrap; margin:10px 0 !important;">
+                <div class="col text-center">
+                    <p>1. CPL Docs Verified</p>
+                    <div id="divCPLDoc" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnCPLDoc').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlDocUpload" runat="server" Text=""></telerik:RadLabel>
+                </div>
+                <div class="col text-center" title="Student Educational Plan (SEP) created by counselor and major is designated.">
+                    <p>2. ED. Plan Created</p>
+                    <div id="divEdPlan" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnEdPlan').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlEdPlan" runat="server" Text=""></telerik:RadLabel>
+                </div>
+                <div class="col text-center" title="All Credit Recommendations (CRs) have been acted upon (Implemented, Not Applicable, etc.)  ">
+                    <p>3. Analysis Completed</p>
+                    <div id="divAnalysis" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnAnalysis').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlAnalysis" runat="server" Text=""></telerik:RadLabel>
+                </div>
+                <div class="col text-center" title="Counselor has reviewed ed. plan. Verifies all articulations (course, area, elective, global) are appropriate for SEP.  ">
+                    <p>4. Counselor Verified</p>
+                    <div id="divCounselor" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnCounselor').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlCounselor" runat="server" Text=""></telerik:RadLabel>
+                </div>
+                <div class="col text-center" title="Student given opportunity to ACCEPT/DENY/APPEAL CPL Plan.">
+                    <p>5. Student Verified</p>
+                    <div id="divStudent" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnStudent').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlStudent" runat="server" Text=""></telerik:RadLabel>
+                </div>
+                <div class="col text-center" title="Awarded CPL in CPL Plan officially applied to official transcript and verified by A&R (successfully transferred on institutions ERP system).">
+                    <p>6. Transcribed</p>
+                    <div id="divTranscribed" runat="server">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnTranscribed').click()"></i>
+                    </div>
+                    <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
+                </div>
+
+            </div>
+        </div>           
+        </div>
+        <div class="container">
             <div class="row">
-                <div class="col-9"><h2 class="section-header p-2 text-center">Student Information</h2></div>
+                <div class="col-9">
+                    <h2 class="section-header p-2 text-center">Student Information</h2>
+                </div>
                 <div class="col-3 d-flex justify-content-between align-items-center gap-2">
                     <div class="btn btn-primary" onclick="ShowModalEmail()"><i class="fa fa-envelope-o" aria-hidden="true"></i>Email</div>
                     <asp:LinkButton runat="server" class="btn btn-primary" ToolTip="Print" ID="btnPrintMilitaryCredits" Text='<i class="fa fa-print" aria-hidden="true"></i> Print' />
@@ -114,7 +168,8 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td><telerik:RadLabel ID="rlname" runat="server" Text=""></telerik:RadLabel>
+                                <td>
+                                    <telerik:RadLabel ID="rlname" runat="server" Text=""></telerik:RadLabel>
                                 </td>
                                 <td>
                                     <telerik:RadLabel ID="rlLastName" runat="server" Text=""></telerik:RadLabel>
