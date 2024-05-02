@@ -909,7 +909,7 @@
                                 <ContentTemplate>
                                     <div class="row">
                                         <div class="col-8">
-                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.militaryarticulationplatform.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a>.
+                                            <b>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</b>
                                         </div>
                                         <div class="col-4">
                                         </div>
@@ -938,7 +938,7 @@
                                 <ContentTemplate>
                                     <div class="row">
                                         <div class="col-8">
-                                            <b>If you require this data to be updated, please submit a ticket through the MAP Portal here: </b><a href="http://help.militaryarticulationplatform.org/support/home" target="_blank" class="link-primary">Support: Military Articulation Platform (MAP) Portal</a>.
+                                            <b>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</b>
                                         </div>
                                         <div class="col-4">
                                         </div>
@@ -951,8 +951,8 @@
             </telerik:RadWizardStep>
 
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
-                <p>MAP Cohort 2022 registration form completed.</p>
-                <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+  <%--              <p>MAP Cohort 2022 registration form completed.</p>
+                <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
             </telerik:RadWizardStep>
         </WizardSteps>
     </telerik:RadWizard>
