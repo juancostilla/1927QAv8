@@ -10,6 +10,7 @@ using System.Linq;
 using System.Net.Mail;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 
@@ -24,7 +25,7 @@ namespace ems_app.modules.military
             {
                 hfCollege.Value = Session["CollegeID"].ToString();
                 hfVeteranID.Value = Session["VeteranID"].ToString();
-                hCollegeName.InnerText += Session["College"].ToString();
+                hCollegeName.Text += Session["College"].ToString();
                 GetStudent(hfVeteranID.Value);
                 total = 0;
 
@@ -39,7 +40,25 @@ namespace ems_app.modules.military
                 GetStatusStudent();
             }
         }
+        private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
+        {
+            string currentClasses = control.Attributes["class"];
 
+            if (!String.IsNullOrEmpty(currentClasses))
+            {
+                List<string> classList = currentClasses.Split(' ').ToList();
+                classList.Remove(classToRemove);
+                control.Attributes["class"] = String.Join(" ", classList);
+            }
+        }
+        private void IsInvalidPDF()
+        {
+            divCPLDoc.Style.Add("color", "orange");
+            divCPLDoc.Style.Add("padding-top", "10px");
+            RemoveCssClass(divCPLDoc, "fa-check-circle");
+            divCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+        }
         private void GetStatusStudent()
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -55,10 +74,83 @@ namespace ems_app.modules.military
                 adapter.Fill(dt);
                 if (dt.Rows.Count > 0)
                 {
-                    if (dt.Rows[0].ItemArray[8].ToString().Trim() == "1")
+                    DataRow dr = dt.Rows[0];
+                    if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
-                        rlCPLStatus.Text += "Credits Applied to CPL Plan";
+                        divCPLDoc.Style.Add("color", "green");
+                        divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            IsInvalidPDF();
+                        }
+                        else if (dr["NeedsFurtherReview"].ToString() == "True")
+                        {
+                            divCPLDoc.Style.Add("color", "orange");
+                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                        }
                     }
+                    else
+                    {
+                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        {
+                            IsInvalidPDF();
+                        }
+                        else
+                        {
+                            divCPLDoc.Style.Remove("color");
+                        }
+                    }
+                    rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
+
+                    if (dt.Rows[0].ItemArray[2].ToString().Trim() == "1")
+                    {
+                        divEdPlan.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divEdPlan.Style.Remove("color");
+                    }
+                    rlEdPlan.Text = dt.Rows[0].ItemArray[3].ToString();
+
+                    if (dt.Rows[0].ItemArray[6].ToString().Trim() == "1")
+                    {
+                        divAnalysis.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divAnalysis.Style.Remove("color");
+                    }
+                    rlAnalysis.Text = dt.Rows[0].ItemArray[7].ToString();
+
+                    if (dt.Rows[0].ItemArray[10].ToString().Trim() == "1")
+                    {
+                        divCounselor.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divCounselor.Style.Remove("color");
+                    }
+                    rlCounselor.Text = dt.Rows[0].ItemArray[11].ToString();
+
+                    if (dt.Rows[0].ItemArray[12].ToString().Trim() == "1")
+                    {
+                        divStudent.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divStudent.Style.Remove("color");
+                    }
+                    rlStudent.Text = dt.Rows[0].ItemArray[13].ToString();
+
+                    if (dt.Rows[0].ItemArray[14].ToString().Trim() == "1")
+                    {
+                        divTranscribed.Style.Add("color", "green");
+                    }
+                    else
+                    {
+                        divTranscribed.Style.Remove("color");
+                    }
+                    rlTranscribed.Text = dt.Rows[0].ItemArray[15].ToString();
                 }
             }
         }
@@ -91,7 +183,7 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 //SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection);
-                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', (SELECT STRING_AGG(LM.CPLModeofLearningDescription, ', ') FROM VeteranLearningMode VLM JOIN CPLModeofLearning LM ON VLM.LearningMode = LM.ID WHERE VeteranID = V.id AND VLM.Value = 1) as 'LearningMode', LS.Description as 'branch', (SELECT STUFF((SELECT ',' + PIF.program FROM VeteranProgramStudy VPS JOIN Program_IssuedForm PIF ON VPS.ProgramStudy = PIF.program_id WHERE VPS.VeteranID = v.id FOR XML PATH('')) ,1,1,'')) AS program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', case VPG.LocalAAAS when 1 then 'LocalAAAS' else ' ' end + case VPG.ADT when 1 then ', ADT' else ' ' end + case VPG.CSU when 1 then ', CSU' else ' ' end + case VPG.UC when 1 then ', UC' else ' ' end + case VPG.Certificate when 1 then ', Certificate' else ' ' end + case VPG.CareerAdvancement when 1 then ', Career Advancement' else ' ' end + case VPG.Other when 1 then ', Other' else ' ' end AS programgoals, CS.Description AS 'cplstatus' FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE  V.id = '" + id + "'", connection);
+                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', (SELECT STRING_AGG(LM.CPLModeofLearningDescription, ', ') FROM VeteranLearningMode VLM JOIN CPLModeofLearning LM ON VLM.LearningMode = LM.ID WHERE VeteranID = V.id AND VLM.Value = 1) as 'LearningMode', LS.Description as 'branch', (SELECT STUFF((SELECT ',' + PIF.program FROM VeteranProgramStudy VPS JOIN Program_IssuedForm PIF ON VPS.ProgramStudy = PIF.program_id WHERE VPS.VeteranID = v.id FOR XML PATH('')) ,1,1,'')) AS program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', STUFF((CASE WHEN VPG.LocalAAAS = 1 THEN ', LocalAAAS' ELSE '' END + CASE WHEN VPG.ADT = 1 THEN ', ADT' ELSE '' END + CASE WHEN VPG.CSU = 1 THEN ', CSU' ELSE '' END + CASE WHEN VPG.UC = 1 THEN ', UC' ELSE '' END + CASE WHEN VPG.Certificate = 1 THEN ', Certificate' ELSE '' END + CASE WHEN VPG.CareerAdvancement = 1 THEN ', Career Advancement' ELSE '' END + CASE WHEN VPG.Other = 1 THEN ', Other' ELSE '' END), 1, 1, '') AS programgoals, CS.Description AS cplstatus, ( SELECT CASE statusid WHEN 1 THEN 'CPL Docs' WHEN 2 THEN 'Ed Plan' WHEN 4 THEN 'Analysis' WHEN 6 THEN 'Counselor' WHEN 7 THEN 'Student' WHEN 8 THEN 'Transcribed' ELSE '' END AS CPLStatus FROM (SELECT MAX(statusid) AS statusid FROM [dbo].[VeteranStatusLog] WHERE veteranid = V.id) AS a ) as CPLStatusTracker, (SELECT STRING_AGG(dt.documenttypeDescription, ', ') from VeteranDocuments vd left outer join DocumentTypes dt on vd.DocumentTypeID = dt.documenttypeid where vd.VeteranID = V.id ) as 'Documents', v.StudentPlanNotes FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE  V.id = '" + id + "'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -105,11 +197,16 @@ namespace ems_app.modules.military
                     rlLearningMode.Text += dt.Rows[0].ItemArray[11].ToString().Trim();
                     rlID.Text += dt.Rows[0].ItemArray[4].ToString().Trim();
                     rlBranch.Text += dt.Rows[0].ItemArray[12].ToString().Trim();
-                    rlProgramStudy.Text += dt.Rows[0].ItemArray[12].ToString().Trim();
                     rlPhone.Text += dt.Rows[0].ItemArray[5].ToString().Trim();
                     rlCPLStatus.Text += dt.Rows[0].ItemArray[19].ToString().Trim();
                     rlname.Text += dt.Rows[0].ItemArray[1].ToString().Trim();
                     rlLastName.Text += dt.Rows[0].ItemArray[3].ToString().Trim();
+                    rlTransferDestination.Text += dt.Rows[0].ItemArray[14].ToString().Trim();
+                    rlProgramGoals.Text += dt.Rows[0].ItemArray[18].ToString().Trim();
+                    rlProgramStudy.Text += dt.Rows[0].ItemArray[13].ToString().Trim();
+                    rlUploadedDocs.Text += dt.Rows[0].ItemArray[21].ToString().Trim();
+                    rlCPLStatus.Text += dt.Rows[0].ItemArray[20].ToString().Trim();
+                    rlNotes.Text += dt.Rows[0].ItemArray[22].ToString().Trim();
                 }
             }
         }
@@ -211,26 +308,6 @@ namespace ems_app.modules.military
             return string.Join("|", rows.Select(item => item.ToString()));
         }
 
-        protected void rgApprovedCredits_ItemDataBound(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-            if (e.Item is GridDataItem)
-            {
-                GridDataItem dataBoundItem = e.Item as GridDataItem;
-                Label label1 = (Label)dataBoundItem.FindControl("lblCPLStatus");
-                string columnValue = dataBoundItem["DNA"].Text;
-
-                // Set the label text based on the column value
-                if (columnValue == "True")
-                {
-                    label1.Text = "Not Applicable (NA)";
-                } else
-                {
-                    label1.Text = "";
-                }
-            }
-        }
-
 
         protected void btnSendMail_Click(object sender, EventArgs e)
         {
@@ -297,5 +374,7 @@ namespace ems_app.modules.military
                 return false;
             }
         }
+
+        
     }
 }

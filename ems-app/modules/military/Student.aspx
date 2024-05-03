@@ -25,7 +25,7 @@
             color: #455A64;
         }
         .credit-recommendation {
-            font-size: 13px !important;
+            font-size: 13px !important; 
             font-weight: normal !important;
             COLOR: inherit !important;
         }
@@ -114,6 +114,8 @@
     <asp:HiddenField ID="hfIDParent" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIDCreditRecomendationsAdjust" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
@@ -349,9 +351,9 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
                 <ContentTemplate>
-                    <div class="row">
+                    <div class="row" style="padding: 35px !important">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits">
+                            <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
@@ -361,11 +363,11 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Reverse Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
-                    <div class="row">
+                    <div class="row" style="padding: 35px !important">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes">
+                            <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
@@ -496,6 +498,25 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirmCPLDoc" runat="server" Text="OK" OnClick="btnConfirmCPLDoc_Click"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="RadButton4" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmCPLDoc" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>            
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
@@ -536,9 +557,11 @@
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
                     <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
+                    <i class="fa fa-check-circle" id="CPLIcon" runat="server" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
                 </div>
-                <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
+                <div style="display:block;">
+                    <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
+                </div>
             </div>
             <div class="col text-center" title="All Credit Recommendations (CRs) have been acted upon (Implemented, Not Applicable, etc.)  ">
                 <p>3. Analysis Completed</p>
@@ -818,7 +841,7 @@
             <div class="col-4">
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(DocumentTypeID, 0) AS 'DocumentTypeID' FROM VeteranDocuments where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
@@ -830,27 +853,28 @@
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
                                         <div class="col-1">
-                                            <i class="fa fa-check" aria-hidden="true" style="color: green; font-size: 2em"></i>
+                                            <i class="fa fa-check" aria-hidden="true" style="color: green; font-size: 1.5em"></i>
                                         </div>
                                         <div class="col-5">
-                                            <span style="font-size: 1.2em;"><%# Eval("filename") %></span>
+                                            <span style="font-size: 1em;"><%# Eval("filename") %></span>
                                         </div>
                                         <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.7em; color:black"></i></asp:LinkButton>
+                                            <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
                                         <%--<div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}')") %>><i class="fa fa-eye" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
                                         </div>--%>
                                         <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.7em; color:black"></i></asp:LinkButton>
+                                            <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
                                         <div class="col-3">
-                                            <telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
+                                            <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
                                                 AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
                                                 </Items>
-                                            </telerik:RadDropDownList>
+                                            </telerik:RadDropDownList>--%>
+                                            <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
                                         </div>
                                     </div>
                                 </fieldset>
@@ -1064,7 +1088,7 @@
                                     <telerik:DropDownListItem Text="Combine CRs" Value="12" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
                                     <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
-                                    <telerik:DropDownListItem Text="Reverse Default Credit Not Applicable (NA)" Value="15" />
+                                    <telerik:DropDownListItem Text="Undo NA - Default Credit" Value="15" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
@@ -1508,6 +1532,9 @@
                 args.set_cancel(true);
             }
         }
-
+        function CancelModalConfirmCPLDoc() {
+            var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
+             wnd.close();
+         }
     </script>
 </asp:Content>

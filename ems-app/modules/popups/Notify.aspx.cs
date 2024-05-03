@@ -367,7 +367,8 @@ namespace ems_app.modules.popups
                         case "Adopt":
                             headerAction.InnerText = "Thank you for adopting these articulations.";
                             rtbSubject.Text = string.Format("Adopt articulation(s) {0}", courseListString);
-                            break;
+							rlStage.Text = norco_db.GetRoleNameByStageId(articulationStageID); // User Story 974: Added so that the selected recipient in ConfirmAdoptCredit Recommendations.apsx appears on the notification window.
+							break;
                         case "Revise":
                             headerAction.InnerText = "Thank you for revising these articulations.";
                             rtbNotes.EmptyMessage = "Please add any notes or justifications for the revision.";

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Utility;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -37,23 +38,29 @@ namespace ems_app.modules.security
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
 
-                if (Session["CollegeID"].ToString() != "1" )
+                if (Session["CollegeID"].ToString() != "1")
                 {
                     rchkSuperUser.Visible = false;
                     rchkDistrictAdministrator.Visible = false;
-                } else
+                }
+                else
                 {
                     if ((bool)Session["SuperUser"])
                     {
                         rchkSuperUser.Visible = true;
                         rchkDistrictAdministrator.Visible = true;
+                        rtPassword.Enabled = true;
+                    }
+                    else
+                    {
+                        rtPassword.Enabled = false;
                     }
                     if ((bool)Session["DistrictAdministrator"])
                     {
                         rchkDistrictAdministrator.Visible = true;
                     }
                 }
-                rtPassword.Enabled = (bool)Session["SuperUser"];
+
             }
         }
 
@@ -118,6 +125,7 @@ namespace ems_app.modules.security
                 rcbRoles.DataBind();
 
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rtPassword.Enabled = (bool)Session["SuperUser"];
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
@@ -126,14 +134,19 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            updateUserData();
+        }
+
+        private void updateUserData()
+        {
             try
             {
-                userPasswordValue = userPasswordDots!= rtPassword.Text?rtPassword.Text: userPasswordValue;
+                userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
 
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text,  Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
+                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                 if (updUser == 0)
                 {
-                    SetActiveUser(Convert.ToInt32(hfUserID.Value),(bool)rchkActive.Checked);
+                    SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
                     lblUserMessage.Text = Resources.Messages.UserUpdated;
                     rtPassword.Text = getUserPassword(userPasswordValue);
@@ -164,16 +177,10 @@ namespace ems_app.modules.security
         {
             try
             {
-                var decryptedPwd = userPasswordValue;
-                var _subject = "Recover your password";
-                var _body = GetEmailBody_ResetPassword();
-                var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _to = rtbEmail.Text;
-                var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _isBodyHtml = true;
-                GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
+                updateUserData();
+                sendCredentialsEmail("Recover your password");
                 lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Message: Requested Password Email Sent Successfully";
+                lblUserMessage.Text = "Message: Password Email Sent Successfully";
             }
             catch (Exception ex)
             {
@@ -182,7 +189,19 @@ namespace ems_app.modules.security
             }
         }
 
-        private string GetEmailBody_ResetPassword()
+        private void sendCredentialsEmail(string subject)
+        {
+            var decryptedPwd = userPasswordValue;
+            var _subject = subject;
+            var _body = GetEmailBody_Password();
+            var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _to = rtbEmail.Text;
+            var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _isBodyHtml = true;
+            GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
+        }
+
+        private string GetEmailBody_Password()
         {
             var _body = "";
             var userName = rtUserName.Text.Trim();
@@ -212,13 +231,14 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
+                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                     if (insertUser > 0)
                     {
+                        sendCredentialsEmail("User Credentials");
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
-
                         ClearInputs();
+                        rtPassword.Text = autoGeneratePassword();
                         rgUsers.DataBind();
                     }
                     else
@@ -240,6 +260,7 @@ namespace ems_app.modules.security
         protected void rbNewUser_Click(object sender, EventArgs e)
         {
             setNewUser();
+
         }
 
         public void setNewUser()
@@ -253,6 +274,14 @@ namespace ems_app.modules.security
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             rchkActive.Visible = false;
+            rbResetPassword.Visible = false;
+            rtPassword.Text = autoGeneratePassword();
+        }
+
+        private string autoGeneratePassword()
+        {
+            PasswordGenerator passwordGenerator = new PasswordGenerator();
+            return getUserPassword(passwordGenerator.getNewAutoGeneratedPassword());
         }
 
         private Control FindControlRecursive(Control rootControl, string controlID)
@@ -309,7 +338,7 @@ namespace ems_app.modules.security
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID)==1)
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1)
                 {
                     pnlUserSubjects.Visible = true;
                 }

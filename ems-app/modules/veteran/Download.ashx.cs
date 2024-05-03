@@ -27,8 +27,10 @@ namespace ems_app.modules.veteran
             if (dt.Rows.Count > 0)
             {
                 context.Response.ContentType = $"application/{dt.Rows[0]["Extension"].ToString()}";
-                context.Response.AddHeader($"content-disposition", $"attachment;filename={ dt.Rows[0]["FileName"].ToString() }");
-                bytes = (Byte[])dt.Rows[0]["BinaryData"];              
+                string fileName = dt.Rows[0]["FileName"].ToString();
+                string encodedFileName = HttpUtility.UrlEncode(fileName, System.Text.Encoding.UTF8);
+                context.Response.AddHeader("Content-Disposition", $"attachment; filename=\"{encodedFileName}\"");
+                bytes = (Byte[])dt.Rows[0]["BinaryData"];
             }
             context.Response.BinaryWrite(bytes);
             context.Response.Flush();

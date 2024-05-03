@@ -34,6 +34,28 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand command = new SqlCommand($"SELECT SourceID FROM [dbo].[AceExhibit] WHERE [id] = {ExhibitID}", connection))
+                    {
+                        SqlDataAdapter adapter = new SqlDataAdapter();
+                        adapter.SelectCommand = command;
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        if (dt.Rows.Count > 0)
+                        {
+                            if (dt.Rows[0].ItemArray[0].ToString().Trim() != "4")
+                            {
+                                creditRecommendations.Visible = false;
+                                rubricItems.Visible = false;
+                                documents.Visible = false;
+                                evidenceCompetency.Visible = false;
+                            }
+                            
+                        }
+                    }
+                }
                 sqlHighlightedCurrentVersion.SelectParameters["ExhibitID"].DefaultValue = ExhibitID.ToString();
                 sqlRubricItems.SelectParameters["ExhibitID"].DefaultValue = ExhibitID.ToString();
                 sqlCPLEvidenceCompetency.SelectParameters["ExhibitID"].DefaultValue = ExhibitID.ToString();
@@ -55,6 +77,10 @@ namespace ems_app.UserControls
                     rgCPLExhibitDocs.MasterTableView.GetColumn("DeleteColumn").Display = false;
                     rgCPLExhibitDocs.MasterTableView.EditMode = GridEditMode.InPlace;
                     divUpload.Visible = false;
+                    rgCreditRecommendations.ClientSettings.ClientEvents.OnRowClick = "";
+                    rgEvidenceCompetency.ClientSettings.ClientEvents.OnRowClick = "";
+                    rgRubricItems.ClientSettings.ClientEvents.OnRowClick = "";
+                    rgCPLExhibitDocs.ClientSettings.ClientEvents.OnRowClick = "";
                 }
             }
         }

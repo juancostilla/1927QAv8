@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -13,6 +14,7 @@ namespace ems_app
         protected void Application_Start(object sender, EventArgs e)
         {
             Telerik.Reporting.Services.WebApi.ReportsControllerConfiguration.RegisterRoutes(System.Web.Http.GlobalConfiguration.Configuration);
+            log4net.Config.XmlConfigurator.Configure();
         }
 
         protected void Session_Start(object sender, EventArgs e)
@@ -51,6 +53,15 @@ namespace ems_app
 
         protected void Application_Error(object sender, EventArgs e)
         {
+            //Exception ex = Server.GetLastError();
+            //if (ex is HttpUnhandledException)
+            //{
+            //    var userMessage = "An error has occurred. " + Logger.GetStandardErrorMessageEnding();
+            //    Logger.LogException(ex, userMessage, null);
+
+            //    // pass the error to the error page
+            //    Response.Redirect("~/Error.aspx?message=" + userMessage);
+            //}
 
         }
 
