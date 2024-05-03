@@ -123,6 +123,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfExhibitText;
 
         /// <summary>
+        /// hfCourseType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCourseType;
+
+        /// <summary>
         /// hfOutlineID control.
         /// </summary>
         /// <remarks>
@@ -717,6 +726,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.CompareValidator rfvUnits;
 
         /// <summary>
+        /// radTextBoxNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox radTextBoxNotes;
+
+        /// <summary>
         /// btnElectiveUnits control.
         /// </summary>
         /// <remarks>
@@ -733,6 +751,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnCancelElectiveUnits;
+
+        /// <summary>
+        /// radLabelMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel radLabelMessage;
 
         /// <summary>
         /// modalConfirmDeletedExhibits control.
