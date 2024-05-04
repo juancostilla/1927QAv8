@@ -114,8 +114,13 @@
                 <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="250px" CheckBoxes="true" OnSelectedIndexChanged="rcbCollaborative_SelectedIndexChanged" EnableCheckAllItemsCheckBox="true" AppendDataBoundItems="true" AutoPostBack="true">
                 </telerik:RadComboBox>
-                <asp:SqlDataSource ID="sqlColleges" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from LookupColleges lc join MAPCohort mc on lc.college = mc.COLLEGE_NAME where DistrictID is not null and lc.collegeid in(select distinct collegeid from ACEExhibit where SourceID = 4)
-order by college"></asp:SqlDataSource>
+                <%--<asp:SqlDataSource ID="sqlColleges" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from LookupColleges lc  where DistrictID is not null and lc.collegeid in(select distinct collegeid from ACEExhibit where SourceID = 4)
+order by college"></asp:SqlDataSource>--%>
+                <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetCohortColleges" SelectCommandType="StoredProcedure" >
+                <SelectParameters>
+                    <asp:ControlParameter ControlID="hfCollegeId" PropertyName="value" Name="CollegeID" Type="Int32" ConvertEmptyStringToNull="true" />
+                </SelectParameters>
+                </asp:SqlDataSource>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">

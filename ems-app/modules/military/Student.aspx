@@ -592,7 +592,7 @@
     <!-- STUDENT INFORMATION -->
    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentInfo" Width="100%" CssClass="mb-2">
             <Items>
-                <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
+               <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand the student information details" CssClass="bg-light">
                    <HeaderTemplate>
                       <div class="d-flex justify-content-center align-items-center bg-primary">
                            <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">

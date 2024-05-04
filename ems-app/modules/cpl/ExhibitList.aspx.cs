@@ -22,9 +22,11 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
-                rcbColleges.DataBind();
+                
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                sqlColleges.DataBind();
+                rcbColleges.DataBind();
             }
         }
          
