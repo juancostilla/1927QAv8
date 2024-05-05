@@ -69,6 +69,15 @@ namespace ems_app.UserControls
         protected global::System.Web.UI.WebControls.Repeater rptCurrentVerion;
 
         /// <summary>
+        /// creditRecommendations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl creditRecommendations;
+
+        /// <summary>
         /// sqlCreditRecommendations control.
         /// </summary>
         /// <remarks>
@@ -85,6 +94,15 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
+
+        /// <summary>
+        /// evidenceCompetency control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl evidenceCompetency;
 
         /// <summary>
         /// sqlEvidence control.
@@ -114,6 +132,15 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadGrid rgEvidenceCompetency;
 
         /// <summary>
+        /// rubricItems control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl rubricItems;
+
+        /// <summary>
         /// sqlRubricItems control.
         /// </summary>
         /// <remarks>
@@ -130,6 +157,15 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgRubricItems;
+
+        /// <summary>
+        /// documents control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl documents;
 
         /// <summary>
         /// sqlDocuments control.
