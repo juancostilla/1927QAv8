@@ -222,8 +222,8 @@
                             <telerik:RadLabel ID="RadLabel1" runat="server" Text="Type : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                         </div>
                     </div>
-                    <div class="col-2 d-flex">
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                    <div class="col-2 d-flex align-items-center">
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="<i class='fa fa-times-circle' title='Select a CPL Type' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')')  AS CPLTypeDescription, CreatedBy, CreatedOn, Active, SortOrder, CPLTypeCode FROM [CPLType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbCPLType" DataSourceID="sqlCPLType" CssClass="mb-3" DataTextField="CPLTypeDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a CPL Type" AutoPostBack="true" OnSelectedIndexChanged="ExhibitID_SelectedIndexChanged">
                             <Items>
@@ -234,8 +234,8 @@
                     <div class="col-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="RadLabel2" runat="server" Text="Learning Mode : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                     </div>
-                    <div class="col-2 d-flex">
-                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                    <div class="col-2 d-flex align-items-center">
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbModelLearning" ErrorMessage="<i class='fa fa-times-circle' title='Select a Model of Learning' aria-hidden='true'></i>" Font-Bold="true" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a Model of Learning" AutoPostBack="true" OnSelectedIndexChanged="ExhibitID_SelectedIndexChanged">
                             <Items>
@@ -255,10 +255,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 d-flex">
+                <div class="col-12 d-flex align-items-center">
                     <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
-                    <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px" CssClass="mb-3" runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true"></telerik:RadTextBox>
+                    <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="<i class='fa fa-times-circle' title='Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px"  runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true" CausesValidation="true" ValidationGroup="ExhibitValidation"></telerik:RadTextBox>
                 </div>
                 <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
