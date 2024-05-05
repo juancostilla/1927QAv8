@@ -86,7 +86,7 @@ namespace ems_app.modules.cpl
                     {
                         divCPLStatus.Style["display"] = "block";
                     }
-                    if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                    if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
                         ShowSuperUser();
                     }
@@ -464,7 +464,7 @@ namespace ems_app.modules.cpl
 
                     id = Convert.ToInt32(outParm.Value);
                 }
-                hfExhibitID.Value = id.ToString();
+                hfExhibitID.Value = id.ToString();              
             }
         }
 
@@ -506,12 +506,11 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@ID", hfExhibitID.Value == "" ? null : hfExhibitID.Value));
                     if (ViewState["NewAceID"].ToString() == hfAceID.Value)
                     {
-                        cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value));
-                    }
-                    else
+                        cmd.Parameters.Add(new SqlParameter("@AceID",  hfAceID.Value));
+                    } else
                     {
                         cmd.Parameters.Add(new SqlParameter("@AceID", ViewState["NewAceID"]));
-                    }
+                    }                    
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
@@ -786,7 +785,7 @@ namespace ems_app.modules.cpl
             }
         }
 
-        private void GenerateExhibitID()
+        private void GenerateExhibitID ()
         {
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
@@ -811,7 +810,7 @@ namespace ems_app.modules.cpl
             GenerateExhibitID();
         }
 
-
+        
 
         public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
         {
@@ -1107,7 +1106,7 @@ namespace ems_app.modules.cpl
             }
             return order;
         }
-
+        
         private (int Id, string Message) AddArticulation(string notes, bool implemented, int stage_id)
         {
             string message = "";
@@ -1164,7 +1163,7 @@ namespace ems_app.modules.cpl
                         var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
                         if (result == 0)
                         {
-                            message += "<p>Credit Recommendation already exists</p>";
+                            message += "<p>Credit Recommendation already exists</p>"; 
                         }
                         else
                         {
@@ -1172,18 +1171,16 @@ namespace ems_app.modules.cpl
                             hfCriteriaID.Value = result.ToString();
                             hfCriteria.Value = row["CourseDescription"].ToString();
                             message += $"<p>Credit Recommendation {row["CourseDescription"]} was added to exhibit {hfAceID.Value}</p>";
-                            if (workflow == 1)
-                            {
+                            if (workflow == 1) { 
                                 (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
-                                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to {rcbRoles.SelectedItem.Text} stage.";
+                                    info = $"{ role } : {Session["FirstName"]} {Session["LastName"]} submitted articulation to { rcbRoles.SelectedItem.Text } stage.";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             }
-                            if (workflow == 2)
-                            {
+                            if (workflow == 2) {
                                 (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
@@ -1191,7 +1188,7 @@ namespace ems_app.modules.cpl
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
-                            }
+                            } 
                         }
                     }
                 }
@@ -1234,13 +1231,13 @@ namespace ems_app.modules.cpl
                 if (articulationID > 0)
                 {
                     info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage.";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"],info);
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }
             if (hfWorkflow.Value == "3")
             {
-                rnLiteral.Text += AddCourses(2);
+                rnLiteral.Text +=  AddCourses(2);
             }
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
@@ -1259,8 +1256,8 @@ namespace ems_app.modules.cpl
                 btnConfirm.Visible = false;
             }
         }
-
-
+        
+        
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
             var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));

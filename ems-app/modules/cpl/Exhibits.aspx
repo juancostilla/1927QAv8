@@ -1,5 +1,4 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Exhibits.aspx.cs" Inherits="ems_app.modules.cpl.Exhibits" %>
-
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         .buttons {
