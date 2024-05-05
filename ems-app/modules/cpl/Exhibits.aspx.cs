@@ -67,6 +67,7 @@ namespace ems_app.modules.cpl
                                 rbUpdate.Enabled = false;
                                 divUpload.Disabled = true;
                                 AsyncUpload1.Enabled = false;
+                                rsIsPrivate.Enabled = false;
                                 rtbNotes.BackColor = System.Drawing.Color.White;
                                 rtbRevisedBy.BackColor = System.Drawing.Color.White;
                                 rgRubricItems.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
@@ -85,7 +86,7 @@ namespace ems_app.modules.cpl
                     {
                         divCPLStatus.Style["display"] = "block";
                     }
-                    if ( Convert.ToBoolean(Session["SuperUser"]) == true )
+                    if (Convert.ToBoolean(Session["SuperUser"]) == true)
                     {
                         ShowSuperUser();
                     }
@@ -119,7 +120,7 @@ namespace ems_app.modules.cpl
             rcbCourses.BackColor = System.Drawing.Color.White;
             rcbCollaborative.BackColor = System.Drawing.Color.White;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
-
+            rsIsPrivate.Enabled = false;
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
             rcbModelLearning.Enabled = false;
@@ -161,7 +162,7 @@ namespace ems_app.modules.cpl
             rcbCollaborative.BackColor = System.Drawing.Color.LightYellow;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.LightYellow;
             rcbStatus.BackColor = System.Drawing.Color.LightYellow;
-
+            rsIsPrivate.Enabled = true;
             rcbCPLType.Enabled = true;
             rcbModelLearning.Enabled = true;
             rtbTeamRevd.Enabled = true;
@@ -196,6 +197,7 @@ namespace ems_app.modules.cpl
             rtStartDate.DateInput.BackColor = System.Drawing.Color.White;
             rtEndDate.DateInput.BackColor = System.Drawing.Color.White;
             rlExhibitID.Visible = false;
+            rsIsPrivate.Enabled = true;
             var url = $"'../reports/CPLExhibits.aspx?ExhibitID={hfExhibitID.Value}&CollegeID={hfCollegeID.Value}'";
             btnPrintExhibit.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             rbUpdate.CausesValidation = false;
@@ -235,6 +237,7 @@ namespace ems_app.modules.cpl
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
             divCPLStatus.Style["display"] = "none";
+            rsIsPrivate.Checked = false;
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
@@ -376,6 +379,7 @@ namespace ems_app.modules.cpl
                             rcbSourceCode.Enabled = false;
                         }
                         rtbLastUpdated.Text = row["LastUpdated"].ToString();
+                        rsIsPrivate.Checked = Convert.ToBoolean(row["IsPrivate"]);
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             using (SqlCommand command = new SqlCommand("SELECT [CollaborativeID], [Value] FROM CPLExhibitCollaborative WHERE ExhibitID = '" + id + "'", connection))
@@ -451,6 +455,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@SourceID", rcbSourceCode.SelectedValue == "" ? null : rcbSourceCode.SelectedValue);
                     cmd.Parameters.AddWithValue("@CollaborativeNotes", rtCollaborativeNotes.Text == "" ? null : rtCollaborativeNotes.Text);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
+                    cmd.Parameters.AddWithValue("@IsPrivate", rsIsPrivate.Checked);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -459,7 +464,7 @@ namespace ems_app.modules.cpl
 
                     id = Convert.ToInt32(outParm.Value);
                 }
-                hfExhibitID.Value = id.ToString();              
+                hfExhibitID.Value = id.ToString();
             }
         }
 
@@ -501,11 +506,12 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@ID", hfExhibitID.Value == "" ? null : hfExhibitID.Value));
                     if (ViewState["NewAceID"].ToString() == hfAceID.Value)
                     {
-                        cmd.Parameters.Add(new SqlParameter("@AceID",  hfAceID.Value));
-                    } else
+                        cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value));
+                    }
+                    else
                     {
                         cmd.Parameters.Add(new SqlParameter("@AceID", ViewState["NewAceID"]));
-                    }                    
+                    }
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
@@ -520,6 +526,7 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
                     cmd.Parameters.AddWithValue("@Status", rcbStatus.SelectedValue == "" ? null : rcbStatus.SelectedValue);
+                    cmd.Parameters.AddWithValue("@IsPrivate", rsIsPrivate.Checked);
                     var outParm = new SqlParameter("@Output", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
@@ -779,7 +786,7 @@ namespace ems_app.modules.cpl
             }
         }
 
-        private void GenerateExhibitID ()
+        private void GenerateExhibitID()
         {
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
@@ -804,7 +811,7 @@ namespace ems_app.modules.cpl
             GenerateExhibitID();
         }
 
-        
+
 
         public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
         {
@@ -979,10 +986,22 @@ namespace ems_app.modules.cpl
                 switch (commandArgument)
                 {
                     case "Articulate":
+                        hfSubWorkflow.Value = "1";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "Override":
+                        hfSubWorkflow.Value = "2";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -1046,11 +1065,21 @@ namespace ems_app.modules.cpl
                 {
                     case "1": // Request Articulate
                         hfWorkflow.Value = "1";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "2": // Override Approval Process
                         hfWorkflow.Value = "2";
+                        if (Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                        }
                         script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -1078,7 +1107,7 @@ namespace ems_app.modules.cpl
             }
             return order;
         }
-        
+
         private (int Id, string Message) AddArticulation(string notes, bool implemented, int stage_id)
         {
             string message = "";
@@ -1100,7 +1129,7 @@ namespace ems_app.modules.cpl
                 default:
                     break;
             }
-            var result = Articulation.CreateArticulation(Convert.ToInt32(hfOutlineID.Value), hfCriteria.Value, (int)Session["UserID"], (int)Session["CollegeID"], Convert.ToInt32(hfExhibitID.Value), Convert.ToInt32(hfCriteriaID.Value), (int)Session["RoleID"], hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), hfTitle.Value, evaluator_notes, faculty_notes, ao_notes, Convert.ToInt32(hfAceType.Value), Convert.ToInt32(hfSourceID.Value), stage_id);
+            var result = Articulation.CreateArticulation(Convert.ToInt32(hfOutlineID.Value), hfCriteria.Value, (int)Session["UserID"], (int)Session["CollegeID"], Convert.ToInt32(hfExhibitID.Value), Convert.ToInt32(hfCriteriaID.Value), Convert.ToInt32(Session["RoleID"]), hfAceID.Value, Convert.ToDateTime(hfTeamRevd.Value), hfTitle.Value, evaluator_notes, faculty_notes, ao_notes, Convert.ToInt32(hfAceType.Value), Convert.ToInt32(hfSourceID.Value), stage_id);
             if (result > 0)
             {
                 message = implemented ? "Your articulation has been implemented." : "Your articulation was submitted.";
@@ -1135,7 +1164,7 @@ namespace ems_app.modules.cpl
                         var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
                         if (result == 0)
                         {
-                            message += "<p>Credit Recommendation already exists</p>"; 
+                            message += "<p>Credit Recommendation already exists</p>";
                         }
                         else
                         {
@@ -1143,16 +1172,18 @@ namespace ems_app.modules.cpl
                             hfCriteriaID.Value = result.ToString();
                             hfCriteria.Value = row["CourseDescription"].ToString();
                             message += $"<p>Credit Recommendation {row["CourseDescription"]} was added to exhibit {hfAceID.Value}</p>";
-                            if (workflow == 1) { 
+                            if (workflow == 1)
+                            {
                                 (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
-                                    info = $"{ role } : {Session["FirstName"]} {Session["LastName"]} submitted articulation to { rcbRoles.SelectedItem.Text } stage.";
+                                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to {rcbRoles.SelectedItem.Text} stage.";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             }
-                            if (workflow == 2) {
+                            if (workflow == 2)
+                            {
                                 (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
@@ -1160,7 +1191,7 @@ namespace ems_app.modules.cpl
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
-                            } 
+                            }
                         }
                     }
                 }
@@ -1203,17 +1234,48 @@ namespace ems_app.modules.cpl
                 if (articulationID > 0)
                 {
                     info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage.";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"],info);
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }
             if (hfWorkflow.Value == "3")
             {
-                rnLiteral.Text +=  AddCourses(2);
+                rnLiteral.Text += AddCourses(2);
             }
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
         }
 
+        protected void modalConfirm_PreRender(object sender, EventArgs e)
+        {
+            if (Role.InitiatorRoleIsAvailable(Session["UserID"].ToString()) == 1)
+            {
+                var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"])); ;
+                lblMessage.InnerText = $"Articulations can only be made from the {roleData.RoleName.ToString()} role. Would you like to switch roles?";
+            }
+            else
+            {
+                lblMessage.InnerText = "You are not authorized to make articulations.";
+                btnConfirm.Visible = false;
+            }
+        }
+
+
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+            var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            Session["RoleName"] = roleData.RoleName.ToString();
+            Session["RoleID"] = roleData.RolelID.ToString();
+            if (hfWorkflow.Value == "1" || hfSubWorkflow.Value == "1")
+            {
+                var script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+            if (hfWorkflow.Value == "2" || hfSubWorkflow.Value == "2")
+            {
+                var script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+        }
     }
 }

@@ -123,6 +123,19 @@
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
         <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false" OnPreRender="modalConfirm_PreRender">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col text-center m-4">
+                            <h4> <label id="lblMessage" runat="server"/> </h4>
+                        </div>
+                    </div>
+                    <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                        <telerik:RadButton ID="btnConfirm" runat="server"  Primary="true" OnClick="btnConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
+                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelChangeRole" AutoPostBack="false"></telerik:RadButton>
+                    </div>                    
+                </ContentTemplate>
+            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="rw_customConfirm" Modal="true" Behaviors="Close, Move" VisibleStatusbar="false"
                 Width="500px" Height="300px" runat="server" Title="Edit Exhibit">
                 <ContentTemplate>
@@ -173,6 +186,7 @@
         <asp:HiddenField ID="hfAceType" runat="server" />
         <asp:HiddenField ID="hfSourceID" runat="server" />
         <asp:HiddenField ID="hfWorkflow" runat="server" />
+        <asp:HiddenField ID="hfSubWorkflow" runat="server" />
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
@@ -193,16 +207,28 @@
                     <div class="col-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="RadLabel14" runat="server" Text="Collaborative:" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed." Font-Size="Small" Font-Bold="false" Width="110px"></telerik:RadLabel>
                     </div>
-                    <div class="col-4 d-flex align-content-center">
+                    <div class="col-3 d-flex align-content-center">
                         <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="200px" CheckBoxes="true" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed.">
                         </telerik:RadComboBox>
                         <telerik:RadTextBox ID="rtCollaborativeNotes" CssClass="mb-3" EmptyMessage="Collaborative Notes" runat="server" Width="300px" ClientIDMode="Static" ToolTip="Collaborative Notes" Height="36px"></telerik:RadTextBox>
                     </div>
+                    <div class="col-2" style="display:flex; align-items:center; justify-content: center; gap:5px;">
+                        <telerik:RadLabel ID="RadLabel18" ToolTip="If the exhibit is made public, other schools can view/adopt." runat="server" Text="Public" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                        <telerik:RadSwitch ID="rsIsPrivate" runat="server" AutoPostBack="false" Checked="false" Width="45px">
+                            <ToggleStates>
+                                <ToggleStateOn Text="" Value="true" />
+                                <ToggleStateOff Text="" Value="false" />
+                            </ToggleStates>
+                        </telerik:RadSwitch>
+                        <div style="display:block; margin-left:20px;">
+                          <telerik:RadLabel ID="RadLabel19" ToolTip="If the exhibit is made private, only your school can view/use this exhibit." runat="server" Text="Private" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>                          
+                        </div>
+                    </div>
                     <div class="col-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="rlOriginInstitution" runat="server" Text="Exhibit Originator:" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                     </div>
-                    <div class="col-3">
+                    <div class="col-2">
                         <telerik:RadTextBox ID="rtOrigin" Enabled="false" CssClass="mb-3 remove-border" runat="server" Width="100%" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
                 </div>
@@ -434,7 +460,7 @@
                                             <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" >
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -1031,6 +1057,10 @@
         function refreshGrid() {
             var radGrid = $find("<%= rgCoursesArticulated.ClientID %>");
             radGrid.get_masterTableView().rebind();
+        }
+        function CancelChangeRole(sender, args) {
+            var wnd = $find("<%= modalConfirm.ClientID %>");
+            wnd.close();
         }
     </script>
 </asp:Content>
