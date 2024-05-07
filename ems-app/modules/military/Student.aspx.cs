@@ -107,12 +107,6 @@ namespace ems_app.modules.military
                 if (dt.Rows.Count > 0)
                 {
                     DataRow dr = dt.Rows[0];
-                    // Needs further review
-                    if (dt.Rows[0].ItemArray[17].ToString() == "True")
-                    {
-                        divCPLDoc.Style.Add("color", "orange");
-                        divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                    }
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
                         divCPLDoc.Style.Add("color", "green");
@@ -120,19 +114,30 @@ namespace ems_app.modules.military
                     }
                     else
                     {
-                        if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+                        // Needs further review
+                        if (dt.Rows[0].ItemArray[17].ToString() == "True")
                         {
-                            //Is Invalid PDF
-                            if (dt.Rows[0].ItemArray[16].ToString() == "False")
+                            divCPLDoc.Style.Add("color", "orange");
+                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                        } else {
+
+                            if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
                             {
-                                IsInvalidPDF();
+                                //Is Invalid PDF
+                                if (dt.Rows[0].ItemArray[16].ToString() == "False")
+                                {
+                                    IsInvalidPDF();
+                                    divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                                }
+                            }
+                            else
+                            {
+                                divCPLDoc.Style.Remove("color");
+                                divCPLDoc.Attributes.Add("title", "CPL documents not verified");
                             }
                         }
-                        else
-                        {
-                            divCPLDoc.Style.Remove("color");
-                        }
                     }
+
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
 
                     if (dt.Rows[0].ItemArray[2].ToString().Trim() == "1")
@@ -1008,7 +1013,7 @@ namespace ems_app.modules.military
                                                     //update Veteran table IsValidPDF
                                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                     {
-                                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat WHERE id = @VeteranID", conn);
+                                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = 1 WHERE id = @VeteranID", conn);
                                                         conn.Open();
 
                                                         cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
@@ -1087,7 +1092,7 @@ namespace ems_app.modules.military
                                                                 if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
                                                                 {
                                                                     int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-                                                                    UpdateStudentStatus(1, 1);
+                                                                    //UpdateStudentStatus(1, 1);
                                                                     rlvDocuments.DataBind();
                                                                 }
 
@@ -2932,19 +2937,24 @@ namespace ems_app.modules.military
         {
             if (hfCPLDoc.Value == "0")
             {
-                if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+                if (hfNeedsFurtherReview.Value == "True")
                 {
-                    if (hfNeedsFurtherReview.Value == "True" || hfIsValidPDFFormat.Value == "False")
+                    var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                } else
+                {
+                    if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
                     {
-                        var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        if (hfIsValidPDFFormat.Value == "False")
+                        {
+                            var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
                     }
-                }
-                else
-                {
                     UpdateStudentStatus(1, 1);
                     hfCPLDoc.Value = "1";
                     divCPLDoc.Style.Add("color", "green");
+                    CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
                 }
             }
             else
@@ -2955,12 +2965,21 @@ namespace ems_app.modules.military
                 if (hfNeedsFurtherReview.Value == "True")
                 {
                     divCPLDoc.Style.Add("color", "orange");
-                }
-                if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)) && hfIsValidPDFFormat.Value == "False")
+                    CPLIcon.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                } else
                 {
-                    IsInvalidPDF();
+                    if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)) && hfIsValidPDFFormat.Value == "False")
+                    {
+                        IsInvalidPDF();
+                        CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                    } else
+                    {
+
+                        CPLIcon.Attributes.Add("title", "CPL documents not verified");
+                    }
                 }
             }
+
         }
         private bool HaveVeteranDocs(int veteranID)
         {
@@ -2989,6 +3008,7 @@ namespace ems_app.modules.military
             RemoveCssClass(divCPLDoc, "fa-triangle-exclamation");
             RemoveCssClass(CPLIcon, "fa-triangle-exclamation");
             CPLIcon.Attributes.Add("class", "fa-solid fa-check-circle fa-2xl");
+            CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
         }
     }
 }

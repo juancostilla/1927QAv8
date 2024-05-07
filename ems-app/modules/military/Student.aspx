@@ -515,12 +515,12 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                                <h5>If this document has been reviewed and verified select OK.</h5>
                             </p>
                         </div>
                     </div>
@@ -556,7 +556,7 @@
                 <asp:Button runat="server" ID="btnCPLDoc" ClientIDMode="Static" Style="display: none" OnClick="btnCPLDoc_Click" />
                 <div id="divCPLDoc" runat="server">
                     <asp:HiddenField ID="hfCPLDoc" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCPLDoc').click()"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" id="CPLIcon" runat="server" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCPLDoc').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlDocUpload" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -574,7 +574,7 @@
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
                     <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" id="CPLIcon" runat="server" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
                 </div>
                 <div style="display:block;">
                     <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>

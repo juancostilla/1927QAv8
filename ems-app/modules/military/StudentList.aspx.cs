@@ -93,24 +93,18 @@ namespace ems_app.modules.military
                 switch (e.CommandArgument)
                 {
                     case "CPLDoc":
-                        if (HaveVeteranDocs(Convert.ToInt32(itemDetail["id"].Text)))
+                        if (itemDetail["CPLDoc"].Text == "True")
                         {
-                            if (itemDetail["CPLDoc"].Text == "True")
-                            {
-                                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                            }
-                            else
-                            {
-                                if ((itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False") && itemDetail["CPLDoc"].Text == "False")
-                                {
-                                    hfStudentID.Value = itemDetail["id"].Text;
-                                    var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                                }
-                            }
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
                         }
                         else
                         {
+                            if ( itemDetail["NeedsFurtherReview"].Text == "True" || ( itemDetail["IsValidPDFFormat"].Text == "False" && HaveVeteranDocs(Convert.ToInt32(itemDetail["id"].Text)) ) )
+                            {
+                                hfStudentID.Value = itemDetail["id"].Text;
+                                var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            }
                             UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
                         }
                         break;
@@ -211,7 +205,7 @@ namespace ems_app.modules.military
                                 //OK update valid PDF flag in veteran document table = true
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 1 WHERE id = @VeteranDocumentID", conn);
+                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 1, CPLDoc = 1 WHERE id = @VeteranDocumentID", conn);
                                     conn.Open();
 
                                     cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
@@ -952,12 +946,6 @@ namespace ems_app.modules.military
                     }
                 }
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
-                if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
-                {
-                    linkIconCPLDoc.Style.Add("color", "orange");
-                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                    linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                }
                 if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
                     linkIconCPLDoc.Style.Add("color", "green");
@@ -966,23 +954,32 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    if (HaveVeteranDocs(Convert.ToInt32(((DataRowView)e.Item.DataItem)["id"])))
+                    if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
                     {
-
-                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
+                        linkIconCPLDoc.Style.Add("color", "orange");
+                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                    } else
+                    {
+                        if (HaveVeteranDocs(Convert.ToInt32(((DataRowView)e.Item.DataItem)["id"])))
                         {
-                            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
-                            linkIconCPLDoc.Style.Add("color", "orange");
-                            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+
+                            if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
+                            {
+                                RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
+                                linkIconCPLDoc.Style.Add("color", "orange");
+                                linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                                linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                            }
+                        }
+                        else
+                        {
+                            linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                            linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
                         }
                     }
-                    else
-                    {
-                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
-                    }
                 }
+
 
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
