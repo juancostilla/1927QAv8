@@ -99,7 +99,7 @@
                 <div class="col text-center">
                     <p>1. CPL Docs Verified</p>
                     <div id="divCPLDoc" runat="server">
-                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em;" onclick="document.getElementById('btnCPLDoc').click()"></i>
+                        <i class="fa fa-check-circle" aria-hidden="true" id="CPLIcon" runat="server" style="font-size: 2.5em;" onclick="document.getElementById('btnCPLDoc').click()"></i>
                     </div>
                     <telerik:RadLabel ID="rlDocUpload" runat="server" Text=""></telerik:RadLabel>
                 </div>
@@ -148,7 +148,7 @@
                     <h2 class="section-header p-2 text-center">Student Information</h2>
                 </div>
                 <div class="col-3 d-flex justify-content-between align-items-center gap-2">
-                    <div class="btn btn-primary" onclick="ShowModalEmail()"><i class="fa fa-envelope-o" aria-hidden="true"></i>Email</div>
+                    <div class="btn btn-primary" onclick="ShowModalEmail()"><i class="fa fa-envelope-o" aria-hidden="true"></i> Email</div>
                     <asp:LinkButton runat="server" class="btn btn-primary" ToolTip="Print" ID="btnPrintMilitaryCredits" Text='<i class="fa fa-print" aria-hidden="true"></i> Print' />
                     <asp:LinkButton runat="server" class="btn btn-primary" ToolTip="Close" ID="btnClose" OnClientClick="closeCurrentTab();" Text='Close' />
                 </div>
@@ -197,7 +197,7 @@
                                 <th scope="col">Branch</th>
                                 <th scope="col">Program of Study</th>
                                 <th scope="col">Program Goals</th>
-                                <th scope="col">CPL Status</th>
+                                <th scope="col"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -218,7 +218,7 @@
                                     <telerik:RadLabel ID="rlProgramGoals" runat="server" Text=""></telerik:RadLabel>
                                 </td>
                                 <td>
-                                    <telerik:RadLabel ID="rlCPLStatus" runat="server" Text=""></telerik:RadLabel>
+                                    <telerik:RadLabel ID="rlCPLStatus" Visible="false" runat="server" Text=""></telerik:RadLabel>
                                 </td>
                             </tr>
                         </tbody>

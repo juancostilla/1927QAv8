@@ -141,6 +141,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divCPLDoc;
 
         /// <summary>
+        /// CPLIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl CPLIcon;
+
+        /// <summary>
         /// rlDocUpload control.
         /// </summary>
         /// <remarks>
