@@ -71,7 +71,7 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                                <h5>If this document has been reviewed and verified select OK.</h5>
                             </p>
                         </div>
                     </div>

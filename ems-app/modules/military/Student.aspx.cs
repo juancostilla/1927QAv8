@@ -40,7 +40,7 @@ namespace ems_app.modules.military
                 togglePanels(false);
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
-                radTextBoxNotes.Text = "";
+                //radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -2087,7 +2087,6 @@ namespace ems_app.modules.military
                         hfExhibitText.Value = item["AceExhibit"].Text;
                         hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                         rbcUnits.DataBind();
-                        hfCourseType.Value = item["CourseType"].Text;
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -2829,12 +2828,12 @@ namespace ems_app.modules.military
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
+                        //note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        //note = radTextBoxNotes.Text;
                     }
 
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note);
@@ -2951,10 +2950,13 @@ namespace ems_app.modules.military
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         }
                     }
-                    UpdateStudentStatus(1, 1);
-                    hfCPLDoc.Value = "1";
-                    divCPLDoc.Style.Add("color", "green");
-                    CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
+                    else
+                    {
+                        UpdateStudentStatus(1, 1);
+                        hfCPLDoc.Value = "1";
+                        divCPLDoc.Style.Add("color", "green");
+                        CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
+                    }
                 }
             }
             else
