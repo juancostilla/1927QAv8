@@ -14,6 +14,7 @@ using ems_app.modules.settings;
 using System.Configuration;
 using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Telerik.Web.UI.com.hisoftware.api2;
+using ems_app.modules.popups;
 
 namespace ems_app
 {
@@ -238,201 +239,236 @@ namespace ems_app
 
         public static int Send_Email_Notif(int college_ID)
         {
+            int result = 0;
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
 
-            string dbConnection = dbConnectionString;
-            string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
-            string networkCredentialPassword = "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0=";
-            string emailHost = "usm105.siteground.biz";
-
-            var smtpClient = new SmtpClient(emailHost)
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                Port = 2525,
-                Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                EnableSsl = false,
-            };
-
-            try
-            {
-
-                string sqlColleges = $"select count(*) as totalrows from LookupColleges where CollegeID = {college_ID} AND AllowEmailFacultyNotification = 1";
-
-                using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
-                    connectionMainColleges.Open();
-                    SqlCommand commandMain1 = new SqlCommand(sqlColleges, connectionMainColleges);
-                    SqlDataReader readerMain1 = commandMain1.ExecuteReader();
-                    readerMain1.Read();
+                    SqlCommand command = new SqlCommand("Send_Notification_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CollegeID", college_ID);
+                    command.Parameters.AddWithValue("Domain", val_domain);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    result = reader.GetInt32(reader.GetOrdinal("RESULT"));
 
-                    int numrows = (int)readerMain1["totalrows"];
-
-                    if (numrows == 1)
+                    if (result == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru ON u2.RoleID = ru.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) UNION ALL SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru2 ON u2.RoleID = ru2.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId AND S2.[Order] = 4 WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
-
-                        using (SqlConnection connectionMain = new SqlConnection(dbConnection))
-                        {
-
-                            connectionMain.Open();
-                            SqlCommand commandMain = new SqlCommand(sql, connectionMain);
-                            SqlDataReader readerMain = commandMain.ExecuteReader();
-                            MailMessage msg = new MailMessage();
-                            msg.From = new MailAddress(systemNotificationEmail);
-                            msg.IsBodyHtml = true;
-                            string html_body = "";
-                            string subject_txt_0 = "";
-                            string subject_txt = "";
-                            int yy = 0;
-                            int order_role = 0;
-                            List<int> messageIds = new List<int>();
-
-                            if (readerMain.HasRows)
-                            {
-
-                                while (readerMain.Read())
-                                {
-                                    bool tookAction = readerMain.GetBoolean(readerMain.GetOrdinal("tookaction"));
-                                    order_role = (int)readerMain["Order"];
-                                    string action_email = (!tookAction) ? "approved" : "created";
-
-                                    subject_txt = (string)readerMain["Subjects"];
-
-                                    if ((string)readerMain["Subjects"] != "")
-                                    {
-                                        subject_txt_0 = $"";
-                                    }
-
-                                    if (!tookAction)
-                                    {
-                                        if (order_role != 1)
-                                        {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
-             $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
-             $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-
-                                            //if (order_role == 3)
-                                            //{
-                                            //    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
-                                            //                 $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
-                                            //                 $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-                                            //}
-                                        }
-                                        else
-                                        {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
-                                                         $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
-                                                         $"<p style='color:#000;'>View updates below:</p></div>";
-                                        }
-
-
-                                        using (SqlConnection connection = new SqlConnection(dbConnection))
-                                        {
-                                            connection.Open();
-                                            string sql2 = "";
-                                            sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
-
-
-                                            using (SqlCommand command = new SqlCommand(sql2, connection))
-                                            {
-                                                using (SqlDataReader reader = command.ExecuteReader())
-                                                {
-                                                    while (reader.Read())
-                                                    {
-                                                        bool tookAction2 = reader.GetBoolean(reader.GetOrdinal("tookaction"));
-
-                                                        if (reader["ActionTaken"] != DBNull.Value)
-                                                        {
-                                                            if ((string)reader["ActionTaken"] == "CriteriaPackage")
-                                                            {
-                                                                html_body += $"{CreditRecommendation.GetPackage((string)reader["body"], (int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
-                                                            }
-                                                            else
-                                                            {
-
-                                                                    int cpi = (int)reader["CriteriaPackageID"];
-                                                                    html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
-
-
-                                                            }
-
-                                                            if ((string)reader["ActionTaken"] == "CriteriaPackage")
-                                                            {
-                                                                StringBuilder sb = new StringBuilder();
-                                                                sb.Append($"{Exhibit.GetTopExhibits((string)reader["Criteria"], dbConnection)}");
-                                                                //msg.Attachments.Add(new Attachment(new MemoryStream(Report.ToPDF(sb)), $"{(string)reader["Criteria"]}.pdf"));
-                                                            }
-
-
-                                                        }
-                                                        else
-                                                        {
-                                                            string response = "False";
-                                                        }
-
-                                                        if (!reader.IsDBNull(reader.GetOrdinal("MessageID")))
-                                                        {
-                                                            int messageId = reader.GetInt32(reader.GetOrdinal("MessageID"));
-                                                            messageIds.Add(messageId);
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        if (order_role != 1)
-                                        {
-                                            html_body += "<div class='instructions' style='font-size:13px;color:#FF0000;margin-top:120px;'><p>If you forward this message the recipient will have access to take action on your behalf. Please advise any recipients to add notes including their name and title. For questions or assistance, please contact your campus MAP Ambassador.</p></div>";
-                                        }
-
-                                        msg.Body = html_body;
-                                        msg.Subject = "MAP Notifications - Articulation(s) pending to review";
-                                        //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                        msg.To.Add((string)readerMain["Email"]);
-                                        //msg.To.Add("pedro.bernal@theinfotechpartners.com");
-
-
-                                        try
-                                        {
-                                            smtpClient.Send(msg);
-                                            foreach (int messageId in messageIds)
-                                            {
-                                                SetIsSentMessage(messageId);
-                                            }
-                                            CreateArticulationLog(college_ID);
-                                            emails++;
-                                        }
-                                        catch (SmtpException ex)
-                                        {
-                                            emails = -1;
-                                        }
-
-                                        msg.Body = "";
-                                        html_body = "";
-                                        msg.To.Clear();
-                                        Console.WriteLine("Message sent successfully!");
-                                    }
-                                }
-                            }
-                            else
-                            {
-
-                            }
-                            readerMain.Close();
-                        }
+                        CreateArticulationLog(college_ID);
+                        emails++;
                     }
                     else
                     {
-
+                        emails = -1;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                var mes = ex.ToString();
-                Console.WriteLine(ex);
-                emails = -2;
-            }
 
+                finally
+                {
+                    connection.Close();
+                }
+            }
             return emails;
+
+
+            //string dbConnection = dbConnectionString;
+            //string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
+            //string networkCredentialPassword = "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0=";
+            //string emailHost = "usm105.siteground.biz";
+
+            //var smtpClient = new SmtpClient(emailHost)
+            //{
+            //    Port = 2525,
+            //    Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
+            //    EnableSsl = false,
+            //};
+
+            //try
+            //{
+
+            //    string sqlColleges = $"select count(*) as totalrows from LookupColleges where CollegeID = {college_ID} AND AllowEmailFacultyNotification = 1";
+
+            //    using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
+            //    {
+            //        connectionMainColleges.Open();
+            //        SqlCommand commandMain1 = new SqlCommand(sqlColleges, connectionMainColleges);
+            //        SqlDataReader readerMain1 = commandMain1.ExecuteReader();
+            //        readerMain1.Read();
+
+            //        int numrows = (int)readerMain1["totalrows"];
+
+            //        if (numrows == 1)
+            //        {
+            //            string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru ON u2.RoleID = ru.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) UNION ALL SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru2 ON u2.RoleID = ru2.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId AND S2.[Order] = 4 WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+
+            //            using (SqlConnection connectionMain = new SqlConnection(dbConnection))
+            //            {
+
+            //                connectionMain.Open();
+            //                SqlCommand commandMain = new SqlCommand(sql, connectionMain);
+            //                SqlDataReader readerMain = commandMain.ExecuteReader();
+            //                MailMessage msg = new MailMessage();
+            //                msg.From = new MailAddress(systemNotificationEmail);
+            //                msg.IsBodyHtml = true;
+            //                string html_body = "";
+            //                string subject_txt_0 = "";
+            //                string subject_txt = "";
+            //                int yy = 0;
+            //                int order_role = 0;
+            //                List<int> messageIds = new List<int>();
+
+            //                if (readerMain.HasRows)
+            //                {
+
+            //                    while (readerMain.Read())
+            //                    {
+            //                        bool tookAction = readerMain.GetBoolean(readerMain.GetOrdinal("tookaction"));
+            //                        order_role = (int)readerMain["Order"];
+            //                        string action_email = (!tookAction) ? "approved" : "created";
+
+            //                        subject_txt = (string)readerMain["Subjects"];
+
+            //                        if ((string)readerMain["Subjects"] != "")
+            //                        {
+            //                            subject_txt_0 = $"";
+            //                        }
+
+            //                        if (!tookAction)
+            //                        {
+            //                            if (order_role != 1)
+            //                            {
+            //                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
+            // $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
+            // $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
+
+            //                                //if (order_role == 3)
+            //                                //{
+            //                                //    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
+            //                                //                 $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
+            //                                //                 $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
+            //                                //}
+            //                            }
+            //                            else
+            //                            {
+            //                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
+            //                                             $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
+            //                                             $"<p style='color:#000;'>View updates below:</p></div>";
+            //                            }
+
+
+            //                            using (SqlConnection connection = new SqlConnection(dbConnection))
+            //                            {
+            //                                connection.Open();
+            //                                string sql2 = "";
+            //                                sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]} AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
+
+
+            //                                using (SqlCommand command = new SqlCommand(sql2, connection))
+            //                                {
+            //                                    using (SqlDataReader reader = command.ExecuteReader())
+            //                                    {
+            //                                        while (reader.Read())
+            //                                        {
+            //                                            bool tookAction2 = reader.GetBoolean(reader.GetOrdinal("tookaction"));
+
+            //                                            if (reader["ActionTaken"] != DBNull.Value)
+            //                                            {
+            //                                                if ((string)reader["ActionTaken"] == "CriteriaPackage")
+            //                                                {
+            //                                                    html_body += $"{CreditRecommendation.GetPackage((string)reader["body"], (int)reader["CriteriaPackageID"], (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2)}";
+            //                                                }
+            //                                                else
+            //                                                {
+
+            //                                                        int cpi = (int)reader["CriteriaPackageID"];
+            //                                                        html_body += $"{CreditRecommendation.GetArticulations((string)reader["body"], college_ID, (int)reader["MessageID"], (string)reader["ActionTaken"], (string)reader["Articulations"], (string)reader["UserName"], (string)reader["Password"], (string)reader["Subject"], dbConnection, tookAction2, cpi)}";
+
+
+            //                                                }
+
+            //                                                if ((string)reader["ActionTaken"] == "CriteriaPackage")
+            //                                                {
+            //                                                    StringBuilder sb = new StringBuilder();
+            //                                                    sb.Append($"{Exhibit.GetTopExhibits((string)reader["Criteria"], dbConnection)}");
+            //                                                    //msg.Attachments.Add(new Attachment(new MemoryStream(Report.ToPDF(sb)), $"{(string)reader["Criteria"]}.pdf"));
+            //                                                }
+
+
+            //                                            }
+            //                                            else
+            //                                            {
+            //                                                string response = "False";
+            //                                            }
+
+            //                                            if (!reader.IsDBNull(reader.GetOrdinal("MessageID")))
+            //                                            {
+            //                                                int messageId = reader.GetInt32(reader.GetOrdinal("MessageID"));
+            //                                                messageIds.Add(messageId);
+            //                                            }
+            //                                        }
+            //                                    }
+            //                                }
+            //                            }
+
+            //                            if (order_role != 1)
+            //                            {
+            //                                html_body += "<div class='instructions' style='font-size:13px;color:#FF0000;margin-top:120px;'><p>If you forward this message the recipient will have access to take action on your behalf. Please advise any recipients to add notes including their name and title. For questions or assistance, please contact your campus MAP Ambassador.</p></div>";
+            //                            }
+
+            //                            msg.Body = html_body;
+            //                            msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+            //                            //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
+            //                            //msg.To.Add((string)readerMain["Email"]);
+            //                            msg.To.Add("pedro.bernal@theinfotechpartners.com");
+
+
+            //                            try
+            //                            {
+            //                                smtpClient.Send(msg);
+            //                                foreach (int messageId in messageIds)
+            //                                {
+            //                                    SetIsSentMessage(messageId);
+            //                                }
+            //                                CreateArticulationLog(college_ID);
+            //                                emails++;
+            //                            }
+            //                            catch (SmtpException ex)
+            //                            {
+            //                                emails = -1;
+            //                            }
+
+            //                            msg.Body = "";
+            //                            html_body = "";
+            //                            msg.To.Clear();
+            //                            Console.WriteLine("Message sent successfully!");
+            //                        }
+            //                    }
+            //                }
+            //                else
+            //                {
+
+            //                }
+            //                readerMain.Close();
+            //            }
+            //        }
+            //        else
+            //        {
+
+            //        }
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    var mes = ex.ToString();
+            //    Console.WriteLine(ex);
+            //    emails = -2;
+            //}
+
+            //return emails;
         }
         public static void CreateArticulationLog(int college_ID)
         {
