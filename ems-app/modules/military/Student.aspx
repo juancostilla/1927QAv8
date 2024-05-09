@@ -353,28 +353,28 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
                 <ContentTemplate>
-                    <div class="row" style="padding: 35px !important">
-                        <div class="col" style="text-align:center">
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
                             <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
-                        <div class="col" style="text-align:center">
+                        <div class="col" style="text-align:left">
                             <telerik:RadButton ID="btnCancelDefaulAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
-                    <div class="row">
-                        <div class="col" style="text-align:center">
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
                             <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
-                        <div class="col" style="text-align:center">
+                        <div class="col" style="text-align:left">
                             <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
