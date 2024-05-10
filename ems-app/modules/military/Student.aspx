@@ -107,6 +107,7 @@
     <asp:HiddenField ID="hfAceID2" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfTeamRevd" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfCriteria" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfCriteriaId" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExistVeteran" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitText" runat="server" ClientIDMode="Static" />

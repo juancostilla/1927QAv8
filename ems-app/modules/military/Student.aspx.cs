@@ -2083,6 +2083,7 @@ namespace ems_app.modules.military
                         break;
                     case "4": // Articulate as elective
                         hfCriteria.Value = item["Criteria"].Text;
+                        hfCriteriaId.Value = item["CriteriaID"].Text;
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
                         hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
@@ -2836,7 +2837,7 @@ namespace ems_app.modules.military
                         //note = radTextBoxNotes.Text;
                     }
 
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, Convert.ToInt32(hfCriteriaId.Value));
 
                     if (result == -1)
                     {
