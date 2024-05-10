@@ -840,7 +840,7 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> " + hfVeteranID.Value + " AND  [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> @VeteranID AND [Email] = @Email AND [CollegeID] = @CollegeID";
             }
             else
             {
@@ -848,28 +848,29 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = @Email AND [CollegeID] = @CollegeID";
             }
 
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
-                connection.Open();
+                // Adding parameters to SqlCommand object
+                command.Parameters.AddWithValue("@Email", email);
+                command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                if (update)
+                {
+                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                }
 
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
-                if (reader.HasRows)
-                {
-                    result = true;
-                }
-                else
-                {
-                    result = false;
-                }
+                result = reader.HasRows; // Directly assigning the result of HasRows
                 reader.Close();
             }
             return result;
         }
+
         private bool ExistName(string firstName, string lastName, bool update)
         {
             bool result = false;
@@ -880,36 +881,35 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> " + hfVeteranID.Value + " AND TRIM([FirstName]) = '" + firstName + "' \n" +
-                        "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> @VeteranID AND TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
             }
             else
             {
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = '" + firstName + "' \n" +
-                        "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
             }
-
-
 
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
-                connection.Open();
+                // Add parameters
+                command.Parameters.AddWithValue("@FirstName", firstName);
+                command.Parameters.AddWithValue("@LastName", lastName);
+                command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
 
+                if (update)
+                {
+                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                }
+
+                connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
 
-                if (reader.HasRows)
-                {
-                    result = true;
-                }
-                else
-                {
-                    result = false;
-                }
+                result = reader.HasRows;
                 reader.Close();
             }
             return result;
         }
+
         #endregion
 
         #region UPLOAD DOCUMENTS
