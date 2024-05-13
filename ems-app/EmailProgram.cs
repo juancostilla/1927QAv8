@@ -253,20 +253,34 @@ namespace ems_app
                     command.Parameters.AddWithValue("CollegeID", college_ID);
                     command.Parameters.AddWithValue("Domain", val_domain);
                     SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    result = reader.GetInt32(reader.GetOrdinal("RESULT"));
 
-                    if (result == 1)
+                    if (reader.HasRows)
                     {
-                        CreateArticulationLog(college_ID);
-                        emails++;
+                        reader.Read();
+                        int ordinal = reader.GetOrdinal("RESULT");
+                        if (!reader.IsDBNull(ordinal))
+                        {
+                            result = reader.GetInt32(ordinal);
+                            if (result == 1)
+                            {
+                                CreateArticulationLog(college_ID);
+                                emails++;
+                            }
+                            else
+                            {
+                                emails = -1;
+                            }
+                        }
+                        else
+                        {
+                            emails = -1;
+                        }
                     }
-                    else
-                    {
+                    else {
                         emails = -1;
+
                     }
                 }
-
                 finally
                 {
                     connection.Close();
