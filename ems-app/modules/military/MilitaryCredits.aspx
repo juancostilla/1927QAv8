@@ -95,7 +95,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-9">
-                    <h2 class="section-header p-3 text-center">Student Information</h2>
+                    <h2 class="section-header p-2 text-center">Student Information</h2>
                 </div>
                 <div class="col-3 d-flex justify-content-end align-items-center gap-2">
                     <div class="btn btn-primary" onclick="ShowModalEmail()"><i class="fa fa-envelope-o" aria-hidden="true"></i> Email</div>
