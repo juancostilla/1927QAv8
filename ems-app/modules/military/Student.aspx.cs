@@ -109,11 +109,14 @@ namespace ems_app.modules.military
                     DataRow dr = dt.Rows[0];
                     if (dt.Rows[0].ItemArray[0].ToString().Trim() == "1")
                     {
+                        hfCPLDoc.Value = "1";
                         divCPLDoc.Style.Add("color", "green");
                         divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
                     }
                     else
                     {
+
+                        hfCPLDoc.Value = "0";
                         // Needs further review
                         if (dt.Rows[0].ItemArray[17].ToString() == "True")
                         {
@@ -122,6 +125,7 @@ namespace ems_app.modules.military
                         } else {
 
                             if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+
                             {
                                 //Is Invalid PDF
                                 if (dt.Rows[0].ItemArray[16].ToString() == "False")
@@ -134,9 +138,12 @@ namespace ems_app.modules.military
                             {
                                 divCPLDoc.Style.Remove("color");
                                 divCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                                divCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                            }
                             }
                         }
                     }
+
 
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
 
@@ -2949,6 +2956,12 @@ namespace ems_app.modules.military
                         {
                             var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        } else
+                        {
+                            UpdateStudentStatus(1, 1);
+                            hfCPLDoc.Value = "1";
+                            divCPLDoc.Style.Add("color", "green");
+                            CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
                         }
                     }
                     else
