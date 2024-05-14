@@ -355,9 +355,8 @@
                                         <div class="col-12" style="display: flex; align-items: center; justify-content: start;">
                                             <telerik:RadLabel ID="RadLabel13" runat="server" Font-Size="Small" Font-Bold="true" Text="Add Credit Recommendations based on Course Titles"></telerik:RadLabel>
                                             &nbsp;&nbsp;
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="950px" AppendDataBoundItems="true" EmptyMessage="Please enter keyword to select course(s) (Multiple courses can be selected)." ToolTip="Search for a college course you wish to select. " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Disabled" CheckBoxes="true" CheckedItemsTexts="FitInInput" BackColor="LightYellow">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="950px" AppendDataBoundItems="true" EmptyMessage="Please enter keyword to select course(s) (Multiple courses can be selected)." ToolTip="Search for a college course you wish to select. " runat="server" MarkFirstMatch="false" Filter="Contains" DropDownAutoWidth="Disabled" CheckBoxes="true" CheckedItemsTexts="FitInInput" BackColor="LightYellow" ClientIDMode="Static">
                                 <Items>
-                                    <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
                             </telerik:RadComboBox>
                                             <asp:RequiredFieldValidator ID="rfCourse" runat="server" ControlToValidate="rcbCourses" Display="Dynamic" ValidationGroup="AddCourses" ForeColor="Red"></asp:RequiredFieldValidator>
@@ -1006,6 +1005,23 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+        function pageLoad() {
+        var comboBox = $find("<%= rcbCourses.ClientID %>");
+        if (comboBox) {
+            // Override the handleKeyPress function of RadComboBox
+            var originalKeyPress = comboBox._onKeyPress;
+            comboBox._onKeyPress = function (e) {
+                // Check if the pressed key is the spacebar
+                if (e.keyCode === 32 && comboBox.get_inputDomElement() === document.activeElement) {
+                    e.preventDefault(); // Prevent the default action
+                    e.stopPropagation(); // Stop the event from propagating further
+                    return false; // Stop the key event handling
+                }
+                // Call the original key press function for other keys
+                return originalKeyPress.apply(this, arguments);
+            };
+        }
+    }
         function closeCurrentTab() {
             const currentWindow = window.open('', '_self');
             currentWindow.close();
