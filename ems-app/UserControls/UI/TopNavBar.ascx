@@ -45,7 +45,7 @@
             </li>
         </ul>
     </div>
-    <asp:Label ID="lblUserName" runat="server" CssClass="roleName" Text=""></asp:Label>
+    <asp:Label ID="lblUserName" runat="server" CssClass="roleName" Text="" ClientIDMode="Static"></asp:Label>
     <asp:Label Visible="false" ID="lblRoleName" CssClass="roleName white-icon" runat="server" Text=""></asp:Label>
 </div>
 
