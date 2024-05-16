@@ -969,15 +969,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramRequirements;
 
         /// <summary>
-        /// Control rbBack.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbBack;
-
-        /// <summary>
         /// Control pnlMessage.
         /// </summary>
         /// <remarks>

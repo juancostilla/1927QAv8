@@ -195,7 +195,10 @@ namespace ems_app.modules.settings
                     HandleException(ex);
                 }
             }
-            
+            if (activeStepIndex == 3)
+            {
+                Response.Redirect(Request.RawUrl);
+            }
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
             
         }

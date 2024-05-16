@@ -63,6 +63,25 @@ namespace ems_app.modules.notifications
             return myDataTable;
         }
 
+        private string GetSecondaryRole(int userid, int mess_id)
+        {
+            string result = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id})", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = reader["roleid"].ToString() + "|" + (string)reader["rolename"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -73,10 +92,25 @@ namespace ems_app.modules.notifications
             string ActionTaken = Decrypt(Request["ActionTaken"]);
             string Criteria = Decrypt(Request["Criteria"]);
 
-
-
             if (!IsPostBack)
             {
+                var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
+                var parts = user_data.Split('|');
+                int roleId = Convert.ToInt32(parts[0]);
+                string rolename = (string)parts[1];
+
+                Session["RoleID"] = roleId;
+                Session["RoleName"] = rolename;
+
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+                {
+                    Session["reviewArticulations"] = "true";
+                }
+                else
+                {
+                    Session["reviewArticulations"] = "false";
+                }
+
                 var authUser = norco_db.ValidateUser(Decrypt(Request["AceID"]), Decrypt(Request["TeamRevd"]));
                 if (authUser.Count() != 0)
                 {
@@ -89,8 +123,11 @@ namespace ems_app.modules.notifications
                         Session["UserName"] = p.UserName;
                         Session["CollegeID"] = p.CollegeID;
                         Session["College"] = p.College;
-                        Session["RoleID"] = p.RoleID;
-                        Session["RoleName"] = p.RoleName;
+                        //Session["RoleID"] = p.RoleID;
+                        //Session["RoleName"] = p.RoleName;
+                        Session["RoleID"] = roleId;
+                        Session["RoleName"] = rolename;
+
                         Session["StyleSheet"] = p.StyleSheet;
                         Session["isAdministrator"] = p.isAdministrator;
                         Session["reviewArticulations"] = p.reviewArticulations;
@@ -111,6 +148,8 @@ namespace ems_app.modules.notifications
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_number").Display = true;
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_title").Display = true;
                 //}
+
+
                 DataTable messages = GetMessage(Convert.ToInt32(Decrypt(Request["MessageID"])));
                 if (messages != null)
                 {
@@ -137,7 +176,8 @@ namespace ems_app.modules.notifications
                         foreach (DataRow row in user.Rows)
                         {
                             hvUserName.Value = row["UserName"].ToString();
-                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), Convert.ToInt32(row["RoleID"].ToString())).ToString();
+                            var codRol = Convert.ToInt32(row["RoleID"].ToString());
+                            hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(row["CollegeID"].ToString()), roleId).ToString();
                             hvCollegeID.Value = row["CollegeID"].ToString();
                         }
                     }
@@ -178,11 +218,11 @@ namespace ems_app.modules.notifications
 
             }
             rgFacultyReviewArticulations.DataBind();
-            int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
-            if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
-            {
-                rbAction.Enabled = false;
-            }
+            //int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
+            //if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
+            //{
+            //    rbAction.Enabled = false;
+            //}
         }
 
         protected void rgFacultyReviewArticulations_ItemCommand(object sender, GridCommandEventArgs e)
@@ -251,18 +291,37 @@ namespace ems_app.modules.notifications
                 DisplayMessage(true, ex.ToString());
             }
         }
-
         protected void rgFacultyReviewArticulations_ItemDataBound(object sender, GridItemEventArgs e)
         {
             lblMessages.InnerHtml = "<i class='fa fa-exclamation - triangle' aria-hidden='true'></i> ";
             lblMessages.InnerHtml = string.Concat(lblMessages.InnerHtml, string.Format("Note: the disabled (grey out) articulations require no action because they are either notifications only or you already took action", hfActionTaken.Value));
              var is_disable = false;
 
+            if (e.Item is GridHeaderItem)
+            {
+                GridHeaderItem item = (GridHeaderItem)e.Item;
+                TableCell cell = item["ClientSelectColumn"];
+                cell.CssClass = "MyCssClass";
+            }
+
             RadGrid grid = (RadGrid)sender;
+
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem dataItem = (GridDataItem)e.Item;
+                CheckBox checkBox = (CheckBox)dataItem["ClientSelectColumn"].Controls[0];
+                //checkBox.Enabled = false;
+                if (checkBox != null)
+                {
+                    checkBox.Enabled = false;
+                }
+            }
+
             if (e.Item is GridDataItem && grid.ID == "rgFacultyReviewArticulations")
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
                 var articulation_stage = dataBoundItem["ArticulationStage"].Text;
+                var exhibitID = dataBoundItem["ExhibitID"].Text;
                 var course_exist = dataBoundItem["CourseExists"].Text;
                 var articulation_exist = dataBoundItem["ArticulationExists"].Text;
                 HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
@@ -271,8 +330,10 @@ namespace ems_app.modules.notifications
 
                 string textTitle = dataBoundItem["Title"].Text;
                 string textTitleRep = textTitle.Replace('\'', ' ');
+                string Criteria = Decrypt(Request["Criteria"]);
 
-                hp.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}',' {textTitleRep} ')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo({exhibitID}, '{Criteria}')";
+
                 hp.Text = dataBoundItem["Title"].Text;
                 //hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";
 

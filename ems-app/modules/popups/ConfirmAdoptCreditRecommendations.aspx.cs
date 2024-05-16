@@ -107,8 +107,7 @@ namespace ems_app.modules.popups
                     }
 
                     //NOTIFY
-                    Dictionary<int, int> arts = (from x in articulations
-                                                 select x).Distinct().ToDictionary(x => x, x => x);
+                    Dictionary<int, int> arts = (from x in articulations select x).Distinct().ToDictionary(x => x, x => x);
                     Session["articulationList"] = arts;
                     Session["stageID"] = Convert.ToInt32(rcbStages.SelectedValue);
                     NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), Convert.ToInt32(rcbStages.SelectedValue), 1000, 700);

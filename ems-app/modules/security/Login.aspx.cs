@@ -133,7 +133,7 @@ namespace ems_app.modules.users
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
                     var _subject = "Recover your password";
                     var _body = GetUser(rtbUsername.Text);
-                    var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
+                    var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _to = rtbUsername.Text;
                     var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _isBodyHtml = true;

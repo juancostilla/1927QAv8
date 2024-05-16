@@ -339,7 +339,16 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPassword;
 
         /// <summary>
-        /// rchkAutomaticNotification control.
+        /// Control rbResetPassword.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbResetPassword;
+
+        /// <summary>
+        /// Control rchkAutomaticNotification.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.

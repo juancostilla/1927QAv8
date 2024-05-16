@@ -148,6 +148,7 @@ order by college"></asp:SqlDataSource>--%>
         <asp:SqlDataSource ID="sqlExhibitSource" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from [ACEExhibitSource] where CPLSource = 1"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlCPLType" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT * FROM [CPLType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitStatus] ORDER BY RowOrder"></asp:SqlDataSource>
+        <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
@@ -198,6 +199,25 @@ order by college"></asp:SqlDataSource>--%>
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
+                    <telerik:GridDropDownColumn DataSourceID="sqlView" ListTextField="ViewDesc" ListValueField="ViewDesc" UniqueName="ViewDesc" SortExpression="ViewDesc" HeaderText="View" DataField="ViewDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                        <FilterTemplate>
+                            <telerik:RadComboBox ID="RadComboBoxView" DataSourceID="sqlView" DataTextField="ViewDesc"
+                                DataValueField="ViewDesc" Height="100px" Width="100px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("ViewDesc").CurrentFilterValue %>'
+                                runat="server" OnClientSelectedIndexChanged="ViewIndexChanged" DropDownAutoWidth="Enabled">
+                                <Items>
+                                    <telerik:RadComboBoxItem Text="All" />
+                                </Items>
+                            </telerik:RadComboBox>
+                            <telerik:RadScriptBlock ID="rsView" runat="server">
+                                <script type="text/javascript">
+                                    function ViewIndexChanged(sender, args) {
+                                        var tableView = $find("<%# ((GridItem)Container).OwnerTableView.ClientID %>");
+                                        tableView.filter("ViewDesc", args.get_item().get_value(), "EqualTo");
+                                    }
+                                </script>
+                            </telerik:RadScriptBlock>
+                        </FilterTemplate>
+                    </telerik:GridDropDownColumn>                    
                     <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="110px" EmptyDataText="">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn SortExpression="AceID" HeaderText="MAP ID" DataField="AceID" UniqueName="AceID" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="110px">

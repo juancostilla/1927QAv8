@@ -39,6 +39,7 @@ namespace ems_app
             try
             {
 
+                int id_order_role = GetOrderStage(stageIDstageToUserID);
                 string sqlColleges = $"select count(*) as totalrows from LookupColleges where CollegeID = {college_ID} AND AllowEmailFacultyNotification = 1";
 
                 using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
@@ -52,7 +53,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru ON u2.RoleID = ru.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND S2.[Order] = {id_order_role}  cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'  UNION ALL SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru2 ON u2.RoleID = ru2.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId AND S2.[Order] = 4 WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] = {id_order_role} AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) AND m.Articulations = '{articulations}'";
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -69,7 +70,6 @@ namespace ems_app
                             int yy = 0;
                             int order_role = 0;
                             List<int> messageIds = new List<int>();
-                            string userEmail = "";
 
                             if (readerMain.HasRows)
                             {
@@ -84,7 +84,7 @@ namespace ems_app
 
                                     if ((string)readerMain["Subjects"] != "")
                                     {
-                                        subject_txt_0 = $"You are listed as the designated discipline expert for <b>{subject_txt}</b>.";
+                                        subject_txt_0 = $"";
                                     }
 
                                     string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
@@ -95,30 +95,25 @@ namespace ems_app
                                     SqlDataReader reader11 = command__.ExecuteReader();
                                     if (reader11.HasRows)
                                     {
-                                        order_role = (int)reader11["Order"];
                                         while (reader11.Read())
                                         {
+                                            order_role = (int)reader11["Order"];
                                             if (!tookAction)
                                             {
                                                 if (order_role != 1)
                                                 {
-                                                    if (order_role == 2)
-                                                    {
-                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                                     $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
-                                                                     $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-                                                    }
+                                                    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
+                                                                    $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
+                                                                    $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
 
-                                                    if (order_role == 3)
-                                                    {
-                                                        html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                                     $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
-                                                                     $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-                                                    }
+                                                    //if (order_role == 3)
+                                                    //{
+                                                    //    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" + $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" + $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
+                                                    //}
                                                 }
                                                 else
                                                 {
-                                                    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                                    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
                                                                  $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
                                                                  $"<p style='color:#000;'>View updates below:</p></div>";
                                                 }
@@ -128,7 +123,7 @@ namespace ems_app
                                                 {
                                                     connection.Open();
                                                     string sql2 = "";
-                                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]}  AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
+                                                    sql2 = $"SELECT m.[Subject], m.CriteriaPackageID, isnull(cp.Criteria,'') Criteria, m.ToUserID, M.MessageID, m.ActionTaken, m.Articulations, m.Email, u2.UserName, u2.[Password], m.tookaction, m.body  FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId  WHERE u1.CollegeID = {college_ID} and M.ToUserID = {(int)readerMain["ToUserID"]}  AND (M.CriteriaPackageId <>0 OR M.CriteriaPackageId is not null) AND S2.[Order] = {order_role} AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
 
 
                                                     using (SqlCommand command = new SqlCommand(sql2, connection))
@@ -181,9 +176,8 @@ namespace ems_app
                                                 msg.Body = html_body;
                                                 msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                                 //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                                //msg.To.Add((string)readerMain["Email"]);
-                                                //msg.To.Add(userEmail);
-                                                msg.To.Add("pedro.bernal@theinfotechpartners.com");
+                                                msg.To.Add((string)readerMain["Email"]);
+                                                //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
 
                                                 try
@@ -273,7 +267,7 @@ namespace ems_app
 
                     if (numrows == 1)
                     {
-                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order] FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+                        string sql = $"SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru ON u2.RoleID = ru.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND S2.[Order] <> 4 AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date) UNION ALL SELECT DISTINCT M.ToUserID, CONCAT(s.RoleName, ' ', u1.FirstName,' ',u1.LastName) AS 'FromUser', CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', ISNULL(STUFF((SELECT ',' + Subject FROM (select s.SubjectName as 'Subject' FROM UserSubjects us LEFT OUTER JOIN tblSubjects s ON us.SubjectID = s.subject_id WHERE us.UserID = m.ToUserID) usr  FOR XML PATH('') ), 1, 1, ''),'')  as 'Subjects', m.Email, m.tookaction, S2.[Order], (select RoleName from tblusers u inner join roles r ON u.RoleID = r.RoleID where u.UserID = M.ToUserID) as 'rolename', (select RoleName from ROLES where RoleID = m.ToRoleID) as 'ToUserRole' FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID JOIN ROLES_USER ru2 ON u2.RoleID = ru2.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId AND S2.[Order] = 4 WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
 
                         using (SqlConnection connectionMain = new SqlConnection(dbConnection))
                         {
@@ -304,30 +298,27 @@ namespace ems_app
 
                                     if ((string)readerMain["Subjects"] != "")
                                     {
-                                        subject_txt_0 = $"You are listed as the designated discipline expert for <b>{subject_txt}</b>.";
+                                        subject_txt_0 = $"";
                                     }
 
                                     if (!tookAction)
                                     {
                                         if (order_role != 1)
                                         {
-                                            if (order_role == 2)
-                                            {
-                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                             $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
-                                                             $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-                                            }
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
+             $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.{subject_txt_0}</p>" +
+             $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
 
-                                            if (order_role == 3)
-                                            {
-                                                html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
-                                                             $"<p style='color:#000;'>The articulation recommendations below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
-                                                             $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
-                                            }
+                                            //if (order_role == 3)
+                                            //{
+                                            //    html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["RoleName"]})</p>" +
+                                            //                 $"<p style='color:#000;'>The articulation recommendation(s) below were submitted for your consideration by {(string)readerMain["FromUser"]}.</p>" +
+                                            //                 $"<p style='color:#000;'>Please determine if the course matches the credit recommendation(s) listed within the exhibit(s).</p></div>";
+                                            //}
                                         }
                                         else
                                         {
-                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]},</p>" +
+                                            html_body += $"<div style='color:#000;'><p>Dear {(string)readerMain["ToUser"]}, ({(string)readerMain["ToUserRole"]})</p>" +
                                                          $"<p style='color:#000;'>There has been action taken on your MAP platform.</p>" +
                                                          $"<p style='color:#000;'>View updates below:</p></div>";
                                         }
@@ -497,6 +488,28 @@ namespace ems_app
             conn.Close();
         }
 
+        private static int GetOrderStage(int stageIDstageToUserID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["Order"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
+
         public static void SetIsSentMessage(int msgid)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -656,11 +669,9 @@ namespace ems_app
                         //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
                         ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='width:80px;{style_button}'>View Details</a></td>";
 
-                        //ArticulationList += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<textarea name='txtMsgRecipient' id='txtMsgRecipient' readonly disabled style='color: #000; border: none; width: 300px; resize: none !important; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;' rows='4'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</textarea>" + $"</td></tr>";
-                        
+                       
                         ArticulationList += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<div style='color: #000; border: none; width: 300px;'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</div>" + $"</td></tr>";
 
-                        //ArticulationList += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px; color: #2233AA; background-color: #CCC; width: 200px; pointer-events: none; user-select: none;' value='{msgrecipient.Replace("<br />", " ")}' readonly disabled></td></tr>";
                         ArticulationList += "</tbody></table>";
 
                         

@@ -64,13 +64,36 @@
     </asp:SqlDataSource>--%>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
-    <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false">
+        <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirm" runat="server" Text="OK" OnClick="btnConfirm_Click"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="btnCancelConfirm" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirm" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
         <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
         <asp:HiddenField ID="hfLearningMode" runat="server" Value="" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
+         <asp:HiddenField ID="hfStudentID" runat="server" />
         <div class="row text-center">
             <h2 class="d-block w-100"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
@@ -181,7 +204,7 @@
         <br />
         <!-- BATCH UPLOAD -->
         <div class="row" style="margin-top:20px; padding-left:15px !important;">
-            <telerik:RadButton RenderMode="Lightweight" runat="server" Visible="false" Width="200px" ID="rbScanJST" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
+            <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbScanJST" Visible="false" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
         </div>
         <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
         UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat WHERE [ID] = @id">
@@ -246,7 +269,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     <ToggleStateOff Text="No" Value="false" />
                 </ToggleStates>
             </telerik:RadSwitch>  
-            <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="Uploaded">
+            <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="CPL Docs">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
                     <ToggleStates>
@@ -382,8 +405,6 @@ SA:  Standarized Assessment	" >
                         </telerik:RadComboBox>
                        </FilterTemplate>
                    </telerik:GridTemplateColumn>
-                    <telerik:GridCheckBoxColumn UniqueName="PotentialStudent" HeaderStyle-Font-Bold="true" HeaderText="Potential Student" HeaderStyle-Width="80px" DataField="PotentialStudent" AllowSorting="true" AllowFiltering="true" CurrentFilterFunction="EqualTo" AutoPostBackOnFilter="true" HeaderTooltip="Potential Students are those that searched for credit within the public MAP Search Tool. Once a student ID is applied, 'Potential' status will be removed." Visible="false"  EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
-                    </telerik:GridCheckBoxColumn>
                     <telerik:GridNumericColumn DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
@@ -421,13 +442,16 @@ SA:  Standarized Assessment	" >
                        <ItemTemplate>
                            <asp:Label ID="lblDocUpload" runat="server" Text='<%# Convert.ToBoolean(Eval("DocUpload")) ? (Convert.ToBoolean(Eval("NeedsFurtherReview")) ? "Review" : "Yes") : "No" %>'></asp:Label>
                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>                    
-                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="Uploaded" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    </telerik:GridTemplateColumn>  
+                    <telerik:GridBoundColumn DataField="CPLDoc" UniqueName="CPLDoc" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>              
+                    <telerik:GridBoundColumn DataField="NeedsFurtherReview" UniqueName="NeedsFurtherReview" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="IsValidPDFFormat" UniqueName="IsValidPDFFormat" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
+                    </telerik:GridBoundColumn>                     
+                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="true" AllowFiltering="false" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
-                            <div id="divDocUpload" runat="server">
-                                <i aria-hidden="true" style="font-size: 2em;"></i>
-                                <%--<i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;"></i>--%>
-                            </div>
+                            <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" > <i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em;color:#455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false"/>
@@ -544,6 +568,10 @@ SA:  Standarized Assessment	" >
                 args.set_enableAjax(false);
                 document.forms[0].target = "_blank";
             }
+        }
+        function CancelModalConfirm() {
+            var wnd = $find("<%= modalConfirm.ClientID %>");
+            wnd.close();
         }
     </script>
 </asp:Content>

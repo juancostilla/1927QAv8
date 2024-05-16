@@ -138,7 +138,7 @@
                                 </telerik:GridDateTimeColumn>
                                 <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="10px"   EnableHeaderContextMenu="false" >
                                 </telerik:GridBoundColumn>
-                                                                <telerik:GridBoundColumn SortExpression="SelectedCriteria" DataField="SelectedCriteria" UniqueName="SelectedCriteria" Display="false">
+                                <telerik:GridBoundColumn SortExpression="SelectedCriteria" DataField="SelectedCriteria" UniqueName="SelectedCriteria" Display="false">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                                 </telerik:GridBoundColumn>

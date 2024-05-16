@@ -92,6 +92,28 @@ namespace ems_app.modules.military
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 switch (e.CommandArgument)
                 {
+                    case "CPLDoc":
+                        if (HaveVeteranDocs(Convert.ToInt32(itemDetail["id"].Text)))
+                        {
+                            if (itemDetail["CPLDoc"].Text == "True")
+                            {
+                                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            }
+                            else
+                            {
+                                if ((itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False") && itemDetail["CPLDoc"].Text == "False")
+                                {
+                                    hfStudentID.Value = itemDetail["id"].Text;
+                                    var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                        }
+                        break;
                     case "EdPlan":
                         UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(),"2", itemDetail["EdPlan"].Text=="True"?"0":"1", itemDetail["id"].Text);
                         break;
@@ -125,7 +147,7 @@ namespace ems_app.modules.military
         {
 
             //for each veteranID
-            var dt = GlobalUtil.GetDataTable("SELECT id FROM Veteran order by id");
+            var dt = GlobalUtil.GetDataTable("SELECT Veteran.id FROM Veteran inner join VeteranDocuments vd on vd.VeteranID = Veteran.id order by Veteran.id");
             if (dt.Rows.Count > 0)
             {
                 for (int i = 0; i < dt.Rows.Count; i++)
@@ -137,7 +159,7 @@ namespace ems_app.modules.military
                         new SqlParameter("@VeteranID", VeteranID)
                     };
 
-                    var dt2 = GlobalUtil.GetDataTableWithParameters("SELECT * FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' ORDER BY [id] DESC", CommandType.Text, parameters);
+                    var dt2 = GlobalUtil.GetDataTableWithParameters("SELECT * FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' AND FileName not like '%EducationInformation.pdf' ORDER BY [id] DESC", CommandType.Text, parameters);
 
 
                     if (dt2.Rows.Count > 0)
@@ -150,28 +172,28 @@ namespace ems_app.modules.military
                         var valid = pdf.IsValidPDFFormatForScan(outStream);
                         switch (valid)
                         {
-                            case 0:
-                                //image file, update valid PDF flag in veteran document table = false
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
-                                    conn.Open();
+                            //case 0:
+                            //    //image file, update valid PDF flag in veteran document table = false
+                            //    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //    {
+                            //        SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
+                            //        conn.Open();
 
-                                    cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
-                                    cmd.ExecuteNonQuery();
-                                }
-                                break;
-                            case 1:
-                                //unreadable, update valid PDF flag in veteran document table = false
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
-                                    conn.Open();
+                            //        cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
+                            //        cmd.ExecuteNonQuery();
+                            //    }
+                            //    break;
+                            //case 1:
+                            //    //unreadable, update valid PDF flag in veteran document table = false
+                            //    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //    {
+                            //        SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 0 WHERE id = @VeteranDocumentID", conn);
+                            //        conn.Open();
 
-                                    cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
-                                    cmd.ExecuteNonQuery();
-                                }
-                                break;
+                            //        cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
+                            //        cmd.ExecuteNonQuery();
+                            //    }
+                            //    break;
                             case 2:
                                 //found SSN, update valid PDF flag in veteran document table = false
                                 //or multiple JST's in PDF(depending on scan)
@@ -184,7 +206,8 @@ namespace ems_app.modules.military
                                     cmd.ExecuteNonQuery();
                                 }
                                 break;
-                            case 3:
+                            case 0:
+                            case 1:
                                 //OK update valid PDF flag in veteran document table = true
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
@@ -357,8 +380,8 @@ namespace ems_app.modules.military
                                                             //stream.Read(fileByes, 0, fileByes.Length);
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate)" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate)", conn);
                                                                 conn.Open();
                                                                 cmd.Parameters.AddWithValue("@FileName", fileName);
                                                                 cmd.Parameters.AddWithValue("@FileDescription", fileName);
@@ -367,6 +390,8 @@ namespace ems_app.modules.military
                                                                 //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 1);
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 try
                                                                 {
@@ -413,8 +438,8 @@ namespace ems_app.modules.military
                                                             //stream.Read(fileByes, 0, fileByes.Length);
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field])" +
-                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field)", conn);
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate)" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate)", conn);
                                                                 cmd.Parameters.AddWithValue("@FileName", fileName);
                                                                 cmd.Parameters.AddWithValue("@FileDescription", fileName);
                                                                 cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
@@ -422,6 +447,8 @@ namespace ems_app.modules.military
                                                                 //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                                                                 cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
                                                                 cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
                                                                 try
                                                                 {
@@ -911,47 +938,50 @@ namespace ems_app.modules.military
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataItem = (GridDataItem)e.Item;
-                CheckBox chk = (CheckBox)dataItem["PotentialStudent"].Controls[0];
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
-                if (lk != null)
+                if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
-                    bool isPotentialStudent = dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase);
-                    lk.Visible = isPotentialStudent;
-                    if (!isPotentialStudent && dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
+                    lk.Visible = true;
+                }
+                else
+                {
+                    if (dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                     {
                         lk.Visible = true;
-                        lk.Style.Add("color","#c1c1c1 !important;");
+                        lk.Style.Add("color", "#c1c1c1 !important;");
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }
-                }      
-                HtmlControl divDocUpload = (HtmlControl)dataItem.FindControl("divDocUpload");
-                if (divDocUpload != null)
+                }
+                HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
+                if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
                 {
-                    if (((DataRowView)e.Item.DataItem)["DocUpload"].ToString() == "True")
+                    linkIconCPLDoc.Style.Add("color", "orange");
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                }
+                if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
+                {
+                    linkIconCPLDoc.Style.Add("color", "green");
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
+                }
+                else
+                {
+                    if (HaveVeteranDocs(Convert.ToInt32(((DataRowView)e.Item.DataItem)["id"])))
                     {
-                        if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
+
+                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                         {
-                            divDocUpload.Style.Add("color", "orange");
-                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "Needs further review");
+                            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
+                            linkIconCPLDoc.Style.Add("color", "orange");
+                            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
                         }
-                        else
-                        {
-                            divDocUpload.Style.Add("color", "green");
-                            divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            divDocUpload.Attributes.Add("title", "File uploaded successfully");
-                        }
-                    }
-                    else if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
-                    {
-                        divDocUpload.Style.Add("color", "orange");
-                        divDocUpload.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                        divDocUpload.Attributes.Add("title", "Warning: Please note that Student Credit Recommendations have been Successfully uploaded and saved. The student JST file was unable to be saved due to Personal Identification Information not being redacted or multiple veteran's information on the PDF.. ");
                     }
                     else
                     {
-                        divDocUpload.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        divDocUpload.Attributes.Add("title", "No file uploaded");
+                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                        linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
                     }
                 }
 
@@ -1391,7 +1421,40 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             }
             rgStudents.Rebind();
         }
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", hfStudentID.Value);
+            rgStudents.Rebind();
+        }
+        private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
+        {
+            string currentClasses = control.Attributes["class"];
 
+            if (!String.IsNullOrEmpty(currentClasses))
+            {
+                List<string> classList = currentClasses.Split(' ').ToList();
+                classList.Remove(classToRemove);
+                control.Attributes["class"] = String.Join(" ", classList);
+            }
+        }
+        private bool HaveVeteranDocs(int veteranID)
+        {
+            bool exists = false;
+            string queryString = "SELECT count(*) FROM VeteranDocuments" +
+              " WHERE VeteranID = @VeteranID ";
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
+
+                exists = (int)cmd.ExecuteScalar() > 0;
+            }
+
+            return exists;
+        }
 
     }
 }

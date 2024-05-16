@@ -316,8 +316,15 @@
                                     </div>
                                 </CommandItemTemplate>
                                 <Columns>
-                                    <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn">
+                                    <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" Display="false">
                                     </telerik:GridClientSelectColumn>
+
+                                    <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="">
+                                        <ItemTemplate>
+                                            <asp:CheckBox ID="mycheckbox" runat="server" Enabled="false" Checked="true" />
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+                                    <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false"></telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="CourseExists" UniqueName="CourseExists" Display="false"></telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ArticulationExists" UniqueName="ArticulationExists" Display="false"></telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ArticulationCollege" UniqueName="ArticulationCollege" HeaderText="College" HeaderStyle-Width="60px" FilterControlWidth="60px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="false" Visible="false">

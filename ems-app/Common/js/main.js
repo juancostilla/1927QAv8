@@ -118,21 +118,22 @@ function RowDblClick(sender, eventArgs) {
     oWindow.center();
     oWindow.set_visibleStatusbar(false);
 }
+function showExhitbit() { }
 
-function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStartDate, valEndDate, valTitle) {
+function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStartDate, valEndDate, valTitle, valCreditRecom) {
     if (valEntityType == "1") {
         if (valCriteria != "") {
             if (cellStartDate == null) {
-                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria), null);
+                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + '&creditRecomend=' + valCreditRecom, null);
             } else {
-                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate, null);
+                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate + '&creditRecomend=' + valCreditRecom, null);
             }
 
         } else {
             if (cellStartDate == null) {
-                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle), null);
+                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + '&creditRecomend=' + valCreditRecom, null);
             } else {
-                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate, null);
+                var oWindow = window.radopen("../popups/ShowACECourseDetail.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Title=" + escape(valTitle) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate + '&creditRecomend=' + valCreditRecom, null);
             }
         }
     }
@@ -141,15 +142,15 @@ function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStar
         var valOccupation = "";
         if (valCriteria != "") {
             if (cellStartDate == null) {
-                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria), null);
+                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + '&creditRecomend=' + valCreditRecom, null);
             } else {
-                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate, null);
+                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&AdvancedSearch=" + escape(valCriteria) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate + '&creditRecomend=' + valCreditRecom, null);
             }
         } else {
             if (cellStartDate == null) {
-                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle), null);
+                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + '&creditRecomend=' + valCreditRecom, null);
             } else {
-                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate, null);
+                var oWindow = window.radopen("../popups/ShowOccupation.aspx?AceID=" + valAceId + "&TeamRevd=" + valTeamRevd + "&Occupation=" + valOccupation + "&Title=" + escape(valTitle) + "&StartDate=" + cellStartDate + "&EndDate=" + valEndDate + '&creditRecomend=' + valCreditRecom, null);
             }
         }
     }
