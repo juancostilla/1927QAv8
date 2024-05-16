@@ -430,10 +430,10 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-12">
                                             <uc:CourseEdit runat="server" ID="ucCourseEdit"></uc:CourseEdit>
                                         </div>
-                                        <div class="col-4">
+                                        <div  style="display:none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCourses" OnFileUploaded="ducCourses_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -465,7 +465,7 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-12">
                                             <telerik:RadGrid ID="rgSLOs" runat="server" CellSpacing="-1" DataSourceID="sqlSLO" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
                                                 <ExportSettings IgnorePaging="true" ExportOnlyData="true">
@@ -494,7 +494,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div class="col-4">
+                                        <div style="display:none;">
                                             <uc:DataUploadChoice runat="server" ID="ducSLOs" OnFileUploaded="ducSLOs_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -526,7 +526,7 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-12">
                                             <telerik:RadGrid ID="rgCrossListed" runat="server" CellSpacing="-1" DataSourceID="sqlCrossListed" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
                                                 <ExportSettings IgnorePaging="true" ExportOnlyData="true">
@@ -565,7 +565,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div class="col-4">
+                                        <div style="display:none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCrossListed" OnFileUploaded="ducCrossListed_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -790,7 +790,7 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-12">
                                             <telerik:RadGrid ID="rgExistingArticulations" runat="server" CellSpacing="-1" DataSourceID="sqlExistingArticulations" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
                                                 <ExportSettings IgnorePaging="true" ExportOnlyData="true">
@@ -823,7 +823,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div class="col-4">
+                                        <div style="display:none;">
                                             <uc:DataUploadChoice runat="server" ID="ducExistingArticulations" OnFileUploaded="ducExistingArticulations_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -855,7 +855,7 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-12">
                                             <telerik:RadGrid ID="rgPrograms" runat="server" CellSpacing="-1" DataSourceID="sqlPrograms" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" OnBatchEditCommand="rgPrograms_BatchEditCommand">
                                                 <GroupingSettings CaseSensitive="false" />
                                                 <ExportSettings IgnorePaging="true" ExportOnlyData="true">
@@ -884,7 +884,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div class="col-4">
+                                        <div style="display:none;">
                                             <uc:DataUploadChoice runat="server" ID="ducPrograms" OnFileUploaded="ducPrograms_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
