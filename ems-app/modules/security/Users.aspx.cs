@@ -84,6 +84,7 @@ namespace ems_app.modules.security
             if (e.CommandName == "RowClick")
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
+                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
                 var userData = norco_db.GetUserDataByID(userID);
                 bool isFaculty = false;
@@ -103,6 +104,10 @@ namespace ems_app.modules.security
                     rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
                     rchkActive.Visible = true;
                     rchkActive.Checked = GetActive(p.UserID);
+                    if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
+                    {
+                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    }
                 }
                 pnlUserSubjects.Visible = false;
                 if (isFaculty)
@@ -113,10 +118,11 @@ namespace ems_app.modules.security
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
-
                 toggleUserRoles(userID);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
+                sqlRoles.DataBind();
+                rcbRoles.DataBind();
 
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
                 rtPassword.Enabled = (bool)Session["SuperUser"];
@@ -260,6 +266,7 @@ namespace ems_app.modules.security
         public void setNewUser()
         {
             ClearInputs();
+            sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
             rcbRoles.DataBind();
             rcbRoles.Focus();
             rbUpdate.Visible = false;

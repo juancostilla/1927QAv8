@@ -934,16 +934,17 @@ namespace ems_app.modules.military
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataItem = (GridDataItem)e.Item;
-                CheckBox chk = (CheckBox)dataItem["PotentialStudent"].Controls[0];
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
-                if (lk != null)
+                if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
-                    bool isPotentialStudent = dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase);
-                    lk.Visible = isPotentialStudent;
-                    if (!isPotentialStudent && dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
+                    lk.Visible = true;
+                }
+                else
+                {
+                    if (dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                     {
                         lk.Visible = true;
-                        lk.Style.Add("color","#c1c1c1 !important;");
+                        lk.Style.Add("color", "#c1c1c1 !important;");
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }
                 }

@@ -76,10 +76,11 @@
             <asp:ControlParameter Name="ShowDisabled" ControlID="hvShowDisabled" PropertyName="Value" Type="Boolean" DefaultValue="False" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ROLES] r WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID ORDER BY R.[RoleName]">
+    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+            <asp:Parameter Name="HideImplementation" Type="Boolean" DefaultValue="false" />
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from tblSubjects where college_id = @CollegeID order by subject">
@@ -315,7 +316,7 @@
                                             <Columns>
                                                 <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">
                                                 </telerik:GridBoundColumn>
-                                                <telerik:GridDropDownColumn DataField="RoleID" DataSourceID="sqlUserAvailableRoles" FilterControlAltText="Filter RoleID column" HeaderText="Role" UniqueName="RoleID" ListTextField="RoleName" ListValueField="RoleID" HeaderStyle-Font-Bold="true">
+                                        <telerik:GridDropDownColumn DataField="RoleID" DataSourceID="sqlRoles" FilterControlAltText="Filter RoleID column" HeaderText="Role" UniqueName="RoleID" ListTextField="RoleName" ListValueField="RoleID" HeaderStyle-Font-Bold="true">
                                                 </telerik:GridDropDownColumn>
                                                 <telerik:GridCheckBoxColumn UniqueName="DefaultRole" DataField="DefaultRole" HeaderText="Default Role" Display="false" DefaultInsertValue="false" ReadOnly="true">
                                                 </telerik:GridCheckBoxColumn>

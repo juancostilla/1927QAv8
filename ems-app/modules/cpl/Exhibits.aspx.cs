@@ -808,7 +808,6 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
-            SaveChanges();
         }
 
         
@@ -983,6 +982,7 @@ namespace ems_app.modules.cpl
                 string commandArgument = button.CommandArgument;
                 ClearCreateArticulationForm();
                 hfWorkflow.Value = "3";
+                UpdateRoleName();
                 switch (commandArgument)
                 {
                     case "Articulate":
@@ -1219,6 +1219,7 @@ namespace ems_app.modules.cpl
             }
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
+            UpdateRoleName();
         }
 
         protected void btnOverride_Click(object sender, EventArgs e)
@@ -1242,6 +1243,7 @@ namespace ems_app.modules.cpl
             }
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
+            UpdateRoleName();
         }
 
         protected void modalConfirm_PreRender(object sender, EventArgs e)
@@ -1264,6 +1266,7 @@ namespace ems_app.modules.cpl
             var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
+            UpdateRoleName();
             if (hfWorkflow.Value == "1" || hfSubWorkflow.Value == "1")
             {
                 var script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1274,6 +1277,12 @@ namespace ems_app.modules.cpl
                 var script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
+        }
+
+        private void UpdateRoleName()
+        {
+            string changeRole = $"document.getElementById('lblUserName').innerText = '{Session["FirstName"]} {Session["LastName"]} - {Session["RoleName"]}';";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "updateLabel", changeRole, true);
         }
     }
 }
