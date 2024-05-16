@@ -1097,9 +1097,9 @@
                                     <telerik:DropDownListItem Text="Articulate as Course" Value="2" />
                                     <telerik:DropDownListItem Text="Articulate as Area" Value="3" />
                                     <telerik:DropDownListItem Text="Articulate as Elective" Value="4" />
-                                    <telerik:DropDownListItem Text="Reverse Elective" Value="5" />
+                                    <telerik:DropDownListItem Text="Undo Elective" Value="5" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA) Selected CR" Value="6" />
-                                    <telerik:DropDownListItem Text="View Articulate" Value="7" />
+                                    <telerik:DropDownListItem Text="View Details" Value="7" />
                                     <telerik:DropDownListItem Text="Add/Edit Notes" Value="8" />
                                     <telerik:DropDownListItem Text="Make Applicable" Value="9" />
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />

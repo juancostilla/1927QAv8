@@ -25,6 +25,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using System.Net.NetworkInformation;
 using System.Net.Mail;
 using Telerik.ReportViewer.Html5.WebForms;
+using DocumentFormat.OpenXml.Office.CustomUI;
 
 namespace ems_app.modules.military
 {
@@ -1379,7 +1380,42 @@ namespace ems_app.modules.military
         #endregion
 
         #region ELIGIBLE CREDITS
-
+        private void FilterDropDownListItems(RadDropDownList dropdown, List<string> itemsToShow)
+        {
+            for (int i = dropdown.Items.Count - 1; i >= 0; i--)
+            {
+                if (!itemsToShow.Contains(dropdown.Items[i].Text))
+                {
+                    dropdown.Items.RemoveAt(i);
+                }
+            }
+        }
+        public int CountCommaSeparatedItems(string input)
+        {
+            if (string.IsNullOrEmpty(input) || !input.Contains(','))
+            {
+                return -1;  
+            }
+            var items = input.Split(',')
+                             .Select(s => s.Trim())  
+                             .Where(s => !string.IsNullOrEmpty(s))  
+                             .ToArray();
+            return items.Length;
+        }
+        public void ReplaceDropDownListItemText(Telerik.Web.UI.RadDropDownList dropdown, string searchText, string newText)
+        {
+            if (dropdown != null && !string.IsNullOrEmpty(searchText))
+            {
+                foreach (DropDownListItem item in dropdown.Items)
+                {
+                    if (item.Text.Equals(searchText, StringComparison.OrdinalIgnoreCase))
+                    {
+                        item.Text = newText;
+                        break; 
+                    }
+                }
+            }
+        }
         protected void rgMilitaryCredits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -1421,6 +1457,8 @@ namespace ems_app.modules.military
                         }
                     }
                 }
+
+                Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["outline_id"].Text != "0")
                 {
                     rlCreditRec.Visible = true;
@@ -1445,26 +1483,9 @@ namespace ems_app.modules.military
                         }
                     }
                 }
-
-                Telerik.Web.UI.RadDropDownList ddlAction = (Telerik.Web.UI.RadDropDownList)dataBoundItem.FindControl("ddlAction");
                 if (dataBoundItem["Elective"].Text == "1")
                 {
                     dataBoundItem.BackColor = Color.LightCyan;
-
-                    var item1 = ddlAction.FindItemByText("Not Applicable (NA)");
-                    var item2 = ddlAction.FindItemByText("Combine CRs");
-                    var item3 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
-                    var item4 = ddlAction.FindItemByText("Undo NA - Default Credit");
-                    var item5 = ddlAction.FindItemByText("Reverse Not Applicable (NA)");
-
-                    if (ddlAction != null)
-                    {
-                        ddlAction.Items.Remove(item1);
-						ddlAction.Items.Remove(item2);
-						ddlAction.Items.Remove(item3);
-						ddlAction.Items.Remove(item4);
-                        ddlAction.Items.Remove(item5);
-					}
                 }
                 else
                 {
@@ -1479,62 +1500,9 @@ namespace ems_app.modules.military
                     dataBoundItem.BackColor = Color.Honeydew;
                 }
 
-				// Removes all but the "Not Applicable (NA)" option. It is handling the scenario where DNA is true but we don't want "Undo NA - Default Credit" to appear.
-				if (dataBoundItem["CourseType"].Text == "&nbsp;" && dataBoundItem["DNA"].Text == "True")
-                {
-                    var RemoveddlActionItems = new List<string>
-                    {
-                        "Apply Credit",
-                        "Articulate as Course",
-                        "Articulate as Area",
-                        "Articulate as Elective",
-                        "Reverse Elective",
-                        "Not Applicable (NA) Selected CR",
-                        "View Articulate",
-                        "Add/Edit Notes",
-                        "Make Applicable",
-                        "Exclude Articulated Courses",
-                        "Combine CRs",
-                        "Default Credit Not Applicable (NA)",
-                        "Undo NA - Default Credit",
-                    };
-                    if (ddlAction != null)
-                    {
-                        foreach (var item in RemoveddlActionItems)
-                        {
-                            var itemToRemove = ddlAction.FindItemByText(item);
-                            ddlAction.Items.Remove(itemToRemove);
-                        }
-                    }
-                }
-
 				// Removes all but the "Undo NA - Default Credit" from the ddlAction dropdown menu and turns the icon into NA.
 				if (dataBoundItem["CourseType"].Text == "Defaul Area E Credit" && dataBoundItem["DNA"].Text == "True") 
                 {
-					var RemoveddlActionItems = new List<string>
-	                {
-		                "Apply Credit",
-		                "Articulate as Course",
-		                "Articulate as Area",
-		                "Articulate as Elective",
-		                "Reverse Elective",
-					    "Not Applicable (NA) Selected CR",
-					    "View Articulate",
-					    "Add/Edit Notes",
-					    "Make Applicable",
-					    "Exclude Articulated Courses",
-					    "Combine CRs",
-					    "Not Applicable (NA)",
-					    "Default Credit Not Applicable (NA)",
-				    };
-					if (ddlAction != null)
-					{
-						foreach (var item in RemoveddlActionItems)
-						{
-							var itemToRemove = ddlAction.FindItemByText(item);
-							ddlAction.Items.Remove(itemToRemove);
-						}
-					}
 
 					HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
 					HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1549,49 +1517,8 @@ namespace ems_app.modules.military
                         divNull.Style.Add("Display", "none");
 				}
 
-				if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
-				{
-					var item1 = ddlAction.FindItemByText("Make Applicable");
-					var item2 = ddlAction.FindItemByText("Combine CRs");
-                    var item3 = ddlAction.FindItemByText("Exclude Articulated Courses");
-					var item4 = ddlAction.FindItemByText("Not Applicable (NA)");
-                    var item5 = ddlAction.FindItemByText("Add/Edit Notes");
-				
-					if (ddlAction != null)
-					{
-						ddlAction.Items.Remove(item1);
-						ddlAction.Items.Remove(item2);
-						ddlAction.Items.Remove(item3);
-						ddlAction.Items.Remove(item4);
-						ddlAction.Items.Remove(item5);
-					}
-				}
-
 				if (dataBoundItem["DNA"].Text == "True")
                 {
-                    var RemoveddlActionItems = new List<string>
-                    {
-                        "Apply Credit",
-                        "Articulate as Course",
-                        "Articulate as Area",
-                        "Articulate as Elective",
-                        "Reverse Elective",
-						"Not Applicable (NA) Selected CR",
-						"View Articulate",
-						"Add/Edit Notes",
-						"Exclude Articulated Courses",
-						"Combine CRs",
-						"Default Credit Not Applicable (NA)",
-					};          
-                    if (ddlAction != null)
-                    {
-                        foreach (var item in RemoveddlActionItems)
-                        {
-                            var itemToRemove = ddlAction.FindItemByText(item);
-                            ddlAction.Items.Remove(itemToRemove);
-						}
-                    }
-
 
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1607,20 +1534,6 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    if (ddlAction != null && ddlAction.Items.Count > 9)
-                    {
-                        var RemoveddlActionItems = new List<string> 
-                        {
-							"Not Applicable (NA) Selected CR",
-							"Make Applicable",
-							"Undo NA - Default Credit",
-						};
-                        foreach(var item in RemoveddlActionItems)
-                        {
-                            var itemToRemove = ddlAction.FindItemByText(item);
-                            ddlAction.Items.Remove(itemToRemove);
-                        }                   
-                    }
                    
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
                     HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
@@ -1670,57 +1583,6 @@ namespace ems_app.modules.military
                     }
                 }
 
-
-                if (dataBoundItem["Course"].Text == "&nbsp;")
-                {
-                    var item1 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
-                    var item2 = ddlAction.FindItemByText("Undo NA - Default Credit");
-
-					if (ddlAction != null && ddlAction.Items.Count >= 7)
-                    {
-                        ddlAction.Items.Remove(ddlAction.Items[7]);
-						ddlAction.Items.Remove(item1);
-						ddlAction.Items.Remove(item2);
-					}
-                }
-
-                if (dataBoundItem["CourseType"].Text != "Elective credit")
-                {
-                    if (ddlAction != null && ddlAction.Items.Count >= 5)
-                    {
-                        //ddlAction.Items.Remove(ddlAction.Items[5]);
-                        var item = ddlAction.FindItemByText("Reverse Elective");
-                        if (item != null)
-                        {
-                            ddlAction.Items.Remove(item);
-                        }
-                    }
-                }
-                else
-                {
-                    if (dataBoundItem["Course"].Text == "&nbsp;")
-                    {
-
-                        ddlAction.Items.Remove(ddlAction.Items[6]);
-                        //ddlAction.Items.Remove(ddlAction.Items[5]);
-                        ddlAction.Items.Remove(ddlAction.Items[4]);
-                        ddlAction.Items.Remove(ddlAction.Items[3]);
-                        ddlAction.Items.Remove(ddlAction.Items[2]);
-                        ddlAction.Items.Remove(ddlAction.Items[1]);
-                    }
-
-                    else
-                    {
-                        if (ddlAction != null && ddlAction.Items.Count >= 6)
-                        {
-                            ddlAction.Items.Remove(ddlAction.Items[6]);
-                            ddlAction.Items.Remove(ddlAction.Items[4]);
-                            ddlAction.Items.Remove(ddlAction.Items[3]);
-                            ddlAction.Items.Remove(ddlAction.Items[2]);
-                        }
-                    }
-                }
-
                 if (((DataRowView)e.Item.DataItem)["Notes"].ToString() != "")
                 {
                     HtmlControl divNotes = (HtmlControl)dataBoundItem.FindControl("divNotes");
@@ -1733,75 +1595,95 @@ namespace ems_app.modules.military
                     HtmlControl divAceExhibit = (HtmlControl)dataBoundItem.FindControl("divAceExhibit");
                     if (divAceExhibit != null)
                         divAceExhibit.Style.Remove("Display");
-
                 }
-
-                if (ddlAction != null && ddlAction.Items.Count > 3)
+                if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
                 {
-                    ddlAction.Items.Remove(ddlAction.Items[1]);
-                }
-                if (dataBoundItem["AceID"].Text == "")
-                {
-                    if (ddlAction != null && ddlAction.Items.Count >= 5)
+                    if (dataBoundItem["DNA"].Text == "True")
                     {
-                        //ddlAction.Items.Remove(ddlAction.Items[5]);
-                        var item = ddlAction.FindItemByText("Reverse Elective");
-                        if (item != null)
-                        {
-                            ddlAction.Items.Remove(item);
-                        }
-                        ddlAction.Items.Remove(ddlAction.Items[3]);
-                        ddlAction.Items.Remove(ddlAction.Items[2]);
-                        ddlAction.Items.Remove(ddlAction.Items[1]);
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Not Applicable (NA)"
+                    };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                        ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                    } else
+                    {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Default Credit Not Applicable (NA)"
+                    };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
                     }
                 }
-
+                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
+                {
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
+                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                }
+                if (dataBoundItem["CourseType"].Text == "&nbsp;" && ( dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;") )
+                {
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Course",
+                        "Articulate as Area",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Combine CRs",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
+                }
+                if (dataBoundItem["CourseType"].Text == "Elective credit")
+                {
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Undo Elective",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
+                }
                 if (dataBoundItem["CourseType"].Text == "Area credit")
                 {
-                    var item1 = ddlAction.FindItemByText("Articulate as Course");
-					var item2 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
-					var item3 = ddlAction.FindItemByText("Undo NA - Default Credit");
-					if (ddlAction != null)
-                    {
-                        ddlAction.Items.Remove(item1);
-						ddlAction.Items.Remove(item2);
-						ddlAction.Items.Remove(item3);
-					}
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "View Details",
+                        "Articulate as Area",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
                 }
 
                 if (dataBoundItem["CourseType"].Text.Contains("Course credit"))
                 {
-                    var item1 = ddlAction.FindItemByText("Articulate as Area");
-					var item2 = ddlAction.FindItemByText("Default Credit Not Applicable (NA)");
-					var item3 = ddlAction.FindItemByText("Undo NA - Default Credit");
-					if (ddlAction != null)
+                    if (CountCommaSeparatedItems(dataBoundItem["Criteria"].Text) > 1)
                     {
-                        ddlAction.Items.Remove(item1);
-                        ddlAction.Items.Remove(item2);
-                        ddlAction.Items.Remove(item3);
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                    };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    } else {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "View Details",
+                        "Articulate as Course",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                        };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
                     }
+
                 }
-
-                //if (Convert.ToDouble(dataBoundItem["EligibleCredits"].Text) <= 0)
-                //{
-                //    var item = ddlAction.FindItemByText("Articulate as Course");
-                //    if (item != null)
-                //    {
-                //        ddlAction.Items.Remove(item);
-                //    }
-
-                //    var item2 = ddlAction.FindItemByText("Articulate as Area");
-                //    if (item2 != null)
-                //    {
-                //        ddlAction.Items.Remove(item2);
-                //    }
-
-                //    var item3 = ddlAction.FindItemByText("Articulate as Elective");
-                //    if (item3 != null)
-                //    {
-                //        ddlAction.Items.Remove(item3);
-                //    }
-                //}
 
                 if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
                 {
@@ -1809,16 +1691,6 @@ namespace ems_app.modules.military
                     if (item != null)
                     {
                         ddlAction.Items.Remove(item);
-                    }
-                }
-
-                // Add this block to remove the "View Articulate" option
-                if (ddlAction != null)
-                {
-                    var viewArticulateItem = ddlAction.FindItemByText("View Articulate");
-                    if (viewArticulateItem != null)
-                    {
-                        ddlAction.Items.Remove(viewArticulateItem);
                     }
                 }
 
