@@ -104,7 +104,7 @@
     </div>
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations test" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>

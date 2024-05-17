@@ -266,7 +266,7 @@ namespace ems_app.UserControls
                     }
                     if (command == "Adopt")
                     {
-                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1100, 650, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
+                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1100, 780, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
                         rgOtherCollegeArticulations.DataBind();
                     }
                 }
