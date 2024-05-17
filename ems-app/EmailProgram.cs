@@ -239,6 +239,23 @@ namespace ems_app
 
         public static int Send_Email_Notif(int college_ID)
         {
+
+            string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
+            string networkCredentialPassword = "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0=";
+            string emailHost = "usm105.siteground.biz";
+
+            var smtpClient = new SmtpClient(emailHost)
+            {
+                Port = 2525,
+                Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
+                EnableSsl = false,
+            };
+
+            MailMessage msg = new MailMessage();
+            msg.From = new MailAddress(systemNotificationEmail);
+            msg.IsBodyHtml = true;
+            List<int> messageIds = new List<int>();
+
             int result = 0;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
 
@@ -256,24 +273,48 @@ namespace ems_app
 
                     if (reader.HasRows)
                     {
-                        reader.Read();
-                        int ordinal = reader.GetOrdinal("RESULT");
-                        if (!reader.IsDBNull(ordinal))
+                        while (reader.Read())
                         {
-                            result = reader.GetInt32(ordinal);
-                            if (result == 1)
+                            int ordinal = reader.GetOrdinal("RESULT");
+                            if (!reader.IsDBNull(ordinal))
                             {
-                                CreateArticulationLog(college_ID);
-                                emails++;
+                                result = reader.GetInt32(ordinal);
+                                if (result == 1)
+                                {
+                                    msg.Body = (string)reader["txtHtml_bodyTable"];
+                                    msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
+                                    msg.To.Add((string)reader["useremail"]);
+                                    //msg.To.Add("pedro.bernal@theinfotechpartners.com");
+
+                                    try
+                                    {
+                                        smtpClient.Send(msg);
+                                        SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                        CreateArticulationLog(college_ID);
+                                        emails++;
+                                    }
+                                    catch (SmtpException ex)
+                                    {
+                                        emails = -1;
+                                    }
+
+                                    msg.Body = "";
+                                    msg.To.Clear();
+
+
+
+                                }
+                                else
+                                {
+                                    emails = -1;
+                                }
                             }
                             else
                             {
                                 emails = -1;
                             }
-                        }
-                        else
-                        {
-                            emails = -1;
+
                         }
                     }
                     else {
