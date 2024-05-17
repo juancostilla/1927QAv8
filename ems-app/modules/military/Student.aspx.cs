@@ -41,7 +41,7 @@ namespace ems_app.modules.military
                 togglePanels(false);
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
-                //radTextBoxNotes.Text = "";
+                radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -1961,6 +1961,7 @@ namespace ems_app.modules.military
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
                         hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                        hfCourseType.Value = item["CourseType"].Text;
                         rbcUnits.DataBind();
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -2703,12 +2704,12 @@ namespace ems_app.modules.military
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        //note = radTextBoxNotes.Text;
+                        note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
-                        //note = radTextBoxNotes.Text;
+                        note = radTextBoxNotes.Text;
                     }
 
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, Convert.ToInt32(hfCriteriaId.Value));
@@ -2726,7 +2727,7 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
+                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
                         rnElegibleCredits.Show();
                     }
                     rgMilitaryCredits.DataBind();
