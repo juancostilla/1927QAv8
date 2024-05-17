@@ -266,19 +266,19 @@ namespace ems_app.modules.notifications
                         switch (e.CommandName)
                         {
                             case "MoveForward":
-                                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             case "Return":
-                                NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             //case "Denied":
                             //    NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);
                             //    break;
                             case "Archive":
-                                NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             case "Adopt":
-                                ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 800, 600);
+                                ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 1000, 700);
                                 break;
                             default:
                                 break;
@@ -455,7 +455,7 @@ namespace ems_app.modules.notifications
                         break;
                     default:
                         //articulations.Add(id,0);
-                        NotifyPopup(e.Item.Value, user_stage_id.ToString(), user_name, user_id.ToString(), college_id.ToString(), 800, 600);
+                        NotifyPopup(e.Item.Value, user_stage_id.ToString(), user_name, user_id.ToString(), college_id.ToString(), 1000, 700);
                         break;
                 }
             }
@@ -593,17 +593,17 @@ namespace ems_app.modules.notifications
                 switch (DecryptDB(Request["Action"]))
                 {
                     case "Approve":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "Return":
-                        NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "Deny":
                         //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
-                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "View":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     default:
                         break;

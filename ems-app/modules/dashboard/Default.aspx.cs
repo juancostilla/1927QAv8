@@ -294,7 +294,7 @@ namespace ems_app
                                 NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Denied":
-                                NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);
+                                NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Archive":
                                 NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);

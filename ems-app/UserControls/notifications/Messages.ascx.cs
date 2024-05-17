@@ -475,7 +475,7 @@ namespace ems_app.UserControls.notifications
                         break;
                     default:
                         //articulations.Add(id,0);
-                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 800, 600, Convert.ToInt32(hvCriteriaPackageID.Value), hfSubject.Value, hfMessageID.Value);
+                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 1000, 700, Convert.ToInt32(hvCriteriaPackageID.Value), hfSubject.Value, hfMessageID.Value);
                         break;
                 }
             }

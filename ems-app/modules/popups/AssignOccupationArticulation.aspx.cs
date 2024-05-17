@@ -604,7 +604,7 @@ namespace ems_app.modules.popups
 
             articulations.Add(Convert.ToInt32(tbID.Text), 0);
             Session["articulationList"] = articulations;
-            NotifyPopup("MoveForward", Convert.ToInt32(hvUserStageID.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 600, 600);
+            NotifyPopup("MoveForward", Convert.ToInt32(hvUserStageID.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
 
         }
 

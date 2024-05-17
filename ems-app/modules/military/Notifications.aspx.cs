@@ -64,7 +64,7 @@ namespace ems_app.modules.military
                         }
                         Session["articulationList"] = articulations;
                         var url = String.Format("../popups/Notify.aspx?Action=Notify&UserStageID={0}&UserName={1}&UserID={2}&CollegeID={3}", hvUserStageID.Value, hvUserName.Value, hvUserID.Value, hvCollegeID.Value);
-                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 600, 600));
+                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1000, 700));
                     }
                 }
             }
