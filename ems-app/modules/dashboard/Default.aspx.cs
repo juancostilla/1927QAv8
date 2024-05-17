@@ -880,5 +880,14 @@ namespace ems_app
             return result;
         }
 
+        protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 720;
+        }
+
+        protected void sqlCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 720;
+        }
     }
 }
