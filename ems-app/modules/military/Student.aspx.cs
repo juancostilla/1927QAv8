@@ -41,7 +41,7 @@ namespace ems_app.modules.military
                 togglePanels(false);
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 hfUserID.Value = Session["UserID"].ToString();
-                radTextBoxNotes.Text = "";
+                //radTextBoxNotes.Text = "";
                 if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
                     hfVeteranID.Value = "";
@@ -848,7 +848,7 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> @VeteranID AND [Email] = @Email AND [CollegeID] = @CollegeID";
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> " + hfVeteranID.Value + " AND  [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
             else
             {
@@ -856,29 +856,28 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = @Email AND [CollegeID] = @CollegeID";
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
 
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
-                // Adding parameters to SqlCommand object
-                command.Parameters.AddWithValue("@Email", email);
-                command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-                if (update)
-                {
-                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                }
-
                 connection.Open();
+
                 SqlDataReader reader = command.ExecuteReader();
 
-                result = reader.HasRows; // Directly assigning the result of HasRows
+                if (reader.HasRows)
+                {
+                    result = true;
+                }
+                else
+                {
+                    result = false;
+                }
                 reader.Close();
             }
             return result;
         }
-
         private bool ExistName(string firstName, string lastName, bool update)
         {
             bool result = false;
@@ -889,35 +888,36 @@ namespace ems_app.modules.military
                 {
                     return false;
                 }
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> @VeteranID AND TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> " + hfVeteranID.Value + " AND TRIM([FirstName]) = '" + firstName + "' \n" +
+                        "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
             else
             {
-                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
+                query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = '" + firstName + "' \n" +
+                        "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
+
+
 
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand command = new SqlCommand(query, connection);
-                // Add parameters
-                command.Parameters.AddWithValue("@FirstName", firstName);
-                command.Parameters.AddWithValue("@LastName", lastName);
-                command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-
-                if (update)
-                {
-                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                }
-
                 connection.Open();
+
                 SqlDataReader reader = command.ExecuteReader();
 
-                result = reader.HasRows;
+                if (reader.HasRows)
+                {
+                    result = true;
+                }
+                else
+                {
+                    result = false;
+                }
                 reader.Close();
             }
             return result;
         }
-
         #endregion
 
         #region UPLOAD DOCUMENTS
@@ -1602,10 +1602,10 @@ namespace ems_app.modules.military
                     {
                         List<string> itemsToShow = new List<string> {
                         "ACTION",
-                        "Not Applicable (NA)"
+                        "Undo NA - Default Credit"
                     };
                         FilterDropDownListItems(ddlAction, itemsToShow);
-                        ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                        ReplaceDropDownListItemText(ddlAction, "Undo NA - Default Credit", "Undo NA");
                     } else
                     {
                         List<string> itemsToShow = new List<string> {
@@ -1961,7 +1961,6 @@ namespace ems_app.modules.military
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
                         hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
-                        hfCourseType.Value = item["CourseType"].Text;
                         rbcUnits.DataBind();
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -2704,12 +2703,12 @@ namespace ems_app.modules.military
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
+                        //note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        //note = radTextBoxNotes.Text;
                     }
 
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, Convert.ToInt32(hfCriteriaId.Value));
@@ -2727,7 +2726,7 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+                        rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
                         rnElegibleCredits.Show();
                     }
                     rgMilitaryCredits.DataBind();
