@@ -207,7 +207,7 @@ namespace ems_app.modules.military
                                 //OK update valid PDF flag in veteran document table = true
                                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
-                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 1, CPLDoc = 1 WHERE id = @VeteranDocumentID", conn);
+                                    SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET IsValidPdfFormat = 1 WHERE id = @VeteranDocumentID", conn);
                                     conn.Open();
 
                                     cmd.Parameters.Add("@VeteranDocumentID", SqlDbType.Int).Value = VeteranDocumentID;
@@ -760,7 +760,7 @@ namespace ems_app.modules.military
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-
+                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood.ToString();
                 sqlVeteran2.Update();
             }
             else
@@ -771,6 +771,7 @@ namespace ems_app.modules.military
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = veteran.LastName;
                 sqlVeteran.InsertParameters["Rank"].DefaultValue = veteran.Rank;
                 sqlVeteran.InsertParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
+                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood.ToString();
 
                 if (veteran.BirthDate != null)
                 {

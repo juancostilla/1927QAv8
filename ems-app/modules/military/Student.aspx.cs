@@ -1016,11 +1016,12 @@ namespace ems_app.modules.military
                                                     //update Veteran table IsValidPDF
                                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                     {
-                                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = 1 WHERE id = @VeteranID", conn);
+                                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = @CPLDoc WHERE id = @VeteranID", conn);
                                                         conn.Open();
 
                                                         cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
                                                         cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
+                                                        cmd.Parameters.AddWithValue("@CPLDoc", jstLooksGood);
                                                         cmd.ExecuteNonQuery();
                                                     }
 
