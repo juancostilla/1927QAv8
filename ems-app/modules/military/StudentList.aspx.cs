@@ -765,13 +765,12 @@ namespace ems_app.modules.military
             }
             else
             {
-                
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran.InsertParameters["FirstName"].DefaultValue = veteran.FirstName;
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = veteran.LastName;
                 sqlVeteran.InsertParameters["Rank"].DefaultValue = veteran.Rank;
                 sqlVeteran.InsertParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood.ToString();
+                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood?"1":"0";
 
                 if (veteran.BirthDate != null)
                 {
