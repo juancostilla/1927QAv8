@@ -26,6 +26,7 @@ using System.Net.NetworkInformation;
 using System.Net.Mail;
 using Telerik.ReportViewer.Html5.WebForms;
 using DocumentFormat.OpenXml.Office.CustomUI;
+using System.Security.Cryptography;
 
 namespace ems_app.modules.military
 {
@@ -59,7 +60,21 @@ namespace ems_app.modules.military
                 }
                 //hfRowColor.Value = Color.LightYellow.Name;
             }
+
+            // default custom validator for student information to visible; it will be hidden if page is manually being saved
+            cvStudentInformation.Visible = true;
         }
+
+        // this event will fire after the events for controls on the page have fired.
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            // #1253 - if the form has changes, and is not being manually saved, auto-save the student
+            if (hfHasChanges.Value == "1" && cvStudentInformation.Visible)
+            {
+                AutoSaveStudent();
+            }
+        }
+
         public void togglePanels(bool enable)
         {
             pnlStudentDocuments.Enabled = enable;
@@ -519,66 +534,29 @@ namespace ems_app.modules.military
             {
                 lblErrorID.Visible = false;
                 lblerrorEmail.Visible = false;
+                lblAutoSaveInfo.Text = "";
+                lblAutoSaveInfo.Visible = false;
+
+                // student inforamtion will be manually validated; hide custom validator error message (applies to auto-save)
+                cvStudentInformation.Visible = false;
 
                 //Validate if it's update or new veteran
-                bool updated = hfVeteranID.Value == "" ? false : true;
+                bool updated = !IsNewStudent();
 
-                if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+                if (ValidateStudentInformation())
                 {
-                    //if have email, validate exist in system
-                    if (txtEmail.Text == "")
+                    if (updated)
                     {
-                        RadWindowManager1.RadAlert("You must enter a email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                        Update();
                     }
                     else
                     {
-                        if (ExistEmail(txtEmail.Text.Trim(), updated))
-                        {
-                            lblerrorEmail.Visible = true;
-                        }
-                        else
-                        {
-                            if (hfExistVeteran.Value == "")
-                            {
-                                RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                hfExistVeteran.Value = "1";
-                            }
-                            else
-                            {
-                                if (updated)
-                                {
-                                    Update();
-                                }
-                                else
-                                {
-                                    Save();
-                                    SaveNotification("Student updated successfully<br><br>", false, true);
-                                }
-                            }
-                        }
+                        Save();
+                        SaveNotification("Student updated successfully<br><br>", false, true);
                     }
+                    hfHasChanges.Value = "0";
                 }
-                else
-                {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
 
-
-                    {
-                        lblerrorEmail.Visible = true;
-                    }
-                    else
-                    {
-                        if (updated)
-                        {
-                            Update();
-                        }
-                        else
-                        {
-                            Save();
-                            SaveNotification("Student updated successfully<br><br>", false, true);
-                        }
-                    }
-                }
                 rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
@@ -587,6 +565,120 @@ namespace ems_app.modules.military
                 lblError.Visible = true;
             }
         }
+
+        protected void cvStudentInformation_ServerValidate(object source, ServerValidateEventArgs args)
+        {
+            args.IsValid = ValidateStudentInformation(false);
+        }
+
+        private bool IsNewStudent()
+        {
+            if (hfVeteranID.Value == "")
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private bool ValidateStudentInformation(bool allowPopups = true)
+        {
+            bool validated = false;
+            string errorMessage = "Unable to save student information. ";
+
+            //Validate if it's update or new veteran
+            bool updated = !IsNewStudent();
+
+            if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+            {
+                //if have email, validate exist in system
+                if (txtEmail.Text == "")
+                {
+                    if (allowPopups)
+                    {
+                        RadWindowManager1.RadAlert("You must enter a email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                    }
+                    errorMessage += "Please click SAVE to view validation errors.";
+                }
+                else
+                {
+                    if (ExistEmail(txtEmail.Text.Trim(), updated))
+                    {
+                        lblerrorEmail.Visible = true;
+                        errorMessage += "Please correct validation errors and click SAVE.";
+                    }
+                    else
+                    {
+                        if (hfExistVeteran.Value == "")
+                        {
+                            if (allowPopups)
+                            {
+                                RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                                hfExistVeteran.Value = "1";
+                            }
+                            errorMessage += "Please click SAVE to view validation errors.";
+                        }
+                        else
+                        {
+                            validated = true;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (ExistEmail(txtEmail.Text.Trim(), updated))
+                {
+                    lblerrorEmail.Visible = true;
+                    errorMessage += "Please correct validation errors and click SAVE.";
+                }
+                else
+                {
+                    validated = true;
+                }
+            }
+
+            if (!validated)
+            {
+                cvStudentInformation.ErrorMessage = errorMessage;
+            }
+
+            return validated;
+        }
+
+        private void AutoSaveStudent()
+        {
+            lblAutoSaveInfo.Text = "";
+            lblAutoSaveInfo.Visible = false;
+
+            // cannot auto-save new students
+            if (IsNewStudent())
+            {
+                return;
+            }
+
+            try
+            {
+                lblErrorID.Visible = false;
+                lblerrorEmail.Visible = false;
+
+                Page.Validate("StudentInformation");
+                if (!Page.IsValid)
+                {
+                    return;
+                }
+                
+                Update(false);
+                lblAutoSaveInfo.Text = "Student information saved.";
+                lblAutoSaveInfo.Visible = true;
+                hfHasChanges.Value = "0";
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Unable to auto save student: " + ex.Message;
+                lblError.Visible = true;
+            }
+        }
+
         private void Save()
         {
             int id = 0;
@@ -707,7 +799,8 @@ namespace ems_app.modules.military
             }
 
         }
-        private void Update()
+
+        private void Update(bool allowPopups = true)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -810,7 +903,10 @@ namespace ems_app.modules.military
                 }
             }
 
-            SaveNotification("Student updated successfully<br><br>", exists, false);
+            if (allowPopups)
+            {
+                SaveNotification("Student updated successfully<br><br>", exists, false);
+            }
         }
 
         private void SaveNotification(string message, bool exists, bool manually_added)
@@ -1835,6 +1931,12 @@ namespace ems_app.modules.military
         {
             if (e.Value != null)
             {
+                Page.Validate("StudentInformation");
+                if (!Page.IsValid)
+                {
+                    return;
+                }
+
                 Telerik.Web.UI.RadDropDownList list = sender as Telerik.Web.UI.RadDropDownList;
                 GridDataItem item = (GridDataItem)list.NamingContainer;
                 string script = string.Empty;
@@ -2895,5 +2997,7 @@ namespace ems_app.modules.military
             CPLIcon.Attributes.Add("class", "fa-solid fa-check-circle fa-2xl");
             CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
         }
+
+        
     }
 }

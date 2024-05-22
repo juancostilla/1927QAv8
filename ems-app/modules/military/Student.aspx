@@ -121,6 +121,8 @@
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
+
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
@@ -645,6 +647,8 @@
                               </a>
                            </div>
                      </div>
+                     <asp:Label ID="lblAutoSaveInfo" runat="server" ForeColor="Black" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
+                     <asp:CustomValidator ID="cvStudentInformation" runat="server" OnServerValidate="cvStudentInformation_ServerValidate" ForeColor="Red" Display="Dynamic" Font-Size="Small" Font-Bold="true" ValidationGroup="StudentInformation"></asp:CustomValidator>
                   </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
@@ -740,7 +744,7 @@
                 </div>
                 <div class="col-2">
                     <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
-                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"></asp:RegularExpressionValidator>
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
                     <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
@@ -1090,7 +1094,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="200px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
                         <ItemTemplate>
-                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged">
+                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged" CausesValidation="true" ValidationGroup="StudentInformation">
                                 <Items>
                                     <telerik:DropDownListItem Text="ACTION" Value="0" />
                                     <telerik:DropDownListItem Text="Apply Credit" Value="1" />
@@ -1313,6 +1317,18 @@
     }
     </style>
     <script type="text/javascript">
+        // #1253 - track changes to the form to auto-save studentso we can auto-save
+        $('#form1 :input').change(function () {
+            $('#hfHasChanges').val('1');
+        });
+        // add code to make it work for postbacks
+        var requestManager = Sys.WebForms.PageRequestManager.getInstance();
+        requestManager.add_endRequest(function () {
+            $('#form1 :input').change(function () {
+                $('#hfHasChanges').val('1');
+            });
+        })
+
         /* OPEN POPUP */
         function OpenWnd() {
             var wnd = $find("<%= modalUpload.ClientID %>");
