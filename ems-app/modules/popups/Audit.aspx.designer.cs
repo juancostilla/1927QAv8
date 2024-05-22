@@ -60,13 +60,13 @@ namespace ems_app.modules.popups
         protected global::ems_app.UserControls.AuditTrail AuditTrailViewer;
 
         /// <summary>
-        /// AuditTrailLogViewer control.
+        /// ArticulationAuditLog control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::ems_app.UserControls.AuditTrailLog AuditTrailLogViewer;
+        protected global::ems_app.UserControls.ArticulationAuditLog ArticulationAuditLog;
 
         /// <summary>
         /// RadAjaxLoadingPanel1 control.

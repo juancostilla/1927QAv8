@@ -81,15 +81,9 @@ namespace ems_app.modules.popups
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
                 ArticulationDocumentsViewer.ReadOnly = false;
-                //01-18-23 
-                AuditTrailViewer.ArticulationId = Convert.ToInt32(Request.QueryString["articulationId"]);
-                //01-18-23 AuditTrailViewer.AceID = hvAceID.Value;
-                //01-18-23 AuditTrailViewer.TeamRevd = hvTeamRevd.Value;
-                //01-18-23 AuditTrailViewer.OutlineID = Convert.ToInt32(hvOutlineID.Value);
-                AuditTrailViewer.HideAceColumns = true;
-                //01-18-23 AuditTrailViewer.CollegeID = 0;
-                //01-18-23 AuditTrailViewer.UserID = 0;
-                //01-18-23 AuditTrailViewer.StageID = 0;
+
+                ArticulationAuditLog.Visible = true;
+                ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
 
                 if (Request.QueryString["isReadOnly"] != null)
                 {
@@ -357,7 +351,7 @@ namespace ems_app.modules.popups
                 rbArchive.Visible = false;
             }
 
-            AuditTrailViewer.DataBind();
+            ArticulationAuditLog.DataBind();
         }
 
 

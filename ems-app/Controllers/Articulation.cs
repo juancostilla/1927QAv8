@@ -76,7 +76,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static int AddNewArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id)
+        public static int AddNewArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id, string signature)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -106,6 +106,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("FileDescription", file_description));
                     cmd.Parameters.Add(new SqlParameter("BinaryData", binary_data ));
                     cmd.Parameters.Add(new SqlParameter("RoleID", role_id));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.Parameters.Add("@Id", SqlDbType.Int);
                     cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
                     cmd.ExecuteNonQuery();
@@ -188,6 +189,25 @@ namespace ems_app.Controllers
             }
         }
 
+        public static void UpdateArticulationNotes(int articulation_id, string notes, string signature, int roleID, int user_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateArticulationNotes", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@ArticulationID", articulation_id));
+                    cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
+                    cmd.Parameters.Add(new SqlParameter("@RoleID", roleID));
+                    cmd.Parameters.Add(new SqlParameter("@UserID", user_id));
+                    cmd.ExecuteReader();
+                }
+            }
+        }
+
+
         public static void CreateArticulationLog(int articulation_id, int user_id, string info)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -199,6 +219,24 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("@Articulation_ID", articulation_id));
                     cmd.Parameters.Add(new SqlParameter("@UserID", user_id));
                     cmd.Parameters.Add(new SqlParameter("@info", info));
+                    cmd.ExecuteReader();
+                }
+            }
+        }
+
+        public static void CreateArticulationLog(int articulation_id, int user_id, string info, string signature, int roleID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("CreateArticulationLog", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@Articulation_ID", articulation_id));
+                    cmd.Parameters.Add(new SqlParameter("@UserID", user_id));
+                    cmd.Parameters.Add(new SqlParameter("@info", info));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
+                    cmd.Parameters.Add(new SqlParameter("@RoleID", roleID));
                     cmd.ExecuteReader();
                 }
             }
@@ -311,13 +349,15 @@ namespace ems_app.Controllers
             return exists;
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id)
+        public static void AutoAdoptCriteriaPackage(int package_id, int user_id, int role_id)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
             SqlCommand cmd = new SqlCommand("AutoAdoptCriteriaPackage", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("PackageId", package_id);
+            cmd.Parameters.AddWithValue("UserID", user_id);
+            cmd.Parameters.AddWithValue("RoleID", role_id);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -339,7 +379,7 @@ namespace ems_app.Controllers
                 }
                 if (package_id != 0)
                 {
-                    AutoAdoptCriteriaPackage(package_id);
+                    AutoAdoptCriteriaPackage(package_id, user_id, role_id);
                 }
             }
             return articulation_id;
