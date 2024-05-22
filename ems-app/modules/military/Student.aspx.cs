@@ -2101,15 +2101,16 @@ namespace ems_app.modules.military
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "14":
-						// when the option "Default Credit Not Applicable" in the action dropdown menu is selected, we need to insert the data 
-						//into the EligibleCredits table.
-						hfOutlineID.Value = item["outline_id"].Text;
+                        //User Story 831: When the option "Default Credit Not Applicable" in the action dropdown menu is selected, the DNA value in the ElegibleCredits table
+                        //is set to ZERO/FALSE.
+                        hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
 						script = "function f(){$find(\"" + modalDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
 						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
 					case "15":
-						//reverse case 14; delete record in EligibleCredits table.
-						hfOutlineID.Value = item["outline_id"].Text;
+						//Reverse case 14; when the option "Undo NA - Default Credit" in the Action dropdown menue is selected, the DNA value in ElegibleCredits table
+						//is set to ONE/TRUE.
+						hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
 						script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
 						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -2388,11 +2389,11 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection)) 
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND DefaultAreaEGlobalCreditID = @veteranEligibleID", connection)) 
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+                    cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -2403,11 +2404,11 @@ namespace ems_app.modules.military
 			using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
 			{
 				connection.Open();
-				using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection))
+				using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND DefaultAreaEGlobalCreditID = @veteranEligibleID", connection))
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-					cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+					cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
 					cmd.ExecuteNonQuery();
 				}
 			}
