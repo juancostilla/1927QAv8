@@ -6,12 +6,10 @@
 <%@ Register Src="~/UserControls/DisplayMessages.ascx" TagPrefix="uc" TagName="DisplayMessages" %>
 <%@ Register Src="~/UserControls/Eligibility.ascx" TagPrefix="uc" TagName="Eligibility" %>
 <%@ Register Src="~/UserControls/ArticulationDocuments.ascx" TagName="ArticulationDocuments" TagPrefix="uc1" %>
-<%@ Register Src="~/UserControls/AuditTrailLog.ascx" TagName="AuditTrail" TagPrefix="uc" %>
+<%@ Register src="~/UserControls/ArticulationAuditLog.ascx" tagname="ArticulationAuditLog" tagprefix="uc2" %>
 
 <%@ Register Src="~/UserControls/ArticulateWithOtherCourses.ascx" TagName="ArticulateWithOtherCourses" TagPrefix="uc2" %>
 <%@ Register Src="~/UserControls/OtherCollegesNotes.ascx" TagPrefix="uc" TagName="OtherCollegesNotes" %>
-<%@ Register Src="~/UserControls/ArticulationAuditLog.ascx" TagPrefix="uc" TagName="ArticulationAuditLog" %>
-
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>

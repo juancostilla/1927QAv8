@@ -44,7 +44,7 @@ namespace ems_app.modules.popups
                             {
                                 norco_db.DontArticulate(art.ArticulationID, art.ArticulationType, Convert.ToInt32(Session["UserID"]));
                                 //norco_db.UpdateArticulationNotes(art.id, rtbNotes.Text);
-                                Controllers.Articulation.UpdateArticulationNotes(art.id, rtbNotes.Text, "");
+                                Controllers.Articulation.UpdateArticulationNotes(art.id, rtbNotes.Text, "", Convert.ToInt32(Session["RoleID"].ToString()), Convert.ToInt32(Session["UserID"]));
                             }
                         }
                     }
