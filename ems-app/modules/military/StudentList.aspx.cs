@@ -760,7 +760,7 @@ namespace ems_app.modules.military
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1":"0";
+                sqlVeteran.UpdateParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1":"0";
                 sqlVeteran2.Update();
             }
             else
