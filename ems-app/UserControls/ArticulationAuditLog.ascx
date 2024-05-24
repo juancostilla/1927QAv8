@@ -17,7 +17,7 @@
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn DataField="Event" FilterControlAltText="Filter Event column" HeaderText="Action" UniqueName="Action" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Contains">
             </telerik:GridBoundColumn>
-            <telerik:GridBoundColumn DataField="Username" FilterControlAltText="Filter Action By column" HeaderText="Action By (signature)" UniqueName="ActionBy" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Contains">
+            <telerik:GridBoundColumn DataField="Username" FilterControlAltText="Filter Action By column" HeaderText="Action By" UniqueName="ActionBy" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Contains">
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn DataField="Role" HeaderText="Role" UniqueName="Role" HeaderStyle-Font-Bold="true" AllowFiltering="false">
             </telerik:GridBoundColumn>
