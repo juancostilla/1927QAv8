@@ -112,16 +112,10 @@
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
                 
-                <asp:Panel ID="pnlCriteriaPackage" runat="server" class="row p-2 alert alert-info alert-dismissible fade show" role="alert">
+                <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
-                        <div class="col-10">
-                            <p id="ArticulationTitle" runat="server"></p>
-                        </div>
-                        <div class="col-1">
+                        <div class="col-12">
                             <telerik:RadButton ID="rbEditCriteriaPackage" runat="server" Text="Edit" Width="80px" OnClick="rbEditCriteriaPackage_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3" Visible="false"></telerik:RadButton>
-                        </div>
-                        <div class="col-1">
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     </div>
                 </asp:Panel>

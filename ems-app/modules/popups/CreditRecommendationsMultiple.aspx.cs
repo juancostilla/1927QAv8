@@ -134,26 +134,6 @@ namespace ems_app.modules.popups
             tbSelectedItems.Text = "0";
         }
 
-        private static int CheckCriteriaHasArticulations(string courses_list, string criteria_list)
-        {
-            int exists = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}');", courses_list, criteria_list);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
-        }
-
         private static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
         {
             int exists = 0;
