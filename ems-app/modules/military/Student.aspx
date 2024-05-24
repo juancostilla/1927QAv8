@@ -1319,7 +1319,19 @@
     }
     </style>
     <script type="text/javascript">
-        
+
+        // #1253 - warn user if there are unsaved changes before leaving the page
+        window.onbeforeunload = function () {
+            if ($('#hfHasChanges').val() === '0') {
+                return null;
+            }
+
+            // all tested browsers (chrome, edge, firefox) show a default message instead of the message below. Not sure if others may show this message.
+            var confirmationMessage = 'This page has unsaved changes. If you leave before saving, your changes will be lost.';
+
+            return confirmationMessage;
+        };
+
         /* OPEN POPUP */
         function OpenWnd() {
             var wnd = $find("<%= modalUpload.ClientID %>");
