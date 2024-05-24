@@ -547,7 +547,7 @@
     </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
-            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
         </div>
     </div>
     <!-- STUDENT STATUS INFORMATION -->

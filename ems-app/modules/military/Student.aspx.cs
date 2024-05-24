@@ -673,7 +673,7 @@ namespace ems_app.modules.military
                 {
                     return;
                 }
-                
+
                 Update(false);
                 lblAutoSaveInfo.Text = "Student information saved.";
                 lblAutoSaveInfo.Visible = true;
@@ -681,7 +681,7 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                lblError.Text = "Unable to auto save student: " + ex.Message;
+                lblError.Text = "An error occurred saving the student information: " + ex.Message;
                 lblError.Visible = true;
             }
         }
