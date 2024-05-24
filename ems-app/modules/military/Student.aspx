@@ -1509,15 +1509,16 @@
                 });
             });
 
-            // #1253 - track changes to the form to auto-save student
+            // #1253 - track changes to the form to auto-save student (initial load)
             $('#form1 :input').change(function () {
                 $('#hfHasChanges').val('1');
             });
-            // code that runs after postback to auto-save student
+            // #1253 - track changes to the form to auto-save student (after postback)
             var requestManager = Sys.WebForms.PageRequestManager.getInstance();
             requestManager.add_endRequest(function () {
                 $('#form1 :input').change(function () {
                     $('#hfHasChanges').val('1');
+                    // hide message when the user makes changes so it will show again next time it is auto-saved
                     $('#<%=lblAutoSaveInfo.ClientID%>').hide();
                 });
             })

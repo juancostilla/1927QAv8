@@ -65,10 +65,10 @@ namespace ems_app.modules.military
             cvStudentInformation.Visible = true;
         }
 
-        // this event will fire after the events for controls on the page have fired.
+        // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
-            // #1253 - if the form has changes, and is not being manually saved, auto-save the student
+            // #1253 - if the form has changes, and is not being manually saved (cvStudentInformation will be hidden in that case), auto-save the student
             if (hfHasChanges.Value == "1" && cvStudentInformation.Visible)
             {
                 AutoSaveStudent();
@@ -580,6 +580,7 @@ namespace ems_app.modules.military
             return false;
         }
 
+        // validate student information - for auto-saving, don't show the pop-ups. For normal saving, the pop-ups will display.
         private bool ValidateStudentInformation(bool allowPopups = true)
         {
             bool validated = false;
@@ -650,6 +651,7 @@ namespace ems_app.modules.military
             return validated;
         }
 
+        // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
         private void AutoSaveStudent()
         {
             lblAutoSaveInfo.Text = "";
