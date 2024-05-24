@@ -635,21 +635,23 @@
 
     <!-- STUDENT INFORMATION -->
    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentInfo" Width="100%" CssClass="mb-2">
-            <Items>
-                <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
-                   <HeaderTemplate>
-                      <div class="d-flex justify-content-center align-items-center bg-primary">
-                           <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
-                                 Student Information
+        <Items>
+            <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
+                <HeaderTemplate>
+                    <div class="d-flex justify-content-center align-items-center bg-primary">
+                        <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
+                                Student Information
                            
-                              <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
-                                  <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                              </a>
-                           </div>
-                     </div>
-                     <asp:Label ID="lblAutoSaveInfo" runat="server" ForeColor="Black" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
-                     <asp:CustomValidator ID="cvStudentInformation" runat="server" OnServerValidate="cvStudentInformation_ServerValidate" ForeColor="Red" Display="Dynamic" Font-Size="Small" Font-Bold="true" ValidationGroup="StudentInformation"></asp:CustomValidator>
-                  </HeaderTemplate>
+                            <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
+                                <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <asp:Label ID="lblAutoSaveInfo" runat="server" Visible="false" CssClass="alert alert-success"></asp:Label>
+                        <asp:CustomValidator ID="cvStudentInformation" runat="server" Display="Dynamic" CssClass="alert alert-danger" ValidationGroup="StudentInformation" ErrorMessage="Unable to save student information. Please correct validation errors and click SAVE." OnServerValidate="cvStudentInformation_ServerValidate" ClientValidationFunction="cvStudentInformation_ClientValidate"></asp:CustomValidator>
+                    </div>
+                </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
     <div class="row">
@@ -1317,18 +1319,7 @@
     }
     </style>
     <script type="text/javascript">
-        // #1253 - track changes to the form to auto-save studentso we can auto-save
-        $('#form1 :input').change(function () {
-            $('#hfHasChanges').val('1');
-        });
-        // add code to make it work for postbacks
-        var requestManager = Sys.WebForms.PageRequestManager.getInstance();
-        requestManager.add_endRequest(function () {
-            $('#form1 :input').change(function () {
-                $('#hfHasChanges').val('1');
-            });
-        })
-
+        
         /* OPEN POPUP */
         function OpenWnd() {
             var wnd = $find("<%= modalUpload.ClientID %>");
@@ -1517,6 +1508,19 @@
                     left: leftPos
                 });
             });
+
+            // #1253 - track changes to the form to auto-save student
+            $('#form1 :input').change(function () {
+                $('#hfHasChanges').val('1');
+            });
+            // code that runs after postback to auto-save student
+            var requestManager = Sys.WebForms.PageRequestManager.getInstance();
+            requestManager.add_endRequest(function () {
+                $('#form1 :input').change(function () {
+                    $('#hfHasChanges').val('1');
+                    $('#<%=lblAutoSaveInfo.ClientID%>').hide();
+                });
+            })
         });
 
         function ShowConfirmDeleteMAPExhibits(id) {
@@ -1590,6 +1594,16 @@
         function CancelModalConfirmCPLDoc() {
             var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
              wnd.close();
-         }
+        }
+
+        // #1253 - show error if there are any client validation errors on the page; if there are none, the rest of the validation will be performed server-side
+        function cvStudentInformation_ClientValidate(source, args) {
+            if (Page_IsValid) {
+                args.IsValid = true;
+            }
+            else {
+                args.IsValid = false;
+            }
+        }
     </script>
 </asp:Content>

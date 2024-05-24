@@ -588,7 +588,12 @@ namespace ems_app.modules.military
             //Validate if it's update or new veteran
             bool updated = !IsNewStudent();
 
-            if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+            // if the page was already invalid, set the error message so the user will see that the student cannot be saved
+            if (!Page.IsValid)
+            {
+                errorMessage += "Please correct validation errors and click SAVE.";
+            }
+            else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
             {
                 //if have email, validate exist in system
                 if (txtEmail.Text == "")
