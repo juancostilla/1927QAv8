@@ -110,12 +110,12 @@ namespace ems_app.modules.popups
                     {
                         Random rnd = new Random();
                         HtmlGenericControl divAlert = new HtmlGenericControl("div");
-                        divAlert.Attributes["class"] = "row alert alert-info alert-dismissible fade show d-flex justify-content-between";
+                        divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
                         divAlert.Attributes["role"] = "alert";
-                        divAlert.ID = $"alertCR{rnd.Next(100)}";
                         
                         HtmlGenericControl p = new HtmlGenericControl("p");
                         p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
+                        p.Attributes["class"] = "m-0";
                         divAlert.Controls.Add(p);
 
                         HtmlGenericControl button = new HtmlGenericControl("button");

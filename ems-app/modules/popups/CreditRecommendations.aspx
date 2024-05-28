@@ -85,6 +85,13 @@
         .RadButton_Material.k-switch {
             height: fit-content !important;
         }
+        .alert-dismissible .btn-close {
+        width: auto;
+        margin: 0 !important;
+        height: auto;
+        font-size: 9px !important;
+        padding: 1rem 1rem !important;
+        }
     </style>
 </head>
 <body style="background-color: #fff;">
@@ -203,10 +210,10 @@
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                         </div>
                         <div class="row">
-                            <div class="col-8">
+                            <div class="col-7">
                                 <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
                             </div>
-                            <div class="col-4 d-flex justify-content-end">
+                            <div class="col-5 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over "></telerik:RadLabel>
                                 <telerik:RadSwitch ID="rsExclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsExclude_CheckedChanged">
                                     <ToggleStates>

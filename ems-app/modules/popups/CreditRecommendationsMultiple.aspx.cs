@@ -114,7 +114,7 @@ namespace ems_app.modules.popups
         {
             //If criteria have articulations show message
             pnlCriteriaPackage.Visible = false;
-            var criteriaHasArticulations = CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value);
+            var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["CollegeID"]));
             if (criteriaHasArticulations > 0)
             {
                 pnlCriteriaPackage.Visible = true;
