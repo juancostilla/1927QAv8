@@ -90,6 +90,8 @@ namespace ems_app.modules.users
                 //{
                 //    Response.Redirect("~/Down.htm");
                 //};
+                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", this.Login1.UserName.ToString()), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
                 {
                     FormsAuthentication.SetAuthCookie(Login1.UserName, false);
@@ -99,7 +101,6 @@ namespace ems_app.modules.users
                 {
                     FormsAuthentication.RedirectFromLoginPage(Login1.UserName, false);
                 }
-                
             }
             else
             {
@@ -109,6 +110,7 @@ namespace ems_app.modules.users
                 } else {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
+                Logger.LogException(null, String.Format("The user {0} has tried to log in unsuccessfully", this.Login1.UserName.ToString()), "Login failed", 2, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 

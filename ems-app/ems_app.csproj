@@ -363,6 +363,8 @@
     <Content Include="Common\images\icons\bookmarks-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="modules\popups\InternalErrorMessage.aspx" />
+    <Content Include="modules\security\EventLog.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
@@ -4774,6 +4776,13 @@
     <Compile Include="modules\popups\ImplementedArticulations.aspx.designer.cs">
       <DependentUpon>ImplementedArticulations.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\InternalErrorMessage.aspx.cs">
+      <DependentUpon>InternalErrorMessage.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\InternalErrorMessage.aspx.designer.cs">
+      <DependentUpon>InternalErrorMessage.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5004,6 +5013,13 @@
     </Compile>
     <Compile Include="modules\security\EmailAccess.aspx.designer.cs">
       <DependentUpon>EmailAccess.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\security\EventLog.aspx.cs">
+      <DependentUpon>EventLog.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\EventLog.aspx.designer.cs">
+      <DependentUpon>EventLog.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\security\NoAccess.aspx.cs">
       <DependentUpon>NoAccess.aspx</DependentUpon>
@@ -6616,6 +6632,7 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.js.map" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js.map" />
     <Content Include="Common\sampleFiles\Students.csv" />
+    <Content Include="log4net.config" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - ReadOnly - FTP.pubxml" />
@@ -6741,7 +6758,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -122,7 +122,8 @@
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
-    <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
+    <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
+
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
