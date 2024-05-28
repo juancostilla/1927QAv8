@@ -262,7 +262,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static void UpdateArticulation(int Id, string Notes, string Justification, string AONotes, string recommendation, int UserID, bool HaveAdditionalCriteria, bool Implemented, int ExhibitID)
+        public static void UpdateArticulation(int Id, string Notes, string Justification, string AONotes, string recommendation, int UserID, bool HaveAdditionalCriteria, bool Implemented, int ExhibitID, int role_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -279,6 +279,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("@haveAdditionalCriteria", HaveAdditionalCriteria));
                     cmd.Parameters.Add(new SqlParameter("@Implemented", Implemented));
                     cmd.Parameters.Add(new SqlParameter("@ExhibitID", ExhibitID));
+                    cmd.Parameters.Add(new SqlParameter("@RoleID", role_id));
                     cmd.ExecuteReader();
                 }
             }

@@ -185,7 +185,7 @@ namespace ems_app.modules.popups
         {
             try
             {
-                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value),  reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "",Convert.ToInt32(hvUserID.Value),  false,false,0);
+                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value),  reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "",Convert.ToInt32(hvUserID.Value),  false,false,0, Convert.ToInt32(Session["RoleID"].ToString()));
                 DisplayMessagesControl.DisplayMessage(false, Resources.Messages.SuccessfullyUpdated);
             }
             catch (Exception ex)
