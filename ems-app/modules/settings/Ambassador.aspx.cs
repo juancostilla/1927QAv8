@@ -990,7 +990,7 @@ namespace ems_app.modules.settings
             {
                 var parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@AutoPublish", chckAllowEmailNotif.Checked),
+                    new SqlParameter("@AutoPublish", chckAllowEmailNotifTriggered.Checked),
                     new SqlParameter("@CollegeId", (int)Session["CollegeId"])
                 };
                 var sql = "UPDATE LookupColleges SET AllowEmailNotificationTrigger = @AutoPublish WHERE CollegeID = @CollegeId";
