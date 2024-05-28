@@ -1122,11 +1122,11 @@ namespace ems_app.modules.popups
                 {
                     if (stageToUserID != 0)
                     {
-                        int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list);
+                        int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list, (int)Session["UserID"], (int)Session["RoleID"]);
                     }
                     else
                     {
-                        int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                        int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"], (int)Session["UserID"], (int)Session["RoleID"]);
                     }
 
                 }

@@ -1190,7 +1190,7 @@ namespace ems_app.modules.cpl
                                 if (articulationID > 0)
                                 {
                                     //articulation audit log entry
-                                    info = "Sumitted to " + rcbRoles.SelectedItem.Text + " stage by";
+                                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                                     if (rtbRequestNotes.Text.Length > 0)
                                     {
@@ -1206,7 +1206,7 @@ namespace ems_app.modules.cpl
                                 if (articulationID > 0)
                                 {
                                     //articulation audit log entry
-                                    info = "Sumitted to Implementation stage by";
+                                    info = "Submitted to Implementation stage by";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                                     if (rtOverrideNotes.Text.Length > 0)
                                     {
@@ -1235,7 +1235,7 @@ namespace ems_app.modules.cpl
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                 if (articulationID > 0)
                 {
-                    info = "Sumitted to " + rcbRoles.SelectedItem.Text + " stage by";
+                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                     if (rtbRequestNotes.Text.Length > 0)
                     {
@@ -1265,7 +1265,7 @@ namespace ems_app.modules.cpl
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                 if (articulationID > 0)
                 {
-                    info = "Sumitted to Implementation stage by";
+                    info = "Submitted to Implementation stage by";
                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                     if (rtOverrideNotes.Text.Length > 0)
                     {

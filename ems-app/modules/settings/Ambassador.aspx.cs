@@ -337,7 +337,7 @@ namespace ems_app.modules.settings
         //Modified by Pedro B. /20/2023
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+            int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"], (int)Session["UserID"], (int)Session["RoleID"]);
 
             if (emails != -1)
             {
