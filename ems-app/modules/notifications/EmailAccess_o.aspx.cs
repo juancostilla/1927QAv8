@@ -70,6 +70,7 @@ namespace ems_app.modules.notifications
                         Session["SystemNotificationAlert"] = true;
 
                         Session["MessageID"] = MessageID;
+                        Session["TotalDenied"] = 0;
                     }
 
 

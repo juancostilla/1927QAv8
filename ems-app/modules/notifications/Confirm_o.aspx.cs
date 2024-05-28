@@ -219,7 +219,7 @@ namespace ems_app.modules.notifications
             }
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
-            if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
+            if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
                 rbAction.Enabled = false;
             }
