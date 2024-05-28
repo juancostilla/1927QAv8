@@ -53,11 +53,16 @@ namespace ems_app
 
         protected void Application_Error(object sender, EventArgs e)
         {
-            Exception ex = Server.GetLastError();
-            if (ex is HttpUnhandledException)
-            {
-                Logger.LogException_Page(ex, "the MAP application.", Logger.GetStandardErrorMessageEnding(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
-            }
+            //Exception ex = Server.GetLastError();
+            //if (ex is HttpUnhandledException)
+            //{
+            //    var userMessage = "An error has occurred. " + Logger.GetStandardErrorMessageEnding();
+            //    Logger.LogException(ex, userMessage, null);
+
+            //    // pass the error to the error page
+            //    Response.Redirect("~/Error.aspx?message=" + userMessage);
+            //}
+
         }
 
         protected void Session_End(object sender, EventArgs e)
