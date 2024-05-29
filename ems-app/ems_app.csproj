@@ -4307,6 +4307,7 @@
     <Content Include="modules\security\EmailAccess.aspx" />
     <Content Include="modules\messages\Error.aspx" />
     <Content Include="under-maintenance.html" />
+    <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UploadStudents.ascx" />
@@ -5269,6 +5270,13 @@
     </Compile>
     <Compile Include="UserControls\ArticulationDocuments.ascx.designer.cs">
       <DependentUpon>ArticulationDocuments.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ArticulationAuditLog.ascx.cs">
+      <DependentUpon>ArticulationAuditLog.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ArticulationAuditLog.ascx.designer.cs">
+      <DependentUpon>ArticulationAuditLog.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\AuditTrail.ascx.cs">
       <DependentUpon>AuditTrail.ascx</DependentUpon>

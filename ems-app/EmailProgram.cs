@@ -16,6 +16,7 @@ using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Telerik.Web.UI.com.hisoftware.api2;
 using ems_app.modules.popups;
 
+
 namespace ems_app
 {
     public class EmailProgram
@@ -528,7 +529,9 @@ namespace ems_app
         public static void CreateArticulationLog(int college_ID)
         {
             string dbConnection = dbConnectionString;
-            string sqlColleges = $"SELECT DISTINCT m.ToUserID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+            //string sqlColleges = $"SELECT DISTINCT m.ToUserID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+            string sqlColleges = $"SELECT DISTINCT m.ToUserID, m.FromUserID, m.FromRoleID, CONCAT(u2.FirstName,' ',u2.LastName) AS 'ToUser', S2.[Order], m.Articulations FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u1.collegeid = {college_ID} and M.IsRead = 0 AND m.Deleted = 0 AND (m.IsSent = 0 OR m.IsSent is null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE()-0) as date)";
+            
             using (SqlConnection connectionMainColleges = new SqlConnection(dbConnection))
             {
                 connectionMainColleges.Open();
@@ -547,7 +550,11 @@ namespace ems_app
                             //InsertArticulationLog((int)readerMain1["ToUserID"], (string)readerMain1["ToUser"], (int)readerMain1["Order"], articulation.TO );
                             if (int.TryParse(articulation, out int articulationInt))
                             {
-                                InsertArticulationLog((int)readerMain1["ToUserID"], (string)readerMain1["ToUser"], (int)readerMain1["Order"], articulationInt);
+                                //InsertArticulationLog((int)readerMain1["ToUserID"], (string)readerMain1["ToUser"], (int)readerMain1["Order"], articulationInt);
+                                var info = "Submitted to " + readerMain1["ToUser"].ToString() + " by";
+                                //Articulation.CreateArticulationLog(articulationInt, userID, info, "", roleID);
+                                Articulation.CreateArticulationLog(articulationInt, (int)readerMain1["FromUserID"], info, "", (int)readerMain1["FromRoleID"]);
+
                             }
                         }
                     }

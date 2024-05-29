@@ -75,10 +75,10 @@ namespace ems_app.modules.cpl
                 if (e.CommandName == "Delete")
                 {
                     rbDelete.Visible = false;
-                    confirmText.Text = "This Exhibit have existing articulations.";
+                    confirmText.Text = "This exhibit has existing articulations. If you wish to delete this exhibit, please first delete the associated articulations on the Homepage.";
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
-                        confirmText.Text = "Are you sure you want to delete this Exhibit ?";
+                        confirmText.Text = "Are you sure you want to delete this exhibit ?";
                         hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                         hfSelectedAceID.Value = itemDetail["AceID"].Text;
                         rbDelete.Visible = true;

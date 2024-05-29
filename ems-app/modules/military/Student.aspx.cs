@@ -2062,6 +2062,7 @@ namespace ems_app.modules.military
                         hfExhibitID.Value = item["AceExhibitID"].Text;
                         hfExhibitText.Value = item["AceExhibit"].Text;
                         hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                        hfCourseType.Value = item["CourseType"].Text;
                         rbcUnits.DataBind();
                         script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -2201,15 +2202,16 @@ namespace ems_app.modules.military
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
                     case "14":
-						// when the option "Default Credit Not Applicable" in the action dropdown menu is selected, we need to insert the data 
-						//into the EligibleCredits table.
-						hfOutlineID.Value = item["outline_id"].Text;
+                        //User Story 831: When the option "Default Credit Not Applicable" in the action dropdown menu is selected, the DNA value in the ElegibleCredits table
+                        //is set to ZERO/FALSE.
+                        hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
 						script = "function f(){$find(\"" + modalDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
 						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
 					case "15":
-						//reverse case 14; delete record in EligibleCredits table.
-						hfOutlineID.Value = item["outline_id"].Text;
+						//Reverse case 14; when the option "Undo NA - Default Credit" in the Action dropdown menue is selected, the DNA value in ElegibleCredits table
+						//is set to ONE/TRUE.
+						hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
 						script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
 						ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         break;
@@ -2488,11 +2490,11 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection)) 
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND DefaultAreaEGlobalCreditID = @veteranEligibleID", connection)) 
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+                    cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -2503,11 +2505,11 @@ namespace ems_app.modules.military
 			using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
 			{
 				connection.Open();
-				using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND outline_id = @outline_id", connection))
+				using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[ElegibleCredits] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND DefaultAreaEGlobalCreditID = @veteranEligibleID", connection))
 				{
 					cmd.CommandType = CommandType.Text;
 					cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-					cmd.Parameters.AddWithValue("@outline_id", hfOutlineID.Value);
+					cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
 					cmd.ExecuteNonQuery();
 				}
 			}
@@ -2804,12 +2806,12 @@ namespace ems_app.modules.military
                     {
                         rbcUnits.DataBind();
                         unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        //note = radTextBoxNotes.Text;
+                        note = radTextBoxNotes.Text;
                     }
                     else
                     {
                         unit_id = rbcUnits.SelectedValue;
-                        //note = radTextBoxNotes.Text;
+                        note = radTextBoxNotes.Text;
                     }
 
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, Convert.ToInt32(hfCriteriaId.Value));
@@ -2827,7 +2829,7 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! You have created an elective and applied for the selected exhibit that is ready to be applied. <b>{course_description} - {hfExhibitText.Value}</b>";
+                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
                         rnElegibleCredits.Show();
                     }
                     rgMilitaryCredits.DataBind();

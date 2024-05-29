@@ -10,6 +10,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 
@@ -69,7 +70,7 @@ namespace ems_app.modules.popups
                     rcbCourses.Label = "Area Credit : ";
                     rcbCourses.EmptyMessage = "Select Area Credit...";
                     rcbCourses.DataBind();
-                    pnlDisclaimer.Visible = true;
+                    //pnlDisclaimer.Visible = true;
                 }
                 if (Session["RoleName"].ToString() == "Ambassador")
                 {
@@ -94,46 +95,46 @@ namespace ems_app.modules.popups
         }
         public void CheckCriteriaHaveArticulations()
         {
-            //If criteria have articulations show message
             pnlCriteriaPackage.Visible = false;
-            var criteriaHasArticulations = CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value);
-            if (criteriaHasArticulations > 0)
+            string criteria = hfSelectedCriteria.Value;
+            var values = !string.IsNullOrEmpty(criteria)
+                ? criteria.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).Select(v => v.Trim()).ToList()
+                : new List<string>();
+            if (values.Count > 0)
             {
                 pnlCriteriaPackage.Visible = true;
-                ArticulationTitle.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()), string.Join("|", Session["SelectedCriteriaText"].ToString()));
+                foreach (var value in values)
+                {
+                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value,value, Convert.ToInt32(Session["CollegeID"]) );
+                    if (criteriaHasArticulations > 0)
+                    {
+                        Random rnd = new Random();
+                        HtmlGenericControl divAlert = new HtmlGenericControl("div");
+                        divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
+                        divAlert.Attributes["role"] = "alert";
+                        
+                        HtmlGenericControl p = new HtmlGenericControl("p");
+                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
+                        p.Attributes["class"] = "m-0";
+                        divAlert.Controls.Add(p);
+
+                        HtmlGenericControl button = new HtmlGenericControl("button");
+                        button.Attributes["type"] = "button";
+                        button.Attributes["class"] = "btn-close";
+                        button.Attributes["data-bs-dismiss"] = "alert";
+                        button.Attributes["aria-label"] = "Close";
+                        divAlert.Controls.Add(button);
+
+                        pnlCriteriaPackage.Controls.Add(divAlert);
+                    }
+                }
             }
-            //If available articulations show message
-            //DataView dv = (DataView)sqlCreditRecommendations.Select(DataSourceSelectArguments.Empty);
-            //if (dv.Count > 0)
-            //{
-            //    ArticulationTitle.InnerHtml += " The ACE Courses/Occupations below have not been articulated. Make your selections in addition notes and supporting documentation can be attached (this is optional). Click finish when you are done.";
-            //}
         }
 
         private void ResetForm()
         {
             rtbNotes.Text = "";
             tbSelectedItems.Text = "0";
-        }
-
-        private static int CheckCriteriaHasArticulations(string courses_list, string criteria_list)
-        {
-            int exists = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}');", courses_list, criteria_list);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
         }
 
         private static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
@@ -279,9 +280,10 @@ namespace ems_app.modules.popups
                                                 {
                                                     var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "",0);
                                                 }
-                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]));
+                                                var signature = string.Empty;   // assign this once available
+
+                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
                                                 articulations.Add(articulation_id, 0);
-                                                Controllers.Articulation.CreateArticulationLog(articulation_id, Convert.ToInt32(Session["UserID"]), $"Articulation Created by {Session["RoleName"]}");
                                                 // Add articulation to Criteria Pckage
                                                 Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
                                             }
@@ -308,7 +310,7 @@ namespace ems_app.modules.popups
                             NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
                             if (package_id != 0)
                             {
-                                AutoAdoptCriteriaPackage(package_id);
+                                AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
                             }
                         }
                         else
@@ -391,13 +393,15 @@ namespace ems_app.modules.popups
             }
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id)
+        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
             SqlCommand cmd = new SqlCommand("AutoAdoptCriteriaPackage", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("PackageId", package_id);
+            cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.Parameters.AddWithValue("RoleID", roleID);
             cmd.ExecuteReader();
             conn.Close();
         }

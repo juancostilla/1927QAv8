@@ -68,6 +68,9 @@ namespace ems_app.modules.notifications
                         Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
                         Session["SystemNotificationUpdate"] = true;
                         Session["SystemNotificationAlert"] = true;
+
+                        Session["MessageID"] = MessageID;
+                        Session["TotalDenied"] = 0;
                     }
 
 

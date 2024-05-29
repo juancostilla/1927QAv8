@@ -112,6 +112,7 @@
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitText" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfveteranEligibleID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfOutlineID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfDeleteId" runat="server" ClientIDMode="Static" />

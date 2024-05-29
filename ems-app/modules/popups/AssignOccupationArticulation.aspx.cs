@@ -81,15 +81,9 @@ namespace ems_app.modules.popups
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
                 ArticulationDocumentsViewer.ReadOnly = false;
-                //01-18-23 
-                AuditTrailViewer.ArticulationId = Convert.ToInt32(Request.QueryString["articulationId"]);
-                //01-18-23 AuditTrailViewer.AceID = hvAceID.Value;
-                //01-18-23 AuditTrailViewer.TeamRevd = hvTeamRevd.Value;
-                //01-18-23 AuditTrailViewer.OutlineID = Convert.ToInt32(hvOutlineID.Value);
-                AuditTrailViewer.HideAceColumns = true;
-                //01-18-23 AuditTrailViewer.CollegeID = 0;
-                //01-18-23 AuditTrailViewer.UserID = 0;
-                //01-18-23 AuditTrailViewer.StageID = 0;
+
+                ArticulationAuditLog.Visible = true;
+                ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
 
                 if (Request.QueryString["isReadOnly"] != null)
                 {
@@ -191,7 +185,7 @@ namespace ems_app.modules.popups
         {
             try
             {
-                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value),  reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "",Convert.ToInt32(hvUserID.Value),  false,false,0);
+                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value),  reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "",Convert.ToInt32(hvUserID.Value),  false,false,0, Convert.ToInt32(Session["RoleID"].ToString()));
                 DisplayMessagesControl.DisplayMessage(false, Resources.Messages.SuccessfullyUpdated);
             }
             catch (Exception ex)
@@ -357,7 +351,7 @@ namespace ems_app.modules.popups
                 rbArchive.Visible = false;
             }
 
-            AuditTrailViewer.DataBind();
+            ArticulationAuditLog.DataBind();
         }
 
 

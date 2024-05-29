@@ -16,6 +16,7 @@ using System.Configuration;
 using System.Data;
 using System.Text.RegularExpressions;
 using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace ems_app.Common.templates
 {
@@ -42,6 +43,31 @@ namespace ems_app.Common.templates
             }
             return exists;
         }
+        public static bool IsUserWithEmailSent(int message_id, int user_id, int college_id) 
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                 string query_1 = $"select count(*) as totalmessages from [Messages] m inner join TBLUSERS u ON m.ToUserID = u.UserID where m.MessageID = {message_id} and ToUserID = {user_id} AND u.CollegeID = {college_id} and IsSent = 1";
+                SqlCommand command = new SqlCommand(query_1, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["totalmessages"] > 0)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
+
         protected void Page_Load(object sender, EventArgs e)
         {
 			ViewState.Add("SystemMaintenanceID", new List<int>());																			
@@ -90,7 +116,10 @@ namespace ems_app.Common.templates
 
                     if (Convert.ToBoolean(Session["ChangedPassword"]) == false)
                     {
-                        Response.Redirect("~/modules/security/ChangePassword.aspx");
+                        if (!IsUserWithEmailSent(Convert.ToInt32(Session["MessageID"]), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]))) 
+                        {
+                            Response.Redirect("~/modules/security/ChangePassword.aspx");
+                        }
                     }
                 }
                 else
@@ -137,17 +166,6 @@ namespace ems_app.Common.templates
             {
                 new SqlParameter("@UserID", userID)
             };
-
-
-
-
-
-
-
-
-
-
-
 
             var dt = Database.ExecuteStoredProcedure("spSystemMaintenance_ListPastForUser", parameters);
 

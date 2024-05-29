@@ -760,18 +760,17 @@ namespace ems_app.modules.military
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood.ToString();
+                sqlVeteran2.UpdateParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1":"0";
                 sqlVeteran2.Update();
             }
             else
             {
-                
                 sqlVeteran.InsertParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran.InsertParameters["FirstName"].DefaultValue = veteran.FirstName;
                 sqlVeteran.InsertParameters["LastName"].DefaultValue = veteran.LastName;
                 sqlVeteran.InsertParameters["Rank"].DefaultValue = veteran.Rank;
                 sqlVeteran.InsertParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood.ToString();
+                sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1":"0";
 
                 if (veteran.BirthDate != null)
                 {
