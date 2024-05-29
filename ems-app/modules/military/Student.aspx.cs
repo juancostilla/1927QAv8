@@ -5,28 +5,14 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using ITPI.JSTranscriptPDFReader.AzureComputerVision;
-using System.Drawing;
-using DocumentFormat.OpenXml.Math;
-using Telerik.Web.Design;
-using DocumentFormat.OpenXml.Office2010.Excel;
 using Color = System.Drawing.Color;
 using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
-using DocumentFormat.OpenXml.Office.Word;
-using Telerik.Web.UI.com.hisoftware.api2;
-using System.ComponentModel;
-using DocumentFormat.OpenXml.Wordprocessing;
-using System.Net.NetworkInformation;
-using System.Net.Mail;
-using Telerik.ReportViewer.Html5.WebForms;
-using DocumentFormat.OpenXml.Office.CustomUI;
-using System.Security.Cryptography;
 
 namespace ems_app.modules.military
 {
@@ -34,6 +20,8 @@ namespace ems_app.modules.military
     {
         NORCODataContext norco_db = new NORCODataContext();
         public bool exists { get; set; } = false;
+        protected const string ValidationErrorMessageForErrorsDisplayedOnScreen = "Unable to save student information. Please correct errors and click SAVE.";
+        protected const string ValidationErrorMessageClickSaveToView = "Unable to save student information. Please click SAVE to view errors.";
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -59,19 +47,28 @@ namespace ems_app.modules.military
                     GetStatusStudent();
                 }
                 //hfRowColor.Value = Color.LightYellow.Name;
+
+                // set default error message for student information custom validator
+                cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
             }
 
             // default custom validator for student information to visible; it will be hidden if page is manually being saved
             cvStudentInformation.Visible = true;
+            // default custom validator to student information validation group; the save button will temporarily remove it from the group if there are errors
+            cvStudentInformation.ValidationGroup = "StudentInformation";
         }
 
         // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
             // #1253 - if the form has changes, and is not being manually saved (cvStudentInformation will be hidden in that case), auto-save the student
-            if (hfHasChanges.Value == "1" && cvStudentInformation.Visible)
+            if (hfHasChanges.Value == "1" && cvStudentInformation.Visible && hfDisplayingValidationPopup.Value == "0")
             {
                 AutoSaveStudent();
+            }
+            if (cvStudentInformation.Visible && hfDisplayingValidationPopup.Value == "1")
+            {
+                hfDisplayingValidationPopup.Value = "0";
             }
         }
 
@@ -537,7 +534,7 @@ namespace ems_app.modules.military
                 lblAutoSaveInfo.Text = "";
                 lblAutoSaveInfo.Visible = false;
 
-                // student inforamtion will be manually validated; hide custom validator error message (applies to auto-save)
+                // student information will be manually validated; hide custom validator error message (applies to auto-save)
                 cvStudentInformation.Visible = false;
 
                 //Validate if it's update or new veteran
@@ -584,15 +581,15 @@ namespace ems_app.modules.military
         private bool ValidateStudentInformation(bool allowPopups = true)
         {
             bool validated = false;
-            string errorMessage = "Unable to save student information. ";
+            string errorMessage = "";
 
             //Validate if it's update or new veteran
             bool updated = !IsNewStudent();
 
             // if the page was already invalid, set the error message so the user will see that the student cannot be saved
-            if (!Page.IsValid)
+            if (cvStudentInformation.Visible && !Page.IsValid)
             {
-                errorMessage += "Please correct validation errors and click SAVE.";
+                errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
             }
             else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
             {
@@ -602,15 +599,16 @@ namespace ems_app.modules.military
                     if (allowPopups)
                     {
                         RadWindowManager1.RadAlert("You must enter a email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                        hfDisplayingValidationPopup.Value = "1";
                     }
-                    errorMessage += "Please click SAVE to view validation errors.";
+                    errorMessage = ValidationErrorMessageClickSaveToView;
                 }
                 else
                 {
                     if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
                         lblerrorEmail.Visible = true;
-                        errorMessage += "Please correct validation errors and click SAVE.";
+                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                     }
                     else
                     {
@@ -620,8 +618,9 @@ namespace ems_app.modules.military
                             {
                                 RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
                                 hfExistVeteran.Value = "1";
+                                hfDisplayingValidationPopup.Value = "1";
                             }
-                            errorMessage += "Please click SAVE to view validation errors.";
+                            errorMessage = ValidationErrorMessageClickSaveToView;
                         }
                         else
                         {
@@ -635,7 +634,7 @@ namespace ems_app.modules.military
                 if (ExistEmail(txtEmail.Text.Trim(), updated))
                 {
                     lblerrorEmail.Visible = true;
-                    errorMessage += "Please correct validation errors and click SAVE.";
+                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 }
                 else
                 {
@@ -646,6 +645,8 @@ namespace ems_app.modules.military
             if (!validated)
             {
                 cvStudentInformation.ErrorMessage = errorMessage;
+                // temporarily remove custom validator from validation group so it doesn't disable the save button
+                cvStudentInformation.ValidationGroup = "none";
             }
 
             return validated;
@@ -665,14 +666,14 @@ namespace ems_app.modules.military
 
             try
             {
-                lblErrorID.Visible = false;
-                lblerrorEmail.Visible = false;
-
                 Page.Validate("StudentInformation");
                 if (!Page.IsValid)
                 {
                     return;
                 }
+
+                lblErrorID.Visible = false;
+                lblerrorEmail.Visible = false;
 
                 Update(false);
                 lblAutoSaveInfo.Text = "Student information saved.";

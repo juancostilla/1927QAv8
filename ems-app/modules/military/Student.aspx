@@ -122,6 +122,7 @@
     <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
@@ -649,7 +650,7 @@
                     </div>
                     <div class="mt-2">
                         <asp:Label ID="lblAutoSaveInfo" runat="server" Visible="false" CssClass="alert alert-success"></asp:Label>
-                        <asp:CustomValidator ID="cvStudentInformation" runat="server" Display="Dynamic" CssClass="alert alert-danger" ValidationGroup="StudentInformation" ErrorMessage="Unable to save student information. Please correct validation errors and click SAVE." OnServerValidate="cvStudentInformation_ServerValidate" ClientValidationFunction="cvStudentInformation_ClientValidate"></asp:CustomValidator>
+                        <asp:CustomValidator ID="cvStudentInformation" runat="server" Display="Dynamic" CssClass="alert alert-danger" ValidationGroup="StudentInformation" ErrorMessage="" OnServerValidate="cvStudentInformation_ServerValidate" ClientValidationFunction="cvStudentInformation_ClientValidate"></asp:CustomValidator>
                     </div>
                 </HeaderTemplate>
      <ContentTemplate>
@@ -1566,6 +1567,7 @@
             window.location.reload(true);
             args.set_cancel(true);
         }
+
         function onEntryAdded(sender, eventArgs) {
             var entry = eventArgs.get_entry();
             var value = entry.get_text(); // Assuming you want to manipulate the text. Use get_value() if you need to manipulate the value instead.
@@ -1615,7 +1617,14 @@
                 args.IsValid = true;
             }
             else {
-                args.IsValid = false;
+                // need to individually check validators that can have client-side errors, because if the custom validator is displayed, it will return that the page is invalid and disable the save button
+                // if the validator is hidden, it is valid. If more validators that could have client-side errors are added in the future, need to add them here.
+                if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden')) {
+                    args.IsValid = true;
+                }
+                else {
+                    args.IsValid = false;
+                }
             }
         }
     </script>
