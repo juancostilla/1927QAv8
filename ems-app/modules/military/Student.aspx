@@ -1605,7 +1605,7 @@
             else {
                 // need to individually check validators that can have client-side errors, because if the custom validator is displayed, it will return that the page is invalid and disable the save button
                 // If more validators that could have client-side errors are added in the future, need to add them here.
-                if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden')) {
+                if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden') && $('#<%=revEmail.ClientID%>').is(':hidden')) {
                     args.IsValid = true;
                 }
                 else {
