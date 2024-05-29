@@ -230,14 +230,41 @@ namespace ems_app.modules.military
 		/// </remarks>
 		protected global::System.Web.UI.WebControls.HiddenField hfIsValidPDFFormat;
 
-		/// <summary>
-		/// RadWindowManager1 control.
-		/// </summary>
-		/// <remarks>
-		/// Auto-generated field.
-		/// To modify move field declaration from designer file to code-behind file.
-		/// </remarks>
-		protected global::Telerik.Web.UI.RadWindowManager RadWindowManager1;
+        /// <summary>
+        /// hfHasChanges control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfHasChanges;
+
+        /// <summary>
+        /// hfDisplayingValidationPopup control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfDisplayingValidationPopup;
+
+        /// <summary>
+        /// hfSaveClicked control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfSaveClicked;
+
+        /// <summary>
+        /// RadWindowManager1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager1;
 
 		/// <summary>
 		/// modalUpload control.
@@ -1256,14 +1283,32 @@ namespace ems_app.modules.military
 		/// </remarks>
 		protected global::Telerik.Web.UI.RadPanelBar rpbStudentInfo;
 
-		/// <summary>
-		/// rlname control.
-		/// </summary>
-		/// <remarks>
-		/// Auto-generated field.
-		/// To modify move field declaration from designer file to code-behind file.
-		/// </remarks>
-		protected global::Telerik.Web.UI.RadLabel rlname;
+        /// <summary>
+        /// lblAutoSaveInfo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblAutoSaveInfo;
+
+        /// <summary>
+        /// cvStudentInformation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CustomValidator cvStudentInformation;
+
+        /// <summary>
+        /// rlname control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlname;
 
 		/// <summary>
 		/// txtFirstName control.
