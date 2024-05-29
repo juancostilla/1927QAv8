@@ -47,26 +47,24 @@ namespace ems_app.modules.military
                     GetStatusStudent();
                 }
                 //hfRowColor.Value = Color.LightYellow.Name;
-
-                // set default error message for student information custom validator
-                cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
             }
 
             // default custom validator for student information to visible; it will be hidden if page is manually being saved
             cvStudentInformation.Visible = true;
-            // default custom validator to student information validation group; the save button will temporarily remove it from the group if there are errors
-            cvStudentInformation.ValidationGroup = "StudentInformation";
+            // set default error message for student information custom validator
+            cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+            hfSaveClicked.Value = "0";
         }
 
         // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
             // #1253 - if the form has changes, and is not being manually saved (cvStudentInformation will be hidden in that case), auto-save the student
-            if (hfHasChanges.Value == "1" && cvStudentInformation.Visible && hfDisplayingValidationPopup.Value == "0")
+            if (hfHasChanges.Value == "1" && hfSaveClicked.Value == "0" && hfDisplayingValidationPopup.Value == "0")
             {
                 AutoSaveStudent();
             }
-            if (cvStudentInformation.Visible && hfDisplayingValidationPopup.Value == "1")
+            if (hfSaveClicked.Value == "0" && hfDisplayingValidationPopup.Value == "1")
             {
                 hfDisplayingValidationPopup.Value = "0";
             }
@@ -529,13 +527,9 @@ namespace ems_app.modules.military
         {
             try
             {
-                lblErrorID.Visible = false;
-                lblerrorEmail.Visible = false;
-                lblAutoSaveInfo.Text = "";
-                lblAutoSaveInfo.Visible = false;
-
                 // student information will be manually validated; hide custom validator error message (applies to auto-save)
                 cvStudentInformation.Visible = false;
+                hfSaveClicked.Value = "1";
 
                 //Validate if it's update or new veteran
                 bool updated = !IsNewStudent();
@@ -580,25 +574,25 @@ namespace ems_app.modules.military
         // validate student information - for auto-saving, don't show the pop-ups. For normal saving, the pop-ups will display.
         private bool ValidateStudentInformation(bool allowPopups = true)
         {
+            lblErrorID.Visible = false;     // 05/29/2024 - ls - this label with message 'Registered ID' is never displayed because the student id is not being validated. Not sure if it should be validated, or if it can be removed.
+            lblerrorEmail.Visible = false;
+            lblAutoSaveInfo.Text = "";
+            lblAutoSaveInfo.Visible = false;
+
             bool validated = false;
             string errorMessage = "";
 
             //Validate if it's update or new veteran
             bool updated = !IsNewStudent();
 
-            // if the page was already invalid, set the error message so the user will see that the student cannot be saved
-            if (cvStudentInformation.Visible && !Page.IsValid)
-            {
-                errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-            }
-            else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+            if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
             {
                 //if have email, validate exist in system
                 if (txtEmail.Text == "")
                 {
                     if (allowPopups)
                     {
-                        RadWindowManager1.RadAlert("You must enter a email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
                         hfDisplayingValidationPopup.Value = "1";
                     }
                     errorMessage = ValidationErrorMessageClickSaveToView;
@@ -645,8 +639,10 @@ namespace ems_app.modules.military
             if (!validated)
             {
                 cvStudentInformation.ErrorMessage = errorMessage;
-                // temporarily remove custom validator from validation group so it doesn't disable the save button
-                cvStudentInformation.ValidationGroup = "none";
+                if (errorMessage == ValidationErrorMessageForErrorsDisplayedOnScreen)
+                {
+                    cvStudentInformation.Visible = true;
+                }
             }
 
             return validated;
@@ -655,9 +651,6 @@ namespace ems_app.modules.military
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
         private void AutoSaveStudent()
         {
-            lblAutoSaveInfo.Text = "";
-            lblAutoSaveInfo.Visible = false;
-
             // cannot auto-save new students
             if (IsNewStudent())
             {
@@ -671,9 +664,6 @@ namespace ems_app.modules.military
                 {
                     return;
                 }
-
-                lblErrorID.Visible = false;
-                lblerrorEmail.Visible = false;
 
                 Update(false);
                 lblAutoSaveInfo.Text = "Student information saved.";

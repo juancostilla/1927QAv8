@@ -123,6 +123,7 @@
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
@@ -1344,29 +1345,13 @@
             eventArgs.set_cancel(true);
         }
 
-        //var unsaved = false;
-        //$(document).on('change', '.form-control', function () {
-        //    unsaved = true;
-        //});
-        //function OnClientSelectedIndexChanged(sender, eventArg) {
-        //    unsaved = true;
-        //}
-        //function ClearUnSaved(sender, eventArgs) {
-        //    unsaved = false;
-        //}
-        //function unloadPage() {
-        //    if (unsaved) {
-        //        return "Notice! You have unsaved changes to Student Information. Are you sure you wish to leave?";
-        //    }
-        //}
-        //window.onbeforeunload = unloadPage;
-
         /* STUDENT INFORMATION */
         function confirmCallbackFn(arg) {
             if (arg) //the user clicked OK
             {
                 //__doPostBack("<%=btnNewStudent.UniqueID %>", "");
             } else {
+                // 05/59/2024 - ls - tested this when making an unrelated change (#1253), it is not working, the hidden field value remains 1 on postback.
                 $("#hfExistVeteran").val("");
             }
         }
@@ -1618,7 +1603,7 @@
             }
             else {
                 // need to individually check validators that can have client-side errors, because if the custom validator is displayed, it will return that the page is invalid and disable the save button
-                // if the validator is hidden, it is valid. If more validators that could have client-side errors are added in the future, need to add them here.
+                // If more validators that could have client-side errors are added in the future, need to add them here.
                 if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden')) {
                     args.IsValid = true;
                 }
