@@ -101,7 +101,7 @@ namespace ems_app.modules.popups
                         articulationsToNotify.Add(Convert.ToInt32(item["id"].Text),0);
                     }
                     Session["articulationList"] = articulationsToNotify;
-                    NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 800, 600);
+                    NotifyPopup("Adopt", Convert.ToInt32(hvUserStage.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
                 } else
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);

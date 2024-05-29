@@ -68,7 +68,7 @@
                                     <label>MAP Ambassador (Yourself)</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManager" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadManager" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconMAPAmbassador" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttMAPAMbassador" TargetControlID="iconMAPAmbassador" runat="server" Text="The MAP Ambassador is the lead for the college MAP team. This role serves as the main point of contact with the statewide MAP Initiative Team and coordinator for the local college team. This role develops general knowledge of all MAP designated roles and tasks. The MAP Ambassador stays in contact with MAP Initiative Team to discuss updates, plans, training opportunities, and generate new ideas to maximize CPL for students." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -78,7 +78,7 @@
                                     <label>MAP Ambassador Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -86,7 +86,7 @@
                                     <label>Initiator</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadInitiator" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadInitiator" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttInitiator" TargetControlID="iconInitiator" runat="server" Text="Not all colleges have an Initiator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an initiator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Initiator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -96,7 +96,7 @@
                                     <label>Initiator Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadInitiatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadInitiatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -104,7 +104,7 @@
                                     <label>Faculty Lead</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbFacultyLead" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbFacultyLead" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconFaculty" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttFaculty" TargetControlID="iconFaculty" runat="server" Text="Not all colleges will have a MAP Faculty Lead assigned to this role. Instead, some colleges may divide the responsibilities among several Faculty Discipline Approvers.  Whether it is a MAP Faculty Lead or otherwise, the role is vitally important to ensure academic integrity of the approval process. The MAP Faculty Lead works with colleagues from a variety of disciplines to help them understand the MAP approval process for Military Credit for Prior Learning (MilCPL) and other Credit for Prior Learning (CPL). The overall goal is to build understanding and support for MilCPL and CPL while assisting faculty approvers to complete (or adopt) articulations for all possible courses at the college. " Width="500px">
                                     </telerik:RadToolTip>
@@ -115,7 +115,7 @@
                                     <label>Faculty Lead Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbFacultyLeadEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbFacultyLeadEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -123,7 +123,7 @@
                                     <label>Articulation Officer</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbArticulationOfficer" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbArticulationOfficer" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconArticulationOfficer" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttArticulationOffier" TargetControlID="iconArticulationOfficer" runat="server" Text="Not all colleges have an Articulation Officer assigned to this role. Some colleges may choose to bypass this step in the 4-tier approval process; others may assign a counselor to add notes to articulation decisions in MAP.  Whether it is an articulation officer or a counselor or otherwise, the role is important to ensure that all transfer considerations are noted on approved articulations. The Articulation Officer reviews faculty approved articulations and adds notes or considerations with respect to transferability of the articulated credit. These notes are available to counselors and initiators as they apply CPL to student records." Width="500px">
                                     </telerik:RadToolTip>
@@ -134,7 +134,7 @@
                                     <label>Articulation Officer Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbArticulationOfficerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbArticulationOfficerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                         </fieldset>
@@ -148,7 +148,7 @@
                                     <label>VPAA</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPAA" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVPAA" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVPAA" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttVPAA" TargetControlID="iconVPAA" runat="server" Text="The Vice President of Academic Affairs may or may not serve as the MAP Ambassador. Nevertheless, the VPAA plays a vital role in providing support and advocacy for CPL collegewide. If articulations are included in the Curriculum Committee consent agenda approval process, the VPAA may facilitate this. This role facilitates the appointment process for the various MAP roles and often makes determinations concerning funding from a variety of sources (SEA, SWF, HEERF, Grants, Foundation Grants) to support articulation activities." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -158,7 +158,7 @@
                                     <label>VPAA Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPAAEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVPAAEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -166,7 +166,7 @@
                                     <label>School Certifying Official</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbSchoolCertifyngOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbSchoolCertifyngOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconSchoolCert" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttSchoolCert" TargetControlID="iconSchoolCert" runat="server" Text="The School Certifying Official (SCO) will be responsible for all VA related matters that include certifying veterans utilizing educational benefits. SCO will provide general information on educational benefits and Credit for Prior Learning (CPL). The overall goal is to recruit and retain veterans by introducing MAP and utilizing outreach methods. " Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -176,7 +176,7 @@
                                     <label>School Certifying Official Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVeteranSchgoolCertifying" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVeteranSchgoolCertifying" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -184,7 +184,7 @@
                                     <label>Veteran Rep/Counselor</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVetRep" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student Intake and should therefore be assigned the Ambassador or Initiator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -194,7 +194,7 @@
                                     <label>Veteran Rep Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVRCOfficialEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVRCOfficialEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                         </fieldset>
@@ -209,7 +209,7 @@
                                     <label>Primary Contact</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContact" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbPrimaryContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconPrimaryContact" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttPrimaryContact" TargetControlID="iconPrimaryContact" runat="server" Text="This role serves as the primary point of contact with the MAP Leadership Team. Most often, the MAP Ambassador serves in this role. The primary contact forwards communications and information to college team members as needed and serves as a single point of contact between the colleges and the MAP." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -219,7 +219,7 @@
                                     <label>Primary Contact Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -227,7 +227,7 @@
                                     <label>Academic Senate President</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbAcademicSenatePresident" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbAcademicSenatePresident" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconAcademicSenate" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttAcademicSenate" TargetControlID="iconAcademicSenate" runat="server" Text="The Academic Senate President plays a critical role in ensuring that policies and procedures associated with CPL are maintained at the college and district. MAP is unique in that it fundamentally relies on faculty for support and approval of CPL at the college. This is in alignment with participatory governance and 10+1. The Senate President sets the campus tone concerning the equitable acceptance of CPL at the college. Because not all faculty are familiar with the benefits of CPL for adult learners, nor the positive equity impact of CPL, we rely on the Senate leadership to educate and advocate for CPL among faculty colleagues." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -237,7 +237,7 @@
                                     <label>Academic Senate President Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbAcademicSenatePresidentEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbAcademicSenatePresidentEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -245,7 +245,7 @@
                                     <label>College President</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCEO" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbCEO" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCollegePresident" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttCollegePresident" TargetControlID="iconCollegePresident" runat="server" Text="The President/CEO supports the MAP Initiative vision to maximize CPL for veteran and other students by facilitating policy and procedure changes needed to advance CPL both locally and statewide." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -255,7 +255,7 @@
                                     <label>College President Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCEOEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbCEOEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <div class="row">
@@ -263,7 +263,7 @@
                                     <label>Curriculum Specialist</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbITContact" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbITContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCurriculumSpecialist" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttCurriculumSpecialist" TargetControlID="iconCurriculumSpecialist" runat="server" Text="The IT Contact is important during the initial configuration of MAP at the college. Because MAP can be used without additional course and program data (in vanilla form), the IT Contact may not be needed. For colleges that wish to include more complete course and program data (Course descriptions, SLOs, Courses in Programs, Cross Listed Course data, etc.), the It Contact will provide institution’s API integration or upload flat (csv) files directly into MAP.  Beyond providing periodic updates, IT Contact will have little to no responsibilities.  " Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -273,7 +273,7 @@
                                     <label>Curriculum Specialist Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
 			                <div class="row">
@@ -281,7 +281,7 @@
                                     <label>VPSS</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPSS" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVPSS" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVPSS" Text="<i class='fa fa-question-circle'></i>" />
                                     <telerik:RadToolTip ManualClose="true" ID="rttVPSS" TargetControlID="iconVPSS" runat="server" Text="The Vice President of Student Services (VPSS) plays a vital role in providing support and advocacy for CPL collegewide. The VPSS often oversees important CPL areas such as the Veterans Resource Center, Counseling, A&amp;R, and outreach. This role facilitates the appointment process for the various MAP roles (initiator, counselor, articulation officer) and often makes determinations concerning funding from a variety of sources to support CPL activities." Width="500px"></telerik:RadToolTip>
                                 </div>
@@ -291,7 +291,7 @@
                                     <label>VPSS Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPSSEmail" runat="server" Width="90%" CssClass="mt-1 mb-1"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbVPSSEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
                             <telerik:RadTextBox ID="rtbStatus" runat="server" Visible="false" Label="Status" Width="90%" CssClass="mt-1 mb-1" Display="false"></telerik:RadTextBox>
@@ -341,16 +341,13 @@
                             </div>
                         
                         <p>
-                            <asp:CheckBox runat="server" ID="chckAllowEmailNotif" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNoti_CheckedChanged" />
-                            Allow Email Batch Notification
-                        </p>
                         <p>
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotifTriggered" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNotiTrig_CheckedChanged" />
-                            Allow Email Notification Triggered by Approve or Deny
+                            Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p>
-                                <telerik:RadButton ID="RadButton1" runat="server" Text="Send Email Batch Notifications Now" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
 

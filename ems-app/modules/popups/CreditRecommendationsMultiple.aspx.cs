@@ -114,7 +114,7 @@ namespace ems_app.modules.popups
         {
             //If criteria have articulations show message
             pnlCriteriaPackage.Visible = false;
-            var criteriaHasArticulations = CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value);
+            var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["CollegeID"]));
             if (criteriaHasArticulations > 0)
             {
                 pnlCriteriaPackage.Visible = true;
@@ -132,26 +132,6 @@ namespace ems_app.modules.popups
         {
             rtbNotes.Text = "";
             tbSelectedItems.Text = "0";
-        }
-
-        private static int CheckCriteriaHasArticulations(string courses_list, string criteria_list)
-        {
-            int exists = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}');", courses_list, criteria_list);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
         }
 
         private static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
@@ -258,6 +238,7 @@ namespace ems_app.modules.popups
                 byte[] bytes = null;
                 var criteria_package_id = 0;
                 var criteria = "";
+                var signature = string.Empty;   // assign this once available
 
                 if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
                 {
@@ -295,9 +276,11 @@ namespace ems_app.modules.popups
                                             {
                                                 if (Session["outline_id"] != null && Session["VeteranID"] != null)
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"");
+                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"",0);
                                                 }
-                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]));
+                                                
+
+                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
                                                 articulations.Add(articulation_id, 0);
 
                                                 // Add articulation to Criteria Pckage
@@ -324,9 +307,11 @@ namespace ems_app.modules.popups
                                 selectedCondition = Session["SelectedConditionText"].ToString();
                             }
                             NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
+
+
                             if (package_id != 0)
                             {
-                                AutoAdoptCriteriaPackage(package_id);
+                                AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
                             }
                         }
                         else
@@ -349,13 +334,15 @@ namespace ems_app.modules.popups
             }
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id)
+        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
             SqlCommand cmd = new SqlCommand("AutoAdoptCriteriaPackage", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("PackageId", package_id);
+            cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.Parameters.AddWithValue("RoleID", roleID);
             cmd.ExecuteReader();
             conn.Close();
         }

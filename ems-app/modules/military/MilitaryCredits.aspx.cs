@@ -56,8 +56,9 @@ namespace ems_app.modules.military
             divCPLDoc.Style.Add("color", "orange");
             divCPLDoc.Style.Add("padding-top", "10px");
             RemoveCssClass(divCPLDoc, "fa-check-circle");
-            divCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-            divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+            RemoveCssClass(CPLIcon, "fa-check-circle");
+            CPLIcon.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+            CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
         }
         private void GetStatusStudent()
         {
@@ -79,25 +80,24 @@ namespace ems_app.modules.military
                     {
                         divCPLDoc.Style.Add("color", "green");
                         divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
-                        if (dr["IsValidPDFFormat"].ToString() == "False")
-                        {
-                            IsInvalidPDF();
-                        }
-                        else if (dr["NeedsFurtherReview"].ToString() == "True")
-                        {
-                            divCPLDoc.Style.Add("color", "orange");
-                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                        }
+                        
                     }
                     else
                     {
-                        if (dr["IsValidPDFFormat"].ToString() == "False")
+                        if (dr["NeedsFurtherReview"].ToString() == "True")
                         {
-                            IsInvalidPDF();
-                        }
-                        else
+                            divCPLDoc.Style.Add("color", "orange");
+                            divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                        } else
                         {
-                            divCPLDoc.Style.Remove("color");
+                            if ( HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)) && dr["IsValidPDFFormat"].ToString() == "False")
+                            {
+                                IsInvalidPDF();
+                            }
+                            else
+                            {
+                                divCPLDoc.Style.Remove("color");
+                            }
                         }
                     }
                     rlDocUpload.Text = dt.Rows[0].ItemArray[1].ToString();
@@ -374,7 +374,24 @@ namespace ems_app.modules.military
                 return false;
             }
         }
+        private bool HaveVeteranDocs(int veteranID)
+        {
+            bool exists = false;
+            string queryString = "SELECT count(*) FROM VeteranDocuments" +
+              " WHERE VeteranID = @VeteranID ";
 
-        
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(queryString, conn);
+                conn.Open();
+
+                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
+
+                exists = (int)cmd.ExecuteScalar() > 0;
+            }
+
+            return exists;
+        }
+
     }
 }

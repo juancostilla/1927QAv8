@@ -173,7 +173,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ArticulationTypeName" UniqueName="ArticulationTypeName" HeaderText="Type" AllowFiltering="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
+                                    <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                                     </telerik:GridBoundColumn>
@@ -183,7 +183,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="SelectedCriteria" UniqueName="SelectedCriteria" Display="false">
                                     </telerik:GridBoundColumn>                                    
-                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Ace ID" HeaderStyle-Width="100px" SortExpression="Title" >
+                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="ID" HeaderStyle-Width="100px" SortExpression="Title" >
                                         <ItemTemplate>
                                             <asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                         </ItemTemplate>

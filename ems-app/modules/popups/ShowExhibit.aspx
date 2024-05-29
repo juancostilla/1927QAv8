@@ -41,8 +41,8 @@
             const queryString = window.location.search;
             const urlParams = new URLSearchParams(queryString);
             const criteria = urlParams.get('AdvancedSearch')
-            var criteriaArray = criteria.split(',');
-            $("div.context").mark(criteriaArray, {
+            //var criteriaArray = criteria.split(',');
+            $("div.context").mark(criteria, {
                 "separateWordSearch": false,
                 "ignoreJoiners": true,
                 "acrossElements": true

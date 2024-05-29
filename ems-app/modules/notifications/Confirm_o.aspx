@@ -125,7 +125,7 @@
             <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
    
             <div class="row" style="margin-bottom: 50px;">
-                <div class="col-8">
+                <div class="col-12">
                     <h3 class="section-to-print-title">
                         <label id="lblTitle" runat="server" style="margin: 5px;"></label>
                         <label style="font-weight:bolder">Credit Recommendation:</label>
