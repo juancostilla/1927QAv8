@@ -409,13 +409,13 @@ namespace ems_app.UserControls.notifications
         public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteria_package_id, string subject, string message_id)
         {
             var url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteria_package_id}&Subject={subject}&MessageID={message_id}";
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void ConfirmAdopt(string articulation_list, int user_id, int college_id, int width, int height)
         {
             var url = String.Format("/modules/popups/ConfirmAdoptArticulation.aspx?ArticulationList={0}&UserID={1}&CollegeID={2}", articulation_list, user_id, college_id, width, height);
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void showArticulation(int id, int articulation_type, int outline_id, string AceID, string Title, DateTime TeamRevd, bool isReadOnly, int otherCollegeID, bool adoptArticulation, string collegeName, string modalWindow, int width, int height, int ExhibitID)

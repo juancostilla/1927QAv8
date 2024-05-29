@@ -499,7 +499,17 @@ function HeaderFilteringMenu(sender, eventArgs) {
 /*
 
  */
-
+function OnClientShowHandler(sender, args) {
+        var viewportWidth = window.innerWidth;
+        var viewportHeight = window.innerHeight;
+        var desiredWidth = viewportWidth * 0.8;
+        var desiredHeight = viewportHeight * 0.8;
+        var minWidth = 1100; 
+        var minHeight = 720; 
+        sender.set_width(Math.max(minWidth, desiredWidth));
+        sender.set_height(Math.max(minHeight, desiredHeight));
+        sender.center(); 
+}
 
 function popUpShowing(sender, eventArgs) {
     var popUp;
