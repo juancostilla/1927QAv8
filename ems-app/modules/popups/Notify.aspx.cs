@@ -1127,8 +1127,8 @@ namespace ems_app.modules.popups
 
                 if (IsEmailNotifActive((int)Session["CollegeId"]))
                 {
-                    if (stageToUserID != 0)
-                    {
+                    //if (stageToUserID != 0)
+                    //{
 
                     //    int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list, (int)Session["UserID"], (int)Session["RoleID"]);
                     //}
@@ -1136,7 +1136,7 @@ namespace ems_app.modules.popups
                     //{
                         int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
 
-                    }
+                    //}
 
                 }
 
