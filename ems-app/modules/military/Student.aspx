@@ -122,6 +122,10 @@
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
+
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
@@ -546,7 +550,7 @@
     </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
-            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
         </div>
     </div>
     <!-- STUDENT STATUS INFORMATION -->
@@ -634,19 +638,23 @@
 
     <!-- STUDENT INFORMATION -->
    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentInfo" Width="100%" CssClass="mb-2">
-            <Items>
-                <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
-                   <HeaderTemplate>
-                      <div class="d-flex justify-content-center align-items-center bg-primary">
-                           <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
-                                 Student Information
+        <Items>
+            <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
+                <HeaderTemplate>
+                    <div class="d-flex justify-content-center align-items-center bg-primary">
+                        <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
+                                Student Information
                            
-                              <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
-                                  <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                              </a>
-                           </div>
-                     </div>
-                  </HeaderTemplate>
+                            <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
+                                <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <asp:Label ID="lblAutoSaveInfo" runat="server" Visible="false" CssClass="alert alert-success"></asp:Label>
+                        <asp:CustomValidator ID="cvStudentInformation" runat="server" Display="Dynamic" CssClass="alert alert-danger" ValidationGroup="StudentInformation" ErrorMessage="" OnServerValidate="cvStudentInformation_ServerValidate" ClientValidationFunction="cvStudentInformation_ClientValidate"></asp:CustomValidator>
+                    </div>
+                </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
     <div class="row">
@@ -741,7 +749,7 @@
                 </div>
                 <div class="col-2">
                     <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
-                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"></asp:RegularExpressionValidator>
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
                     <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
@@ -1091,7 +1099,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="200px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
                         <ItemTemplate>
-                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged">
+                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged" CausesValidation="true" ValidationGroup="StudentInformation">
                                 <Items>
                                     <telerik:DropDownListItem Text="ACTION" Value="0" />
                                     <telerik:DropDownListItem Text="Apply Credit" Value="1" />
@@ -1314,6 +1322,19 @@
     }
     </style>
     <script type="text/javascript">
+
+        // #1253 - warn user if there are unsaved changes before leaving the page
+        window.onbeforeunload = function () {
+            if ($('#hfHasChanges').val() === '0') {
+                return null;
+            }
+
+            // all tested browsers (chrome, edge, firefox) show a default message instead of the message below. Not sure if others may show this message.
+            var confirmationMessage = 'This page has unsaved changes. If you leave before saving, your changes will be lost.';
+
+            return confirmationMessage;
+        };
+
         /* OPEN POPUP */
         function OpenWnd() {
             var wnd = $find("<%= modalUpload.ClientID %>");
@@ -1325,29 +1346,13 @@
             eventArgs.set_cancel(true);
         }
 
-        //var unsaved = false;
-        //$(document).on('change', '.form-control', function () {
-        //    unsaved = true;
-        //});
-        //function OnClientSelectedIndexChanged(sender, eventArg) {
-        //    unsaved = true;
-        //}
-        //function ClearUnSaved(sender, eventArgs) {
-        //    unsaved = false;
-        //}
-        //function unloadPage() {
-        //    if (unsaved) {
-        //        return "Notice! You have unsaved changes to Student Information. Are you sure you wish to leave?";
-        //    }
-        //}
-        //window.onbeforeunload = unloadPage;
-
         /* STUDENT INFORMATION */
         function confirmCallbackFn(arg) {
             if (arg) //the user clicked OK
             {
                 //__doPostBack("<%=btnNewStudent.UniqueID %>", "");
             } else {
+                // 05/59/2024 - ls - tested this when making an unrelated change (#1253), it is not working, the hidden field value remains 1 on postback.
                 $("#hfExistVeteran").val("");
             }
         }
@@ -1502,6 +1507,20 @@
                     left: leftPos
                 });
             });
+
+            // #1253 - track changes to the form to auto-save student (initial load)
+            $('#form1 :input').change(function () {
+                $('#hfHasChanges').val('1');
+            });
+            // #1253 - track changes to the form to auto-save student (after postback)
+            var requestManager = Sys.WebForms.PageRequestManager.getInstance();
+            requestManager.add_endRequest(function () {
+                $('#form1 :input').change(function () {
+                    $('#hfHasChanges').val('1');
+                    // hide message when the user makes changes so it will show again next time it is auto-saved
+                    $('#<%=lblAutoSaveInfo.ClientID%>').hide();
+                });
+            })
         });
 
         function ShowConfirmDeleteMAPExhibits(id) {
@@ -1534,6 +1553,7 @@
             window.location.reload(true);
             args.set_cancel(true);
         }
+
         function onEntryAdded(sender, eventArgs) {
             var entry = eventArgs.get_entry();
             var value = entry.get_text(); // Assuming you want to manipulate the text. Use get_value() if you need to manipulate the value instead.
@@ -1575,6 +1595,23 @@
         function CancelModalConfirmCPLDoc() {
             var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
              wnd.close();
-         }
+        }
+
+        // #1253 - show error if there are any client validation errors on the page; if there are none, the rest of the validation will be performed server-side
+        function cvStudentInformation_ClientValidate(source, args) {
+            if (Page_IsValid) {
+                args.IsValid = true;
+            }
+            else {
+                // need to individually check validators that can have client-side errors, because if the custom validator is displayed, it will return that the page is invalid and disable the save button
+                // If more validators that could have client-side errors are added in the future, need to add them here.
+                if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden') && $('#<%=revEmail.ClientID%>').is(':hidden')) {
+                    args.IsValid = true;
+                }
+                else {
+                    args.IsValid = false;
+                }
+            }
+        }
     </script>
 </asp:Content>
