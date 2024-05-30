@@ -61,7 +61,7 @@ namespace ems_app.modules.settings
                         {
                             if (itemDetail.Selected)
                             {
-                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../settings/CreditRecommendations.aspx?AceID={0}&TeamRevd={1}&StartDate={2}&EndDate={3}&AceType={4}&SourceID={5}&Title={6}", itemDetail["AceID"].Text, itemDetail["TeamRevd"].Text, itemDetail["StartDate"].Text, itemDetail["EndDate"].Text, itemDetail["AceTypeID"].Text, itemDetail["SourceIDKey"].Text, itemDetail["Title"].Text), true, true, false, 1200, 600));
+                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../settings/CreditRecommendations.aspx?AceID={0}&TeamRevd={1}&StartDate={2}&EndDate={3}&AceType={4}&SourceID={5}&Title={6}", itemDetail["AceID"].Text, itemDetail["TeamRevd"].Text, itemDetail["StartDate"].Text, itemDetail["EndDate"].Text, itemDetail["AceTypeID"].Text, itemDetail["SourceIDKey"].Text, itemDetail["Title"].Text), true, true, false, 1200, 780));
                                 }
 
                             }

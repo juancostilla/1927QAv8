@@ -13,14 +13,16 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                AuditTrailViewer.Visible = false;
-                AuditTrailLogViewer.Visible = false;
+                //AuditTrailViewer.Visible = false;
+                //AuditTrailLogViewer.Visible = false;
+                //ArticulationAuditLog.Visible = false;
+
                 if (Request["ArticulationID"] != null)
                 {
-                    AuditTrailLogViewer.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
-                    AuditTrailLogViewer.HideAceColumns = true;
-                    AuditTrailLogViewer.Visible = true;
-                } else
+                    ArticulationAuditLog.Visible = true;
+                    ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
+                }
+                else
                 {
                     AuditTrailViewer.AceID = Request["AceID"];
                     AuditTrailViewer.TeamRevd = Request["TeamRevd"];

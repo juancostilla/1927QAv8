@@ -165,7 +165,7 @@ function showExhibitInfo(id, valCriteria) {
         } else {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id, null);
         }
-    oWindow.setSize(700, 600);
+    oWindow.setSize(800, 700);
     oWindow.center();
     oWindow.set_visibleStatusbar(false);
 }

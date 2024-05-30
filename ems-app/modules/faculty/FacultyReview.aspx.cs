@@ -194,16 +194,16 @@ namespace ems_app.modules.faculty
                         switch (e.CommandName)
                         {
                             case "MoveForward":
-                                NotifyPopup("MoveForward", user_stage_id,  user_name, user_id, college_id, 800, 700 );
+                                NotifyPopup("MoveForward", user_stage_id,  user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Return":
-                                NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 800, 700);
+                                NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Denied":
-                                NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 700);
+                                NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Archive":
-                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 800, 700);
+                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             default:
                                 break;
@@ -294,7 +294,7 @@ namespace ems_app.modules.faculty
                                 articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                         }
                         //articulations.Add(id,0);
-                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 800, 600);
+                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 1000, 700);
                         break;
                 }
             }
@@ -478,7 +478,7 @@ else
                         switch (e.CommandName)
                         {
                             case "Archive":
-                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 800, 600);
+                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             default:
                                 break;

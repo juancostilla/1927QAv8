@@ -136,7 +136,7 @@ namespace ems_app.Controllers
             }
             return exists;
         }
-        public static int CheckCriteriaHasArticulations(string courses, string criteria)
+        public static int CheckCriteriaHasArticulations(string courses_list, string criteria_list, int college_id)
         {
             int exists = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -145,7 +145,7 @@ namespace ems_app.Controllers
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select [dbo].[CheckCriteriaHasArticulations] ('{courses}','{criteria}');";
+                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}',{2});", courses_list, criteria_list, college_id);
                     exists = ((int)cmd.ExecuteScalar());
                 }
                 finally

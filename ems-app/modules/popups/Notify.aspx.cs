@@ -51,7 +51,7 @@ namespace ems_app.modules.popups
                                 subject = course.subject;
                                 course_number = course.course_number;
                                 course_title = course.course_title;
-                                course_list.Add(string.Format("{0} {1}",subject, course_number));
+                                course_list.Add(string.Format("{0}|{1}",subject, course_number));
                             }
                         }
                     }
@@ -85,7 +85,8 @@ namespace ems_app.modules.popups
                     var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
-                    var courseListString = string.Join(" - ", course_list.Distinct());
+                    var tmpCourseListString = string.Join(" - ", course_list.Distinct());
+                    var courseListString = tmpCourseListString.Replace("|", " ");
                     // store some values for using when the user submits
                     ViewState["PreviousStageID"] = previousStageID;
                     ViewState["NextStageID"] = nextStageID;
@@ -179,7 +180,7 @@ namespace ems_app.modules.popups
                                     ViewState["DeniedMoveForward"] = true;
                                 }
                             }
-                            
+
                         }
                     }
 
@@ -200,7 +201,7 @@ namespace ems_app.modules.popups
                     if (course_list.Count == 1)
                     {
                         string myString = course_list[0].ToString();
-                        char[] delimiterChars = { ' ' };
+                        char[] delimiterChars = { '|' };
                         string[] course_items = myString.Split(delimiterChars);
 
                         string subject = course_items[0];
@@ -726,6 +727,8 @@ namespace ems_app.modules.popups
                 var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                 var package_criteria_id = Request.QueryString["CriteriaPackageID"] != null ? Request.QueryString["CriteriaPackageID"].ToString() : "0";
 
+                var totalDenied = 0;
+
                 if (articulations.Count == 1)
                 {
                     foreach (var p in articulations)
@@ -793,7 +796,7 @@ namespace ems_app.modules.popups
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text);
+                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false);
@@ -856,21 +859,30 @@ namespace ems_app.modules.popups
                     }
                     // Upload documents
                     UploadDocuments(id, user_id, Convert.ToInt32(Session["RoleID"]));
+
                     // Append message to articulation notes
                     if (action != "MoveForward"  ) {
-                        if (Request["CreatePackage"] != null && hvTotalCoursesDistrict.Value == "1")
+                        if (rtbNotes.Text != string.Empty)
                         {
-                            UpdateInitiatorNotes(id, rtbNotes.Text);
+                            if (Request["CreatePackage"] != null && hvTotalCoursesDistrict.Value == "1")
+                            {
+                                UpdateInitiatorNotes(id, rtbNotes.Text);
+                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Initiator notes added by", "", Convert.ToInt32(Session["RoleID"].ToString()));
+                            }
+                            else
+                            {       // CHECK IF CAN ALWAYS USE THIS IN LATER AUDIT TRAIL UPDATE
+                                Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
+                            }
                         }
-                        else
-                        {
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text);
-                        }                   
                     }
-                    if (rtbNotes.Text != string.Empty)
-                    {
-                        Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
-                    }
+
+                    //if (rtbNotes.Text != string.Empty)
+                    //{
+                    //    //Controllers.Articulation.CreateArticulationLog(id, user_id, $"Articulation Notes Added by {Session["FirstName"]} {Session["LastName"]} - {Session["College"]}");
+                    //    Controllers.Articulation.CreateArticulationLog(id, user_id, "Initiator Notes Added by", "", Convert.ToInt32(Session["RoleID"].ToString()));
+
+                    //}
+
                     /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
                     if (action=="Adopt")
                     {
@@ -909,7 +921,8 @@ namespace ems_app.modules.popups
                                             break;
                                     }
                                 }
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true);
                             }
                         }
 
@@ -1075,6 +1088,7 @@ namespace ems_app.modules.popups
                             if (action != "Adopt")
                             {
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                if(messageAction == "Denied") { totalDenied++; }
                             }
                         }
                         else
@@ -1093,11 +1107,14 @@ namespace ems_app.modules.popups
                                 if (action!="Adopt")
                                 {
                                     Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                    if (messageAction == "Denied") { totalDenied++; }
                                 }
                             }
                         }
                     }
                 }
+
+                Session["TotalDenied"] = totalDenied;
 
                 if (Request["MessageID"] != null)
                 {
@@ -1110,14 +1127,16 @@ namespace ems_app.modules.popups
 
                 if (IsEmailNotifActive((int)Session["CollegeId"]))
                 {
-                    if (stageToUserID != 0)
-                    {
-                        int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list);
-                    }
-                    else
-                    {
+                    //if (stageToUserID != 0)
+                    //{
+
+                    //    int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list, (int)Session["UserID"], (int)Session["RoleID"]);
+                    //}
+                    //else
+                    //{
                         int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                    }
+
+                    //}
 
                 }
 

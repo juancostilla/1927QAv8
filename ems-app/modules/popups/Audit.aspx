@@ -1,7 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Audit.aspx.cs" Inherits="ems_app.modules.popups.Audit" %>
 <%@ Register src="../../UserControls/AuditTrail.ascx" tagname="AuditTrail" tagprefix="uc1" %>
-<%@ Register src="~/UserControls/AuditTrailLog.ascx" tagname="AuditTrailLog" tagprefix="uc" %>
-
+<%@ Register src="~/UserControls/ArticulationAuditLog.ascx" tagname="ArticulationAuditLog" tagprefix="uc2" %>
 <!DOCTYPE html>
 
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -26,8 +25,8 @@
             <div style="padding: 15px !important;">
                 <div class="row">
                     <div class="col-md-12 col-sm-12 col-xs-12">
-                        <uc1:AuditTrail ID="AuditTrailViewer" runat="server" />
-                        <uc:AuditTrailLog ID="AuditTrailLogViewer" runat="server" />
+                        <uc1:AuditTrail ID="AuditTrailViewer" runat="server" Visible="false"/>
+                        <uc2:ArticulationAuditLog ID="ArticulationAuditLog" runat="server" Visible="false"/>
                     </div>
                 </div>
             </div>

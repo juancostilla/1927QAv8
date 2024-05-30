@@ -129,17 +129,17 @@ namespace ems_app.modules.faculty
                             }
                             if (e.CommandName == "Denied")
                             {
-                                ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1100, 700);
+                                ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                             }
                         }
                         Session["articulationList"] = articulations;
                         switch (e.CommandName)
                         {
                             case "MoveForward":
-                                NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1100, 700);
+                                NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Return":
-                                NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1100, 700);
+                                NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Delete":
                                 if (grid.ID == "rgFacultyReviewArticulations")
@@ -156,7 +156,7 @@ namespace ems_app.modules.faculty
                                 rgFacultyReviewArticulations.DataBind();
                                 break;
                             case "Archive":
-                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1100, 700);
+                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "ShowAcePopup":
                                 var url = "";
@@ -274,7 +274,7 @@ namespace ems_app.modules.faculty
                             articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                         }
                         //articulations.Add(id,0);
-                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 1100, 700);
+                        NotifyPopup(e.Item.Value, user_stage_id, user_name, user_id, college_id, 1000, 700);
                         break;
                 }
             }
@@ -475,7 +475,7 @@ namespace ems_app.modules.faculty
                         switch (e.CommandName)
                         {
                             case "Archive":
-                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1100, 700);
+                                NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             default:
                                 break;

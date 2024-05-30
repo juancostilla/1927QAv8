@@ -71,7 +71,7 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                                <h5>If this document has been reviewed and verified select OK.</h5>
                             </p>
                         </div>
                     </div>
@@ -207,13 +207,14 @@
             <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbScanJST" Visible="false" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
         </div>
         <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-        UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat WHERE [ID] = @id">
+        UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
         <UpdateParameters>
             <asp:Parameter Name="id" Type="Int32" />
             <asp:Parameter Name="CampaignID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:SessionParameter Name="UpdatedBy" SessionField="UserID" Type="Int32" />
-			<asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />														
+			<asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />	
+            <asp:Parameter Name="CPLDoc" Type="Int32" />
         </UpdateParameters>
         
     </asp:SqlDataSource>
@@ -228,7 +229,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Student" runat="server" Value="" />
         <asp:HiddenField ID="_Transcribed" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting">
+            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting">
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
@@ -246,7 +247,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                      <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
                      <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
                 </SelectParameters>
-            <InsertParameters>
+                <InsertParameters>
                     <asp:Parameter Name="CampaignID" Type="Int32" />
                     <asp:Parameter Name="StudentID" Type="String" />
                     <asp:Parameter Name="FirstName" Type="String" />
@@ -256,6 +257,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                     <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
                     <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
+                    <asp:Parameter Name="CPLDoc" Type="Int32" />
                 </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom:5px !important;">
