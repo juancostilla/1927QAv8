@@ -467,6 +467,8 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
+                    item.Selected = true;
+                    tbSelectedItems.Text = "1";
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                     hp.Text = item["Title"].Text;
