@@ -99,6 +99,9 @@ namespace ems_app.modules.notifications
                 int roleId = Convert.ToInt32(parts[0]);
                 string rolename = (string)parts[1];
 
+                var subject = "";
+                var course_number = "";
+
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
 
@@ -164,6 +167,20 @@ namespace ems_app.modules.notifications
                             //lblTitle.InnerText = row["Subject"].ToString();
                             lblTitle.InnerText = row["Subject"].ToString() + " | ";
                             lblCriteria.InnerText = Criteria;
+                            lblCriteria2.InnerText = Criteria;
+
+                            //string course = row["Subject"].ToString().Substring(51);
+
+                            var course_info = norco_db.GetCourseInformation(Convert.ToInt32(row["outline_id"]));
+                            foreach (GetCourseInformationResult course in course_info)
+                            {
+                                subject = course.subject;
+                                course_number = course.course_number;
+                            }
+
+                            string course0 = subject + " " + course_number;
+
+                            lblCourse.InnerText = course0; 
 
                         }
                     }
