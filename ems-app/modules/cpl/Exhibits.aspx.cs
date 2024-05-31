@@ -544,6 +544,7 @@ namespace ems_app.modules.cpl
                 Save();
                 if (hfExhibitID.Value == "-1")
                 {
+                    hfExhibitID.Value = "0";
                     rnLiteral.Text = $"MAP Exhibit {ViewState["NewAceID"]} already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                     rnMessage.Show();
                 }
@@ -556,9 +557,9 @@ namespace ems_app.modules.cpl
             else
             {
                 ViewState["ExhibitFound"] = UpdateCPLExhibit().ToString();
-                UpdateCollaborative();
                 if (ViewState["ExhibitFound"].ToString() == "0")
                 {
+                    UpdateCollaborative();
                     rgCreditRecommendations.DataBind();
                     rgRubricItems.DataBind();
                     rgEvidenceCompetency.DataBind();
@@ -814,6 +815,7 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
+            SaveChanges();
         }
 
         
