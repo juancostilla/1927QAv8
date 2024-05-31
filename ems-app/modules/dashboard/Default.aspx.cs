@@ -226,12 +226,12 @@ namespace ems_app
         public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height)
         {
             var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}", action, user_stage_id, user_name, user_id, college_id, width, height);
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
         public void ConfirmDeny(string articulation_list, int width, int height)
         {
             var url = String.Format("/modules/popups/ConfirmDenyArticulation.aspx?ArticulationList={0}", articulation_list, width, height);
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rgArticulationCourses_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
@@ -880,5 +880,14 @@ namespace ems_app
             return result;
         }
 
+        protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 720;
+        }
+
+        protected void sqlCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            e.Command.CommandTimeout = 720;
+        }
     }
 }

@@ -70,7 +70,7 @@ namespace ems_app.modules.popups
                     rcbCourses.Label = "Area Credit : ";
                     rcbCourses.EmptyMessage = "Select Area Credit...";
                     rcbCourses.DataBind();
-                    pnlDisclaimer.Visible = true;
+                    //pnlDisclaimer.Visible = true;
                 }
                 if (Session["RoleName"].ToString() == "Ambassador")
                 {
@@ -413,13 +413,13 @@ namespace ems_app.modules.popups
             {
                 url += "&AreaCredit=true";
             }
-                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void AdoptPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria)
         {
             string url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&CriteriaPackageID={5}&CriteriaPackageCourses={6}&Criteria={7}", action, user_stage_id, user_name, user_id, college_id, criteriaPackageID, criteriaPackageCourses, criteria);
-            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rbClose_Click(object sender, EventArgs e)
@@ -467,6 +467,8 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
+                    item.Selected = true;
+                    tbSelectedItems.Text = "1";
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                     hp.Text = item["Title"].Text;

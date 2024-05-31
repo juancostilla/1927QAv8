@@ -544,6 +544,7 @@ namespace ems_app.modules.cpl
                 Save();
                 if (hfExhibitID.Value == "-1")
                 {
+                    hfExhibitID.Value = "0";
                     rnLiteral.Text = $"MAP Exhibit {ViewState["NewAceID"]} already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                     rnMessage.Show();
                 }
@@ -556,9 +557,9 @@ namespace ems_app.modules.cpl
             else
             {
                 ViewState["ExhibitFound"] = UpdateCPLExhibit().ToString();
-                UpdateCollaborative();
                 if (ViewState["ExhibitFound"].ToString() == "0")
                 {
+                    UpdateCollaborative();
                     rgCreditRecommendations.DataBind();
                     rgRubricItems.DataBind();
                     rgEvidenceCompetency.DataBind();
@@ -791,7 +792,13 @@ namespace ems_app.modules.cpl
             var title_code = "";
             if (result != null)
             {
-                title_code = result.Count > 3 ? String.Join("", result).Substring(0, 4).ToUpper() : String.Join("", result).Substring(0, result.Count).ToUpper();
+                string inputTitle = rtUniformTitle.Text.Trim();
+                if (!string.IsNullOrEmpty(inputTitle))
+                {
+                    var words = inputTitle.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    var firstLetters = words.Take(4).Select(word => word[0]);
+                    title_code = new string(firstLetters.ToArray()).ToUpper();
+                }
             }
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
@@ -808,6 +815,7 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
+            SaveChanges();
         }
 
         
@@ -1182,7 +1190,7 @@ namespace ems_app.modules.cpl
                                 if (articulationID > 0)
                                 {
                                     //articulation audit log entry
-                                    info = "Sumitted to " + rcbRoles.SelectedItem.Text + " stage by";
+                                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                                     if (rtbRequestNotes.Text.Length > 0)
                                     {
@@ -1198,7 +1206,7 @@ namespace ems_app.modules.cpl
                                 if (articulationID > 0)
                                 {
                                     //articulation audit log entry
-                                    info = "Sumitted to Implementation stage by";
+                                    info = "Submitted to Implementation stage by";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                                     if (rtOverrideNotes.Text.Length > 0)
                                     {
@@ -1227,7 +1235,7 @@ namespace ems_app.modules.cpl
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                 if (articulationID > 0)
                 {
-                    info = "Sumitted to " + rcbRoles.SelectedItem.Text + " stage by";
+                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                     if (rtbRequestNotes.Text.Length > 0)
                     {
@@ -1257,7 +1265,7 @@ namespace ems_app.modules.cpl
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                 if (articulationID > 0)
                 {
-                    info = "Sumitted to Implementation stage by";
+                    info = "Submitted to Implementation stage by";
                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
                     if (rtOverrideNotes.Text.Length > 0)
                     {

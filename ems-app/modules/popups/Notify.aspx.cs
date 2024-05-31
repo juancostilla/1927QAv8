@@ -180,7 +180,7 @@ namespace ems_app.modules.popups
                                     ViewState["DeniedMoveForward"] = true;
                                 }
                             }
-                            
+
                         }
                     }
 
@@ -727,6 +727,8 @@ namespace ems_app.modules.popups
                 var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                 var package_criteria_id = Request.QueryString["CriteriaPackageID"] != null ? Request.QueryString["CriteriaPackageID"].ToString() : "0";
 
+                var totalDenied = 0;
+
                 if (articulations.Count == 1)
                 {
                     foreach (var p in articulations)
@@ -919,7 +921,8 @@ namespace ems_app.modules.popups
                                             break;
                                     }
                                 }
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true);
                             }
                         }
 
@@ -1085,6 +1088,7 @@ namespace ems_app.modules.popups
                             if (action != "Adopt")
                             {
                                 Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                if(messageAction == "Denied") { totalDenied++; }
                             }
                         }
                         else
@@ -1103,11 +1107,14 @@ namespace ems_app.modules.popups
                                 if (action!="Adopt")
                                 {
                                     Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                    if (messageAction == "Denied") { totalDenied++; }
                                 }
                             }
                         }
                     }
                 }
+
+                Session["TotalDenied"] = totalDenied;
 
                 if (Request["MessageID"] != null)
                 {
@@ -1120,14 +1127,16 @@ namespace ems_app.modules.popups
 
                 if (IsEmailNotifActive((int)Session["CollegeId"]))
                 {
-                    if (stageToUserID != 0)
-                    {
-                        int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list);
-                    }
-                    else
-                    {
+                    //if (stageToUserID != 0)
+                    //{
+
+                    //    int emailsAdopt = EmailProgram.Send_Email_Notif_Adopt((int)Session["CollegeId"], stageToUserID, articulation_list, (int)Session["UserID"], (int)Session["RoleID"]);
+                    //}
+                    //else
+                    //{
                         int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                    }
+
+                    //}
 
                 }
 

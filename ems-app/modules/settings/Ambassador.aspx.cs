@@ -1,7 +1,4 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Math;
-using DocumentFormat.OpenXml.Wordprocessing;
-using ems_app.Controllers;
+﻿using ems_app.Controllers;
 using ems_app.modules.military;
 using ems_app.modules.popups;
 using ems_app.modules.users;
@@ -90,10 +87,8 @@ namespace ems_app.modules.settings
                 ViewState["ContactInfoSaved"] = false;
 
                 InitializeCollegeLevelCheckboxes();
-                InitializeChkEmailBatchNotif();
                 InitializeChkEmailNotifTrigger();
                 toggleSharedCurriculum(chkSharedCurriculum.Checked);
-                togglePnlSendEmailButton(chckAllowEmailNotif.Checked);
                 ducCourses.SampleFilePath = "~/Common/sampleFiles/CoursesSample.csv?v=3";
                 ducSLOs.SampleFilePath = "~/Common/sampleFiles/StudentLearningOutcomesSample.csv?v=0";
                 ducSLOs.EditChoiceVisible = false;
@@ -962,38 +957,16 @@ namespace ems_app.modules.settings
 
         }
 
-        protected void chkSetAllowEmailNoti_CheckedChanged(object sender, EventArgs e)
+         protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
         {
             try
             {
                 var parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@AutoPublish", chckAllowEmailNotif.Checked),
+                    new SqlParameter("@AutoPublish", chckAllowEmailNotifTriggered.Checked),
                     new SqlParameter("@CollegeId", (int)Session["CollegeId"])
                 };
-                var sql = "UPDATE LookupColleges SET AllowEmailFacultyNotification = @AutoPublish WHERE CollegeID = @CollegeId";
-                GetDataTable(sql, CommandType.Text, parameters);
-
-                togglePnlSendEmailButton(chckAllowEmailNotif.Checked);
-
-            }
-            catch (Exception ex)
-            {
-                HandleException(ex);
-            }
-
-        }
-
-        protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
-        {
-            try
-            {
-                var parameters = new SqlParameter[]
-                {
-                    new SqlParameter("@AutoPublish", chckAllowEmailNotif.Checked),
-                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
-                };
-                var sql = "UPDATE LookupColleges SET AllowEmailNotificationTrigger = @AutoPublish WHERE CollegeID = @CollegeId";
+                var sql = "UPDATE LookupColleges SET AllowEmailNotificationTrigger = @AutoPublish,AllowEmailFacultyNotification = @AutoPublish WHERE CollegeID = @CollegeId";
                 GetDataTable(sql, CommandType.Text, parameters);
 
             }
@@ -1036,12 +1009,6 @@ namespace ems_app.modules.settings
             pnlSharedCurriculum.Visible = toggle;
         }
 
-        private void togglePnlSendEmailButton(bool toggle)
-        {
-            pnlSendEmailButton.Visible = toggle;
-        }
-
-
         private void InitializeCollegeLevelCheckboxes()
         {
             try
@@ -1067,27 +1034,7 @@ namespace ems_app.modules.settings
             }
         }
 
-        private void InitializeChkEmailBatchNotif()
-        {
-            try
-            {
-                var parameters = new SqlParameter[]
-                {
-                    new SqlParameter("@CollegeId", (int)Session["CollegeId"])
-                };
-                var sql = "SELECT ISNULL(AllowEmailFacultyNotification, 0) AS AllowEmailFacultyNotification from LookupColleges where CollegeID = @CollegeId";
-                var dt = GetDataTable(sql, CommandType.Text, parameters);
-                if (dt.Rows.Count > 0)
-                {
-                    chckAllowEmailNotif.Checked = (bool)dt.Rows[0]["AllowEmailFacultyNotification"];
-                }
-
-            }
-            catch (Exception ex)
-            {
-                HandleException(ex);
-            }
-        }
+  
 
         private void InitializeChkEmailNotifTrigger()
         {

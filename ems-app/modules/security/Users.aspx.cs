@@ -72,7 +72,7 @@ namespace ems_app.modules.security
             rtPassword.Text = "";
             rtUserName.Text = "";
             rtbEmail.Text = "";
-            rchkAutomaticNotification.Checked = false;
+            rchkAutomaticNotification.Checked = true;
             rchkWelcome.Checked = false;
             rchkSuperUser.Checked = false;
             rchkDistrictAdministrator.Checked = false;

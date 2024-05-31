@@ -31,7 +31,7 @@ namespace ems_app.modules.popups
                     rcbCourses.Label = "Area Credit : ";
                     rcbCourses.EmptyMessage = "Select Area Credit...";
                     rcbCourses.DataBind();
-                    pnlDisclaimer.Visible = true;
+                   // pnlDisclaimer.Visible = true;
                 }
             }
         }
