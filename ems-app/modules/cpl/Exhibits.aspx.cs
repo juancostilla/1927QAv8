@@ -791,13 +791,7 @@ namespace ems_app.modules.cpl
             var title_code = "";
             if (result != null)
             {
-                string inputTitle = rtUniformTitle.Text.Trim();
-                if (!string.IsNullOrEmpty(inputTitle))
-                {
-                    var words = inputTitle.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    var firstLetters = words.Take(4).Select(word => word[0]);
-                    title_code = new string(firstLetters.ToArray()).ToUpper();
-                }
+                title_code = result.Count > 3 ? String.Join("", result).Substring(0, 4).ToUpper() : String.Join("", result).Substring(0, result.Count).ToUpper();
             }
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
@@ -1114,28 +1108,23 @@ namespace ems_app.modules.cpl
             return order;
         }
         
-        private (int Id, string Message, string stage) AddArticulation(string notes, bool implemented, int stage_id)
+        private (int Id, string Message) AddArticulation(string notes, bool implemented, int stage_id)
         {
             string message = "";
             int order = GetStageOrder(Session["RoleID"].ToString());
             string evaluator_notes = "";
             string faculty_notes = "";
             string ao_notes = "";
-            string stage = string.Empty;
-
             switch (order)
             {
                 case 1:
                     evaluator_notes = notes;
-                    stage = "Initiator";
                     break;
                 case 2:
                     faculty_notes = notes;
-                    stage = "Faculty";
                     break;
                 case 3:
                     ao_notes = notes;
-                    stage = "Articulation Officer";
                     break;
                 default:
                     break;
@@ -1149,7 +1138,7 @@ namespace ems_app.modules.cpl
             {
                 message = "This articulation has already been submitted.";
             }
-            return (result, message, stage);
+            return (result, message);
         }
         private string AddCourses(int workflow)
         {
@@ -1184,34 +1173,20 @@ namespace ems_app.modules.cpl
                             hfCriteria.Value = row["CourseDescription"].ToString();
                             message += $"<p>Credit Recommendation {row["CourseDescription"]} was added to exhibit {hfAceID.Value}</p>";
                             if (workflow == 1) { 
-                                (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
+                                (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
-                                    //articulation audit log entry
-                                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                                    if (rtbRequestNotes.Text.Length > 0)
-                                    {
-                                        //articulation audit log entry
-                                        info = stage + " notes created by";
-                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                                    }
+                                    info = $"{ role } : {Session["FirstName"]} {Session["LastName"]} submitted articulation to { rcbRoles.SelectedItem.Text } stage.";
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             }
                             if (workflow == 2) {
-                                (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
+                                (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
-                                    //articulation audit log entry
-                                    info = "Submitted to Implementation stage by";
-                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                                    if (rtOverrideNotes.Text.Length > 0)
-                                    {
-                                        //articulation audit log entry
-                                        info = stage + " notes created by";
-                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                                    }
+                                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage";
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             } 
@@ -1230,17 +1205,11 @@ namespace ems_app.modules.cpl
             rnLiteral.Text = "";
             if (hfWorkflow.Value == "1")
             {
-                (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
+                (int articulationID, string articulationMessage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                 if (articulationID > 0)
                 {
-                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    if (rtbRequestNotes.Text.Length > 0)
-                    {
-                        //articulation audit log entry
-                        info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    }
+                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to {rcbRoles.SelectedItem.Text} stage.";
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info);
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }
@@ -1260,17 +1229,11 @@ namespace ems_app.modules.cpl
             rnLiteral.Text = "";
             if (hfWorkflow.Value == "2")
             {
-                (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
+                (int articulationID, string articulationMessage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                 if (articulationID > 0)
                 {
-                    info = "Submitted to Implementation stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    if (rtOverrideNotes.Text.Length > 0)
-                    {
-                        //articulation audit log entry
-                        info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    }
+                    info = $"{role} : {Session["FirstName"]} {Session["LastName"]} submitted articulation to Implementation stage.";
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"],info);
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }
