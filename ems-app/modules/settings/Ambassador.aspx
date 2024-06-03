@@ -317,7 +317,7 @@
                         <asp:SqlDataSource ID="sqlStageApprovalType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select AutoApprovalNumberOfDays, ApprovalTypeDescription from StageApprovalType order by ID"></asp:SqlDataSource>
                         <p>
                             <asp:CheckBox runat="server" ID="chkSharedCurriculum" AutoPostBack="true" OnCheckedChanged="chkSharedCurriculum_CheckedChanged" />
-                            Check here if you have a shared curriculum within any other college within your district?
+                            Check here if you have a shared curriculum within any other college within your district
                         </p>
                         <asp:Panel ID="pnlSharedCurriculum" runat="server">
                             <p style="margin-left: 20px;">
