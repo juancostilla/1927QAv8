@@ -38,23 +38,17 @@
             content: "\f053" !important;
             font-family:"FontAwesome" !important ;
         }
-        .section-to-print-title2 {
-            /*display: none;*/
-            visibility: hidden;
-        }
         @media print {
           body * {
             visibility: hidden;
           }
           .section-to-print-title, .section-to-print-title * {
-            /*visibility: visible;*/
-            visibility: hidden;
+            visibility: visible;
           }
           .section-to-print-title{
             /*position: absolute;*/
             left: 0px;
             top: 50px;
-            
           }
           .section-to-print, .section-to-print * {
             visibility: visible;
@@ -62,7 +56,7 @@
           .section-to-print {
             position: absolute;
             left: 0;
-            top: 180px;
+            top: 140px;
             border-bottom: 1px solid black;
           }
           .section-to-print2, .section-to-print2 * 
@@ -76,14 +70,6 @@
             top: 480px;
             border-bottom: 1px solid black;
             width: 100%;
-          }
-          .section-to-print-title2 {
-            visibility: visible;
-          }
-
-          .section-to-print-title2 label {
-                visibility: visible;
-                font-weight: bolder;
           }
 
         }
@@ -139,23 +125,12 @@
             <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
    
             <div class="row" style="margin-bottom: 50px;">
-                <div class="col-12">
+                <div class="col-8">
                     <h3 class="section-to-print-title">
                         <label id="lblTitle" runat="server" style="margin: 5px;"></label>
                         <label style="font-weight:bolder">Credit Recommendation:</label>
                         <label id="lblCriteria" runat="server" style="margin: 3px;"></label>
                     </h3>
-                </div>
-            </div>
-
-            <div class="row" style="margin-bottom: 50px;">
-                <div class="col-12">
-                   <span class="section-to-print-title2">
-                       The Articulation between course 
-                       <label id="lblCourse" runat="server" style="margin: 3px;"></label> and the Credit Recommendation
-                       <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                       Please see below for any notes associated with this action
-                    </span>
                 </div>
             </div>
 
@@ -419,7 +394,7 @@
                                 <NestedViewTemplate>
                                     <div class="row" style="padding: 5px; font-size: 10px;">
                                         <div class="col-sm-4">
-                                            <p class="bold"></p>
+                                            <p class="bold">Articulation Matrix</p>
                                             <%# Eval("Matrix") %>
                                         </div>
                                         <div class="col-sm-4">
@@ -431,7 +406,7 @@
                                             <%# Eval("ArticulationOfficerNotes") %>
                                         </div>
                                         <div class="col-sm-4">
-                                            <p class="bold"></p>
+                                            <p class="bold">Selected Criteria</p>
                                             <%# Eval("SelectedCriteria") %>
                                         </div>
                                     </div>

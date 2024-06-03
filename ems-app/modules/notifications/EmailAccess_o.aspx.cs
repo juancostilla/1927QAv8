@@ -31,11 +31,11 @@ namespace ems_app.modules.notifications
             if (!IsPostBack)
             {
 
-                string MessageID = DecryptDB(Request["MessageID"]);
-                string Action = DecryptDB(Request["Action"]);
-                string user = DecryptDB(Request["AceID"]);
-                string TeamRevd = DecryptDB(Request["TeamRevd"]);
-                string ActionTaken = DecryptDB(Request["ActionTaken"]);
+                string MessageID = Decrypt(Request["MessageID"]);
+                string Action = Decrypt(Request["Action"]);
+                string user = Decrypt(Request["AceID"]);
+                string TeamRevd = Decrypt(Request["TeamRevd"]);
+                string ActionTaken = Decrypt(Request["ActionTaken"]);
                 
 
                 var authUser = CheckPassword(user, TeamRevd);
@@ -68,9 +68,6 @@ namespace ems_app.modules.notifications
                         Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
                         Session["SystemNotificationUpdate"] = true;
                         Session["SystemNotificationAlert"] = true;
-
-                        Session["MessageID"] = MessageID;
-                        Session["TotalDenied"] = 0;
                     }
 
 
@@ -86,8 +83,8 @@ namespace ems_app.modules.notifications
                         //string Criteria = Decrypt(Request["Criteria"]);
                         //string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
 
-                        string Criteria = DecryptDB(Request["Criteria"]);
-                        string CriteriaPackageID = DecryptDB(Request["CriteriaPackageID"]);
+                        string Criteria = Decrypt(Request["Criteria"]);
+                        string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
 
                         url = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={Criteria}&CriteriaPackageID={CriteriaPackageID}";
                         
@@ -96,14 +93,14 @@ namespace ems_app.modules.notifications
                     }
                     else {
                         if (Request["Criteria"] != null) {
-                            Criteria2 = DecryptDB(Request["Criteria"]);
+                            Criteria2 = Decrypt(Request["Criteria"]);
                         }
                             
 
                         //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
                         url = $"{host}/modules/Notifications/Confirm_o.aspx";
-                        url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
-                        href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
+                        url_parameters = $"&MessageID={Encrypt(MessageID)}&AceID={Encrypt(user)}&TeamRevd={Encrypt(TeamRevd)}&ActionTaken={Encrypt(ActionTaken)}&Criteria={Encrypt(Criteria2)}";
+                        href = $"{url}?Action=" + Encrypt(Action) + $"{url_parameters}";
                     }
 
                     Response.Redirect(href);
@@ -148,31 +145,6 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
-        private static string DecryptDB(string encText) 
-        {
-            string cipherText = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    SqlCommand command = new SqlCommand("Decryt_DB_Email", connection);
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("inputText", encText);
-                    SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    cipherText = (string)reader["Decrypted"];
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return cipherText;
-        }
-
-        
         public static string Encrypt(string clearText)
         {
             string EncryptionKey = "MAKV2SPBNI99212";
