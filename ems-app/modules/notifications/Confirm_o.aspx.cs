@@ -164,9 +164,8 @@ namespace ems_app.modules.notifications
                             hfArticulations.Value = row["Articulations"].ToString();
                             hfUserID.Value = row["ToUserID"].ToString();
                             hvFromUserCollegeID.Value = row["FromUserCollegeID"].ToString();
-                            //lblTitle.InnerText = row["Subject"].ToString();
-                            lblTitle.InnerText = row["Subject"].ToString() + " | ";
-                            lblCriteria.InnerText = Criteria;
+                            txtATitle.Value = row["Subject"].ToString();
+                            txtACriteria.Value = Criteria;
                             lblCriteria2.InnerText = Criteria;
 
                             //string course = row["Subject"].ToString().Substring(51);
@@ -180,7 +179,9 @@ namespace ems_app.modules.notifications
 
                             string course0 = subject + " " + course_number;
 
-                            lblCourse.InnerText = course0; 
+                            lblCourse.InnerText = course0;
+
+
 
                         }
                     }
@@ -203,35 +204,38 @@ namespace ems_app.modules.notifications
                 hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
+               // rbDeny.Visible = false;
                 //rtbNotes.Visible = false;
 
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
-                    rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                    switch (DecryptDB(Request["Action"]))
-                    {
-                        case "Approve":
-                            lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
-                            break;
-                        case "Deny":
-                            lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
-                            break;
-                        default:
-                            break;
-                    }
-                    //rtbNotes.Visible = true;
-                    rbAction.Visible = true;
-                    
-                    if (DecryptDB(Request["Action"]) != "View")
-                    {
-                        rbAction.Text = DecryptDB(Request["Action"]);
-                    }
-                    else {
-                        rbAction.Text = "Approve";
-                    }
-                    lConfirmText.Visible = false;
+                rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                switch (DecryptDB(Request["Action"]))
+                {
+                    case "Approve":
+                        lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        break;
+                    case "Deny":
+                        lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        break;
+                    default:
+                        break;
+                }
+                //rtbNotes.Visible = true;
+                rbAction.Visible = true;
+                // rbDeny.Visible = true;
+                if (DecryptDB(Request["Action"]) != "View")
+                {
+                    rbAction.Text = DecryptDB(Request["Action"]);
+                }
+                else
+                {
+                    rbAction.Text = "Approve";
+                }
+                lConfirmText.Visible = false;
                 //}
-
+                //rbAction.Text = "Approve";
+                //rbDeny.Text = "Deny";
 
             }
             rgFacultyReviewArticulations.DataBind();
@@ -239,6 +243,7 @@ namespace ems_app.modules.notifications
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
                 rbAction.Enabled = false;
+                //rbDeny.Enabled = false;
             }
         }
 
@@ -312,7 +317,7 @@ namespace ems_app.modules.notifications
         {
             lblMessages.InnerHtml = "<i class='fa fa-exclamation - triangle' aria-hidden='true'></i> ";
             lblMessages.InnerHtml = string.Concat(lblMessages.InnerHtml, string.Format("Note: the disabled (grey out) articulations require no action because they are either notifications only or you already took action", hfActionTaken.Value));
-             var is_disable = false;
+            var is_disable = false;
 
             if (e.Item is GridHeaderItem)
             {
@@ -584,6 +589,47 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
+        //protected void rbAction_Click(object sender, EventArgs e)
+        //{
+        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+        //    {
+        //        DisplayMessage(false, "Select an Articulation.");
+        //    }
+        //    else
+        //    {
+        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+        //        {
+        //            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //        }
+        //        Session["articulationList"] = articulations;
+
+        //        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
+        //    }
+        //}
+
+        //protected void rbDeny_Click(object sender, EventArgs e)
+        //{
+        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+        //    {
+        //        DisplayMessage(false, "Select an Articulation.");
+        //    }
+        //    else
+        //    {
+        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+        //        {
+        //            if (item["ArticulationStatus"].Text != "2")
+        //            {
+        //                articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //            }
+        //        }
+        //        Session["articulationList"] = articulations;
+
+        //        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
+        //    }
+        //}
+
         protected void rbAction_Click(object sender, EventArgs e)
         {
             if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
@@ -627,8 +673,6 @@ namespace ems_app.modules.notifications
                 }
             }
         }
-
-
 
     }
 }
