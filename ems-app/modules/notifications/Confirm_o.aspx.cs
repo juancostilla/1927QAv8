@@ -164,7 +164,7 @@ namespace ems_app.modules.notifications
                             hfArticulations.Value = row["Articulations"].ToString();
                             hfUserID.Value = row["ToUserID"].ToString();
                             hvFromUserCollegeID.Value = row["FromUserCollegeID"].ToString();
-                            txtATitle.Value = row["Subject"].ToString();
+                          
                             txtACriteria.Value = Criteria;
                             lblCriteria2.InnerText = Criteria;
 
@@ -180,7 +180,7 @@ namespace ems_app.modules.notifications
                             string course0 = subject + " " + course_number;
 
                             lblCourse.InnerText = course0;
-
+                            txtATitle.Value = course0;
 
 
                         }
@@ -204,7 +204,7 @@ namespace ems_app.modules.notifications
                 hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
-               // rbDeny.Visible = false;
+                rbDeny.Visible = false;
                 //rtbNotes.Visible = false;
 
                 //if (Decrypt(Request["Action"]) != "View")
@@ -223,19 +223,19 @@ namespace ems_app.modules.notifications
                 }
                 //rtbNotes.Visible = true;
                 rbAction.Visible = true;
-                // rbDeny.Visible = true;
-                if (DecryptDB(Request["Action"]) != "View")
-                {
-                    rbAction.Text = DecryptDB(Request["Action"]);
-                }
-                else
-                {
-                    rbAction.Text = "Approve";
-                }
+                 rbDeny.Visible = true;
+                //if (DecryptDB(Request["Action"]) != "View")
+                //{
+                //    rbAction.Text = DecryptDB(Request["Action"]);
+                //}
+                //else
+                //{
+                //    rbAction.Text = "Approve";
+                //}
                 lConfirmText.Visible = false;
                 //}
-                //rbAction.Text = "Approve";
-                //rbDeny.Text = "Deny";
+                rbAction.Text = "Approve";
+                rbDeny.Text = "Deny";
 
             }
             rgFacultyReviewArticulations.DataBind();
@@ -243,7 +243,7 @@ namespace ems_app.modules.notifications
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
                 rbAction.Enabled = false;
-                //rbDeny.Enabled = false;
+                rbDeny.Enabled = false;
             }
         }
 
@@ -589,47 +589,6 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
-        //protected void rbAction_Click(object sender, EventArgs e)
-        //{
-        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
-        //    {
-        //        DisplayMessage(false, "Select an Articulation.");
-        //    }
-        //    else
-        //    {
-        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
-        //        {
-        //            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-        //        }
-        //        Session["articulationList"] = articulations;
-
-        //        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-
-        //    }
-        //}
-
-        //protected void rbDeny_Click(object sender, EventArgs e)
-        //{
-        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
-        //    {
-        //        DisplayMessage(false, "Select an Articulation.");
-        //    }
-        //    else
-        //    {
-        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
-        //        {
-        //            if (item["ArticulationStatus"].Text != "2")
-        //            {
-        //                articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-        //            }
-        //        }
-        //        Session["articulationList"] = articulations;
-
-        //        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-
-        //    }
-        //}
-
         protected void rbAction_Click(object sender, EventArgs e)
         {
             if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
@@ -640,39 +599,80 @@ namespace ems_app.modules.notifications
             {
                 foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
                 {
-                    if (DecryptDB(Request["Action"]) == "Deny")
-                    {
-                        if (item["ArticulationStatus"].Text != "2")
-                        {
-                            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-                        }
-                    }
-                    else
+                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                }
+                Session["articulationList"] = articulations;
+
+                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
+            }
+        }
+
+        protected void rbDeny_Click(object sender, EventArgs e)
+        {
+            if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+            {
+                DisplayMessage(false, "Select an Articulation.");
+            }
+            else
+            {
+                foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+                {
+                    if (item["ArticulationStatus"].Text != "2")
                     {
                         articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                     }
                 }
                 Session["articulationList"] = articulations;
-                switch (DecryptDB(Request["Action"]))
-                {
-                    case "Approve":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                        break;
-                    case "Return":
-                        NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                        break;
-                    case "Deny":
-                        //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
-                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                        break;
-                    case "View":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                        break;
-                    default:
-                        break;
-                }
+
+                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
             }
         }
+
+        //protected void rbAction_Click(object sender, EventArgs e)
+        //{
+        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+        //    {
+        //        DisplayMessage(false, "Select an Articulation.");
+        //    }
+        //    else
+        //    {
+        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+        //        {
+        //            if (DecryptDB(Request["Action"]) == "Deny")
+        //            {
+        //                if (item["ArticulationStatus"].Text != "2")
+        //                {
+        //                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //                }
+        //            }
+        //            else
+        //            {
+        //                articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //            }
+        //        }
+        //        Session["articulationList"] = articulations;
+        //        switch (DecryptDB(Request["Action"]))
+        //        {
+        //            case "Approve":
+        //                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+        //                break;
+        //            case "Return":
+        //                NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+        //                break;
+        //            case "Deny":
+        //                //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
+        //                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+        //                break;
+        //            case "View":
+        //                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+        //                break;
+        //            default:
+        //                break;
+        //        }
+        //    }
+        //}
 
     }
 }
