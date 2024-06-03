@@ -328,6 +328,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Common\css\SiteHeader.css" />
+    <Content Include="Common\css\Grid.CustomSkin.css" />
     <Content Include="Common\fonts\Roboto.css">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -4310,6 +4311,9 @@
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
+    <Content Include="UserControls\UI\TopNavBarNotification.ascx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="UserControls\UploadStudents.ascx" />
     <Content Include="web.config">
       <SubType>Designer</SubType>
@@ -4327,6 +4331,15 @@
     <Compile Include="Common\models\GenericLookup.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotification.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotificationsDataAccess.cs" />
+    <Compile Include="Common\templates\mainNotification.Master.cs">
+      <DependentUpon>mainNotification.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Common\templates\mainNotification.Master.designer.cs">
+      <DependentUpon>mainNotification.Master</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Include="Common\templates\main.Master.cs">
       <DependentUpon>main.Master</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -5457,6 +5470,15 @@
     </Compile>
     <Compile Include="UserControls\UI\SidebarFooter.ascx.designer.cs">
       <DependentUpon>SidebarFooter.ascx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="UserControls\UI\TopNavBarNotification.ascx.cs">
+      <DependentUpon>TopNavBarNotification.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="UserControls\UI\TopNavBarNotification.ascx.designer.cs">
+      <DependentUpon>TopNavBarNotification.ascx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Include="UserControls\UI\TopNavBar.ascx.cs">
@@ -6616,6 +6638,9 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.js.map" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js.map" />
     <Content Include="Common\sampleFiles\Students.csv" />
+    <Content Include="Common\templates\mainNotification.Master">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - ReadOnly - FTP.pubxml" />
@@ -6741,7 +6766,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
