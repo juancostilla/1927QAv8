@@ -85,12 +85,12 @@ namespace ems_app.modules.notifications
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            string MessageID = Decrypt(Request["MessageID"]);
-            string Action = Decrypt(Request["Action"]);
-            string AceID = Decrypt(Request["AceID"]);
-            string TeamRevd = Decrypt(Request["TeamRevd"]);
-            string ActionTaken = Decrypt(Request["ActionTaken"]);
-            string Criteria = Decrypt(Request["Criteria"]);
+            string MessageID = DecryptDB(Request["MessageID"]);
+            string Action = DecryptDB(Request["Action"]);
+            string AceID = DecryptDB(Request["AceID"]);
+            string TeamRevd = DecryptDB(Request["TeamRevd"]);
+            string ActionTaken = DecryptDB(Request["ActionTaken"]);
+            string Criteria = DecryptDB(Request["Criteria"]);
 
             if (!IsPostBack)
             {
@@ -98,6 +98,9 @@ namespace ems_app.modules.notifications
                 var parts = user_data.Split('|');
                 int roleId = Convert.ToInt32(parts[0]);
                 string rolename = (string)parts[1];
+
+                var subject = "";
+                var course_number = "";
 
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
@@ -111,10 +114,10 @@ namespace ems_app.modules.notifications
                     Session["reviewArticulations"] = "false";
                 }
 
-                var authUser = norco_db.ValidateUser(Decrypt(Request["AceID"]), Decrypt(Request["TeamRevd"]));
+                var authUser = norco_db.ValidateUser(DecryptDB(Request["AceID"]), DecryptDB(Request["TeamRevd"]));
                 if (authUser.Count() != 0)
                 {
-                    var userData = norco_db.GetUserDataByUserName(Decrypt(Request["AceID"]), 1);
+                    var userData = norco_db.GetUserDataByUserName(DecryptDB(Request["AceID"]), 1);
                     foreach (GetUserDataByUserNameResult p in userData)
                     {
                         Session["UserID"] = p.UserID;
@@ -150,7 +153,7 @@ namespace ems_app.modules.notifications
                 //}
 
 
-                DataTable messages = GetMessage(Convert.ToInt32(Decrypt(Request["MessageID"])));
+                DataTable messages = GetMessage(Convert.ToInt32(DecryptDB(Request["MessageID"])));
                 if (messages != null)
                 {
                     if (messages.Rows.Count > 0)
@@ -164,6 +167,20 @@ namespace ems_app.modules.notifications
                             //lblTitle.InnerText = row["Subject"].ToString();
                             lblTitle.InnerText = row["Subject"].ToString() + " | ";
                             lblCriteria.InnerText = Criteria;
+                            lblCriteria2.InnerText = Criteria;
+
+                            //string course = row["Subject"].ToString().Substring(51);
+
+                            var course_info = norco_db.GetCourseInformation(Convert.ToInt32(row["outline_id"]));
+                            foreach (GetCourseInformationResult course in course_info)
+                            {
+                                subject = course.subject;
+                                course_number = course.course_number;
+                            }
+
+                            string course0 = subject + " " + course_number;
+
+                            lblCourse.InnerText = course0; 
 
                         }
                     }
@@ -191,7 +208,7 @@ namespace ems_app.modules.notifications
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
                     rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                    switch (Decrypt(Request["Action"]))
+                    switch (DecryptDB(Request["Action"]))
                     {
                         case "Approve":
                             lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
@@ -205,9 +222,9 @@ namespace ems_app.modules.notifications
                     //rtbNotes.Visible = true;
                     rbAction.Visible = true;
                     
-                    if (Decrypt(Request["Action"]) != "View")
+                    if (DecryptDB(Request["Action"]) != "View")
                     {
-                        rbAction.Text = Decrypt(Request["Action"]);
+                        rbAction.Text = DecryptDB(Request["Action"]);
                     }
                     else {
                         rbAction.Text = "Approve";
@@ -218,11 +235,11 @@ namespace ems_app.modules.notifications
 
             }
             rgFacultyReviewArticulations.DataBind();
-            //int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
-            //if (total_rows.ToString() == hvDisabledArticulationsCount.Value)
-            //{
-            //    rbAction.Enabled = false;
-            //}
+            int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
+            if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
+            {
+                rbAction.Enabled = false;
+            }
         }
 
         protected void rgFacultyReviewArticulations_ItemCommand(object sender, GridCommandEventArgs e)
@@ -266,19 +283,19 @@ namespace ems_app.modules.notifications
                         switch (e.CommandName)
                         {
                             case "MoveForward":
-                                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             case "Return":
-                                NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             //case "Denied":
                             //    NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);
                             //    break;
                             case "Archive":
-                                NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
                             case "Adopt":
-                                ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 800, 600);
+                                ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 1000, 700);
                                 break;
                             default:
                                 break;
@@ -330,7 +347,7 @@ namespace ems_app.modules.notifications
 
                 string textTitle = dataBoundItem["Title"].Text;
                 string textTitleRep = textTitle.Replace('\'', ' ');
-                string Criteria = Decrypt(Request["Criteria"]);
+                string Criteria = DecryptDB(Request["Criteria"]);
 
                 hp.NavigateUrl = $"javascript:showExhibitInfo({exhibitID}, '{Criteria}')";
 
@@ -388,7 +405,7 @@ namespace ems_app.modules.notifications
                 RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
                 //RadButton archive_button = (RadButton)cmditem.FindControl("btnArchive");
 
-                string Action = Decrypt(Request["Action"]);
+                string Action = DecryptDB(Request["Action"]);
                 if (Action == "View")
                 {
                     approve_button.Visible = false;
@@ -455,7 +472,7 @@ namespace ems_app.modules.notifications
                         break;
                     default:
                         //articulations.Add(id,0);
-                        NotifyPopup(e.Item.Value, user_stage_id.ToString(), user_name, user_id.ToString(), college_id.ToString(), 800, 600);
+                        NotifyPopup(e.Item.Value, user_stage_id.ToString(), user_name, user_id.ToString(), college_id.ToString(), 1000, 700);
                         break;
                 }
             }
@@ -543,6 +560,30 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
+        private static string DecryptDB(string encText)
+        {
+            string cipherText = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_DB_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encText);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherText = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherText;
+        }
+
         protected void rbAction_Click(object sender, EventArgs e)
         {
             if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
@@ -553,7 +594,7 @@ namespace ems_app.modules.notifications
             {
                 foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
                 {
-                    if (Decrypt(Request["Action"]) == "Deny")
+                    if (DecryptDB(Request["Action"]) == "Deny")
                     {
                         if (item["ArticulationStatus"].Text != "2")
                         {
@@ -566,20 +607,20 @@ namespace ems_app.modules.notifications
                     }
                 }
                 Session["articulationList"] = articulations;
-                switch (Decrypt(Request["Action"]))
+                switch (DecryptDB(Request["Action"]))
                 {
                     case "Approve":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "Return":
-                        NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "Deny":
                         //ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 800, 600);
-                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     case "View":
-                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                         break;
                     default:
                         break;
