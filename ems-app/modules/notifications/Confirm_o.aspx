@@ -193,6 +193,7 @@
             </h3>
             <div style="text-align: right; margin-top: -43px; margin-right: 12px">
                 <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
+                <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
 
                 <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                 <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
@@ -200,7 +201,7 @@
 
         </div>
 
-        <div class="row" style="margin-bottom: 50px; height:10px">
+        <div class="row" style="margin-bottom: 50px; height: 10px">
             <div class="col-12">
                 <span class="section-to-print-title2">The Articulation between course 
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
@@ -220,10 +221,10 @@
                             <asp:ControlParameter Name="outline_id" ControlID="hfOutlineID" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="section-to-print" style="border: none; border-width: 0px;">
+                    <div class="section-to-print" style="border: none; border-width: 0px; margin-top: 2.5px">
                         <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                             <ItemTemplate>
-                                <div class="row" style="font-size: 14px; color: #203864; border: solid; border-color: #203864; border-width: thin; height: 40px; text-align: center; display: flex; align-content: center; align-items: center;">
+                                <div class="row" style="font-size: 12px; color: #203864; border: solid; border-color: #203864; border-width: thin; height: 40px; text-align: center; display: flex; align-content: center; align-items: center;">
                                     <div class="col-12"><b>Course Information</b></div>
                                 </div>
                                 <div class="row" style="color: #203864; border: none; border-width: 0px;">
@@ -332,7 +333,7 @@
                     <%--<telerik:RadTextBox ID="rtbNotes" ValidationGroup="ConfirmAction" EmptyMessage="Please add some notes..." runat="server" InputType="Text" TextMode="MultiLine" Rows="4" Skin="Metro" Width="100%" BackColor="LightYellow"></telerik:RadTextBox>--%>
 
                     <div class="section-to-print2">
-                        <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender">
+                        <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender">
                             <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
                                 <ClientEvents OnRowDblClick="RowDblClickHighlightCriteria" OnRowContextMenu="demo.RowContextMenu" />
@@ -383,7 +384,7 @@
                                 <Columns>
                                     <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" Display="false">
                                     </telerik:GridClientSelectColumn>
-                                    <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="">
+                                    <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="" HeaderStyle-BorderColor="#203864">
                                         <ItemTemplate>
                                             <asp:CheckBox ID="mycheckbox" runat="server" Enabled="false" Checked="true" />
                                         </ItemTemplate>
@@ -403,23 +404,23 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid">
+                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864">
                                         <ItemTemplate>
-                                            <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
+                                            <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true" HeaderStyle-BorderColor="#203864"></asp:HyperLink>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px">
+                                    <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864">
                                         <ItemTemplate>
                                             <%--<asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlAceIDExhibit" Text="" Font-Underline="true"></asp:HyperLink>--%>
                                             <asp:Label ID="lblAceIDExhibit" runat="server" />
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-BorderWidth="1px" AllowFiltering="false">
+                                    <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="false" FilterControlWidth="50px" ReadOnly="true" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" Display="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" Display="false">
+                                    <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" HeaderStyle-BorderColor="#203864" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" Display="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="ArticulationNotes" HeaderText="Notes" DataField="ArticulationNotes" UniqueName="ArticulationNotes" AllowFiltering="false" ReadOnly="true" ItemStyle-Font-Bold="false" HeaderStyle-Font-Bold="true" HeaderStyle-Width="200px" Display="false" EmptyDataText="">
                                     </telerik:GridBoundColumn>
@@ -450,9 +451,9 @@
                                     <telerik:GridBoundColumn DataField="ArticulationType" UniqueName="ArticulationType" Display="false"></telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ArticulationType" UniqueName="EntityType" Display="false"></telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="CollegeID" UniqueName="CollegeID" Display="false"></telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="StartDate" DataType="System.DateTime" UniqueName="StartDate" DataFormatString="{0:MM/dd/yyyy}">
+                                    <telerik:GridBoundColumn DataField="StartDate" DataType="System.DateTime" UniqueName="StartDate" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-BorderColor="#203864">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="EndDate" DataType="System.DateTime" UniqueName="EndDate" DataFormatString="{0:MM/dd/yyyy}">
+                                    <telerik:GridBoundColumn DataField="EndDate" DataType="System.DateTime" UniqueName="EndDate" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-BorderColor="#203864">
                                     </telerik:GridBoundColumn>
                                 </Columns>
                                 <NestedViewTemplate>
