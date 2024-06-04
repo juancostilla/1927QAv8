@@ -1872,7 +1872,7 @@ textarea {
 .login {
     background: #F2F2F2 !important;
     background: url(../../images/background-map.jpg) no-repeat center center fixed !important;
-    -webkit-background-size: cover !important;
+    -webkit-background-size: cover  !important;
     -moz-background-size: cover !important;
     -o-background-size: cover !important;
     background-size: cover !important;
