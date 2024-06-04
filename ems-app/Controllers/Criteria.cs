@@ -156,5 +156,37 @@ namespace ems_app.Controllers
             return exists;
         }
 
+        public static bool ContainsMilitaryRanks(string input)
+        {
+            return input.Contains("SSGT") || input.Contains("GYSGT") || input.Contains("MSGT") || input.Contains("MGYSGT");
+        }
+
+        public static bool UpdateCPLDoc(int veteranID, bool cplDocStatus)
+        {
+            bool updateSuccess = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE veteran SET CPLDoc = @CPLDocStatus WHERE ID = @VeteranID", connection);
+                cmd.Parameters.AddWithValue("@CPLDocStatus", cplDocStatus ? 1 : 0); 
+                cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+
+                connection.Open();
+                try
+                {
+                    int rowsAffected = cmd.ExecuteNonQuery();
+                    updateSuccess = rowsAffected > 0;  
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("An error occurred: " + ex.Message);
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return updateSuccess;
+        }
+
     }
 }
