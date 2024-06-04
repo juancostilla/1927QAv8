@@ -1706,16 +1706,6 @@ namespace ems_app.modules.military
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
                 }
-                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
-                {
-                    List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Not Applicable (NA)",
-                        "Add/Edit Notes"
-                    };
-                    FilterDropDownListItems(ddlAction, itemsToShow);
-                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
-                }
                 if (dataBoundItem["CourseType"].Text == "&nbsp;" && ( dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;") )
                 {
                     List<string> itemsToShow = new List<string> {
@@ -1783,6 +1773,17 @@ namespace ems_app.modules.military
                     {
                         ddlAction.Items.Remove(item);
                     }
+                }
+
+                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
+                {
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
+                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                 }
 
             }
