@@ -457,8 +457,6 @@ namespace ems_app.modules.popups
                 {
 
                     GridDataItem item = e.Item as GridDataItem;
-                    item.Selected = true;
-                    tbSelectedItems.Text = "1";
                     if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString()) || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text))
                     {
                         item.Selected = true;
