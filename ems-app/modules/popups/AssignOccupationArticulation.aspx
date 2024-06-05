@@ -10,6 +10,8 @@
 
 <%@ Register Src="~/UserControls/ArticulateWithOtherCourses.ascx" TagName="ArticulateWithOtherCourses" TagPrefix="uc2" %>
 <%@ Register Src="~/UserControls/OtherCollegesNotes.ascx" TagPrefix="uc" TagName="OtherCollegesNotes" %>
+<%@ Register Src="~/UserControls/ArticulationAuditLog.ascx" TagPrefix="uc" TagName="ArticulationAuditLog" %>
+
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
@@ -362,6 +364,7 @@
                     </div>
                     <div class="hidePanel">
                         <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
+                        <uc:ArticulationAuditLog runat="server" id="ArticulationAuditLog" />
                     </div>
                 
             </div>

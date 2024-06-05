@@ -358,6 +358,7 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.js" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js" />
     <Content Include="Common\css\Editor.css" />
+    <Content Include="Common\css\Grid.CustomSkin.css" />
     <Content Include="Common\css\maps\jquery-jvectormap-2.0.3.css">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -4350,8 +4351,10 @@
     <Content Include="modules\security\EmailAccess.aspx" />
     <Content Include="modules\messages\Error.aspx" />
     <Content Include="under-maintenance.html" />
+    <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
+    <Content Include="UserControls\UI\TopNavBarNotification.ascx" />
     <Content Include="UserControls\UploadStudents.ascx" />
     <Content Include="web.config">
       <SubType>Designer</SubType>
@@ -4377,6 +4380,13 @@
     <Compile Include="Common\templates\main.Master.designer.cs">
       <DependentUpon>main.Master</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Common\templates\mainNotification.Master.cs">
+      <DependentUpon>mainNotification.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Common\templates\mainNotification.Master.designer.cs">
+      <DependentUpon>mainNotification.Master</DependentUpon>
     </Compile>
     <Compile Include="Common\templates\publicTemplate.Master.cs">
       <DependentUpon>publicTemplate.Master</DependentUpon>
@@ -5306,6 +5316,13 @@
     <Compile Include="UserControls\ArticulateWithOtherCourses.ascx.designer.cs">
       <DependentUpon>ArticulateWithOtherCourses.ascx</DependentUpon>
     </Compile>
+    <Compile Include="UserControls\ArticulationAuditLog.ascx.cs">
+      <DependentUpon>ArticulationAuditLog.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ArticulationAuditLog.ascx.designer.cs">
+      <DependentUpon>ArticulationAuditLog.ascx</DependentUpon>
+    </Compile>
     <Compile Include="UserControls\ArticulationDocuments.ascx.cs">
       <DependentUpon>ArticulationDocuments.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5502,6 +5519,13 @@
     <Compile Include="UserControls\UI\TopNavBar.ascx.designer.cs">
       <DependentUpon>TopNavBar.ascx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="UserControls\UI\TopNavBarNotification.ascx.cs">
+      <DependentUpon>TopNavBarNotification.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\UI\TopNavBarNotification.ascx.designer.cs">
+      <DependentUpon>TopNavBarNotification.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\UI\TreeviewMenu.ascx.cs">
       <DependentUpon>TreeviewMenu.ascx</DependentUpon>
@@ -6651,6 +6675,7 @@
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.js.map" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\js\bootstrap.min.js.map" />
     <Content Include="Common\sampleFiles\Students.csv" />
+    <Content Include="Common\templates\mainNotification.Master" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - ReadOnly - FTP.pubxml" />
@@ -6776,7 +6801,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

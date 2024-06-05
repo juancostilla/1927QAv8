@@ -41,7 +41,7 @@ namespace ems_app.modules.popups
                     if (Session["Deleted"].ToString() == "true")
                     {
                         Response.Redirect("Close.aspx");
-                    }                  
+                    }
                 }
                 tbID.Text = Request.QueryString["articulationId"];
                 hvOutlineID.Value = Request.QueryString["outline_id"];
@@ -81,15 +81,16 @@ namespace ems_app.modules.popups
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
                 ArticulationDocumentsViewer.ReadOnly = false;
-                //01-18-23 
-                AuditTrailViewer.ArticulationId = Convert.ToInt32(Request.QueryString["articulationId"]);
-                //01-18-23 AuditTrailViewer.AceID = hvAceID.Value;
-                //01-18-23 AuditTrailViewer.TeamRevd = hvTeamRevd.Value;
-                //01-18-23 AuditTrailViewer.OutlineID = Convert.ToInt32(hvOutlineID.Value);
-                AuditTrailViewer.HideAceColumns = true;
-                //01-18-23 AuditTrailViewer.CollegeID = 0;
-                //01-18-23 AuditTrailViewer.UserID = 0;
-                //01-18-23 AuditTrailViewer.StageID = 0;
+
+                ArticulationAuditLog.Visible = true;
+                ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
+
+
+
+
+
+
+
 
                 if (Request.QueryString["isReadOnly"] != null)
                 {
@@ -115,7 +116,7 @@ namespace ems_app.modules.popups
 
                 rbAdoptArticulation.Visible = false;
                 lblCollegeToAdopt.Visible = true;
-                if (Request.QueryString["AdoptArticulation"] != null )
+                if (Request.QueryString["AdoptArticulation"] != null)
                 {
                     if (Convert.ToBoolean(Request.QueryString["AdoptArticulation"]))
                     {
@@ -144,16 +145,18 @@ namespace ems_app.modules.popups
                             lblAdopt.Text = "Course does not exist.";
                         }
                         lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Request.QueryString["CollegeName"]);
-                    } else
+                    }
+                    else
                     {
                         lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Session["College"].ToString());
                     }
-                } else
+                }
+                else
                 {
                     lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Session["College"].ToString());
                 }
 
-                lblArticulationTitle.InnerText =  hvCourse.Value;
+                lblArticulationTitle.InnerText = hvCourse.Value;
                 lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
 
                 //EligibilityControl.AceID = hvAceID.Value;
@@ -163,7 +166,7 @@ namespace ems_app.modules.popups
                 reAssignNotes.Enabled = false;
                 reJustification.Enabled = false;
                 reArticulationOfficer.Enabled = false;
-                rbDelete.Visible= false;
+                rbDelete.Visible = false;
                 if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
                         Session["RoleName"].ToString() == "Initiator" ||
                         Convert.ToBoolean(Session["SuperUser"]) == true ||
@@ -176,14 +179,14 @@ namespace ems_app.modules.popups
             if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
             {
                 reAssignNotes.Enabled = true;
-                rbSaveInitiatorNotes.Visible= true;
+                rbSaveInitiatorNotes.Visible = true;
                 reJustification.Enabled = true;
-                RadButton1.Visible= true;
-                reArticulationOfficer.Enabled= true;
-                RadButton2.Visible= true;
+                RadButton1.Visible = true;
+                reArticulationOfficer.Enabled = true;
+                RadButton2.Visible = true;
                 ArticulationDocumentsViewer.ReadOnly = false;
-                rbAssign.Visible= true;
-                rbAssign.Enabled= true;
+                rbAssign.Visible = true;
+                rbAssign.Enabled = true;
             }
         }
 
@@ -191,7 +194,7 @@ namespace ems_app.modules.popups
         {
             try
             {
-                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value),  reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "",Convert.ToInt32(hvUserID.Value),  false,false,0);
+                Controllers.Articulation.UpdateArticulation(Convert.ToInt32(hvId.Value), reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "", Convert.ToInt32(hvUserID.Value), false, false, 0, Convert.ToInt32(Session["RoleID"].ToString()));
                 DisplayMessagesControl.DisplayMessage(false, Resources.Messages.SuccessfullyUpdated);
             }
             catch (Exception ex)
@@ -219,7 +222,7 @@ namespace ems_app.modules.popups
                 hvArticulationStatus.Value = item.ArticulationStatus.ToString();
                 hvArticulate.Value = item.Articulate.ToString();
                 hvRoleName.Value = norco_db.GetRoleNameByStageId(item.ArticulationStage);
-                
+
 
             }
             DataTable dtArticulaiton = GetArticulationByID(Convert.ToInt32(tbID.Text));
@@ -244,7 +247,8 @@ namespace ems_app.modules.popups
                     disableButtons();
                     rbDontArticulate.Enabled = false;
                     rbArchive.Enabled = false;
-                } else
+                }
+                else
                 {
                     rbDontArticulate.Enabled = true;
                     //Check if faculty review district, disable move forward if already approved.
@@ -269,7 +273,7 @@ namespace ems_app.modules.popups
                 //if (hvArticulate.Value == "True" && hvUserStageID.Value == hvArticulationStage.Value ) 
                 if (hvArticulationStatus.Value != "2")
                 {
-                    if (hvArticulate.Value == "True" )
+                    if (hvArticulate.Value == "True")
                     {
                         rbDontArticulate.Text = "Deny";
                     }
@@ -277,7 +281,7 @@ namespace ems_app.modules.popups
                     {
                         rbDontArticulate.Text = "Reverse articulation";
                     }
-                } 
+                }
 
                 switch (hvArticulationStatus.Value)
                 {
@@ -342,7 +346,7 @@ namespace ems_app.modules.popups
                 //    rgEligibility.Enabled = true;
                 //}
 
-                if (Convert.ToBoolean(Session["reviewArticulations"]) )
+                if (Convert.ToBoolean(Session["reviewArticulations"]))
                 {
                     if (GlobalUtil.CheckArticulationIsPendingApprovalWorkflow(Convert.ToInt32(hvArticulationID.Value), Convert.ToInt32(hvArticulationType.Value)) == 1)
                     {
@@ -357,7 +361,7 @@ namespace ems_app.modules.popups
                 rbArchive.Visible = false;
             }
 
-            AuditTrailViewer.DataBind();
+            ArticulationAuditLog.DataBind();
         }
 
 
@@ -434,7 +438,7 @@ namespace ems_app.modules.popups
         {
             if (hvArticulationStatus.Value == "2")
             {
-                DisplayMessagesControl.DisplayMessage(true,"Can not archive this articulation");
+                DisplayMessagesControl.DisplayMessage(true, "Can not archive this articulation");
             }
             else
             {
@@ -499,7 +503,7 @@ namespace ems_app.modules.popups
             }
         }
 
-       
+
         protected void btnPublish_Click(object sender, EventArgs e)
         {
             string subject = string.Format("Course {0} was published", hvCourse.Value);
@@ -547,21 +551,21 @@ namespace ems_app.modules.popups
                     try
                     {
                         // Update articulation before submitting
-                        var addArticulation = Controllers.Articulation.AddArticulation(Convert.ToInt32(hvOutlineID.Value), hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value), hvTitle.Value, reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "", 2, Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value),false,2,false,999999);
+                        var addArticulation = Controllers.Articulation.AddArticulation(Convert.ToInt32(hvOutlineID.Value), hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value), hvTitle.Value, reAssignNotes.Content, reJustification.Content, reArticulationOfficer.Content, "", 2, Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), false, 2, false, 999999);
 
 
-                            var previous = rcbPreviousStage.SelectedValue == "" ? 0 : Convert.ToInt32(rcbPreviousStage.SelectedValue);
-                            var submit = GlobalUtil.SubmitArticulation(Convert.ToInt32(tbID.Text), Convert.ToInt32(hvUserID.Value), "", Convert.ToInt32(hvCollegeID.Value), previous, Convert.ToInt32(hvOutlineID.Value), direction, Convert.ToInt32(hvArticulationID.Value), 2, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value), hvTitle.Value);
-                            if (submit == 1)
-                            {
-                                DisplayMessagesControl.DisplayMessage(true, "Articulation submitted.");
-                                LoadArticulation();
-                            }
-                            else
-                            {
-                                DisplayMessagesControl.DisplayMessage(true, "Problems submitting articulation.");
-                            }
-                        
+                        var previous = rcbPreviousStage.SelectedValue == "" ? 0 : Convert.ToInt32(rcbPreviousStage.SelectedValue);
+                        var submit = GlobalUtil.SubmitArticulation(Convert.ToInt32(tbID.Text), Convert.ToInt32(hvUserID.Value), "", Convert.ToInt32(hvCollegeID.Value), previous, Convert.ToInt32(hvOutlineID.Value), direction, Convert.ToInt32(hvArticulationID.Value), 2, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value), hvTitle.Value);
+                        if (submit == 1)
+                        {
+                            DisplayMessagesControl.DisplayMessage(true, "Articulation submitted.");
+                            LoadArticulation();
+                        }
+                        else
+                        {
+                            DisplayMessagesControl.DisplayMessage(true, "Problems submitting articulation.");
+                        }
+
 
                     }
                     catch (Exception ex)
@@ -580,7 +584,7 @@ namespace ems_app.modules.popups
         public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height)
         {
             var url = String.Format("../popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}", action, user_stage_id, user_name, user_id, college_id, width, height);
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void btnSubmit_Click(object sender, EventArgs e)
@@ -604,7 +608,7 @@ namespace ems_app.modules.popups
 
             articulations.Add(Convert.ToInt32(tbID.Text), 0);
             Session["articulationList"] = articulations;
-            NotifyPopup("MoveForward", Convert.ToInt32(hvUserStageID.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 600, 600);
+            NotifyPopup("MoveForward", Convert.ToInt32(hvUserStageID.Value), Session["UserName"].ToString(), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), 1000, 700);
 
         }
 
@@ -630,10 +634,10 @@ namespace ems_app.modules.popups
 
                 CheckBox checkbox1 = e.Item.FindControl("CheckBox1") as CheckBox;
 
-                if (RecommendationIsChecked == "True" )
+                if (RecommendationIsChecked == "True")
                 {
                     checkbox1.Checked = true;
-                } 
+                }
 
             }
         }
@@ -705,7 +709,7 @@ namespace ems_app.modules.popups
             {
                 DisplayMessagesControl.DisplayMessage(false, ex.Message.ToString());
             }
-}
+        }
 
         protected void rbArchive_Click(object sender, EventArgs e)
         {
@@ -738,6 +742,6 @@ namespace ems_app.modules.popups
             }
             return myDataTable;
         }
-        
+
     }
 }

@@ -1,5 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Math;								  
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ems_app.Controllers;
 using ems_app.modules.military;
@@ -84,7 +84,7 @@ namespace ems_app.modules.settings
                     }
                 }
 
-                
+
                 rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
 
                 ViewState["ContactInfoSaved"] = false;
@@ -135,6 +135,122 @@ namespace ems_app.modules.settings
                 conn.Close();
             }
             return myDataTable;
+        }
+
+
+        protected void rtChangeManager_Changed(object sender, EventArgs e)
+        {
+            if (sender is RadTextBox)
+            {
+                RadTextBox tb = (RadTextBox)sender;
+                var tableField = getFieldNameByTextBoxID(tb.ID);
+                var newTexttoChange = tb.Text;
+                try
+                {
+                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                    ViewState["ContactInfoSaved"] = true;
+                }
+                catch (Exception ex)
+                {
+                    HandleException(ex);
+                }
+            }
+        }
+
+
+        private string getFieldNameByTextBoxID(string ID)
+        {
+            switch (ID)
+            {
+                case "rtbLeadManager":
+                    return "LEAD_MANAGER";
+                    break;
+                case "rtbLeadManagerEmail":
+                    return "LEAD_MANAGER_EMAIL";
+                    break;
+                case "rtbLeadInitiator":
+                    return "LEAD_INITIATOR";
+                    break;
+                case "rtbLeadInitiatorEmail":
+                    return "LEAD_INITIATOR_EMAIL";
+                    break;
+                case "rtbFacultyLead":
+                    return "FACULTY_LEAD";
+                    break;
+                case "rtbFacultyLeadEmail":
+                    return "FACULTY_LEAD_EMAIL";
+                    break;
+                case "rtbArticulationOfficer":
+                    return "ARTICULATION_OFFICER";
+                    break;
+                case "rtbArticulationOfficerEmail":
+                    return "ARTICULATION_OFFICER_EMAIL";
+                    break;
+                case "rtbVPAA":
+                    return "VPAA";
+                    break;
+                case "rtbVPAAEmail":
+                    return "VPAA_EMAIL";
+                    break;
+                case "rtbSchoolCertifyngOfficial":
+                    return "SCHOOL_CERTIFYING_OFFICIAL";
+                    break;
+                case "rtbVeteranSchgoolCertifying":
+                    return "VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL";
+                    break;
+                case "rtbVRCOfficial":
+                    return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION";
+                    break;
+                case "rtbVRCOfficialEmail":
+                    return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL";
+                    break;
+                case "rtbPrimaryContact":
+                    return "PRIMARY_CONTACT";
+                    break;
+                case "rtbPrimaryContactEmail":
+                    return "PRIMARY_CONTACT_EMAIL";
+                    break;
+                case "rtbAcademicSenatePresident":
+                    return "ACADEMIC_SENATE_PRESIDENT";
+                    break;
+                case "rtbAcademicSenatePresidentEmail":
+                    return "ACADEMIC_SENATE_PRESIDENT_EMAIL";
+                    break;
+                case "rtbCEO":
+                    return "CEO";
+                    break;
+                case "rtbCEOEmail":
+                    return "CEO_EMAIL";
+                    break;
+                case "rtbITContact":
+                    return "IT_CONTACT";
+                    break;
+                case "rtbITContactEmail":
+                    return "IT_CONTACT_EMAIL";
+                    break;
+                case "rtbVPSS":
+                    return "VPSS";
+                    break;
+                case "rtbVPSSEmail":
+                    return "VPSS_EMAIL";
+                    break;
+                default:
+                    return "";
+                    break;
+            }
+        }
+
+        public void UpdateAdditionalInformationByField(string tableField, string valueToChange)
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            SqlCommand cmd = new SqlCommand("UpdateMAPCohortByField", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+            cmd.Parameters.AddWithValue("TableField", tableField);
+            cmd.Parameters.AddWithValue("NewTexttoChange", valueToChange);
+            cmd.ExecuteReader();
+            conn.Close();
         }
 
         public void UpdateAdditionalInformation()
@@ -200,10 +316,10 @@ namespace ems_app.modules.settings
                 Response.Redirect(Request.RawUrl);
             }
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
-            
+
         }
 
-        
+
 
         protected void rbBack_Click(object sender, EventArgs e)
         {
@@ -786,14 +902,14 @@ namespace ems_app.modules.settings
             {
                 aceExhibitId = (int)dt.Rows[0]["ID"];
             }
-            
+
             return aceExhibitId;
         }
 
         private int GetProgramIssuedFormId(string programOfStudy)
         {
             int issuedFormId = 0;
-            
+
             var parameters = new SqlParameter[]
             {
                 new SqlParameter("@Program", programOfStudy),
@@ -824,7 +940,7 @@ namespace ems_app.modules.settings
             {
                 HandleException(ex);
             }
-            
+
         }
 
         protected void chkAutoPublish_CheckedChanged(object sender, EventArgs e)
@@ -843,7 +959,7 @@ namespace ems_app.modules.settings
             {
                 HandleException(ex);
             }
-            
+
         }
 
         protected void chkSetAllowEmailNoti_CheckedChanged(object sender, EventArgs e)
@@ -1060,7 +1176,7 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
-                HandleException(ex); 
+                HandleException(ex);
             }
         }
 
@@ -1224,28 +1340,28 @@ namespace ems_app.modules.settings
         class CreditRecommendation
         {
 
-        public static string GetNumberLink(string cadena, string urlhr)
-        {
-            string[] partes = cadena.Split(new string[] { "<b><u>", "</u></b>" }, StringSplitOptions.None);
-            string parte1 = partes[0];
-            string parte2 = partes[1];
-            string parte3 = partes[2];
+            public static string GetNumberLink(string cadena, string urlhr)
+            {
+                string[] partes = cadena.Split(new string[] { "<b><u>", "</u></b>" }, StringSplitOptions.None);
+                string parte1 = partes[0];
+                string parte2 = partes[1];
+                string parte3 = partes[2];
             return parte1 + "<b><a href='" + urlhr + "'>"+ parte2 + "</a></b>" + parte3;
-        }
+            }
 
-        public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
-        {
-            string ArticulationList = "";
-            string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
-            string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
-            string style_cell = "padding:5px; color:#000;";
-            //string host = "http://localhost:49573";
+            public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
+            {
+                string ArticulationList = "";
+                string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
+                string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
+                string style_cell = "padding:5px; color:#000;";
+                //string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
-              string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
-              string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
+                string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
                 //string url = $"{host}/modules/security/Login.aspx";
 
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
@@ -1254,14 +1370,14 @@ namespace ems_app.modules.settings
                 int cpID = 0;
                 string criteria_text = "";
                 string sql_2 = "";
-               
+
 
                 using (SqlConnection connection = new SqlConnection(db_connection))
                 {
                     connection.Open();
 
                     sql_2 = $"SELECT m.MessageID, m.CriteriaPackageID, cp.Criteria FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON M.ToUserID = u2.UserID JOIN ROLES S ON u1.RoleID = S.RoleID LEFT OUTER JOIN CriteriaPackage CP ON m.CriteriaPackageID = CP.Id JOIN Stages S2 ON U2.RoleID = S2.RoleId WHERE u2.CollegeID = {collegeid} and m.Articulations = '{articulations}' And m.tookaction = 1 AND (Criteria is not null) AND  (m.CriteriaPackageId <>0 OR m.CriteriaPackageId is not null) AND cast(M.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 0) as date)";
-                    
+
                     using (SqlCommand command_2 = new SqlCommand(sql_2, connection))
                     {
                         SqlDataReader reader_2 = command_2.ExecuteReader();
@@ -1273,7 +1389,7 @@ namespace ems_app.modules.settings
                                 cpID = (int)reader_2["CriteriaPackageID"];
                                 criteria_text = (string)reader_2["Criteria"];
                             }
-                            
+
                         }
                         reader_2.Close();
                     }
@@ -1322,14 +1438,14 @@ namespace ems_app.modules.settings
                 }
                 return ArticulationList;
             }
-		public static string GetPackage(int criteria_package_id, int message_id, string action_taken, string username, string password, string subject, string db_connection, bool tookaction)
-        {
-            string CriteriaPackage = "";
-            string style_button = "text-align:center;display:flex;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
-            string style_link = "text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;";
+            public static string GetPackage(int criteria_package_id, int message_id, string action_taken, string username, string password, string subject, string db_connection, bool tookaction)
+            {
+                string CriteriaPackage = "";
+                string style_button = "text-align:center;display:flex;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
+                string style_link = "text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
-            string style_cell = "padding:5px; color:#000;";
-            //string host = "http://localhost:49573";
+                string style_cell = "padding:5px; color:#000;";
+                //string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 string host = GlobalUtil.GetDatabaseSetting("SiteName");
@@ -1341,16 +1457,16 @@ namespace ems_app.modules.settings
                 //string url = $"{host}modules/popups/AssignOccupationArticulation.aspx";
                 string url_parameters = $"&MessageID={Security.Encrypt(message_id.ToString())}&AceID={Security.Encrypt(username)}&TeamRevd={Security.Encrypt(password)}&ActionTaken={Security.Encrypt(action_taken)}";
 
-                
+
                 using (SqlConnection connection = new SqlConnection(db_connection))
-            {
-                connection.Open();
-                SqlCommand command = new SqlCommand("GetCriteriaPackage", connection);
-                command.CommandType = CommandType.StoredProcedure;
-                command.Parameters.AddWithValue("CriteriaPackageID", criteria_package_id);
-                SqlDataReader reader = command.ExecuteReader();
-                //CriteriaPackage += $"<h3><b style='color:#000;'>{subject}</b></h3>";
-                
+                {
+                    connection.Open();
+                    SqlCommand command = new SqlCommand("GetCriteriaPackage", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CriteriaPackageID", criteria_package_id);
+                    SqlDataReader reader = command.ExecuteReader();
+                    //CriteriaPackage += $"<h3><b style='color:#000;'>{subject}</b></h3>";
+
                     while (reader.Read())
                     {
                         string encryptedCriteria = Security.Encrypt(reader.GetString(0));
@@ -1366,7 +1482,7 @@ namespace ems_app.modules.settings
                         else {
                             string style_gray = "#76D7C4";
 
-                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";                        
+                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";
                         }
 
                         CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Course2"]}</td>";
@@ -1374,10 +1490,10 @@ namespace ems_app.modules.settings
                         string occur = (string)reader["Ocurrences"];
                         //string urlhref = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
                         string urlhref = $"{host}/modules/Notifications/EmailAccess_o.aspx?Action=" + Security.Encrypt("ViewExhi") + $"&Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}" + $"{url_parameters}";
-                        
+
                         //string numLink = GetNumberLink(occur, urlhref);
                         //CriteriaPackage += $"<td width='30%' style='{style_cell}'>{numLink}</td>";
-                        
+
                         //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}' style='{style_link}'>View Exhibit</a></td>";
 
                         //CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_link}'>View Exhibit</a></td>";
@@ -1386,20 +1502,20 @@ namespace ems_app.modules.settings
 
                         CriteriaPackage += $"<td width='10%' style='{style_cell}'><a href='{url}?Action=" + Security.Encrypt("View") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}' style='{style_link}'>View Details</a></td>";
                         CriteriaPackage += $"<td width='10%' style='{style_cell}'><input type='text' name='txtMsgRecipient' style='font-size:12px;'></td></tr>";
-                        
+
                         CriteriaPackage += "</tbody></table>";
-					 
+
                     }
                     reader.Close();
 
                 }
                 return CriteriaPackage;
-            }							   
+            }
         }
-		class Exhibit
+        class Exhibit
         {
             public static string GetTopExhibits(string criteria, string db_connection)
-			{
+            {
                 string sb = "";
                 sb += $"<h1>{criteria}</h1>";
                 string sql = $"select top(3) ae.ExhibitDisplay from (select distinct AceID, TeamRevd, StartDate, EndDate, Criteria from ACEExhibitCriteria) aec join ACEExhibit ae on aec.AceID = ae.AceID and aec.TeamRevd = ae.TeamRevd and aec.StartDate = ae.StartDate and aec.EndDate = ae.EndDate where trim(aec.Criteria) = trim('{criteria}') order by aec.EndDate desc";
