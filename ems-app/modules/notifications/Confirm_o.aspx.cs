@@ -624,7 +624,7 @@ namespace ems_app.modules.notifications
                 }
                 Session["articulationList"] = articulations;
 
-                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
 
             }
         }
@@ -646,7 +646,7 @@ namespace ems_app.modules.notifications
                 }
                 Session["articulationList"] = articulations;
 
-                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
 
             }
         }
