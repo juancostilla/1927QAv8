@@ -155,7 +155,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" Height="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false"></telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="150px"></telerik:RadWindowManager>
         <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="580px" Height="120px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
             <p id="divMsgs" runat="server">
                 <asp:Label ID="Label1" runat="server" EnableViewState="true" Font-Bold="True">
@@ -184,11 +184,11 @@
 
 
         <div class="row" style="margin-bottom: 30px; margin-top: 20px">
-            <h3 class="section-to-print-title" style="width:1200px;margin-top: 30px">
+            <h3 class="section-to-print-title" style="width: 1200px; margin-top: 30px">
                 <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 12px;">Articulate:</label>
-                <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: flex; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 400px; height: 45px; word-wrap: break-word; border: hidden;"></textarea>
+                <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 400px; height: 45px; word-wrap: break-word; border: hidden;"></textarea>
                 <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 12px;">with</label>
-                <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: flex; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 600px; height: 45px; word-wrap: break-word; border: hidden;"></textarea>
+                <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 600px; height: 45px; word-wrap: break-word; border: hidden;"></textarea>
 
             </h3>
 
@@ -200,12 +200,12 @@
             </asp:SqlDataSource>
 
 
-            <div class="section-to-print-title" style="border: none; border-width: 0px; margin-top: -10px;width:200px">
+            <div class="section-to-print-title" style="border: none; border-width: 0px; margin-top: -10px; width: 200px">
                 <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
                     <ItemTemplate>
-                       <%-- <div class="col-sm-4">--%>
-                            <p class="bold"></p>
-                            <%# Eval("Matrix") %>
+                        <%-- <div class="col-sm-4">--%>
+                        <p class="bold"></p>
+                        <%# Eval("Matrix") %>
                         <%--</div>--%>
                     </ItemTemplate>
                 </asp:Repeater>
@@ -356,7 +356,7 @@
                             <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
                                 <%--<ClientEvents OnRowDblClick="RowDblClickHighlightCriteria" OnRowContextMenu="demo.RowContextMenu" />--%>
-                                <ClientEvents  OnRowContextMenu="demo.RowContextMenu" />
+                                <ClientEvents OnRowContextMenu="demo.RowContextMenu" />
                             </ClientSettings>
                             <MasterTableView Name="ParentGrid" DataSourceID="sqlFacultyReviewArticulations" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" EnableHierarchyExpandAll="false" HierarchyDefaultExpanded="false" HierarchyLoadMode="Client" DataKeyNames="id" AlternatingItemStyle-BorderWidth="0px" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1" ItemStyle-BorderColor="#f1f1f1" AlternatingItemStyle-BorderColor="#f1f1f1" ItemStyle-ForeColor="Black" AlternatingItemStyle-ForeColor="Black" HeaderStyle-Font-Bold="true" HeaderStyle-Height="40px" HeaderStyle-ForeColor="#203864" HeaderStyle-Font-Size="16px" HeaderStyle-BorderWidth="1px" EnableHeaderContextMenu="true" AllowPaging="false">
                                 <CommandItemTemplate>
@@ -432,20 +432,20 @@
                                     <telerik:GridTemplateColumn AllowFiltering="false" ItemStyle-HorizontalAlign="Center" HeaderText="Initiator Notes" HeaderStyle-Width="100px" EnableHeaderContextMenu="false" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">
                                         <ItemTemplate>
                                             <asp:Label runat="server" ID="btnRadToolTipIN" Text='<i class="fa fa-commenting" aria-hidden="true" style="font-size: 1.5em;text-align:Center"></i>' />
-                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipIN" TargetControlID="btnRadToolTipIN" runat="server" Width="800px" Title="Initiator Notes" Text='<%# DataBinder.Eval(Container, "DataItem.Notes") %>'></telerik:RadToolTip>
+                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipIN" TargetControlID="btnRadToolTipIN" runat="server" Width="800px" Title="Initiator Notes" RelativeTo="Element" Position="MiddleRight" HideEvent="LeaveTargetAndToolTip" Text='<%# DataBinder.Eval(Container, "DataItem.Notes") %>'></telerik:RadToolTip>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn AllowFiltering="false" ItemStyle-HorizontalAlign="Center" HeaderText="Faculty Notes" HeaderStyle-Width="100px" EnableHeaderContextMenu="false" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">
                                         <ItemTemplate>
                                             <asp:Label runat="server" ID="btnRadToolTipFN" Text='<i class="fa fa-commenting" aria-hidden="true" style="font-size: 1.5em;text-align:Center"></i>' />
-                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipFN" TargetControlID="btnRadToolTipFN" runat="server" Width="800px" Title="Faculty Notes" Text='<%# DataBinder.Eval(Container, "DataItem.Justification") %>'></telerik:RadToolTip>
+                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipFN" TargetControlID="btnRadToolTipFN" runat="server" Width="800px" Title="Faculty Notes" RelativeTo="Element" Position="MiddleRight" HideEvent="LeaveTargetAndToolTip" Text='<%# DataBinder.Eval(Container, "DataItem.Justification") %>'></telerik:RadToolTip>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
 
                                     <telerik:GridTemplateColumn AllowFiltering="false" ItemStyle-HorizontalAlign="Center" HeaderText="Articulation Officer Notes" HeaderStyle-Width="120px" EnableHeaderContextMenu="false" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">
                                         <ItemTemplate>
                                             <asp:Label runat="server" ID="btnRadToolTipAO" Text='<i class="fa fa-commenting" aria-hidden="true" style="font-size: 1.5em;text-align:Center"></i>' />
-                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipAO" TargetControlID="btnRadToolTipAO" runat="server" Width="800px" Title="Articulation Officer Notes" Text='<%# DataBinder.Eval(Container, "DataItem.ArticulationOfficerNotes") %>'></telerik:RadToolTip>
+                                            <telerik:RadToolTip ManualClose="true" ID="RadToolTipAO" TargetControlID="btnRadToolTipAO" runat="server" Width="800px" Title="Articulation Officer Notes" RelativeTo="Element" Position="MiddleRight" HideEvent="LeaveTargetAndToolTip" Text='<%# DataBinder.Eval(Container, "DataItem.ArticulationOfficerNotes") %>'></telerik:RadToolTip>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">

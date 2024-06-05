@@ -529,7 +529,8 @@ namespace ems_app.modules.notifications
         {
             //var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, rtbNotes.Text);
             var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, "");
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, width, height));
+           
         }
         public void ConfirmDeny(string articulation_list, int width, int height)
         {
