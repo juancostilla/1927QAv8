@@ -83,6 +83,26 @@ namespace ems_app.modules.notifications
             return result;
         }
 
+        private string GetCourseTitle(int outline_id)
+        {
+            string result = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select CIF.course_title FROM Course_IssuedForm CIF WHERE CIF.outline_id = {outline_id}", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = reader["course_title"].ToString();
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             string MessageID = DecryptDB(Request["MessageID"]);
@@ -180,7 +200,7 @@ namespace ems_app.modules.notifications
                             string course0 = subject + " " + course_number;
 
                             lblCourse.InnerText = course0;
-                            txtATitle.Value = course0;
+                            txtATitle.Value = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
 
 
                         }
@@ -242,8 +262,8 @@ namespace ems_app.modules.notifications
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
-                rbAction.Enabled = false;
-                rbDeny.Enabled = false;
+                rbAction.Visible = false;
+                rbDeny.Visible = false;
             }
         }
 

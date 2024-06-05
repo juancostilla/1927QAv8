@@ -258,13 +258,22 @@ namespace ems_app.modules.notifications
         protected global::System.Web.UI.HtmlControls.HtmlTextArea txtACriteria;
 
         /// <summary>
-        /// Control lblCriteria.
+        /// Control SqlMatrix.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblCriteria;
+        protected global::System.Web.UI.WebControls.SqlDataSource SqlMatrix;
+
+        /// <summary>
+        /// Control rptMatrix.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptMatrix;
 
         /// <summary>
         /// Control rbAction.
