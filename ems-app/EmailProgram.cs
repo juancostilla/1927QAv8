@@ -24,7 +24,7 @@ namespace ems_app
         public static string dbConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         public static int emails = 0;
 
-        public static int Send_Email_Notif_Adopt(int college_ID, int stageIDstageToUserID, string articulations) 
+        public static int Send_Email_Notif_Adopt(int college_ID, int stageIDstageToUserID, string articulations, int userID, int roleID) 
         {
             string dbConnection = dbConnectionString;
             string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
@@ -189,7 +189,7 @@ namespace ems_app
                                                     {
                                                         SetIsSentMessage(messageId);
                                                     }
-                                                    CreateArticulationLog(college_ID);
+                                                    CreateArticulationLog(college_ID, userID, roleID);
                                                     emails++;
                                                 }
                                                 catch (SmtpException ex)
@@ -238,7 +238,7 @@ namespace ems_app
         }
 
 
-        public static int Send_Email_Notif(int college_ID)
+        public static int Send_Email_Notif(int college_ID, int userID, int roleID)
         {
 
             string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
