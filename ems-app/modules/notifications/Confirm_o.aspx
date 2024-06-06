@@ -106,7 +106,7 @@
             .section-to-print {
                 position: absolute;
                 left: 0;
-                top: 180px;
+                top: 200px;
                 border-bottom: 1px solid black;
             }
 
@@ -120,6 +120,17 @@
                 top: 480px;
                 border-bottom: 1px solid black;
                 width: 100%;
+            }
+
+            .section-to-print_matrix {
+                position: absolute;
+                left: 1000px;
+                top: 240px;
+                width: 100%;
+            }
+
+            .section-to-print_matrix, .section-to-print_matrix * {
+                visibility: visible;
             }
 
             .section-to-print-title2 {
@@ -200,15 +211,17 @@
             </asp:SqlDataSource>
 
 
-            <div class="section-to-print-title" style="border: none; border-width: 0px; margin-top: -10px; width: 200px">
-                <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
-                    <ItemTemplate>
-                        <%-- <div class="col-sm-4">--%>
-                        <p class="bold"></p>
-                        <%# Eval("Matrix") %>
-                        <%--</div>--%>
-                    </ItemTemplate>
-                </asp:Repeater>
+            <div style="border: none; border-width: 0px; margin-top: -10px; width: 200px">
+                <div class="section-to-print_matrix">
+                    <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
+                        <ItemTemplate>
+                            <%-- <div class="col-sm-4">--%>
+                            <p class="bold"></p>
+                            <%# Eval("Matrix") %>
+                            <%--</div>--%>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
             </div>
 
             <div style="text-align: right; margin-top: -73px; margin-right: 12px">
@@ -226,7 +239,9 @@
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
                     and the Credit Recommendation
                        <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                    Please see below for any notes associated with this action
+                    is
+                    <label id="lblResult" runat="server" style="margin: 3px;"></label>
+                    Please see below for any notes associated with this action.
                 </span>
             </div>
         </div>

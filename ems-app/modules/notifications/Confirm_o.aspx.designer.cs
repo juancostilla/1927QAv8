@@ -312,6 +312,15 @@ namespace ems_app.modules.notifications
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblCriteria2;
 
         /// <summary>
+        /// Control lblResult.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblResult;
+
+        /// <summary>
         /// Control RadSplitter1.
         /// </summary>
         /// <remarks>
