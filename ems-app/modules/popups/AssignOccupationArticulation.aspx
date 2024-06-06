@@ -361,8 +361,7 @@
                             </telerik:RadToolTip>
                     </div>
                     <div class="hidePanel">
-                        <uc:AuditTrail ID="AuditTrailViewer" runat="server" />
-                        <uc:ArticulationAuditLog runat="server" id="ArticulationAuditLog" />
+                        <uc2:ArticulationAuditLog runat="server" id="ArticulationAuditLog" />
                     </div>
                 
             </div>

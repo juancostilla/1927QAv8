@@ -113,7 +113,6 @@ namespace ems_app.UserControls
             if (!IsPostBack)
             {
 
-
                 if (ExcludeAdopted)
                 {
                     rchkExcludeAdopted.Checked = true;
@@ -128,7 +127,7 @@ namespace ems_app.UserControls
                     rchkOnlyImplemented.Checked = true;
                 }
 
-                rchkSubjectCourseCIDNumber.Checked = false;               
+                rchkSubjectCourseCIDNumber.Checked = false;
                 if (BySubjectCourseCIDNumber)
                 {
                     rchkSubjectCourseCIDNumber.Checked = true;
@@ -145,7 +144,7 @@ namespace ems_app.UserControls
                 hfExcludeDenied.Value = ExcludeDenied.ToString();
                 hfOnlyImplemented.Value = OnlyImplemented.ToString();
                 hfBySubjectCourseCIDNumber.Value = BySubjectCourseCIDNumber.ToString();
-                
+
                 hfExcludeArticulationOverYears.Value = ExcludeArticulationOverYears.ToString();
 
                 sqlSubjects.SelectParameters["CollegeID"].DefaultValue = CollegeID.ToString();
@@ -323,6 +322,12 @@ namespace ems_app.UserControls
             {
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("{0}?articulationID={1}&outline_id={2}&AceID={3}&Title={4}&TeamRevd={5}&NewWindow={6}&OtherCollegeID={7}&AdoptArticulation={8}&CollegeName={9}&ExhibitID={10}", urlPage, id.ToString(), outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParameter, otherCollegeID.ToString(), isReadOnly, collegeName.ToString(), ExhibitID) + "');", true);
             }
+            else
+            if (modalWindow.Equals("Popup"))
+            {
+                var url = String.Format("{0}?articulationID={1}&outline_id={2}&AceID={3}&Title={4}&TeamRevd={5}&NewWindow={6}&OtherCollegeID={7}&AdoptArticulation=true&CollegeName={8}&ExhibitID={9}&ExhibitID={10}", urlPage, id.ToString(), outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParameter, otherCollegeID.ToString(), collegeName.ToString(), ExhibitID);
+                /*RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, width, height));*/
+            }
         }
 
         private void setDataSource()
@@ -368,4 +373,3 @@ namespace ems_app.UserControls
         }
     }
 }
- 
