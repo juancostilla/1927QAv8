@@ -10,6 +10,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 
@@ -94,20 +95,47 @@ namespace ems_app.modules.popups
         }
         public void CheckCriteriaHaveArticulations()
         {
-            //If criteria have articulations show message
+														 
             pnlCriteriaPackage.Visible = false;
-            var criteriaHasArticulations = CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value);
-            if (criteriaHasArticulations > 0)
+            string criteria = hfSelectedCriteria.Value;
+            var values = !string.IsNullOrEmpty(criteria)
+                ? criteria.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).Select(v => v.Trim()).ToList()
+                : new List<string>();
+            if (values.Count > 0)
             {
                 pnlCriteriaPackage.Visible = true;
-                ArticulationTitle.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()), string.Join("|", Session["SelectedCriteriaText"].ToString()));
+                foreach (var value in values)
+                {
+                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value,value, Convert.ToInt32(Session["CollegeID"]) );
+                    if (criteriaHasArticulations > 0)
+                    {
+                        Random rnd = new Random();
+                        HtmlGenericControl divAlert = new HtmlGenericControl("div");
+                        divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
+                        divAlert.Attributes["role"] = "alert";
+                        
+                        HtmlGenericControl p = new HtmlGenericControl("p");
+                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
+                        p.Attributes["class"] = "m-0";
+                        divAlert.Controls.Add(p);
+
+                        HtmlGenericControl button = new HtmlGenericControl("button");
+                        button.Attributes["type"] = "button";
+                        button.Attributes["class"] = "btn-close";
+                        button.Attributes["data-bs-dismiss"] = "alert";
+                        button.Attributes["aria-label"] = "Close";
+                        divAlert.Controls.Add(button);
+
+                        pnlCriteriaPackage.Controls.Add(divAlert);
+                    }
+                }
             }
-            //If available articulations show message
-            //DataView dv = (DataView)sqlCreditRecommendations.Select(DataSourceSelectArguments.Empty);
-            //if (dv.Count > 0)
-            //{
-            //    ArticulationTitle.InnerHtml += " The ACE Courses/Occupations below have not been articulated. Make your selections in addition notes and supporting documentation can be attached (this is optional). Click finish when you are done.";
-            //}
+													 
+																									   
+							   
+			   
+																																																														 
+			   
         }
 
         private void ResetForm()
@@ -116,25 +144,25 @@ namespace ems_app.modules.popups
             tbSelectedItems.Text = "0";
         }
 
-        private static int CheckCriteriaHasArticulations(string courses_list, string criteria_list)
-        {
-            int exists = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}');", courses_list, criteria_list);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
-        }
+																								   
+		 
+						   
+																																				  
+			 
+															
+								  
+				   
+				 
+																																				
+														
+				 
+					   
+				 
+									   
+				 
+			 
+						  
+		 
 
         private static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
         {
@@ -277,7 +305,7 @@ namespace ems_app.modules.popups
                                             {
                                                 if (Session["outline_id"] != null && Session["VeteranID"] != null)
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "");
+                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "",0);
                                                 }
                                                 var signature = string.Empty;   // assign this once available
 
@@ -412,13 +440,13 @@ namespace ems_app.modules.popups
             {
                 url += "&AreaCredit=true";
             }
-                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void AdoptPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria)
         {
             string url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&CriteriaPackageID={5}&CriteriaPackageCourses={6}&Criteria={7}", action, user_stage_id, user_name, user_id, college_id, criteriaPackageID, criteriaPackageCourses, criteria);
-            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rbClose_Click(object sender, EventArgs e)
@@ -466,6 +494,8 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
+                    item.Selected = true;
+                    tbSelectedItems.Text = "1";
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                     hp.Text = item["Title"].Text;
