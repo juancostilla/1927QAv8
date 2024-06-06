@@ -529,7 +529,8 @@ namespace ems_app.modules.notifications
         {
             //var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, rtbNotes.Text);
             var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, "");
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, width, height));
+           
         }
         public void ConfirmDeny(string articulation_list, int width, int height)
         {
@@ -609,6 +610,47 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
+        //protected void rbAction_Click(object sender, EventArgs e)
+        //{
+        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+        //    {
+        //        DisplayMessage(false, "Select an Articulation.");
+        //    }
+        //    else
+        //    {
+        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+        //        {
+        //            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //        }
+        //        Session["articulationList"] = articulations;
+
+        //        NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
+        //    }
+        //}
+
+        //protected void rbDeny_Click(object sender, EventArgs e)
+        //{
+        //    if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+        //    {
+        //        DisplayMessage(false, "Select an Articulation.");
+        //    }
+        //    else
+        //    {
+        //        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+        //        {
+        //            if (item["ArticulationStatus"].Text != "2")
+        //            {
+        //                articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+        //            }
+        //        }
+        //        Session["articulationList"] = articulations;
+
+        //        NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+
+        //    }
+        //}
+
         protected void rbAction_Click(object sender, EventArgs e)
         {
             if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
@@ -623,7 +665,7 @@ namespace ems_app.modules.notifications
                 }
                 Session["articulationList"] = articulations;
 
-                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
 
             }
         }
@@ -645,7 +687,7 @@ namespace ems_app.modules.notifications
                 }
                 Session["articulationList"] = articulations;
 
-                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
 
             }
         }
