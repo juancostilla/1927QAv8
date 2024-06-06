@@ -114,7 +114,7 @@ namespace ems_app.modules.popups
         {
             //If criteria have articulations show message
             pnlCriteriaPackage.Visible = false;
-            var criteriaHasArticulations = CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value);
+            var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["CollegeID"]));
             if (criteriaHasArticulations > 0)
             {
                 pnlCriteriaPackage.Visible = true;
@@ -134,25 +134,25 @@ namespace ems_app.modules.popups
             tbSelectedItems.Text = "0";
         }
 
-        private static int CheckCriteriaHasArticulations(string courses_list, string criteria_list)
-        {
-            int exists = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = string.Format("select [dbo].[CheckCriteriaHasArticulations] ('{0}','{1}');", courses_list, criteria_list);
-                    exists = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
-        }
+																								   
+		 
+						   
+																																				  
+			 
+															
+								  
+				   
+				 
+																																				
+														
+				 
+					   
+				 
+									   
+				 
+			 
+						  
+		 
 
         private static int CheckArticulationExists(int outline_id, int exhibit_id, int criteria_id)
         {
@@ -296,7 +296,7 @@ namespace ems_app.modules.popups
                                             {
                                                 if (Session["outline_id"] != null && Session["VeteranID"] != null)
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"");
+                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"",0);
                                                 }
                                                 
 
@@ -374,13 +374,13 @@ namespace ems_app.modules.popups
             {
                 url += "&AreaCredit=true";
             }
-                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void AdoptPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria)
         {
             string url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&CriteriaPackageID={5}&CriteriaPackageCourses={6}&Criteria={7}", action, user_stage_id, user_name, user_id, college_id, criteriaPackageID, criteriaPackageCourses, criteria);
-            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rbClose_Click(object sender, EventArgs e)
