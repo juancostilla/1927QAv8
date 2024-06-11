@@ -18,6 +18,7 @@ using GridColumn = Telerik.Web.UI.GridColumn;
 using Microsoft.VisualBasic.FileIO;
 using static ems_app.modules.military.VeteranManagement;
 using System.Text;
+using Telerik.Web.Spreadsheet;
 
 
 namespace ems_app.modules.military
@@ -99,7 +100,7 @@ namespace ems_app.modules.military
                         }
                         else
                         {
-                            if ( itemDetail["NeedsFurtherReview"].Text == "True" || ( itemDetail["IsValidPDFFormat"].Text == "False" && HaveVeteranDocs(Convert.ToInt32(itemDetail["id"].Text)) ) )
+                            if ( itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False" )
                             {
                                 hfStudentID.Value = itemDetail["id"].Text;
                                 var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -606,6 +607,7 @@ namespace ems_app.modules.military
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
         { 
             var credit_recommendation = "";
+            var containsMilitaryRanks = false;
             foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
             {
                 if (c.CreditRecommendations != null)
@@ -652,6 +654,11 @@ namespace ems_app.modules.military
                                 int count = cmd.ExecuteNonQuery();
                             }
                         }
+                        containsMilitaryRanks = Controllers.Criteria.ContainsMilitaryRanks(item.Subject);
+                    }
+                    if (containsMilitaryRanks)
+                    {
+                        Controllers.Criteria.UpdateCPLDoc(_VeteranID, false);
                     }
                 }
             }
@@ -964,16 +971,12 @@ namespace ems_app.modules.military
                         linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                     } else
                     {
-                        if (HaveVeteranDocs(Convert.ToInt32(((DataRowView)e.Item.DataItem)["id"])))
+                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
                         {
-
-                            if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
-                            {
-                                RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
-                                linkIconCPLDoc.Style.Add("color", "orange");
-                                linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                                linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                            }
+                            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
+                            linkIconCPLDoc.Style.Add("color", "orange");
+                            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
                         }
                         else
                         {
@@ -1435,24 +1438,6 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
                 classList.Remove(classToRemove);
                 control.Attributes["class"] = String.Join(" ", classList);
             }
-        }
-        private bool HaveVeteranDocs(int veteranID)
-        {
-            bool exists = false;
-            string queryString = "SELECT count(*) FROM VeteranDocuments" +
-              " WHERE VeteranID = @VeteranID ";
-
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = new SqlCommand(queryString, conn);
-                conn.Open();
-
-                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
-
-                exists = (int)cmd.ExecuteScalar() > 0;
-            }
-
-            return exists;
         }
 
     }

@@ -133,15 +133,11 @@ namespace ems_app.modules.military
                             divCPLDoc.Style.Add("color", "orange");
                             divCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                         } else {
-
-                            if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+                            //Is Invalid PDF
+                            if (dt.Rows[0].ItemArray[16].ToString() == "False")
                             {
-                                //Is Invalid PDF
-                                if (dt.Rows[0].ItemArray[16].ToString() == "False")
-                                {
-                                    IsInvalidPDF();
-                                    divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                                }
+                                IsInvalidPDF();
+                                divCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
                             }
                             else
                             {
@@ -1710,16 +1706,6 @@ namespace ems_app.modules.military
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
                 }
-                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
-                {
-                    List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Not Applicable (NA)",
-                        "Add/Edit Notes"
-                    };
-                    FilterDropDownListItems(ddlAction, itemsToShow);
-                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
-                }
                 if (dataBoundItem["CourseType"].Text == "&nbsp;" && ( dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;") )
                 {
                     List<string> itemsToShow = new List<string> {
@@ -1787,6 +1773,17 @@ namespace ems_app.modules.military
                     {
                         ddlAction.Items.Remove(item);
                     }
+                }
+
+                if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
+                {
+                    List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                    };
+                    FilterDropDownListItems(ddlAction, itemsToShow);
+                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                 }
 
             }
@@ -2920,20 +2917,10 @@ namespace ems_app.modules.military
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 } else
                 {
-                    if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)))
+                    if (hfIsValidPDFFormat.Value == "False")
                     {
-                        if (hfIsValidPDFFormat.Value == "False")
-                        {
-                            var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        }
-                        else
-                        {
-                            UpdateStudentStatus(1, 1);
-                            hfCPLDoc.Value = "1";
-                            divCPLDoc.Style.Add("color", "green");
-                            CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
-                        }
+                        var script = "function f(){$find(\"" + modalConfirmCPLDoc.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                     }
                     else
                     {
@@ -2955,7 +2942,7 @@ namespace ems_app.modules.military
                     CPLIcon.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                 } else
                 {
-                    if (HaveVeteranDocs(Convert.ToInt32(hfVeteranID.Value)) && hfIsValidPDFFormat.Value == "False")
+                    if (hfIsValidPDFFormat.Value == "False")
                     {
                         IsInvalidPDF();
                         CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
@@ -2967,24 +2954,6 @@ namespace ems_app.modules.military
                 }
             }
 
-        }
-        private bool HaveVeteranDocs(int veteranID)
-        {
-            bool exists = false;
-            string queryString = "SELECT count(*) FROM VeteranDocuments" +
-              " WHERE VeteranID = @VeteranID ";
-
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = new SqlCommand(queryString, conn);
-                conn.Open();
-
-                cmd.Parameters.Add(new SqlParameter("@VeteranID", veteranID));
-
-                exists = (int)cmd.ExecuteScalar() > 0;
-            }
-
-            return exists;
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
