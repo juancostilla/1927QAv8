@@ -455,7 +455,7 @@
                                             </telerik:GridTemplateColumn>
                                             <telerik:GridBoundColumn SortExpression="ArtCriteria" HeaderText="Credit Recommendation" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Articulated by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="true" EnableHeaderContextMenu="false">
+                                            <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Articulated by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="true" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="Source" HeaderText="Source" DataField="Source" UniqueName="Source" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
