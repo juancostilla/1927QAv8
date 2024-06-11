@@ -23,12 +23,31 @@ namespace ems_app.modules.cpl
             if (!IsPostBack)
             {
                 hfCollegeID.Value = Session["CollegeID"].ToString();
-                sqlColleges.DataBind();
-                rcbColleges.DataBind();
-                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                BindColleges(Session["CollegeID"].ToString());
+                BindExhibits(false);
+                if (rgCPLExhibits.MasterTableView.Items.Count > 0)
+                {
+                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                } else
+                {
+                    rcbColleges.SelectedValue = "";
+                }
+                BindExhibits(true);
             }
         }
-         
+        private void BindColleges(string selectedValue)
+        {
+            rcbColleges.SelectedValue = selectedValue;
+            sqlColleges.DataBind();
+            rcbColleges.DataBind();
+        }
+        private void BindExhibits(bool enablePaging)
+        {
+            rgCPLExhibits.MasterTableView.AllowPaging = enablePaging;
+            sqlExhibits.DataBind();
+            rgCPLExhibits.Rebind();
+        }
+
         protected void rgCPLExhibits_ItemCommand(object sender, GridCommandEventArgs e)
         {
             try
