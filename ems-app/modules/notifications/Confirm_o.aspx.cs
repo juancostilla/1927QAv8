@@ -112,6 +112,9 @@ namespace ems_app.modules.notifications
             string ActionTaken = DecryptDB(Request["ActionTaken"]);
             string Criteria = DecryptDB(Request["Criteria"]);
 
+            var subject = "";
+            var course_number = "";
+
             if (!IsPostBack)
             {
                 var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
@@ -119,8 +122,7 @@ namespace ems_app.modules.notifications
                 int roleId = Convert.ToInt32(parts[0]);
                 string rolename = (string)parts[1];
 
-                var subject = "";
-                var course_number = "";
+
 
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
@@ -173,6 +175,7 @@ namespace ems_app.modules.notifications
                 //}
 
 
+
                 DataTable messages = GetMessage(Convert.ToInt32(DecryptDB(Request["MessageID"])));
                 if (messages != null)
                 {
@@ -199,7 +202,7 @@ namespace ems_app.modules.notifications
 
                             string course0 = subject + " " + course_number;
 
-                            lblCourse.InnerText = course0;
+                            lblCourse.InnerText = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
                             txtATitle.Value = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
 
 
@@ -258,17 +261,66 @@ namespace ems_app.modules.notifications
                 rbDeny.Text = "Deny";
 
             }
+
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
-                rbAction.Visible = false;
-                rbDeny.Visible = false;
-                lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approve";
+                //rbAction.Visible = false;
+                //rbDeny.Visible = false;
+                lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved";
             }
             else
             {
                 lblResult.InnerText = "Pending";
+            }
+
+            populateNotesAndDocuments(subject, course_number, Criteria);
+        }
+
+
+        private void populateNotesAndDocuments(string hvSubject, string hvCourseNumber, string Criteria)
+        {
+
+            if (rgFacultyReviewArticulations.Items.Count > 0)
+            {
+                string dtTeamRevd = rgFacultyReviewArticulations.Items[0]["TeamRevd"].Text;
+
+                txtAInitiatorNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Notes"].Text;
+                txtAFacultyNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Justification"].Text;
+                txtAAONotes.InnerText = rgFacultyReviewArticulations.Items[0]["ArticulationOfficerNotes"].Text;
+                bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), hvSubject, hvCourseNumber, hvAceID.Value, Convert.ToDateTime(dtTeamRevd));
+                if (existNotes)
+                {
+                    OtherCollegesNotes.Subject = hvSubject;
+                    OtherCollegesNotes.CourseNumber = hvCourseNumber;
+                    OtherCollegesNotes.ExhibitID = hvExhibitID.Value;
+                    OtherCollegesNotes.CriteriaID = Criteria;
+                    OtherCollegesNotes.CollegeID = Convert.ToInt32(hvCollegeID.Value);
+                    pnlOtherCollegesNotes.Visible = true;
+                }
+
+            }
+
+            string ArticulationsID = "";
+            foreach (GridDataItem item in rgFacultyReviewArticulations.Items)
+            {
+                ArticulationsID = ArticulationsID + item["ArticulationID"].Text + ",";
+            }
+
+            hfArticulationsID.Value = ArticulationsID == "" ? "" : ArticulationsID.Substring(0, ArticulationsID.Length - 1);
+
+            rgArticulationDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+            rgArticulationDocs.DataBind();
+
+        }
+
+        protected void rgArticulationDocs_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == "Download")
+            {
+                GridDataItem viewItem = e.Item as GridDataItem;
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", $"window.open('/modules/popups/ConfirmDownload.aspx?ID={viewItem["id"].Text}&IsArticulation=true');", true);
             }
         }
 
