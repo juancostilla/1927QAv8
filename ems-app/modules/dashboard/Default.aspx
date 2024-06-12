@@ -325,7 +325,7 @@
                                                 <i class='fa fa-expand'></i> Expand / Collapse
                                             </ContentTemplate>
                                         </telerik:RadButton>
-                                        <telerik:RadButton ID="btnAudit" runat="server" Text="Audit Trail" ButtonType="StandardButton" CommandName="Audit">
+                                        <telerik:RadButton ID="btnAudit" runat="server" Text="Audit Trail" ButtonType="StandardButton" CommandName="Audit" Visible="false">
                                             <ContentTemplate>
                                                 <i class='fa fa-history'></i> Course Record
                                             </ContentTemplate>
