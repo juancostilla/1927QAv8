@@ -761,7 +761,7 @@
                 </div>
                 <div class="col-2">
                     <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
-                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true">
+                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true" OnClientItemSelected="ddlBranch_OnClientItemSelected">
                     </telerik:RadDropDownList>                                     
                 </div>
                 <div class="col-1 d-flex justify-content-end">
@@ -1522,6 +1522,11 @@
                 });
             })
         });
+
+        // #1253 - changes to rad drop-down lists need to be handled separately from the other inputs because internally they don't use an input field, they just pure html.
+        function ddlBranch_OnClientItemSelected(sender, args) {
+            $('#hfHasChanges').val('1');
+        }
 
         function ShowConfirmDeleteMAPExhibits(id) {
             $('#hfDeleteId').val(id);
