@@ -637,20 +637,19 @@ namespace ems_app.modules.military
                         {
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
-                                SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                                "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
-                                "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
-                                // Added on 10/7/22 - to replace previous SqlCommand
+                                SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
+
+                                cmd.CommandType = CommandType.StoredProcedure;
 
                                 conn.Open();
 
                                 cmd.Parameters.AddWithValue("@VeteranId", _VeteranID);
-                                cmd.Parameters.AddWithValue("@AceID", c.AceID);
+                                cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
                                 cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(_VeteranID), c.AceID));
-                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
-                                cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
-                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                                cmd.Parameters.AddWithValue("@Level", item.Level);
+                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
                                 int count = cmd.ExecuteNonQuery();
                             }
                         }
