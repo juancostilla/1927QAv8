@@ -1423,43 +1423,44 @@ namespace ems_app.modules.military
                         {
 
 
-                            //if (item.Credit == 0)
-                            //{
-                            //    credit_recommendation = "";
-                            //}
-                            //else 
-                            if (item.Credit == 1)
-                            {
-                                credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
-                            }
-                            else
-                            {
-                                credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
-                            }
-                            //check if credit recommendation exists
-                            var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                            if (veteran_cr_exists == 0)
-                            {
-                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                                {
-                                    SqlCommand cmd = new SqlCommand("INSERT INTO VeteranCreditRecommendations" +
-                                    "([VeteranId], [AceID],[TeamRevd],[CreditRecommendation],[MilitaryCourseNumber],[CourseVersion],[Level]) " +
-                                    "VALUES (@VeteranId, @AceID, @TeamRevd, @CreditRecommendation, @CourseNumber, @CourseVersion, @Level) ", conn);
+                        //if (item.Credit == 0)
+                        //{
+                        //    credit_recommendation = "";
+                        //}
+                        //else 
+                        if (item.Credit == 1)
+                        {
+                            credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
+                        }
+                        else
+                        {
+                            credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
+                        }
+                        //check if credit recommendation exists
+                        var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
+                        if (veteran_cr_exists == 0)
+                        {
 
-                                    conn.Open();
+                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            {
+                                SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
 
-                                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                                    cmd.Parameters.AddWithValue("@AceID", c.AceID);
-                                    cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
-                                    cmd.Parameters.AddWithValue("@CourseNumber", c.CourseNumber);
-                                    cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion);
-                                    cmd.Parameters.AddWithValue("@Level", item.Level);
-                                    int count = cmd.ExecuteNonQuery();
-                                }
+                                cmd.CommandType = CommandType.StoredProcedure;
+
+                                conn.Open();
+
+                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
+                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
+                                cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
+                                cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
+                                int count = cmd.ExecuteNonQuery();
                             }
                         }
                     }
+                }
 
                 }
             }
