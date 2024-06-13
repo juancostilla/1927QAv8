@@ -77,9 +77,9 @@
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" AutoPostBackOnFilter="true" HeaderStyle-Width="700px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                         </telerik:GridBoundColumn>
-<%--                                        <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Enter any detail that might be used for this credit recommendation">
+<%--                    <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Enter any detail that might be used for this credit recommendation">
                         </telerik:GridBoundColumn>--%>
-                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Notes">
+                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Required Evidence and Notes">
                         </telerik:GridHTMLEditorColumn>
                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                             <HeaderStyle Width="50px" />

@@ -573,7 +573,7 @@ order by college"></asp:SqlDataSource>
                                                 <asp:LinkButton runat="server" ToolTip="Credit Recommendation" CommandName="StudentIntake" ID="btnStudentIntake" Text='<%# Eval("Criteria") %>' CssClass="d-block" />
                                             </ItemTemplate>
                                         </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn DataField="Notes" UniqueName="Notes" HeaderText="Notes">
+                                        <telerik:GridBoundColumn DataField="Notes" UniqueName="Notes" HeaderText="Required Evidence and Notes">
                                         </telerik:GridBoundColumn>
                                     </Columns>
                                 </MasterTableView>
