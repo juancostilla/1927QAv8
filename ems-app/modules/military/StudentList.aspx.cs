@@ -80,7 +80,7 @@ namespace ems_app.modules.military
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 Session["VeteranID"] = itemDetail["id"].Text;
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('../military/MilitaryCredits.aspx')", true);
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('../military/CPLSummaryReport.aspx')", true);
             }
             /* if (e.CommandName == "NewStudent")
             {
