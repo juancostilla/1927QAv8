@@ -190,7 +190,7 @@
         <br />
         <br />
         <div style="text-align: right">
-            <asp:Button runat="server" Text="CREDITS" CssClass="btn btn-primary" Width="200px" BackColor="#203864" ForeColor="White" OnClientClick="window.location.href='../military/MilitaryCredits.aspx'"/>
+            <asp:Button runat="server" Text="CREDITS" CssClass="btn btn-primary" Width="200px" BackColor="#203864" ForeColor="White" OnClientClick="window.location.href='../military/CPLSummaryReport.aspx'"/>
             &nbsp&nbsp&nbsp
             <asp:Button runat="server" Text="SAVE" ID="btnSave" CssClass="btn" Width="200px" BackColor="#203864" ForeColor="White" OnClick="btnSave_Click" />
         </div>

@@ -1799,7 +1799,7 @@ namespace ems_app.modules.military
                 if (e.CommandName == "ViewCPLPlan")
                 {
                     Session["VeteranID"] = hfVeteranID.Value;
-                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('../military/MilitaryCredits.aspx')", true);
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('../military/CPLSummaryReport.aspx')", true);
                 }
                 if (e.CommandName == "ViewJST")
                 {
