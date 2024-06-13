@@ -85,8 +85,6 @@ namespace ems_app.modules.popups
         protected void rgExcludeArticulatedCourses_ItemCommand(object sender, GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
-            try
-            {
                 if (e.CommandName == "Exclude")
                 {
                     rnMessage.Text = "<p>The following articulated courses have been included / excluded : </p>";
@@ -123,12 +121,6 @@ namespace ems_app.modules.popups
                     rnMessage.Show();
                     rgExcludeArticulatedCourses.DataBind();
                 }
-            }
-            catch (Exception x)
-            {
-                rnMessage.Text = x.ToString();
-                rnMessage.Show();
-            }
         }
 
     }
