@@ -364,6 +364,7 @@
     <Content Include="Common\images\icons\bookmarks-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
@@ -4541,6 +4542,13 @@
     </Compile>
     <Compile Include="modules\military\DistrictArticulationReview.aspx.designer.cs">
       <DependentUpon>DistrictArticulationReview.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\military\CPLSummaryReport.aspx.cs">
+      <DependentUpon>CPLSummaryReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\military\CPLSummaryReport.aspx.designer.cs">
+      <DependentUpon>CPLSummaryReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\military\MilitaryCredits.aspx.cs">
       <DependentUpon>MilitaryCredits.aspx</DependentUpon>
