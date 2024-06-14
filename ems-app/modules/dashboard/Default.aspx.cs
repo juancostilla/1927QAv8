@@ -123,8 +123,6 @@ namespace ems_app
                     }
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
-                    sqlArticulationCourses.DataBind();
-                    rgArticulationCourses.DataBind();
 
                     rlbAdopt.Enabled = false;
                     rlbAdopt.Primary = false;
@@ -880,5 +878,10 @@ namespace ems_app
             return result;
         }
 
+        protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+            // increase timeout, it was timing out on qa
+            e.Command.CommandTimeout = 60;
+        }
     }
 }
