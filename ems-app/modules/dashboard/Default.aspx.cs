@@ -123,8 +123,6 @@ namespace ems_app
                     }
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
-                    sqlArticulationCourses.DataBind();
-                    rgArticulationCourses.DataBind();
 
                     rlbAdopt.Enabled = false;
                     rlbAdopt.Primary = false;
