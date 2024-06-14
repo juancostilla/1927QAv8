@@ -5060,6 +5060,13 @@
     <Compile Include="modules\security\EmailAccess.aspx.designer.cs">
       <DependentUpon>EmailAccess.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\security\EventLog.aspx.cs">
+      <DependentUpon>EventLog.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\EventLog.aspx.designer.cs">
+      <DependentUpon>EventLog.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\security\NoAccess.aspx.cs">
       <DependentUpon>NoAccess.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6817,7 +6824,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
