@@ -85,7 +85,7 @@
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM LookupStatus"></asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlArticulationCourses" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourses" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlArticulationCourses" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourses" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false" OnSelecting="sqlArticulationCourses_Selecting">
         <SelectParameters>
             <asp:SessionParameter Name="Username" SessionField="UserName" Type="String" />
             <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
