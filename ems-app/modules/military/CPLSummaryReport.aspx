@@ -294,7 +294,7 @@
             <br />
             <br />
             <h2 class="section-header p-2 text-center">MAP Credits Not Applied</h2>
-            <p>Note: the below credits are not approved for</p>
+            <p>Note: the below credits are currently not approved for transcription.</p>
             <br />
             <div class="d-flex justify-content-center">
                 <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select a.criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  'Course' end end course_type, DNA,  units, a.AceID, Course,  a.TeamRevd, CourseNumber, CourseVersion, case when a.RoleName = 'DO NOT ARTICULATE' then 'Not Applicable' else case when a.RoleName = '' then 'Needs Action' else 'In Process' end end Level, ae.VersionNumber   from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id left outer join ACEExhibit ae on a.AceExhibitID = ae.ID where units = 0 OR DNA = 1"
