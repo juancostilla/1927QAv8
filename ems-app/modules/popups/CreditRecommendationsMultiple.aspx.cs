@@ -220,8 +220,6 @@ namespace ems_app.modules.popups
 
         protected void rbFinish_Click(object sender, EventArgs e)
         {
-            try
-            {
                 Dictionary<int, int> articulations = new Dictionary<int, int>();
                 List<int> articulationList = new List<int>();
                 
@@ -326,12 +324,6 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                     }
                 }
-            }
-            catch (Exception x)
-            {
-                rnMessage.Text = x.Message;
-                rnMessage.Show();
-            }
         }
 
         public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)

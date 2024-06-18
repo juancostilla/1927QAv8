@@ -223,8 +223,6 @@ namespace ems_app.modules.popups
 
         protected void rbFinish_Click(object sender, EventArgs e)
         {
-            try
-            {
                 Dictionary<int, int> articulations = new Dictionary<int, int>();
                 List<int> articulationList = new List<int>();
                 
@@ -292,12 +290,12 @@ namespace ems_app.modules.popups
                                 }
                             }
                             ResetForm();
-                            rnMessage.Text = "<p>All articulations for these Credit Recommendations have been created.</p>";
+                            rnMessage.Text = "<p>All articulations for these credit recommendations have been created.</p>";
                             if (CheckAutoAdoptArticulations(Convert.ToInt32(Session["CollegeID"])) && articulations != null && total_courses > 1)
                             {
                                 auto_adopt = true;
                                 rnMessage.Height = Unit.Pixel(200);
-                                rnMessage.Text += "<p>The sisters colleges articulations have been updated accordingly.</p>";
+                                rnMessage.Text += "<p>The sister colleges have been notified.</p>";
                             }
                             rnMessage.Show();
                             Session["articulationList"] = articulations;
@@ -385,12 +383,6 @@ namespace ems_app.modules.popups
                 //{
                 //    AutoAdoptCriteriaPackage(package_id);
                 //}
-            }
-            catch (Exception x)
-            {
-                rnMessage.Text = x.Message;
-                rnMessage.Show();
-            }
         }
 
         public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
