@@ -8,10 +8,10 @@
 <div class="navbar" id="navbarNavDropdown">
     <ul class="navbar-nav">
         <li class="nav-item">
-            <asp:HyperLink ID="hlkTickets" runat="server" ToolTip="Tickets" Visible="false">
+            <asp:HyperLink ID="hlkTickets" runat="server" Visible="false">
                 <asp:Literal ID="litTestEnvironmentDescription" runat="server" Text=""></asp:Literal>
             </asp:HyperLink>
-        </li>         
+        </li>
     </ul>
 </div>
 <div class="d-flex justify-content-space-between">

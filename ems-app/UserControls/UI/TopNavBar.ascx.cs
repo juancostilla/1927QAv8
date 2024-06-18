@@ -76,7 +76,8 @@ namespace ems_app.UserControls.UI
                 if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
                 {
                     litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
-                    hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                    //hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                    hlkTickets.Target = "_blank";
                     hlkTickets.Visible = true;
                 }
                 else          // PRODUCTION
