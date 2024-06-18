@@ -595,7 +595,6 @@ namespace ems_app.modules.military
                     //    msg += "It looks like you are attempting to create a duplicate student record.";   
                     //}   
                     rgStudents.Rebind();
-                    rgCreditRecommendations.Rebind();
                     rnStudentIntake.Show();
                 }
                 loadingDiv.Style["display"] = "none";
@@ -1048,14 +1047,6 @@ namespace ems_app.modules.military
                 rgStudents.DataBind();
             }
         }
-
-        private void ClearFilters()
-        {
-            Session["SelectedCreditRecommendation"] = string.Empty;
-            sqlVeteran.DataBind();
-            rgStudents.DataBind();
-            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
-        }
         private void ClearAllFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
@@ -1067,6 +1058,9 @@ namespace ems_app.modules.military
             _Counselor.Value = "";
             _Student.Value = "";
             _Transcribed.Value = "";
+            _TransferDestination.Value = "";
+            _ProgramGoals.Value = "";
+            _Exhibit.Value = "";
             rsAnalysis.Checked = false;
             rsCounselor.Checked = false;
             rsEdPlan.Checked = false;
@@ -1079,12 +1073,10 @@ namespace ems_app.modules.military
             rgStudents.MasterTableView.SortExpressions.Clear();
             sqlVeteran.DataBind();
             rgStudents.DataBind();
-            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
-        }
-
-        protected void rbClear_Click(object sender, EventArgs e)
-        {
-            ClearFilters();
+            rgCreditRecs.SelectedIndexes.Clear();
+            rgTransferDestinations.SelectedIndexes.Clear();
+            rgProgramGoals.SelectedIndexes.Clear();
+            rgExhibits.SelectedIndexes.Clear();
         }
 
         //BATCH UPLOAD
