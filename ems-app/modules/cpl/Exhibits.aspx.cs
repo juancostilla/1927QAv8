@@ -792,13 +792,7 @@ namespace ems_app.modules.cpl
             var title_code = "";
             if (result != null)
             {
-                string inputTitle = rtUniformTitle.Text.Trim();
-                if (!string.IsNullOrEmpty(inputTitle))
-                {
-                    var words = inputTitle.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    var firstLetters = words.Take(4).Select(word => word[0]);
-                    title_code = new string(firstLetters.ToArray()).ToUpper();
-                }
+                title_code = result.Count > 3 ? String.Join("", result).Substring(0, 4).ToUpper() : String.Join("", result).Substring(0, result.Count).ToUpper();
             }
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
