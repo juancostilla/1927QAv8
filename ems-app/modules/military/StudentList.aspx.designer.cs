@@ -286,7 +286,7 @@ namespace ems_app.modules.military
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUpload;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
 
         /// <summary>
         /// ucUploadStudents control.
@@ -295,7 +295,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::ems_app.UserControls.UploadStudents ucUploadStudents;
+        protected global::Telerik.Web.UI.RadGrid rgExhibits;
 
         /// <summary>
         /// rbCloseUpload control.
@@ -304,7 +304,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbCloseUpload;
+        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedExhibit;
 
         /// <summary>
         /// rbRefresh control.
