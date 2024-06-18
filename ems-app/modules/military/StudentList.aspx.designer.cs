@@ -296,7 +296,7 @@ namespace ems_app.modules.military
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedTransferDestination;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
 
         /// <summary>
         /// sqlCreditRecommendations control.
@@ -305,7 +305,7 @@ namespace ems_app.modules.military
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
+        protected global::Telerik.Web.UI.RadGrid rgExhibits;
 
         /// <summary>
         /// rgCreditRecommendations control.
@@ -314,7 +314,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
+        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedExhibit;
 
         /// <summary>
         /// rbScanJST control.
