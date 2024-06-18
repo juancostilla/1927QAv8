@@ -590,7 +590,6 @@ namespace ems_app.modules.military
                     //    msg += "It looks like you are attempting to create a duplicate student record.";   
                     //}   
                     rgStudents.Rebind();
-                    rgCreditRecommendations.Rebind();
                     rnStudentIntake.Show();
                 }
                 loadingDiv.Style["display"] = "none";
@@ -1043,14 +1042,6 @@ namespace ems_app.modules.military
                 rgStudents.DataBind();
             }
         }
-
-        private void ClearFilters()
-        {
-            Session["SelectedCreditRecommendation"] = string.Empty;
-            sqlVeteran.DataBind();
-            rgStudents.DataBind();
-            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
-        }
         private void ClearAllFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
@@ -1062,6 +1053,9 @@ namespace ems_app.modules.military
             _Counselor.Value = "";
             _Student.Value = "";
             _Transcribed.Value = "";
+            _TransferDestination.Value = "";
+            _ProgramGoals.Value = "";
+            _Exhibit.Value = "";
             rsAnalysis.Checked = false;
             rsCounselor.Checked = false;
             rsEdPlan.Checked = false;
@@ -1074,12 +1068,10 @@ namespace ems_app.modules.military
             rgStudents.MasterTableView.SortExpressions.Clear();
             sqlVeteran.DataBind();
             rgStudents.DataBind();
-            rgCreditRecommendations.MasterTableView.ClearSelectedItems();
-        }
-
-        protected void rbClear_Click(object sender, EventArgs e)
-        {
-            ClearFilters();
+            rgCreditRecs.SelectedIndexes.Clear();
+            rgTransferDestinations.SelectedIndexes.Clear();
+            rgProgramGoals.SelectedIndexes.Clear();
+            rgExhibits.SelectedIndexes.Clear();
         }
 
         //BATCH UPLOAD
@@ -1439,5 +1431,96 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             }
         }
 
+        protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
+        {
+            if (e.CommandName == "FilterArticulations")
+            {
+                var item = e.Item as GridDataItem;
+                if (item != null)
+                {
+                    switch (e.CommandArgument.ToString())
+                    {
+                        case "TransferDestination":
+                            _TransferDestination.Value = item["TransferDestination"].Text;
+                            item.Selected = true;
+                            AddEntryAndSelectItem(item["TransferDestination"].Text, racbSelectedTransferDestination);
+                            break;
+                        case "ProgramGoal":
+                            _ProgramGoals.Value = item["GoalDescription"].Text;
+                            item.Selected = true;
+                            AddEntryAndSelectItem(item["GoalDescription"].Text, racbProgramGoal);
+                            break;
+                        case "CreditRecommendation":
+                            Session["SelectedCreditRecommendation"] = item["CreditRecommendation"].Text;
+                            AddEntryAndSelectItem(item["CreditRecommendation"].Text, racbSelectedCred);
+                            item.Selected = true;
+                            break;
+                        case "Exhibit":
+                            _Exhibit.Value = item["Title"].Text;
+                            AddEntryAndSelectItem(item["Title"].Text, racbSelectedExhibit);
+                            item.Selected = true;
+                            break;
+                        default:
+                            break;
+                    }
+                    sqlVeteran.DataBind();
+                }
+            }
+        }
+
+        private void AddEntryAndSelectItem(string value, RadAutoCompleteBox racb)
+        {
+            racb.Entries.Clear();
+            AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
+            newEntry.Text = value;
+            newEntry.Value = value;
+            racb.Entries.Add(newEntry);
+        }
+
+
+        protected void rbRefresh_Click(object sender, EventArgs e)
+        {
+            RadButton button = sender as RadButton;
+            string commandArgument = button.CommandArgument;
+            _TransferDestination.Value = string.Empty;
+            rgTransferDestinations.SelectedIndexes.Clear();
+            _ProgramGoals.Value = string.Empty;
+            rgProgramGoals.SelectedIndexes.Clear();
+            Session["SelectedCreditRecommendation"] = string.Empty;
+            rgCreditRecs.SelectedIndexes.Clear();
+            rgExhibits.SelectedIndexes.Clear();
+            rgTransferDestinations.DataBind();
+            rgProgramGoals.DataBind();
+            rgCreditRecs.DataBind();
+            rgExhibits.DataBind();
+            racbProgramGoal.Entries.Clear();
+            racbSelectedTransferDestination.Entries.Clear();
+            racbSelectedCred.Entries.Clear();
+            racbSelectedExhibit.Entries.Clear();
+        }
+
+        protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            Session["SelectedCreditRecommendation"] = string.Empty;
+            rgCreditRecs.SelectedIndexes.Clear();
+        }
+
+        protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _ProgramGoals.Value = string.Empty ;
+            rgProgramGoals.SelectedIndexes.Clear();
+        }
+
+        protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _TransferDestination.Value += string.Empty ;
+            rgTransferDestinations .SelectedIndexes.Clear();
+        }
+
+        protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _Exhibit.Value = string.Empty ;
+            rgExhibits .SelectedIndexes.Clear();
+        }
     }
 }
