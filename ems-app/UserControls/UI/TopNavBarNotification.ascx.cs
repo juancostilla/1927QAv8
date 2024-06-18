@@ -64,7 +64,8 @@ namespace ems_app.UserControls.UI
                 if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     
                 {
                     litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
-                    hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; 
+                    hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx";
+                    hlkTickets.Visible = true;
                 }
                 else        
                 {

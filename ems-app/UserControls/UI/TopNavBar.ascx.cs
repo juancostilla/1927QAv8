@@ -77,6 +77,7 @@ namespace ems_app.UserControls.UI
                 {
                     litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
                     hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                    hlkTickets.Visible = true;
                 }
                 else          // PRODUCTION
                 {
