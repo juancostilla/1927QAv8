@@ -1140,10 +1140,7 @@ namespace ems_app.modules.popups
 
                 }
 
-
-
-
-
+                Session["actionTaken"] = "taken";
                 ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
             }
             catch (Exception ex)

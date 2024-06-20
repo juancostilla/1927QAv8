@@ -474,6 +474,15 @@ namespace ems_app.modules.notifications
         protected global::Telerik.Web.UI.RadLabel rlCriteria;
 
         /// <summary>
+        /// Control hiddenFieldTrue.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hiddenFieldTrue;
+
+        /// <summary>
         /// Control rgFacultyReviewArticulations.
         /// </summary>
         /// <remarks>
@@ -654,22 +663,22 @@ namespace ems_app.modules.notifications
         protected global::System.Web.UI.HtmlControls.HtmlTextArea txtAAONotes;
 
         /// <summary>
-        /// Control pnlOtherCollegesNotes.
+        /// Control sqlNotes.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlOtherCollegesNotes;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlNotes;
 
         /// <summary>
-        /// Control OtherCollegesNotes.
+        /// Control rgNotes.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::ems_app.UserControls.OtherCollegesNotes OtherCollegesNotes;
+        protected global::Telerik.Web.UI.RadGrid rgNotes;
 
         /// <summary>
         /// Control sqlDocuments.
