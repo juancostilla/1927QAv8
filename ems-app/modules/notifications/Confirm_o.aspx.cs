@@ -292,7 +292,39 @@ namespace ems_app.modules.notifications
                     Session["actionTaken"] = "";
                 }
             }
+            
+            if (IsSisterDistrictCollege())
+            {
+                hiddenFieldTrue.Value = "true";
+            }
+
         }
+        private bool IsSisterDistrictCollege()
+        {
+            int result = 0;
+            bool res = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {hvCollegeID.Value}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            if (result > 1)
+            {
+                res = true;
+            }
+            return res;
+        }
+
         private void populateNotesAndDocuments(string hvSubject, string hvCourseNumber, string Criteria)
         {
             if (rgFacultyReviewArticulations.Items.Count > 0)
@@ -318,7 +350,14 @@ namespace ems_app.modules.notifications
             rgArticulationDocs.DataBind();
 
         }
-
+        protected void rgFacultyReviewArticulations_GridCreated(object sender, EventArgs e)
+        {
+            RadGrid grid = sender as RadGrid;
+            if (grid != null)
+            {
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "markAllCheckboxes", "markAllCheckboxes();", true);
+            }
+        }
         protected void rgArticulationDocs_ItemCommand(object sender, GridCommandEventArgs e)
         {
             if (e.CommandName == "Download")
@@ -447,24 +486,30 @@ namespace ems_app.modules.notifications
                 {
                     if (course_exist == "False" || articulation_exist == "True")
                     {
-                        CheckBox chkbx = (CheckBox)dataBoundItem["ClientSelectColumn"].Controls[0];
-                        chkbx.Enabled = false;
-                        dataBoundItem.SelectableMode = GridItemSelectableMode.None;
-                        dataBoundItem.ToolTip = "This course either does not exist in your college or the articulation has been already created.";
-                        lblMessages.Style.Add("display", "block");
-                        is_disable = true;
+                        if (!IsSisterDistrictCollege())
+                        {
+                            CheckBox chkbx = (CheckBox)dataBoundItem["ClientSelectColumn"].Controls[0];
+                            chkbx.Enabled = false;
+                            dataBoundItem.SelectableMode = GridItemSelectableMode.None;
+                            dataBoundItem.ToolTip = "This course either does not exist in your college or the articulation has been already created.";
+                            lblMessages.Style.Add("display", "block");
+                            is_disable = true;
+                        }
                     }
                 }
                 else
                 {
                     if (hvUserStage.Value != articulation_stage)
                     {
-                        CheckBox chkbx = (CheckBox)dataBoundItem["ClientSelectColumn"].Controls[0];
-                        chkbx.Enabled = false;
-                        dataBoundItem.SelectableMode = GridItemSelectableMode.None;
-                        dataBoundItem.ToolTip = "You have already processed this articulation.";
-                        lblMessages.Style.Add("display", "block");
-                        is_disable = true;
+                        if (!IsSisterDistrictCollege())
+                        {
+                            CheckBox chkbx = (CheckBox)dataBoundItem["ClientSelectColumn"].Controls[0];
+                            chkbx.Enabled = false;
+                            dataBoundItem.SelectableMode = GridItemSelectableMode.None;
+                            dataBoundItem.ToolTip = "You have already processed this articulation.";
+                            lblMessages.Style.Add("display", "block");
+                            is_disable = true;
+                        }
                     }
                     else
                     {

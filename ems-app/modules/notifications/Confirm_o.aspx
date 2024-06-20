@@ -392,6 +392,7 @@
                     <div class="section-to-print2">
                         <div class="row">
                             <div class="col-6">
+                                <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                         <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
@@ -444,7 +445,7 @@
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" Display="false">
                                             </telerik:GridClientSelectColumn>
-                                            <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="" HeaderStyle-BorderColor="#203864" Display="false">
+                                            <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="" HeaderStyle-BorderColor="#203864" Display="true">
                                                 <ItemTemplate>
                                                     <asp:CheckBox ID="mycheckbox" runat="server" Enabled="false" Checked="true" />
                                                 </ItemTemplate>
@@ -791,6 +792,54 @@
             var index = args.get_itemIndexHierarchical();
             sender.get_masterTableView().fireCommand("View", index);
         }
+
+                function markAllCheckboxes() {
+            var grid = $find("<%= rgFacultyReviewArticulations.ClientID %>");
+            var masterTable = grid.get_masterTableView();
+            var rows = masterTable.get_dataItems();
+            var conta = 0;
+            
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                //var checkbox = row.findElement("ClientSelectColumn");
+                var checkbox = row.get_element().querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+            }
+        }
+
+        function selectHeaderCheckbox() {
+            var grid = $find("<%= rgFacultyReviewArticulations.ClientID %>");
+            var masterTable = grid.get_masterTableView();
+            var headerCheckbox = document.querySelector("#<%= rgFacultyReviewArticulations.ClientID %> .rgHeader input[type='checkbox']");
+
+                if (headerCheckbox) {
+                    headerCheckbox.checked = true;
+
+                    var rows = masterTable.get_dataItems();
+                    for (var i = 0; i < rows.length; i++) {
+                        var row = rows[i];
+                        //var rowCheckbox = row.findElement("ClientSelectColumn").querySelector("input[type='checkbox']");
+                        var rowCheckbox = row.get_element().querySelector('input[type="checkbox"]');
+                        if (rowCheckbox) {
+                            rowCheckbox.checked = true;
+                            row.set_selected(true);
+                        }
+                    }
+                    grid.updateClientState();
+                }
+        }
+
+        function getValueHiddenField() {
+            var hiddenField = document.getElementById('<%= hiddenFieldTrue.ClientID %>');
+            var valflag = hiddenField.value;
+            if (valflag = true) {
+                selectHeaderCheckbox();
+            }  
+        }
+
+        Sys.Application.add_load(getValueHiddenField);
 
 
     </script>
