@@ -335,6 +335,16 @@ namespace ems_app.modules.notifications
             return res;
         }
 
+            if (Session["actionTaken"] != null)
+            {
+                if (Session["actionTaken"].ToString() == "taken")
+                {
+                    var url = "/modules/popups/ArticulationConfirmation.aspx";
+                    RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
+                    Session["actionTaken"] = "";
+                }
+            }
+        }
         private void populateNotesAndDocuments(string hvSubject, string hvCourseNumber, string Criteria)
         {
             if (rgFacultyReviewArticulations.Items.Count > 0)

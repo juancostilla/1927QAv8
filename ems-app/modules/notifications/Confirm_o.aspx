@@ -119,7 +119,7 @@
                 left: 0;
                 top: 1000px;
                 border-bottom: 0px solid black;
-                width: 100%;
+                width: 40%;
             }
 
         
