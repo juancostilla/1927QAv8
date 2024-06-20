@@ -210,7 +210,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUpload;
 
         /// <summary>
         /// ucUploadStudents control.
@@ -219,10 +219,73 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgExhibits;
+        protected global::ems_app.UserControls.UploadStudents ucUploadStudents;
 
         /// <summary>
         /// rbCloseUpload control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbCloseUpload;
+
+        /// <summary>
+        /// rbRefresh control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbRefresh;
+
+        /// <summary>
+        /// sqlCreditRecommendations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
+
+        /// <summary>
+        /// rgCreditRecs control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgCreditRecs;
+
+        /// <summary>
+        /// racbSelectedCred control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedCred;
+
+        /// <summary>
+        /// sqlExhibits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
+
+        /// <summary>
+        /// rgExhibits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgExhibits;
+
+        /// <summary>
+        /// racbSelectedExhibit control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -319,6 +382,33 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField _Transcribed;
+
+        /// <summary>
+        /// _ProgramGoals control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField _ProgramGoals;
+
+        /// <summary>
+        /// _TransferDestination control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField _TransferDestination;
+
+        /// <summary>
+        /// _Exhibit control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField _Exhibit;
 
         /// <summary>
         /// sqlVeteran control.
