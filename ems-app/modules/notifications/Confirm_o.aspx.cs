@@ -301,12 +301,9 @@ namespace ems_app.modules.notifications
                     RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                     Session["actionTaken"] = "";
                 }
-                if (IsSisterDistrictCollege())
-                {
-                    rbAction.Visible = false;
-                    rbDeny.Visible = false;
-                }
             }
+            
+
 
         }
         private bool IsSisterDistrictCollege()
