@@ -338,7 +338,7 @@ namespace ems_app.modules.popups
                                     reComments.Content = $"The Articulation Package has been DENIED - Course : {courseListString} - Credit Recommendation : {String.Join(",", creditList)}";
                                 }
                             }
-                            pnlCreditRecommendations.Visible = true;
+                            //pnlCreditRecommendations.Visible = true;
                             break;
                         case "Archive":
                             headerAction.InnerText = "Thank you for archiving these articulations. Please add any related.";
