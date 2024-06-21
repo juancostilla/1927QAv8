@@ -267,6 +267,12 @@ namespace ems_app.modules.notifications
             {
                 Session["actionTaken"] = "";
             }
+
+            if (IsSisterDistrictCollege())
+            {
+                hiddenFieldTrue.Value = "true";
+            }
+
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
@@ -293,10 +299,7 @@ namespace ems_app.modules.notifications
                 }
             }
             
-            if (IsSisterDistrictCollege())
-            {
-                hiddenFieldTrue.Value = "true";
-            }
+
 
         }
         private bool IsSisterDistrictCollege()
@@ -718,13 +721,13 @@ namespace ems_app.modules.notifications
 
         protected void rbAction_Click(object sender, EventArgs e)
         {
-            if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+            if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0) 
             {
                 DisplayMessage(false, "Select an Articulation.");
             }
             else
             {
-                foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+                foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items) 
                 {
                     articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                 }
@@ -739,13 +742,13 @@ namespace ems_app.modules.notifications
 
         protected void rbDeny_Click(object sender, EventArgs e)
         {
-            if (rgFacultyReviewArticulations.SelectedItems.Count <= 0)
+            if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0)
             {
                 DisplayMessage(false, "Select an Articulation.");
             }
             else
             {
-                foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+                foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
                 {
                     if (item["ArticulationStatus"].Text != "2")
                     {
