@@ -60,7 +60,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s where s.college_id = @CollegeID order by s.subject">
+    <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetSubjectsWithArticulations" SelectCommandType="StoredProcedure">
         <SelectParameters>
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
