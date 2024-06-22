@@ -14,6 +14,7 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
+using ems_app.modules.popups;
 
 namespace ems_app.modules.military
 {
@@ -51,12 +52,24 @@ namespace ems_app.modules.military
                     }
                     //hfRowColor.Value = Color.LightYellow.Name;
                 }
+                // is a postback
+                else
+                {
+                    // #1175 - if the hidden field is set to 1, it means the user confirmed that they want to create the articulation
+                    if (hfArticulateAsElective.Value == "1")
+                    {
+                        ArticulateAsElective();
+                    }
+                }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
                 cvStudentInformation.Visible = true;
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+
+                //#1255 - hide note area on confirm create articulation as it doesn't apply to elective credits
+                ucConfirmCreateArticulation.ShowNote = false;
             }
             catch (Exception ex)
             {
@@ -2983,8 +2996,20 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "deleting Veteran Document", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        protected void btnElectiveUnits_Click(object sender, EventArgs e)
+
+        private void ArticulateAsElective()
         {
+            // #1175 - set the value of the hidden field back to default value so that this method won't be called again if the page posts back
+            hfArticulateAsElective.Value = "";
+
+            // #1175 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
+            Page.Validate();
+            if (!Page.IsValid)
+            {
+                rnElegibleCredits.Text = "Unable to create articulation. Please correct errors shown on the page.";
+                rnElegibleCredits.Show();
+            }
+
             // Using the entire value of hfCriteria.Value
             string creditRecommendation = hfCriteria.Value.ToString();
 

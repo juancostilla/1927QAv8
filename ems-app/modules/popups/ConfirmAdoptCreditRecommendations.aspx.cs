@@ -38,12 +38,31 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            // is a postback
+            else
+            {
+                // #1175 - if the hidden field is set to 1, it means the user confirmed that they want to create the articulation
+                if (hfCreateArticulation.Value == "1")
+                {
+                    AdoptArticulation();
+                }
+            }
         }
 
-        protected void rbProceed_Click(object sender, EventArgs e)
+        private void AdoptArticulation()
         {
             try
             {
+                // #1175 - set the value of the hidden field back to default value so that this method won't be called again if the page posts back
+                hfCreateArticulation.Value = "";
+
+                // #1175 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
+                Page.Validate();
+                if (!Page.IsValid)
+                {
+                    DisplayMessage(false, "Unable to create articulation. Please correct errors shown on the page.");
+                }
+
                 int counter = 0;
                 Label _outline_id = new Label();
                 Label _subject = new Label();

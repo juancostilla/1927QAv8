@@ -1,7 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ConfirmAdoptCreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.ConfirmAdoptCreditRecommendations" %>
 
 <%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
-
+<%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
 
 <!DOCTYPE html>
 
@@ -51,10 +51,15 @@
             <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow">
                 <Windows>
                     <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
-                <ContentTemplate>
-                    <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
-                </ContentTemplate>
-                        </telerik:RadWindow>
+                        <ContentTemplate>
+                            <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
+                    <telerik:RadWindow RenderMode="Lightweight" ID="rwConfirmCreateArticulation" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+                        <ContentTemplate>
+                            <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
@@ -72,6 +77,7 @@
             <asp:HiddenField ID="hfOnlyImplemented" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfBySubjectCourseCIDNumber" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfArticulations" runat="server" ClientIDMode="Static" />
+            <asp:HiddenField ID="hfCreateArticulation" runat="server" ClientIDMode="Static" />
 
              <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Title="NOTICE" TitleIcon="info"
                     VisibleOnPageLoad="false" AutoCloseDelay="0" ShowCloseButton="true" 
@@ -228,7 +234,7 @@
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">
-                    <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" OnClick="rbProceed_Click" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
+                    <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" AutoPostBack="false" OnClientClicked="rbProceed_ClientClicked" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
                         <Icon PrimaryIconCssClass="rbOk"></Icon>
                     </telerik:RadButton>
                     <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" OnClientClicked="CloseModal">
@@ -277,6 +283,28 @@
             var notification = $find("<%=rnMessage.ClientID %>");
             notification._close(true);
             CloseModal();
+        }
+
+        // #1175 - show the ConfirmCreateArticulation user control
+        function rbProceed_ClientClicked(sender, args) {
+            if (!Page_IsValid) {
+                return;
+            }
+            $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+        }
+
+        // #1175 - called from ConfirmCreateArticulation user control when the user makes a selection (yes or cancel)
+        function confirmCreateArticulationResult(createArticulation) {
+            if (createArticulation) {
+                // the user wants to create the ariticulation; set the value of the hidden field and initiate an async postback. The page load event will call the method to create the articulation
+                $("#<%=hfCreateArticulation.ClientID%>").val("1");
+                $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
+            }
+            else {
+                // the user clicked cancel; close the window
+                $("#<%=hfCreateArticulation.ClientID%>").val("0");
+                GetRadWindow().close();
+            }
         }
     </script>
 </body>

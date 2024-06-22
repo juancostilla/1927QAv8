@@ -78,6 +78,24 @@ namespace ems_app.modules.popups
         protected global::ems_app.UserControls.ChangeAmbassadorRole ucChangeAmbassadorRole;
 
         /// <summary>
+        /// rwConfirmCreateArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwConfirmCreateArticulation;
+
+        /// <summary>
+        /// ucConfirmCreateArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::ems_app.UserControls.ConfirmCreateArticulation ucConfirmCreateArticulation;
+
+        /// <summary>
         /// RadToolTip1 control.
         /// </summary>
         /// <remarks>
@@ -175,6 +193,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfArticulations;
+
+        /// <summary>
+        /// hfCreateArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCreateArticulation;
 
         /// <summary>
         /// rnMessage control.

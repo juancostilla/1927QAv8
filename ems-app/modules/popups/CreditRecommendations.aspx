@@ -1,7 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.CreditRecommendations" %>
 
 <%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
-
+<%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -118,7 +118,8 @@
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
-                
+                <asp:HiddenField ID="hfCreateArticulation" runat="server" ClientIDMode="Static" />
+
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
                         <div class="col-12">
@@ -331,7 +332,7 @@
                         </div>
                         <div class="row mt-1 d-flex justify-content-end">
                             <telerik:RadTextBox ID="rtbNotes" runat="server" InputType="Text" TextMode="MultiLine" Visible="false" Rows="4" Skin="Metro" Width="100%"></telerik:RadTextBox>
-                            <telerik:RadButton ID="rbFinish" runat="server" Text="Articulate" Width="120px" Primary="true" ValidationGroup="CriteriaValidation" OnClick="rbFinish_Click" CausesValidation="true" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                            <telerik:RadButton ID="rbFinish" runat="server" Text="Articulate" Width="120px" Primary="true" ValidationGroup="CriteriaValidation" CausesValidation="true" AutoPostBack="false" CssClass="m-3" OnClientClicked="rbFinish_ClientClicked"></telerik:RadButton>
                             <telerik:RadButton ID="rbClose" runat="server" Text="Cancel" Width="80px" OnClick="rbClose_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                         </div>
                     </div>
@@ -344,10 +345,15 @@
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
                 <Windows>
                     <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
-                <ContentTemplate>
-                    <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
-                </ContentTemplate>
-            </telerik:RadWindow>
+                        <ContentTemplate>
+                            <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
+                    <telerik:RadWindow RenderMode="Lightweight" ID="rwConfirmCreateArticulation" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+                        <ContentTemplate>
+                            <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
@@ -417,6 +423,31 @@
             //}
         }
 
+        // #1175 - show the ConfirmCreateArticulation user control
+        function rbFinish_ClientClicked(sender, args) {
+            if (!Page_IsValid) {
+                return;
+            }
+            $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+        }
+
+        // #1175 - called from ConfirmCreateArticulation user control when the user makes a selection (yes or cancel)
+        function confirmCreateArticulationResult(createArticulation) {
+            if (createArticulation) {
+                // the user wants to create the ariticulation; set the value of the hidden field and initiate an async postback. The page load event will call the method to create the articulation
+                $("#<%=hfCreateArticulation.ClientID%>").val("1");
+                $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
+            }
+            else {
+                // the user clicked cancel; close the window
+                $("#<%=hfCreateArticulation.ClientID%>").val("0");
+                closeWindowWithoutReload();
+            }
+        }
+
+        function closeWindowWithoutReload() {
+            GetRadWindow().close();
+        }
     </script>
 </body>
 </html>

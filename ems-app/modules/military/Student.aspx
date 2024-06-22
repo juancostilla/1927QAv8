@@ -1,6 +1,8 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Student.aspx.cs" Inherits="ems_app.modules.military.Student" %>
 
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
+<%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         .customRadWindow .rwContent {
@@ -128,7 +130,7 @@
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
-
+    <asp:HiddenField ID="hfArticulateAsElective" runat="server" ClientIDMode="Static" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -433,7 +435,7 @@
                     </div>
                     <div class="row">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" Text="Ok" ValidationGroup="validateUnits" AutoPostBack="false" OnClientClicked="btnElectiveUnits_ClientClicked"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
@@ -543,7 +545,12 @@
                         </div>
                     </div>
                 </ContentTemplate>
-            </telerik:RadWindow>            
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="rwConfirmCreateArticulation" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
+                </ContentTemplate>
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
@@ -661,7 +668,7 @@
                 </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
-    <div class="row">
+    <div id="student_information_section" class="row">
         <div class="col-12">
             <div class="row">
                 <div class="col-1 d-flex justify-content-end align-items-center">
@@ -765,7 +772,7 @@
                 </div>
                 <div class="col-2">
                     <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
-                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true">
+                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true" OnClientItemSelected="ddlBranch_OnClientItemSelected">
                     </telerik:RadDropDownList>                                     
                 </div>
                 <div class="col-1 d-flex justify-content-end">
@@ -1513,19 +1520,24 @@
             });
 
             // #1253 - track changes to the form to auto-save student (initial load)
-            $('#form1 :input').change(function () {
+            $('#student_information_section :input').change(function () {
                 $('#hfHasChanges').val('1');
             });
             // #1253 - track changes to the form to auto-save student (after postback)
             var requestManager = Sys.WebForms.PageRequestManager.getInstance();
             requestManager.add_endRequest(function () {
-                $('#form1 :input').change(function () {
+                $('#student_information_section :input').change(function () {
                     $('#hfHasChanges').val('1');
                     // hide message when the user makes changes so it will show again next time it is auto-saved
                     $('#<%=lblAutoSaveInfo.ClientID%>').hide();
                 });
             })
         });
+
+        // #1253 - changes to rad drop-down lists need to be handled separately from the other inputs because internally they don't use an input field, they just pure html.
+        function ddlBranch_OnClientItemSelected(sender, args) {
+            $('#hfHasChanges').val('1');
+        }
 
         function ShowConfirmDeleteMAPExhibits(id) {
             $('#hfDeleteId').val(id);
@@ -1615,6 +1627,29 @@
                 else {
                     args.IsValid = false;
                 }
+            }
+        }
+
+        // #1175 - show the ConfirmCreateArticulation user control
+        function btnElectiveUnits_ClientClicked(sender, args) {
+            if (!Page_IsValid) {
+                return;
+            }
+            $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+        }
+
+        // #1175 - called from ConfirmCreateArticulation user control when the user makes a selection (yes or cancel)
+        function confirmCreateArticulationResult(createArticulation) {
+            if (createArticulation) {
+                // the user wants to create the ariticulation; set the value of the hidden field and initiate an async postback. The page load event will call the method to create the articulation
+                $("#<%=hfArticulateAsElective.ClientID%>").val("1");
+                <%--$find('<%=rwConfirmCreateArticulation.ClientID%>').hide();--%>
+                refreshGrid();
+            }
+            else {
+                // the user clicked cancel; close the window
+                $("#<%=hfArticulateAsElective.ClientID%>").val("0");
+                CancelModalElectiveUnits();
             }
         }
     </script>

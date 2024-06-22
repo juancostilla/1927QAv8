@@ -258,6 +258,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfSaveClicked;
 
         /// <summary>
+        /// hfArticulateAsElective control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfArticulateAsElective;
+
+        /// <summary>
         /// RadWindowManager1 control.
         /// </summary>
         /// <remarks>
@@ -931,6 +940,24 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton RadButton4;
+
+        /// <summary>
+        /// rwConfirmCreateArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwConfirmCreateArticulation;
+
+        /// <summary>
+        /// ucConfirmCreateArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::ems_app.UserControls.ConfirmCreateArticulation ucConfirmCreateArticulation;
 
         /// <summary>
         /// rnStudent control.
