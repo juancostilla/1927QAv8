@@ -686,43 +686,15 @@ namespace ems_app
         protected void rgArticulationCourses_FilterCheckListItemsRequested(object sender, GridFilterCheckListItemsRequestedEventArgs e)
         {
             string DataField = (e.Column as IGridDataColumn).GetActiveDataField();
-            string query = "";
-            if (DataField == "subject")
+            if (DataField != "subject")
             {
-                query = string.Format("select s.subject from tblSubjects s where s.college_id = {0} order by s.subject", Session["CollegeID"].ToString());
+                return;
             }
-            if (DataField == "ArtRole")
-            {
-                query = string.Format("select r.RoleName as 'ArtRole' from Stages s join ROLES r on s.RoleId = r.RoleID where s.CollegeId = {0}", Session["CollegeID"].ToString());
-            }
-
-            e.ListBox.DataSource = GetDataTable(query);
+            e.ListBox.DataSource = sqlSubjects;
             e.ListBox.DataKeyField = DataField;
             e.ListBox.DataTextField = DataField;
             e.ListBox.DataValueField = DataField;
             e.ListBox.DataBind();
-        }
-
-        public DataTable GetDataTable(string query)
-        {
-            DataTable myDataTable = new DataTable();
-
-            String ConnString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            SqlConnection conn = new SqlConnection(ConnString);
-            SqlDataAdapter adapter = new SqlDataAdapter();
-            adapter.SelectCommand = new SqlCommand(query, conn);
-
-            conn.Open();
-            try
-            {
-                adapter.Fill(myDataTable);
-            }
-            finally
-            {
-                conn.Close();
-            }
-
-            return myDataTable;
         }
 
         protected void rsShowDenied_CheckedChanged(object sender, EventArgs e)
