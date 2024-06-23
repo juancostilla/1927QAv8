@@ -42,6 +42,22 @@
             font-size: 10px !important;
         }
     </style>
+
+    <script type="text/javascript">
+        // #1175 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
+        function closeWindowWithoutReload() {
+            GetRadWindow().close();
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+    </script>
 </head>
 <body style="background-color: #fff;">
     <form id="form1" runat="server">
@@ -77,7 +93,6 @@
             <asp:HiddenField ID="hfOnlyImplemented" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfBySubjectCourseCIDNumber" runat="server" ClientIDMode="Static" />
             <asp:HiddenField ID="hfArticulations" runat="server" ClientIDMode="Static" />
-            <asp:HiddenField ID="hfCreateArticulation" runat="server" ClientIDMode="Static" />
 
              <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Title="NOTICE" TitleIcon="info"
                     VisibleOnPageLoad="false" AutoCloseDelay="0" ShowCloseButton="true" 
@@ -262,14 +277,7 @@
                 masterTable.get_dataItems()[i].set_selected(true);
             }
         }
-        function GetRadWindow() {
-            var oWindow = null;
-            if (window.radWindow)
-                oWindow = window.radWindow;
-            else if (window.frameElement && window.frameElement.radWindow)
-                oWindow = window.frameElement.radWindow;
-            return oWindow;
-        }
+        
         function CloseModal() {
             setTimeout(function () {
                 GetRadWindow().close();
@@ -293,19 +301,7 @@
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
         }
 
-        // #1175 - called from ConfirmCreateArticulation user control when the user makes a selection (yes or cancel)
-        function confirmCreateArticulationResult(createArticulation) {
-            if (createArticulation) {
-                // the user wants to create the ariticulation; set the value of the hidden field and initiate an async postback. The page load event will call the method to create the articulation
-                $("#<%=hfCreateArticulation.ClientID%>").val("1");
-                $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
-            }
-            else {
-                // the user clicked cancel; close the window
-                $("#<%=hfCreateArticulation.ClientID%>").val("0");
-                GetRadWindow().close();
-            }
-        }
+        
     </script>
 </body>
 </html>

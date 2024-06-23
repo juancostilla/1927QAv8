@@ -38,29 +38,34 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
-            // is a postback
-            else
-            {
-                // #1175 - if the hidden field is set to 1, it means the user confirmed that they want to create the articulation
-                if (hfCreateArticulation.Value == "1")
-                {
-                    AdoptArticulation();
-                }
-            }
+
+            // #1175 - wire up event handlers for events raised from ConfirmCreateArticulation user control
+            ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
+            ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
+        }
+
+        // #1175 - handle user confirmed event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
+        {
+            AdoptArticulation();
+        }
+
+        // #1175 - handle user cancelled event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserCancelled(object sender, EventArgs e)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "confirmCreateArticulationCancel", "closeWindowWithoutReload();", true);
         }
 
         private void AdoptArticulation()
         {
             try
             {
-                // #1175 - set the value of the hidden field back to default value so that this method won't be called again if the page posts back
-                hfCreateArticulation.Value = "";
-
                 // #1175 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
-                Page.Validate();
+                Page.Validate("CloneArticulation");
                 if (!Page.IsValid)
                 {
                     DisplayMessage(false, "Unable to create articulation. Please correct errors shown on the page.");
+                    return;
                 }
 
                 int counter = 0;

@@ -94,13 +94,11 @@ namespace ems_app.modules.popups
                     //var cell = this.rgCreditRecommendations.SelectedCells[i];
                     //double val = Convert.ToDouble(cell.Text);
                 }
-
-                // #1175 - if the hidden field is set to 1, it means the user confirmed that they want to create the articulation
-                if (hfCreateArticulation.Value == "1")
-                {
-                    CreateArticulation();
-                }
             }
+
+            // #1175 - wire up event handlers for events raised from ConfirmCreateArticulation user control
+            ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
+            ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
         }
 
         public void toggleCourse()
@@ -224,6 +222,18 @@ namespace ems_app.modules.popups
             return isValid;
         }
 
+        // #1175 - handle user confirmed event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
+        {
+            CreateArticulation();
+        }
+
+        // #1175 - handle user cancelled event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserCancelled(object sender, EventArgs e)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "confirmCreateArticulationCancel", "closeWindowWithoutReload();", true);
+        }
+
         private void CreateArticulation()
         {
             Dictionary<int, int> articulations = new Dictionary<int, int>();
@@ -241,15 +251,13 @@ namespace ems_app.modules.popups
             var criteria_package_id = 0;
             var signature = string.Empty;   // assign this once available
 
-            // #1175 - set the value of the hidden field back to default value so that this method won't be called again if the page posts back
-            hfCreateArticulation.Value = "";
-
             // #1175 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
-            Page.Validate();
+            Page.Validate("CriteriaValidation");
             if (!Page.IsValid)
             {
                 rnMessage.Text = "Unable to create articulation. Please correct errors shown on the page.";
                 rnMessage.Show();
+                return;
             }
 
             if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
