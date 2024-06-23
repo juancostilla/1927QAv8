@@ -44,7 +44,7 @@
     </style>
 
     <script type="text/javascript">
-        // #1175 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
+        // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
         function closeWindowWithoutReload() {
             GetRadWindow().close();
         }
@@ -293,7 +293,7 @@
             CloseModal();
         }
 
-        // #1175 - show the ConfirmCreateArticulation user control
+        // #1255 - show the ConfirmCreateArticulation user control
         function rbProceed_ClientClicked(sender, args) {
             if (!Page_IsValid) {
                 return;

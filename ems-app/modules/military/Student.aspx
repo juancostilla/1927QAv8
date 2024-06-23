@@ -1625,7 +1625,7 @@
             }
         }
 
-        // #1175 - show the ConfirmCreateArticulation user control
+        // #1255 - show the ConfirmCreateArticulation user control
         function btnElectiveUnits_ClientClicked(sender, args) {
             if (!Page_IsValid) {
                 return;

@@ -39,18 +39,18 @@ namespace ems_app.modules.popups
                 }
             }
 
-            // #1175 - wire up event handlers for events raised from ConfirmCreateArticulation user control
+            // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
         }
 
-        // #1175 - handle user confirmed event from ConfirmCreateArticulation user control
+        // #1255 - handle user confirmed event from ConfirmCreateArticulation user control
         protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
         {
             AdoptArticulation();
         }
 
-        // #1175 - handle user cancelled event from ConfirmCreateArticulation user control
+        // #1255 - handle user cancelled event from ConfirmCreateArticulation user control
         protected void ucConfirmCreateArticulation_UserCancelled(object sender, EventArgs e)
         {
             ScriptManager.RegisterStartupScript(this, GetType(), "confirmCreateArticulationCancel", "closeWindowWithoutReload();", true);
@@ -60,7 +60,7 @@ namespace ems_app.modules.popups
         {
             try
             {
-                // #1175 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
+                // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
                 Page.Validate("CloneArticulation");
                 if (!Page.IsValid)
                 {
