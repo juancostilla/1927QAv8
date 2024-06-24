@@ -2983,6 +2983,7 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "deleting Veteran Document", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
             // Using the entire value of hfCriteria.Value
@@ -3186,5 +3187,7 @@ namespace ems_app.modules.military
         {
             Logger.LogException_Popup(e.Exception, "Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
+
+        
     }
 }

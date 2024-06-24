@@ -543,7 +543,7 @@
                         </div>
                     </div>
                 </ContentTemplate>
-            </telerik:RadWindow>            
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
@@ -1617,5 +1617,6 @@
                 }
             }
         }
+
     </script>
 </asp:Content>
