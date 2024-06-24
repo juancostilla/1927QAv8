@@ -14,7 +14,6 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
-using ems_app.modules.popups;
 
 namespace ems_app.modules.military
 {
@@ -58,13 +57,6 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
-
-                // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
-                ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
-                ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
-
-                //#1255 - hide note area on confirm create articulation as it doesn't apply to elective credits
-                ucConfirmCreateArticulation.ShowNote = false;
             }
             catch (Exception ex)
             {
@@ -2992,29 +2984,8 @@ namespace ems_app.modules.military
             }
         }
 
-        // #1255 - handle user confirmed event from ConfirmCreateArticulation user control
-        protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
+        protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
-            ArticulateAsElective();
-        }
-
-        // #1255 - handle user cancelled event from ConfirmCreateArticulation user control
-        protected void ucConfirmCreateArticulation_UserCancelled(object sender, EventArgs e)
-        {
-            rgMilitaryCredits.Rebind();
-        }
-
-        private void ArticulateAsElective()
-        {
-            // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
-            Page.Validate("validateUnits");
-            if (!Page.IsValid)
-            {
-                rnElegibleCredits.Text = "Unable to create articulation. Please correct errors shown on the page.";
-                rnElegibleCredits.Show();
-                return;
-            }
-
             // Using the entire value of hfCriteria.Value
             string creditRecommendation = hfCriteria.Value.ToString();
 
@@ -3216,5 +3187,7 @@ namespace ems_app.modules.military
         {
             Logger.LogException_Popup(e.Exception, "Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
+
+        
     }
 }

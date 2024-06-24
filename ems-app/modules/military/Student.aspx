@@ -1,8 +1,6 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Student.aspx.cs" Inherits="ems_app.modules.military.Student" %>
 
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
-<%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
-
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         .customRadWindow .rwContent {
@@ -431,7 +429,7 @@
                     </div>
                     <div class="row">
                         <div class="col" style="text-align:center">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" Text="Ok" ValidationGroup="validateUnits" AutoPostBack="false" OnClientClicked="btnElectiveUnits_ClientClicked"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
@@ -540,11 +538,6 @@
                             <telerik:RadButton ID="RadButton4" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmCPLDoc" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
-                </ContentTemplate>
-            </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="rwConfirmCreateArticulation" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
-                <ContentTemplate>
-                    <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                 </ContentTemplate>
             </telerik:RadWindow>
         </Windows>
@@ -1623,14 +1616,6 @@
                     args.IsValid = false;
                 }
             }
-        }
-
-        // #1255 - show the ConfirmCreateArticulation user control
-        function btnElectiveUnits_ClientClicked(sender, args) {
-            if (!Page_IsValid) {
-                return;
-            }
-            $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
         }
 
     </script>
