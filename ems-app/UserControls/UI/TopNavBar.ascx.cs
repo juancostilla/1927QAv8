@@ -45,6 +45,8 @@ namespace ems_app.UserControls.UI
                 lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
                 lblRoleName.Text = Session["RoleName"].ToString();
 
+                Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
+                Session["rcCollegeID"] = Session["CollegeID"].ToString();
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
 
@@ -129,6 +131,7 @@ namespace ems_app.UserControls.UI
         {
             Session["RoleName"] = rcbRoles.SelectedItem.Text;
             Session["RoleID"] = rcbRoles.SelectedValue;
+            Session["rcRoleID"] = rcbRoles.SelectedValue;
             //lblUserName.Text = string.Format("<strong>{0}</strong> - {1}", hfUsername.Value, rcbRoles.SelectedItem.Text);
             if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
             {

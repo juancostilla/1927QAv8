@@ -21,7 +21,7 @@
         <asp:SqlDataSource ID="sqlUserAvailableRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="spROLES_USER_GetAvailableRolesByUserID">
             <SelectParameters>
                 <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
-                <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
+                <asp:SessionParameter Name="RoleID" SessionField="rcRoleID" Type="Int32" />
                 <asp:ControlParameter Name="ApplicationID" ControlID="hfApplicationID" PropertyName="Value" Type="Int32" />
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
