@@ -41,6 +41,7 @@ namespace ems_app.modules.dashboard
             if(tmpRoleID > 0)
             {
                 Session["RoleID"] = tmpRoleID;
+                Session["rcRoleID"] = tmpRoleID;
                 Session["CollegeID"] = (int)item.GetDataKeyValue("CollegeID");
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();

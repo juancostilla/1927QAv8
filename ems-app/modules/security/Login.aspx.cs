@@ -90,7 +90,8 @@ namespace ems_app.modules.users
                 //{
                 //    Response.Redirect("~/Down.htm");
                 //};
-
+                Session["rcRoleID"] = "";
+                Session["rcCollegeID"] = "";
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", this.Login1.UserName.ToString()), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
 
