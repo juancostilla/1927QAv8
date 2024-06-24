@@ -73,10 +73,10 @@ namespace ems_app.modules.security
             rtUserName.Text = "";
             rtbEmail.Text = "";
             rchkAutomaticNotification.Checked = true;
-            rchkWelcome.Checked = false;
+            rchkWelcome.Checked = true;
             rchkSuperUser.Checked = false;
             rchkDistrictAdministrator.Checked = false;
-            rchkActive.Checked = false;
+            rchkActive.Checked = true;
         }
         protected void rgUsers_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
@@ -273,7 +273,7 @@ namespace ems_app.modules.security
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
-            rchkActive.Visible = false;
+            rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
         }
