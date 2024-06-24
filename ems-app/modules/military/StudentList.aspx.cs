@@ -43,6 +43,7 @@ namespace ems_app.modules.military
                 ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
                 ucUploadStudents.DeleteAndReplaceWarning = false;
                 pnlUpload.Style["display"] = "none";
+                pnlUploadCPLDoc.Style["display"] = "none";
                 rbCloseUpload.Visible = false;
                 if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                 {
@@ -593,6 +594,7 @@ namespace ems_app.modules.military
                     rnStudentIntake.Show();
                 }
                 loadingDiv.Style["display"] = "none";
+                pnlUploadCPLDoc.Style["display"] = "none";
 
             }
             catch (Exception ex)
@@ -1282,6 +1284,7 @@ namespace ems_app.modules.military
         protected void rbUpload_Click(object sender, EventArgs e)
         {
             pnlUpload.Style["display"] = "block";
+            pnlUploadCPLDoc.Style["display"] = "none";
             rbCloseUpload.Visible = true;
             ucUploadStudents.ShowPanel = true;
             //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1521,6 +1524,17 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             _Exhibit.Value = string.Empty ;
             rgExhibits .SelectedIndexes.Clear();
+        }
+
+        protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
+        {
+            pnlUploadCPLDoc.Style["display"] = "none";
+        }
+
+        protected void rbUploadCPLDoc_Click(object sender, EventArgs e)
+        {
+            pnlUpload.Style["display"] = "none";
+            pnlUploadCPLDoc.Style["display"] = "block";
         }
     }
 }

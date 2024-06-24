@@ -141,13 +141,13 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton rbUpload;
 
         /// <summary>
-        /// AsyncUpload1 control.
+        /// rbUploadCPLDoc control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadAsyncUpload AsyncUpload1;
+        protected global::Telerik.Web.UI.RadButton rbUploadCPLDoc;
 
         /// <summary>
         /// RadButton1 control.
@@ -157,15 +157,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLinkButton RadButton1;
-
-        /// <summary>
-        /// loadingDiv control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl loadingDiv;
 
         /// <summary>
         /// divCompleteUpload control.
@@ -193,6 +184,42 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnComple;
+
+        /// <summary>
+        /// pnlUploadCPLDoc control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUploadCPLDoc;
+
+        /// <summary>
+        /// AsyncUpload1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadAsyncUpload AsyncUpload1;
+
+        /// <summary>
+        /// loadingDiv control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl loadingDiv;
+
+        /// <summary>
+        /// rbCloseUploadCPLDoc control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbCloseUploadCPLDoc;
 
         /// <summary>
         /// pnlUpload control.
