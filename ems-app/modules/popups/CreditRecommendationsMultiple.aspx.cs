@@ -42,7 +42,7 @@ namespace ems_app.modules.popups
                     if ((int)Session["CreditRecommendationsCount"] > 1)
                     {
                         rlSelectedCRiteria.Text = $"Credit Recommendations : {Session["SelectedCriteriaText"].ToString().Replace("|", Session["SelectedConditionText"].ToString())}";
-                    } 
+                    }
                     else
                     {
                         rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"].ToString()}";
@@ -81,6 +81,7 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            // is a postback
             else
             {
                 int count = this.rgCreditRecommendations.SelectedCells.Count;
@@ -93,8 +94,11 @@ namespace ems_app.modules.popups
                     //var cell = this.rgCreditRecommendations.SelectedCells[i];
                     //double val = Convert.ToDouble(cell.Text);
                 }
-
             }
+
+            // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
+            ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
+            ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
         }
 
         public void toggleCourse()
@@ -179,7 +183,8 @@ namespace ems_app.modules.popups
             ResetForm();
         }
 
-        public bool ValidateSelection() {
+        public bool ValidateSelection()
+        {
             bool isValid = true;
             if (rgCreditRecommendations.SelectedItems.Count > 0)
             {
@@ -211,20 +216,31 @@ namespace ems_app.modules.popups
                         }
                     }
                 }
-            } else
+            }
+            else
             {
                 isValid = false;
             }
             return isValid;
         }
 
-        protected void rbFinish_Click(object sender, EventArgs e)
+        // #1255 - handle user confirmed event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
+        {
+            CreateArticulation();
+        }
+
+        // #1255 - handle user cancelled event from ConfirmCreateArticulation user control
+        protected void ucConfirmCreateArticulation_UserCancelled(object sender, EventArgs e)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "confirmCreateArticulationCancel", "closeWindowWithoutReload();", true);
+        }
+
+        private void CreateArticulation()
         {
             try
             {
                 Dictionary<int, int> articulations = new Dictionary<int, int>();
-                List<int> articulationList = new List<int>();
-                
                 var articulation_id = 0;
                 var subject = "";
                 var units = 0.0;
@@ -237,8 +253,16 @@ namespace ems_app.modules.popups
                 var file_description = "";
                 byte[] bytes = null;
                 var criteria_package_id = 0;
-                var criteria = "";
                 var signature = string.Empty;   // assign this once available
+
+                // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
+                Page.Validate("CriteriaValidation");
+                if (!Page.IsValid)
+                {
+                    rnMessage.Text = "Unable to create articulation. Please correct errors shown on the page.";
+                    rnMessage.Show();
+                    return;
+                }
 
                 if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
                 {
@@ -276,9 +300,9 @@ namespace ems_app.modules.popups
                                             {
                                                 if (Session["outline_id"] != null && Session["VeteranID"] != null)
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"",0);
+                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value), Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "", 0);
                                                 }
-                                                
+
 
                                                 articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
                                                 articulations.Add(articulation_id, 0);
@@ -354,7 +378,7 @@ namespace ems_app.modules.popups
             {
                 url += "&AreaCredit=true";
             }
-                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void AdoptPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria)
@@ -553,7 +577,7 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-               
+
             }
             return adopt;
         }
@@ -605,7 +629,7 @@ namespace ems_app.modules.popups
             {
                 rgCreditRecommendations.MasterTableView.GetColumn("Occurances").Visible = false;
                 rgCreditRecommendations.Rebind();
-            }           
+            }
         }
         public static int GetTotalCoursesInDistrict(int collegeId, string subject, string courseNumber)
         {

@@ -657,7 +657,7 @@
                 </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
-    <div class="row">
+    <div id="student_information_section" class="row">
         <div class="col-12">
             <div class="row">
                 <div class="col-1 d-flex justify-content-end align-items-center">
@@ -1438,7 +1438,6 @@
             var wnd = $find("<%= modalElectiveUnits.ClientID %>");
             wnd.hide();
             refreshGrid();
-
         }
         function ShowConfirmDeletedExhibits(id, criteriaID) {
             $('#hfDeleteId').val(id);
@@ -1509,13 +1508,13 @@
             });
 
             // #1253 - track changes to the form to auto-save student (initial load)
-            $('#form1 :input').change(function () {
+            $('#student_information_section :input').change(function () {
                 $('#hfHasChanges').val('1');
             });
             // #1253 - track changes to the form to auto-save student (after postback)
             var requestManager = Sys.WebForms.PageRequestManager.getInstance();
             requestManager.add_endRequest(function () {
-                $('#form1 :input').change(function () {
+                $('#student_information_section :input').change(function () {
                     $('#hfHasChanges').val('1');
                     // hide message when the user makes changes so it will show again next time it is auto-saved
                     $('#<%=lblAutoSaveInfo.ClientID%>').hide();

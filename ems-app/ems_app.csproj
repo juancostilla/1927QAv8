@@ -4311,6 +4311,7 @@
     <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
+    <Content Include="UserControls\ConfirmCreateArticulation.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UI\TopNavBarNotification.ascx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -5333,6 +5334,13 @@
     <Compile Include="UserControls\CollegeSummary.ascx.designer.cs">
       <DependentUpon>CollegeSummary.ascx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="UserControls\ConfirmCreateArticulation.ascx.cs">
+      <DependentUpon>ConfirmCreateArticulation.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\ConfirmCreateArticulation.ascx.designer.cs">
+      <DependentUpon>ConfirmCreateArticulation.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\CourseEdit.ascx.cs">
       <DependentUpon>CourseEdit.ascx</DependentUpon>
