@@ -1,7 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="ConfirmAdoptCreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.ConfirmAdoptCreditRecommendations" %>
 
 <%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
-
+<%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
 
 <!DOCTYPE html>
 
@@ -42,6 +42,22 @@
             font-size: 10px !important;
         }
     </style>
+
+    <script type="text/javascript">
+        // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
+        function closeWindowWithoutReload() {
+            GetRadWindow().close();
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+    </script>
 </head>
 <body style="background-color: #fff;">
     <form id="form1" runat="server">
@@ -51,10 +67,15 @@
             <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow">
                 <Windows>
                     <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
-                <ContentTemplate>
-                    <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
-                </ContentTemplate>
-                        </telerik:RadWindow>
+                        <ContentTemplate>
+                            <uc1:ChangeAmbassadorRole runat="server" id="ucChangeAmbassadorRole" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
+                    <telerik:RadWindow RenderMode="Lightweight" ID="rwConfirmCreateArticulation" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
+                        <ContentTemplate>
+                            <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
+                        </ContentTemplate>
+                    </telerik:RadWindow>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
@@ -228,7 +249,7 @@
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">
-                    <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" OnClick="rbProceed_Click" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
+                    <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" AutoPostBack="false" OnClientClicked="rbProceed_ClientClicked" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
                         <Icon PrimaryIconCssClass="rbOk"></Icon>
                     </telerik:RadButton>
                     <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" OnClientClicked="CloseModal">
@@ -256,14 +277,7 @@
                 masterTable.get_dataItems()[i].set_selected(true);
             }
         }
-        function GetRadWindow() {
-            var oWindow = null;
-            if (window.radWindow)
-                oWindow = window.radWindow;
-            else if (window.frameElement && window.frameElement.radWindow)
-                oWindow = window.frameElement.radWindow;
-            return oWindow;
-        }
+        
         function CloseModal() {
             setTimeout(function () {
                 GetRadWindow().close();
@@ -278,6 +292,16 @@
             notification._close(true);
             CloseModal();
         }
+
+        // #1255 - show the ConfirmCreateArticulation user control
+        function rbProceed_ClientClicked(sender, args) {
+            if (!Page_IsValid) {
+                return;
+            }
+            $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+        }
+
+        
     </script>
 </body>
 </html>
