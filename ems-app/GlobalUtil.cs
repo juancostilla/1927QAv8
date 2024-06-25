@@ -866,6 +866,7 @@ namespace ems_app
                 SqlCommand cmd = new SqlCommand("spDeleteArticulation", conn);
                 cmd.Parameters.Add("@ID", SqlDbType.Int).Value = id;
                 cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = user_id;
+                cmd.Parameters.Add("@DeleteInSisterColleges", SqlDbType.Bit).Value = true;
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.ExecuteNonQuery();
             }
