@@ -127,63 +127,80 @@ div.RadListView {
                                                 <td width="10%"><%# Eval("LEAD_MANAGER") %></td>
                                                 <td class="title" width="10%">Lead Initiator:</td>
                                                 <td width="10%"><%# Eval("LEAD_INITIATOR") %></td>
-                                                <td class="title" width="10%">Faculty Lead:</td>
-                                                <td width="10%"><%# Eval("FACULTY_LEAD") %></td>
                                                 <td class="title" width="10%">School Certifying Official:</td>
                                                 <td width="10%"><%# Eval("SCHOOL_CERTIFYING_OFFICIAL") %></td>
+                                                <td class="title">Academic Senate President:</td>
+                                                <td><%# Eval("ACADEMIC_SENATE_PRESIDENT") %></td>
                                             </tr>
                                             <tr>
-                                                
                                                 <td class="title">Ambassador Email:</td>
                                                 <td><%# Eval("LEAD_MANAGER_EMAIL") %></td>
                                                 <td class="title">Lead Initiator Email:</td>
                                                 <td><%# Eval("LEAD_INITIATOR_EMAIL") %></td>
-                                                <td class="title">Faculty Lead Email:</td>
-                                                <td><%# Eval("FACULTY_LEAD_EMAIL") %></td>
                                                 <td class="title">School Certifying Official Email:</td>
                                                 <td><%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %></td>
+                                                <td class="title">Academic Senate President Email:</td>
+                                                <td><%# Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL") %></td>
                                             </tr>
                                             <tr>
                                                 <td class="title"></td>
+                                                <td>&nbsp;</td>
+                                                <td class="title"></td>
                                                 <td></td>
-                                                <td class="title">Articulation Officer:</td>
-                                                <td><%# Eval("ARTICULATION_OFFICER") %></td>
+                                                <td class="title"></td>
+                                                <td></td>
+                                                <td class="title"></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
                                                 <td class="title">Primary Contact:</td>
                                                 <td><%# Eval("PRIMARY_CONTACT") %></td>
+                                                <td class="title" width="10%">Faculty Lead:</td>
+                                                <td width="10%"><%# Eval("FACULTY_LEAD") %></td>
                                                 <td class="title">Veteran Rep:</td>
                                                 <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION") %></td>
-                                            </tr>
-                                            <tr>
-                                                
-                                                <td class="title"></td>
-                                                <td></td>
-                                                <td class="title">Articulation Officer Email:</td>
-                                                <td><%# Eval("ARTICULATION_OFFICER_EMAIL") %></td>
-                                                <td class="title">Primary Contact Email:</td>
-                                                <td><%# Eval("PRIMARY_CONTACT_EMAIL") %></td>
-                                                <td class="title">Veteran Rep Email:</td>
-                                                <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="title">College President:</td>
-                                                <td><%# Eval("CEO") %></td>  
-                                                <td class="title">Academic Senate President:</td>
-                                                <td><%# Eval("ACADEMIC_SENATE_PRESIDENT") %></td>
-                                                <td class="title">Curriculum Specialist:</td>
-                                                <td><%# Eval("IT_CONTACT") %></td>
                                                 <td class="title">VPAA:</td>
                                                 <td><%# Eval("VPAA") %></td>
                                             </tr>
                                             <tr>
-                                                
-                                                <td class="title">College President Email:</td>
-                                                <td><%# Eval("CEO_EMAIL") %></td>
-                                                <td class="title">Acedemic Senate President Email:</td>
-                                                <td><%# Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL") %></td>
-                                                <td class="title">Curriculum Specialist Email:</td>
-                                                <td><%# Eval("IT_CONTACT_EMAIL") %></td>
+                                                <td class="title">Primary Contact Email:</td>
+                                                <td><%# Eval("PRIMARY_CONTACT_EMAIL") %></td>
+                                                <td class="title">Faculty Lead Email:</td>
+                                                <td><%# Eval("FACULTY_LEAD_EMAIL") %></td>
+                                                <td class="title">Veteran Rep Email:</td>
+                                                <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %></td>
                                                 <td class="title">VPAA Email:</td>
                                                 <td><%# Eval("VPAA_EMAIL") %></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="title"></td>
+                                                <td>&nbsp;</td>
+                                                <td class="title"></td>
+                                                <td></td>
+                                                <td class="title"></td>
+                                                <td></td>
+                                                <td class="title"></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="title">College President:</td>
+                                                <td><%# Eval("CEO") %></td>
+                                                <td class="title">Articulation Officer:</td>
+                                                <td><%# Eval("ARTICULATION_OFFICER") %></td>
+                                                <td class="title">Curriculum Specialist:</td>
+                                                <td><%# Eval("IT_CONTACT") %></td>
+                                                <td class="title">VPSS:</td>
+                                                <td><%# Eval("VPSS") %></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="title">College President Email:</td>
+                                                <td><%# Eval("CEO_EMAIL") %></td>
+                                                <td class="title">Articulation Officer Email:</td>
+                                                <td><%# Eval("ARTICULATION_OFFICER_EMAIL") %></td>
+                                                <td class="title">Curriculum Specialist Email:</td>
+                                                <td><%# Eval("IT_CONTACT_EMAIL") %></td>
+                                                <td class="title">VPSS Email:</td>
+                                                <td><%# Eval("VPSS_EMAIL") %></td>
                                             </tr>
                                         </table>
                                     </div>
@@ -235,7 +252,7 @@ div.RadListView {
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="DISTRICT" HeaderText="District" HeaderStyle-Width="20%" FilterControlWidth="120" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false" HeaderStyle-HorizontalAlign="Center">
                 </telerik:GridBoundColumn>
-                <telerik:GridBoundColumn DataField="PRIMARY_CONTACT" HeaderText="Ambassador" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
+                <telerik:GridBoundColumn DataField="LEAD_MANAGER" HeaderText="Ambassador" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
                 <telerik:GridBoundColumn DataField="LEAD_INITIATOR" HeaderText="Lead Initiator" HeaderStyle-Width="10%" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ShowFilterIcon="false">
                 </telerik:GridBoundColumn>
