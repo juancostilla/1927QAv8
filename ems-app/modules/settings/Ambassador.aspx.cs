@@ -116,6 +116,7 @@ namespace ems_app.modules.settings
                         lblStudentLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["StudentLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                     if (dr["ProgramDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM") 
                         lblProgramDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                    // label below is hidden - SHOW LABEL WHEN PLO RECORDS ARE FIXED -
                     if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM") 
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
