@@ -212,7 +212,7 @@
                         </telerik:RadComboBox>
                         <telerik:RadTextBox ID="rtCollaborativeNotes" CssClass="mb-3" EmptyMessage="Collaborative Notes" runat="server" Width="300px" ClientIDMode="Static" ToolTip="Collaborative Notes" Height="36px"></telerik:RadTextBox>
                     </div>
-                    <div class="col-2" style="display:flex; align-items:center; justify-content: center; gap:5px;">
+                    <div class="col-2" style="display:flex; align-items:center; justify-content: center; gap:5px; display:none;">
                         <telerik:RadLabel ID="RadLabel18" ToolTip="If the exhibit is made public, other schools can view/adopt." runat="server" Text="Public" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                         <telerik:RadSwitch ID="rsIsPrivate" runat="server" AutoPostBack="false" Checked="false" Width="45px">
                             <ToggleStates>
