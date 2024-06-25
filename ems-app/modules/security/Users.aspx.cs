@@ -85,6 +85,7 @@ namespace ems_app.modules.security
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
                 sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
+                sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
                 var userData = norco_db.GetUserDataByID(userID);
                 bool isFaculty = false;
@@ -107,6 +108,7 @@ namespace ems_app.modules.security
                     if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
                     {
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                     }
                 }
                 pnlUserSubjects.Visible = false;
@@ -122,6 +124,7 @@ namespace ems_app.modules.security
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
                 sqlRoles.DataBind();
+                sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
 
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
@@ -267,6 +270,7 @@ namespace ems_app.modules.security
         {
             ClearInputs();
             sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+            sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
             rcbRoles.DataBind();
             rcbRoles.Focus();
             rbUpdate.Visible = false;
