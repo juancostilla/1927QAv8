@@ -96,6 +96,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfCriteria;
 
         /// <summary>
+        /// hfCriteriaId control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCriteriaId;
+
+        /// <summary>
         /// hfExistVeteran control.
         /// </summary>
         /// <remarks>
@@ -121,6 +130,24 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfExhibitText;
+
+        /// <summary>
+        /// hfCourseType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCourseType;
+
+        /// <summary>
+        /// hfveteranEligibleID control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfveteranEligibleID;
 
         /// <summary>
         /// hfOutlineID control.
@@ -202,6 +229,33 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfIsValidPDFFormat;
+
+        /// <summary>
+        /// hfHasChanges control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfHasChanges;
+
+        /// <summary>
+        /// hfDisplayingValidationPopup control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfDisplayingValidationPopup;
+
+        /// <summary>
+        /// hfSaveClicked control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfSaveClicked;
 
         /// <summary>
         /// RadWindowManager1 control.
@@ -717,6 +771,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.CompareValidator rfvUnits;
 
         /// <summary>
+        /// radTextBoxNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox radTextBoxNotes;
+
+        /// <summary>
         /// btnElectiveUnits control.
         /// </summary>
         /// <remarks>
@@ -733,6 +796,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnCancelElectiveUnits;
+
+        /// <summary>
+        /// radLabelMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel radLabelMessage;
 
         /// <summary>
         /// modalConfirmDeletedExhibits control.
@@ -933,6 +1005,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfCPLDoc;
 
         /// <summary>
+        /// CPLIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl CPLIcon;
+
+        /// <summary>
         /// rlDocUpload control.
         /// </summary>
         /// <remarks>
@@ -1003,15 +1084,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hGlobalCR;
-
-        /// <summary>
-        /// CPLIcon control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl CPLIcon;
 
         /// <summary>
         /// rlGlobalCR control.
@@ -1210,6 +1282,24 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar rpbStudentInfo;
+
+        /// <summary>
+        /// lblAutoSaveInfo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblAutoSaveInfo;
+
+        /// <summary>
+        /// cvStudentInformation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CustomValidator cvStudentInformation;
 
         /// <summary>
         /// rlname control.

@@ -3,6 +3,9 @@
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
+        .customRadWindow .rwContent {
+            overflow: hidden !important;
+        }
         .RadInput_Material input.riTextBox {
             color: #000 !important;
         }
@@ -104,9 +107,12 @@
     <asp:HiddenField ID="hfAceID2" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfTeamRevd" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfCriteria" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfCriteriaId" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExistVeteran" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfExhibitText" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfveteranEligibleID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfOutlineID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfDeleteId" runat="server" ClientIDMode="Static" />
@@ -116,6 +122,10 @@
     <asp:HiddenField ID="hfEligibleCredits" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfNeedsFurtherReview" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfIsValidPDFFormat" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
+
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow">
         <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
@@ -154,7 +164,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="720px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExclude" runat="server" Title="Exclude Articulated Courses" Width="1000px" Height="620px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ExcludeArticulationCourses.aspx" OnClientClose="OnClientCloseExclude" >
             </telerik:RadWindow>
@@ -349,28 +359,28 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
                 <ContentTemplate>
-                    <div class="row" style="padding: 35px !important">
-                        <div class="col" style="text-align:center">
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
                             <telerik:RadButton ID="BTNDefaultAreaCreditNotApplicable" runat="server" OnClick="btnDefaultAreaCreditNotApplicable" Text="OK" ValidationGroup="validateUnits" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
-                        <div class="col" style="text-align:center">
+                        <div class="col" style="text-align:left">
                             <telerik:RadButton ID="btnCancelDefaulAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
-                    <div class="row" style="padding: 35px !important">
-                        <div class="col" style="text-align:center">
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
                             <telerik:RadButton ID="BTNReverseDefaultAreaCreditNotApplicable" runat="server" OnClick="btnReverseDefaultAreaCreditNotApplicable" Text="Yes" style="color: white; background-color: #203864">
                             </telerik:RadButton>
                         </div>
-                        <div class="col" style="text-align:center">
+                        <div class="col" style="text-align:left">
                             <telerik:RadButton ID="btnCancelReverseDefaultAreaCreditNotApplicable" runat="server" OnClientClicked="CancelModalReverseDefaultAreaCreditNotApplicable" Text="Cancel" AutoPostBack="false">
                             </telerik:RadButton>
                         </div>
@@ -394,7 +404,7 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
@@ -402,6 +412,7 @@
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
                         </SelectParameters>
                     </asp:SqlDataSource>
+                    
                     <div class="row">
                         <div class="col" style="text-align:center">
                             Applied Credits :
@@ -412,12 +423,24 @@
                     </div>
                     <div class="row">
                         <div class="col" style="text-align:center">
+                            Note : 
+                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                         </div>
                         <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
+                    <div class="row">
+                    <div class="col" style="text-align:center">
+                      <telerik:RadLabel runat="server" ID="radLabelMessage" Text="This CR has already been articulated with an Area or Course Credit, please enter a note (Optional)" CssClass="urlStyle"></telerik:RadLabel>
+                      </div>
+                    </div>
+                 </div>
                 </ContentTemplate>
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDeletedExhibits" runat="server" Title="Delete confirmation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
@@ -498,12 +521,12 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>If this document has been reviewed and verified select OK. Warning: this action can not be undone</h5>
+                                <h5>If this document has been reviewed and verified select OK.</h5>
                             </p>
                         </div>
                     </div>
@@ -527,7 +550,7 @@
     </telerik:RadNotification>
     <div class="row">
         <div class="col-12">
-            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
+            <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
         </div>
     </div>
     <!-- STUDENT STATUS INFORMATION -->
@@ -539,7 +562,7 @@
                 <asp:Button runat="server" ID="btnCPLDoc" ClientIDMode="Static" Style="display: none" OnClick="btnCPLDoc_Click" />
                 <div id="divCPLDoc" runat="server">
                     <asp:HiddenField ID="hfCPLDoc" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCPLDoc').click()"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" id="CPLIcon" runat="server" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCPLDoc').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlDocUpload" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -557,7 +580,7 @@
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
                     <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" id="CPLIcon" runat="server" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
                 </div>
                 <div style="display:block;">
                     <telerik:RadLabel ID="rlGlobalCR" runat="server" Text=""></telerik:RadLabel>
@@ -615,19 +638,23 @@
 
     <!-- STUDENT INFORMATION -->
    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentInfo" Width="100%" CssClass="mb-2">
-            <Items>
-                <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
-                   <HeaderTemplate>
-                      <div class="d-flex justify-content-center align-items-center bg-primary">
-                           <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
-                                 Student Information
+        <Items>
+            <telerik:RadPanelItem Text="Student Information" Expanded="true" EnableTheming="false" ToolTip="" CssClass="bg-light">
+                <HeaderTemplate>
+                    <div class="d-flex justify-content-center align-items-center bg-primary">
+                        <div class="col-12" style="color: #fff !important; font-size:20px; font-weight:400; text-align:center;margin-top:10px;">
+                                Student Information
                            
-                              <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
-                                  <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                              </a>
-                           </div>
-                     </div>
-                  </HeaderTemplate>
+                            <a class="rpExpandable" style="color: #fff !important; display:block; width:30px; float:right;">
+                                <span class="rpExpandHandle" style="color: #fff !important;"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <asp:Label ID="lblAutoSaveInfo" runat="server" Visible="false" CssClass="alert alert-success"></asp:Label>
+                        <asp:CustomValidator ID="cvStudentInformation" runat="server" Display="Dynamic" CssClass="alert alert-danger" ValidationGroup="StudentInformation" ErrorMessage="" OnServerValidate="cvStudentInformation_ServerValidate" ClientValidationFunction="cvStudentInformation_ClientValidate"></asp:CustomValidator>
+                    </div>
+                </HeaderTemplate>
      <ContentTemplate>
     <%--<h2 class="section-header p-2 text-center">Student Information</h2>--%>
     <div class="row">
@@ -722,7 +749,7 @@
                 </div>
                 <div class="col-2">
                     <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
-                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"></asp:RegularExpressionValidator>
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
                     <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
@@ -734,7 +761,7 @@
                 </div>
                 <div class="col-2">
                     <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
-                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true">
+                    <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true" OnClientItemSelected="ddlBranch_OnClientItemSelected">
                     </telerik:RadDropDownList>                                     
                 </div>
                 <div class="col-1 d-flex justify-content-end">
@@ -1072,16 +1099,16 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="200px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
                         <ItemTemplate>
-                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged">
+                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged" CausesValidation="true" ValidationGroup="StudentInformation">
                                 <Items>
                                     <telerik:DropDownListItem Text="ACTION" Value="0" />
                                     <telerik:DropDownListItem Text="Apply Credit" Value="1" />
                                     <telerik:DropDownListItem Text="Articulate as Course" Value="2" />
                                     <telerik:DropDownListItem Text="Articulate as Area" Value="3" />
                                     <telerik:DropDownListItem Text="Articulate as Elective" Value="4" />
-                                    <telerik:DropDownListItem Text="Reverse Elective" Value="5" />
+                                    <telerik:DropDownListItem Text="Undo Elective" Value="5" />
                                     <telerik:DropDownListItem Text="Not Applicable (NA) Selected CR" Value="6" />
-                                    <telerik:DropDownListItem Text="View Articulate" Value="7" />
+                                    <telerik:DropDownListItem Text="View Details" Value="7" />
                                     <telerik:DropDownListItem Text="Add/Edit Notes" Value="8" />
                                     <telerik:DropDownListItem Text="Make Applicable" Value="9" />
                                     <telerik:DropDownListItem Text="Exclude Articulated Courses" Value="11" />
@@ -1289,7 +1316,25 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <style type="text/css">
+    .urlStyle {
+         color: red !important; 
+    }
+    </style>
     <script type="text/javascript">
+
+        // #1253 - warn user if there are unsaved changes before leaving the page
+        window.onbeforeunload = function () {
+            if ($('#hfHasChanges').val() === '0') {
+                return null;
+            }
+
+            // all tested browsers (chrome, edge, firefox) show a default message instead of the message below. Not sure if others may show this message.
+            var confirmationMessage = 'This page has unsaved changes. If you leave before saving, your changes will be lost.';
+
+            return confirmationMessage;
+        };
+
         /* OPEN POPUP */
         function OpenWnd() {
             var wnd = $find("<%= modalUpload.ClientID %>");
@@ -1299,24 +1344,24 @@
         /* ddlDocumenttype */
         function OnClientDropDownOpening(sender, eventArgs) {
             eventArgs.set_cancel(true);
-        }
+       }
 
-        //var unsaved = false;
-        //$(document).on('change', '.form-control', function () {
-        //    unsaved = true;
-        //});
-        //function OnClientSelectedIndexChanged(sender, eventArg) {
-        //    unsaved = true;
-        //}
-        //function ClearUnSaved(sender, eventArgs) {
-        //    unsaved = false;
-        //}
-        //function unloadPage() {
-        //    if (unsaved) {
-        //        return "Notice! You have unsaved changes to Student Information. Are you sure you wish to leave?";
-        //    }
-        //}
-        //window.onbeforeunload = unloadPage;
+		 
+				 
+		
+	
+				   
+		
+	 
+			 
+		 
+	 
+		 
+	   
+							 
+	  
+	 
+			
 
         /* STUDENT INFORMATION */
         function confirmCallbackFn(arg) {
@@ -1324,6 +1369,7 @@
             {
                 //__doPostBack("<%=btnNewStudent.UniqueID %>", "");
             } else {
+				// 05/29/2024 - ls - tested this when making an unrelated change (#1253), it is not working, the hidden field value remains 1 on postback.										  
                 $("#hfExistVeteran").val("");
             }
         }
@@ -1478,8 +1524,26 @@
                     left: leftPos
                 });
             });
+
+            // #1253 - track changes to the form to auto-save student (initial load)
+            $('#form1 :input').change(function () {
+                $('#hfHasChanges').val('1');
+            });
+            // #1253 - track changes to the form to auto-save student (after postback)
+            var requestManager = Sys.WebForms.PageRequestManager.getInstance();
+            requestManager.add_endRequest(function () {
+                $('#form1 :input').change(function () {
+                    $('#hfHasChanges').val('1');
+                    // hide message when the user makes changes so it will show again next time it is auto-saved
+                    $('#<%=lblAutoSaveInfo.ClientID%>').hide();
+                });
+            })
         });
 
+        // #1253 - changes to rad drop-down lists need to be handled separately from the other inputs because internally they don't use an input field, they just pure html.
+        function ddlBranch_OnClientItemSelected(sender, args) {
+            $('#hfHasChanges').val('1');
+        }
         function ShowConfirmDeleteMAPExhibits(id) {
             $('#hfDeleteId').val(id);
             var wnd = $find("<%= modalConfirmDeleteMAPExhibits.ClientID %>");
@@ -1489,6 +1553,21 @@
             var wnd = $find("<%= modalConfirmDeleteMAPExhibits.ClientID %>");
             wnd.hide();
             refreshGrid();
+        }
+
+        function validateRadTextBox(sender, args) {
+            var courseType = document.getElementById('hfCourseType').value;
+            var radLabel = document.getElementById('<%= radLabelMessage.ClientID %>');
+            var modal = $find('<%= modalElectiveUnits.ClientID %>'); 
+            // Checks if RadTextBox is empty
+            if (courseType.includes("Area credit") || courseType.includes("Course credit")) {
+                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'block';
+                radLabel.style.display = 'block';
+
+              } else {
+                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'none';
+                radLabel.style.display = 'none';
+            }
         }
         function refreshPage(sender, args) {
             window.location.reload(true);
@@ -1534,7 +1613,23 @@
         }
         function CancelModalConfirmCPLDoc() {
             var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
-             wnd.close();
-         }
+            wnd.close();
+        }
+        // #1253 - show error if there are any client validation errors on the page; if there are none, the rest of the validation will be performed server-side
+        function cvStudentInformation_ClientValidate(source, args) {
+            if (Page_IsValid) {
+                args.IsValid = true;
+            }
+            else {
+                // need to individually check validators that can have client-side errors, because if the custom validator is displayed, it will return that the page is invalid and disable the save button
+                // If more validators that could have client-side errors are added in the future, need to add them here.
+                if ($('#<%=rfvFirstName.ClientID%>').is(':hidden') && $('#<%=rfvLastName.ClientID%>').is(':hidden') && $('#<%=revEmail.ClientID%>').is(':hidden')) {
+                    args.IsValid = true;
+                }
+                else {
+                    args.IsValid = false;
+                }
+            }
+        }
     </script>
 </asp:Content>
