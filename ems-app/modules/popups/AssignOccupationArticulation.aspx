@@ -203,7 +203,7 @@
             </div>
             <div class="clearfix"></div>
             <div class="row">
-                <div class="col-md-4 col-sm-4 col-xs-12">
+                <div class="col-md-2 col-sm-2 col-xs-12">
                     <asp:TextBox ID="tbID" runat="server" CssClass="displayNone"></asp:TextBox>
                     <asp:HiddenField ID="hvId" runat="server" />
                     <asp:HiddenField ID="hvArticulationStage" runat="server" />
@@ -237,10 +237,10 @@
                     <asp:HiddenField ID="hvArticulationOrder" runat="server" ClientIDMode="Static" />
                     <uc:CourseInformation ID="CourseInformationControl" runat="server"></uc:CourseInformation>
                 </div>
-                <div class="credit-recommendations-area col-md-4 col-sm-4 col-xs-12">
+                <div class="credit-recommendations-area col-md-8 col-sm-8 col-xs-12">
                     <uc:OccupationInformation ID="OccupationInformationControl" runat="server"></uc:OccupationInformation>
                 </div>
-                <div class="col-md-4 col-sm-4 col-xs-12">
+                <div class="col-md-2 col-sm-2 col-xs-12">
                     <asp:Panel ID="pnlPrevious" runat="server" Visible="False" BackColor="#95DD77">
                         <br />
                         <telerik:RadComboBox ID="rcbPreviousStage" runat="server" Culture="es-ES" DataSourceID="sqlPreviousStages" DataTextField="RoleName" DataValueField="id" Label="Return to : " Text="Select Previous Stage : " Width="200px">
