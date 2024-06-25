@@ -71,7 +71,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
-        .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
+        .table-responsive > .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
             color: #455A64 !important;
         }
         .RadUpload .ruInputs {
@@ -225,8 +225,8 @@
                     </SelectParameters>
                 </asp:SqlDataSource>
                 <div class="table-responsive">
-                    <telerik:RadGrid ID="rgProgramGoals" runat="server" AutoGenerateColumns="false" DataSourceID="sqlProgramGoals" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
-                        <ClientSettings>
+                    <telerik:RadGrid ID="rgProgramGoals" runat="server" AutoGenerateColumns="false" DataSourceID="sqlProgramGoals" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True" >
+                        <ClientSettings EnableAlternatingItems="false">
                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                         </ClientSettings>
                         <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
@@ -256,7 +256,7 @@
                 </asp:SqlDataSource>
                 <div class="table-responsive">
                     <telerik:RadGrid ID="rgTransferDestinations" runat="server" AutoGenerateColumns="false" DataSourceID="sqlTransferDestinations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
-                        <ClientSettings>
+                        <ClientSettings EnableAlternatingItems="false">
                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                         </ClientSettings>
                         <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
@@ -286,7 +286,7 @@
                 </asp:SqlDataSource>
                 <div class="table-responsive">
                     <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
-                        <ClientSettings>
+                        <ClientSettings  EnableAlternatingItems="false">
                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                         </ClientSettings>
                         <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
@@ -316,7 +316,7 @@
                 </asp:SqlDataSource>
                 <div class="table-responsive">
                     <telerik:RadGrid ID="rgExhibits" runat="server" AutoGenerateColumns="false" DataSourceID="sqlExhibits" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
-                        <ClientSettings>
+                        <ClientSettings  EnableAlternatingItems="false">
                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                         </ClientSettings>
                         <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">

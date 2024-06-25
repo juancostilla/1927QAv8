@@ -45,7 +45,7 @@
                 <asp:Panel ID="pnlCreditRecommendations" runat="server">
                     <div class="row">
                         <div class="col-sm-11">
-                            <telerik:RadAutoCompleteBox ID="racbCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="FullCriteria" EmptyMessage="Search by credit recommendation(s) OR enter Exhibit ID(s) below." DataValueField="Criteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="Once you have selected a course (left), search one or more credit recommendation(s) that best apply to the selected course" CssClass="acbCriteria" BackColor="#ffffe0" IsCaseSensitive="false" OnClientEntryAdded="entryAdding" OnClientEntryRemoved="entryAdding" ></telerik:RadAutoCompleteBox>                         
+                            <telerik:RadAutoCompleteBox ID="racbCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="FullCriteria" EmptyMessage="Search by credit recommendation(s) OR enter Exhibit ID(s) below." DataValueField="Criteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="Once you have selected a course (left), search one or more credit recommendation(s) that best apply to the selected course" CssClass="acbCriteria" BackColor="#ffffe0" IsCaseSensitive="false" OnClientEntryAdded="entryAdding" OnClientEntryRemoved="entryAdding" ></telerik:RadAutoCompleteBox>                         
                         </div>
                         <div class="col-md-1">
                             <div id="rcCondition" style="display:none;">
@@ -90,7 +90,7 @@
         <div class="row p-2" style="margin-top:10px !important;">
 
                     <div class="col-sm-10">
-                        <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
+                        <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
                         <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure">
                         </asp:SqlDataSource>
                         <asp:Label ID="lblAdvancedSearch" runat="server" CssClass="alert alert-warning" Text="Please Search by Exhibit ID or Keyword" Visible="false" />
@@ -104,7 +104,7 @@
     </div>
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations test" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>

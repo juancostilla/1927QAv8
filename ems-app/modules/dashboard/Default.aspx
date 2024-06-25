@@ -60,7 +60,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetSubjectsWithArticulations" SelectCommandType="StoredProcedure">
+    <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s where s.college_id = @CollegeID order by s.subject">
         <SelectParameters>
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
@@ -274,7 +274,7 @@
                                 <h2 style="background-color:#203864 !important; text-transform:uppercase; width:100%; color:white; font-size:14px; font-weight:bold; padding:10px; text-align:center;" >Articulations In Process</h2>
                             </div>
                             <div class="col-6">
-                                <telerik:RadAutoCompleteBox ID="racbAceIDSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullDescription" EmptyMessage="Search Exhibit ID(s) within Articulations in Process" DataValueField="ID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="LightYellow" OnEntryAdded="racbAceIDSearch_Entry" OnEntryRemoved="racbAceIDSearch_Entry"></telerik:RadAutoCompleteBox>
+                                <telerik:RadAutoCompleteBox ID="racbAceIDSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullDescription" EmptyMessage="Search Exhibit ID(s) within Articulations in Process" DataValueField="ID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="LightYellow" OnEntryAdded="racbAceIDSearch_Entry" OnEntryRemoved="racbAceIDSearch_Entry"></telerik:RadAutoCompleteBox>
                                 <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SELECT distinct e.ID,  CONCAT(e.AceID, ' ', e.Title, ' Version : ', e.Exhibit ) FullDescription FROM Articulation a join ACEExhibit E on a.ExhibitID = e.ID where a.Articulate = 1 and a.CollegeID = @CollegeID ORDER BY FullDescription" SelectCommandType="Text">
                                     <SelectParameters>
                                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
@@ -448,7 +448,7 @@
                                             <telerik:GridTemplateColumn AllowFiltering="false" HeaderText="Notes" HeaderStyle-Width="60px" EnableHeaderContextMenu="false">
                                                 <ItemTemplate>
                                                     <asp:Label runat="server" ToolTip="Articulation Notes" ID="lblArticulationNotes" Visible="false" Text="<i class='fa fa-commenting fa-lg'></i>" />
-                                                    <telerik:RadToolTip RenderMode="Lightweight" ID="RadToolTip11" runat="server" TargetControlID="lblArticulationNotes" Width="450px" RelativeTo="Element" Position="MiddleRight" ManualClose="false" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0">
+                                                    <telerik:RadToolTip RenderMode="Lightweight" ID="RadToolTip11" runat="server" TargetControlID="lblArticulationNotes" Width="450px" RelativeTo="Element" Position="MiddleRight" ManualClose="false" HideEvent="LeaveTargetAndToolTip">
                                                         <%# DataBinder.Eval(Container, "DataItem.ArticulationNotes") %>
                                                     </telerik:RadToolTip>
                                                 </ItemTemplate>
