@@ -1475,9 +1475,9 @@ namespace ems_app.modules.popups
         private void WaitingForApprovalDisplay()
         {
             rlStage.Text = "N/A - Waiting for Majority Approval";
-            //rlNotes.Visible = false;
+            rlNotes.Visible = false;
             rtbSubject.Visible = false;
-            //reComments.Visible = false;
+            reComments.Visible = false;
         }
 
         private bool IsEmailNotifActive(int collegid)
