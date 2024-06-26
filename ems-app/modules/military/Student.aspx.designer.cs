@@ -338,14 +338,23 @@ namespace ems_app.modules.military
 		/// </remarks>
 		protected global::Telerik.Web.UI.RadButton btnUploadFire;
 
-		/// <summary>
-		/// modalNotes control.
-		/// </summary>
-		/// <remarks>
-		/// Auto-generated field.
-		/// To modify move field declaration from designer file to code-behind file.
-		/// </remarks>
-		protected global::Telerik.Web.UI.RadWindow modalNotes;
+        /// <summary>
+        /// confirmCheckbox control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox confirmCheckbox;
+
+        /// <summary>
+        /// modalNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalNotes;
 
 		/// <summary>
 		/// txtNotes2 control.
