@@ -272,6 +272,10 @@ namespace ems_app.modules.notifications
             {
                 hiddenFieldTrue.Value = "true";
             }
+            else
+            {
+                dcNotes.Visible = false;
+            }
 
             rgFacultyReviewArticulations.DataBind();
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
@@ -297,9 +301,12 @@ namespace ems_app.modules.notifications
                     RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                     Session["actionTaken"] = "";
                 }
+                if (IsSisterDistrictCollege())
+                {
+                    rbAction.Visible = false;
+                    rbDeny.Visible = false;
+                }
             }
-            
-
 
         }
         private bool IsSisterDistrictCollege()
@@ -721,13 +728,13 @@ namespace ems_app.modules.notifications
 
         protected void rbAction_Click(object sender, EventArgs e)
         {
-            if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0) 
+            if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0)
             {
                 DisplayMessage(false, "Select an Articulation.");
             }
             else
             {
-                foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items) 
+                foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
                 {
                     articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                 }
