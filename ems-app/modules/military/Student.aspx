@@ -178,6 +178,8 @@
                 </div>
             </ContentTemplate>
             </telerik:RadWindow>
+
+
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
                     <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage=""></telerik:RadTextBox>
@@ -1638,6 +1640,17 @@
                     args.IsValid = false;
                 }
             }
+        }
+
+        function onPopupShow() {
+            var checkbox = document.getElementById('<%= confirmCheckbox.ClientID %>');
+            var uploadButton = $find('<%= rauDocuments.ClientID %>');
+            checkbox.checked = false; // Ensure checkbox is unchecked by default
+            uploadButton.set_enabled(false); // Disable upload button by default
+
+            checkbox.addEventListener('change', function () {
+                uploadButton.set_enabled(checkbox.checked);
+            });
         }
 
     </script>
