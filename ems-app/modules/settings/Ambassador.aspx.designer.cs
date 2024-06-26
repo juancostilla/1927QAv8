@@ -645,15 +645,6 @@ namespace ems_app.modules.settings
         protected global::System.Web.UI.WebControls.CheckBox chkAutoPublish;
 
         /// <summary>
-        /// chckAllowEmailNotif control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chckAllowEmailNotif;
-
-        /// <summary>
         /// chckAllowEmailNotifTriggered control.
         /// </summary>
         /// <remarks>
@@ -726,6 +717,15 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbMyNotifications;
 
         /// <summary>
+        /// lblCatalogDescription_LastUpdatedOn control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblCatalogDescription_LastUpdatedOn;
+
+        /// <summary>
         /// ucCourseEdit control.
         /// </summary>
         /// <remarks>
@@ -760,6 +760,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar rpbSLOs;
+
+        /// <summary>
+        /// lblStudentLearningOutcome_LastUpdatedOn control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblStudentLearningOutcome_LastUpdatedOn;
 
         /// <summary>
         /// rgSLOs control.
@@ -933,6 +942,15 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbPrograms;
 
         /// <summary>
+        /// lblProgramDescription_LastUpdatedOn control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblProgramDescription_LastUpdatedOn;
+
+        /// <summary>
         /// rgPrograms control.
         /// </summary>
         /// <remarks>
@@ -958,6 +976,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramLearningOutcomes;
+
+        /// <summary>
+        /// lblProgramLearningOutcome_LastUpdatedOn control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblProgramLearningOutcome_LastUpdatedOn;
 
         /// <summary>
         /// rpbProgramRequirements control.

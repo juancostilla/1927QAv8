@@ -193,7 +193,28 @@ namespace ems_app
             }
             return myDataTable;
         }
-		public static DataTable GetCourseInformation(int outline_id)
+
+        public static DataTable GetCOCILastUpdatedOn(int college_id)
+        {
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetCOCILastUpdatedOn", conn);
+                cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return myDataTable;
+        }
+
+        public static DataTable GetCourseInformation(int outline_id)
         {
             DataTable myDataTable = new DataTable();
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
