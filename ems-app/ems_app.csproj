@@ -334,9 +334,11 @@
     </Content>
     <Content Include="Common\images\ajustes32x32.png" />
     <Content Include="Common\images\ajustes64x64.png" />
+    <Content Include="Common\images\approve.png" />
     <Content Include="Common\images\asesor64x64.png" />
     <Content Include="Common\images\background-map.jpg" />
     <Content Include="Common\images\ChaffeyLogo.svg" />
+    <Content Include="Common\images\deny.png" />
     <Content Include="Common\images\favicon.ico" />
     <Content Include="Common\images\favorite-on-12px.png" />
     <Content Include="Common\images\filtroreloj64x64.png" />
@@ -364,7 +366,11 @@
     <Content Include="Common\images\icons\bookmarks-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\images\support.jpg" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
+    <Content Include="modules\popups\ArticulationConfirmation.aspx" />
+    <Content Include="modules\popups\InternalErrorMessage.aspx" />
+    <Content Include="modules\security\EventLog.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
@@ -4655,6 +4661,13 @@
     </Compile>
     <Compile Include="modules\popups\AdoptCreditRecommendationArticulations.aspx.designer.cs">
       <DependentUpon>AdoptCreditRecommendationArticulations.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\ArticulationConfirmation.aspx.cs">
+      <DependentUpon>ArticulationConfirmation.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ArticulationConfirmation.aspx.designer.cs">
+      <DependentUpon>ArticulationConfirmation.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\ArticulationDocuments.aspx.cs">
       <DependentUpon>ArticulationDocuments.aspx</DependentUpon>
