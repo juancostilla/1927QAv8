@@ -414,9 +414,10 @@
                                 <HeaderTemplate>
                                     <div class="d-flex justify-content-between align-items-center bg-light">
                                         <div class="col-3">
-                                            Catalog Description
+                                            Catalog Description 
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
+                                            <asp:Label runat="server" ID="lblCatalogDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -452,6 +453,7 @@
                                             Course Student Learning Outcomes
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
+                                            <asp:Label runat="server" ID="lblStudentLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -842,6 +844,7 @@
                                             Program Description
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
+                                            <asp:Label runat="server" ID="lblProgramDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
