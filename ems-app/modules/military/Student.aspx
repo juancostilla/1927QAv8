@@ -89,6 +89,14 @@
         .RadGrid_Material .rgCommandCell {
             padding:10px !important;
         }
+
+         .checkbox-inline {
+        display: flex;
+        align-items: center;
+        }
+        .checkbox-inline input[type="checkbox"] {
+            margin-right: 10px;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -134,33 +142,41 @@
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude">
-                <ContentTemplate>
-                    <div class="row">
-                        <div class="col-3">
-                            <telerik:RadLabel ID="rlTypeDoctos" runat="server" Text="Select type file" Font-Bold="true"></telerik:RadLabel>
-                        </div>
-                        <div class="col-3">
-                            <asp:SqlDataSource ID="sqlDocumentType1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT [documenttypeid],[documenttypeDescription] FROM [dbo].[DocumentTypes]" SelectCommandType="Text"></asp:SqlDataSource>
-                            <telerik:RadDropDownList ID="ddlDocumenttypeUpload" DataSourceID="sqlDocumentType1" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" 
-                                Width="100%" BackColor="#ffffe0" AppendDataBoundItems="true" OnClientItemSelected="OnClientSelectedFileIndexChanged">
-                                <Items>
-                                    <telerik:DropDownListItem Text="Select Type" Value="0" />
-                                </Items>
-                            </telerik:RadDropDownList>
-                        </div>
-                        <div class="col-3">
-                            <telerik:RadLabel ID="rlFileUpload" runat="server" Text="Select file" Font-Bold="true"></telerik:RadLabel>
-                        </div>
-                        <div class="col-3">
-                            <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
-                            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
-                                OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Click to choose file(s). Once chosen, select Complete Upload.">
-                            </telerik:RadAsyncUpload>
-                            <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
-                        </div>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
+            <ContentTemplate>
+                <div class="row">
+                    <div class="col-3">
+                        <telerik:RadLabel ID="rlTypeDoctos" runat="server" Text="Select type file" Font-Bold="true"></telerik:RadLabel>
                     </div>
-                </ContentTemplate>
+                    <div class="col-3">
+                        <asp:SqlDataSource ID="sqlDocumentType1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT [documenttypeid],[documenttypeDescription] FROM [dbo].[DocumentTypes]" SelectCommandType="Text"></asp:SqlDataSource>
+                        <telerik:RadDropDownList ID="ddlDocumenttypeUpload" DataSourceID="sqlDocumentType1" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" 
+                            Width="100%" BackColor="#ffffe0" AppendDataBoundItems="true" OnClientItemSelected="OnClientSelectedFileIndexChanged">
+                            <Items>
+                                <telerik:DropDownListItem Text="Select Type" Value="0" />
+                            </Items>
+                        </telerik:RadDropDownList>
+                    </div>
+                    <div class="col-3">
+                        <telerik:RadLabel ID="rlFileUpload" runat="server" Text="Select file" Font-Bold="true"></telerik:RadLabel>
+                    </div>
+                    <div class="col-3">
+                        <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
+                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
+                            OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Make sure to select the checkbox to upload a file">
+                        </telerik:RadAsyncUpload>
+                        <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <label class="checkbox-inline">
+                            <asp:CheckBox ID="confirmCheckbox" runat="server" OnCheckedChanged="ConfirmCheckbox_CheckedChanged"/>
+                            To protect student privacy, I understand that it is good practice to redact personally identifiable information such as Social Security Number and Date of birth from all documents uploaded into MAP.
+                        </label>
+                    </div>
+                </div>
+            </ContentTemplate>
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
@@ -1068,11 +1084,10 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="900px" FooterStyle-Height="50px" HeaderStyle-Height="80px" >
-<GroupingSettings CaseSensitive="false" />
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="900px"  >
+            <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
-                <Scrolling AllowScroll="true" FrozenColumnsCount="7" SaveScrollPosition="true"  UseStaticHeaders="true" />
+                <Scrolling AllowScroll="true" FrozenColumnsCount="3"  UseStaticHeaders="true" />
             </ClientSettings>
             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
                 <CommandItemTemplate>
