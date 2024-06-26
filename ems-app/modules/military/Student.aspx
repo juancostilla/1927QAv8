@@ -86,6 +86,17 @@
             width: 100%;
             flex-direction: column;
         }
+        .RadGrid_Material .rgCommandCell {
+            padding:10px !important;
+        }
+
+         .checkbox-inline {
+        display: flex;
+        align-items: center;
+        }
+        .checkbox-inline input[type="checkbox"] {
+            margin-right: 10px;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -149,14 +160,17 @@
                     <div class="col-3">
                         <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
                         <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
-                            OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Click to choose file(s). Once chosen, select Complete Upload.">
+                            OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Make sure to select the checkbox to upload a file">
                         </telerik:RadAsyncUpload>
                         <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-12">
-                        <asp:CheckBox ID="confirmCheckbox" runat="server" Text="To protect student privacy, I understand that it is good practice to redact personally identifiable information such as Social Security Number and Date of birth from all documents uploaded into MAP."  OnCheckedChanged="ConfirmCheckbox_CheckedChanged"/>
+                        <label class="checkbox-inline">
+                            <asp:CheckBox ID="confirmCheckbox" runat="server" OnCheckedChanged="ConfirmCheckbox_CheckedChanged"/>
+                            To protect student privacy, I understand that it is good practice to redact personally identifiable information such as Social Security Number and Date of birth from all documents uploaded into MAP.
+                        </label>
                     </div>
                 </div>
             </ContentTemplate>
@@ -181,8 +195,8 @@
                 <ContentTemplate>
                     <h3>Add ACE Credit Recommendation</h3>
                     <div class="row">
-                        <div class="col-9">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE"  DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" Localization-ShowAllResults="false" ToolTip="" CssClass="acbCriteria"  BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded"></telerik:RadAutoCompleteBox>
+                        <div class="col-10">
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibitACE" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibitACE" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearchACE" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="WITH CTE_AceExhibitCriteria AS ( SELECT EXC.AceID, EXC.TeamRevd, EXC.StartDate, EXC.EndDate, EXC.CriteriaID, EXC.Criteria, EXC.SkillLevel FROM ACEExhibitCriteria AS EXC WHERE EXC.SourceID = 1 AND EXC.Criteria IS NOT NULL ) SELECT ID, AceID, Title, Exhibit, CriteriaID, case when IsArticulated = 0 THEN CONCAT( '<div style=''display:inline-block;width:20px;''></div> ',' ', FullCriteria ) ELSE CONCAT( '<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;width:20px;''><i class=''fa fa-star'' ></i></div> ',' ', FullCriteria ) END FullCriteria FROM (SELECT AE.ID, AE.AceID, AE.Title, AE.Exhibit, CAST(AE.ID AS NVARCHAR) + '|' + CAST(AEC.CriteriaID AS NVARCHAR) AS 'CriteriaID', CONCAT( AE.AceID, ' - ', CASE WHEN AE.Exhibit IS NULL OR AE.Exhibit = '' THEN '' ELSE CONCAT('V : ', AE.Exhibit) END, CASE WHEN AEC.SkillLevel IS NULL OR AEC.SkillLevel = '' THEN '' ELSE CONCAT('SK : ', AEC.SkillLevel) END, AE.Title, ' - ', AEC.Criteria ) AS FullCriteria ,( SELECT CASE WHEN EXISTS ( SELECT * FROM Articulation WHERE ExhibitID = AE.ID AND CriteriaID = AEC.CriteriaID AND CollegeID = @CollegeID ) THEN 1 ELSE 0 END ) as IsArticulated FROM dbo.AceExhibit AE INNER JOIN CTE_AceExhibitCriteria AEC ON AEC.AceID = AE.AceID AND AEC.TeamRevd = AE.TeamRevd AND AEC.StartDate = AE.StartDate AND AEC.EndDate = AE.EndDate ) A ORDER BY A.AceID;" 
@@ -192,8 +206,8 @@
                                 </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
-                        <div class="col-3">
-                            <asp:Button ID="btnAddAceExhibitACE" runat="server" Text="Add/Remove ACE Credit Recommendation" CssClass="btn" ValidationGroup="AddAceExhibit" OnClick="btnAddExhibitACE_Click" BackColor="#203864" ForeColor="White" />
+                        <div class="col-2">
+                            <asp:Button ID="btnAddAceExhibitACE" runat="server" Text="Add/Remove ACE Credit Recommendation" CssClass="btn" Width="180px" ValidationGroup="AddAceExhibit" OnClick="btnAddExhibitACE_Click" BackColor="#203864" ForeColor="White" />
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupationsACE" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
@@ -236,7 +250,7 @@
                     <h3>Add/Remove MAP Exhibit</h3>
                     <div class="row">
                         <div class="col-10">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="SELECT DISTINCT AE.ID, 
@@ -1069,10 +1083,10 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px"  >
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="900px"  >
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
-                <Scrolling AllowScroll="false" UseStaticHeaders="false" />
+                <Scrolling AllowScroll="true" FrozenColumnsCount="3"  UseStaticHeaders="true" />
             </ClientSettings>
             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
                 <CommandItemTemplate>
@@ -1104,9 +1118,9 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="VeteranCreditRecommendationID" UniqueName="VeteranCreditRecommendationID" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="200px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
+                    <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="120px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
                         <ItemTemplate>
-                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged" CausesValidation="true" ValidationGroup="StudentInformation">
+                            <telerik:RadDropDownList ID="ddlAction" runat="server" AppendDataBoundItems="true" Width="100%" AutoPostBack="True" OnSelectedIndexChanged="ddlAction_SelectedIndexChanged" CausesValidation="true" ValidationGroup="StudentInformation" DropDownAutoWidth="Enabled">
                                 <Items>
                                     <telerik:DropDownListItem Text="ACTION" Value="0" />
                                     <telerik:DropDownListItem Text="Apply Credit" Value="1" />
@@ -1134,7 +1148,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Criteria" DataField="Criteria" SortExpression="Criteria" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px"  Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn UniqueName="CriteriaList" DataField="CriteriaList" SortExpression="CriteriaList" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                    <telerik:GridBoundColumn UniqueName="CriteriaList" DataField="CriteriaList" SortExpression="CriteriaList" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="250px">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="SelectedCreditRecommendation" HeaderText="Credit Recommendation" HeaderStyle-Font-Bold="true" HeaderStyle-Width="360px" AllowFiltering="true" EnableHeaderContextMenu="false" HeaderTooltip="All Credit Recommendations for an exhibit are grouped in rows." DataField="Criteria" SortExpression="Criteria" Display="false">
                         <ItemTemplate>
@@ -1142,18 +1156,18 @@
                             <telerik:RadLabel CssClass="credit-recommendation" ID="rlCreditRecommendations" runat="server" Text='<%# Bind("Criteria")%>'></telerik:RadLabel>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn UniqueName="Course" DataField="Course" SortExpression="Course" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                    <telerik:GridBoundColumn UniqueName="Course" DataField="Course" SortExpression="Course" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="200px" >
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn SortExpression="AceExhibit" HeaderText="AceExhibit" DataField="AceExhibit"  UniqueName="AceExhibit" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" SortExpression="AceExhibit" HeaderText="EXHIBIT" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" SortExpression="AceExhibit" HeaderText="EXHIBIT" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
                         <ItemTemplate>
                             <%--<asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>--%>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
