@@ -36,7 +36,8 @@ namespace ems_app.modules.notifications
                 string user = DecryptDB(Request["AceID"]);
                 string TeamRevd = DecryptDB(Request["TeamRevd"]);
                 string ActionTaken = DecryptDB(Request["ActionTaken"]);
-                
+
+                Session["actionTaken"] = "";
 
                 var authUser = CheckPassword(user, TeamRevd);
                 if (authUser == 1)
@@ -80,7 +81,7 @@ namespace ems_app.modules.notifications
                     string href = "";
                     string url_parameters = "";
                     string Criteria2 = "";
-                    //string host = "http://localhost:49573";
+                   // string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);

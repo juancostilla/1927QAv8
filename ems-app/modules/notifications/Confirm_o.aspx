@@ -117,11 +117,12 @@
             .section-to-print2 {
                 position: absolute;
                 left: 0;
-                top: 500px;
+                top: 1000px;
                 border-bottom: 0px solid black;
-                width: 40%;
+                width: 100%;
             }
 
+        
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
             }
@@ -131,7 +132,7 @@
                 left: 550px;
                 top: 500px;
                 border-bottom: 0px solid black;
-                width: 40%;
+                width: 100%;
             }
 
             .section-to-print_matrix {
@@ -444,7 +445,7 @@
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" Display="false">
                                             </telerik:GridClientSelectColumn>
-                                            <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="" HeaderStyle-BorderColor="#203864" Display="true">
+                                            <telerik:GridTemplateColumn UniqueName="MyCheckbox" HeaderText="" HeaderStyle-BorderColor="#203864" Display="false">
                                                 <ItemTemplate>
                                                     <asp:CheckBox ID="mycheckbox" runat="server" Enabled="false" Checked="true" />
                                                 </ItemTemplate>
