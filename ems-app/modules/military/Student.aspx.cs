@@ -33,6 +33,9 @@ namespace ems_app.modules.military
                     togglePanels(false);
                     hfCollegeID.Value = Session["CollegeID"].ToString();
                     hfUserID.Value = Session["UserID"].ToString();
+                    // Initialize the state of the upload button based on the checkbox state
+                    confirmCheckbox.Checked = false;
+                    rauDocuments.Enabled = false;
                     //radTextBoxNotes.Text = "";
                     if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                     {
@@ -1293,9 +1296,18 @@ namespace ems_app.modules.military
                         }
                         else
                         {
+                            // Check if the checkbox is checked when htypeDocto.Value is not "1"
+                            if (!confirmCheckbox.Checked)
+                            {
+                                rnStudent.Text = "You must confirm the upload.";
+                                rnStudent.Show();
+                                return;
+                            }
+
                             byte[] fileByes = new byte[stream.Length];
                             stream.Read(fileByes, 0, fileByes.Length);
 
+                        
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1312,7 +1324,6 @@ namespace ems_app.modules.military
                                     cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
 
                                     connection.Open();
-
                                     int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
                                     UpdateStudentStatus(1, 1);
                                     rlvDocuments.DataBind();
@@ -3188,6 +3199,17 @@ namespace ems_app.modules.military
             Logger.LogException_Popup(e.Exception, "Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
 
-        
+        protected void ConfirmCheckbox_CheckedChanged(object sender, EventArgs e)
+        {
+            // Enable or disable the upload button based on the checkbox state
+            rauDocuments.Enabled = confirmCheckbox.Checked;
+        }
+
+        protected void ValidateCheckbox(object source, ServerValidateEventArgs args)
+        {
+            args.IsValid = confirmCheckbox.Checked;
+        }
+
+
     }
 }
