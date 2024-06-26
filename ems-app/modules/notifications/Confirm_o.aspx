@@ -122,7 +122,6 @@
                 width: 100%;
             }
 
-        
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
             }
