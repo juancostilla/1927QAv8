@@ -439,7 +439,7 @@
                             </telerik:RadPanelItem>
                         </Items>
                     </telerik:RadPanelBar>
-                    <asp:SqlDataSource ID="sqlSLO" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select SU.[subject], CIF.course_number, CONCAT(SU.[subject], ' ', CIF.course_number) as Course,  SLODescription, SLOSorder,dbo.[udf_ExpandDigits](course_number, 5, '0') as CourseNbr from StudentLearningOutcome S LEFT OUTER JOIN Course_IssuedForm CIF ON S.outline_id = CIF.outline_id LEFT OUTER JOIN tblSubjects SU ON CIF.subject_id = SU.subject_id WHERE CIF.college_id = @CollegeID order by SU.Subject, dbo.[udf_ExpandDigits](course_number, 5, '0'), SLOSorder">
+                    <asp:SqlDataSource ID="sqlSLO" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select SU.[subject], CIF.course_number, CONCAT(SU.[subject], ' ', CIF.course_number) as Course,  SLODescription, SLOSorder,dbo.[udf_ExpandDigits](course_number, 5, '0') as CourseNbr from StudentLearningOutcome S LEFT OUTER JOIN Course_IssuedForm CIF ON S.outline_id = CIF.outline_id LEFT OUTER JOIN tblSubjects SU ON CIF.subject_id = SU.subject_id WHERE CIF.college_id = @CollegeID and SU.college_id = @CollegeID and CIF.[status] = 0 order by SU.Subject, dbo.[udf_ExpandDigits](course_number, 5, '0'), SLOSorder">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                         </SelectParameters>
@@ -902,6 +902,7 @@
                                             Program Learning Outcomes (Optional)
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
+	                                        <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
