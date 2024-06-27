@@ -86,7 +86,7 @@
                 <asp:Panel ID="divAdvancedSearchMessages" runat="server">
                     <div class="row p-2">
                         <div class="col-sm-10">
-                            <telerik:RadAutoCompleteBox ID="racbAdvancedSearchMessages" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="5000" Localization-ShowAllResults="false" DropDownHeight="200" DataSourceID="sqlAdvancedSearchMessages" DataTextField="FullCriteria" DataValueField="FullCriteria"
+                            <telerik:RadAutoCompleteBox ID="racbAdvancedSearchMessages" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="100"  DropDownHeight="200" DataSourceID="sqlAdvancedSearchMessages" DataTextField="FullCriteria" DataValueField="FullCriteria"
                                 EmptyMessage="Search by Exhibit ID(s) or keyword(s)" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearchMessages" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvancedMessage" SelectCommandType="StoredProcedure"></asp:SqlDataSource>
                             <asp:Label ID="lblAdvancedSearchMessages" runat="server" CssClass="alert alert-warning" Text="Please Search by Exhibit ID or Keyword" Visible="false" />
