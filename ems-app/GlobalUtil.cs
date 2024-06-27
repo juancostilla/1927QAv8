@@ -389,7 +389,7 @@ namespace ems_app
 
         }
 
-        public static RadWindow CreateRadWindow(string _navigateUrl, bool _visibleOnPageLoad, bool _modal, bool _visibleStatusBar, int _width, int _height)
+        public static RadWindow CreateRadWindow(string _navigateUrl, bool _visibleOnPageLoad, bool _modal, bool _visibleStatusBar, int _width, int _height, string _onClientShow = null)
         {
             RadWindow window1 = new RadWindow();
             Random rand = new Random();
@@ -401,6 +401,7 @@ namespace ems_app
             window1.Width = _width;
             window1.Height = _height;
             window1.CenterIfModal = true;
+            window1.OnClientShow = _onClientShow;
             return window1;
         }
         public static bool IsNumeric(string s)

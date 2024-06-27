@@ -71,7 +71,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlCourseMatches" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourseMatches" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlCourseMatches" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourseMatches" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false" OnSelecting="sqlCourseMatches_Selecting">
         <SelectParameters>
             <asp:Parameter Name="outline_id" Type="Int32" />
             <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
