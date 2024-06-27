@@ -42,7 +42,7 @@ namespace ems_app.modules.popups
                     if ((int)Session["CreditRecommendationsCount"] > 1)
                     {
                         rlSelectedCRiteria.Text = $"Credit Recommendations : {Session["SelectedCriteriaText"].ToString().Replace("|", Session["SelectedConditionText"].ToString())}";
-                    } 
+                    }
                     else
                     {
                         rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"].ToString()}";
@@ -183,7 +183,8 @@ namespace ems_app.modules.popups
             ResetForm();
         }
 
-        public bool ValidateSelection() {
+        public bool ValidateSelection()
+        {
             bool isValid = true;
             if (rgCreditRecommendations.SelectedItems.Count > 0)
             {
@@ -215,7 +216,8 @@ namespace ems_app.modules.popups
                         }
                     }
                 }
-            } else
+            }
+            else
             {
                 isValid = false;
             }
@@ -236,115 +238,123 @@ namespace ems_app.modules.popups
 
         private void CreateArticulation()
         {
-            Dictionary<int, int> articulations = new Dictionary<int, int>();
-            var articulation_id = 0;
-            var subject = "";
-            var units = 0.0;
-            var course_number = "";
-            var course_title = "";
-            int package_id = 0;
-            int total_courses = 0;
-            bool auto_adopt = false;
-            var file_name = "";
-            var file_description = "";
-            byte[] bytes = null;
-            var criteria_package_id = 0;
-            var signature = string.Empty;   // assign this once available
-
-            // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
-            Page.Validate("CriteriaValidation");
-            if (!Page.IsValid)
+            try
             {
-                rnMessage.Text = "Unable to create articulation. Please correct errors shown on the page.";
-                rnMessage.Show();
-                return;
-            }
+                Dictionary<int, int> articulations = new Dictionary<int, int>();
+                var articulation_id = 0;
+                var subject = "";
+                var units = 0.0;
+                var course_number = "";
+                var course_title = "";
+                int package_id = 0;
+                int total_courses = 0;
+                bool auto_adopt = false;
+                var file_name = "";
+                var file_description = "";
+                byte[] bytes = null;
+                var criteria_package_id = 0;
+                var signature = string.Empty;   // assign this once available
 
-            if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
-            {
-                //Get additional course information
-                var course = db.GetCourseInformation(Convert.ToInt32(hfSelectedCourse.Value));
-                foreach (GetCourseInformationResult item in course)
+                // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
+                Page.Validate("CriteriaValidation");
+                if (!Page.IsValid)
                 {
-                    subject = item.subject;
-                    course_number = item.course_number;
-                    units = Convert.ToDouble(item._Units);
-                    course_title = item.course_title;
+                    rnMessage.Text = "Unable to create articulation. Please correct errors shown on the page.";
+                    rnMessage.Show();
+                    return;
                 }
-                total_courses = GetTotalCoursesInDistrict(Convert.ToInt32(Session["CollegeID"]), subject, course_number);
-                if (rgCreditRecommendations.SelectedItems.Count > 0)
+
+                if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
                 {
-                    if (ValidateSelection())
+                    //Get additional course information
+                    var course = db.GetCourseInformation(Convert.ToInt32(hfSelectedCourse.Value));
+                    foreach (GetCourseInformationResult item in course)
                     {
-                        //Create Criteria Package
-                        package_id = Criteria.AddCriteriaPackage(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["UserID"]));
-                        GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
-                        foreach (GridDataItem crItem in CreditRecommendationTbl.Items)
+                        subject = item.subject;
+                        course_number = item.course_number;
+                        units = Convert.ToDouble(item._Units);
+                        course_title = item.course_title;
+                    }
+                    total_courses = GetTotalCoursesInDistrict(Convert.ToInt32(Session["CollegeID"]), subject, course_number);
+                    if (rgCreditRecommendations.SelectedItems.Count > 0)
+                    {
+                        if (ValidateSelection())
                         {
-                            if (crItem.HasChildItems)
+                            //Create Criteria Package
+                            package_id = Criteria.AddCriteriaPackage(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["UserID"]));
+                            GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
+                            foreach (GridDataItem crItem in CreditRecommendationTbl.Items)
                             {
-                                RadComboBox combo = (RadComboBox)crItem.FindControl("rcbCondition");
-                                //Created selected criteria
-                                criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id, crItem["Criteria"].Text, Convert.ToInt32(combo.SelectedValue), Convert.ToInt32(Session["UserID"]));
-                                GridTableView ExhibitsTbl = crItem.ChildItem.NestedTableViews[0];
-                                foreach (GridDataItem exhibitItem in ExhibitsTbl.Items)
+                                if (crItem.HasChildItems)
                                 {
-                                    if (exhibitItem.Selected)
+                                    RadComboBox combo = (RadComboBox)crItem.FindControl("rcbCondition");
+                                    //Created selected criteria
+                                    criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id, crItem["Criteria"].Text, Convert.ToInt32(combo.SelectedValue), Convert.ToInt32(Session["UserID"]));
+                                    GridTableView ExhibitsTbl = crItem.ChildItem.NestedTableViews[0];
+                                    foreach (GridDataItem exhibitItem in ExhibitsTbl.Items)
                                     {
-                                        var articulationExists = CheckArticulationExists(Convert.ToInt32(hfSelectedCourse.Value), Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text));
-                                        if (articulationExists == 0)
+                                        if (exhibitItem.Selected)
                                         {
-                                            if (Session["outline_id"] != null && Session["VeteranID"] != null)
+                                            var articulationExists = CheckArticulationExists(Convert.ToInt32(hfSelectedCourse.Value), Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text));
+                                            if (articulationExists == 0)
                                             {
-                                                var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value),  Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9,"",0);
+                                                if (Session["outline_id"] != null && Session["VeteranID"] != null)
+                                                {
+                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value), Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "", 0);
+                                                }
+
+
+                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
+                                                articulations.Add(articulation_id, 0);
+
+                                                // Add articulation to Criteria Pckage
+                                                Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
                                             }
-                                                
-
-                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
-                                            articulations.Add(articulation_id, 0);
-
-                                            // Add articulation to Criteria Pckage
-                                            Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
                                         }
                                     }
                                 }
                             }
-                        }
-                        ResetForm();
-                        rnMessage.Text = "<p>All articulations for these Credit Recommendations have been created.</p>";
-                        if (CheckAutoAdoptArticulations(Convert.ToInt32(Session["CollegeID"])) && articulations != null && total_courses > 1)
-                        {
-                            auto_adopt = true;
-                            rnMessage.Height = Unit.Pixel(200);
-                            rnMessage.Text += "<p>The sisters colleges articulations have been updated accordingly.</p>";
-                        }
-                        rnMessage.Show();
-                        Session["articulationList"] = articulations;
-                        //todo: show course description fater package id
-                        var selectedCondition = string.Empty;
-                        if (Session["SelectedConditionText"] != null)
-                        {
-                            selectedCondition = Session["SelectedConditionText"].ToString();
-                        }
-                        NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
+                            ResetForm();
+                            rnMessage.Text = "<p>All articulations for these Credit Recommendations have been created.</p>";
+                            if (CheckAutoAdoptArticulations(Convert.ToInt32(Session["CollegeID"])) && articulations != null && total_courses > 1)
+                            {
+                                auto_adopt = true;
+                                rnMessage.Height = Unit.Pixel(200);
+                                rnMessage.Text += "<p>The sisters colleges articulations have been updated accordingly.</p>";
+                            }
+                            rnMessage.Show();
+                            Session["articulationList"] = articulations;
+                            //todo: show course description fater package id
+                            var selectedCondition = string.Empty;
+                            if (Session["SelectedConditionText"] != null)
+                            {
+                                selectedCondition = Session["SelectedConditionText"].ToString();
+                            }
+                            NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
 
 
-                        if (package_id != 0)
-                        {
-                            AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                            if (package_id != 0)
+                            {
+                                AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                            }
                         }
-                    }
+                        else
+                        {
+                            rnMessage.Text = "Please select at least one Credit Recommendation";
+                            rnMessage.Show();
+                        }
+                    } // End have selected rows
                     else
                     {
                         rnMessage.Text = "Please select at least one Credit Recommendation";
                         rnMessage.Show();
                     }
-                } // End have selected rows
-                else
-                {
-                    rnMessage.Text = "Please select at least one Credit Recommendation";
-                    rnMessage.Show();
                 }
+            }
+            catch (Exception x)
+            {
+                rnMessage.Text = x.Message;
+                rnMessage.Show();
             }
         }
 
@@ -368,13 +378,13 @@ namespace ems_app.modules.popups
             {
                 url += "&AreaCredit=true";
             }
-                RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void AdoptPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria)
         {
             string url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&CriteriaPackageID={5}&CriteriaPackageCourses={6}&Criteria={7}", action, user_stage_id, user_name, user_id, college_id, criteriaPackageID, criteriaPackageCourses, criteria);
-            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManager2.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rbClose_Click(object sender, EventArgs e)
@@ -567,7 +577,7 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-               
+
             }
             return adopt;
         }
@@ -619,7 +629,7 @@ namespace ems_app.modules.popups
             {
                 rgCreditRecommendations.MasterTableView.GetColumn("Occurances").Visible = false;
                 rgCreditRecommendations.Rebind();
-            }           
+            }
         }
         public static int GetTotalCoursesInDistrict(int collegeId, string subject, string courseNumber)
         {

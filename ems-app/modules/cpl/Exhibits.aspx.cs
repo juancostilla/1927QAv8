@@ -544,6 +544,7 @@ namespace ems_app.modules.cpl
                 Save();
                 if (hfExhibitID.Value == "-1")
                 {
+                    hfExhibitID.Value = "0";
                     rnLiteral.Text = $"MAP Exhibit {ViewState["NewAceID"]} already exists. Please adjust Type/Learning Mode or Exhibit Title.";
                     rnMessage.Show();
                 }
@@ -556,9 +557,9 @@ namespace ems_app.modules.cpl
             else
             {
                 ViewState["ExhibitFound"] = UpdateCPLExhibit().ToString();
-                UpdateCollaborative();
                 if (ViewState["ExhibitFound"].ToString() == "0")
                 {
+                    UpdateCollaborative();
                     rgCreditRecommendations.DataBind();
                     rgRubricItems.DataBind();
                     rgEvidenceCompetency.DataBind();
@@ -791,13 +792,7 @@ namespace ems_app.modules.cpl
             var title_code = "";
             if (result != null)
             {
-                string inputTitle = rtUniformTitle.Text.Trim();
-                if (!string.IsNullOrEmpty(inputTitle))
-                {
-                    var words = inputTitle.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    var firstLetters = words.Take(4).Select(word => word[0]);
-                    title_code = new string(firstLetters.ToArray()).ToUpper();
-                }
+                title_code = result.Count > 3 ? String.Join("", result).Substring(0, 4).ToUpper() : String.Join("", result).Substring(0, result.Count).ToUpper();
             }
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
@@ -814,6 +809,10 @@ namespace ems_app.modules.cpl
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
             GenerateExhibitID();
+            if (Page.IsValid) 
+            {
+                SaveChanges();
+            }
         }
 
         

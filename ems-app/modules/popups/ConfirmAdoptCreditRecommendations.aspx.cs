@@ -200,8 +200,8 @@ namespace ems_app.modules.popups
 
         public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int StageToUserID, int width, int height)
         {
-            var url = String.Format("../popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&StageToUserID={5}&CreatePackage=true", action, user_stage_id, user_name, user_id, college_id, StageToUserID, width, height);
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            var url = String.Format("../popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&StageToUserID={5}", action, user_stage_id, user_name, user_id, college_id, StageToUserID, width, height);
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         public void DisableAdopt()
