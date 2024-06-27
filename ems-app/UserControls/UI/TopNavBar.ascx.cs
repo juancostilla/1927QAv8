@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
@@ -19,7 +20,7 @@ namespace ems_app.UserControls.UI
         private string role_name = "";
         private string college = "";
         private int user_id;
-         
+
         public string UserName
         {
             get { return user_name; }
@@ -45,6 +46,8 @@ namespace ems_app.UserControls.UI
                 lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
                 lblRoleName.Text = Session["RoleName"].ToString();
 
+                
+                Session["RoleID"] = GetRoleByCollege(Int32.Parse(Session["CollegeID"].ToString()), Session["RoleName"].ToString());
                 Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
                 Session["rcCollegeID"] = Session["CollegeID"].ToString();
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
@@ -68,7 +71,7 @@ namespace ems_app.UserControls.UI
                     litSuperUserMenuItem.Visible = true;
                 }
                 PotentialBlurb.Visible = false;
-                if ( ( Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" )  && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0 )
+                if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
                 {
                     PotentialBlurb.Visible = true;
                     PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
@@ -141,19 +144,48 @@ namespace ems_app.UserControls.UI
             {
                 Session["reviewArticulations"] = "false";
             }
-            if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
-            {
-                Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
-            } else
-            {
-                Response.Redirect(Request.RawUrl);
-            }
+            //commented by card 1199 requirement
+            //===================================
+            //if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") 
+            //{
+            //    Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
+            //} else
+            //{
+            Response.Redirect(Request.RawUrl);
+            //}
         }
 
         protected void lnkPublicUpload_Click(object sender, EventArgs e)
         {
             Session["PotentialStudent"] = 1;
             Response.Redirect("/modules/military/StudentList.aspx");
+        }
+
+        public int GetRoleByCollege(int collegeID, string roleName)
+        {
+            int retRoleID = 0;
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetRoleByCollege", conn);
+                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
+                cmd.Parameters.Add("@RoleName", SqlDbType.VarChar).Value = roleName;
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+                if (myDataTable.Rows.Count > 0)
+                {
+                    DataRow row = myDataTable.Rows[0];
+                    retRoleID = (int)row["RoleID"];
+                }
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return retRoleID;
         }
     }
 }
