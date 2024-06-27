@@ -99,6 +99,9 @@
         .credit-recommendation-needsfurtherreview {
             COLOR: orange !important;
         }
+        .commandItemsEligibleCredits .RadButton_Material.rbButton {
+            font-size: 11px !important;
+        }
     </style>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
     </telerik:RadAjaxPanel>
@@ -1065,15 +1068,16 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="900px"  >
-            <GroupingSettings CaseSensitive="false" />
+
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="900px" FooterStyle-Height="50px" HeaderStyle-Height="80px" >
+<GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
-                <Scrolling AllowScroll="true" FrozenColumnsCount="3"  UseStaticHeaders="true" />
+                <Scrolling AllowScroll="true" FrozenColumnsCount="7" SaveScrollPosition="true"  UseStaticHeaders="true" />
             </ClientSettings>
             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
                 <CommandItemTemplate>
 
-                    <div class="commandItems">
+                    <div class="commandItems commandItemsEligibleCredits">
                         <div style="float:left;"> 
                             <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
                             </telerik:RadButton>
