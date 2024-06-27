@@ -317,42 +317,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
-        /// Control rbUpload.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbUpload;
-
-        /// <summary>
-        /// Control pnlUpload.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUpload;
-
-        /// <summary>
-        /// Control ucUploadStudents.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::ems_app.UserControls.UploadStudents ucUploadStudents;
-
-        /// <summary>
-        /// Control rbCloseUpload.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbCloseUpload;
-
-        /// <summary>
         /// Control rbScanJST.
         /// </summary>
         /// <remarks>
