@@ -1872,10 +1872,10 @@ textarea {
 .login {
     background: #F2F2F2 !important;
     background: url(../../images/background-map.jpg) no-repeat center center fixed !important;
-    -webkit-background-size: cover  !important;
-    -moz-background-size: cover !important;
-    -o-background-size: cover !important;
-    background-size: cover !important;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+    background-size: cover;
 }
 
     .login .fa-paw {
@@ -2549,6 +2549,8 @@ table.tableProgramCourses {
 .racShowAll {
     font-weight: bold !important;
     background-color: #f1f1f1 !important;
+    text-align:left !important;
+    padding: 10px 15px !important;
 }
 /* OVERRIDE TELERIK MATERIAL THEME CLASSES */
 
@@ -2598,4 +2600,3 @@ table.tableProgramCourses {
         margin: 0mm 70px 70px 70px;
     }
 }
-                    aº                                  a   º

@@ -341,7 +341,7 @@
                     </div>
                     <div class="row" style="margin:10px 0 10px 0;">
                         <div class="col-sm-4">
-                            <telerik:RadAutoCompleteBox  ID="racAdvanceSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Single" MinFilterLength="5" MaxResultCount="100" OnTextChanged="rtbAttribute_TextChanged" AutoPostBack="true" DropDownHeight="200" DataSourceID="sqlSmartKeywords" DataTextField="keyword" EmptyMessage="Advanced search..." DataValueField="keyword" OnClientEntryAdding="OnClientEntryAddingHandler" ClientIDMode="Static" AllowCustomEntry="true" HighlightFirstMatch="true">
+                            <telerik:RadAutoCompleteBox  ID="racAdvanceSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Single" MinFilterLength="5" MaxResultCount="1000" OnTextChanged="rtbAttribute_TextChanged" AutoPostBack="true" DropDownHeight="200" DataSourceID="sqlSmartKeywords" DataTextField="keyword" EmptyMessage="Advanced search..." DataValueField="keyword" OnClientEntryAdding="OnClientEntryAddingHandler" ClientIDMode="Static" AllowCustomEntry="true" HighlightFirstMatch="true">
                             </telerik:RadAutoCompleteBox>
                         </div>
                         <div class="col-sm-4">
