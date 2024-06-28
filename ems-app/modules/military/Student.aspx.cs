@@ -25,34 +25,32 @@ namespace ems_app.modules.military
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
+            if (!IsPostBack)
             {
-                if (!IsPostBack)
+                togglePanels(false);
+                hfCollegeID.Value = Session["CollegeID"].ToString();
+                hfUserID.Value = Session["UserID"].ToString();
+                // Initialize the state of the upload button based on the checkbox state
+                confirmCheckbox.Checked = false;
+                rauDocuments.Enabled = false;
+                //radTextBoxNotes.Text = "";
+                if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
                 {
-                    togglePanels(false);
-                    hfCollegeID.Value = Session["CollegeID"].ToString();
-                    hfUserID.Value = Session["UserID"].ToString();
-                    // Initialize the state of the upload button based on the checkbox state
-                    confirmCheckbox.Checked = false;
-                    rauDocuments.Enabled = false;
-                    //radTextBoxNotes.Text = "";
-                    if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
-                    {
-                        hfVeteranID.Value = "";
-                        btnNewStudent.Text = "Save to Proceed";
-                        btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                        student_status_section.Visible = false;
-                    }
-                    else
-                    {
-                        togglePanels(true);
-                        hfVeteranID.Value = Request["VeteranID"].ToString();
-                        GetStudent(hfVeteranID.Value);
-                        student_status_section.Visible = true;
-                        GetStatusStudent();
-                    }
-                    //hfRowColor.Value = Color.LightYellow.Name;
+                    hfVeteranID.Value = "";
+                    btnNewStudent.Text = "Save to Proceed";
+                    btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                    student_status_section.Visible = false;
                 }
+                else
+                {
+                    togglePanels(true);
+                    hfVeteranID.Value = Request["VeteranID"].ToString();
+                    GetStudent(hfVeteranID.Value);
+                    student_status_section.Visible = true;
+                    GetStatusStudent();
+                }
+                //hfRowColor.Value = Color.LightYellow.Name;
+            }
 
             // default custom validator for student information to visible; it will be hidden if page is manually being saved
             cvStudentInformation.Visible = true;
@@ -2979,11 +2977,6 @@ namespace ems_app.modules.military
             RemoveCssClass(CPLIcon, "fa-triangle-exclamation");
             CPLIcon.Attributes.Add("class", "fa-solid fa-check-circle fa-2xl");
             CPLIcon.Attributes.Add("title", "CPL documents successfully verified");
-        }
-
-        protected void RadScriptManager1_AsyncPostBackError(object sender, AsyncPostBackErrorEventArgs e)
-        {
-            Logger.LogException_Popup(e.Exception, "Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
 
         protected void ConfirmCheckbox_CheckedChanged(object sender, EventArgs e)
