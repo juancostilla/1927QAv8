@@ -90,6 +90,8 @@ namespace ems_app.modules.users
                 //{
                 //    Response.Redirect("~/Down.htm");
                 //};
+                Session["rcRoleID"] = "";
+                Session["rcCollegeID"] = "";
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
                 {
                     FormsAuthentication.SetAuthCookie(Login1.UserName, false);
