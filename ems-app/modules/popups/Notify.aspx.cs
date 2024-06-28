@@ -18,6 +18,7 @@ namespace ems_app.modules.popups
     public partial class Notify : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
+        public static int orderVal = 0;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -140,8 +141,10 @@ namespace ems_app.modules.popups
                             EvalutorWorkflow((int)stageID);
                             //}
                         }
-                        
-                        ViewState["NextOrder"] = order + 1;
+                        orderVal = order;
+                        if (order < 4) {
+                            ViewState["NextOrder"] = order + 1;
+                        }
                         if (totalCourses > 1)
                         {
                             ViewState["DistrictWorkflow"] = true;
@@ -983,25 +986,20 @@ namespace ems_app.modules.popups
                             
                             if (stageToUserID != 0) 
                             {
-                                int[] stageDataIDs = GetStageFromStageID2(stageToUserID);
-                                orderStageID = stageDataIDs[0];
-                                toUserId = stageDataIDs[1];
-                                if (orderStageID == 3)
-                                {
-                                    Message.SendMessage(message, userId, fromAddress, toUserId, toEmail, subject__, ids, messageAction__, Convert.ToInt32(package_id), outlineId, creditRecs, roleId, toRoleId, isCC);
-                                    messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
-                                    foreach (int mid in messagesIds)
+                                if (orderVal < 4) {
+                                    int[] stageDataIDs = GetStageFromStageID2(stageToUserID);
+                                    orderStageID = stageDataIDs[0];
+                                    toUserId = stageDataIDs[1];
+                                    if (orderStageID == 3)
                                     {
-                                        EmailProgram.SetIsSentMessage(mid);
+                                        Message.SendMessage(message, userId, fromAddress, toUserId, toEmail, subject__, ids, messageAction__, Convert.ToInt32(package_id), outlineId, creditRecs, roleId, toRoleId, isCC);
+                                        messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
+                                        foreach (int mid in messagesIds)
+                                        {
+                                            EmailProgram.SetIsSentMessage(mid);
+                                        }
                                     }
                                 }
-                                //if (orderStageID == 2) {
-                                //    messagesIds = NoSendMessage(userId, toUserId, subject__, ids, package_id, roleId, toRoleId);
-                                //    foreach (int mid in messagesIds)
-                                //    {
-                                //        EmailProgram.SetIsSentMessage(mid);
-                                //    }
-                                //}
                             }
 
 
