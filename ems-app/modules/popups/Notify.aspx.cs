@@ -992,8 +992,7 @@ namespace ems_app.modules.popups
 
                             if (stageToUserID != 0)
                             {
-                                if (orderVal < 4)
-                                {
+                                if (orderVal < 4) {
                                     int[] stageDataIDs = GetStageFromStageID2(stageToUserID);
                                     orderStageID = stageDataIDs[0];
                                     toUserId = stageDataIDs[1];
