@@ -1282,10 +1282,30 @@ namespace ems_app.modules.settings
                     }
                 }
             }
-            //sqlDefaultAreaEGlobalCredit.InsertCommand = query;
-            //sqlDefaultAreaEGlobalCredit.Insert();
 
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMil";
 
+                using (var cmd = new SqlCommand() { Connection = connection, CommandType=CommandType.StoredProcedure, CommandText = spStatement })
+                {
+                    cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                    cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                    cmd.Parameters.AddWithValue("@outline_id", outline_id);
+                    cmd.Parameters.AddWithValue("@AreaCreditTypeID", area_credit);
+
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        
         }
 
         protected void rgWorkflow_ItemDataBound(object sender, GridItemEventArgs e)
