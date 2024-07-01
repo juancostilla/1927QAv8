@@ -117,12 +117,12 @@
             .section-to-print2 {
                 position: absolute;
                 left: 0;
-                top: 500px;
+                top: 1000px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
 
-
+        
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
             }
@@ -132,7 +132,7 @@
                 left: 550px;
                 top: 500px;
                 border-bottom: 0px solid black;
-                width: 40%;
+                width: 100%;
             }
 
             .section-to-print_matrix {
@@ -181,7 +181,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" Height="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="150px"></telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"></telerik:RadWindowManager>
         <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="580px" Height="120px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
             <p id="divMsgs" runat="server">
                 <asp:Label ID="Label1" runat="server" EnableViewState="true" Font-Bold="True">
@@ -248,7 +248,6 @@
                 <div style="text-align: right; margin-top: 20px; margin-right: 0px">
                     <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
-
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                     <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
                 </div>
@@ -393,6 +392,7 @@
                     <div class="section-to-print2">
                         <div class="row">
                             <div class="col-6">
+                                <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
                                         <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
@@ -566,8 +566,6 @@
                                     </MasterTableView>
                                 </telerik:RadGrid>
                             </div>
-
-
                         </div>
                     </div>
                     <input type="hidden" id="radGridClickedRowIndex" name="radGridClickedRowIndex" runat="server" />
@@ -643,21 +641,37 @@
 
                                         </div>
                                     </div>
-                                    <div class="row" style="padding: 10px 0;">
-                                        <div class="col-sm-3">
+                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0;">
+                                        <div class="col-sm-6">
                                             <h3 style="color: #203864">District Colleges Notes :</h3>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false" CssClass="hidePanel">
-                                                <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
-                                            </asp:Panel>
 
-                                        </div>
+                                        <asp:SqlDataSource ID="sqlNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT DISTINCT CONCAT (CASE WHEN A.Notes IS NULL OR A.Notes = '' THEN '' ELSE CONCAT('<b>Initiator Notes : </b>',A.Notes,'<BR/>') END , CASE WHEN A.Justification IS NULL OR A.Justification = '' THEN '' ELSE CONCAT('<b>Faculty Notes : </b>',A.Justification,'<BR/>') END ,CASE WHEN A.ArticulationOfficerNotes IS NULL OR A.ArticulationOfficerNotes = '' THEN '' ELSE CONCAT('<b>Articulation Officer Notes : </b>',A.ArticulationOfficerNotes,'<BR/>') END ) AS Notes, col.College FROM Articulation a JOIN Course_IssuedForm c ON a.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id JOIN LookupColleges col ON A.CollegeID = col.CollegeID join mapcohort mc on col.college= mc.college_name  WHERE A.Id in (select value from [dbo].fn_split(@Articulations,',')) and A.ArticulationStatus = 1) A WHERE Notes <> '' ">
+                                            <SelectParameters>
+                                                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
+                                                <asp:ControlParameter Name="CollegeID" ControlID="hvCollegeID" Type="Int32" PropertyName="Value" DefaultValue="0" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource>
+                                        <telerik:RadGrid ID="rgNotes" DataSourceID="sqlNotes" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" AllowAutomaticInserts="false" AllowAutomaticUpdates="false" AllowAutomaticDeletes="false" EditItemStyle-BackColor="#ffff66" Skin="Metro" BorderStyle="None" HeaderStyle-Font-Bold="true" HeaderStyle-ForeColor="#203864">
+                                            <ClientSettings AllowDragToGroup="false">
+                                                <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
+                                            </ClientSettings>
+                                            <MasterTableView AutoGenerateColumns="false" CommandItemDisplay="Top">
+                                                <Columns>
+                                                    <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" ReadOnly="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn SortExpression="College" HeaderText="College" DataField="College" UniqueName="College" AllowFiltering="false" ReadOnly="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
+                                                    </telerik:GridBoundColumn>
+                                                </Columns>
+                                                <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
+                                            </MasterTableView>
+                                        </telerik:RadGrid>
+
                                     </div>
 
                                     <div class="row" style="padding: 10px 0;">
 
-                                        <div class="col-sm-3">
+                                        <div class="col-sm-6">
                                             <h3 style="color: #203864">Articulation Documents :</h3>
                                         </div>
 
@@ -776,6 +790,54 @@
             var index = args.get_itemIndexHierarchical();
             sender.get_masterTableView().fireCommand("View", index);
         }
+
+        function markAllCheckboxes() {
+            var grid = $find("<%= rgFacultyReviewArticulations.ClientID %>");
+            var masterTable = grid.get_masterTableView();
+            var rows = masterTable.get_dataItems();
+            var conta = 0;
+
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                //var checkbox = row.findElement("ClientSelectColumn");
+                var checkbox = row.get_element().querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+            }
+        }
+
+        function selectHeaderCheckbox() {
+            var grid = $find("<%= rgFacultyReviewArticulations.ClientID %>");
+            var masterTable = grid.get_masterTableView();
+            var headerCheckbox = document.querySelector("#<%= rgFacultyReviewArticulations.ClientID %> .rgHeader input[type='checkbox']");
+
+            if (headerCheckbox) {
+                headerCheckbox.checked = true;
+
+                var rows = masterTable.get_dataItems();
+                for (var i = 0; i < rows.length; i++) {
+                    var row = rows[i];
+                    //var rowCheckbox = row.findElement("ClientSelectColumn").querySelector("input[type='checkbox']");
+                    var rowCheckbox = row.get_element().querySelector('input[type="checkbox"]');
+                    if (rowCheckbox) {
+                        rowCheckbox.checked = true;
+                        row.set_selected(true);
+                    }
+                }
+                grid.updateClientState();
+            }
+        }
+
+        function getValueHiddenField() {
+            var hiddenField = document.getElementById('<%= hiddenFieldTrue.ClientID %>');
+            var valflag = hiddenField.value;
+            if (valflag = true) {
+                selectHeaderCheckbox();
+            }
+        }
+
+        Sys.Application.add_load(getValueHiddenField);
 
 
     </script>
