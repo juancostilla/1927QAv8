@@ -61,23 +61,8 @@
         .RadGrid_Material .rgMasterTable {
             border: none !important;
         }
-
-        .scroller-container {
-            overflow-x: scroll;
-            overflow-y: hidden;
-        }
-
-        .scroller {
-            display: -webkit-inline-box;
-            height: 400px;
-            width: 1650px;
-            margin-right: 10px;
-        }
-
-        .card {
-            min-height: 400px !important;
-            border: none;
-            padding: 5px;
+         html div.RadAsyncUpload .ruButton.ruBrowse {
+            font-weight: 500;
         }
     </style>
 </asp:Content>
@@ -86,8 +71,11 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
-        .table-responsive > .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
+        .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
             color: #455A64 !important;
+        }
+        .RadUpload .ruInputs {
+            text-align:center !important; 
         }
     </style>
     <%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
