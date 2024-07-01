@@ -130,7 +130,7 @@
             </div>
         </div>
         <div class="row text-center" style="padding-top:10px !important;">
-            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
+            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:black;">here</a></p>	
         </div>
         <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
             <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
@@ -141,7 +141,7 @@
 			  
             <div class="row">
                 <div class="col-12">
-                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
+                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the Upload button and select the file(s).</p>
                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
