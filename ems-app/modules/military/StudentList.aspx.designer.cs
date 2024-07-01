@@ -132,15 +132,6 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfStudentID;
 
         /// <summary>
-        /// rbUpload control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbUpload;
-
-        /// <summary>
         /// rbUploadCPLDoc control.
         /// </summary>
         /// <remarks>
@@ -157,6 +148,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLinkButton RadButton1;
+
+        /// <summary>
+        /// rbUpload control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbUpload;
 
         /// <summary>
         /// divCompleteUpload control.
@@ -258,60 +258,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton rbRefresh;
 
         /// <summary>
-        /// sqlProgramGoals control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlProgramGoals;
-
-        /// <summary>
-        /// rgProgramGoals control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgProgramGoals;
-
-        /// <summary>
-        /// racbProgramGoal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadAutoCompleteBox racbProgramGoal;
-
-        /// <summary>
-        /// sqlTransferDestinations control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlTransferDestinations;
-
-        /// <summary>
-        /// rgTransferDestinations control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgTransferDestinations;
-
-        /// <summary>
-        /// racbSelectedTransferDestination control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedTransferDestination;
-
-        /// <summary>
         /// sqlCreditRecommendations control.
         /// </summary>
         /// <remarks>
@@ -364,6 +310,60 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedExhibit;
+
+        /// <summary>
+        /// sqlProgramGoals control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlProgramGoals;
+
+        /// <summary>
+        /// rgProgramGoals control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgProgramGoals;
+
+        /// <summary>
+        /// racbProgramGoal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadAutoCompleteBox racbProgramGoal;
+
+        /// <summary>
+        /// sqlTransferDestinations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlTransferDestinations;
+
+        /// <summary>
+        /// rgTransferDestinations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgTransferDestinations;
+
+        /// <summary>
+        /// racbSelectedTransferDestination control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedTransferDestination;
 
         /// <summary>
         /// rbScanJST control.
