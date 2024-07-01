@@ -366,11 +366,8 @@
     <Content Include="Common\images\icons\bookmarks-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="Common\images\support.jpg" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
-    <Content Include="modules\popups\InternalErrorMessage.aspx" />
-    <Content Include="modules\security\EventLog.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
