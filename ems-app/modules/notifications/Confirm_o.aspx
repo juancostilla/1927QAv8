@@ -117,7 +117,7 @@
             .section-to-print2 {
                 position: absolute;
                 left: 0;
-                top: 1000px;
+                top: 1100px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
@@ -128,8 +128,8 @@
 
             .section-to-print3 {
                 position: absolute;
-                left: 550px;
-                top: 500px;
+                left: 0px;
+                top: 600px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
