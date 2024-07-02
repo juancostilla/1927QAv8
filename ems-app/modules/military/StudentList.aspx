@@ -38,7 +38,15 @@
     <p class="h2" runat="server">Student Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+    <style>
+         .table-responsive .RadGrid_Material .rgRow > td > a,.table-responsive  .RadGrid_Material .rgAltRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
+            color: #455A64 !important;
+        }
+        .RadUpload .ruInputs {
+            text-align:center !important; 
+        }
+    </style>
+    <%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
         SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],[IsValidPDFFormat]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
         <DeleteParameters>
             <asp:Parameter Name="ID" Type="Int32" />
@@ -122,7 +130,7 @@
             </div>
         </div>
         <div class="row text-center" style="padding-top:10px !important;">
-            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:black;">here</a></p>	
+            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
         </div>
         <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
             <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
@@ -133,7 +141,7 @@
 			  
             <div class="row">
                 <div class="col-12">
-                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the Upload button and select the file(s).</p>
+                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
@@ -332,32 +340,35 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
-             <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                    <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue ="" ConvertEmptyStringToNull="true" />
-                    <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0"/>
-                    <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                    <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                    <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                </SelectParameters>
-                <InsertParameters>
-                    <asp:Parameter Name="CampaignID" Type="Int32" />
-                    <asp:Parameter Name="StudentID" Type="String" />
-                    <asp:Parameter Name="FirstName" Type="String" />
-                    <asp:Parameter Name="LastName" Type="String" />
-                    <asp:Parameter Name="BirthDate" Type="DateTime" />
-                    <asp:Parameter Name="Rank" Type="String" />
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                    <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
-                    <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
-                    <asp:Parameter Name="CPLDoc" Type="Int32" />
-                </InsertParameters>
+            <SelectParameters>
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0" />
+                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_TransferDestination" ControlID="_TransferDestination" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_ProgramGoal" ControlID="_ProgramGoals" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Exhibit" ControlID="_Exhibit" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+            </SelectParameters>
+            <InsertParameters>
+                <asp:Parameter Name="CampaignID" Type="Int32" />
+                <asp:Parameter Name="StudentID" Type="String" />
+                <asp:Parameter Name="FirstName" Type="String" />
+                <asp:Parameter Name="LastName" Type="String" />
+                <asp:Parameter Name="BirthDate" Type="DateTime" />
+                <asp:Parameter Name="Rank" Type="String" />
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
+                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
+                <asp:Parameter Name="CPLDoc" Type="Int32" />
+            </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom:5px !important;">
             <telerik:RadLabel ID="rlIntro" runat="server"  Width="250px" Text="Current view is displaying filter(s)">
