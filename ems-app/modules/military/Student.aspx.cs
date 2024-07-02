@@ -2155,6 +2155,7 @@ namespace ems_app.modules.military
                             hfExhibitText.Value = item["AceExhibit"].Text;
                             hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                             hfCourseType.Value = item["CourseType"].Text;
+                            radTextBoxNotes.Text = "";
                             rbcUnits.DataBind();
                             script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);

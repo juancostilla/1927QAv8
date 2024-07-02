@@ -438,24 +438,26 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="col" style="text-align:center">
-                            Applied Credits :
+                        <div class="col-4 d-flex justify-content-end align-items-start">
+                            <p>Applied Credits :</p> 
+                        </div>
+                        <div class="col-8">                            
                             <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
                             </telerik:RadComboBox>
                             <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col" style="text-align:center">
-                            Note : 
+                        <div class="col-4 d-flex justify-content-end align-items-start">
+                            <p>Note :</p> 
+                        </div>
+                        <div class="col-8">
                             <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col" style="text-align:center">
+                    <div class="row" style="margin-top:15px !important;">
+                        <div class="col d-flex justify-content-center align-items-center gap-4">
                             <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
-                        </div>
-                        <div class="col" style="text-align:center">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
