@@ -27,7 +27,6 @@
 </asp:Panel>
 <asp:Panel runat="server" ID="pnlUpload"  CssClass="mt-2 ms-2">
     <asp:Panel runat="server" id="pnlDeleteAndReplaceWarning" Visible="false" CssClass="alert alert-warning">PLEASE NOTE: Existing data will be replaced with the uploaded data.</asp:Panel>
-    <p><b>Download the sample file, structure your data according to the provided format, then select the file and click Upload File to upload the file into MAP.</b></p>
     <p>Note that the uploaded file must match the sample file's format and file type (csv).</p>
     <p>Sample File: <asp:HyperLink runat="server" ID="lnkSampleFile"><i class="fa fa-download" style="color:black !important;" title=" Click to download sample file"></i></asp:HyperLink></p>
     <div id="divUploadContainer" style="display:flex;">
