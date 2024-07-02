@@ -129,7 +129,7 @@
 
             .section-to-print3 {
                 position: absolute;
-                left: 550px;
+                left: 0px;
                 top: 500px;
                 border-bottom: 0px solid black;
                 width: 100%;
