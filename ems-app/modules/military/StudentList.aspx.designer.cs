@@ -148,7 +148,7 @@ namespace ems_app.modules.military
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLinkButton RadButton1;
-
+        protected global::Telerik.Web.UI.RadAsyncUpload AsyncUpload1;
         /// <summary>
         /// rbUpload control.
         /// </summary>
@@ -352,6 +352,7 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedTransferDestination;
+        protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
         /// rbScanJST control.
