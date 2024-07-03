@@ -265,7 +265,7 @@ namespace ems_app.modules.popups
                                             }
                                             var signature = string.Empty;   // assign this once available
 
-                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
+                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]));
                                             articulations.Add(articulation_id, 0);
                                             // Add articulation to Criteria Pckage
                                             Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
@@ -293,7 +293,7 @@ namespace ems_app.modules.popups
                         NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
                         if (package_id != 0)
                         {
-                            AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                            AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]), Convert.ToInt32(Request["CombinedCourse"]));
                         }
                 } // End have selected rows
                 else
@@ -304,7 +304,7 @@ namespace ems_app.modules.popups
             }
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
+        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID, int CombinedCourse)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -313,6 +313,7 @@ namespace ems_app.modules.popups
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", userID);
             cmd.Parameters.AddWithValue("RoleID", roleID);
+            cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
             conn.Close();
         }

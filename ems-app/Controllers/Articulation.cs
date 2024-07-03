@@ -76,7 +76,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static int AddNewArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id, string signature)
+        public static int AddNewArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, string file_name, string file_description, byte[] binary_data, int role_id, string signature, int combinedcourse)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -107,6 +107,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("BinaryData", binary_data ));
                     cmd.Parameters.Add(new SqlParameter("RoleID", role_id));
                     cmd.Parameters.Add(new SqlParameter("@Signature", signature));
+                    cmd.Parameters.AddWithValue("@CombinedCourse", combinedcourse);
                     cmd.Parameters.Add("@Id", SqlDbType.Int);
                     cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
                     cmd.ExecuteNonQuery();
