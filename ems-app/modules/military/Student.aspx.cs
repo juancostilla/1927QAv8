@@ -2099,7 +2099,7 @@ namespace ems_app.modules.military
                                 Session["SelectedCriteriaText"] = item["Criteria"].Text;
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
