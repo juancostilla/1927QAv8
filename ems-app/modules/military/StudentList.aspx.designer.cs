@@ -167,7 +167,6 @@ namespace ems_app.modules.military
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbUpload;
 
         /// <summary>
         /// Control loadingDiv.
