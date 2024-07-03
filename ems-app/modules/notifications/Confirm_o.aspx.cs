@@ -300,10 +300,26 @@ namespace ems_app.modules.notifications
                     var url = "/modules/popups/ArticulationConfirmation.aspx";
                     RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                     Session["actionTaken"] = "";
+
+                    if (IsSisterDistrictCollege())
+                    {
+                        rbAction.Visible = false;
+                        rbDeny.Visible = false;
+                    }
+                }
+                else 
+                {
+                    if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage") 
+                    {
+                        if (IsSisterDistrictCollege())
+                        {
+                            rbAction.Visible = false;
+                            rbDeny.Visible = false;
+                        }
+
+                    }
                 }
             }
-            
-
 
         }
         private bool IsSisterDistrictCollege()
