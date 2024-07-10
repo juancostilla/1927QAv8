@@ -1488,10 +1488,12 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
+            _Exhibit.Value = string.Empty;
+            rgTransferDestinations.SelectedIndexes.Clear();
             rgProgramGoals.SelectedIndexes.Clear();
-            Session["SelectedCreditRecommendation"] = string.Empty;
             rgCreditRecs.SelectedIndexes.Clear();
             rgExhibits.SelectedIndexes.Clear();
+            Session["SelectedCreditRecommendation"] = string.Empty;
             rgTransferDestinations.DataBind();
             rgProgramGoals.DataBind();
             rgCreditRecs.DataBind();
