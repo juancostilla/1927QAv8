@@ -307,7 +307,28 @@ namespace ems_app.modules.notifications
                         rbDeny.Visible = false;
                     }
                 }
-             
+                else 
+                {
+                    if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage") 
+                    {
+                        if (IsSisterDistrictCollege())
+                        {
+                            rbAction.Visible = false;
+                            rbDeny.Visible = false;
+                        }
+
+                    }
+                }
+
+                if (Action == "Approve")
+                {
+                    rbAction_Click(rbAction, EventArgs.Empty);
+                    rbDeny.Visible = false;
+                }
+                else if(Action == "Deny") {
+                    rbDeny_Click(rbDeny, EventArgs.Empty);
+                    rbAction.Visible = false;
+                }
             }
 
         }
