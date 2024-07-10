@@ -123,23 +123,23 @@ div.RadListView {
                                     <div class="template">
                                         <table cellpadding="0" cellspacing="0">
                                             <tr>
-                                                <td class="title" width="10%">Ambassador:</td>
+                                                <td class="title" width="10%" nowrap="nowrap">Ambassador:</td>
                                                 <td width="10%"><%# Eval("LEAD_MANAGER") %></td>
-                                                <td class="title" width="10%">Lead Initiator:</td>
+                                                <td class="title" nowrap="nowrap" width="10%">Lead Initiator:</td>
                                                 <td width="10%"><%# Eval("LEAD_INITIATOR") %></td>
-                                                <td class="title" width="10%">School Certifying Official:</td>
+                                                <td class="title" nowrap="nowrap" width="10%">School Certifying Official:</td>
                                                 <td width="10%"><%# Eval("SCHOOL_CERTIFYING_OFFICIAL") %></td>
-                                                <td class="title" width="10%">Academic Senate President:</td>
+                                                <td class="title" nowrap="nowrap" width="10%">Academic Senate President:</td>
                                                 <td width="10%"><%# Eval("ACADEMIC_SENATE_PRESIDENT") %></td>
                                             </tr>
                                             <tr>
-                                                <td class="title">Ambassador Email:</td>
+                                                <td class="title" nowrap="nowrap">Ambassador Email:</td>
                                                 <td><%# Eval("LEAD_MANAGER_EMAIL") %></td>
-                                                <td class="title">Lead Initiator Email:</td>
+                                                <td class="title" nowrap="nowrap">Lead Initiator Email:</td>
                                                 <td><%# Eval("LEAD_INITIATOR_EMAIL") %></td>
-                                                <td class="title">School Certifying Official Email:</td>
+                                                <td class="title" nowrap="nowrap">School Certifying Official Email:</td>
                                                 <td><%# Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL") %></td>
-                                                <td class="title">Academic Senate President Email:</td>
+                                                <td class="title" nowrap="nowrap">Academic Senate President Email:</td>
                                                 <td><%# Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL") %></td>
                                             </tr>
                                             <tr>
@@ -153,23 +153,23 @@ div.RadListView {
                                                 <td></td>
                                             </tr>
                                             <tr>
-                                                <td class="title">Primary Contact:</td>
+                                                <td class="title" nowrap="nowrap">Primary Contact:</td>
                                                 <td><%# Eval("PRIMARY_CONTACT") %></td>
-                                                <td class="title">Faculty Lead:</td>
+                                                <td class="title" nowrap="nowrap">Faculty Lead:</td>
                                                 <td ><%# Eval("FACULTY_LEAD") %></td>
-                                                <td class="title">Veteran Rep:</td>
+                                                <td class="title" nowrap="nowrap">Veteran Rep:</td>
                                                 <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION") %></td>
-                                                <td class="title">VPAA:</td>
+                                                <td class="title" nowrap="nowrap">VPAA:</td>
                                                 <td><%# Eval("VPAA") %></td>
                                             </tr>
                                             <tr>
-                                                <td class="title">Primary Contact Email:</td>
+                                                <td class="title" nowrap="nowrap">Primary Contact Email:</td>
                                                 <td><%# Eval("PRIMARY_CONTACT_EMAIL") %></td>
-                                                <td class="title">Faculty Lead Email:</td>
+                                                <td class="title" nowrap="nowrap">Faculty Lead Email:</td>
                                                 <td><%# Eval("FACULTY_LEAD_EMAIL") %></td>
-                                                <td class="title">Veteran Rep Email:</td>
+                                                <td class="title" nowrap="nowrap">Veteran Rep Email:</td>
                                                 <td><%# Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL") %></td>
-                                                <td class="title">VPAA Email:</td>
+                                                <td class="title" nowrap="nowrap">VPAA Email:</td>
                                                 <td><%# Eval("VPAA_EMAIL") %></td>
                                             </tr>
                                             <tr>
@@ -183,23 +183,23 @@ div.RadListView {
                                                 <td></td>
                                             </tr>
                                             <tr>
-                                                <td class="title">College President:</td>
+                                                <td class="title" nowrap="nowrap">College President:</td>
                                                 <td><%# Eval("CEO") %></td>
-                                                <td class="title">Articulation Officer:</td>
+                                                <td class="title" nowrap="nowrap">Articulation Officer:</td>
                                                 <td><%# Eval("ARTICULATION_OFFICER") %></td>
-                                                <td class="title">Curriculum Specialist:</td>
+                                                <td class="title" nowrap="nowrap">Curriculum Specialist:</td>
                                                 <td><%# Eval("IT_CONTACT") %></td>
-                                                <td class="title">VPSS:</td>
+                                                <td class="title" nowrap="nowrap">VPSS:</td>
                                                 <td><%# Eval("VPSS") %></td>
                                             </tr>
                                             <tr>
-                                                <td class="title">College President Email:</td>
+                                                <td class="title" nowrap="nowrap">College President Email:</td>
                                                 <td><%# Eval("CEO_EMAIL") %></td>
-                                                <td class="title">Articulation Officer Email:</td>
+                                                <td class="title" nowrap="nowrap">Articulation Officer Email:</td>
                                                 <td><%# Eval("ARTICULATION_OFFICER_EMAIL") %></td>
-                                                <td class="title">Curriculum Specialist Email:</td>
+                                                <td class="title" nowrap="nowrap">Curriculum Specialist Email:</td>
                                                 <td><%# Eval("IT_CONTACT_EMAIL") %></td>
-                                                <td class="title">VPSS Email:</td>
+                                                <td class="title" nowrap="nowrap">VPSS Email:</td>
                                                 <td><%# Eval("VPSS_EMAIL") %></td>
                                             </tr>
                                         </table>

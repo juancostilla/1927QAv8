@@ -877,8 +877,28 @@ namespace ems_app
             }
         }
 
+        public static void DeleteCourseArticulations(int outline_id, int user_id, int stage_id)
+        {
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("spDeleteCourseArticulations", conn);
+                cmd.Parameters.Add("@OutlineID", SqlDbType.Int).Value = outline_id;
+                cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = user_id;
+                cmd.Parameters.Add("@DeleteInSisterColleges", SqlDbType.Bit).Value = true;
+                cmd.Parameters.Add("@StageID", SqlDbType.Int).Value = stage_id;
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.ExecuteNonQuery();
+            }
+            finally
+            {
+                conn.Close();
+            }
+        }
 
-public static bool CheckCourseExistsInCollege(int college_id, string subject, string course_number, string cid_number)
+
+        public static bool CheckCourseExistsInCollege(int college_id, string subject, string course_number, string cid_number)
         {
             bool exists = false;
             using (SqlConnection connection = new SqlConnection(ConnectionString))
