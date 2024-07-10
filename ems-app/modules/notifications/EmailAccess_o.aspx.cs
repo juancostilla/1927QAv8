@@ -81,7 +81,7 @@ namespace ems_app.modules.notifications
                     string href = "";
                     string url_parameters = "";
                     string Criteria2 = "";
-                   // string host = "http://localhost:49573";
+                    // string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);
@@ -91,15 +91,17 @@ namespace ems_app.modules.notifications
                         string CriteriaPackageID = DecryptDB(Request["CriteriaPackageID"]);
 
                         url = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={Criteria}&CriteriaPackageID={CriteriaPackageID}";
-                        
+
                         //string urlhref = $"{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
                         href = $"{url}";
                     }
-                    else {
-                        if (Request["Criteria"] != null) {
+                    else
+                    {
+                        if (Request["Criteria"] != null)
+                        {
                             Criteria2 = DecryptDB(Request["Criteria"]);
                         }
-                            
+
 
                         //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
                         url = $"{host}/modules/Notifications/Confirm_o.aspx";
@@ -149,7 +151,7 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
-        private static string DecryptDB(string encText) 
+        private static string DecryptDB(string encText)
         {
             string cipherText = "";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -173,7 +175,7 @@ namespace ems_app.modules.notifications
             return cipherText;
         }
 
-        
+
         public static string Encrypt(string clearText)
         {
             string EncryptionKey = "MAKV2SPBNI99212";
@@ -255,7 +257,7 @@ namespace ems_app.modules.notifications
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand(string.Format("SELECT [UserName],[Password] FROM [dbo].[TBLUSERS] WHERE [Email] = '{0}'",email), connection);
+                SqlCommand command = new SqlCommand(string.Format("SELECT [UserName],[Password] FROM [dbo].[TBLUSERS] WHERE [Email] = '{0}'", email), connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -369,7 +371,7 @@ namespace ems_app.modules.notifications
             }
             return exists;
         }
-        
+
         public static int CheckPassword(string user_name, string pwd)
         {
             int result = 0;

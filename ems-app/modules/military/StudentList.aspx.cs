@@ -1480,6 +1480,52 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             racb.Entries.Add(newEntry);
         }
 
+        protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
+        {
+            if (e.CommandName == "FilterArticulations")
+            {
+                var item = e.Item as GridDataItem;
+                if (item != null)
+                {
+                    switch (e.CommandArgument.ToString())
+                    {
+                        case "TransferDestination":
+                            _TransferDestination.Value = item["TransferDestination"].Text;
+                            item.Selected = true;
+                            AddEntryAndSelectItem(item["TransferDestination"].Text, racbSelectedTransferDestination);
+                            break;
+                        case "ProgramGoal":
+                            _ProgramGoals.Value = item["GoalDescription"].Text;
+                            item.Selected = true;
+                            AddEntryAndSelectItem(item["GoalDescription"].Text, racbProgramGoal);
+                            break;
+                        case "CreditRecommendation":
+                            Session["SelectedCreditRecommendation"] = item["CreditRecommendation"].Text;
+                            AddEntryAndSelectItem(item["CreditRecommendation"].Text, racbSelectedCred);
+                            item.Selected = true;
+                            break;
+                        case "Exhibit":
+                            _Exhibit.Value = item["Title"].Text;
+                            AddEntryAndSelectItem(item["Title"].Text, racbSelectedExhibit);
+                            item.Selected = true;
+                            break;
+                        default:
+                            break;
+                    }
+                    sqlVeteran.DataBind();
+                }
+            }
+        }
+
+        private void AddEntryAndSelectItem(string value, RadAutoCompleteBox racb)
+        {
+            racb.Entries.Clear();
+            AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
+            newEntry.Text = value;
+            newEntry.Value = value;
+            racb.Entries.Add(newEntry);
+        }
+
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {

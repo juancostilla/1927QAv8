@@ -114,7 +114,8 @@ namespace ems_app
 
                         }
                     }
-                    else {
+                    else
+                    {
                         emails = -1;
 
                     }
@@ -372,7 +373,7 @@ namespace ems_app
                             ArticulationList += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a class='btn' style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={Security.Encrypt(criteria_text)}&CriteriaPackageID={Security.Encrypt(cpID.ToString())}" + $"{url_parameters}'>Deny</a></div></td>";
                         }
 
-                        
+
 
                         string occur = (string)reader["Exhibit"];
                         string numLink = GetNumberLink(occur, urlhref);
@@ -386,12 +387,12 @@ namespace ems_app
                         //ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='{style_button}'>View Exhibits</a></td>";
                         ArticulationList += $"<td width='10%' style='{style_cell}'><a href='{urlhref}' style='width:80px;{style_button}'>View Details</a></td>";
 
-                       
+
                         ArticulationList += $"<td width='10%' style='{style_cell}'>" + $"<label for='txtMsgRecipient'><b>Message from Sender:</b></label>" + $"<div style='color: #000; border: none; width: 300px;'>" + $"{msgrecipient.Replace("<br />", " ")}" + $"</div>" + $"</td></tr>";
 
                         ArticulationList += "</tbody></table>";
 
-                        
+
                     }
                 }
             }
@@ -442,7 +443,7 @@ namespace ems_app
 
                         CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='15%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";
                     }
-                    
+
                     CriteriaPackage += $"<td width='20%' style='{style_cell}'>{(string)reader["Course2"]}</td>";
                     CriteriaPackage += $"<td width='30%' style='color:#000;text-align:center;{style_cell}'>{(string)reader["Criteria"]}</td>";
 
