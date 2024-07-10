@@ -319,7 +319,6 @@ namespace ems_app.modules.notifications
 
                     }
                 }
-
                 if (Action == "Approve")
                 {
                     rbAction_Click(rbAction, EventArgs.Empty);
@@ -330,7 +329,6 @@ namespace ems_app.modules.notifications
                     rbAction.Visible = false;
                 }
             }
-
         }
         private bool IsSisterDistrictCollege()
         {
