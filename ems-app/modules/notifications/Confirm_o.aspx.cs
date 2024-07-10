@@ -318,15 +318,16 @@ namespace ems_app.modules.notifications
                         }
 
                     }
-                }
-                if (Action == "Approve")
-                {
-                    rbAction_Click(rbAction, EventArgs.Empty);
-                    rbDeny.Visible = false;
-                }
-                else if(Action == "Deny") {
-                    rbDeny_Click(rbDeny, EventArgs.Empty);
-                    rbAction.Visible = false;
+                    if (Action == "Approve")
+                    {
+                        rbAction_Click(rbAction, EventArgs.Empty);
+                        rbDeny.Visible = false;
+                    }
+                    else if (Action == "Deny")
+                    {
+                        rbDeny_Click(rbDeny, EventArgs.Empty);
+                        rbAction.Visible = false;
+                    }
                 }
             }
         }
