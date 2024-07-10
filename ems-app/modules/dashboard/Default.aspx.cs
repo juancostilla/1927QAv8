@@ -228,11 +228,28 @@ namespace ems_app
                         {
                             var firstStage = norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"]));
                             var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-                            foreach (GridDataItem item in grid.SelectedItems)
+                            var pageSize = rgArticulationCourses.PageSize;
+                            var selectedRows = rgArticulationCourses.SelectedItems.Count;
+
+                            if (pageSize == selectedRows)
                             {
-                                if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                foreach (GridDataItem item in grid.SelectedItems)
                                 {
-                                    GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
+                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                    {
+                                        GlobalUtil.DeleteCourseArticulations(Convert.ToInt32(item["outline_id"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(RadComboBoxStageFilter.SelectedValue
+                                            ));
+                                        break;
+                                    }
+                                }
+                            } else
+                            {
+                                foreach (GridDataItem item in grid.SelectedItems)
+                                {
+                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                    {
+                                        GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
+                                    }
                                 }
                             }
 
