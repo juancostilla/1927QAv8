@@ -1,10 +1,12 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="StudentList.aspx.cs" Inherits="ems_app.modules.military.StudentList" %>
+
 <%@ Register Src="~/UserControls/UploadStudents.ascx" TagPrefix="uc1" TagName="UploadStudents" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style type="text/css">
         div.RadGrid .rgCommandCell a {
             float: right; /* Position the buttons on the right side */
         }
+
         .rgAdd {
             float: left !important;
         }
@@ -25,6 +27,7 @@
             font-size: 12px;
             width: 70px;
         }
+
         .delete-button {
             color:red !important;
         }
@@ -32,13 +35,49 @@
             display:none !important;
         }
 
+        .input-filter {
+            background-color: lightyellow !important;
+            border: none !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            height: 30px;
+            padding: 15px;
+        }
+
+        .commandItemToolbar {
+            display: flex;
+            justify-content: end;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+        }
+
+            .commandItemToolbar .RadButton_Material.rbButton {
+                margin: 5px;
+                height: 30px;
+            }
+
+        .RadGrid_Material .rgMasterTable {
+            border: none !important;
+        }
+         html div.RadAsyncUpload .ruButton.ruBrowse {
+            font-weight: 500;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2" runat="server">Student Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+    <style>
+         .table-responsive .RadGrid_Material .rgRow > td > a,.table-responsive  .RadGrid_Material .rgAltRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
+            color: #455A64 !important;
+        }
+        .RadUpload .ruInputs {
+            text-align:center !important; 
+        }
+    </style>
+    <%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
         SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],[IsValidPDFFormat]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
         <DeleteParameters>
             <asp:Parameter Name="ID" Type="Int32" />
@@ -94,117 +133,213 @@
         <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
         <asp:HiddenField ID="hfLearningMode" runat="server" Value="" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
-         <asp:HiddenField ID="hfStudentID" runat="server" />
+        <asp:HiddenField ID="hfStudentID" runat="server" />
         <div class="row text-center">
-            <h2 class="d-block w-100"><strong>Credit For Prior Learning Student Log</strong></h2>
+            <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
         <div class="row">
-            <div class="col-6" style="border: thin; border-color: lightgray; padding: 10px;">
-                    <div class="row">
-                        <div class="col-8">
-                            <p style="font-weight:bold; margin-top:5px; font-size:small"> When Uploading CPL Documents: </p>
-                                <ul style="list-style:none;padding-left:0;">
-                                    <li>File size must not exceed 4MB.</li>
-                                </ul>
-                            <p style="font-weight:bold; margin-top:5px;"> Military CPL: </p>
-                            <ul style="list-style:none;padding-left:0;">
-                                <li>The Joint Services Transcript (JST) must have a summary page.</li>
-                                <li>It is recommended to upload no more than five (5) JST(s) at the time.</li>
-                                <li>It is recommended the file be an original PDF downloaded from <a style='color:blue' href='https://jst.doded.mil/' target='_blank'>here</a> </li>
-                                <li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: Imaged JSTs may display the student’s Social Security Number and Date of Birth.</span></li>
-                                <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts these data for original JST.pdf files, but can not do so for imaged files. Please note this for student privacy purposes.</span></li>
-                            </ul>
-                            <ul style="display:none;">
-                                <li>Click on the "Select" button to upload Joint Services Transcript (JST) document(s). Then, click "Complete Upload".</li>
-                                <li style="color:red">Notice: If the JST(s) you are attempting to load is missing a Summary section, the student(s) must be manually loaded. </li>
-                                <li>To add a student manually, click "New Student". </li>
-                                <li>To edit a student's information, click on the "Edit Student" icon within the table below.</li>
-                            </ul>
-                        </div>
-<%--                         <div class="col-4">
-                             <div class="d-flex justify-content-center align-items-center m-3" >
-                                <telerik:RadButton ID="rbClear" runat="server" OnClick="rbClear_Click" Text="Clear Filter" Skin="Material" Width="160px" ToolTip="Click on this button to reset the student list. Clears selected credit recommendation."></telerik:RadButton>
-                             </div>
-                        </div>--%>
-                    </div>
-                    <div class="row">
-                        <div class="col-9">
-                            <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="Upload CPL Docs"  Font-Bold="true"
-                                 OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded" 
-                                MultipleFileSelection="Automatic" Width="530px" ToolTip="" />
-                            <p style="font-weight: bold; font-size:14px; margin-bottom:0px">Don't have CPL documentation?</p>
-                            <a id="linkNewStudent" href="../military/Student.aspx?VeteranID=0" target="_blank" style="color:black; font-size: 14px; font-weight: bold; text-decoration: underline;">Manually Add Student</a>
-                        </div>
-                        <div class="col-3">
-                                
-                        </div>
-                    </div>
-                    <div id="loadingDiv" class="loadingDiv" runat="server" style="display:none;">
+            <div class="col-3">
+            </div>
+            <div class="col-6" style="display:flex; justify-content:center; align-items:center; gap:5px;">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
+                    <ContentTemplate>
+                        <i class='fa fa-upload'></i> Upload CPL Docs 
+                    </ContentTemplate>
+                </telerik:RadButton>		   
+                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" Width="200px" ID="RadButton1" Primary="true" Text="" Target="_blank" NavigateUrl="../military/Student.aspx?VeteranID=0" >
+                    <ContentTemplate>
+                        <i class='fa fa-plus-square-o'></i> Manually Add Student 
+                    </ContentTemplate>
+                </telerik:RadLinkButton>
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
+                    <ContentTemplate>
+                        <i class='fa fa-user-plus'></i> Batch Student Upload 
+                    </ContentTemplate>
+                </telerik:RadButton>
+            </div>
+            <div class="col-3">
+            </div>
+        </div>
+        <div class="row text-center" style="padding-top:10px !important;">
+            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
+        </div>
+        <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
+            <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
+            <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
+        </div>
+							 
+        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 40px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
+			  
+            <div class="row">
+                <div class="col-12">
+                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
+                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
+                        OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
+                        MultipleFileSelection="Automatic" ToolTip="" >
+                    </telerik:RadAsyncUpload>    
+                    <div id="loadingDiv" class="loadingDiv" runat="server" style="display: none; width:340px; margin:0 auto;">
                         <img src="../../Common/images/hb.gif" height="95" width="340" />
                     </div>
-                    <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
-                        <asp:Label ID="lblUploadDisclosure" CssClass="form-control red bold" runat="server"></asp:Label>
-                        <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
-                    </div>
+                </div>
             </div>
-            <div class="col-6">
+            <div class="row">
+                <div class="col-12 d-flex justify-content-center align-items-end">
+                    <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUploadCPLDoc" OnClick="rbCloseUploadCPLDoc_Click" Text="Cancel" Width="80px"></telerik:RadButton>
+                </div>
+            </div>
+        </div>
+        <br />
+        <!-- BATCH UPLOAD -->
+        <div id="pnlUpload" runat="server" style="display:flex; margin-top: 20px; width:50%; margin:0 auto;">
+            <div class="row">
+            <div class="col-10">
+                <div runat="server">
+                    <uc1:UploadStudents runat="server" ID="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
+                </div>
+            </div>
+            <div class="col-2 d-flex justify-content-end align-items-end">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="60px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
+            </div>
+            </div>
+        </div>
+        <br />
+        <!-- BATCH UPLOAD -->
+        <div class="row" style="border-top:1px solid #c1c1c1;">
+            <div class="col-10" style="justify-content: end; align-items: center;">
+                <p style="margin-top: 20px;">Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:</p>
+            </div>
+            <div class="col-2" style="display: flex; justify-content: end; align-items: center; gap: 5px;">
+                <span>Reset Filters </span>
+                <telerik:RadButton ID="rbRefresh" runat="server" Text="" ButtonType="StandardButton" OnClick="rbRefresh_Click" CommandArgument="ProgramGoal" ToolTip="Refresh program goals">
+                    <ContentTemplate>
+                        <i class='fa fa-refresh'></i>
+                    </ContentTemplate>
+                </telerik:RadButton>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-3">
+                <div class="commandItemToolbar">
+                    <input type="text" id="txtFilterCreditRecommendation" onkeyup="filterRadGrid('rgCreditRecs','txtFilterCreditRecommendation')" placeholder="Search by Credit Recommendation..." class="input-filter" />
+                </div>
                 <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
                     <SelectParameters>
                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                     </SelectParameters>
                 </asp:SqlDataSource>
-                <ul style="list-style: none; padding-left: 0;">
-                    <li>This table identifies the most common credit recommendations found in the uploaded credit for prior learning documentation.</li>
-                </ul>
-                <telerik:RadGrid ID="rgCreditRecommendations" runat="server" CellSpacing="-1" DataSourceID="sqlCreditRecommendations" AllowFilteringByColumn="False"  AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" OnItemCommand="rgCreditRecommendations_ItemCommand" ToolTip="Ordered by Count in descending order. Click on the row to filter the student list for the selected credit recommendation." Height="300px">
-                    <ExportSettings ExportOnlyData="true" FileName="CreditRecommendations" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
-                    </ExportSettings>
-                    <GroupingSettings CaseSensitive="false" />
-                    <ClientSettings AllowColumnsReorder="false" ReorderColumnsOnClient="false" EnableRowHoverStyle="true" EnablePostBackOnRowClick="true">
-                        <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
-                        <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="150px" />
-                    </ClientSettings>
-                    <MasterTableView DataSourceID="sqlCreditRecommendations" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" >
-                        <CommandItemSettings ShowExportToExcelButton="true" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
-                        <Columns>
-                            <telerik:GridBoundColumn SortExpression="CreditRecommendation" HeaderText="Most Common Credit Recommendations" DataField="CreditRecommendation" UniqueName="CreditRecommendation" AllowFiltering="false" EnableHeaderContextMenu="false">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridTemplateColumn SortExpression="RecordCount" DataField="RecordCount" UniqueName="RecordCount" AllowFiltering="false" HeaderStyle-Width="100px">
-                                <HeaderTemplate>
-                                    <div id="divAnalysis" runat="server" style="display: inline">
-                                        Refresh
-                                    &nbsp;&nbsp;&nbsp;&nbsp;
-                                        <asp:LinkButton ID="rbClear" OnClick="rbClear_Click" runat="server" ToolTip="Clear Selected Credit Recommendation Filter"><i class="fa fa-refresh" aria-hidden="true" style="font-size: 2em;"></i></asp:LinkButton>
-                                    
-                                    </div>
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <%# Eval("RecordCount") %>
-                                </ItemTemplate>
-                            </telerik:GridTemplateColumn>
-                            <%--<telerik:GridBoundColumn SortExpression="RecordCount" HeaderStyle-Width="90px" HeaderText="Count" DataField="RecordCount" UniqueName="RecordCount" AllowFiltering="false">
-                            </telerik:GridBoundColumn>--%>
-                        </Columns>
-                    </MasterTableView>
-                </telerik:RadGrid>
-
+                <div class="table-responsive">
+                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                        </ClientSettings>
+                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" DataField="CreditRecommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' CommandName="FilterArticulations" CommandArgument="CreditRecommendation" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="commandItemToolbar">
+                    <input type="text" id="txtFilterExhibits" onkeyup="filterRadGrid('rgExhibits','txtFilterExhibits')" placeholder="Search by Industry Certifications and Military Occupations..." class="input-filter" />
+                </div>
+                <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <div class="table-responsive">
+                    <telerik:RadGrid ID="rgExhibits" runat="server" AutoGenerateColumns="false" DataSourceID="sqlExhibits" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                        </ClientSettings>
+                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="TitleLink" HeaderText="Industry Certifications and Military Occupations" DataField="Title" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="commandItemToolbar">
+                    <input type="text" id="txtFilterProgramGoals" onkeyup="filterRadGrid('rgProgramGoals','txtFilterProgramGoals')" placeholder="Search by Program Goals..." class="input-filter" />
+                </div>
+                <asp:SqlDataSource ID="sqlProgramGoals" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetProgramGoalsSummary">
+                    <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <div class="table-responsive">
+                    <telerik:RadGrid ID="rgProgramGoals" runat="server" AutoGenerateColumns="false" DataSourceID="sqlProgramGoals" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                        </ClientSettings>
+                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="GoalDescription" UniqueName="GoalDescription" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="programGoalLink" HeaderText="Program Goal" DataField="GoalDescription" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="GoalDescription">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Program Goal' CommandName="FilterArticulations" CommandArgument="ProgramGoal" ID="lnkProgramGoal" Text='<%# DataBinder.Eval(Container, "DataItem.GoalDescription") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="Count" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="Filter : " EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="commandItemToolbar">
+                    <input type="text" id="txtFilterTransferDestinations" onkeyup="filterRadGrid('rgTransferDestinations','txtFilterTransferDestinations')" placeholder="Search by Transfer Destination..." class="input-filter" />
+                </div>
+                <asp:SqlDataSource ID="sqlTransferDestinations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranTransferDestinationSummary" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <div class="table-responsive">
+                    <telerik:RadGrid ID="rgTransferDestinations" runat="server" AutoGenerateColumns="false" DataSourceID="sqlTransferDestinations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="300px" AllowSorting="True">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                        </ClientSettings>
+                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="TransferDestination" UniqueName="TransferDestination" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="TransferDestinationLink" HeaderText="Transfer Destination" DataField="TransferDestination" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="TransferDestination">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by TransferDestination' CommandName="FilterArticulations" CommandArgument="TransferDestination" ID="lnkTransferDestination" Text='<%# DataBinder.Eval(Container, "DataItem.TransferDestination") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="Count" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <telerik:RadAutoCompleteBox ID="racbSelectedTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
+                </div>
             </div>
         </div>
-        <!-- BATCH UPLOAD -->
-        <div class="row" style="margin-top:20px; padding-left:15px !important;">
-            <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUpload" Text="Batch Student Upload" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button."></telerik:RadButton>
-        </div>
-        <div class="row">
-            <div ID="pnlUpload" runat="server">
-                <uc1:UploadStudents runat="server" id="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
-            </div>
-        </div>
-        <div class="row" style="display:flex;justify-content:end;">
-            <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="60px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
-        </div>
-        <br />
-        <!-- BATCH UPLOAD -->
-        <div class="row" style="margin-top:20px; padding-left:15px !important;">
+        <div class="row" style="margin-top: 20px; padding-left: 15px !important;">
             <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbScanJST" Visible="false" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
         </div>
         <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
@@ -229,37 +364,43 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Counselor" runat="server" Value="" />
         <asp:HiddenField ID="_Student" runat="server" Value="" />
         <asp:HiddenField ID="_Transcribed" runat="server" Value="" />
+        <asp:HiddenField ID="_ProgramGoals" runat="server" Value="" />
+        <asp:HiddenField ID="_TransferDestination" runat="server" Value="" />
+        <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
             SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting">
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
-             <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                    <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue ="" ConvertEmptyStringToNull="true" />
-                    <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0"/>
-                    <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                    <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                    <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                     <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                </SelectParameters>
-                <InsertParameters>
-                    <asp:Parameter Name="CampaignID" Type="Int32" />
-                    <asp:Parameter Name="StudentID" Type="String" />
-                    <asp:Parameter Name="FirstName" Type="String" />
-                    <asp:Parameter Name="LastName" Type="String" />
-                    <asp:Parameter Name="BirthDate" Type="DateTime" />
-                    <asp:Parameter Name="Rank" Type="String" />
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                    <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
-                    <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
-                    <asp:Parameter Name="CPLDoc" Type="Int32" />
-                </InsertParameters>
+            <SelectParameters>
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0" />
+                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_TransferDestination" ControlID="_TransferDestination" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_ProgramGoal" ControlID="_ProgramGoals" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:ControlParameter Name="_Exhibit" ControlID="_Exhibit" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+            </SelectParameters>
+            <InsertParameters>
+                <asp:Parameter Name="CampaignID" Type="Int32" />
+                <asp:Parameter Name="StudentID" Type="String" />
+                <asp:Parameter Name="FirstName" Type="String" />
+                <asp:Parameter Name="LastName" Type="String" />
+                <asp:Parameter Name="BirthDate" Type="DateTime" />
+                <asp:Parameter Name="Rank" Type="String" />
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
+                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
+                <asp:Parameter Name="CPLDoc" Type="Int32" />
+            </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom:5px !important;">
             <telerik:RadLabel ID="rlIntro" runat="server"  Width="250px" Text="Current view is displaying filter(s)">
@@ -576,5 +717,39 @@ SA:  Standarized Assessment	" >
             var wnd = $find("<%= modalConfirm.ClientID %>");
             wnd.close();
         }
+        function filterRadGrid(radGridId, inputId) {
+            var input, filter, table, tr, td, txtValue;
+            input = document.getElementById(inputId);
+            filter = input.value.toUpperCase();
+            table = document.getElementById(radGridId);
+            tr = table.getElementsByTagName("tr");
+
+            for (var i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            tr[i].style.display = "";
+                            break;
+                        } else {
+                            tr[i].style.display = "none";
+                        }
+                    }
+                }
+            }
+        }
+        function onClientItemsRequesting(sender, eventArgs) {
+            eventArgs.set_cancel(true);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            // Find the element with the classes 'ruButton' and 'ruBrowse'
+            var uploadButton = document.querySelector('.ruButton.ruBrowse');
+
+            if (uploadButton) {
+                // Append the FontAwesome icon to the inner HTML of the button
+                uploadButton.innerHTML = `<i class='fa fa-upload'></i>&nbsp;  ${uploadButton.innerHTML}`;
+            }
+        });
     </script>
 </asp:Content>

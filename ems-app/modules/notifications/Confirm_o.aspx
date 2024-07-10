@@ -122,7 +122,7 @@
                 width: 100%;
             }
 
-        
+
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
             }
@@ -137,8 +137,8 @@
 
             .section-to-print_matrix {
                 position: absolute;
-                left: 700px;
-                top: 80px;
+                left: 120px;
+                top: 70px;
                 width: 100%;
             }
 
@@ -212,24 +212,26 @@
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
-                <div class="section-to-print-title" style="width: 800px; margin-top: 30px">
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 12px;">Articulate:</label>
-                    <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 250px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 12px;">with</label>
-                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 400px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
+                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
+                    <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 425px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 20px;">with</label>
+                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 430px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
 
                 </div>
             </div>
 
-            <div class="col-2">
+            <div class="col">
                 <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                     SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
                     <SelectParameters>
                         <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
                     </SelectParameters>
                 </asp:SqlDataSource>
+            </div>
 
-                <div style="border: none; border-width: 0px; margin-top: 0px; margin-right: 5px; width: 180px; display: flex;">
+            <div class="col-5">
+                <div style="border: none; border-width: 0px; margin-top: 0px; margin-right: 5px;margin-left: 5px; width: 180px; display: flex;position:relative;">
                     <div class="section-to-print_matrix">
                         <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
                             <ItemTemplate>
@@ -241,11 +243,7 @@
                         </asp:Repeater>
                     </div>
                 </div>
-
-            </div>
-
-            <div class="col">
-                <div style="text-align: right; margin-top: 20px; margin-right: 0px">
+                <div style="text-align: right; margin-top: -60px; margin-right: 25px">
                     <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
@@ -255,7 +253,7 @@
 
         </div>
 
-        <div class="row" style="margin-bottom: 50px; height: 10px">
+        <div class="row" style="margin-bottom: 50px; height: 50px">
             <div class="col-12">
                 <span class="section-to-print-title2">The Articulation between course 
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
