@@ -200,6 +200,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             CurrentVeteran.JSTLastPage = 0;
                             CurrentVeteran.EducationFirstPage = 0;
                             CurrentVeteran.EducationLastPage = 0;
+                            CurrentVeteran.EducationIsBlank = false;
                             break;
                         
                         case "Military Courses":
@@ -220,8 +221,9 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             if (CurrentVeteran.EducationFirstPage == 0 && summaryStarted)
                                 CurrentVeteran.EducationFirstPage = pageNumber;     // only set the start page number once
                             summaryEnded = true;
-                            //SummaryLines.Add(SummaryLine);
-                            //CurrentVeterans.Add(CurrentVeteran);    // add after birthdate found in summary
+                            break;
+                        case "NO COURSE INFORMATION FOUND FOR SSN:":
+                            CurrentVeteran.EducationIsBlank = true;
                             break;
                         case "JOINT SERVICES TRANSCRIPT (JST) CORRECTION/UPDATE":
                             CurrentVeteran.EducationLastPage = pageNumber - 1;  //may occur after education pages
@@ -355,7 +357,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 }
             }
 
-            if (CurrentVeteran.EducationLastPage == 0)
+            if (CurrentVeteran.EducationLastPage == 0 && CurrentVeteran.EducationFirstPage > 0)
                 CurrentVeteran.EducationLastPage = pageNumber;
 
             if (CurrentVeteran.JSTLastPage == 0)
