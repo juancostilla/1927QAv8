@@ -177,13 +177,13 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.WebControls.HiddenField hfAceExhibitID;
 
         /// <summary>
-        /// hfCreateArticulation control.
+        /// hfCourseType control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfCreateArticulation;
+        protected global::System.Web.UI.WebControls.HiddenField hfCourseType;
 
         /// <summary>
         /// pnlCriteriaPackage control.
