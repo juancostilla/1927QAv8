@@ -133,7 +133,8 @@
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
-                
+                <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
+
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
                         <div class="col-12">
@@ -155,7 +156,7 @@
                             <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                                    <asp:Parameter Name="CourseType" DbType="Int32" DefaultValue="1" />
+                                    <asp:ControlParameter ControlID="hfCourseType" PropertyName="Value" Name="CourseType" Type="Int32" />
                                     <asp:Parameter Name="All" DbType="Int32" DefaultValue="1" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
