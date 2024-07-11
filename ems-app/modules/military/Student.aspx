@@ -1088,7 +1088,7 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px">
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%"  >
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
