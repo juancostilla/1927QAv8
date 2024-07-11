@@ -368,6 +368,7 @@ namespace ems_app.modules.popups
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", userID);
             cmd.Parameters.AddWithValue("RoleID", roleID);
+            cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
             conn.Close();
         }

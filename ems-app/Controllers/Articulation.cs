@@ -117,7 +117,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static int sp_CreateArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, int stage_id, int last_submitted_by, bool auto_created )
+        public static int sp_CreateArticulation(int package_id, int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id, int criteria_id, string credit_recommendation, int stage_id, int last_submitted_by, bool auto_created, int combinedcourse)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -146,6 +146,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("StageID", stage_id));
                     cmd.Parameters.Add(new SqlParameter("LastSubmmitedBy", last_submitted_by));
                     cmd.Parameters.Add(new SqlParameter("AutoCreated", auto_created));
+                    cmd.Parameters.AddWithValue("@CombinedCourse", combinedcourse);
                     cmd.Parameters.Add("@Id", SqlDbType.Int);
                     cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
                     cmd.ExecuteNonQuery();
@@ -351,7 +352,7 @@ namespace ems_app.Controllers
             return exists;
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id, int user_id, int role_id)
+        public static void AutoAdoptCriteriaPackage(int package_id, int user_id, int role_id, int CombinedCourse)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -360,6 +361,7 @@ namespace ems_app.Controllers
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", user_id);
             cmd.Parameters.AddWithValue("RoleID", role_id);
+            cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -376,12 +378,12 @@ namespace ems_app.Controllers
                 {
                     package_id = Criteria.AddCriteriaPackage(outline_id.ToString(), criteria, user_id);
                     criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id,criteria, 1, user_id);
-                    articulation_id = sp_CreateArticulation(package_id, outline_id, ace_id, team_revd, title, evaluator_notes, faculty_notes, ao_notes, "", ace_type, user_id, college_id, false, source_id, false, exhibit_id, criteria_id, criteria, stage_id, user_id, false );
+                    articulation_id = sp_CreateArticulation(package_id, outline_id, ace_id, team_revd, title, evaluator_notes, faculty_notes, ao_notes, "", ace_type, user_id, college_id, false, source_id, false, exhibit_id, criteria_id, criteria, stage_id, user_id, false, 0);
                     Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, user_id, criteria_package_id);
                 }
                 if (package_id != 0)
                 {
-                    AutoAdoptCriteriaPackage(package_id, user_id, role_id);
+                    AutoAdoptCriteriaPackage(package_id, user_id, role_id, 0);
                 }
             }
             return articulation_id;
