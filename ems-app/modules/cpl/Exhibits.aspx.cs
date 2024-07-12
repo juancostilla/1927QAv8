@@ -27,6 +27,9 @@ namespace ems_app.modules.cpl
         byte[] fileData;
         string fileName;
         NORCODataContext db = new NORCODataContext();
+        private bool _readOnly = false;
+        private bool _readOnlyOtherCollege = false;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -49,9 +52,11 @@ namespace ems_app.modules.cpl
                     {
                         if (Request["ReadOnly"] == "True")
                         {
+                            _readOnly = true;
                             showReadOnly();
                             if (hfCollegeID.Value != hfExhibitCollegeID.Value)
                             {
+                                _readOnlyOtherCollege = true;
                                 rcbCollaborative.Enabled = false;
                                 rtCollaborativeNotes.Enabled = false;
                                 rcbCPLType.Enabled = false;
@@ -88,6 +93,8 @@ namespace ems_app.modules.cpl
                     }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
+                        _readOnly = false;
+                        _readOnlyOtherCollege = false;
                         ShowSuperUser();
                     }
                 }
@@ -1064,9 +1071,13 @@ namespace ems_app.modules.cpl
                 RadDropDownList ddAction = e.Item.FindControl("ddlAction") as RadDropDownList;
                 lbView.Visible = false;
                 ddAction.Visible = true;
-                if (dataBoundItem["ID"].Text != "0")
+                if (dataBoundItem["ID"].Text != "0" || _readOnly)
                 {
-                    lbView.Visible = true;
+                    // #1372 - if the page is read-only, users should not be allowed to create articulations.  If they are from another college, they should also not be able to view the articulation details.
+                    if (!_readOnlyOtherCollege)
+                    {
+                        lbView.Visible = true;
+                    }
                     ddAction.Visible = false;
                 }
             }
