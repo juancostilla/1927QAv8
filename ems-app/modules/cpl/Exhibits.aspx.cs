@@ -28,6 +28,7 @@ namespace ems_app.modules.cpl
         string fileName;
         NORCODataContext db = new NORCODataContext();
         private bool _readOnly = false;
+        private bool _readOnlyOverride = false;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -92,6 +93,7 @@ namespace ems_app.modules.cpl
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
                         _readOnly = false;
+                        _readOnlyOverride = true;
                         ShowSuperUser();
                     }
                 }
@@ -1054,15 +1056,15 @@ namespace ems_app.modules.cpl
                 ddAction.Visible = true;
 
                 // #1372 - if the page is read-only, users should not be allowed to create articulations. They should also not be able to view articulation details if the articulation is from another college.
-                bool disableView = false;
-                int rowCollegeID = (int)dataBoundItem.GetDataKeyValue("CollegeID");
-                if (rowCollegeID != int.Parse(hfCollegeID.Value) && _readOnly)
+                bool readOnlyRow = false;
+                int.TryParse(dataBoundItem.GetDataKeyValue("CollegeID").ToString(), out int rowCollegeID);
+                if (rowCollegeID != int.Parse(hfCollegeID.Value) && !_readOnlyOverride)
                 {
-                    disableView = true;
+                    readOnlyRow = true;
                 }
-                if (dataBoundItem["ID"].Text != "0" || _readOnly)
+                if (dataBoundItem["ID"].Text != "0" || _readOnly || readOnlyRow)
                 {
-                    if (!disableView)
+                    if (!readOnlyRow)
                     {
                         lbView.Visible = true;
                     }
