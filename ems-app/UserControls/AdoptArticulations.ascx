@@ -24,14 +24,13 @@
 <asp:HiddenField ID="hfBySubjectCourseCIDNumber" runat="server" ClientIDMode="Static" />
 
 <telerik:RadWindowManager ID="RadWindowManagerAdopt" EnableViewState="false" runat="server"></telerik:RadWindowManager>
-<uc:DisplayMessages id="DisplayMessagesControl" runat="server"></uc:DisplayMessages>
+<uc:DisplayMessages ID="DisplayMessagesControl" runat="server"></uc:DisplayMessages>
 <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s where s.college_id = @CollegeID order by s.subject">
     <SelectParameters>
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlAllSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s  order by s.subject">
-</asp:SqlDataSource>
+<asp:SqlDataSource ID="sqlAllSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s  order by s.subject"></asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlOtherCollegeArticulations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationsToAdopt" SelectCommandType="StoredProcedure">
     <SelectParameters>
         <asp:Parameter Name="CollegeID" Type="Int32" />
@@ -51,47 +50,55 @@
 <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct r.RoleName from Stages s left outer join ROLES  r on s.RoleId = r.RoleID"></asp:SqlDataSource>
 <div class="row">
     <div class="col-sm-6">
-        <telerik:RadCheckBox ID="rchkExcludeAdopted" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" Exclude existing articulations" OnCheckedChanged="rchkExcludeAdopted_CheckedChanged"></telerik:RadCheckBox>
-        <telerik:RadCheckBox ID="rchkExcludeDenied" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" Exclude denied articulations" OnCheckedChanged="rchkExcludeDenied_CheckedChanged"></telerik:RadCheckBox>
-        <telerik:RadCheckBox ID="rchkOnlyImplemented" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" Only Approved Articulations" OnCheckedChanged="rchkOnlyImplemented_CheckedChanged" Checked="true"></telerik:RadCheckBox>
-        <telerik:RadCheckBox ID="rchkSubjectCourseCIDNumber" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" By CID Number" OnCheckedChanged="rchkSubjectCourseCIDNumber_CheckedChanged"></telerik:RadCheckBox>
+        <telerik:RadCheckBox ID="rchkExcludeAdopted" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Exclude existing articulations" OnCheckedChanged="rchkExcludeAdopted_CheckedChanged"></telerik:RadCheckBox>
+        <telerik:RadCheckBox ID="rchkExcludeDenied" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Exclude denied articulations" OnCheckedChanged="rchkExcludeDenied_CheckedChanged"></telerik:RadCheckBox>
+        <telerik:RadCheckBox ID="rchkOnlyImplemented" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Only Approved Articulations" OnCheckedChanged="rchkOnlyImplemented_CheckedChanged" Checked="true"></telerik:RadCheckBox>
+        <telerik:RadCheckBox ID="rchkSubjectCourseCIDNumber" AutoPostBack="true" runat="server" CausesValidation="false" Text=" By CID Number" OnCheckedChanged="rchkSubjectCourseCIDNumber_CheckedChanged"></telerik:RadCheckBox>
     </div>
     <div class="col-sm-6">
         <div class="AdoptLegend">
-            <div class="AdoptLegendColorBox LightBlue"></div> <div class="AdoptLegendText">&nbsp;Articulation(s) already exists </div>
-            <div class="AdoptLegendColorBox LightGreen"></div><div class="AdoptLegendText">&nbsp;Articulation(s) ready to adopt</div>
-            <div class="AdoptLegendColorBox LightPink"></div><div class="AdoptLegendText">&nbsp;Denied Articulation(s)</div>
+            <div class="AdoptLegendColorBox LightBlue"></div>
+            <div class="AdoptLegendText">&nbsp;Articulation(s) already exists </div>
+            <div class="AdoptLegendColorBox LightGreen"></div>
+            <div class="AdoptLegendText">&nbsp;Articulation(s) ready to adopt</div>
+            <div class="AdoptLegendColorBox LightPink"></div>
+            <div class="AdoptLegendText">&nbsp;Denied Articulation(s)</div>
         </div>
     </div>
 </div>
 
-<div style="clear:both;"></div>
+<div style="clear: both;"></div>
 <telerik:RadWindowManager ID="RadWindowManagerAdp" EnableViewState="false" runat="server" OnClientClose="closeRadWindow"></telerik:RadWindowManager>
-<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges." Height="620px" >
+<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges." Height="620px">
     <GroupingSettings CaseSensitive="false" />
     <ClientSettings AllowColumnsReorder="true">
         <Selecting AllowRowSelect="True" EnableDragToSelectRows="true" />
         <ClientEvents OnRowContextMenu="GridRowClickEventHandler" OnFilterMenuShowing="FilteringMenu" />
         <Scrolling AllowScroll="true" UseStaticHeaders="true" />
     </ClientSettings>
-    <MasterTableView Name="ParentGrid" DataKeyNames="AceID,TeamRevd" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Top" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" >
+    <MasterTableView Name="ParentGrid" DataKeyNames="AceID,TeamRevd" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Top" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC">
         <CommandItemTemplate>
             <div class="commandItems">
                 <telerik:RadButton runat="server" ID="btnAddOccupation" ToolTip="Check to adopt selected articulations." CommandName="Adopt" Text=" Adopt selected articulations" ButtonType="LinkButton">
                     <ContentTemplate>
-                        <i class="fa fa-clone"></i> Adopt selected articulations
+                        <i class="fa fa-clone"></i>Adopt selected articulations
                     </ContentTemplate>
                 </telerik:RadButton>
                 <telerik:RadButton runat="server" ID="btnView" ToolTip="Check to view selected articulation." CommandName="View" Text=" View selected articulations" ButtonType="LinkButton">
                     <ContentTemplate>
-                        <i class="fa fa-eye"></i> View selected articulation
+                        <i class="fa fa-eye"></i>View selected articulation
                     </ContentTemplate>
                 </telerik:RadButton>
                 <telerik:RadButton runat="server" ID="btnDocuments" ToolTip="Check to view selected articulation documents." CommandName="ViewDocuments" Text=" View selected articulation Documents" ButtonType="LinkButton" Visible="false">
                     <ContentTemplate>
-                        <i class="fa fa-file-text"></i> View selected articulation Documents
+                        <i class="fa fa-file-text"></i>View selected articulation Documents
                     </ContentTemplate>
-                </telerik:RadButton>                
+                </telerik:RadButton>
+                <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                    <ContentTemplate>
+                        <i class='fa fa-refresh'></i>CLEAR FILTERS
+                    </ContentTemplate>
+                </telerik:RadButton>
             </div>
         </CommandItemTemplate>
         <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
@@ -109,7 +116,8 @@
             <telerik:GridTemplateColumn AllowFiltering="false" HeaderStyle-Width="30px">
                 <ItemTemplate>
                     <div class="d-flex align-items-center gap-3">
-                    <div class="mr-2"><asp:Label runat="server" ID="lblLegend" Width="16px" Height="16px"></asp:Label></div>                  
+                        <div class="mr-2">
+                            <asp:Label runat="server" ID="lblLegend" Width="16px" Height="16px"></asp:Label></div>
                     </div>
                 </ItemTemplate>
             </telerik:GridTemplateColumn>
@@ -149,7 +157,7 @@
                     </telerik:RadScriptBlock>
                 </FilterTemplate>
             </telerik:GridDropDownColumn>
-<%--            <telerik:GridDropDownColumn DataSourceID="sqlAllSubjects" ListTextField="subject" ListValueField="subject" UniqueName="subject_filter" SortExpression="subject" HeaderText="Subject" DataField="subject" AllowFiltering="false" ItemStyle-Font-Bold="true" ItemStyle-Font-Size="15px" HeaderStyle-Width="50px" HeaderStyle-Font-Bold="true">
+            <%--            <telerik:GridDropDownColumn DataSourceID="sqlAllSubjects" ListTextField="subject" ListValueField="subject" UniqueName="subject_filter" SortExpression="subject" HeaderText="Subject" DataField="subject" AllowFiltering="false" ItemStyle-Font-Bold="true" ItemStyle-Font-Size="15px" HeaderStyle-Width="50px" HeaderStyle-Font-Bold="true">
                 <FilterTemplate>
                     <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlAllSubjects" DataTextField="subject" DropDownAutoWidth="Enabled"
                         DataValueField="subject" MaxHeight="200px" Width="70px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("subject").CurrentFilterValue %>'
@@ -193,7 +201,7 @@
 
             <telerik:GridBoundColumn SortExpression="SelectedCriteria" HeaderText="Credit Recommendation" DataField="SelectedCriteria" UniqueName="SelectedCriteria" AllowFiltering="false" ReadOnly="true" ItemStyle-Font-Bold="true" HeaderStyle-Font-Bold="true" HeaderStyle-Width="200px" Display="false">
             </telerik:GridBoundColumn>
-            <telerik:GridDateTimeColumn DataField="LastSubmittedOn" DataType="System.DateTime" FilterControlAltText="Filter LastSubmittedOn column" HeaderText="Submitted" SortExpression="LastSubmittedOn" UniqueName="LastSubmittedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px"  HeaderStyle-Font-Bold="true" ShowFilterIcon="true" CurrentFilterFunction="EqualTo" EnableTimeIndependentFiltering="true">
+            <telerik:GridDateTimeColumn DataField="LastSubmittedOn" DataType="System.DateTime" FilterControlAltText="Filter LastSubmittedOn column" HeaderText="Submitted" SortExpression="LastSubmittedOn" UniqueName="LastSubmittedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" ShowFilterIcon="true" CurrentFilterFunction="EqualTo" EnableTimeIndependentFiltering="true">
                 <ItemStyle HorizontalAlign="Center" />
             </telerik:GridDateTimeColumn>
             <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
@@ -221,8 +229,8 @@
         </Columns>
     </MasterTableView>
 </telerik:RadGrid>
- 
-<input type="hidden" id="hvOutlineID" name="hvOutlineID" runat="server"  />
+
+<input type="hidden" id="hvOutlineID" name="hvOutlineID" runat="server" />
 <input type="hidden" id="hvID" name="hvID" runat="server" />
 <input type="hidden" id="hvArticulationID" name="hvArticulationID" runat="server" />
 <input type="hidden" id="hvArticulationType" name="hvArticulationType" runat="server" />

@@ -8,7 +8,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:SqlDataSource ID="sqlPrograms" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select program_id, status, archive_info, REPLACE (program, '&','and') as program, description, degree_id, division_id, core_units, elect_units, tot_units, approv_date, IssuedFormID, reqelec_text, reqelec_units, semester, comments, implementation_date, college_id, effective_start_date, effective_end_date, author_user_id, division_user_id, department_user_id, ProgramCoursesText, department_id, ( select isnull(count(pc.outline_id),0) from Articulation ac left outer join tblProgramCourses pc on pc.outline_id = ac.outline_id where ac.Articulate = 1 and pc.program_id = pif.program_id and ac.ArticulationType = 1 group by pc.program_id  ) 'Courses', ( select isnull(count(pc.outline_id),0) from Articulation ac left outer join tblProgramCourses pc on pc.outline_id = ac.outline_id where ac.Articulate = 1 and pc.program_id = pif.program_id and ac.ArticulationType = 2 group by pc.program_id  ) 'Occupations' , ( select count(*) from tblProgramCourses where program_id = pif.program_id and outline_id <> 0 and required in (1,2)) as 'CollegeCourses' from Program_IssuedForm pif where status = 0 and [college_id] = @CollegeID order by program, cast(pif.description as varchar(5))">
         <SelectParameters>
-            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" type="Int32" />
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
@@ -47,9 +47,14 @@
                         <telerik:RadButton runat="server" ID="btnRequirements" ToolTip="Edit Program Requirements." CommandName="EditRequirements" Text="Edit Program Requirements" ButtonType="LinkButton">
                             <Icon PrimaryIconCssClass="rbOk"></Icon>
                         </telerik:RadButton>
-                        <telerik:RadButton ID="rbExport" runat="server" Text="Export" CommandName="ExportToExcel" ToolTip="Export Programs of Study" >
+                        <telerik:RadButton ID="rbExport" runat="server" Text="Export" CommandName="ExportToExcel" ToolTip="Export Programs of Study">
                             <ContentTemplate>
-                                <i class="fa fa-file-excel-o"></i> Export to Excel
+                                <i class="fa fa-file-excel-o"></i>Export to Excel
+                            </ContentTemplate>
+                        </telerik:RadButton>
+                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                            <ContentTemplate>
+                                <i class='fa fa-refresh'></i>CLEAR FILTERS
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
@@ -59,7 +64,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="program" FilterControlAltText="Filter program column" HeaderText="Program Name" SortExpression="program" UniqueName="program" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="250px">
                     </telerik:GridBoundColumn>
-                    
+
                     <telerik:GridBoundColumn DataField="Courses" FilterControlAltText="Filter Courses column" HeaderText="Articulated ACE Courses" SortExpression="Courses" UniqueName="Courses" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Courses">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="Occupations" FilterControlAltText="Filter Occupations column" HeaderText="Articulated ACE Occupations" SortExpression="Occupations" UniqueName="Occupations" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Occupations">
@@ -68,7 +73,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="Description" FilterControlAltText="Filter Description column" HeaderText="Acad Prog ID" SortExpression="Description" UniqueName="Description" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDateTimeColumn DataField="approv_date" DataType="System.DateTime" FilterControlAltText="Filter approv_date column" HeaderText="Date Approved" SortExpression="approv_date" UniqueName="approv_date" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" >
+                    <telerik:GridDateTimeColumn DataField="approv_date" DataType="System.DateTime" FilterControlAltText="Filter approv_date column" HeaderText="Date Approved" SortExpression="approv_date" UniqueName="approv_date" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center">
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
                     <telerik:GridDateTimeColumn DataField="effective_start_date" DataType="System.DateTime" FilterControlAltText="Filter effective_start_date column" HeaderText="Start Date" SortExpression="effective_start_date" UniqueName="effective_start_date" DataFormatString="{0:MM/dd/yyyy}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
@@ -83,17 +88,16 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">  
-    function closeRadWindow()  
-    {  
-        $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();   
-    }
-    </script> 
-    <script type="text/javascript">
-    function onRequestStart(sender, args) {
-        if (args.get_eventTarget().indexOf("rbExport") >= 0) {
-            args.set_enableAjax(false);
-            document.forms[0].target = "_blank";
+        function closeRadWindow() {
+            $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
-    }
-</script>
+    </script>
+    <script type="text/javascript">
+        function onRequestStart(sender, args) {
+            if (args.get_eventTarget().indexOf("rbExport") >= 0) {
+                args.set_enableAjax(false);
+                document.forms[0].target = "_blank";
+            }
+        }
+    </script>
 </asp:Content>

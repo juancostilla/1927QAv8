@@ -152,6 +152,10 @@ namespace ems_app.UserControls
                 {
                     ExecuteCommands(e.CommandName);
                 }
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
+                }
             }
             catch (Exception ex)
             {
@@ -451,6 +455,14 @@ namespace ems_app.UserControls
                 hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                 hpAceID.Text = item["AceID"].Text;
             }
+        }
+
+        private void ClearAllFilters()
+        {
+            rgOtherCollegeArticulations.MasterTableView.SortExpressions.Clear();
+            rgOtherCollegeArticulations.DataBind();
+            rgOtherCollegeArticulations.MasterTableView.ClearSelectedItems();
+
         }
 
     }
