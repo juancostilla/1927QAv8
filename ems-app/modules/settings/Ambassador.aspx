@@ -276,7 +276,7 @@
                                     <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
-			                <div class="row">
+                            <div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>VPSS</label>
                                 </div>
@@ -333,20 +333,21 @@
                                 Allow Faculty Notification where Faculty of sister college gets notified
                             </p>
                         </asp:Panel>
-                        
-                            <div style="display:none;">
-                                <p>
-                            <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
-                            Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.</p>
-                            </div>
-                        
+
+                        <div style="display: none;">
+                            <p>
+                                <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
+                                Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.
+                            </p>
+                        </div>
+
                         <p>
                         <p>
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotifTriggered" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNotiTrig_CheckedChanged" />
                             Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
-                            <p style="display:none;">
+                            <p style="display: none;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
@@ -360,7 +361,7 @@
                         </telerik:RadNotification>
 
 
-                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" OnItemDataBound="rgWorkflow_ItemDataBound">
+                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" OnItemDataBound="rgWorkflow_ItemDataBound" OnItemCommand="rgWorkflow_ItemCommand">
                             <GroupingSettings CaseSensitive="false" />
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
@@ -372,6 +373,15 @@
                                     <p>No records to display</p>
                                 </NoRecordsTemplate>
                                 <BatchEditingSettings EditType="Cell" />
+                                <CommandItemTemplate>
+                                    <div class="commandItems">
+                                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                                            <ContentTemplate>
+                                                <i class='fa fa-refresh'></i>CLEAR FILTERS
+                                            </ContentTemplate>
+                                        </telerik:RadButton>
+                                    </div>
+                                </CommandItemTemplate>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                                     </telerik:GridBoundColumn>
@@ -417,7 +427,7 @@
                                             Catalog Description 
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblCatalogDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblCatalogDescription_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -431,7 +441,7 @@
                                         <div class="col-12">
                                             <uc:CourseEdit runat="server" ID="ucCourseEdit"></uc:CourseEdit>
                                         </div>
-                                        <div  style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCourses" OnFileUploaded="ducCourses_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -453,7 +463,7 @@
                                             Course Student Learning Outcomes
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblStudentLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblStudentLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -493,7 +503,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducSLOs" OnFileUploaded="ducSLOs_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -564,7 +574,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCrossListed" OnFileUploaded="ducCrossListed_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -822,7 +832,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducExistingArticulations" OnFileUploaded="ducExistingArticulations_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -844,7 +854,7 @@
                                             Program Description
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblProgramDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblProgramDescription_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -884,7 +894,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducPrograms" OnFileUploaded="ducPrograms_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -902,7 +912,7 @@
                                             Program Learning Outcomes (Optional)
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-	                                        <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -956,7 +966,7 @@
             </telerik:RadWizardStep>
 
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
-  <%--              <p>MAP Cohort 2022 registration form completed.</p>
+                <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
             </telerik:RadWizardStep>
         </WizardSteps>

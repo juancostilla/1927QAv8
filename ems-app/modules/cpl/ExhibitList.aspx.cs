@@ -79,6 +79,10 @@ namespace ems_app.modules.cpl
                         }
                     }
                 }
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
+                }
                 //if (e.CommandName == RadGrid.ExpandCollapseCommandName)
                 //{
                 //    ExhibitArticulations uc = (ExhibitArticulations)((GridDataItem)e.Item).ChildItem.FindControl("ExhibitArticulations");
@@ -444,5 +448,12 @@ namespace ems_app.modules.cpl
             ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&isReadOnly=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
         }
 
+        private void ClearAllFilters()
+        {
+            rgCPLExhibits.MasterTableView.SortExpressions.Clear();
+            rgCPLExhibits.DataBind();
+            rgCPLExhibits.MasterTableView.ClearSelectedItems();
+
+        }
     }
 }

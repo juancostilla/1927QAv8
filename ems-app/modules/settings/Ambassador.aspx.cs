@@ -864,7 +864,7 @@ namespace ems_app.modules.settings
             {
                 return false;
             }
-            for(int i = 0; i < headerColumnNames.Length; i++)
+            for (int i = 0; i < headerColumnNames.Length; i++)
             {
                 if (headerCells[i].ToLower() != headerColumnNames[i].ToLower())
                 {
@@ -973,7 +973,7 @@ namespace ems_app.modules.settings
 
         }
 
-         protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
+        protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
         {
             try
             {
@@ -1006,7 +1006,8 @@ namespace ems_app.modules.settings
                 if (chkSharedCurriculum.Checked)
                 {
                     sql = "UPDATE LookupColleges SET SharedCurriculum = @SharedCurriculum WHERE CollegeID = @CollegeId";
-                } else
+                }
+                else
                 {
                     sql = "UPDATE LookupColleges SET SharedCurriculum = 0, AllowFacultyNotifications = 0, AutoAdoptArticulations = 0, AutoApproveByMajority = 0 WHERE CollegeID = @CollegeId";
                 }
@@ -1050,7 +1051,7 @@ namespace ems_app.modules.settings
             }
         }
 
-  
+
 
         private void InitializeChkEmailNotifTrigger()
         {
@@ -1167,7 +1168,7 @@ namespace ems_app.modules.settings
             RadComboBox Combo = o as RadComboBox;
             RadComboBox coursesCombo = editedItem["CourseName"].FindControl("rcbCourses") as RadComboBox;
 
-            coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),e.Value);
+            coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), e.Value);
             coursesCombo.DataBind();
         }
         protected DataTable LoadCourses(string CollegeID, string AreaCreditTypeID)
@@ -1201,7 +1202,7 @@ namespace ems_app.modules.settings
                 {
                     RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
                     RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
-                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),areaCombo.SelectedValue);
+                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
                     coursesCombo.DataBind();
                 }
                 else
@@ -1287,7 +1288,7 @@ namespace ems_app.modules.settings
             {
                 const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMil";
 
-                using (var cmd = new SqlCommand() { Connection = connection, CommandType=CommandType.StoredProcedure, CommandText = spStatement })
+                using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = spStatement })
                 {
                     cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
                     cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
@@ -1305,7 +1306,14 @@ namespace ems_app.modules.settings
                     }
                 }
             }
-        
+
+        }
+        protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
+        {
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
         }
         protected void rgWorkflow_ItemDataBound(object sender, GridItemEventArgs e)
         {
@@ -1318,6 +1326,13 @@ namespace ems_app.modules.settings
             }
         }
 
+        private void ClearAllFilters()
+        {
+            rgWorkflow.MasterTableView.SortExpressions.Clear();
+            rgWorkflow.DataBind();
+            rgWorkflow.MasterTableView.ClearSelectedItems();
+        }
+
         class CreditRecommendation
         {
 
@@ -1327,7 +1342,7 @@ namespace ems_app.modules.settings
                 string parte1 = partes[0];
                 string parte2 = partes[1];
                 string parte3 = partes[2];
-            return parte1 + "<b><a href='" + urlhr + "'>"+ parte2 + "</a></b>" + parte3;
+                return parte1 + "<b><a href='" + urlhr + "'>" + parte2 + "</a></b>" + parte3;
             }
 
             public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
@@ -1460,7 +1475,8 @@ namespace ems_app.modules.settings
                             string style_gray = "#B2B2B2";
                             CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
                         }
-                        else {
+                        else
+                        {
                             string style_gray = "#76D7C4";
 
                             CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";

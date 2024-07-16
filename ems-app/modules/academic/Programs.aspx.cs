@@ -33,6 +33,10 @@ namespace ems_app.modules.academic
             {
                 RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../reports/ProgramReport.aspx?print_type=all&college_id={0}", Session["CollegeID"].ToString() ), true, true, false, 1000, 600));
             }
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
             if (e.CommandName == "EditProgram" || e.CommandName == "PrintProgram" || e.CommandName == "PrintProgramShort" || e.CommandName == "EditRequirements")
             {
                 if (grid.SelectedItems.Count <= 0)
@@ -66,6 +70,14 @@ namespace ems_app.modules.academic
                     }
                 }
             }
+        }
+
+        private void ClearAllFilters()
+        {
+            rgPrograms.MasterTableView.SortExpressions.Clear();
+            rgPrograms.DataBind();
+            rgPrograms.MasterTableView.ClearSelectedItems();
+
         }
     }
 }

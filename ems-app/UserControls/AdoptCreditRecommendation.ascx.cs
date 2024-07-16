@@ -152,6 +152,10 @@ namespace ems_app.UserControls
                 {
                     ExecuteCommands(e.CommandName);
                 }
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
+                }
             }
             catch (Exception ex)
             {

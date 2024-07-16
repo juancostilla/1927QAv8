@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.modules.military;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -248,6 +249,10 @@ namespace ems_app
                 var college_id = Convert.ToInt32(hfCollege.Value);
                 articulations.Clear();
 
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
+                }
                 if (e.CommandName == "MoveForward" || e.CommandName == "Return" || e.CommandName == "Denied" || e.CommandName == "Archive" || e.CommandName == "Delete")
                 {
                     if (grid.SelectedItems.Count <= 0)
@@ -876,6 +881,14 @@ namespace ems_app
         protected void sqlCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 720;
+        }
+
+        private void ClearAllFilters()
+        {
+            rgArticulationCourses.MasterTableView.SortExpressions.Clear();
+            rgArticulationCourses.DataBind();
+            rgArticulationCourses.MasterTableView.ClearSelectedItems();
+
         }
     }
 }
