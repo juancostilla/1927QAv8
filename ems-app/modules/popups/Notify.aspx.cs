@@ -446,7 +446,8 @@ namespace ems_app.modules.popups
                 }
                 catch (Exception ex)
                 {
-                    DisplayMessage(true, ex.ToString());
+                    //DisplayMessage(true, ex.ToString());
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
                 }
 
             }
@@ -540,7 +541,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-                DisplayMessage(true, ex.ToString());
+                //DisplayMessage(true, ex.ToString());
+                ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
             }
         }
 
@@ -1149,7 +1151,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-                DisplayMessage(true, ex.ToString());
+                //DisplayMessage(true, ex.ToString());
+                ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
             }
         }
 
