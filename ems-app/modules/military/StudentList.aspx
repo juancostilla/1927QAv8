@@ -210,12 +210,14 @@
                 <p style="margin-top: 20px;">Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:</p>
             </div>
             <div class="col-2" style="display: flex; justify-content: end; align-items: center; gap: 5px;">
+                <div style="display:none !important;">
                 <span>Reset Filters </span>
                 <telerik:RadButton ID="rbRefresh" runat="server" Text="" ButtonType="StandardButton" OnClick="rbRefresh_Click" CommandArgument="ProgramGoal" ToolTip="Refresh program goals">
                     <ContentTemplate>
                         <i class='fa fa-refresh'></i>
                     </ContentTemplate>
                 </telerik:RadButton>
+                </div>
             </div>
         </div>
         <div class="row">
@@ -245,7 +247,7 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
                     </telerik:RadAutoCompleteBox>
                 </div>
             </div>
@@ -305,7 +307,7 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="Filter : " EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
                     </telerik:RadAutoCompleteBox>
                 </div>
             </div>
