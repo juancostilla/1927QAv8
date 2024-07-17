@@ -68,6 +68,7 @@ namespace ems_app.modules.military
             {
                 ClearAllFilters();
                 ClearGridFilters();
+                ResetFilters();
             }
             if (e.CommandName == "btnEditStudent")
             {
@@ -1480,8 +1481,11 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {
-            RadButton button = sender as RadButton;
-            string commandArgument = button.CommandArgument;
+            ResetFilters();
+        }
+
+        public void ResetFilters()
+        {
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
