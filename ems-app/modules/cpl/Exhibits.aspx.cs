@@ -803,10 +803,27 @@ namespace ems_app.modules.cpl
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
             var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
-            rlExhibitID.Text = $"{source}{type}{learning}-{title_code}-1-001";
-            rtAceID.Text = $"{source}{type}{learning}-{title_code}-1-001";
-            ViewState["NewAceID"] = $"{source}{type}{learning}-{title_code}-1-001";
+
+            // #768 - exhibit title naming - if exhibit prefix exists (e.g., MAPICI-POST), increment sequence until we find a unique value (e.g., MAPICI-POST2)
+            var exhibitPrefix = $"{source}{type}{learning}-{title_code}";
+            if (!string.IsNullOrEmpty(title_code))
+            {
+                var sequence = 1;
+                var sequentialTitleCode = title_code;
+                while (Controllers.Exhibit.CheckExhibitPrefixExists(exhibitPrefix))
+                {
+                    sequentialTitleCode = $"{title_code}{sequence}";
+                    exhibitPrefix = $"{source}{type}{learning}-{sequentialTitleCode}";
+                    sequence++;
+                }
+            }
+
+            var exhibitID = $"{exhibitPrefix}-1-001";
+            rlExhibitID.Text = exhibitID;
+            rtAceID.Text = exhibitID;
+            ViewState["NewAceID"] = exhibitID;
         }
+
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             GenerateExhibitID();
