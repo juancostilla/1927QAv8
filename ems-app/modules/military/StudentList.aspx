@@ -64,6 +64,12 @@
          html div.RadAsyncUpload .ruButton.ruBrowse {
             font-weight: 500;
         }
+        .RadAutoCompleteBox_Material .racTokenList {
+            border-bottom: 1px solid #CFD8DC !important;
+        }
+        .RadAutoCompleteBox_Material .racTokenList:before {
+            border:none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
