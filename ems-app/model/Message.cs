@@ -88,6 +88,10 @@ namespace ems_app.Model
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
+
+                string[] elements = articulations.Split(new[] { ", " }, StringSplitOptions.None);
+                Array.Reverse(elements);
+                string output = string.Join(", ", elements);
                 connection.Open();
                 using (SqlCommand cmd = new SqlCommand("SendMessage", connection))
                 {
@@ -99,7 +103,7 @@ namespace ems_app.Model
                     cmd.Parameters.AddWithValue("@ToUserID", to_user_id);
                     cmd.Parameters.AddWithValue("@Email", email);
                     cmd.Parameters.AddWithValue("@Subject", subject);
-                    cmd.Parameters.AddWithValue("@Articulations", articulations);
+                    cmd.Parameters.AddWithValue("@Articulations", output);
                     cmd.Parameters.AddWithValue("@Action", action);
                     cmd.Parameters.AddWithValue("@CriteriaPackageID", criteriaPackageID);
                     cmd.Parameters.AddWithValue("@CriteriaPackageCourses", criteriaPackageID);
