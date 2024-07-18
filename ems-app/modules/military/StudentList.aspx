@@ -33,6 +33,40 @@
             display: none !important;
         }
 
+        .input-filter {
+            background-color: lightyellow !important;
+            border: none !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            height: 30px;
+            padding: 15px;
+        }
+
+        .commandItemToolbar {
+            display: flex;
+            justify-content: end;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+        }
+
+            .commandItemToolbar .RadButton_Material.rbButton {
+                margin: 5px;
+                height: 30px;
+            }
+
+        .RadGrid_Material .rgMasterTable {
+            border: none !important;
+        }
+         html div.RadAsyncUpload .ruButton.ruBrowse {
+            font-weight: 500;
+        }
+        .RadAutoCompleteBox_Material .racTokenList {
+            border-bottom: 1px solid #CFD8DC !important;
+        }
+        .RadAutoCompleteBox_Material .racTokenList:before {
+            border:none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
