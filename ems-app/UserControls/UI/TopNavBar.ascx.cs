@@ -48,7 +48,12 @@ namespace ems_app.UserControls.UI
 
                 
                 Session["RoleID"] = GetRoleByCollege(Int32.Parse(Session["CollegeID"].ToString()), Session["RoleName"].ToString());
-                Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
+               
+                //Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
+
+                Session["rcRoleID"] = string.IsNullOrEmpty(Session["rcRoleID"]?.ToString()) || Session["rcCollegeID"]?.ToString() != Session["CollegeID"]?.ToString() ? Session["RoleID"]?.ToString() : Session["rcRoleID"]?.ToString();
+
+
                 Session["rcCollegeID"] = Session["CollegeID"].ToString();
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
