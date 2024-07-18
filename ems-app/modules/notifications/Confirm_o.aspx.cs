@@ -332,6 +332,15 @@ namespace ems_app.modules.notifications
                             rbAction.Visible = false;
                         }
                     }
+                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                    {
+                        Session["status"] = "Denied";
+                        //var url = "/modules/popups/ArticulationConfirmation.aspx";
+                        //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
+                        rbAction.Visible = false;
+                        rbDeny.Visible = false;
+
+                    }
                 }
             }
         }
@@ -359,6 +368,31 @@ namespace ems_app.modules.notifications
             //{
             //    res = true;
             //}
+            return res;
+        }
+        private bool IsADeniedByAnotherUserSameCollege(int messageID, int collegeID)
+        {
+            int result = 0;
+            bool res = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select count(m.MessageID) as count_id from [Messages] m where Articulations = (SELECT STRING_AGG(id, ', ') AS ids FROM Articulation WHERE Combined = (select DISTINCT m.CriteriaPackageId from [Messages] m where m.MessageID = {messageID}) and CollegeID = {collegeID}) AND m.ActionTaken = 'Denied'";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["count_id"];
+                    }
+                }
+                reader.Close();
+            }
+            if (result > 0)
+            {
+                res = true;
+            }
             return res;
         }
         private bool IsSisterDistrictCollege()
