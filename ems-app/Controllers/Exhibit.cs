@@ -107,5 +107,23 @@ namespace ems_app.Controllers
             }
         }
 
+        // #768 - exhibit title naming - check whether the beginning part of an exhibit exists (without version or revision), e.g., MAPICI-POST
+        public static bool CheckExhibitPrefixExists(string exhibitPrefix)
+        {
+            var exists = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand($"SELECT dbo.CheckExhibitPrefixExists(@ExhibitPrefix)", connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@ExhibitPrefix", exhibitPrefix));
+                    exists = ((bool)cmd.ExecuteScalar());
+                }
+            }
+
+            return exists;
+        }
     }
 }
