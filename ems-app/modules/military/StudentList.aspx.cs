@@ -43,6 +43,7 @@ namespace ems_app.modules.military
                 ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
                 ucUploadStudents.DeleteAndReplaceWarning = false;
                 pnlUpload.Style["display"] = "none";
+                pnlUploadCPLDoc.Style["display"] = "none";
                 rbCloseUpload.Visible = false;
                 if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                 {
@@ -141,7 +142,6 @@ namespace ems_app.modules.military
             }
         }
 
-        //DO NOT MODIFY - USED FOR BATCH SCANNING JSTs IN THE DATABASE
         protected void rbScanJST_Click(object sender, EventArgs e)
         {
 
@@ -418,60 +418,56 @@ namespace ems_app.modules.military
                                                             }
                                                         }
                                                         //save Education pages
-                                                        if(veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        using (Stream stream = uploadedFile.InputStream)
                                                         {
-                                                            using (Stream stream = uploadedFile.InputStream)
+                                                            byte[] fileByes;
+                                                            Stream outStream;
+
+                                                            pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                            outStream = pdf.OutputStream;
+                                                            fileByes = new byte[outStream.Length];          
+
+                                                            string fileName;
+                                                            fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
+
+                                                            outStream.Position = 0;
+                                                            outStream.Read(fileByes, 0, fileByes.Length);
+                                                            // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                            //stream.Position = 0;
+                                                            //stream.Read(fileByes, 0, fileByes.Length);
+                                                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                byte[] fileByes;
-                                                                Stream outStream;
+                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate)" +
+                                                                                        " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate)", conn);
+                                                                cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                                //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
+                                                                cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
+                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
 
-                                                                pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
-                                                                outStream = pdf.OutputStream;
-                                                                fileByes = new byte[outStream.Length];          
-
-                                                                string fileName;
-                                                                fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
-
-                                                                outStream.Position = 0;
-                                                                outStream.Read(fileByes, 0, fileByes.Length);
-                                                                // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
-                                                                //stream.Position = 0;
-                                                                //stream.Read(fileByes, 0, fileByes.Length);
-                                                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                try
                                                                 {
-                                                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate, IsBlank)" +
-                                                                                            " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate, @IsBlank)", conn);
-                                                                    cmd.Parameters.AddWithValue("@FileName", fileName);
-                                                                    cmd.Parameters.AddWithValue("@FileDescription", fileName);
-                                                                    cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
-                                                                    cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
-                                                                    //cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                                                                    cmd.Parameters.AddWithValue("@VeteranID", _VeteranID);
-                                                                    cmd.Parameters.AddWithValue("@Field", "student_joint_services");
-                                                                    cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
-                                                                    cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
-                                                                    cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
-
-                                                                    try
+                                                                    if (conn.State == ConnectionState.Open)
                                                                     {
-                                                                        if (conn.State == ConnectionState.Open)
-                                                                        {
-                                                                            conn.Close();
-                                                                        }
-                                                                        conn.Open();
-                                                                        if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
-                                                                        {
-                                                                            cmd.ExecuteScalar();
-                                                                        }
-
+                                                                        conn.Close();
                                                                     }
-                                                                    catch (Exception ex)
+                                                                    conn.Open();
+                                                                    if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
                                                                     {
-
+                                                                        cmd.ExecuteScalar();
                                                                     }
-                                                                    conn.Close();
 
                                                                 }
+                                                                catch (Exception ex)
+                                                                {
+
+                                                                }
+                                                                conn.Close();
+
                                                             }
                                                         }
                                                     }
@@ -599,6 +595,7 @@ namespace ems_app.modules.military
                     rnStudentIntake.Show();
                 }
                 loadingDiv.Style["display"] = "none";
+                pnlUploadCPLDoc.Style["display"] = "none";
 
             }
             catch (Exception ex)
@@ -1288,6 +1285,7 @@ namespace ems_app.modules.military
         protected void rbUpload_Click(object sender, EventArgs e)
         {
             pnlUpload.Style["display"] = "block";
+            pnlUploadCPLDoc.Style["display"] = "none";
             rbCloseUpload.Visible = true;
             ucUploadStudents.ShowPanel = true;
             //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -1516,5 +1514,33 @@ protected void rgStudents_PreRender(object sender, EventArgs e)
             rgCreditRecs.SelectedIndexes.Clear();
         }
 
+        protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _ProgramGoals.Value = string.Empty ;
+            rgProgramGoals.SelectedIndexes.Clear();
+        }
+
+        protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _TransferDestination.Value += string.Empty ;
+            rgTransferDestinations .SelectedIndexes.Clear();
+        }
+
+        protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+        {
+            _Exhibit.Value = string.Empty ;
+            rgExhibits .SelectedIndexes.Clear();
+        }
+
+        protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
+        {
+            pnlUploadCPLDoc.Style["display"] = "none";
+        }
+
+        protected void rbUploadCPLDoc_Click(object sender, EventArgs e)
+        {
+            pnlUpload.Style["display"] = "none";
+            pnlUploadCPLDoc.Style["display"] = "block";
+        }
     }
 }
