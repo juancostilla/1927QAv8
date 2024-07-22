@@ -361,7 +361,7 @@
                         </telerik:RadNotification>
 
 
-                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" OnItemDataBound="rgWorkflow_ItemDataBound" OnItemCommand="rgWorkflow_ItemCommand">
+                        <telerik:RadGrid ID="rgWorkflow" runat="server" CellSpacing="-1" DataSourceID="sqlWorkflow" Width="100%" AllowAutomaticUpdates="true" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" OnItemDataBound="rgWorkflow_ItemDataBound">
                             <GroupingSettings CaseSensitive="false" />
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
@@ -373,15 +373,6 @@
                                     <p>No records to display</p>
                                 </NoRecordsTemplate>
                                 <BatchEditingSettings EditType="Cell" />
-                                <CommandItemTemplate>
-                                    <div class="commandItems">
-                                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
-                                            <ContentTemplate>
-                                                <i class='fa fa-refresh'></i>CLEAR FILTERS
-                                            </ContentTemplate>
-                                        </telerik:RadButton>
-                                    </div>
-                                </CommandItemTemplate>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                                     </telerik:GridBoundColumn>
