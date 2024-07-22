@@ -204,33 +204,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton rbUpload;
 
         /// <summary>
-        /// pnlUpload control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
-
-        /// <summary>
-        /// ucUploadStudents control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgExhibits;
-
-        /// <summary>
-        /// rbCloseUpload control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedExhibit;
-
-        /// <summary>
         /// rbRefresh control.
         /// </summary>
         /// <remarks>
