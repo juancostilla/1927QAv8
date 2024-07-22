@@ -1307,7 +1307,6 @@ namespace ems_app.modules.settings
             }
         
         }
-
         protected void rgWorkflow_ItemDataBound(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
@@ -1318,7 +1317,6 @@ namespace ems_app.modules.settings
                 checkbox.Text = columnValue;
             }
         }
-
 
         class CreditRecommendation
         {
