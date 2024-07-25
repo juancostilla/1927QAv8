@@ -123,42 +123,6 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadComboBox rcbCondition;
 
         /// <summary>
-        /// sqlCriteria control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCriteria;
-
-        /// <summary>
-        /// sqlConditions control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlConditions;
-
-        /// <summary>
-        /// lblCreditRecommendation control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblCreditRecommendation;
-
-        /// <summary>
-        /// rchkShowAll control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkShowAll;
-
-        /// <summary>
         /// rchkkAdvancedSearch control.
         /// </summary>
         /// <remarks>
@@ -184,6 +148,33 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadComboBox rcbSources;
+
+        /// <summary>
+        /// sqlCriteria control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCriteria;
+
+        /// <summary>
+        /// sqlConditions control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlConditions;
+
+        /// <summary>
+        /// lblCreditRecommendation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblCreditRecommendation;
 
         /// <summary>
         /// divAdvancedSearch control.
