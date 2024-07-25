@@ -126,6 +126,11 @@ namespace ems_app.UserControls
                         Session["CreditRecommendationsCount"] = 1 ;
                         Session["SelectedCondition"] = "1";
                     }
+                    modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=3";
+                    if (rcbSources.SelectedValue != "")
+                    {
+                        modalPopup.NavigateUrl += $"&ExhibitSourceID={rcbSources.SelectedValue}";
+                    }
                     string script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
