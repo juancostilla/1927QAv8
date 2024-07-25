@@ -37,7 +37,7 @@ namespace ems_app.modules.military
                     confirmCheckbox.Checked = false;
                     rauDocuments.Enabled = false;
                     //radTextBoxNotes.Text = "";
-                    if (Request["VeteranID"] == null || Request["VeteranID"].ToString() == "0")
+                    if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
                     {
                         hfVeteranID.Value = "";
                         btnNewStudent.Text = "Save to Proceed";
@@ -47,7 +47,7 @@ namespace ems_app.modules.military
                     else
                     {
                         togglePanels(true);
-                        hfVeteranID.Value = Request["VeteranID"].ToString();
+                        hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
                         GetStudent(hfVeteranID.Value);
                         student_status_section.Visible = true;
                         GetStatusStudent();
@@ -66,7 +66,29 @@ namespace ems_app.modules.military
                 Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-
+        private static string DecryptVetID_SI(string encVetID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encVetID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
