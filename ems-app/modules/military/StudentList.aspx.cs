@@ -652,8 +652,6 @@ namespace ems_app.modules.military
 
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
         {
-            try
-            {
                 var credit_recommendation = "";
                 var containsMilitaryRanks = false;
                 foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
