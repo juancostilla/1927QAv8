@@ -56,7 +56,29 @@ namespace ems_app.modules.military
                 }          
             } 
         }
-
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -76,7 +98,7 @@ namespace ems_app.modules.military
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 Session["VeteranID"] = itemDetail["id"].Text;
                 Session["EditStudent"] = "True";
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", itemDetail["id"].Text), true);
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", EncryptVetID_SI(itemDetail["id"].Text) ), true);
             }
             if (e.CommandName == "ViewMilitarCredits")
             {
