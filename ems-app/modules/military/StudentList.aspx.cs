@@ -64,29 +64,7 @@ namespace ems_app.modules.military
                 Logger.LogException_Page(ex, "StudentList Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        private static string EncryptVetID_SI(string veteranID)
-        {
-            string cipherVetID = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("inputText", veteranID);
-                    SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    cipherVetID = (string)reader["Encrypted"];
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return cipherVetID;
-        }
+
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             try
@@ -108,7 +86,7 @@ namespace ems_app.modules.military
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 Session["VeteranID"] = itemDetail["id"].Text;
                 Session["EditStudent"] = "True";
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", EncryptVetID_SI(itemDetail["id"].Text) ), true);
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", itemDetail["id"].Text), true);
             }
             if (e.CommandName == "ViewMilitarCredits")
             {
