@@ -1,46 +1,27 @@
 ﻿using log4net;
 using System;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Web;
-using Telerik.Web.UI;
 
 namespace ems_app.Common.infrastructure
 {
     public static class Logger
     {
-        private static readonly log4net.ILog _log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly ILog _log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public static void LogException_Page(Exception exception, string process, string additionalInfo, HttpResponse response, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
+        public static void LogException(Exception exception, string userMessage, string additionalInfo, [CallerMemberName] string callerMethod = "")
         {
-            string userMessage = "An error has occurred when loading " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, callerMethod);
-            response.Redirect("~/modules/messages/Error.aspx?message=" + userMessage + "&support=" + additionalInfo);
-        }
-
-        public static void LogException_Popup(Exception exception, string process, string additionalInfo, RadWindowManager radWindowManager, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
-        {
-            string userMessage = "An error has ocurred while working on " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, callerMethod);
-            ShowErrorMessagePopup(userMessage, additionalInfo, radWindowManager);
-        }
-
-        public static void LogException(Exception exception, string userMessage, string additionalInfo, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
-        {
-            log4net.LogicalThreadContext.Properties["Type"] = Type;
-            log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
-            log4net.LogicalThreadContext.Properties["UserID"] = UserId;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, additionalInfo);
             _log.Error(message, exception);
         }
 
-        public static void ShowErrorMessagePopup(string userMessage, string additionalInfo, RadWindowManager radWindowManager)
+        public static void LogException(Exception exception, [CallerMemberName] string callerMethod = "")
         {
-            var url = String.Format("../popups/InternalErrorMessage.aspx?message={0}&support={1}", userMessage, additionalInfo);
-            radWindowManager.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 500, 500));
+            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+            string message = string.Format("Page: {0}; Method: {1}", callerUrl, callerMethod);
+            _log.Error(message, exception);
         }
-
 
         public static void LogExceptionManual(Exception exception, string message)
         {
@@ -59,7 +40,7 @@ namespace ems_app.Common.infrastructure
         public static string GetStandardErrorMessageEnding()
         {
             var trackingId = Guid.NewGuid();
-            var message = "Please contact MAP Customer Support for assistance and provide the following tracking ID: " + trackingId.ToString();
+            var message = "To ask our support team about this error, please provide the following tracking ID: " + trackingId.ToString();
             return message;
         }
     }
