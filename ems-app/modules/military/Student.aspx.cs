@@ -51,6 +51,12 @@ namespace ems_app.modules.military
                 }
                 //hfRowColor.Value = Color.LightYellow.Name;
             }
+            // default custom validator for student information to visible; it will be hidden if page is manually being saved
+            cvStudentInformation.Visible = true;
+            // set default error message for student information custom validator
+            cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+            hfSaveClicked.Value = "0";
+        }
             private static string DecryptVetID_SI(string encVetID)
             {
                 string cipherVetID = "";
@@ -74,13 +80,6 @@ namespace ems_app.modules.military
                 }
                 return cipherVetID;
             }
-            // default custom validator for student information to visible; it will be hidden if page is manually being saved
-            cvStudentInformation.Visible = true;
-            // set default error message for student information custom validator
-            cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-            hfSaveClicked.Value = "0";
-        }
-
         // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
