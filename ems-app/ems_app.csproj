@@ -366,8 +366,10 @@
     <Content Include="Common\images\icons\bookmarks-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\images\support.jpg" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
+    <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
@@ -4806,6 +4808,13 @@
     <Compile Include="modules\popups\ImplementedArticulations.aspx.designer.cs">
       <DependentUpon>ImplementedArticulations.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\InternalErrorMessage.aspx.cs">
+      <DependentUpon>InternalErrorMessage.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\InternalErrorMessage.aspx.designer.cs">
+      <DependentUpon>InternalErrorMessage.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6667,6 +6676,8 @@
     <Content Include="Common\templates\mainNotification.Master">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include=".editorconfig" />
+    <Content Include="log4net.config" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - ReadOnly - FTP.pubxml" />
