@@ -187,47 +187,6 @@ namespace ems_app.modules.popups
             ResetForm();
         }
 
-        public bool ValidateSelection()
-        {
-            bool isValid = true;
-            if (rgCreditRecommendations.SelectedItems.Count > 0)
-            {
-                GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
-                foreach (GridDataItem crItem in CreditRecommendationTbl.Items)
-                {
-                    if (crItem.HasChildItems)
-                    {
-                        GridTableView ExhibitsTbl = crItem.ChildItem.NestedTableViews[0];
-                        bool hasSelectedExhibit = false;
-
-                        foreach (GridDataItem exhibitItem in ExhibitsTbl.Items)
-                        {
-                            if (exhibitItem.Selected)
-                            {
-                                hasSelectedExhibit = true;
-                                break;
-                            }
-                        }
-
-                        if (!hasSelectedExhibit)
-                        {
-                            isValid = false;
-                            crItem.Selected = true;
-                        }
-                        else
-                        {
-                            crItem.Selected = false;
-                        }
-                    }
-                }
-            }
-            else
-            {
-                isValid = false;
-            }
-            return isValid;
-        }
-
         // #1255 - handle user confirmed event from ConfirmCreateArticulation user control
         protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
         {
@@ -279,8 +238,6 @@ namespace ems_app.modules.popups
                 total_courses = GetTotalCoursesInDistrict(Convert.ToInt32(Session["CollegeID"]), subject, course_number);
                 if (rgCreditRecommendations.SelectedItems.Count > 0)
                 {
-                    if (ValidateSelection())
-                    {
                         //Create Criteria Package
                         package_id = Criteria.AddCriteriaPackage(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["UserID"]));
                         GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
@@ -335,12 +292,6 @@ namespace ems_app.modules.popups
                         {
                             AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
                         }
-                    }
-                    else
-                    {
-                        rnMessage.Text = "Please select at least one Exhibit per Credit Recommendation";
-                        rnMessage.Show();
-                    }
                 } // End have selected rows
                 else
                 {
@@ -436,8 +387,6 @@ namespace ems_app.modules.popups
                             if (item["ExhibitID"].Text == Session["SelectedAceExhibitID"].ToString() && aceIDs.Count == 1)
                             {
                                 item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                item.Selected = true;
-                                tbSelectedItems.Text = "1";
                                 return;
                             }
                         }
@@ -452,8 +401,6 @@ namespace ems_app.modules.popups
                                         if (item["AceID"].Text == aceID)
                                         {
                                             item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                            item.Selected = true;
-                                            tbSelectedItems.Text = "1";
                                         }
                                         else
                                         {
@@ -465,8 +412,6 @@ namespace ems_app.modules.popups
                                         if (item["AceID"].Text == aceID)
                                         {
                                             item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                            item.Selected = true;
-                                            tbSelectedItems.Text = "1";
                                         }
                                     }
 
