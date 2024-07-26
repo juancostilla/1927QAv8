@@ -30,6 +30,7 @@ namespace ems_app.modules.military
     {
         NORCODataContext norco_db = new NORCODataContext();
         int _VeteranID = 0;
+        static int _MenuID = 64;
         public class ExhibitInfo
         {
             public int ExhibitID { get; set; }
@@ -42,27 +43,34 @@ namespace ems_app.modules.military
         List<string> selectedFilters = new List<string>();
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            try
             {
-                Session["CPLSearchUpload"] = 0;
-                ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
-                ucUploadStudents.DeleteAndReplaceWarning = false;
-                pnlUpload.Style["display"] = "none";
-                pnlUploadCPLDoc.Style["display"] = "none";
-                rbCloseUpload.Visible = false;
-                if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
+                if (!IsPostBack)
                 {
-                    rsPotential.Checked = true;
+                    Session["CPLSearchUpload"] = 0;
+                    ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
+                    ucUploadStudents.DeleteAndReplaceWarning = false;
+                    pnlUpload.Style["display"] = "none";
+                    pnlUploadCPLDoc.Style["display"] = "none";
+                    rbCloseUpload.Visible = false;
+                    if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
+                    {
+                        rsPotential.Checked = true;
+                    }
+                    else
+                    {
+                        rsPotential.Checked = false;
+                        Session["PotentialStudent"] = 0;
+                    }
                 }
-                else
-                {
-                    rsPotential.Checked = false;
-                    Session["PotentialStudent"] = 0;
-                }
-                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
+    
             }
-        }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "StudentList Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
 
+        }
         private static string EncryptVetID_SI(string veteranID)
         {
             string cipherVetID = "";
