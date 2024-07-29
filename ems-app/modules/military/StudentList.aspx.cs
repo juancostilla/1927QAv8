@@ -146,7 +146,7 @@ namespace ems_app.modules.military
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
         {
             GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits")
+            if (e.SortExpression == "StudentID" || e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "CreatedOn")
             {
                 e.Canceled = true;
                 GridSortExpression expression = new GridSortExpression();
