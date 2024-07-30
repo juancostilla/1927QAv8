@@ -25,61 +25,102 @@ namespace ems_app.modules.military
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            try
             {
-                togglePanels(false);
-                hfCollegeID.Value = Session["CollegeID"].ToString();
-                hfUserID.Value = Session["UserID"].ToString();
-                // Initialize the state of the upload button based on the checkbox state
-                confirmCheckbox.Checked = false;
-                rauDocuments.Enabled = false;
-                //radTextBoxNotes.Text = "";
-                if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                if (!IsPostBack)
                 {
-                    hfVeteranID.Value = "";
-                    btnNewStudent.Text = "Save to Proceed";
-                    btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                    student_status_section.Visible = false;
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()))
+                    {
+                        togglePanels(false);
+                        hfCollegeID.Value = Session["CollegeID"].ToString();
+                        hfUserID.Value = Session["UserID"].ToString();
+                        // Initialize the state of the upload button based on the checkbox state
+                        confirmCheckbox.Checked = false;
+                        rauDocuments.Enabled = false;
+                        //radTextBoxNotes.Text = "";
+                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                        {
+                            hfVeteranID.Value = "";
+                            btnNewStudent.Text = "Save to Proceed";
+                            btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                            student_status_section.Visible = false;
+                        }
+                        else
+                        {
+                            togglePanels(true);
+                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                            GetStudent(hfVeteranID.Value);
+                            student_status_section.Visible = true;
+                            GetStatusStudent();
+                        }
+                        //hfRowColor.Value = Color.LightYellow.Name;                    
+                    }
+                    else {
+                        //Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                        Response.Redirect("~/modules/military/StudentList.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+
+                    }
                 }
-                else
-                {
-                    togglePanels(true);
-                    hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
-                    GetStudent(hfVeteranID.Value);
-                    student_status_section.Visible = true;
-                    GetStatusStudent();
-                }
-                //hfRowColor.Value = Color.LightYellow.Name;
+
+                // default custom validator for student information to visible; it will be hidden if page is manually being saved
+                cvStudentInformation.Visible = true;
+                // set default error message for student information custom validator
+                cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                hfSaveClicked.Value = "0";
             }
-            // default custom validator for student information to visible; it will be hidden if page is manually being saved
-            cvStudentInformation.Visible = true;
-            // set default error message for student information custom validator
-            cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-            hfSaveClicked.Value = "0";
-        }
-            private static string DecryptVetID_SI(string encVetID)
+            catch (Exception ex)
             {
-                string cipherVetID = "";
+                Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
+        {
+            int result = 0;
+            bool res = false;
                 using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     SqlCommand cmd = connection.CreateCommand();
                     connection.Open();
                     try
                     {
-                        SqlCommand command = new SqlCommand("Decryt_VeteranID_Student_Intake", connection);
-                        command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("inputText", encVetID);
-                        SqlDataReader reader = command.ExecuteReader();
-                        reader.Read();
-                        cipherVetID = (string)reader["Decrypted"];
+                        cmd.CommandText = $"select CollegeID from Veteran where id = {Convert.ToInt32(veteranID)}";
+                        result = ((int)cmd.ExecuteScalar());
                     }
                     finally
                     {
                         connection.Close();
                     }
                 }
-                return cipherVetID;
+            if (result == Convert.ToInt32(collegeID) ) 
+            {
+                res = true;
             }
+            return res;
+        }
+        private static string DecryptVetID_SI(string encVetID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encVetID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         // this event will fire after the events for controls on the page have fired. 
         protected void Page_PreRender(object sender, EventArgs e)
         {
