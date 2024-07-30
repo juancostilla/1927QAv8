@@ -348,7 +348,9 @@
                 </div>
             </div>
         </div>
-        <div class="row" style="margin-top: 20px; padding-left: 15px !important;">
+        <br />
+        <!-- DO NOT DISPLAY BUTTON BELOW - USED FOR BATCH SCANNING JSTs IN THE DATABASE -->
+        <div class="row" style="margin-top:20px; padding-left:15px !important;">
             <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbScanJST" Visible="false" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
         </div>
         <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"

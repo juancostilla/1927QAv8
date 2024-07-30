@@ -1292,16 +1292,81 @@ namespace ems_app.modules.military
                                                             }
 
                                                         }
+                                                        //save Education pages
+                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        {
+                                                            using (Stream streamEDU = e.File.InputStream)
+                                                            {
+                                                                byte[] fileByes;
+                                                                Stream outStream;
+
+                                                                pdf.ProcessAndSaveNoRedaction(streamEDU, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                                outStream = pdf.OutputStream;
+                                                                fileByes = new byte[outStream.Length];
+
+                                                                string fileName;
+                                                                fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{e.File.GetExtension()}";
+
+                                                                outStream.Position = 0;
+                                                                outStream.Read(fileByes, 0, fileByes.Length);
+                                                                // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                                //stream.Position = 0;
+                                                                //stream.Read(fileByes, 0, fileByes.Length);
+                                                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                {
+                                                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate, IsBlank)" +
+                                                                                            " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate, @IsBlank)", conn);
+                                                                    cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                    cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                    cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                    cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                    cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                    cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
+                                                                    cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
+                                                                    cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
+
+                                                                    try
+                                                                    {
+                                                                        if (conn.State == ConnectionState.Open)
+                                                                        {
+                                                                            conn.Close();
+                                                                        }
+                                                                        conn.Open();
+                                                                        if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
+                                                                        {
+                                                                            cmd.ExecuteScalar();
+                                                                            rlvDocuments.DataBind();
+                                                                        }
+
+                                                                    }
+                                                                    catch (Exception ex)
+                                                                    {
+
+                                                                    }
+                                                                    conn.Close();
+
+                                                                }
+                                                            }
+                                                        }
                                                     }
 
 
 
 
-                                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
+                                                    rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
+                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                    {
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
+                                                        rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
+                                                    }
+
+
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
                                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the JST for this veteran was stored.</li></ul>";
+                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
                                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                                     }
 
@@ -1329,7 +1394,7 @@ namespace ems_app.modules.military
                                             }
                                             else
                                             {
-                                                rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
+                                                rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
                                                 rnStudent.Text += $" <br/>There are two options for this student:";
                                                 rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                                 rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
@@ -1957,7 +2022,7 @@ namespace ems_app.modules.military
                             new SqlParameter("@VeteranID", hfVeteranID.Value),
                         };
 
-                        DataTable dt = GlobalUtil.GetDataTableWithParameters("SELECT TOP (1) [id] FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' ORDER BY [id] DESC", CommandType.Text, parameters);
+                        DataTable dt = GlobalUtil.GetDataTableWithParameters("SELECT TOP (1) [id] FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' AND DocumentTypeID = 1 ORDER BY [id] DESC", CommandType.Text, parameters);
                         if (dt.Rows.Count > 0)
                         {
                             id = dt.Rows[0].ItemArray[0].ToString();
