@@ -10,7 +10,6 @@ using Telerik.Windows.Documents.Fixed.Model.ColorSpaces;
 using Telerik.Windows.Documents.Fixed.Model.Editing;
 using Telerik.Windows.Documents.Fixed.Model.Text;
 
-
 namespace TelerikPDF
 {
     public class Redaction
