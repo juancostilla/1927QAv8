@@ -1381,11 +1381,19 @@ namespace ems_app.modules.military
 
 
 
-                                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
+                                                    rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
+                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                    {
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
+                                                        rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
+                                                    }
+
+
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
                                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the JST for this veteran was stored.</li></ul>";
+                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
                                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                                     }
 
@@ -1413,7 +1421,7 @@ namespace ems_app.modules.military
                                             }
                                             else
                                             {
-                                                rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
+                                                rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
                                                 rnStudent.Text += $" <br/>There are two options for this student:";
                                                 rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                                 rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";

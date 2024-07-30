@@ -501,7 +501,7 @@ namespace ems_app.modules.military
                                                             }
                                                         }
                                                         //save Education pages
-                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        if(veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
                                                         {
                                                             using (Stream stream = uploadedFile.InputStream)
                                                             {
@@ -510,7 +510,7 @@ namespace ems_app.modules.military
 
                                                                 pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
                                                                 outStream = pdf.OutputStream;
-                                                                fileByes = new byte[outStream.Length];
+                                                            fileByes = new byte[outStream.Length];
 
                                                                 string fileName;
                                                                 fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
@@ -603,7 +603,7 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $"<br/><br/>  <strong> {JstNoticeCount.ToString()} JST files had an alert.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithNotices)}";
                         }
-
+                            
                     }
 
                     if (JstErrorCount > 0)
