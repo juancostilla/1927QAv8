@@ -89,9 +89,15 @@ namespace ems_app.Model
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
 
+                //string[] elements = articulations.Split(new[] { ", " }, StringSplitOptions.None);
+                //Array.Reverse(elements);
+                //string output = string.Join(", ", elements);
+
                 string[] elements = articulations.Split(new[] { ", " }, StringSplitOptions.None);
-                Array.Reverse(elements);
-                string output = string.Join(", ", elements);
+                int[] numbers = elements.Select(int.Parse).OrderBy(n => n).ToArray();
+                string output = string.Join(", ", numbers);
+
+
                 connection.Open();
                 using (SqlCommand cmd = new SqlCommand("SendMessage", connection))
                 {

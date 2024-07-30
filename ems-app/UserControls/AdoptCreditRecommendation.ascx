@@ -137,6 +137,11 @@
                         <i class="fa fa-eye"></i>View articulations
                     </ContentTemplate>
                 </telerik:RadButton>
+                <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                    <ContentTemplate>
+                        <i class='fa fa-refresh'></i>CLEAR FILTERS
+                    </ContentTemplate>
+                </telerik:RadButton>
             </div>
         </CommandItemTemplate>
         <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
