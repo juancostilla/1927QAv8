@@ -168,7 +168,7 @@ namespace ems_app.modules.military
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
         {
             GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "StudentID" || e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "CreatedOn")
+            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits")
             {
                 e.Canceled = true;
                 GridSortExpression expression = new GridSortExpression();
@@ -1541,6 +1541,7 @@ namespace ems_app.modules.military
             newEntry.Value = value;
             racb.Entries.Add(newEntry);
         }
+
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {
