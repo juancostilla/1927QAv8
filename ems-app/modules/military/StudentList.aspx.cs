@@ -161,7 +161,7 @@ namespace ems_app.modules.military
                         break;
                 }
                 rgStudents.Rebind();
-
+												   
             }
         }
 
@@ -491,8 +491,8 @@ namespace ems_app.modules.military
                                                                 byte[] fileByes;
                                                                 Stream outStream;
 
-                                                                pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
-                                                                outStream = pdf.OutputStream;
+                                                            pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                            outStream = pdf.OutputStream;
                                                             fileByes = new byte[outStream.Length];
 
                                                                 string fileName;
