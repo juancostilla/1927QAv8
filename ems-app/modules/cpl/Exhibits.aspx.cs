@@ -795,7 +795,7 @@ namespace ems_app.modules.cpl
 
         private void GenerateExhibitID ()
         {
-            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Split(' ').Select(y => y[0]).ToList() : null;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
             {
