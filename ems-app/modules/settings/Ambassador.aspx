@@ -887,7 +887,7 @@
                                             </MasterTableView>
                                         </telerik:RadGrid>
                                         <telerik:RadGrid ID="RadGrid1" runat="server" AllowPaging="True"
-                                            AllowSorting="True" AutoGenerateEditColumn="True"
+                                            AllowSorting="True" AutoGenerateEditColumn="False"
                                             DataSourceID="sqlDefaultAreaEGlobalCredit" GridLines="None"
                                             AllowAutomaticDeletes="true"
                                             OnUpdateCommand="RadGrid1_UpdateCommand"
@@ -906,8 +906,8 @@
                                                             <telerik:RadTextBox ID="txtArea" runat="server" Text='<%# Bind("Area") %>'
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
-																																				  
-																																																																																							
+                                                            <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
 													 <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
@@ -922,6 +922,8 @@
                                                             <telerik:RadTextBox ID="txtTitle" runat="server" Text='<%# Bind("Title") %>'
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
+                                                            <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
 													<telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type" UniqueName="AreaCreditType">
@@ -956,6 +958,8 @@
                                                                     <telerik:RadComboBoxItem Text="" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                            <asp:RequiredFieldValidator ID="rfvCourses" runat="server" ControlToValidate="rcbCourses"
+                                                            InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
                                                     
@@ -969,6 +973,8 @@
                                                     </telerik:GridBoundColumn>
                                                     <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Waive Area E Requirement" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
                                                     </telerik:GridCheckBoxColumn>
+                                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">
+                                                    </telerik:GridEditCommandColumn>
                                                     <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this item?"
                                                         ConfirmDialogType="RadWindow"
                                                         ConfirmTitle="Delete"
