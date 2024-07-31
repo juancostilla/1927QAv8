@@ -100,6 +100,7 @@ namespace ems_app.modules.military
             {
                 ClearAllFilters();
                 ClearGridFilters();
+                ResetFilters();
             }
             if (e.CommandName == "btnEditStudent")
             {
@@ -1598,6 +1599,11 @@ namespace ems_app.modules.military
 
 
         protected void rbRefresh_Click(object sender, EventArgs e)
+        {
+             ResetFilters();
+        }
+
+        public void ResetFilters()
         {
             RadButton button = sender as RadButton;
             string commandArgument = button.CommandArgument;
