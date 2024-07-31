@@ -20,6 +20,7 @@ using static ems_app.modules.military.VeteranManagement;
 using System.Text;
 using Telerik.Web.Spreadsheet;
 using Telerik.Web.Data;
+using ems_app.Controllers;
 
 
 namespace ems_app.modules.military
@@ -36,6 +37,8 @@ namespace ems_app.modules.military
             public String StartDate { get; set; }
             public String EndDate { get; set; }
         }
+
+        List<string> selectedFilters = new List<string>();
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -55,6 +58,7 @@ namespace ems_app.modules.military
                     rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
                 }
+                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
             }
         }
         private static string EncryptVetID_SI(string veteranID)
@@ -1522,32 +1526,51 @@ namespace ems_app.modules.military
 
         protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
+            RadGrid grid = (RadGrid)sender;
             if (e.CommandName == "FilterArticulations")
             {
                 var item = e.Item as GridDataItem;
                 if (item != null)
                 {
+                    selectedFilters.Clear();
+                    item.Selected = true;
                     switch (e.CommandArgument.ToString())
                     {
                         case "TransferDestination":
-                            _TransferDestination.Value = item["TransferDestination"].Text;
-                            item.Selected = true;
-                            AddEntryAndSelectItem(item["TransferDestination"].Text, racbSelectedTransferDestination);
+                            racbSelectedTransferDestination.Entries.Clear();
+                            foreach (GridDataItem selectedItem in grid.SelectedItems)
+                            {
+                                selectedFilters.Add(selectedItem["TransferDestination"].Text);
+                                UpdateAutoCompleteBox(selectedItem["TransferDestination"].Text, racbSelectedTransferDestination);
+                            }
+                            _TransferDestination.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "ProgramGoal":
-                            _ProgramGoals.Value = item["GoalDescription"].Text;
-                            item.Selected = true;
-                            AddEntryAndSelectItem(item["GoalDescription"].Text, racbProgramGoal);
+                            racbProgramGoal.Entries.Clear();
+                            foreach (GridDataItem selectedItem in grid.SelectedItems)
+                            {
+                                selectedFilters.Add(selectedItem["GoalDescription"].Text);
+                                UpdateAutoCompleteBox(selectedItem["GoalDescription"].Text, racbProgramGoal);
+                            }
+                            _ProgramGoals.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "CreditRecommendation":
-                            Session["SelectedCreditRecommendation"] = item["CreditRecommendation"].Text;
-                            AddEntryAndSelectItem(item["CreditRecommendation"].Text, racbSelectedCred);
-                            item.Selected = true;
+                            racbSelectedCred.Entries.Clear();
+                            foreach (GridDataItem selectedItem in grid.SelectedItems)
+                            {
+                                selectedFilters.Add(selectedItem["CreditRecommendation"].Text);
+                                UpdateAutoCompleteBox(selectedItem["CreditRecommendation"].Text, racbSelectedCred);
+                            }
+                            Session["SelectedCreditRecommendation"] = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "Exhibit":
-                            _Exhibit.Value = item["Title"].Text;
-                            AddEntryAndSelectItem(item["Title"].Text, racbSelectedExhibit);
-                            item.Selected = true;
+                            racbSelectedExhibit.Entries.Clear();
+                            foreach (GridDataItem selectedItem in grid.SelectedItems)
+                            {
+                                selectedFilters.Add(selectedItem["Title"].Text);
+                                UpdateAutoCompleteBox(selectedItem["Title"].Text, racbSelectedExhibit);
+                            }
+                            _Exhibit.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         default:
                             break;
@@ -1595,26 +1618,58 @@ namespace ems_app.modules.military
 
         protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            Session["SelectedCreditRecommendation"] = string.Empty;
-            rgCreditRecs.SelectedIndexes.Clear();
+            if (racbSelectedCred.Entries.Count > 0)
+            {
+                UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedCred);
+                Session["SelectedCreditRecommendation"] = GetSelectedFilters(racbSelectedCred);
+            } else
+            {
+                rgCreditRecs.SelectedIndexes.Clear();
+                Session["SelectedCreditRecommendation"] = string.Empty;
+            }
         }
 
         protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
+            if (racbProgramGoal.Entries.Count > 0)
+            {
+                UpdateSelectedItems(e.Entry.Text, rgProgramGoals);
+                RemoveEntryFromAutoComplete(e.Entry.Text, racbProgramGoal);
+                _ProgramGoals.Value = GetSelectedFilters(racbProgramGoal);
+            } else
+            {
             _ProgramGoals.Value = string.Empty ;
             rgProgramGoals.SelectedIndexes.Clear();
+            }
         }
 
         protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            _TransferDestination.Value += string.Empty ;
-            rgTransferDestinations .SelectedIndexes.Clear();
+            if (racbSelectedTransferDestination.Entries.Count > 0)
+            {
+                UpdateSelectedItems(e.Entry.Text, rgTransferDestinations);
+                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedTransferDestination);
+                _TransferDestination.Value = GetSelectedFilters(racbSelectedTransferDestination);
+            } else
+            {
+                _TransferDestination.Value += string.Empty ;
+                rgTransferDestinations.SelectedIndexes.Clear();
+            }
         }
 
         protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            _Exhibit.Value = string.Empty ;
-            rgExhibits .SelectedIndexes.Clear();
+            if (racbSelectedExhibit.Entries.Count > 0)
+            {
+                UpdateSelectedItems(e.Entry.Text, rgExhibits);
+                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedExhibit);
+                _Exhibit.Value = GetSelectedFilters(racbSelectedExhibit);
+            } else
+            {
+                _Exhibit.Value = string.Empty;
+                rgExhibits.SelectedIndexes.Clear();
+            }
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
@@ -1627,5 +1682,108 @@ namespace ems_app.modules.military
             pnlUpload.Style["display"] = "none";
             pnlUploadCPLDoc.Style["display"] = "block";
         }
+
+        protected void RemoveEntryFromAutoComplete(string valueToRemove, RadAutoCompleteBox racb)
+        {
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racb.Entries)
+            {
+                if (entry.Value == valueToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racb.Entries.Remove(entryToRemove);
+            }
+        }
+
+        private void UpdateSelectedItems(string text, RadGrid grid)
+        {
+            foreach (GridDataItem item in grid.SelectedItems)
+            {
+                if (grid.ClientID == "rgCreditRecs")
+                {
+                    if (item["CreditRecommendation"].Text == text)
+                    {
+                        item.Selected = false;
+                    }
+                }
+                if (grid.ClientID == "rgPorgramGoals")
+                {
+                    if (item["GoalDescription"].Text == text)
+                    {
+                        item.Selected = false;
+                    }
+                }
+                if (grid.ClientID == "rgTransferDestinations")
+                {
+                    if (item["TransferDestination"].Text == text)
+                    {
+                        item.Selected = false;
+                    }
+                }
+                if (grid.ClientID == "rgExhibits")
+                {
+                    if (item["Title"].Text == text)
+                    {
+                        item.Selected = false;
+                    }
+                }
+            }
+        }
+
+        private void UpdateAutoCompleteBox(string value, RadAutoCompleteBox racb)
+        {
+            bool alreadyExists = false;
+            foreach (AutoCompleteBoxEntry entry in racb.Entries)
+            {
+                if (entry.Text == value)
+                {
+                    alreadyExists = true;
+                    break;
+                }
+            }
+
+            if (!alreadyExists)
+            {
+                AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
+                newEntry.Text = value;
+                newEntry.Value = value;
+                racb.Entries.Add(newEntry);
+            }
+        }
+
+        private string GetSelectedFilters(RadAutoCompleteBox racb)
+        {
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racb.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            return string.Join("|", filters.Distinct().ToList());
+        }
+
+        public static bool CollegeHaveVeterans(int college_id)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT CASE WHEN EXISTS (SELECT 1 FROM veteran WHERE collegeid = @CollegeId) THEN 1 ELSE 0 END", connection);
+                cmd.Parameters.AddWithValue("@CollegeId", college_id);
+                connection.Open();
+                try
+                {
+                    int result = (int)cmd.ExecuteScalar();
+                    return result == 1;
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+        }
+
     }
 }
