@@ -493,7 +493,7 @@
                                             </telerik:RadScriptBlock>
                                         </FilterTemplate>
                                     </telerik:GridDropDownColumn>
-                                    <telerik:GridBoundColumn SortExpression="course_number" HeaderText="Course Number" HeaderStyle-Wrap="false" DataField="course_number" UniqueName="course_number" AllowFiltering="True" ReadOnly="true" HeaderStyle-Width="105px" ItemStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo"  FilterControlWidth="50px" >
+                                    <telerik:GridBoundColumn SortExpression="course_number" HeaderText="Course Number" DataField="course_number" UniqueName="course_number" AllowFiltering="True" ReadOnly="true" HeaderStyle-Width="105px" ItemStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo"  FilterControlWidth="50px" >
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Name" UniqueName="course_title" DataField="course_title" ReadOnly="true" ItemStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="250px">
                                     </telerik:GridBoundColumn>
