@@ -1288,7 +1288,7 @@ namespace ems_app.modules.settings
             {
                 const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMil";
 
-                using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = spStatement })
+                using (var cmd = new SqlCommand() { Connection = connection, CommandType=CommandType.StoredProcedure, CommandText = spStatement })
                 {
                     cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
                     cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
@@ -1306,6 +1306,8 @@ namespace ems_app.modules.settings
                     }
                 }
             }
+        
+        }
 
         }
         protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)

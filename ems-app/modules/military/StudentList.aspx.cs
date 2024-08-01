@@ -20,6 +20,7 @@ using static ems_app.modules.military.VeteranManagement;
 using System.Text;
 using Telerik.Web.Spreadsheet;
 using Telerik.Web.Data;
+using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 
 
@@ -1588,7 +1589,6 @@ namespace ems_app.modules.military
             newEntry.Value = value;
             racb.Entries.Add(newEntry);
         }
-
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {

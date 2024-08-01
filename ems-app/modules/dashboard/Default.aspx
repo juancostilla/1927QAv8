@@ -291,7 +291,7 @@
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
                             <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
-                                <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " />
+                                <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " AlwaysVisible="true" />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
                                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" Text="MoveForward" CommandName="MoveForward" ToolTip="Approve selected articulation(s)">
@@ -348,8 +348,16 @@
                                     </div>
                                 </CommandItemTemplate>
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Client" GroupsDefaultExpanded="true" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
-                                        
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Client" GroupsDefaultExpanded="true" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
+                                        <CommandItemTemplate>
+                                            <div class="commandItems">
+                                                <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                                    <ContentTemplate>
+                                                        <i class='fa fa-eye'></i> Show All
+                                                    </ContentTemplate>
+                                                </telerik:RadButton>
+                                            </div>
+                                        </CommandItemTemplate>
                                         <ParentTableRelation>
                                             <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"></telerik:GridRelationFields>
                                         </ParentTableRelation>
@@ -600,5 +608,6 @@
         function refreshInProcess() {
             location.reload(true);
         }
+
     </script>
 </asp:Content>
