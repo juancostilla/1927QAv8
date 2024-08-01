@@ -1309,7 +1309,6 @@ namespace ems_app.modules.settings
         
         }
 
-        }
         protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             if (e.CommandName == "Clear")
