@@ -439,7 +439,7 @@
                                             </telerik:GridDateTimeColumn>
                                             <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" ItemStyle-Wrap="false" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="True" FilterControlWidth="70px" ReadOnly="true" HeaderStyle-Width="90px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                            <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="True" FilterControlWidth="70px" ReadOnly="true" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AllowFiltering="false" ReadOnly="true"  EnableHeaderContextMenu="false" ItemStyle-Wrap="true">
                                             </telerik:GridBoundColumn>
@@ -507,7 +507,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="Faculty" HeaderText="Faculty" DataField="Faculty" UniqueName="Faculty" AllowFiltering="False" ReadOnly="true" HeaderStyle-Width="100px" ItemStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn SortExpression="Articulation" HeaderText="Articulation Officer" DataField="Articulation" UniqueName="Articulation" AllowFiltering="False" ReadOnly="true" HeaderStyle-Width="90px" ItemStyle-Font-Bold="true" HeaderStyle-Wrap="true" ItemStyle-HorizontalAlign="Center">
+                                    <telerik:GridBoundColumn SortExpression="Articulation" HeaderText="Articulation Officer" DataField="Articulation" UniqueName="Articulation" AllowFiltering="False" ReadOnly="true" HeaderStyle-Width="100px" ItemStyle-Font-Bold="true" HeaderStyle-Wrap="true" ItemStyle-HorizontalAlign="Center">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="Implementation" HeaderText="Implemented" DataField="Implementation" UniqueName="Implementation" AllowFiltering="False" ReadOnly="true" HeaderStyle-Width="130px" ItemStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center">
                                     </telerik:GridBoundColumn>
