@@ -497,7 +497,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Name" UniqueName="course_title" DataField="course_title" ReadOnly="true" ItemStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="250px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn SortExpression="ExistCheckList" HeaderText="Shared Curriculum" UniqueName="ExistCheckList" DataField="ExistCheckList" ReadOnly="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="80px" AllowFiltering="false" ShowFilterIcon="false" EnableHeaderContextMenu="false">
+                                    <telerik:GridBoundColumn SortExpression="ExistCheckList" HeaderText="Shared Curriculum" UniqueName="ExistCheckList" DataField="ExistCheckList" ReadOnly="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="150px" AllowFiltering="false" ShowFilterIcon="false" EnableHeaderContextMenu="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="UserList" HeaderText="Faculty Users" UniqueName="UserList" DataField="UserList" ReadOnly="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="130px" AllowFiltering="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains">
                                     </telerik:GridBoundColumn>
