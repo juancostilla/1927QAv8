@@ -184,7 +184,7 @@ namespace ems_app.UserControls
         {
             string url;
             url = String.Format("/modules/popups/ConfirmAdoptCreditRecommendations.aspx?ArticulationList={0}&UserID={1}&CollegeID={2}&Exclude={3}&SubjectCID={4}&OnlyImplemented={5}", articulation_list, user_id, college_id, exclude, subject_cid, only_implemented);
-            RadWindowManagerAdp.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManagerAdp.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rcmAdoptArticulations_ItemClick(object sender, RadMenuEventArgs e)
@@ -270,7 +270,7 @@ namespace ems_app.UserControls
                     }
                     if (command == "Adopt")
                     {
-                        ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1100, 780, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
+                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
                         rgOtherCollegeArticulations.DataBind();
                     }
                 }

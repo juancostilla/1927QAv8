@@ -27,6 +27,9 @@ namespace ems_app.modules.cpl
         byte[] fileData;
         string fileName;
         NORCODataContext db = new NORCODataContext();
+        private bool _readOnly = false;
+        private bool _readOnlyOverride = false;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -49,6 +52,7 @@ namespace ems_app.modules.cpl
                     {
                         if (Request["ReadOnly"] == "True")
                         {
+                            _readOnly = true;
                             showReadOnly();
                             if (hfCollegeID.Value != hfExhibitCollegeID.Value)
                             {
@@ -88,6 +92,8 @@ namespace ems_app.modules.cpl
                     }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
+                        _readOnly = false;
+                        _readOnlyOverride = true;
                         ShowSuperUser();
                     }
                 }
@@ -1062,11 +1068,23 @@ namespace ems_app.modules.cpl
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
                 LinkButton lbView = e.Item.FindControl("btnView") as LinkButton;
                 RadDropDownList ddAction = e.Item.FindControl("ddlAction") as RadDropDownList;
+                
                 lbView.Visible = false;
                 ddAction.Visible = true;
-                if (dataBoundItem["ID"].Text != "0")
+
+                // #1372 - if the page is read-only, users should not be allowed to create articulations. They should also not be able to view articulation details if the articulation is from another college.
+                bool readOnlyRow = false;
+                int.TryParse(dataBoundItem.GetDataKeyValue("CollegeID").ToString(), out int rowCollegeID);
+                if (rowCollegeID != int.Parse(hfCollegeID.Value) && !_readOnlyOverride)
                 {
-                    lbView.Visible = true;
+                    readOnlyRow = true;
+                }
+                if (dataBoundItem["ID"].Text != "0" || _readOnly || readOnlyRow)
+                {
+                    if (!readOnlyRow)
+                    {
+                        lbView.Visible = true;
+                    }
                     ddAction.Visible = false;
                 }
             }
