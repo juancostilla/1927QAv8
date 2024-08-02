@@ -38,6 +38,7 @@ namespace ems_app.modules.military
 
                 GetStudentCredits();
                 GetStatusStudent();
+                GetMAPCohortInformation();
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
@@ -80,7 +81,7 @@ namespace ems_app.modules.military
                     {
                         divCPLDoc.Style.Add("color", "green");
                         divCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
-                        
+
                     }
                     else
                     {
@@ -252,7 +253,7 @@ namespace ems_app.modules.military
                                "INNER JOIN ACEExhibit as ae on ae.Occupation = v.OccupationCode \n" +
                                "INNER JOIN Articulation as a on a.aceid = ae.AceID \n" +
                                "INNER JOIN Course_IssuedForm as c on c.outline_id = a.outline_id and c.status = 0 and c.college_id = 1 \n" +
-                               "INNER JOIN tblSubjects as s on s.subject_id = c.subject_id \n" + 
+                               "INNER JOIN tblSubjects as s on s.subject_id = c.subject_id \n" +
                                "INNER JOIN Stages as st on a.ArticulationStage = st.id and st.[Order] = 4 \n" +
                                "INNER JOIN tblLookupUnits u on c.unit_id = u.unit_id \n" +
                                "WHERE v.veteranid = @VeteranID and s.subject not in ('HES', 'CPL', 'MIL-SD', 'MIL-PE') and a.Articulate = 1";
@@ -262,7 +263,7 @@ namespace ems_app.modules.military
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
-                
+
                 DataTable dt = new DataTable();
                 adapter.Fill(dt);
 
@@ -313,7 +314,7 @@ namespace ems_app.modules.military
         {
             foreach (var item in txtSendEmail.Text.Split(';'))
             {
-                if (!IsValidEmail(item))
+                if (!IsValidEmail(item.Trim()))
                 {
                     rnMessages.Text = "Invalid email : " + item;
                     rnMessages.Show();
@@ -333,7 +334,9 @@ namespace ems_app.modules.military
 
             if (!result.HasErrors)
             {
-                Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), "MilitaryCredits.pdf");
+                string fileAttachedName = rlname.Text + "_" + rlLastName.Text + "_CPLReport.pdf";
+
+                Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), fileAttachedName);
                 if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";
@@ -358,16 +361,28 @@ namespace ems_app.modules.military
 
         bool IsValidEmail(string email)
         {
-            var trimmedEmail = email.Trim();
 
-            if (trimmedEmail.EndsWith("."))
+            string pattern = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
+            bool isValidFormat = System.Text.RegularExpressions.Regex.IsMatch(email, pattern);
+
+            if (isValidFormat == false)
+            {
+                return false;
+            }
+
+            if (email.ToUpper().Contains("EDU") == false)
+            {
+                return false;
+            }
+
+            if (email.EndsWith("."))
             {
                 return false; // suggested by @TK-421
             }
             try
             {
                 var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == trimmedEmail;
+                return addr.Address == email;
             }
             catch
             {
@@ -391,6 +406,30 @@ namespace ems_app.modules.military
             }
 
             return exists;
+        }
+
+        public DataTable GetMAPCohortInformation()
+        {
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetMAPCohortInformation", conn);
+                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = hfCollege.Value;
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+                if (myDataTable.Rows.Count > 0)
+                {
+                    rlCounselorEmail.Text = myDataTable.Rows[0]["CPL_COUNCELOR_CONTACT_EMAIL"].ToString().Trim();
+                }
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return myDataTable;
         }
 
     }
