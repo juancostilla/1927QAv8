@@ -55,31 +55,11 @@ namespace ems_app.modules.military
                     rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
                 }
+                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
             }
         }
-        private static string EncryptVetID_SI(string veteranID)
-        {
-            string cipherVetID = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("inputText", veteranID);
-                    SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    cipherVetID = (string)reader["Encrypted"];
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return cipherVetID;
-        }
+
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
