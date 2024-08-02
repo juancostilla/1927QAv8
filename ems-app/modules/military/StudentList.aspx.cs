@@ -60,6 +60,7 @@ namespace ems_app.modules.military
                     Session["PotentialStudent"] = 0;
                 }
                 RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
             }
         }
         private static string EncryptVetID_SI(string veteranID)
