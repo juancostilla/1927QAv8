@@ -13,6 +13,9 @@ using Color = System.Drawing.Color;
 using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
+using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using System.Windows.Controls.Primitives;
 
 namespace ems_app.modules.military
 {
@@ -29,36 +32,40 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()))
-                    {
-                        togglePanels(false);
-                        hfCollegeID.Value = Session["CollegeID"].ToString();
-                        hfUserID.Value = Session["UserID"].ToString();
-                        // Initialize the state of the upload button based on the checkbox state
-                        confirmCheckbox.Checked = false;
-                        rauDocuments.Enabled = false;
-                        //radTextBoxNotes.Text = "";
-                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                        if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
                         {
-                            hfVeteranID.Value = "";
-                            btnNewStudent.Text = "Save to Proceed";
-                            btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                            student_status_section.Visible = false;
+                            togglePanels(false);
+                            hfCollegeID.Value = Session["CollegeID"].ToString();
+                            hfUserID.Value = Session["UserID"].ToString();
+                            // Initialize the state of the upload button based on the checkbox state
+                            confirmCheckbox.Checked = false;
+                            rauDocuments.Enabled = false;
+                            //radTextBoxNotes.Text = "";
+                            if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                            {
+                                hfVeteranID.Value = "";
+                                btnNewStudent.Text = "Save to Proceed";
+                                btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                                student_status_section.Visible = false;
+                            }
+                            else
+                            {
+                                togglePanels(true);
+                                hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                                GetStudent(hfVeteranID.Value);
+                                student_status_section.Visible = true;
+                                GetStatusStudent();
+                            }
+                            //hfRowColor.Value = Color.LightYellow.Name;                    
                         }
                         else
                         {
-                            togglePanels(true);
-                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
-                            GetStudent(hfVeteranID.Value);
-                            student_status_section.Visible = true;
-                            GetStatusStudent();
+                            //Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                            Response.Redirect("~/modules/military/StudentList.aspx", false);
+                            Context.ApplicationInstance.CompleteRequest();
+
                         }
-                        //hfRowColor.Value = Color.LightYellow.Name;                    
-                    }
-                    else {
-                        //Response.Redirect("~/modules/dashboard/Default.aspx", false);
-                        Response.Redirect("~/modules/military/StudentList.aspx", false);
-                        Context.ApplicationInstance.CompleteRequest();
+                }
 
                     }
                 }
@@ -84,10 +91,10 @@ namespace ems_app.modules.military
                     connection.Open();
                     try
                     {
-                        cmd.CommandText = $"select CollegeID from Veteran where id = {Convert.ToInt32(veteranID)}";
+                        cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
                         result = ((int)cmd.ExecuteScalar());
-                    }
-                    finally
+                }
+                finally
                     {
                         connection.Close();
                     }
