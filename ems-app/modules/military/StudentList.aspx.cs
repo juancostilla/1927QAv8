@@ -53,8 +53,10 @@ namespace ems_app.modules.military
                 {
                     rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
-                }          
-            } 
+                }
+                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
+            }
         }
 
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
