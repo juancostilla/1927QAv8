@@ -3047,6 +3047,26 @@ namespace ems_app.modules.military
             args.IsValid = confirmCheckbox.Checked;
         }
 
-
+        protected void rlvDocuments_ItemDataBound(object sender, RadListViewItemEventArgs e)
+        {
+            if (e.Item is RadListViewDataItem)
+            {
+                RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
+                string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
+                string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
+                var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
+                if (btnDownload2 != null)
+                {
+                    if (extension.ToLower() != "pdf")
+                    {
+                        btnDownload2.Visible = false;
+                    } else
+                    {
+                        string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
+                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1000, 600, false); return false;";
+                    }
+                }
+            }
+        }
     }
 }
