@@ -102,6 +102,29 @@ namespace ems_app.modules.military
             }
             return res;
         }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         private static string DecryptVetID_SI(string encVetID)
         {
             string cipherVetID = "";
@@ -799,6 +822,8 @@ namespace ems_app.modules.military
 
                     id = Convert.ToInt32(outParm.Value);
                     hfVeteranID.Value = id.ToString();
+                    encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+
                     btnNewStudent.Text = "Save";
                     btnNewStudent.ToolTip = "";
                     hfFirstName.Value = txtFirstName.Text.Trim();
@@ -995,7 +1020,6 @@ namespace ems_app.modules.military
                 SaveNotification("Student updated successfully<br><br>", exists, false);
             }
         }
-
         private void SaveNotification(string message, bool exists, bool manually_added)
         {
             RadButton btnOk = new RadButton();
