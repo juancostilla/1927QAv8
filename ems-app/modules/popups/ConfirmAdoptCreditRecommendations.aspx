@@ -41,6 +41,11 @@
             font-weight: 700 !important;
             font-size: 10px !important;
         }
+        .alert.alert-warning {
+            border: 1px red solid !important;
+            background-color: lightpink !important;
+            color: red !important;
+        }
     </style>
 
     <script type="text/javascript">
