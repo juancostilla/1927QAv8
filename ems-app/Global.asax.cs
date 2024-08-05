@@ -58,6 +58,7 @@ namespace ems_app
             {
                 Logger.LogException_Page(ex, "the MAP application.", Logger.GetStandardErrorMessageEnding(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
+
         }
 
         protected void Session_End(object sender, EventArgs e)

@@ -20,6 +20,7 @@ using static ems_app.modules.military.VeteranManagement;
 using System.Text;
 using Telerik.Web.Spreadsheet;
 using Telerik.Web.Data;
+using ems_app.Common.infrastructure;
 
 
 namespace ems_app.modules.military
@@ -55,6 +56,7 @@ namespace ems_app.modules.military
                     rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
                 }
+                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
             }
         }
         private static string EncryptVetID_SI(string veteranID)
@@ -1536,7 +1538,6 @@ namespace ems_app.modules.military
             newEntry.Value = value;
             racb.Entries.Add(newEntry);
         }
-
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {

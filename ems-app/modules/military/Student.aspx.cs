@@ -14,6 +14,8 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using System.Windows.Controls.Primitives;
 
 namespace ems_app.modules.military
 {
@@ -30,29 +32,39 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                    togglePanels(false);
-                    hfCollegeID.Value = Session["CollegeID"].ToString();
-                    hfUserID.Value = Session["UserID"].ToString();
-                    // Initialize the state of the upload button based on the checkbox state
-                    confirmCheckbox.Checked = false;
-                    rauDocuments.Enabled = false;
-                    //radTextBoxNotes.Text = "";
-                    if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
-                    {
-                        hfVeteranID.Value = "";
-                        btnNewStudent.Text = "Save to Proceed";
-                        btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                        student_status_section.Visible = false;
-                    }
-                    else
-                    {
-                        togglePanels(true);
-                        hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
-                        GetStudent(hfVeteranID.Value);
-                        student_status_section.Visible = true;
-                        GetStatusStudent();
-                    }
-                    //hfRowColor.Value = Color.LightYellow.Name;
+                        if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                        {
+                            togglePanels(false);
+                            hfCollegeID.Value = Session["CollegeID"].ToString();
+                            hfUserID.Value = Session["UserID"].ToString();
+                            // Initialize the state of the upload button based on the checkbox state
+                            confirmCheckbox.Checked = false;
+                            rauDocuments.Enabled = false;
+                            //radTextBoxNotes.Text = "";
+                            if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                            {
+                                hfVeteranID.Value = "";
+                                btnNewStudent.Text = "Save to Proceed";
+                                btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                                student_status_section.Visible = false;
+                            }
+                            else
+                            {
+                                togglePanels(true);
+                                hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                                GetStudent(hfVeteranID.Value);
+                                student_status_section.Visible = true;
+                                GetStatusStudent();
+                            }
+                            //hfRowColor.Value = Color.LightYellow.Name;                    
+                        }
+                        else
+                        {
+                            //Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                            Response.Redirect("~/modules/military/StudentList.aspx", false);
+                            Context.ApplicationInstance.CompleteRequest();
+
+                        }
                 }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
@@ -65,6 +77,30 @@ namespace ems_app.modules.military
             {
                 Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+        }
+        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
+        {
+            int result = 0;
+            bool res = false;
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    connection.Open();
+                    try
+                    {
+                        cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
+                        result = ((int)cmd.ExecuteScalar());
+                }
+                finally
+                    {
+                        connection.Close();
+                    }
+                }
+            if (result == Convert.ToInt32(collegeID) ) 
+            {
+                res = true;
+            }
+            return res;
         }
         private static string DecryptVetID_SI(string encVetID)
         {
@@ -1259,6 +1295,63 @@ namespace ems_app.modules.military
                                                             }
 
                                                         }
+                                                        //save Education pages
+                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        {
+                                                            using (Stream streamEDU = e.File.InputStream)
+                                                            {
+                                                                byte[] fileByes;
+                                                                Stream outStream;
+
+                                                                pdf.ProcessAndSaveNoRedaction(streamEDU, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                                outStream = pdf.OutputStream;
+                                                                fileByes = new byte[outStream.Length];
+
+                                                                string fileName;
+                                                                fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{e.File.GetExtension()}";
+
+                                                                outStream.Position = 0;
+                                                                outStream.Read(fileByes, 0, fileByes.Length);
+                                                                // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                                //stream.Position = 0;
+                                                                //stream.Read(fileByes, 0, fileByes.Length);
+                                                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                {
+                                                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate, IsBlank)" +
+                                                                                            " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate, @IsBlank)", conn);
+                                                                    cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                    cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                    cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                    cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                    cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                    cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
+                                                                    cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
+                                                                    cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
+
+                                                                    try
+                                                                    {
+                                                                        if (conn.State == ConnectionState.Open)
+                                                                        {
+                                                                            conn.Close();
+                                                                        }
+                                                                        conn.Open();
+                                                                        if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
+                                                                        {
+                                                                            cmd.ExecuteScalar();
+                                                                            rlvDocuments.DataBind();
+                                                                        }
+
+                                                                    }
+                                                                    catch (Exception ex)
+                                                                    {
+
+                                                                    }
+                                                                    conn.Close();
+
+                                                                }
+                                                            }
+                                                        }
                                                     }
 
 
@@ -1924,7 +2017,7 @@ namespace ems_app.modules.military
                             new SqlParameter("@VeteranID", hfVeteranID.Value),
                         };
 
-                        DataTable dt = GlobalUtil.GetDataTableWithParameters("SELECT TOP (1) [id] FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' ORDER BY [id] DESC", CommandType.Text, parameters);
+                        DataTable dt = GlobalUtil.GetDataTableWithParameters("SELECT TOP (1) [id] FROM [dbo].[VeteranDocuments] WHERE [VeteranID] = @VeteranID AND [Field] = 'student_joint_services' AND DocumentTypeID = 1 ORDER BY [id] DESC", CommandType.Text, parameters);
                         if (dt.Rows.Count > 0)
                         {
                             id = dt.Rows[0].ItemArray[0].ToString();

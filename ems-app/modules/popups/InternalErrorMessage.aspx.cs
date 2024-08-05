@@ -11,9 +11,7 @@ namespace ems_app.modules.popups
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            lblMessage.InnerText = Request.QueryString["message"].ToString();
-            lblSupport.InnerText = Request.QueryString["support"].ToString();
-            Server.ClearError();
+
         }
     }
 }

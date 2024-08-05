@@ -15,10 +15,10 @@
 
         .center-img {
             width: 20%;
-            height:20%;
+            height: 20%;
             margin: 0 auto;
-            margin-top:40px;
-            margin-bottom:150px
+            margin-top: 40px;
+            margin-bottom: 150px
         }
     </style>
 </asp:Content>
@@ -30,7 +30,7 @@
         <div class="container" style="margin-top: 10px;">
             <div class="center-img">
                 <div class="form-group row">
-                    <img src="../../Common/images/support.jpg"  />
+                    <img src="../../Common/images/support.jpg" style="width: 80%; height: 80%" />
                 </div>
             </div>
             <div class="card">
@@ -44,6 +44,7 @@
                     </div>
                 </div>
             </div>
+           
         </div>
     </div>
 
