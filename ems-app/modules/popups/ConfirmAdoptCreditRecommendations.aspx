@@ -46,6 +46,9 @@
             background-color: lightpink !important;
             color: red !important;
         }
+        .validation-summary {
+            display: inline-block;
+        }
     </style>
 
     <script type="text/javascript">
@@ -254,6 +257,7 @@
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">
+                    <asp:ValidationSummary ID="ValidationSummary1" runat="server" HeaderText="Please select a course." CssClass="alert alert-warning validation-summary" ValidationGroup="CloneArticulation"/>
                     <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" AutoPostBack="false" OnClientClicked="rbProceed_ClientClicked" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
                         <Icon PrimaryIconCssClass="rbOk"></Icon>
                     </telerik:RadButton>
@@ -297,10 +301,18 @@
             notification._close(true);
             CloseModal();
         }
+        function filterValidationSummary() {
+            var summary = document.getElementById('<%= ValidationSummary1.ClientID %>');
+            var items = summary.getElementsByTagName('li');
+            for (var i = 0; i < items.length; i++) {
+                 items[i].style.display = 'none';
+            }
+        }        
 
         // #1255 - show the ConfirmCreateArticulation user control
         function rbProceed_ClientClicked(sender, args) {
             if (!Page_IsValid) {
+                filterValidationSummary();
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
