@@ -1337,6 +1337,7 @@ namespace ems_app.modules.cpl
             var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
+            Session["rcRoleID"] = roleData.RolelID.ToString();
             UpdateRoleName();
             if (hfWorkflow.Value == "1" || hfSubWorkflow.Value == "1")
             {
