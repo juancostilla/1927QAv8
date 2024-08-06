@@ -117,6 +117,7 @@
     <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfUserID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="encrypVeteranID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfJSTOrder" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfAceID2" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfTeamRevd" runat="server" ClientIDMode="Static" />
@@ -1613,13 +1614,14 @@
             wnd.hide();
             refreshGrid();
         }
-
         function refreshPageManuallyAdded(sender, args) {
-            var hiddenFieldValue = document.getElementById('hfVeteranID').value;
+            var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);
+
             searchParams.set('VeteranID', hiddenFieldValue);
             currentUrl.search = searchParams.toString();
+
             window.location.href = currentUrl.toString();
             if (args && typeof args.set_cancel === 'function') {
                 args.set_cancel(true);

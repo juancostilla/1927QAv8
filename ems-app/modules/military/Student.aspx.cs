@@ -102,6 +102,29 @@ namespace ems_app.modules.military
             }
             return res;
         }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         private static string DecryptVetID_SI(string encVetID)
         {
             string cipherVetID = "";
@@ -799,6 +822,8 @@ namespace ems_app.modules.military
 
                     id = Convert.ToInt32(outParm.Value);
                     hfVeteranID.Value = id.ToString();
+                    encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+
                     btnNewStudent.Text = "Save";
                     btnNewStudent.ToolTip = "";
                     hfFirstName.Value = txtFirstName.Text.Trim();
@@ -995,7 +1020,6 @@ namespace ems_app.modules.military
                 SaveNotification("Student updated successfully<br><br>", exists, false);
             }
         }
-
         private void SaveNotification(string message, bool exists, bool manually_added)
         {
             RadButton btnOk = new RadButton();
@@ -2214,7 +2238,7 @@ namespace ems_app.modules.military
                                 Session["SelectedCriteriaText"] = item["Criteria"].Text;
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
@@ -2270,7 +2294,6 @@ namespace ems_app.modules.military
                             hfExhibitText.Value = item["AceExhibit"].Text;
                             hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                             hfCourseType.Value = item["CourseType"].Text;
-                            radTextBoxNotes.Text = "";
                             rbcUnits.DataBind();
                             script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
