@@ -42,7 +42,7 @@ namespace ems_app.modules.military
         List<string> selectedFilters = new List<string>();
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+			if (!IsPostBack)
             {
                 Session["CPLSearchUpload"] = 0;
                 ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
@@ -62,29 +62,7 @@ namespace ems_app.modules.military
                 RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
             }
         }
-        private static string EncryptVetID_SI(string veteranID)
-        {
-            string cipherVetID = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("inputText", veteranID);
-                    SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    cipherVetID = (string)reader["Encrypted"];
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return cipherVetID;
-        }
+
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -97,14 +75,13 @@ namespace ems_app.modules.military
             {
                 ClearAllFilters();
                 ClearGridFilters();
-                ResetFilters();
             }
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 Session["VeteranID"] = itemDetail["id"].Text;
                 Session["EditStudent"] = "True";
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", EncryptVetID_SI(itemDetail["id"].Text) ), true);
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", itemDetail["id"].Text), true);
             }
             if (e.CommandName == "ViewMilitarCredits")
             {
@@ -199,10 +176,6 @@ namespace ems_app.modules.military
                     expression.SortOrder = GridSortOrder.None;
                 }
 
-                tableView.SortExpressions.AddSortExpression(expression);
-                tableView.Rebind();
-            }
-        }
         protected void rbScanJST_Click(object sender, EventArgs e)
 
         //DO NOT MODIFY - USED FOR BATCH SCANNING JSTs IN THE DATABASE
@@ -368,7 +341,7 @@ namespace ems_app.modules.military
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
 
                                     foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
-                                    {
+                                    { 
                                         // save records, parse images but collect names of veterans with image JST's
                                         if (!validPdfFormat)
                                         {
@@ -498,7 +471,7 @@ namespace ems_app.modules.military
 
                                                             pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
                                                             outStream = pdf.OutputStream;
-                                                            fileByes = new byte[outStream.Length];
+                                                            fileByes = new byte[outStream.Length];          
 
                                                                 string fileName;
                                                                 fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
@@ -554,7 +527,7 @@ namespace ems_app.modules.military
                                                 veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
                                             }
 
-                                            vetIndex++;
+                                        vetIndex++;
                                         }
                                     }
                                 }
@@ -640,7 +613,7 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $" <li>Please review JSTs and Student Information pages and manually add missing credit recommendations if needed.</li></ul>";
                             rnStudentIntake.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST's (" + link + ") and reupload the JST's. </strong>";
                         }
-                    }
+                    }                    
                     if (unreadable.Count > 0)
                     {
                         if (unreadable.Count == 1)
@@ -697,18 +670,18 @@ namespace ems_app.modules.military
 
 
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
-        {
+        { 
             var credit_recommendation = "";
             var containsMilitaryRanks = false;
             foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
             {
                 if (c.CreditRecommendations != null)
-
+																					 
                 {
                     foreach (var item in c.CreditRecommendations)
                     {
 
-                        // 02/01/23 if credit = 0 need to show credit recommendation text coming from JST
+                    // 02/01/23 if credit = 0 need to show credit recommendation text coming from JST
                         //if (item.Credit == 0)
                         //{
                         //    credit_recommendation = "";
@@ -725,7 +698,7 @@ namespace ems_app.modules.military
 
                         //check if credit recommendation exists
                         var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(_VeteranID, c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                        if (veteran_cr_exists == 0)
+                        if (veteran_cr_exists == 0)	 
                         {
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -755,7 +728,7 @@ namespace ems_app.modules.military
             }
         }
 
-        public static int CheckVeteranCreditRecommendationsExists(int veteranID, string aceID, string creditRecommendation, string courseNumber, string level)
+		public static int CheckVeteranCreditRecommendationsExists(int veteranID, string aceID, string creditRecommendation, string courseNumber, string level)
         {
             int result = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -797,7 +770,7 @@ namespace ems_app.modules.military
                 }
             }
         }
-        private bool VeteranDocExists(int veteranID, string fileName)
+         private bool VeteranDocExists(int veteranID, string fileName)
         {
             bool exists = false;
             string queryString = "SELECT count(*) FROM VeteranDocuments" +
@@ -854,7 +827,7 @@ namespace ems_app.modules.military
 
             if (id > 0)
             {
-                _VeteranID = id;
+               _VeteranID = id;
                 sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
                 sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
                 sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
@@ -881,7 +854,7 @@ namespace ems_app.modules.military
                 }
                 //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
                 if (Session["CollegeID"].ToString() != null)
-                {
+                { 
                     sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
                 }
                 else
@@ -896,7 +869,7 @@ namespace ems_app.modules.military
             }
         }
 
-
+        
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
             DateTime TeamRevd = System.DateTime.Now;
@@ -968,7 +941,7 @@ namespace ems_app.modules.military
                     c.CourseVersion = dr["VersionNumber"].ToString();
                 }
             }
-
+						  
         }
 
         //public static string GetAceIDbyCourseDate(string _AceID, string _TeamRevDate, string _CourseVersion)
@@ -1111,7 +1084,7 @@ namespace ems_app.modules.military
             if (rsPotential.Checked == true)
             {
                 Session["PotentialStudent"] = 1; // Set the @PotentialStudent parm to 1 - Get all students and potential students
-
+   
             }
             else
             {
@@ -1123,7 +1096,7 @@ namespace ems_app.modules.military
 
         }
 
-        protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
+		protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
 
@@ -1181,7 +1154,7 @@ namespace ems_app.modules.military
                     cmd.Parameters.AddWithValue("@FirstName", first_name);
                     cmd.Parameters.AddWithValue("@LastName", last_name);
                     cmd.Parameters.AddWithValue("@CollegeID", college_id);
-                    result = (int)cmd.ExecuteScalar();
+					result = (int)cmd.ExecuteScalar();
                 }
                 finally
                 {
@@ -1204,7 +1177,7 @@ namespace ems_app.modules.military
                     cmd.Parameters.AddWithValue("@FirstName", first_name);
                     cmd.Parameters.AddWithValue("@LastName", last_name);
                     cmd.Parameters.AddWithValue("@CollegeID", college_id);
-                    cmd.Parameters.AddWithValue("@StudentID", studentID);
+                    cmd.Parameters.AddWithValue("@StudentID", studentID);		 
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1261,7 +1234,7 @@ namespace ems_app.modules.military
                                     EndDate = reader.GetString(4)
                                 };
                             }
-                        }
+                        } 
                     }
                 }
                 finally
@@ -1369,7 +1342,7 @@ namespace ems_app.modules.military
         }
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
-            rgStudents.DataBind();
+                rgStudents.DataBind();
         }
 
         protected void rbUpload_Click(object sender, EventArgs e)
@@ -1469,17 +1442,17 @@ namespace ems_app.modules.military
                 }
             }
         }
-        protected void rgStudents_PreRender(object sender, EventArgs e)
+protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             if (rgStudents.IsExporting)
+																																	
 
-
-
+																																			
             {
                 foreach (GridFilteringItem item in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
-                {
-                    item.Visible = false;
-                }
+{
+    item.Visible = false;
+}
                 foreach (GridColumn col in rgStudents.MasterTableView.RenderColumns)
                 {
                     if (col.UniqueName == "EdPlanExport" || col.UniqueName == "AnalysisExport" || col.UniqueName == "CounselorExport" || col.UniqueName == "StudentExport" || col.UniqueName == "TranscribedExport" || col.UniqueName == "DocUploadExport")
@@ -1489,7 +1462,7 @@ namespace ems_app.modules.military
                 }
             }
 
-
+						 
         }
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
@@ -1590,13 +1563,11 @@ namespace ems_app.modules.military
             racb.Entries.Add(newEntry);
         }
 
+
         protected void rbRefresh_Click(object sender, EventArgs e)
         {
-            ResetFilters();
-        }
-
-        public void ResetFilters()
-        {
+            RadButton button = sender as RadButton;
+            string commandArgument = button.CommandArgument;
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
