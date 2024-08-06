@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -296,5 +297,21 @@ namespace ems_app.modules.popups
                 (e.Item as GridGroupHeaderItem).Cells[0].Controls.Clear();
             }
         }
+
+        protected void rcbCourses_ItemDataBound(object sender, Telerik.Web.UI.RadComboBoxItemEventArgs e)
+        {
+            e.Item.Selected = true;
+        }
+
+        // Set the EmptyMessage if no item is selected
+        protected void rcbCourses_PreRender(object sender, EventArgs e)
+        {
+            var comboBox = sender as Telerik.Web.UI.RadComboBox;
+            if (comboBox != null && comboBox.SelectedIndex == -1)
+            {
+                comboBox.EmptyMessage = "Select a course...";
+            }
+        }
+
     }
-}
+ }
