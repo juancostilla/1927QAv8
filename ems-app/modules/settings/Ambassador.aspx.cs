@@ -42,6 +42,8 @@ namespace ems_app.modules.settings
                         {
                             rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
                             rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
                             rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
                             rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                             rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
@@ -311,6 +313,14 @@ namespace ems_app.modules.settings
                 case "rtbPrimaryContactEmail":
                     return "PRIMARY_CONTACT_EMAIL";
                     break;
+
+                case "rtbCPLCouncelorContact":
+                    return "CPL_COUNCELOR_CONTACT";
+                    break;
+                case "rtbCPLCouncelorContactEmail":
+                    return "CPL_COUNCELOR_CONTACT_EMAIL";
+                    break;
+
                 case "rtbAcademicSenatePresident":
                     return "ACADEMIC_SENATE_PRESIDENT";
                     break;
@@ -363,6 +373,8 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
             cmd.Parameters.AddWithValue("PrimaryContact", rtbPrimaryContact.Text);
             cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
+            cmd.Parameters.AddWithValue("CPLCounselorContact", rtbCPLCouncelorContact.Text);
+            cmd.Parameters.AddWithValue("CPLCounselorContactEmail", rtbCPLCouncelorContactEmail.Text);
             cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
             cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
             cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
