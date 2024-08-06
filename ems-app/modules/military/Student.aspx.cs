@@ -102,6 +102,29 @@ namespace ems_app.modules.military
             }
             return res;
         }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         private static string DecryptVetID_SI(string encVetID)
         {
             string cipherVetID = "";
@@ -799,6 +822,8 @@ namespace ems_app.modules.military
 
                     id = Convert.ToInt32(outParm.Value);
                     hfVeteranID.Value = id.ToString();
+                    encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+
                     btnNewStudent.Text = "Save";
                     btnNewStudent.ToolTip = "";
                     hfFirstName.Value = txtFirstName.Text.Trim();
@@ -995,7 +1020,6 @@ namespace ems_app.modules.military
                 SaveNotification("Student updated successfully<br><br>", exists, false);
             }
         }
-
         private void SaveNotification(string message, bool exists, bool manually_added)
         {
             RadButton btnOk = new RadButton();
@@ -1357,19 +1381,11 @@ namespace ems_app.modules.military
 
 
 
-                                                    rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
-
-                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
-                                                    {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
-                                                        rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
-                                                    }
-
-
+                                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
                                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
+                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the JST for this veteran was stored.</li></ul>";
                                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                                     }
 
@@ -1397,7 +1413,7 @@ namespace ems_app.modules.military
                                             }
                                             else
                                             {
-                                                rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
+                                                rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
                                                 rnStudent.Text += $" <br/>There are two options for this student:";
                                                 rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                                 rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
@@ -2222,7 +2238,7 @@ namespace ems_app.modules.military
                                 Session["SelectedCriteriaText"] = item["Criteria"].Text;
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
@@ -2278,7 +2294,6 @@ namespace ems_app.modules.military
                             hfExhibitText.Value = item["AceExhibit"].Text;
                             hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                             hfCourseType.Value = item["CourseType"].Text;
-                            radTextBoxNotes.Text = "";
                             rbcUnits.DataBind();
                             script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -3334,38 +3349,6 @@ namespace ems_app.modules.military
             args.IsValid = confirmCheckbox.Checked;
         }
 
-        protected void rgMilitaryCredits_SortCommand(object sender, GridSortCommandEventArgs e)
-        {
-            GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "Units" || e.SortExpression == "Transcribed" || e.SortExpression == "CplPlanStatus")
-            {
-                e.Canceled = true;
-                GridSortExpression expression = new GridSortExpression();
-                expression.FieldName = e.SortExpression;
 
-                GridSortExpression sortExpressionFound;
-                bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
-
-                if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.None)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Descending)
-                {
-                    expression.SortOrder = GridSortOrder.Ascending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Ascending)
-                {
-                    expression.SortOrder = GridSortOrder.None;
-                }
-
-                tableView.SortExpressions.AddSortExpression(expression);
-                tableView.Rebind();
-            }
-        }
     }
 }
