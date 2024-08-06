@@ -240,15 +240,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
-        /// rbCloseUpload control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton rbUpload;
-
-        /// <summary>
         /// rbRefresh control.
         /// </summary>
         /// <remarks>
@@ -265,15 +256,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar RadPanelBar1;
-
-        /// <summary>
-        /// sqlCreditRecommendations control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
 
         /// <summary>
         /// rgCreditRecs control.
