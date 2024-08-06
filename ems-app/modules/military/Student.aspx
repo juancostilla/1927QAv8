@@ -910,7 +910,7 @@
                                             <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
                                         <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
+                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
                                         </div>
                                         <div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>

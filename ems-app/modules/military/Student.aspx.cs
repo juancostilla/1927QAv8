@@ -3055,15 +3055,20 @@ namespace ems_app.modules.military
                 string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
                 string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
                 var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
+                var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
                 if (btnDownload2 != null)
                 {
                     if (extension.ToLower() != "pdf")
                     {
-                        btnDownload2.Visible = false;
+                        btnDownload2.Enabled = false;
+                        btnDownload2.Style.Add("color", "gray");
+                        iconEye.Attributes["class"] = "fa fa-eye-slash";
+                        btnDownload2.ToolTip = "Preview not availble";
+                        iconEye.Style["color"] = "gray";
                     } else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
-                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1000, 600, false); return false;";
+                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
                     }
                 }
             }
