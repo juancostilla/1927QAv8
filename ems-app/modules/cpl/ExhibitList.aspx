@@ -207,7 +207,7 @@
                             </telerik:RadScriptBlock>
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
-                    <telerik:GridDropDownColumn DataSourceID="sqlView" ListTextField="ViewDesc" ListValueField="ViewDesc" UniqueName="ViewDesc" SortExpression="ViewDesc" HeaderText="View" DataField="ViewDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridDropDownColumn DataSourceID="sqlView" ListTextField="ViewDesc" ListValueField="ViewDesc" UniqueName="ViewDesc" SortExpression="ViewDesc" HeaderText="View" DataField="ViewDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                         <FilterTemplate>
                             <telerik:RadComboBox ID="RadComboBoxView" DataSourceID="sqlView" DataTextField="ViewDesc"
                                 DataValueField="ViewDesc" Height="100px" Width="100px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("ViewDesc").CurrentFilterValue %>'
