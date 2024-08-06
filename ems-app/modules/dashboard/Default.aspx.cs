@@ -169,48 +169,6 @@ namespace ems_app
                     //EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
 
-                    GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                    RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
-                    RadButton btnDenied = (RadButton)cmdItem.FindControl("btnDenied");
-                    
-                    //<---- Added by Pedro Bernal - 10_01_2024
-                    RadButton btnMoveForward = (RadButton)cmdItem.FindControl("btnMoveForward");
-                    RadButton btnReturn = (RadButton)cmdItem.FindControl("btnReturn");
-                    int collegID = (int)Session["CollegeID"];
-                    int userID = (int)Session["UserID"];
-                    if (IsOnlyAmbassador(userID, collegID))
-                    {
-                        btnMoveForward.Visible = false;
-                        btnDenied.Visible = false;
-                    }
-                    // Added by Pedro Bernal - 10_01_2024 //------>
-
-                    //btnDelete.Visible = false;
-                    btnDelete.Enabled = false;
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" || 
-                        Session["RoleName"].ToString() == "Ambassador")
-                    {
-                        //btnDelete.Visible = true;
-                        btnDelete.Enabled = true;
-
-                    }
-                    RadButton return_button = (RadButton)cmdItem.FindControl("btnReturn");
-                    return_button.Visible = false;
-                    RadButton approve_button = (RadButton)cmdItem.FindControl("btnMoveForward");
-                    if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 4)
-                    {
-                        approve_button.Visible = false;
-                    }
-                    if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
-                    {
-                        btnDelete.Visible = false;
-                    }
-                    if (Session["RoleName"].ToString() == "Ambassador")
-                    {
-                        btnMoveForward.Visible = false;
-                        btnDenied.Visible = false;
-                    }
                 }
             }
         }
@@ -687,6 +645,45 @@ namespace ems_app
             //GridCommandItem cmdItem = (GridCommandItem)grid.MasterTableView.GetItems(GridItemType.CommandItem)[0];
             //RadButton excelButton = (RadButton)cmdItem.FindControl("btnExcel");
             //excelButton.ToolTip = "Please Click on the Expand/Collapse button first! All detail rows MUST be expanded to be exported into Excel.";
+
+            // #1366 - move the code to configure radgrid command buttons from page load event to radgrid pre-render event as the state was getting lost on postback
+            GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+            RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+            RadButton btnDenied = (RadButton)cmdItem.FindControl("btnDenied");
+            RadButton btnMoveForward = (RadButton)cmdItem.FindControl("btnMoveForward");
+
+            int collegID = (int)Session["CollegeID"];
+            int userID = (int)Session["UserID"];
+            if (IsOnlyAmbassador(userID, collegID))
+            {
+                btnMoveForward.Visible = false;
+                btnDenied.Visible = false;
+            }
+
+            btnDelete.Enabled = false;
+            if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                Session["RoleName"].ToString() == "Initiator" ||
+                Session["RoleName"].ToString() == "Ambassador")
+            {
+                btnDelete.Enabled = true;
+
+            }
+            RadButton return_button = (RadButton)cmdItem.FindControl("btnReturn");
+            return_button.Visible = false;
+            RadButton approve_button = (RadButton)cmdItem.FindControl("btnMoveForward");
+            if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 4)
+            {
+                approve_button.Visible = false;
+            }
+            if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
+            {
+                btnDelete.Visible = false;
+            }
+            if (Session["RoleName"].ToString() == "Ambassador")
+            {
+                btnMoveForward.Visible = false;
+                btnDenied.Visible = false;
+            }
         }
 
         protected void rgArticulationCourses_FilterCheckListItemsRequested(object sender, GridFilterCheckListItemsRequestedEventArgs e)
