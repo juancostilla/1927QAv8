@@ -105,6 +105,29 @@ namespace ems_app.modules.military
             }
             return res;
         }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
         private static string DecryptVetID_SI(string encVetID)
         {
             string cipherVetID = "";
@@ -778,6 +801,8 @@ namespace ems_app.modules.military
 
                     id = Convert.ToInt32(outParm.Value);
                     hfVeteranID.Value = id.ToString();
+                    encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+
                     btnNewStudent.Text = "Save";
                     btnNewStudent.ToolTip = "";
                     hfFirstName.Value = txtFirstName.Text.Trim();
@@ -974,7 +999,6 @@ namespace ems_app.modules.military
                 SaveNotification("Student updated successfully<br><br>", exists, false);
             }
         }
-
         private void SaveNotification(string message, bool exists, bool manually_added)
         {
             RadButton btnOk = new RadButton();
@@ -2115,37 +2139,37 @@ namespace ems_app.modules.military
                                 else
                                 {
 
-                                    rnElegibleCredits.Text = "Success! You have applied the elective credit for the selected exhibit.";
+                                        rnElegibleCredits.Text = "Success! You have applied the elective credit for the selected exhibit.";
+                                        rnElegibleCredits.Show();
+                                    }
+                                }
+                                else
+                                {
+                                    rnElegibleCredits.Text = "Sorry, the articulation you are looking to apply has not yet gone through the full approval process. Please apply this articulation once it is Implemented.";
                                     rnElegibleCredits.Show();
                                 }
                             }
-                            else
+                            break;
+                        case "2": // Articulate as course
+                            Session["outline_id"] = null;
+                            if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
                             {
-                                rnElegibleCredits.Text = "Sorry, the articulation you are looking to apply has not yet gone through the full approval process. Please apply this articulation once it is Implemented.";
-                                rnElegibleCredits.Show();
-                            }
-                        }
-                        break;
-                    case "2": // Articulate as course
-                        Session["outline_id"] = null;
-                        if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
-                        {
-                            RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-                            
-                            Session["SelectedCourse"] = "";
-                            Session["SelectedCourseText"] = "";
-                            if (rtbCreditRec.Visible)
-                            {
-                                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-                            }
-                            Session["SelectedCriteria"] = item["Criteria"].Text;
-                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                            Session["SelectedAceID"] = item["AceID"].Text;
-                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            
+                                RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+
+                                Session["SelectedCourse"] = "";
+                                Session["SelectedCourseText"] = "";
+                                if (rtbCreditRec.Visible)
+                                {
+                                    Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+                                }
+                                Session["SelectedCriteria"] = item["Criteria"].Text;
+                                Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                                Session["SelectedAceID"] = item["AceID"].Text;
+                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
 
                         }
                         else
@@ -2189,45 +2213,45 @@ namespace ems_app.modules.military
                             modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
                             script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        
-                        break;
-                    case "4": // Articulate as elective
-                        hfCriteria.Value = item["Criteria"].Text;
-                        hfCriteriaId.Value = item["CriteriaID"].Text;
-                        hfExhibitID.Value = item["AceExhibitID"].Text;
-                        hfExhibitText.Value = item["AceExhibit"].Text;
-                        hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
-                        hfCourseType.Value = item["CourseType"].Text;
-                        rbcUnits.DataBind();
-                        script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        break;
-                    case "5": // Reverse elective
-                        hfExhibitID.Value = item["AceExhibitID"].Text;
-                        hfOutlineID.Value = item["outline_id"].Text;
-                        hfCriteria.Value = item["Criteria"].Text;
-                        script = "function f(){$find(\"" + modalConfirmReverseElective.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        break;
-                    case "6": // Not Applicable
-                        hfJSTOrder.Value = item["JSTOrder"].Text;
-                        hfAceID2.Value = item["AceID"].Text;
-                        if (item["TeamRevd"] != null && !string.IsNullOrEmpty(item["TeamRevd"].Text))
-                        {
-                            DateTime teamRevdDate;
-                            if (DateTime.TryParse(item["TeamRevd"].Text, out teamRevdDate))
+
+                            break;
+                        case "4": // Articulate as elective
+                            hfCriteria.Value = item["Criteria"].Text;
+                            hfCriteriaId.Value = item["CriteriaID"].Text;
+                            hfExhibitID.Value = item["AceExhibitID"].Text;
+                            hfExhibitText.Value = item["AceExhibit"].Text;
+                            hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                            hfCourseType.Value = item["CourseType"].Text;
+                            rbcUnits.DataBind();
+                            script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
+                        case "5": // Reverse elective
+                            hfExhibitID.Value = item["AceExhibitID"].Text;
+                            hfOutlineID.Value = item["outline_id"].Text;
+                            hfCriteria.Value = item["Criteria"].Text;
+                            script = "function f(){$find(\"" + modalConfirmReverseElective.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
+                        case "6": // Not Applicable
+                            hfJSTOrder.Value = item["JSTOrder"].Text;
+                            hfAceID2.Value = item["AceID"].Text;
+                            if (item["TeamRevd"] != null && !string.IsNullOrEmpty(item["TeamRevd"].Text))
                             {
-                                hfTeamRevd.Value = teamRevdDate.ToString("yyyy-MM-dd HH:mm:ss");
+                                DateTime teamRevdDate;
+                                if (DateTime.TryParse(item["TeamRevd"].Text, out teamRevdDate))
+                                {
+                                    hfTeamRevd.Value = teamRevdDate.ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else
+                                {
+                                    // Handle the case where the date couldn't be parsed
+                                }
                             }
                             else
                             {
-                                // Handle the case where the date couldn't be parsed
+                                // Handle the case where item["TeamRevd"] is null or empty
                             }
-                        }
-                        else
-                        {
-                            // Handle the case where item["TeamRevd"] is null or empty
-                        }
 
                         hfCriteria.Value = item["Criteria"].Text;
                         script = "function f(){$find(\"" + modalNA.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
