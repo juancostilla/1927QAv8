@@ -282,11 +282,25 @@ namespace ems_app.modules.popups
                 Label lbl_course_number = (Label)nestedItem.FindControl("lblCourseNumber");
                 Label lbl_cid_number = (Label)nestedItem.FindControl("lblCIDNumber");
                 Label lbl_outline_id = (Label)nestedItem.FindControl("lblOutlineIDCollege");
-                //if (GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text))
+                // Execute c-id exists select its corresponding course logic
+                if (lbl_cid_number.Text.Length > 0)
+                {
+                    rcb.DataBind();
+                    foreach (RadComboBoxItem item in rcb.Items)
+                    {
+                        // checks if item's text matches the college course corresponding to its c-id (TODO)
+                        if (item.Value == lbl_outline_id.Text)
+                        {
+                            item.Selected = true;
+                            break;
+                        }
+                    }
+                }
+                //if (globalutil.checkcourseexistsincollege(convert.toint32(session["collegeid"]), lbl_subject.text, lbl_course_number.text, lbl_cid_number.text))
                 //{
-                //    rcb.SelectedValue = lbl_outline_id.Text;
+                //    rcb.selectedvalue = lbl_outline_id.text;
                 //} 
-                //rcb.Visible = !GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text);
+                //rcb.visible = !globalutil.checkcourseexistsincollege(convert.toint32(session["collegeid"]), lbl_subject.text, lbl_course_number.text, lbl_cid_number.text);
             }
         }
 
@@ -296,11 +310,6 @@ namespace ems_app.modules.popups
             {
                 (e.Item as GridGroupHeaderItem).Cells[0].Controls.Clear();
             }
-        }
-
-        protected void rcbCourses_ItemDataBound(object sender, Telerik.Web.UI.RadComboBoxItemEventArgs e)
-        {
-            e.Item.Selected = true;
         }
 
         // Set the EmptyMessage if no item is selected
