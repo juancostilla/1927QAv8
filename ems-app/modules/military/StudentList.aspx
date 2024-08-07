@@ -215,7 +215,7 @@
         </div>
         <br />
         <!-- BATCH UPLOAD -->
-        <div class="row" style="border-top:1px solid #c1c1c1;">
+        <div class="row" style="border-top:1px solid #c1c1c1; display:none;">
             <div class="col-10" style="justify-content: end; align-items: center;">
                 <p style="margin-top: 20px;">Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:</p>
             </div>
