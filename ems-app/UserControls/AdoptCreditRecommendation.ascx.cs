@@ -24,7 +24,7 @@ namespace ems_app.UserControls
         private int user_id = 0;
         private bool only_implemented = false;
         private bool subjectcourse_cidnumber = false;
-		private bool show_all = false;
+        private bool show_all = false;
         private string ace_id = "";
         public int RoleID
         {
@@ -63,7 +63,7 @@ namespace ems_app.UserControls
             get { return subjectcourse_cidnumber; }
             set { subjectcourse_cidnumber = value; }
         }
-		public bool ShowAll
+        public bool ShowAll
         {
             get { return show_all; }
             set { show_all = value; }
@@ -78,7 +78,7 @@ namespace ems_app.UserControls
             if (!IsPostBack)
             {
                 rchkExcludeOverYears.Checked = ExcludeArticulationOverYears;
-				rchkShowAll.Checked = true;						   
+                rchkShowAll.Checked = true;
 
                 rchkOnlyImplemented.Checked = false;
                 if (OnlyImplemented)
@@ -98,7 +98,7 @@ namespace ems_app.UserControls
                     rchkSubjectCourseCIDNumber.Checked = true;
                 }
 
-				ToggleCID(true);
+                ToggleCID(true);
                 //if (BySubjectCourseCIDNumber || (bool)rchkShowAll.Checked )
                 //{
 
@@ -280,7 +280,7 @@ namespace ems_app.UserControls
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
         }
-		// Lines 267-289 Commented on 3/16/22 per Beto's latest version ***
+        // Lines 267-289 Commented on 3/16/22 per Beto's latest version ***
         //public static DataTable GetSelectedArticulations(int college_id, int outline_id, string selected_criteria, bool only_implemented, bool subject_course_cidnumber, int exclude_years)
         //{
         //    DataTable myDataTable = new DataTable();
@@ -326,7 +326,7 @@ namespace ems_app.UserControls
             sqlOtherCollegeArticulations.SelectParameters["ExcludeArticulationOverYears"].DefaultValue = hfExcludeArticulationOverYears.Value;
             sqlOtherCollegeArticulations.SelectParameters["OnlyImplemented"].DefaultValue = rchkOnlyImplemented.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["BySubjectCourseNumberorCIDNumber"].DefaultValue = rchkSubjectCourseCIDNumber.Checked.ToString();
-			sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
+            sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = hfCreditRecommendation.Value;
             sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = hfAceID.Value;
             sqlOtherCollegeArticulations.DataBind();
@@ -380,7 +380,7 @@ namespace ems_app.UserControls
                 hfExcludeArticulationOverYears.Value = "200";
             }
         }
-		 protected void rchkShowAll_CheckedChanged(object sender, EventArgs e)
+        protected void rchkShowAll_CheckedChanged(object sender, EventArgs e)
         {
             setDataSource();
             setDataSourceSearch();
@@ -455,6 +455,18 @@ namespace ems_app.UserControls
                 hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
                 hpAceID.Text = item["AceID"].Text;
             }
+        }
+
+        protected void btnClear_Click(object sender, EventArgs e)
+        {
+            ClearAllFilters();
+        }
+        private void ClearAllFilters()
+        {
+            rgOtherCollegeArticulations.MasterTableView.SortExpressions.Clear();
+            rgOtherCollegeArticulations.DataBind();
+            rgOtherCollegeArticulations.MasterTableView.ClearSelectedItems();
+
         }
 
     }
