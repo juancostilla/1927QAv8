@@ -288,7 +288,7 @@ namespace ems_app.modules.popups
                     rcb.DataBind();
                     foreach (RadComboBoxItem item in rcb.Items)
                     {
-                        // checks if item's text matches the college course corresponding to its c-id (TODO)
+                        // checks if item's text matches the college course corresponding to its c-id
                         if (item.Value == lbl_outline_id.Text)
                         {
                             item.Selected = true;
