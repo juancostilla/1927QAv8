@@ -154,6 +154,7 @@ namespace ems_app.UserControls
                     Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
                     Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
                     Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
+                    SaveBaseFilters(rgOtherCollegeArticulations);
                     SaveFilters(rgOtherCollegeArticulations);
                 }
                 // Persist filter checkbox values 
@@ -460,13 +461,16 @@ namespace ems_app.UserControls
             cboAdvancedSearch.Text = String.Empty;
             cboCriteria.ClearCheckedItems();
             cboCriteria.Text = String.Empty;
-            // set to default filter values (when first page loads)
+            // set to default checkbox filter values (when first page loads)
             Session["OnlyImplemented"] = true;
             Session["SubjectCourseCIDNumber"] = false;
             Session["ExcludeOverYears"] = false;
             rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
             rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
             rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -541,11 +545,58 @@ namespace ems_app.UserControls
             Session[grid.ID] = storedFilters;
         }
 
+        private void SaveBaseFilters(RadGrid grid)
+        {
+            GridFilters storedFilters = new GridFilters();
+
+            storedFilters.GridID = grid.ID;
+            storedFilters.FilterExpression = grid.MasterTableView.FilterExpression;
+            storedFilters.ListOfColumnFilter = new List<ColumnFilter>();
+            foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+            {
+                ColumnFilter columnFilter = new ColumnFilter();
+
+                columnFilter.ColumnName = column.UniqueName;
+                columnFilter.CurrentFilterValue = column.CurrentFilterValue;
+                columnFilter.CurrentFilterFunction = column.CurrentFilterFunction;
+                columnFilter.AndCurrentFilterValue = column.AndCurrentFilterValue;
+                columnFilter.AndCurrentFilterFunction = column.AndCurrentFilterFunction;
+                columnFilter.ListOfFilterValues = column.ListOfFilterValues;
+
+                storedFilters.ListOfColumnFilter.Add(columnFilter);
+            }
+            Session["base_" + grid.ID] = storedFilters;
+        }
+
         private void RestoreFilters(RadGrid grid)
         {
             if (Session[grid.ID] == null) return;
 
             GridFilters storedFilters = Session[grid.ID] as GridFilters;
+
+            if (storedFilters == null) return;
+
+            grid.MasterTableView.FilterExpression = storedFilters.FilterExpression;
+
+            foreach (ColumnFilter colFilter in storedFilters.ListOfColumnFilter)
+            {
+                GridColumn col = grid.MasterTableView.GetColumn(colFilter.ColumnName);
+
+                col.CurrentFilterValue = colFilter.CurrentFilterValue;
+                col.CurrentFilterFunction = colFilter.CurrentFilterFunction;
+                col.AndCurrentFilterValue = colFilter.AndCurrentFilterValue;
+                col.AndCurrentFilterFunction = colFilter.AndCurrentFilterFunction;
+                col.ListOfFilterValues = colFilter.ListOfFilterValues;
+            }
+            //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
+            grid.Rebind();
+        }
+
+        private void RestoreBaseFilters(RadGrid grid)
+        {
+            if (Session["base_" + grid.ID] == null) return;
+
+            GridFilters storedFilters = Session["base_" + grid.ID] as GridFilters;
 
             if (storedFilters == null) return;
 
