@@ -133,16 +133,18 @@ namespace ems_app.UserControls
                 }
 
                 // On first page load, track session variable with filter checkbox values
-                if (Session["OnlyImplemented"] == null && Session["SubjectCourseCIDNumber"] == null)
+                if (Session["OnlyImplemented"] == null && Session["SubjectCourseCIDNumber"] == null && Session["ExcludeOverYears"] == null)
                 {
                     Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
                     Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
+                    Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
                 }
                 // Persist filter checkbox values 
                 else
                 {
                     rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
                     rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+                    rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
                 }
 
                 setDataSource();
@@ -387,6 +389,7 @@ namespace ems_app.UserControls
 
         protected void rchkExcludeOverYears_CheckedChanged(object sender, EventArgs e)
         {
+            Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
             if ((bool)rchkExcludeOverYears.Checked)
             {
                 hfExcludeArticulationOverYears.Value = GlobalUtil.ReadSetting("ExcludeArticulationOverYears");
