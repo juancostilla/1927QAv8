@@ -133,14 +133,16 @@ namespace ems_app.UserControls
                 }
 
                 // On first page load, track session variable with filter checkbox values
-                if (Session["OnlyImplemented"] == null)
+                if (Session["OnlyImplemented"] == null && Session["SubjectCourseCIDNumber"] == null)
                 {
                     Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
+                    Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
                 }
                 // Persist filter checkbox values 
                 else
                 {
                     rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+                    rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
                 }
 
                 setDataSource();
@@ -376,6 +378,7 @@ namespace ems_app.UserControls
 
         protected void rchkSubjectCourseCIDNumber_CheckedChanged(object sender, EventArgs e)
         {
+            Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
