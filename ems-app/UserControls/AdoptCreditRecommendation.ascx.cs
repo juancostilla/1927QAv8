@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -129,6 +130,17 @@ namespace ems_app.UserControls
                 {
                     //racbAdvancedSearch.Entries.Insert(0, new AutoCompleteBoxEntry(AceID));
                     hfAceID.Value = AceID;
+                }
+
+                // On first page load, track session variable with filter checkbox values
+                if (Session["OnlyImplemented"] == null)
+                {
+                    Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
+                }
+                // Persist filter checkbox values 
+                else
+                {
+                    rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
                 }
 
                 setDataSource();
@@ -356,6 +368,7 @@ namespace ems_app.UserControls
 
         protected void rchkOnlyImplemented_CheckedChanged(object sender, EventArgs e)
         {
+            Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
