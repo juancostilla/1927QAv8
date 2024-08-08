@@ -442,6 +442,13 @@ namespace ems_app.UserControls
             cboAdvancedSearch.Text = String.Empty;
             cboCriteria.ClearCheckedItems();
             cboCriteria.Text = String.Empty;
+            // set to default filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
