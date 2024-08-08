@@ -507,6 +507,25 @@ namespace ems_app.UserControls
 
         protected void btnClear_Click(object sender, EventArgs e)
         {
+            hfAceID.Value = "";
+            hfCreditRecommendation.Value = "";
+            cboAdvancedSearch.ClearCheckedItems();
+            cboAdvancedSearch.Text = String.Empty;
+            cboCriteria.ClearCheckedItems();
+            cboCriteria.Text = String.Empty;
+            // set to default checkbox filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
+            setDataSource();
+            setDataSourceSearch();
+            setDataSourceACEID();
             ClearAllFilters();
         }
         private void ClearAllFilters()
