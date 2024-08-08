@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -281,11 +282,25 @@ namespace ems_app.modules.popups
                 Label lbl_course_number = (Label)nestedItem.FindControl("lblCourseNumber");
                 Label lbl_cid_number = (Label)nestedItem.FindControl("lblCIDNumber");
                 Label lbl_outline_id = (Label)nestedItem.FindControl("lblOutlineIDCollege");
-                //if (GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text))
+                // Execute c-id exists select its corresponding course logic
+                if (lbl_cid_number.Text.Length > 0)
+                {
+                    rcb.DataBind();
+                    foreach (RadComboBoxItem item in rcb.Items)
+                    {
+                        // checks if item's text matches the college course corresponding to its c-id
+                        if (item.Value == lbl_outline_id.Text)
+                        {
+                            item.Selected = true;
+                            break;
+                        }
+                    }
+                }
+                //if (globalutil.checkcourseexistsincollege(convert.toint32(session["collegeid"]), lbl_subject.text, lbl_course_number.text, lbl_cid_number.text))
                 //{
-                //    rcb.SelectedValue = lbl_outline_id.Text;
+                //    rcb.selectedvalue = lbl_outline_id.text;
                 //} 
-                //rcb.Visible = !GlobalUtil.CheckCourseExistsInCollege(Convert.ToInt32(Session["CollegeID"]), lbl_subject.Text, lbl_course_number.Text, lbl_cid_number.Text);
+                //rcb.visible = !globalutil.checkcourseexistsincollege(convert.toint32(session["collegeid"]), lbl_subject.text, lbl_course_number.text, lbl_cid_number.text);
             }
         }
 
@@ -296,5 +311,16 @@ namespace ems_app.modules.popups
                 (e.Item as GridGroupHeaderItem).Cells[0].Controls.Clear();
             }
         }
+
+        // Set the EmptyMessage if no item is selected
+        protected void rcbCourses_PreRender(object sender, EventArgs e)
+        {
+            var comboBox = sender as Telerik.Web.UI.RadComboBox;
+            if (comboBox != null && comboBox.SelectedIndex == -1)
+            {
+                comboBox.EmptyMessage = "Select a course...";
+            }
+        }
+
     }
-}
+ }
