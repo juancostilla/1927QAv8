@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -73,6 +74,22 @@ namespace ems_app.UserControls
             get { return ace_id; }
             set { ace_id = value; }
         }
+        public class GridFilters
+        {
+            public string GridID { get; set; }
+            public string FilterExpression { get; set; }
+            public List<ColumnFilter> ListOfColumnFilter { get; set; }
+        }
+        public class ColumnFilter
+        {
+            public string ColumnName { get; set; }
+            public string CurrentFilterValue { get; set; }
+            public GridKnownFunction CurrentFilterFunction { get; set; }
+            public string AndCurrentFilterValue { get; set; }
+            public GridKnownFunction AndCurrentFilterFunction { get; set; }
+            public string[] ListOfFilterValues { get; set; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -129,6 +146,24 @@ namespace ems_app.UserControls
                 {
                     //racbAdvancedSearch.Entries.Insert(0, new AutoCompleteBoxEntry(AceID));
                     hfAceID.Value = AceID;
+                }
+
+                // On first page load, track session variable with filter checkbox values
+                if (Session["OnlyImplemented"] == null && Session["SubjectCourseCIDNumber"] == null && Session["ExcludeOverYears"] == null)
+                {
+                    Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
+                    Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
+                    Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
+                    SaveBaseFilters(rgOtherCollegeArticulations);
+                    SaveFilters(rgOtherCollegeArticulations);
+                }
+                // Persist filter checkbox values 
+                else
+                {
+                    rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+                    rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+                    rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+                    RestoreFilters(rgOtherCollegeArticulations);
                 }
 
                 setDataSource();
@@ -356,6 +391,7 @@ namespace ems_app.UserControls
 
         protected void rchkOnlyImplemented_CheckedChanged(object sender, EventArgs e)
         {
+            Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -363,6 +399,7 @@ namespace ems_app.UserControls
 
         protected void rchkSubjectCourseCIDNumber_CheckedChanged(object sender, EventArgs e)
         {
+            Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -371,6 +408,7 @@ namespace ems_app.UserControls
 
         protected void rchkExcludeOverYears_CheckedChanged(object sender, EventArgs e)
         {
+            Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
             if ((bool)rchkExcludeOverYears.Checked)
             {
                 hfExcludeArticulationOverYears.Value = GlobalUtil.ReadSetting("ExcludeArticulationOverYears");
@@ -423,6 +461,16 @@ namespace ems_app.UserControls
             cboAdvancedSearch.Text = String.Empty;
             cboCriteria.ClearCheckedItems();
             cboCriteria.Text = String.Empty;
+            // set to default checkbox filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -459,6 +507,25 @@ namespace ems_app.UserControls
 
         protected void btnClear_Click(object sender, EventArgs e)
         {
+            hfAceID.Value = "";
+            hfCreditRecommendation.Value = "";
+            cboAdvancedSearch.ClearCheckedItems();
+            cboAdvancedSearch.Text = String.Empty;
+            cboCriteria.ClearCheckedItems();
+            cboCriteria.Text = String.Empty;
+            // set to default checkbox filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
+            setDataSource();
+            setDataSourceSearch();
+            setDataSourceACEID();
             ClearAllFilters();
         }
         private void ClearAllFilters()
@@ -469,5 +536,103 @@ namespace ems_app.UserControls
 
         }
 
+        protected void rgOtherCollegeArticulations_SaveFilters(object sender, EventArgs e)
+        {
+            SaveFilters(rgOtherCollegeArticulations);
+        }
+
+        private void SaveFilters(RadGrid grid)
+        {
+            GridFilters storedFilters = new GridFilters();
+
+            storedFilters.GridID = grid.ID;
+            storedFilters.FilterExpression = grid.MasterTableView.FilterExpression;
+            storedFilters.ListOfColumnFilter = new List<ColumnFilter>();
+            foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+            {
+                ColumnFilter columnFilter = new ColumnFilter();
+
+                columnFilter.ColumnName = column.UniqueName;
+                columnFilter.CurrentFilterValue = column.CurrentFilterValue;
+                columnFilter.CurrentFilterFunction = column.CurrentFilterFunction;
+                columnFilter.AndCurrentFilterValue = column.AndCurrentFilterValue;
+                columnFilter.AndCurrentFilterFunction = column.AndCurrentFilterFunction;
+                columnFilter.ListOfFilterValues = column.ListOfFilterValues;
+
+                storedFilters.ListOfColumnFilter.Add(columnFilter);
+            }
+            Session[grid.ID] = storedFilters;
+        }
+
+        private void SaveBaseFilters(RadGrid grid)
+        {
+            GridFilters storedFilters = new GridFilters();
+
+            storedFilters.GridID = grid.ID;
+            storedFilters.FilterExpression = grid.MasterTableView.FilterExpression;
+            storedFilters.ListOfColumnFilter = new List<ColumnFilter>();
+            foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+            {
+                ColumnFilter columnFilter = new ColumnFilter();
+
+                columnFilter.ColumnName = column.UniqueName;
+                columnFilter.CurrentFilterValue = column.CurrentFilterValue;
+                columnFilter.CurrentFilterFunction = column.CurrentFilterFunction;
+                columnFilter.AndCurrentFilterValue = column.AndCurrentFilterValue;
+                columnFilter.AndCurrentFilterFunction = column.AndCurrentFilterFunction;
+                columnFilter.ListOfFilterValues = column.ListOfFilterValues;
+
+                storedFilters.ListOfColumnFilter.Add(columnFilter);
+            }
+            Session["base_" + grid.ID] = storedFilters;
+        }
+
+        private void RestoreFilters(RadGrid grid)
+        {
+            if (Session[grid.ID] == null) return;
+
+            GridFilters storedFilters = Session[grid.ID] as GridFilters;
+
+            if (storedFilters == null) return;
+
+            grid.MasterTableView.FilterExpression = storedFilters.FilterExpression;
+
+            foreach (ColumnFilter colFilter in storedFilters.ListOfColumnFilter)
+            {
+                GridColumn col = grid.MasterTableView.GetColumn(colFilter.ColumnName);
+
+                col.CurrentFilterValue = colFilter.CurrentFilterValue;
+                col.CurrentFilterFunction = colFilter.CurrentFilterFunction;
+                col.AndCurrentFilterValue = colFilter.AndCurrentFilterValue;
+                col.AndCurrentFilterFunction = colFilter.AndCurrentFilterFunction;
+                col.ListOfFilterValues = colFilter.ListOfFilterValues;
+            }
+            //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
+            grid.Rebind();
+        }
+
+        private void RestoreBaseFilters(RadGrid grid)
+        {
+            if (Session["base_" + grid.ID] == null) return;
+
+            GridFilters storedFilters = Session["base_" + grid.ID] as GridFilters;
+
+            if (storedFilters == null) return;
+
+            grid.MasterTableView.FilterExpression = storedFilters.FilterExpression;
+
+            foreach (ColumnFilter colFilter in storedFilters.ListOfColumnFilter)
+            {
+                GridColumn col = grid.MasterTableView.GetColumn(colFilter.ColumnName);
+
+                col.CurrentFilterValue = colFilter.CurrentFilterValue;
+                col.CurrentFilterFunction = colFilter.CurrentFilterFunction;
+                col.AndCurrentFilterValue = colFilter.AndCurrentFilterValue;
+                col.AndCurrentFilterFunction = colFilter.AndCurrentFilterFunction;
+                col.ListOfFilterValues = colFilter.ListOfFilterValues;
+            }
+            //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
+            grid.Rebind();
+        }
     }
 }
