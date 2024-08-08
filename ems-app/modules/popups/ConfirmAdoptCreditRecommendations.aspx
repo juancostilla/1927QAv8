@@ -41,6 +41,14 @@
             font-weight: 700 !important;
             font-size: 10px !important;
         }
+        .alert.alert-warning {
+            border: 1px red solid !important;
+            background-color: lightpink !important;
+            color: red !important;
+        }
+        .validation-summary {
+            display: inline-block;
+        }
     </style>
 
     <script type="text/javascript">
@@ -175,7 +183,7 @@
                                 <asp:Label ID="lblSelectedCriteria" Font-Bold="true" Font-Italic="true" Text='<%# Eval("SelectedCriteria") %>' Visible="false" runat="server"></asp:Label>
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
+                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" OnPreRender="rcbCourses_PreRender" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
                                         </telerik:RadComboBox>
                                         <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                             <SelectParameters>
@@ -249,6 +257,7 @@
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">
+                    <asp:ValidationSummary ID="ValidationSummary1" runat="server" HeaderText="Please select a course." CssClass="alert alert-warning validation-summary" ValidationGroup="CloneArticulation"/>
                     <telerik:RadButton ID="rbProceed" runat="server" Text="Adopt" CausesValidation="true" AutoPostBack="false" OnClientClicked="rbProceed_ClientClicked" ValidationGroup="CloneArticulation" ToolTip="Click here to proceed adopting articulations." Primary="true">
                         <Icon PrimaryIconCssClass="rbOk"></Icon>
                     </telerik:RadButton>
@@ -292,10 +301,18 @@
             notification._close(true);
             CloseModal();
         }
+        function filterValidationSummary() {
+            var summary = document.getElementById('<%= ValidationSummary1.ClientID %>');
+            var items = summary.getElementsByTagName('li');
+            for (var i = 0; i < items.length; i++) {
+                 items[i].style.display = 'none';
+            }
+        }        
 
         // #1255 - show the ConfirmCreateArticulation user control
         function rbProceed_ClientClicked(sender, args) {
             if (!Page_IsValid) {
+                filterValidationSummary();
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
