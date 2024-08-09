@@ -87,13 +87,11 @@ namespace ems_app.modules.cpl
                             }
                         }
                     }
-                    if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
-                    {
-                        divCPLStatus.Style["display"] = "block";
-                    }
+                    //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
+                    //{
+                    //    divCPLStatus.Style["display"] = "block";
+                    //}
                     rcbStatus.DataBind();
-                    Debug.WriteLine("Ticket Role Name: " + Session["RoleName"].ToString());
-                    Debug.WriteLine("Status: " + rcbStatus.SelectedItem.Text);
                     if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
                     {
                         rcbSourceCode.Enabled = true;
@@ -220,7 +218,7 @@ namespace ems_app.modules.cpl
             rbUpdate.CausesValidation = false;
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            divCPLStatus.Style["display"] = "none";
+            //divCPLStatus.Style["display"] = "none";
         }
 
         private void NewExhibit()
@@ -253,8 +251,9 @@ namespace ems_app.modules.cpl
             rcbCPLType.CssClass = "dropdownLightYellow";
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
-            divCPLStatus.Style["display"] = "none";
             rsIsPrivate.Checked = false;
+            rcbStatus.DataBind();
+            rcbStatus.SelectedIndex = 1;
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
