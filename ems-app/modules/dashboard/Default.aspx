@@ -348,16 +348,8 @@
                                     </div>
                                 </CommandItemTemplate>
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Client" GroupsDefaultExpanded="true" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
-                                        <CommandItemTemplate>
-                                            <div class="commandItems">
-                                                <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
-                                                    <ContentTemplate>
-                                                        <i class='fa fa-eye'></i> Show All
-                                                    </ContentTemplate>
-                                                </telerik:RadButton>
-                                            </div>
-                                        </CommandItemTemplate>
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Client" GroupsDefaultExpanded="true" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
+                                        
                                         <ParentTableRelation>
                                             <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"></telerik:GridRelationFields>
                                         </ParentTableRelation>
@@ -608,6 +600,5 @@
         function refreshInProcess() {
             location.reload(true);
         }
-
     </script>
 </asp:Content>
