@@ -19,6 +19,7 @@ namespace ems_app.modules.reports
             {
                 reportViewer1.ReportSource.Parameters.Add("CollegeID", Convert.ToInt32(Request["CollegeID"]));
                 reportViewer1.ReportSource.Parameters.Add("VeteranID", Convert.ToInt32(Request["VeteranID"]));
+                reportViewer1.ReportSource.Parameters.Add("CounselorEmail", Request["CounselorEmail"].ToString());
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     connection.Open();

@@ -33,7 +33,8 @@ namespace ems_app.modules.military
                 hfOccupational.Value = GetDataOccupational();
                 hfOccupationalElectives.Value = GetDataOccupationalElectives();
                 hfTotal.Value = total.ToString();
-                var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}'";
+                GetMAPCohortInformation();
+                var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={rlCounselorEmail.Text.Trim()}'";
                 btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
 
                 GetStudentCredits();
@@ -328,6 +329,7 @@ namespace ems_app.modules.military
             reportSource.Uri = "reports\\MilitaryCredits.trdp";
             reportSource.Parameters.Add("CollegeID", hfCollege.Value);
             reportSource.Parameters.Add("VeteranID", hfVeteranID.Value);
+            reportSource.Parameters.Add("CounselorEmail", rlCounselorEmail.Text.Trim());
 
             Telerik.Reporting.Processing.RenderingResult result = reportProcessor.RenderReport("PDF", reportSource, deviceInfo);
 
@@ -391,6 +393,30 @@ namespace ems_app.modules.military
             }
 
             return exists;
+        }
+
+        public DataTable GetMAPCohortInformation()
+        {
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                SqlCommand cmd = new SqlCommand("GetMAPCohortInformation", conn);
+                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = hfCollege.Value;
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+                if (myDataTable.Rows.Count > 0)
+                {
+                    rlCounselorEmail.Text = myDataTable.Rows[0]["CPL_COUNCELOR_CONTACT_EMAIL"].ToString().Trim();
+                 }
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return myDataTable;
         }
 
     }
