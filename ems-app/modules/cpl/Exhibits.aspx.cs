@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
@@ -89,6 +90,16 @@ namespace ems_app.modules.cpl
                     if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
                     {
                         divCPLStatus.Style["display"] = "block";
+                    }
+                    rcbStatus.DataBind();
+                    Debug.WriteLine("Ticket Role Name: " + Session["RoleName"].ToString());
+                    Debug.WriteLine("Status: " + rcbStatus.SelectedItem.Text);
+                    if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+                    {
+                        rcbSourceCode.Enabled = true;
+                        rtUniformTitle.Enabled = true;
+                        rcbModelLearning.Enabled = true;
+                        rcbCPLType.Enabled = true;
                     }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
@@ -580,6 +591,8 @@ namespace ems_app.modules.cpl
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            // Redirect to the same page to refresh it
+            Response.Redirect(Request.RawUrl);
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
@@ -826,12 +839,34 @@ namespace ems_app.modules.cpl
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            GenerateExhibitID();
+            if (Request["ID"] != null)
+            {
+                DataTable dtExhibit = GetCPLExhibit(Request["ID"]);
+                if (dtExhibit != null)
+                {
+                    //Debug.WriteLine("ExhibitID exists");
+                }
+            }
+            else
+            {
+                GenerateExhibitID();
+            }
         }
 
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
-            GenerateExhibitID();
+            if (Request["ID"] != null)
+            {
+                DataTable dtExhibit = GetCPLExhibit(Request["ID"]);
+                if (dtExhibit != null)
+                {
+                    //Debug.WriteLine("ExhibitID exists");
+                }
+            }
+            else
+            {
+                GenerateExhibitID();
+            }
         }
 
         
