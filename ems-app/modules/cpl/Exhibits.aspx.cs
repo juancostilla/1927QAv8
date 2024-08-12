@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
@@ -86,9 +87,22 @@ namespace ems_app.modules.cpl
                             }
                         }
                     }
-                    if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
+                    //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
+                    //{
+                    //    divCPLStatus.Style["display"] = "block";
+                    //}
+                    rcbStatus.DataBind();
+                    if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
                     {
-                        divCPLStatus.Style["display"] = "block";
+                        rcbSourceCode.Enabled = true;
+                        rtUniformTitle.Enabled = true;
+                        rcbModelLearning.Enabled = true;
+                        rcbCPLType.Enabled = true;
+                        rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+                        rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+                        rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+                        rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+                        rcbStatus.BackColor = System.Drawing.Color.LightYellow;
                     }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
@@ -182,6 +196,8 @@ namespace ems_app.modules.cpl
             rcbCollaborative.Enabled = true;
             rtCollaborativeNotes.Enabled = true;
             divCPLStatus.Style["display"] = "block";
+            rcbSourceCode.Enabled = true;
+            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
         }
         private void ShowExhibit(string id)
         {
@@ -209,7 +225,8 @@ namespace ems_app.modules.cpl
             rbUpdate.CausesValidation = false;
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            divCPLStatus.Style["display"] = "none";
+            //divCPLStatus.Style["display"] = "none";
+            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
         }
 
         private void NewExhibit()
@@ -242,8 +259,10 @@ namespace ems_app.modules.cpl
             rcbCPLType.CssClass = "dropdownLightYellow";
             rcbModelLearning.CssClass = "dropdownLightYellow";
             rcbCollaborative.CssClass = "dropdownLightYellow";
-            divCPLStatus.Style["display"] = "none";
             rsIsPrivate.Checked = false;
+            rcbStatus.DataBind();
+            rcbStatus.SelectedIndex = 1;
+            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
@@ -580,6 +599,8 @@ namespace ems_app.modules.cpl
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            // Redirect to the same page to refresh it
+            Response.Redirect(Request.RawUrl);
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
@@ -826,15 +847,17 @@ namespace ems_app.modules.cpl
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            GenerateExhibitID();
+            if (Request["ID"] == null)
+            {
+                GenerateExhibitID();
+            }
         }
 
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
-            GenerateExhibitID();
-            if (Page.IsValid) 
+            if (Request["ID"] == null)
             {
-                SaveChanges();
+                GenerateExhibitID();
             }
         }
 
