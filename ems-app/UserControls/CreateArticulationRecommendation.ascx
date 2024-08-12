@@ -141,7 +141,6 @@
 
                     element.style.display = "none";
                 }
-                
             }
         </script>
     </telerik:RadCodeBlock>
