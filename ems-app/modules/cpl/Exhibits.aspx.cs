@@ -847,15 +847,7 @@ namespace ems_app.modules.cpl
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            if (Request["ID"] != null)
-            {
-                DataTable dtExhibit = GetCPLExhibit(Request["ID"]);
-                if (dtExhibit != null)
-                {
-                    //Debug.WriteLine("ExhibitID exists");
-                }
-            }
-            else
+            if (Request["ID"] == null)
             {
                 GenerateExhibitID();
             }
@@ -863,15 +855,7 @@ namespace ems_app.modules.cpl
 
         protected void rtUniformTitle_TextChanged(object sender, EventArgs e)
         {
-            if (Request["ID"] != null)
-            {
-                DataTable dtExhibit = GetCPLExhibit(Request["ID"]);
-                if (dtExhibit != null)
-                {
-                    //Debug.WriteLine("ExhibitID exists");
-                }
-            }
-            else
+            if (Request["ID"] == null)
             {
                 GenerateExhibitID();
             }
