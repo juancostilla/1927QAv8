@@ -2720,7 +2720,7 @@ namespace ems_app.modules.military
                 }
                 reader.Close();
             }
-
+             
             return result;
         }
         private bool ExistsJST(string id)
@@ -3063,7 +3063,7 @@ namespace ems_app.modules.military
                         btnDownload2.Enabled = false;
                         btnDownload2.Style.Add("color", "gray");
                         iconEye.Attributes["class"] = "fa fa-eye-slash";
-                        btnDownload2.ToolTip = "Preview not availble";
+                        btnDownload2.ToolTip = "Preview only availble for PDF files.";
                         iconEye.Style["color"] = "gray";
                     } else
                     {
