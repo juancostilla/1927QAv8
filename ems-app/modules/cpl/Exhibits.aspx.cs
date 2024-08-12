@@ -40,6 +40,7 @@ namespace ems_app.modules.cpl
                 rcbCPLType.DataBind();
                 rcbSourceCode.DataBind();
                 rcbModelLearning.DataBind();
+                Debug.WriteLine("Superuser: " + Session["SuperUser"]);
                 if (Request["ID"] != null)
                 {
                     hfExhibitID.Value = Request["ID"];
@@ -98,6 +99,11 @@ namespace ems_app.modules.cpl
                         rtUniformTitle.Enabled = true;
                         rcbModelLearning.Enabled = true;
                         rcbCPLType.Enabled = true;
+                        rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+                        rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+                        rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+                        rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+                        rcbStatus.BackColor = System.Drawing.Color.LightYellow;
                     }
                     if ( Convert.ToBoolean(Session["SuperUser"]) == true )
                     {
@@ -191,6 +197,8 @@ namespace ems_app.modules.cpl
             rcbCollaborative.Enabled = true;
             rtCollaborativeNotes.Enabled = true;
             divCPLStatus.Style["display"] = "block";
+            rcbSourceCode.Enabled = true;
+            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
         }
         private void ShowExhibit(string id)
         {
@@ -219,6 +227,7 @@ namespace ems_app.modules.cpl
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure you want to update the information for this Exhibit ?";
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
             //divCPLStatus.Style["display"] = "none";
+            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
         }
 
         private void NewExhibit()
@@ -254,6 +263,7 @@ namespace ems_app.modules.cpl
             rsIsPrivate.Checked = false;
             rcbStatus.DataBind();
             rcbStatus.SelectedIndex = 1;
+            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
         }
 
         public static DataTable GetCoursesCreditRecommendations(string courses)
