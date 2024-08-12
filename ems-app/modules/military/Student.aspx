@@ -895,14 +895,14 @@
             <div class="col-4">
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL ORDER BY VeteranDocuments.DocumentTypeID, id" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource ID="sqlDocumentType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT [documenttypeid],[documenttypeDescription] FROM [dbo].[DocumentTypes]" SelectCommandType="Text"></asp:SqlDataSource>
                         <asp:HiddenField ID="hDocumentIDDelete" runat="server" />
-                        <telerik:RadListView ID="rlvDocuments" DataSourceID="sqlDocument" runat="server" RenderMode="Lightweight" DataKeyNames="id" AllowPaging="false">
+                        <telerik:RadListView ID="rlvDocuments" DataSourceID="sqlDocument" runat="server" RenderMode="Lightweight" DataKeyNames="id" AllowPaging="false" OnItemDataBound="rlvDocuments_ItemDataBound">
                             <ItemTemplate>
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
@@ -915,9 +915,9 @@
                                         <div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
-                                        <%--<div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}')") %>><i class="fa fa-eye" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
-                                        </div>--%>
+                                        <div class="col-1 text-center">
+                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
+                                        </div>
                                         <div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
