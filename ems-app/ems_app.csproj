@@ -4976,6 +4976,13 @@
     <Compile Include="modules\popups\VeteranArticulations.aspx.designer.cs">
       <DependentUpon>VeteranArticulations.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\ViewDocument.aspx.cs">
+      <DependentUpon>ViewDocument.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ViewDocument.aspx.designer.cs">
+      <DependentUpon>ViewDocument.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Welcome.aspx.cs">
       <DependentUpon>Welcome.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

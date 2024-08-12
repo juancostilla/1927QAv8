@@ -3006,7 +3006,7 @@ namespace ems_app.modules.military
                 }
                 reader.Close();
             }
-
+             
             return result;
         }
         private bool ExistsJST(string id)
@@ -3364,6 +3364,61 @@ namespace ems_app.modules.military
         {
             args.IsValid = confirmCheckbox.Checked;
         }
+
+        protected void rlvDocuments_ItemDataBound(object sender, RadListViewItemEventArgs e)
+        {
+            if (e.Item is RadListViewDataItem)
+            {
+                RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
+                string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
+                string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
+                var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
+                var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
+                if (btnDownload2 != null)
+                {
+                    if (extension.ToLower() != "pdf")
+                    {
+                        btnDownload2.Enabled = false;
+                        btnDownload2.Style.Add("color", "gray");
+                        iconEye.Attributes["class"] = "fa fa-eye-slash";
+                        btnDownload2.ToolTip = "Preview only availble for PDF files.";
+                        iconEye.Style["color"] = "gray";
+                    } else
+                    {
+                        string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
+                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
+                    }
+                }
+            }
+        }
+        protected void rgMilitaryCredits_SortCommand(object sender, GridSortCommandEventArgs e)
+        {
+            GridTableView tableView = e.Item.OwnerTableView;
+            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "Units" || e.SortExpression == "Transcribed" || e.SortExpression == "CplPlanStatus")
+            {
+                e.Canceled = true;
+                GridSortExpression expression = new GridSortExpression();
+                expression.FieldName = e.SortExpression;
+
+                GridSortExpression sortExpressionFound;
+                bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
+
+                if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
+                {
+                    expression.SortOrder = GridSortOrder.Descending;
+                }
+                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.None)
+                {
+                    expression.SortOrder = GridSortOrder.Descending;
+                }
+                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Descending)
+                {
+                    expression.SortOrder = GridSortOrder.Ascending;
+                }
+                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Ascending)
+                {
+                    expression.SortOrder = GridSortOrder.None;
+                }
 
 
     }
