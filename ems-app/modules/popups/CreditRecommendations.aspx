@@ -402,7 +402,6 @@
             // GetRadWindow().close();
             setTimeout(function () {
                 GetRadWindow().close();
-                top.location.href = top.location.href;
             }, 0);
         }
         function toggleSelection(sender, args) {
