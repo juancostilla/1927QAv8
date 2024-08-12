@@ -40,7 +40,6 @@ namespace ems_app.modules.cpl
                 rcbCPLType.DataBind();
                 rcbSourceCode.DataBind();
                 rcbModelLearning.DataBind();
-                Debug.WriteLine("Superuser: " + Session["SuperUser"]);
                 if (Request["ID"] != null)
                 {
                     hfExhibitID.Value = Request["ID"];
