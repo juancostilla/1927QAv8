@@ -21,7 +21,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
         string AzureEndPoint { get; set; }
 
         public List<string> ErrorMessage { get; set; }
-
         public List<string> NoticeMessage { get; set; }
 
         public int TranscriptCount { get; set; }
@@ -103,31 +102,20 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
                     if (vetCurrentVeterans.LastName == null)
                     {
-                        //ErrorMessage.Add("Couldn't find the Current Veteran's name.");
                         ErrorMessage[vetIndex] = "Couldn't find the Current Veteran's name.";
                     }
                     else if (SummaryCourseLists.Count > vetIndex)
                     {
                         if (!vetCurrentVeterans.JSTContainsSummary)
                         {
-                            //ErrorMessage.Add("Your JST doesn't contain a Summary section.");
                             ErrorMessage[vetIndex] = "Your JST doesn't contain a Summary section.";
                         }
                         else if (SummaryCourseLists[vetIndex].Count == 0)
                         {
-                            //NoticeMessage.Add("This student's JST does not contain any ACE credit recommendations.");
                             NoticeMessage[vetIndex] = "This student's JST does not contain any ACE credit recommendations.";
-                            //ErrorMessage.Add(string.Empty);
                         }
-                        //else
-                        //{
-                        //    ErrorMessage.Add(string.Empty);
-                        //}
                     }
-                    //else
-                    //{
-                    //    ErrorMessage.Add(string.Empty);
-                    //}
+
                     vetIndex++;
                 }
             }
@@ -231,7 +219,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                         case "SUMMARY":
                             summaryStarted = true;
                             CurrentVeteran.JSTContainsSummary = true;
-                            //MilitaryCourseLines.Add(MilitaryCourseLine);
                             break;
                         case "EDUCATION":
                             if (CurrentVeteran.EducationFirstPage == 0 && summaryStarted)
