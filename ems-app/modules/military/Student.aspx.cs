@@ -2244,7 +2244,7 @@ namespace ems_app.modules.military
                                 Session["SelectedCriteriaText"] = item["Criteria"].Text;
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
@@ -2300,7 +2300,6 @@ namespace ems_app.modules.military
                             hfExhibitText.Value = item["AceExhibit"].Text;
                             hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
                             hfCourseType.Value = item["CourseType"].Text;
-                            radTextBoxNotes.Text = "";
                             rbcUnits.DataBind();
                             script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
