@@ -73,6 +73,9 @@ namespace ems_app.modules.popups
                     rcbCourses.DataBind();
                     //pnlDisclaimer.Visible = true;
                 }
+                else {
+                    sqlCourses.SelectParameters["CourseType"].DefaultValue = "1";
+                }
                 if (Session["RoleName"].ToString() == "Ambassador")
                 {
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -110,16 +113,16 @@ namespace ems_app.modules.popups
                 pnlCriteriaPackage.Visible = true;
                 foreach (var value in values)
                 {
-                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, value, Convert.ToInt32(Session["CollegeID"]));
+                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value,value, Convert.ToInt32(Session["CollegeID"]) );
                     if (criteriaHasArticulations > 0)
                     {
                         Random rnd = new Random();
                         HtmlGenericControl divAlert = new HtmlGenericControl("div");
                         divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
                         divAlert.Attributes["role"] = "alert";
-
+                        
                         HtmlGenericControl p = new HtmlGenericControl("p");
-                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()), value);
+                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
                         p.Attributes["class"] = "m-0";
                         divAlert.Controls.Add(p);
 
