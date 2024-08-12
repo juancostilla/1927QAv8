@@ -374,6 +374,7 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
+    <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
     <Content Include="Reports\images\check-icon-green.png" />
     <Content Include="Common\images\icons\collections_bookmark-white-18dp.svg">
@@ -4966,6 +4967,13 @@
     <Compile Include="modules\popups\VeteranArticulations.aspx.designer.cs">
       <DependentUpon>VeteranArticulations.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\ViewDocument.aspx.cs">
+      <DependentUpon>ViewDocument.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ViewDocument.aspx.designer.cs">
+      <DependentUpon>ViewDocument.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Welcome.aspx.cs">
       <DependentUpon>Welcome.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6813,7 +6821,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
