@@ -102,7 +102,7 @@
     </div>
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3" OnClientShow="OnClientShowHandler">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false"  OnClientShow="OnClientShowHandler">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
@@ -140,7 +140,6 @@
 
                     element.style.display = "none";
                 }
-                
             }
         </script>
     </telerik:RadCodeBlock>
