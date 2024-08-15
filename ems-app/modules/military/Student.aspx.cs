@@ -3403,7 +3403,8 @@ namespace ems_app.modules.military
                 {
                     expression.SortOrder = GridSortOrder.None;
                 }
-
+            }
+        }    
 
     }
 }
