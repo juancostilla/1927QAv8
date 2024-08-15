@@ -1605,8 +1605,6 @@ namespace ems_app.modules.military
 
         public void ResetFilters()
         {
-            RadButton button = sender as RadButton;
-            string commandArgument = button.CommandArgument;
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
