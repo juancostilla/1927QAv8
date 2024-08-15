@@ -73,7 +73,6 @@
                             <asp:ControlParameter Name="OutlineIDs" ControlID="rcbCourses" PropertyName="SelectedValue" Type="String" ConvertEmptyStringToNull="true" />
                             <asp:Parameter Name="CollegeID" DbType="Int32" />
                             <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
-                            <asp:Parameter Name="ShowAll" DefaultValue="1" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
@@ -103,7 +102,7 @@
     </div>
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3" OnClientShow="OnClientShowHandler">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false"  OnClientShow="OnClientShowHandler">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
@@ -141,7 +140,6 @@
 
                     element.style.display = "none";
                 }
-                
             }
         </script>
     </telerik:RadCodeBlock>
