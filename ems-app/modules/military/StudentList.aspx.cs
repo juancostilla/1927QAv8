@@ -1328,6 +1328,7 @@ namespace ems_app.modules.military
                     cmd.Parameters.Add(new SqlParameter("@CollegeID", college_id));
                     cmd.Parameters.Add(new SqlParameter("@CreatedBy", created_by));
                     cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                    cmd.Parameters.AddWithValue("@BatchAdded", true);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
