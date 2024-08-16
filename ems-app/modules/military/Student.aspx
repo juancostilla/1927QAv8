@@ -1204,6 +1204,9 @@
                             <div id="divNull" runat="server" style="color: red" title="Needs Action">
                                 <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;"></i>
                             </div>
+                            <div id="divDuplicates" runat="server" style="color: #ffef33" title="Duplicates, requires further attention">
+                                <i class="fa fa-messages-question" aria-hidden="true" style="font-size: 2em;"></i>
+                            </div>
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>

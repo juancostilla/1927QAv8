@@ -1821,6 +1821,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (divImplementation != null)
                             divImplementation.Style.Add("Display", "none");
@@ -1828,6 +1829,8 @@ namespace ems_app.modules.military
                             divOther.Style.Add("Display", "none");
                         if (divNull != null)
                             divNull.Style.Add("Display", "none");
+                        if (divDuplicates != null)
+                            divDuplicates.Style.Add("Display", "none");
                     }
 
                     if (dataBoundItem["DNA"].Text == "True")
@@ -1837,6 +1840,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (divImplementation != null)
                             divImplementation.Style.Add("Display", "none");
@@ -1844,6 +1848,8 @@ namespace ems_app.modules.military
                             divOther.Style.Add("Display", "none");
                         if (divNull != null)
                             divNull.Style.Add("Display", "none");
+                        if (divDuplicates != null)
+                            divDuplicates.Style.Add("Display", "none");
                     }
                     else
                     {
@@ -1852,6 +1858,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
                         {
@@ -1861,6 +1868,8 @@ namespace ems_app.modules.military
                                 divNull.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                         {
@@ -1870,6 +1879,8 @@ namespace ems_app.modules.military
                                 divOther.Style.Add("Display", "none");
                             if (divNull != null)
                                 divNull.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else if (dataBoundItem["RoleName"].Text == "&nbsp;")
                         {
@@ -1884,6 +1895,8 @@ namespace ems_app.modules.military
                                 divOther.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else
                         {
@@ -1893,6 +1906,8 @@ namespace ems_app.modules.military
                                 divNull.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                     }
 
