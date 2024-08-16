@@ -265,7 +265,7 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="true">
+                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" Display="false">
                                             </telerik:GridBoundColumn>

@@ -140,6 +140,7 @@
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfIsEnableTranscribedClick" runat="server" ClientIDMode="Static" Value="0" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -563,6 +564,25 @@
                         </div>
                         <div class="col" style="text-align: left">
                             <telerik:RadButton ID="RadButton4" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmCPLDoc" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmTranscribe" runat="server" Title="Transcribe confirmation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h4>There are pending records to review, are you sure you want to continue?</h4>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirmTranscribe" runat="server" Text="Yes" OnClick="btnConfirmTranscribe_Click" ></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="btnCancelTranscribe" runat="server" Text="No" OnClientClicked="CancelModalTranscribe" AutoPostBack="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -1093,7 +1113,7 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px">
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnDataBound="Grid_Studient_DataBound">
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
@@ -1247,6 +1267,8 @@
                     <telerik:GridBoundColumn DataField="Criteria2" UniqueName="Criteria2" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="IsRepeat" UniqueName="IsRepeat" Display="false">
                     </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
@@ -1480,6 +1502,11 @@
         }
         function CancelModalConfirmExhibit() {
             var wnd = $find("<%= modalConfirmDeletedExhibits.ClientID %>");
+            wnd.hide();
+            refreshGrid();
+        }
+        function CancelModalTranscribe() {
+            var wnd = $find("<%= modalConfirmTranscribe.ClientID %>");
             wnd.hide();
             refreshGrid();
         }

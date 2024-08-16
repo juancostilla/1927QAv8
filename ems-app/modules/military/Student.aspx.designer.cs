@@ -267,6 +267,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfSaveClicked;
 
         /// <summary>
+        /// hfIsEnableTranscribedClick control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfIsEnableTranscribedClick;
+
+        /// <summary>
         /// RadWindowManager1 control.
         /// </summary>
         /// <remarks>
@@ -949,6 +958,33 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton RadButton4;
+
+        /// <summary>
+        /// modalConfirmTranscribe control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalConfirmTranscribe;
+
+        /// <summary>
+        /// btnConfirmTranscribe control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnConfirmTranscribe;
+
+        /// <summary>
+        /// btnCancelTranscribe control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnCancelTranscribe;
 
         /// <summary>
         /// rnStudent control.

@@ -431,19 +431,27 @@ namespace ems_app.modules.military
         }
         protected void btnTranscribed_Click(object sender, EventArgs e)
         {
-            if (hTranscribed.Value == "0")
+            if (hfIsEnableTranscribedClick.Value == "0")
             {
-                UpdateStudentStatus(8, 1);
-                hTranscribed.Value = "1";
-                divTranscribed.Style.Add("color", "green");
+                var script = "function f(){$find(\"" + modalConfirmTranscribe.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
             else
             {
-                UpdateStudentStatus(8, 0);
-                hTranscribed.Value = "0";
-                divTranscribed.Style.Remove("color");
+                if (hTranscribed.Value == "0")
+                {
+                    UpdateStudentStatus(8, 1);
+                    hTranscribed.Value = "1";
+                    divTranscribed.Style.Add("color", "green");
+                }
+                else
+                {
+                    UpdateStudentStatus(8, 0);
+                    hTranscribed.Value = "0";
+                    divTranscribed.Style.Remove("color");
+                }
+                rgMilitaryCredits.DataBind();
             }
-            rgMilitaryCredits.DataBind();
         }
         private void UpdateStudentStatus(int nroStatus, int swStatus)
         {
@@ -1908,6 +1916,11 @@ namespace ems_app.modules.military
                                 divNA.Style.Add("Display", "none");
                             if (divDuplicates != null)
                                 divDuplicates.Style.Add("Display", "none");
+                            if (dataBoundItem["IsRepeat"].Text == "1")
+                            {
+                                divDuplicates.Style.Remove("Display");
+                                divOther.Style.Add("Display", "none");
+                            }
                         }
                     }
 
@@ -3363,6 +3376,50 @@ namespace ems_app.modules.military
         {
             args.IsValid = confirmCheckbox.Checked;
         }
+
+        protected void Grid_Studient_DataBound(object sender, EventArgs e)
+        {
+            int isOkCount = 0;
+            try
+            {
+                RadGrid grid = (RadGrid)sender;
+
+                foreach (GridDataItem item in grid.Items)
+                {
+                    if (item["RoleName"].Text == "Implementation" || item["CourseType"].Text == "Elective credit" || item["CourseType"].Text == "Default Area E Credit" || item["DNA"].Text == "True")
+                    {
+                        isOkCount++;
+                    }
+                }
+
+                hfIsEnableTranscribedClick.Value = (isOkCount == grid.Items.Count) ? "1" : "0";
+            }
+            catch
+            {
+
+            }
+        }
+
+        protected void btnConfirmTranscribe_Click(object sender, EventArgs e)
+        {
+            if (hTranscribed.Value == "0")
+            {
+                UpdateStudentStatus(8, 1);
+                hTranscribed.Value = "1";
+                divTranscribed.Style.Add("color", "green");
+            }
+            else
+            {
+                UpdateStudentStatus(8, 0);
+                hTranscribed.Value = "0";
+                divTranscribed.Style.Remove("color");
+            }
+            rgMilitaryCredits.DataBind();
+        }
+
+
+
+
 
 
     }
