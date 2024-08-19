@@ -431,19 +431,27 @@ namespace ems_app.modules.military
         }
         protected void btnTranscribed_Click(object sender, EventArgs e)
         {
-            if (hTranscribed.Value == "0")
+            if (hfIsEnableTranscribedClick.Value == "0")
             {
-                UpdateStudentStatus(8, 1);
-                hTranscribed.Value = "1";
-                divTranscribed.Style.Add("color", "green");
+                var script = "function f(){$find(\"" + modalConfirmTranscribe.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
             else
             {
-                UpdateStudentStatus(8, 0);
-                hTranscribed.Value = "0";
-                divTranscribed.Style.Remove("color");
+                if (hTranscribed.Value == "0")
+                {
+                    UpdateStudentStatus(8, 1);
+                    hTranscribed.Value = "1";
+                    divTranscribed.Style.Add("color", "green");
+                }
+                else
+                {
+                    UpdateStudentStatus(8, 0);
+                    hTranscribed.Value = "0";
+                    divTranscribed.Style.Remove("color");
+                }
+                rgMilitaryCredits.DataBind();
             }
-            rgMilitaryCredits.DataBind();
         }
         private void UpdateStudentStatus(int nroStatus, int swStatus)
         {
@@ -1381,17 +1389,11 @@ namespace ems_app.modules.military
 
 
 
-                                                    rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
-                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
-                                                    {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
-                                                        rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
-                                                    }
-
+                                                    rnStudent.Text = $"<strong>JST File information was loaded successfully.</strong>";
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
                                                         rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
+                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>Important: </span>Only the JST for this veteran was stored.</li></ul>";
                                                         rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                                     }
 
@@ -1419,7 +1421,7 @@ namespace ems_app.modules.military
                                             }
                                             else
                                             {
-                                                rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
+                                                rnStudent.Text = $"<strong>JST File had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage + $"<br/>";
                                                 rnStudent.Text += $" <br/>There are two options for this student:";
                                                 rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                                 rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
@@ -1827,6 +1829,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (divImplementation != null)
                             divImplementation.Style.Add("Display", "none");
@@ -1834,6 +1837,8 @@ namespace ems_app.modules.military
                             divOther.Style.Add("Display", "none");
                         if (divNull != null)
                             divNull.Style.Add("Display", "none");
+                        if (divDuplicates != null)
+                            divDuplicates.Style.Add("Display", "none");
                     }
 
                     if (dataBoundItem["DNA"].Text == "True")
@@ -1843,6 +1848,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (divImplementation != null)
                             divImplementation.Style.Add("Display", "none");
@@ -1850,6 +1856,8 @@ namespace ems_app.modules.military
                             divOther.Style.Add("Display", "none");
                         if (divNull != null)
                             divNull.Style.Add("Display", "none");
+                        if (divDuplicates != null)
+                            divDuplicates.Style.Add("Display", "none");
                     }
                     else
                     {
@@ -1858,6 +1866,7 @@ namespace ems_app.modules.military
                         HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+                        HtmlControl divDuplicates = (HtmlControl)dataBoundItem.FindControl("divDuplicates");
 
                         if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
                         {
@@ -1867,6 +1876,8 @@ namespace ems_app.modules.military
                                 divNull.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                         {
@@ -1876,6 +1887,8 @@ namespace ems_app.modules.military
                                 divOther.Style.Add("Display", "none");
                             if (divNull != null)
                                 divNull.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else if (dataBoundItem["RoleName"].Text == "&nbsp;")
                         {
@@ -1890,6 +1903,8 @@ namespace ems_app.modules.military
                                 divOther.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
                         }
                         else
                         {
@@ -1899,6 +1914,13 @@ namespace ems_app.modules.military
                                 divNull.Style.Add("Display", "none");
                             if (divNA != null)
                                 divNA.Style.Add("Display", "none");
+                            if (divDuplicates != null)
+                                divDuplicates.Style.Add("Display", "none");
+                            if (dataBoundItem["IsRepeat"].Text == "1")
+                            {
+                                divDuplicates.Style.Remove("Display");
+                                divOther.Style.Add("Display", "none");
+                            }
                         }
                     }
 
@@ -2996,7 +3018,7 @@ namespace ems_app.modules.military
                 }
                 reader.Close();
             }
-             
+
             return result;
         }
         private bool ExistsJST(string id)
@@ -3355,65 +3377,50 @@ namespace ems_app.modules.military
             args.IsValid = confirmCheckbox.Checked;
         }
 
-        protected void rlvDocuments_ItemDataBound(object sender, RadListViewItemEventArgs e)
+        protected void Grid_Studient_DataBound(object sender, EventArgs e)
         {
-            if (e.Item is RadListViewDataItem)
+            int isOkCount = 0;
+            try
             {
-                RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
-                string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
-                string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
-                var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
-                var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
-                if (btnDownload2 != null)
+                RadGrid grid = (RadGrid)sender;
+
+                foreach (GridDataItem item in grid.Items)
                 {
-                    if (extension.ToLower() != "pdf")
+                    if (item["RoleName"].Text == "Implementation" || item["CourseType"].Text == "Elective credit" || item["CourseType"].Text == "Default Area E Credit" || item["DNA"].Text == "True")
                     {
-                        btnDownload2.Enabled = false;
-                        btnDownload2.Style.Add("color", "gray");
-                        iconEye.Attributes["class"] = "fa fa-eye-slash";
-                        btnDownload2.ToolTip = "Preview only availble for PDF files.";
-                        iconEye.Style["color"] = "gray";
-                    } else
-                    {
-                        string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
-                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
+                        isOkCount++;
                     }
                 }
+
+                hfIsEnableTranscribedClick.Value = (isOkCount == grid.Items.Count) ? "1" : "0";
             }
-        }
-        protected void rgMilitaryCredits_SortCommand(object sender, GridSortCommandEventArgs e)
-        {
-            GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "Units" || e.SortExpression == "Transcribed" || e.SortExpression == "CplPlanStatus")
+            catch
             {
-                e.Canceled = true;
-                GridSortExpression expression = new GridSortExpression();
-                expression.FieldName = e.SortExpression;
 
-                GridSortExpression sortExpressionFound;
-                bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
-
-                if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.None)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Descending)
-                {
-                    expression.SortOrder = GridSortOrder.Ascending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Ascending)
-                {
-                    expression.SortOrder = GridSortOrder.None;
-                }
-
-                tableView.SortExpressions.AddSortExpression(expression);
-                tableView.Rebind();
             }
         }
+
+        protected void btnConfirmTranscribe_Click(object sender, EventArgs e)
+        {
+            if (hTranscribed.Value == "0")
+            {
+                UpdateStudentStatus(8, 1);
+                hTranscribed.Value = "1";
+                divTranscribed.Style.Add("color", "green");
+            }
+            else
+            {
+                UpdateStudentStatus(8, 0);
+                hTranscribed.Value = "0";
+                divTranscribed.Style.Remove("color");
+            }
+            rgMilitaryCredits.DataBind();
+        }
+
+
+
+
+
 
     }
 }
