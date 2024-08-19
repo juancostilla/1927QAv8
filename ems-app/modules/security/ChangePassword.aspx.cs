@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.Configuration;
@@ -45,7 +47,43 @@ namespace ems_app.modules.security
                     lblMessage.CssClass = "alert-success";
                     lblMessage.Text = Resources.Messages.PasswordUpdated;
                     Session["ChangedPassword"] = true;
-                    Response.Redirect("/modules/dashboard/Default.aspx");
+                    // Do login process once password changed
+                    var userData = norco_db.GetUserDataByUserName(userName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    foreach (GetUserDataByUserNameResult p in userData)
+                    {
+                        Session["UserID"] = p.UserID;
+                        Session["LastName"] = p.LastName;
+                        Session["FirstName"] = p.FirstName;
+                        Session["UserName"] = p.UserName;
+                        Session["CollegeID"] = p.CollegeID;
+                        Session["College"] = p.College;
+                        Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
+                        Session["RoleID"] = p.RoleID;
+                        Session["RoleName"] = p.RoleName;
+                        Session["StyleSheet"] = p.StyleSheet;
+                        Session["isAdministrator"] = p.isAdministrator;
+                        Session["reviewArticulations"] = p.reviewArticulations;
+                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                        Session["PendingDataIntake"] = p.PendingDataIntake;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                        Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
+                        Session["CollegeLogo"] = p.CollegeLogo;
+                        Session["OnBoarding"] = p.Welcome.ToString();
+                        Session["SuperUser"] = p.SuperUser ?? false;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SystemNotificationUpdate"] = true;
+                        Session["SystemNotificationAlert"] = true;
+                    }
+                    Session["rcRoleID"] = "";
+                    Session["rcCollegeID"] = "";
+                    if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                    {
+                        Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                    }
+                    else
+                    {
+                        Response.Redirect("/modules/dashboard/Default.aspx");
+                    }
                 }
                 else
                 {
@@ -77,6 +115,27 @@ namespace ems_app.modules.security
             Response.Cookies.Add(cookie2);
 
             FormsAuthentication.RedirectToLoginPage();
+        }
+
+        public static string GetCollegeAbbreviation(int collegeid)
+        {
+
+            string result = string.Empty;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select [CollegeAbbreviation] from LookupColleges where collegeid =  {collegeid};";
+                    result = ((string)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
         }
     }
 }
