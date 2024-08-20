@@ -411,7 +411,43 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
 
         /// <summary>
-        /// rtbAcademicSenatePresident control.
+        /// Control rtbCPLCouncelorContact.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContact;
+
+        /// <summary>
+        /// Control iconCPLCouncelorContact.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label iconCPLCouncelorContact;
+
+        /// <summary>
+        /// Control rttCPLCouncelorContact.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip rttCPLCouncelorContact;
+
+        /// <summary>
+        /// Control rtbCPLCouncelorContactEmail.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContactEmail;
+
+        /// <summary>
+        /// Control rtbAcademicSenatePresident.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
