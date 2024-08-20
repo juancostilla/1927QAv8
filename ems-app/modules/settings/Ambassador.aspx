@@ -903,6 +903,11 @@
                         </Items>
                     </telerik:RadPanelBar>
 
+                    <asp:SqlDataSource ID="sqlProgramLearningOutcomes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from ProgramLearningOutcome">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbProgramLearningOutcomes" Width="100%" CssClass="mb-2">
                         <Items>
                             <telerik:RadPanelItem Text="Program Learning Outcomes" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
@@ -923,11 +928,29 @@
                                 </HeaderTemplate>
                                 <ContentTemplate>
                                     <div class="row">
-                                        <div class="col-8">
-                                            <b>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</b>
-                                        </div>
-                                        <div class="col-4">
-                                        </div>
+                                            <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
+                                                <GroupingSettings CaseSensitive="false" />
+                                                <ClientSettings>
+                                                    <Selecting AllowRowSelect="True" />
+                                                    <ClientEvents />
+                                                </ClientSettings>
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                    <NoRecordsTemplate>
+                                                        <p>No records to display</p>
+                                                    </NoRecordsTemplate>
+                                                    <BatchEditingSettings EditType="Cell" />
+                                                    <Columns>
+                                                        <telerik:GridBoundColumn HeaderText="PLO ID" DataField="id" UniqueName="plo_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="Program ID" DataField="program_id" UniqueName="program_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="SLO Description" DataField="SLODescription" UniqueName="slo_description" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="SLO Header" DataField="SLOHeader" UniqueName="slo_header" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="User ID" DataField="user_id" UniqueName="user_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="SLOSorder" DataField="SLOSorder" UniqueName="slosorder" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="College ID" DataField="CollegeID" UniqueName="college_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="Last Updated On" DataField="LastUpdatedOn" UniqueName="last_updated_on" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                    </Columns>
+                                                </MasterTableView>
+                                            </telerik:RadGrid>
                                     </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>

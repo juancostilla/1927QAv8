@@ -969,6 +969,15 @@ namespace ems_app.modules.settings
         protected global::ems_app.UserControls.DataUpdateChoice ducPrograms;
 
         /// <summary>
+        /// sqlProgramLearningOutcomes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlProgramLearningOutcomes;
+
+        /// <summary>
         /// rpbProgramLearningOutcomes control.
         /// </summary>
         /// <remarks>
@@ -985,6 +994,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblProgramLearningOutcome_LastUpdatedOn;
+
+        /// <summary>
+        /// rgProgramLearningOutcomes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgProgramLearningOutcomes;
 
         /// <summary>
         /// rpbProgramRequirements control.
