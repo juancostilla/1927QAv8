@@ -59,6 +59,7 @@ namespace ems_app.modules.military
                     rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
                 }
+                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                 RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
             }
         }
@@ -99,6 +100,7 @@ namespace ems_app.modules.military
             {
                 ClearAllFilters();
                 ClearGridFilters();
+                ResetFilters();
             }
             if (e.CommandName == "btnEditStudent")
             {
@@ -1601,6 +1603,12 @@ namespace ems_app.modules.military
         {
             RadButton button = sender as RadButton;
             string commandArgument = button.CommandArgument;
+            ResetFilters();
+        }
+
+        public void ResetFilters()
+        {
+
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
