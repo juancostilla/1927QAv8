@@ -39,6 +39,105 @@
         .rwzFinish {
             display: none !important;
         }
+
+        .col-6 {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .template-header {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+        }
+        .template-header h1 {
+            font-size:24px !important;
+        }
+        .template-header-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: end;
+            height: 100%;
+        }
+        .template-content {
+            display: flex;
+            flex: 1;
+            height: auto;
+        }
+
+        .template-sidebar {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+            justify-content: space-between;
+            padding:10px;
+        }
+
+        .template-main {
+            padding: 10px;
+        }
+
+        .search-panel {
+            width: 100%;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .search-panel p {
+            padding: 0px;
+        }
+
+        .search-panel input {
+            width: 100%;
+            border: none;
+            padding: 10px;
+        }
+
+        .most-common-cpl-courses {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .template-footer-buttons {
+            display: flex;
+            flex-direction: column;
+            gap:5px;
+            width:100%;
+        }
+
+        .card {
+            width: calc(33.333% - 30px); /* Adjusts the width of each card to fit 3 per row accounting for margin */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            border: none !important;
+        }
+
+        .list-group-item {
+            background-color: transparent;
+            border: none;
+        }
+        #logoContainer img {
+            width: 100%; /* or any specific size */
+            height: auto;
+            padding: 5px;
+            max-width:200px !important;
+        }
+        .app-title {
+            font-weight:bold;
+            text-transform:uppercase;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -276,7 +375,7 @@
                                     <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
-			                <div class="row">
+                            <div class="row">
                                 <div class="col-4 d-flex align-items-end">
                                     <label>VPSS</label>
                                 </div>
@@ -333,20 +432,21 @@
                                 Allow Faculty Notification where Faculty of sister college gets notified
                             </p>
                         </asp:Panel>
-                        
-                            <div style="display:none;">
-                                <p>
-                            <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
-                            Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.</p>
-                            </div>
-                        
+
+                        <div style="display: none;">
+                            <p>
+                                <asp:CheckBox runat="server" ID="chkAutoPublish" AutoPostBack="true" OnCheckedChanged="chkAutoPublish_CheckedChanged" />
+                                Finalized articulations should be published during the final, or Implementation, stage within MAP. Ambassadors can customize the option to “Publish” articulations automatically as they reach the final implementation stage. Check this box to enable the automatic publish feature.
+                            </p>
+                        </div>
+
                         <p>
                         <p>
                             <asp:CheckBox runat="server" ID="chckAllowEmailNotifTriggered" AutoPostBack="true" OnCheckedChanged="chkSetAllowEmailNotiTrig_CheckedChanged" />
                             Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
-                            <p style="display:none;">
+                            <p style="display: none;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
@@ -417,7 +517,7 @@
                                             Catalog Description 
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblCatalogDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblCatalogDescription_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -431,7 +531,7 @@
                                         <div class="col-12">
                                             <uc:CourseEdit runat="server" ID="ucCourseEdit"></uc:CourseEdit>
                                         </div>
-                                        <div  style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCourses" OnFileUploaded="ducCourses_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -453,7 +553,7 @@
                                             Course Student Learning Outcomes
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblStudentLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblStudentLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -493,7 +593,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducSLOs" OnFileUploaded="ducSLOs_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -564,7 +664,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducCrossListed" OnFileUploaded="ducCrossListed_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -822,7 +922,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducExistingArticulations" OnFileUploaded="ducExistingArticulations_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -844,7 +944,7 @@
                                             Program Description
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblProgramDescription_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblProgramDescription_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -884,7 +984,7 @@
                                                 </MasterTableView>
                                             </telerik:RadGrid>
                                         </div>
-                                        <div style="display:none;">
+                                        <div style="display: none;">
                                             <uc:DataUploadChoice runat="server" ID="ducPrograms" OnFileUploaded="ducPrograms_FileUploaded"></uc:DataUploadChoice>
                                         </div>
                                     </div>
@@ -902,7 +1002,7 @@
                                             Program Learning Outcomes (Optional)
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-	                                        <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
+                                            <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -954,9 +1054,290 @@
                     </telerik:RadPanelBar>
                 </div>
             </telerik:RadWizardStep>
+            <telerik:RadWizardStep Title="Custom College CPL Settings" ValidationGroup="CustomCollegeSettings" CausesValidation="false" CssClass="custom-college-settings">
+                <div class="row">
+                    <div class="col-4" style="border-right:1px solid #c1c1c1;">
+                        <div class="row">
+                            <div class="col-4">Logo</div>
+                            <div class="col-8">
+                                <telerik:RadAsyncUpload ID="RadUpload" runat="server" OnFileUploaded="RadUpload_FileUploaded"
+                                AllowedFileExtensions=".jpg,.jpeg,.png,.gif"
+                                TargetFolder="~/Common/images/college-logos" OverwriteExistingFiles="true" />
+                            </div>
+                            <div class="col-4">Email</div>
+                            <div class="col-8">
+                                <telerik:RadTextBox ID="rtbEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                            </div>
+                            <div class="col-4">Phone Number</div>
+                            <div class="col-8">
+                                <telerik:RadTextBox ID="rtbPhoneNumber" runat="server" Width="100%"></telerik:RadTextBox>
+                            </div>
+                            <div class="col-4">Website</div>
+                            <div class="col-8">
+                                <telerik:RadTextBox ID="rtbWebsite" runat="server" Width="100%"></telerik:RadTextBox>
+                            </div>
+                            <div class="col-4">Hide College name</div>
+                            <div class="col-8">
+                                <telerik:RadCheckBox ID="rcbHideCollegeNme" runat="server" Text="" AutoPostBack="false"></telerik:RadCheckBox>
+                            </div>
+                            <div class="col-4">
+                                Body Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpBodyBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-content'); }">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Body Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpBodyFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Header Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpHeaderBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-header'); }">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Header Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpHeaderFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Comp Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-header'); }">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Comp Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div style="display:none;">
+                            <div class="col-4">
+                                Comp Hover Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompHoverFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Comp Hover Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompHoverBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Panel Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Panel Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            </div>
+                            <div class="col-4">
+                                Table Row Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableRowFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'table td'); }">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Table Row Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableRowBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'table th'); }">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Table Header Background Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableHeaderBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Table Header Font Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableHeaderFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Link Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpLinkColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Link Hover Color
+                            </div>
+                            <div class="col-2">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpLinkHoverColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-12 d-flex justify-content-center mt-4">
+                                <asp:HiddenField ID="hfFilePath" runat="server" />
+                                <telerik:RadButton ID="rbSaveChanges" runat="server" Primary="true" Text="Save Changes" OnClick="btnSave_Click"></telerik:RadButton>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-8" style="padding-left:10px !important;">
+                        <asp:Literal runat="server" ID="CustomStyles" />
+                        <div class="template-header" runat="server">
+                            <div id="logoContainer">
+                                <img id="logo" src="" alt="" runat="server" />
+                            </div>
+                            <div class="template-header-info">
+                                <h1 id="CollegeName" runat="server"></h1>
+                                <p class="app-title">Credit for Prior Learning Program</p>
+                            </div>
+                            <div>
 
+                            </div>
+                        </div>
+                        <div class="template-content">
+                            <div class="template-sidebar">
+                                <div class="template-contact-info">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item"><i class="fa fa-globe" aria-hidden="true"></i>
+                                            <a href="#" class="link"><span id="ContactWebsite" runat="server">Test</span></a>
+                                        </li>
+                                        <li class="list-group-item"><i class="fa fa-envelope-o" aria-hidden="true"></i>
+                                            <a href="#" class="link"><span id="ContactEmail" runat="server"></span></a>
+                                        </li>
+                                        <li class="list-group-item"><i class="fa fa-phone" aria-hidden="true"></i>
+                                            <a href="#" class="link"><span id="ContactPhone" runat="server"></span></a>
+                                        </li>
+                                    </ul>
+                                    <button class="btn btn-secondary full-width">Contact a CPL Couselor</button>
+                                </div>
+                                <div class="template-footer-buttons">
+                                    <button class="btn btn-secondary full-width">CCC Apply</button>
+                                    <button class="btn btn-secondary full-width">FAFSA Application</button>
+                                </div>
+                            </div>
+                            <div class="template-main">
+                                <div class="search-panel">
+                                    <p>Search for industry certifications, military occupations and keywords</p>
+                                    <input type="search" name="search" value="" placeholder="SEARCH" />
+                                </div>
+                                <div>
+                                    <div class="card" style="width: 100%">
+                                        <div class="card-header">Most Common CPL Industry Certifications</div>
+                                        <div class="card-body">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col" class="table-header">Title</th>
+                                                        <th scope="col" class="table-header">Students</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="table-row">
+                                                        <td>Credit By Exam San Diego City College</td>
+                                                        <td>1877</td>
+                                                    </tr>
+                                                    <tr class="table-row">
+                                                        <td>Credit By Exam at Mesa</td>
+                                                        <td>1569</td>
+                                                    </tr>
+                                                    <tr class="table-row">
+                                                        <td>Seaman</td>
+                                                        <td>327</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card" style="width: 100%; margin-top:10px;">
+                                    <div class="card-header">Most Common CPL Courses</div>
+                                    <div class="card-body">
+                                        <div class="most-common-cpl-courses">
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                            <div class="card">
+                                                <div class="card-header">ACCT 101 : Bookkeeping</div>
+                                                <div class="card-body">
+                                                    <p>Credit : 3 Units</p>
+                                                    <p>CPL Offered for</p>
+                                                    <p>CPB Certified Public Bookkeeper</p>
+                                                    <p>CAP Certified Accounting Paraprofessional</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </telerik:RadWizardStep>
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
-  <%--              <p>MAP Cohort 2022 registration form completed.</p>
+                <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
             </telerik:RadWizardStep>
         </WizardSteps>
@@ -997,10 +1378,14 @@
 
                     sender.checked = false;
                 }
-
             }
-
-
+        }
+        function OnClientColorChange(sender, eventArgs, className) {
+            var newColor = sender.get_selectedColor();
+            var elements = document.getElementsByClassName(className);
+            for (var i = 0; i < elements.length; i++) {
+                elements[i].style.backgroundColor = newColor;
+            }
         }
     </script>
 </asp:Content>

@@ -338,6 +338,7 @@
     <Content Include="Common\images\asesor64x64.png" />
     <Content Include="Common\images\background-map.jpg" />
     <Content Include="Common\images\ChaffeyLogo.svg" />
+    <Content Include="Common\images\college-logos\mvc-logo.png" />
     <Content Include="Common\images\deny.png" />
     <Content Include="Common\images\favicon.ico" />
     <Content Include="Common\images\favorite-on-12px.png" />
@@ -6810,7 +6811,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
