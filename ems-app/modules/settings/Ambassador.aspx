@@ -917,7 +917,7 @@
                                             Program Learning Outcomes (Optional)
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" Visible="false" ID="lblProgramLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
+                                            <asp:Label runat="server" ID="lblProgramLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
