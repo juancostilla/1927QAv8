@@ -903,7 +903,7 @@
                         </Items>
                     </telerik:RadPanelBar>
 
-                    <asp:SqlDataSource ID="sqlProgramLearningOutcomes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from ProgramLearningOutcome">
+                    <asp:SqlDataSource ID="sqlProgramLearningOutcomes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from ProgramLearningOutcome order by SLOSorder ASC">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                         </SelectParameters>
