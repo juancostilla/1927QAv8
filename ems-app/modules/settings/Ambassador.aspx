@@ -936,7 +936,7 @@
                                                 </ClientSettings>
                                                 <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
-                                                        <p>No records to display</p>
+                                                        <p>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</p>
                                                     </NoRecordsTemplate>
                                                     <BatchEditingSettings EditType="Cell" />
                                                     <Columns>
