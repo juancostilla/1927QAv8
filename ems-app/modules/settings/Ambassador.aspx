@@ -942,11 +942,11 @@
                                                     <Columns>
                                                         <telerik:GridBoundColumn HeaderText="PLO ID" DataField="id" UniqueName="plo_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn HeaderText="Program ID" DataField="program_id" UniqueName="program_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn HeaderText="SLO Description" DataField="SLODescription" UniqueName="slo_description" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn HeaderText="SLO Header" DataField="SLOHeader" UniqueName="slo_header" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn HeaderText="User ID" DataField="user_id" UniqueName="user_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn HeaderText="SLOSorder" DataField="SLOSorder" UniqueName="slosorder" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn HeaderText="College ID" DataField="CollegeID" UniqueName="college_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PLO Description" DataField="SLODescription" UniqueName="slo_description" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PLO Header" DataField="SLOHeader" UniqueName="slo_header" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn Visible="false" HeaderText="User ID" DataField="user_id" UniqueName="user_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn Visible="false" HeaderText="SLOSorder" DataField="SLOSorder" UniqueName="slosorder" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn Visible="false" HeaderText="College ID" DataField="CollegeID" UniqueName="college_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn HeaderText="Last Updated On" DataField="LastUpdatedOn" UniqueName="last_updated_on" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true"></telerik:GridBoundColumn>
                                                     </Columns>
                                                 </MasterTableView>
