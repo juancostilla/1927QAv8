@@ -277,6 +277,9 @@
         window.addEventListener('load',
             function () {
                 SelectAllArticulation();
+                GetRadWindow().center();
+                GetRadWindow().set_keepInScreenBounds(true);
+                GetRadWindow().show();
             }, false);
 
         function SelectAllArticulation() {

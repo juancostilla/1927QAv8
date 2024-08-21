@@ -102,7 +102,7 @@
     </div>
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false"  OnClientShow="OnClientShowHandler">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false"  OnClientShow="OnClientShowHandler" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>

@@ -238,6 +238,20 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <!-- Place this before your closing </body> tag, assuming jQuery is loaded earlier in the page -->
     <script>
+        window.addEventListener('load',
+            function () {
+                GetRadWindow().center();
+                GetRadWindow().set_keepInScreenBounds(true);
+                GetRadWindow().show();
+            }, false);
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
         $(document).ready(function () {
             // Replace '.yourUniqueClass' with the actual class of your LinkButton or the appropriate selector
             $(".fa.fa-eye.fa-lg").click(function (e) {
@@ -245,6 +259,7 @@
                 __doPostBack('rgArticulations$ctl00$ctl05$btnEditNotes', '');
             });
         });
+
     </script>
 
 </body>
