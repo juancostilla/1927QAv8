@@ -1,4 +1,5 @@
-﻿using ems_app.Controllers;
+﻿using DocumentFormat.OpenXml.EMMA;
+using ems_app.Controllers;
 using ems_app.modules.military;
 using ems_app.modules.popups;
 using ems_app.modules.users;
@@ -23,7 +24,9 @@ using System.Windows.Interop;
 using Telerik.Pdf;
 using Telerik.Web.UI;
 using Telerik.Web.UI.com.hisoftware.api2;
+using Telerik.Web.UI.Widgets;
 using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
+using static ems_app.modules.settings.Ambassador;
 
 namespace ems_app.modules.settings
 {
@@ -122,8 +125,13 @@ namespace ems_app.modules.settings
                     if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
+
+                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+
             }
         }
+
+
 
         public void clearFields()
         {
@@ -334,7 +342,7 @@ namespace ems_app.modules.settings
                     HandleException(ex);
                 }
             }
-            if (activeStepIndex == 3)
+            if (activeStepIndex == 4)
             {
                 Response.Redirect(Request.RawUrl);
             }

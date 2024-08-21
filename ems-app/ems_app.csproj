@@ -341,6 +341,7 @@
     <Content Include="Common\images\asesor64x64.png" />
     <Content Include="Common\images\background-map.jpg" />
     <Content Include="Common\images\ChaffeyLogo.svg" />
+    <Content Include="Common\images\college-logos\mvc-logo.png" />
     <Content Include="Common\images\deny.png" />
     <Content Include="Common\images\favicon.ico" />
     <Content Include="Common\images\favorite-on-12px.png" />
@@ -4321,6 +4322,7 @@
     <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
+    <Content Include="UserControls\CollegeCPLSettings.ascx" />
     <Content Include="UserControls\ConfirmCreateArticulation.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UI\TopNavBarNotification.ascx">
@@ -5356,6 +5358,13 @@
     </Compile>
     <Compile Include="UserControls\ChangeUserRole.ascx.designer.cs">
       <DependentUpon>ChangeUserRole.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.designer.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\CollegeArticulationStats.ascx.cs">
       <DependentUpon>CollegeArticulationStats.ascx</DependentUpon>
