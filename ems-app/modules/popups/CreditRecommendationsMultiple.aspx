@@ -93,7 +93,12 @@
         function closeWindowWithoutReload() {
             GetRadWindow().close();
         }
-
+        window.addEventListener('load',
+            function () {
+                GetRadWindow().center();
+                GetRadWindow().set_keepInScreenBounds(true);
+                GetRadWindow().show();
+            }, false);
         function GetRadWindow() {
             var oWindow = null;
             if (window.radWindow)

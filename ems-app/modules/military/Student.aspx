@@ -189,7 +189,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler" OnClientShow="OnClientShowHandler">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler" OnClientShow="OnClientShowHandler" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExclude" runat="server" Title="Exclude Articulated Courses" Width="1000px" Height="620px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ExcludeArticulationCourses.aspx" OnClientClose="OnClientCloseExclude" >
             </telerik:RadWindow>
@@ -546,7 +546,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
