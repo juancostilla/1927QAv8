@@ -546,7 +546,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
