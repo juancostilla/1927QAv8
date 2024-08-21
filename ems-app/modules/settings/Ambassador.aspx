@@ -2,6 +2,8 @@
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
+<%@ Register Src="~/UserControls/CollegeCPLSettings.ascx" TagPrefix="uc" TagName="CollegeCPLSettings" %>
+
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="stylesheet" />
@@ -1006,7 +1008,10 @@
                     </telerik:RadPanelBar>
                 </div>
             </telerik:RadWizardStep>
+            <telerik:RadWizardStep Title="Custom College CPL Settings" ValidationGroup="CustomCollegeSettings" CausesValidation="false" CssClass="custom-college-settings">
+                <uc:CollegeCPLSettings runat="server" id="CollegeCPLSettings" />
 
+            </telerik:RadWizardStep>
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
   <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
@@ -1049,10 +1054,7 @@
 
                     sender.checked = false;
                 }
-
             }
-
-
         }
     </script>
 </asp:Content>
