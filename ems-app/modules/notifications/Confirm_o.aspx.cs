@@ -17,6 +17,7 @@ using System.Web.DynamicData;
 using System.Web.Security;
 
 
+
 namespace ems_app.modules.notifications
 {
     public partial class Confirm_o : System.Web.UI.Page
@@ -318,18 +319,81 @@ namespace ems_app.modules.notifications
                         }
 
                     }
-                    if (Action == "Approve")
+                    if (!IsApproveAnotherUserSameCollege( Convert.ToInt32(MessageID) ) )
                     {
-                        rbAction_Click(rbAction, EventArgs.Empty);
-                        rbDeny.Visible = false;
+                        if (Action == "Approve")
+                        {
+                            rbAction_Click(rbAction, EventArgs.Empty);
+                            rbDeny.Visible = false;
+                        }
+                        else if (Action == "Deny")
+                        {
+                            rbDeny_Click(rbDeny, EventArgs.Empty);
+                            rbAction.Visible = false;
+                        }
                     }
-                    else if (Action == "Deny")
+                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
                     {
-                        rbDeny_Click(rbDeny, EventArgs.Empty);
+                        Session["status"] = "Denied";
+                        //var url = "/modules/popups/ArticulationConfirmation.aspx";
+                        //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                         rbAction.Visible = false;
+                        rbDeny.Visible = false;
+
                     }
                 }
             }
+        }
+
+        private bool IsApproveAnotherUserSameCollege(int messageID)
+        {
+            int result = 0;
+            bool res = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select DISTINCT m.TookAction, m.CriteriaPackageId from [Messages] m where m.MessageID = {messageID}";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        res = (bool)reader["TookAction"];
+                    }
+                }
+                reader.Close();
+            }
+            //if (result > 1)
+            //{
+            //    res = true;
+            //}
+            return res;
+        }
+        private bool IsADeniedByAnotherUserSameCollege(int messageID, int collegeID)
+        {
+            int result = 0;
+            bool res = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlUserInStage = $"select count(m.MessageID) as count_id from [Messages] m where Articulations = (SELECT STRING_AGG(id, ', ') AS ids FROM Articulation WHERE Combined = (select DISTINCT m.CriteriaPackageId from [Messages] m where m.MessageID = {messageID}) and CollegeID = {collegeID}) AND m.ActionTaken = 'Denied'";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["count_id"];
+                    }
+                }
+                reader.Close();
+            }
+            if (result > 0)
+            {
+                res = true;
+            }
+            return res;
         }
         private bool IsSisterDistrictCollege()
         {
@@ -750,6 +814,7 @@ namespace ems_app.modules.notifications
 
         protected void rbAction_Click(object sender, EventArgs e)
         {
+            articulations.Clear();
             if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0)
             {
                 DisplayMessage(false, "Select an Articulation.");
@@ -764,13 +829,28 @@ namespace ems_app.modules.notifications
 
                 setPopupValues("Approved");
 
-                NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
+
+                if (!IsRadWindowOpen(RadWindowManager1)) {
+                    NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
+                }    
+                
 
             }
         }
-
+        public bool IsRadWindowOpen(RadWindowManager windowManager)
+        {
+            foreach (RadWindow window in windowManager.Windows)
+            {
+                if (window.VisibleOnPageLoad)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         protected void rbDeny_Click(object sender, EventArgs e)
         {
+            articulations.Clear();
             if (rgFacultyReviewArticulations.MasterTableView.Items.Count <= 0)
             {
                 DisplayMessage(false, "Select an Articulation.");
@@ -787,8 +867,11 @@ namespace ems_app.modules.notifications
                 Session["articulationList"] = articulations;
 
                 setPopupValues("Denied");
-
-                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
+                if (!IsRadWindowOpen(RadWindowManager1))
+                {
+                    NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
+                }
+                    
 
             }
         }

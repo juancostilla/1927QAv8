@@ -14,10 +14,11 @@
         }
 
         .center-img {
-            width: 40%;
-            height:40%;
+            width: 20%;
+            height: 20%;
             margin: 0 auto;
-            margin-top:40px;
+            margin-top: 40px;
+            margin-bottom: 150px
         }
     </style>
 </asp:Content>
@@ -29,7 +30,7 @@
         <div class="container" style="margin-top: 10px;">
             <div class="center-img">
                 <div class="form-group row">
-                    <img src="../../Common/images/support_woman.jpg"  />
+                    <img src="../../Common/images/support.jpg" style="width: 80%; height: 80%" />
                 </div>
             </div>
             <div class="card">
@@ -43,14 +44,14 @@
                     </div>
                 </div>
             </div>
+           
         </div>
     </div>
 
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
 </asp:Content>
-<asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
-</asp:Content>
+
 
 
 

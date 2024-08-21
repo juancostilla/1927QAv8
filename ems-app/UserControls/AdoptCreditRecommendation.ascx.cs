@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -24,7 +25,7 @@ namespace ems_app.UserControls
         private int user_id = 0;
         private bool only_implemented = false;
         private bool subjectcourse_cidnumber = false;
-		private bool show_all = false;
+        private bool show_all = false;
         private string ace_id = "";
         public int RoleID
         {
@@ -63,7 +64,7 @@ namespace ems_app.UserControls
             get { return subjectcourse_cidnumber; }
             set { subjectcourse_cidnumber = value; }
         }
-		public bool ShowAll
+        public bool ShowAll
         {
             get { return show_all; }
             set { show_all = value; }
@@ -73,12 +74,28 @@ namespace ems_app.UserControls
             get { return ace_id; }
             set { ace_id = value; }
         }
+        public class GridFilters
+        {
+            public string GridID { get; set; }
+            public string FilterExpression { get; set; }
+            public List<ColumnFilter> ListOfColumnFilter { get; set; }
+        }
+        public class ColumnFilter
+        {
+            public string ColumnName { get; set; }
+            public string CurrentFilterValue { get; set; }
+            public GridKnownFunction CurrentFilterFunction { get; set; }
+            public string AndCurrentFilterValue { get; set; }
+            public GridKnownFunction AndCurrentFilterFunction { get; set; }
+            public string[] ListOfFilterValues { get; set; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 rchkExcludeOverYears.Checked = ExcludeArticulationOverYears;
-				rchkShowAll.Checked = true;						   
+                rchkShowAll.Checked = true;
 
                 rchkOnlyImplemented.Checked = false;
                 if (OnlyImplemented)
@@ -98,7 +115,7 @@ namespace ems_app.UserControls
                     rchkSubjectCourseCIDNumber.Checked = true;
                 }
 
-				ToggleCID(true);
+                ToggleCID(true);
                 //if (BySubjectCourseCIDNumber || (bool)rchkShowAll.Checked )
                 //{
 
@@ -131,6 +148,24 @@ namespace ems_app.UserControls
                     hfAceID.Value = AceID;
                 }
 
+                // On first page load, track session variable with filter checkbox values
+                if (Session["OnlyImplemented"] == null && Session["SubjectCourseCIDNumber"] == null && Session["ExcludeOverYears"] == null)
+                {
+                    Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
+                    Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
+                    Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
+                    SaveBaseFilters(rgOtherCollegeArticulations);
+                    SaveFilters(rgOtherCollegeArticulations);
+                }
+                // Persist filter checkbox values 
+                else
+                {
+                    rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+                    rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+                    rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+                    RestoreFilters(rgOtherCollegeArticulations);
+                }
+
                 setDataSource();
                 setDataSourceSearch();
                 setDataSourceACEID();
@@ -151,6 +186,10 @@ namespace ems_app.UserControls
                 if (e.CommandName == "View" || e.CommandName == "Adopt")
                 {
                     ExecuteCommands(e.CommandName);
+                }
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
                 }
             }
             catch (Exception ex)
@@ -180,7 +219,7 @@ namespace ems_app.UserControls
         {
             string url;
             url = String.Format("/modules/popups/ConfirmAdoptCreditRecommendations.aspx?ArticulationList={0}&UserID={1}&CollegeID={2}&Exclude={3}&SubjectCID={4}&OnlyImplemented={5}", articulation_list, user_id, college_id, exclude, subject_cid, only_implemented);
-            RadWindowManagerAdp.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height));
+            RadWindowManagerAdp.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, width, height, "OnClientShowHandler"));
         }
 
         protected void rcmAdoptArticulations_ItemClick(object sender, RadMenuEventArgs e)
@@ -266,7 +305,7 @@ namespace ems_app.UserControls
                     }
                     if (command == "Adopt")
                     {
-                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1100, 780, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
+                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
                         rgOtherCollegeArticulations.DataBind();
                     }
                 }
@@ -276,7 +315,7 @@ namespace ems_app.UserControls
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
         }
-		// Lines 267-289 Commented on 3/16/22 per Beto's latest version ***
+        // Lines 267-289 Commented on 3/16/22 per Beto's latest version ***
         //public static DataTable GetSelectedArticulations(int college_id, int outline_id, string selected_criteria, bool only_implemented, bool subject_course_cidnumber, int exclude_years)
         //{
         //    DataTable myDataTable = new DataTable();
@@ -322,7 +361,7 @@ namespace ems_app.UserControls
             sqlOtherCollegeArticulations.SelectParameters["ExcludeArticulationOverYears"].DefaultValue = hfExcludeArticulationOverYears.Value;
             sqlOtherCollegeArticulations.SelectParameters["OnlyImplemented"].DefaultValue = rchkOnlyImplemented.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["BySubjectCourseNumberorCIDNumber"].DefaultValue = rchkSubjectCourseCIDNumber.Checked.ToString();
-			sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
+            sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = hfCreditRecommendation.Value;
             sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = hfAceID.Value;
             sqlOtherCollegeArticulations.DataBind();
@@ -352,6 +391,7 @@ namespace ems_app.UserControls
 
         protected void rchkOnlyImplemented_CheckedChanged(object sender, EventArgs e)
         {
+            Session["OnlyImplemented"] = rchkOnlyImplemented.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -359,6 +399,7 @@ namespace ems_app.UserControls
 
         protected void rchkSubjectCourseCIDNumber_CheckedChanged(object sender, EventArgs e)
         {
+            Session["SubjectCourseCIDNumber"] = rchkSubjectCourseCIDNumber.Checked;
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -367,6 +408,7 @@ namespace ems_app.UserControls
 
         protected void rchkExcludeOverYears_CheckedChanged(object sender, EventArgs e)
         {
+            Session["ExcludeOverYears"] = rchkExcludeOverYears.Checked;
             if ((bool)rchkExcludeOverYears.Checked)
             {
                 hfExcludeArticulationOverYears.Value = GlobalUtil.ReadSetting("ExcludeArticulationOverYears");
@@ -376,7 +418,7 @@ namespace ems_app.UserControls
                 hfExcludeArticulationOverYears.Value = "200";
             }
         }
-		 protected void rchkShowAll_CheckedChanged(object sender, EventArgs e)
+        protected void rchkShowAll_CheckedChanged(object sender, EventArgs e)
         {
             setDataSource();
             setDataSourceSearch();
@@ -419,6 +461,16 @@ namespace ems_app.UserControls
             cboAdvancedSearch.Text = String.Empty;
             cboCriteria.ClearCheckedItems();
             cboCriteria.Text = String.Empty;
+            // set to default checkbox filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
             setDataSource();
             setDataSourceSearch();
             setDataSourceACEID();
@@ -453,5 +505,134 @@ namespace ems_app.UserControls
             }
         }
 
+        protected void btnClear_Click(object sender, EventArgs e)
+        {
+            hfAceID.Value = "";
+            hfCreditRecommendation.Value = "";
+            cboAdvancedSearch.ClearCheckedItems();
+            cboAdvancedSearch.Text = String.Empty;
+            cboCriteria.ClearCheckedItems();
+            cboCriteria.Text = String.Empty;
+            // set to default checkbox filter values (when first page loads)
+            Session["OnlyImplemented"] = true;
+            Session["SubjectCourseCIDNumber"] = false;
+            Session["ExcludeOverYears"] = false;
+            rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
+            rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
+            rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
+            // set to default table filter values (when first page loads)
+            RestoreBaseFilters(rgOtherCollegeArticulations);
+            SaveFilters(rgOtherCollegeArticulations);
+            setDataSource();
+            setDataSourceSearch();
+            setDataSourceACEID();
+            ClearAllFilters();
+        }
+        private void ClearAllFilters()
+        {
+            rgOtherCollegeArticulations.MasterTableView.SortExpressions.Clear();
+            rgOtherCollegeArticulations.DataBind();
+            rgOtherCollegeArticulations.MasterTableView.ClearSelectedItems();
+
+        }
+
+        protected void rgOtherCollegeArticulations_SaveFilters(object sender, EventArgs e)
+        {
+            SaveFilters(rgOtherCollegeArticulations);
+        }
+
+        private void SaveFilters(RadGrid grid)
+        {
+            GridFilters storedFilters = new GridFilters();
+
+            storedFilters.GridID = grid.ID;
+            storedFilters.FilterExpression = grid.MasterTableView.FilterExpression;
+            storedFilters.ListOfColumnFilter = new List<ColumnFilter>();
+            foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+            {
+                ColumnFilter columnFilter = new ColumnFilter();
+
+                columnFilter.ColumnName = column.UniqueName;
+                columnFilter.CurrentFilterValue = column.CurrentFilterValue;
+                columnFilter.CurrentFilterFunction = column.CurrentFilterFunction;
+                columnFilter.AndCurrentFilterValue = column.AndCurrentFilterValue;
+                columnFilter.AndCurrentFilterFunction = column.AndCurrentFilterFunction;
+                columnFilter.ListOfFilterValues = column.ListOfFilterValues;
+
+                storedFilters.ListOfColumnFilter.Add(columnFilter);
+            }
+            Session[grid.ID] = storedFilters;
+        }
+
+        private void SaveBaseFilters(RadGrid grid)
+        {
+            GridFilters storedFilters = new GridFilters();
+
+            storedFilters.GridID = grid.ID;
+            storedFilters.FilterExpression = grid.MasterTableView.FilterExpression;
+            storedFilters.ListOfColumnFilter = new List<ColumnFilter>();
+            foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+            {
+                ColumnFilter columnFilter = new ColumnFilter();
+
+                columnFilter.ColumnName = column.UniqueName;
+                columnFilter.CurrentFilterValue = column.CurrentFilterValue;
+                columnFilter.CurrentFilterFunction = column.CurrentFilterFunction;
+                columnFilter.AndCurrentFilterValue = column.AndCurrentFilterValue;
+                columnFilter.AndCurrentFilterFunction = column.AndCurrentFilterFunction;
+                columnFilter.ListOfFilterValues = column.ListOfFilterValues;
+
+                storedFilters.ListOfColumnFilter.Add(columnFilter);
+            }
+            Session["base_" + grid.ID] = storedFilters;
+        }
+
+        private void RestoreFilters(RadGrid grid)
+        {
+            if (Session[grid.ID] == null) return;
+
+            GridFilters storedFilters = Session[grid.ID] as GridFilters;
+
+            if (storedFilters == null) return;
+
+            grid.MasterTableView.FilterExpression = storedFilters.FilterExpression;
+
+            foreach (ColumnFilter colFilter in storedFilters.ListOfColumnFilter)
+            {
+                GridColumn col = grid.MasterTableView.GetColumn(colFilter.ColumnName);
+
+                col.CurrentFilterValue = colFilter.CurrentFilterValue;
+                col.CurrentFilterFunction = colFilter.CurrentFilterFunction;
+                col.AndCurrentFilterValue = colFilter.AndCurrentFilterValue;
+                col.AndCurrentFilterFunction = colFilter.AndCurrentFilterFunction;
+                col.ListOfFilterValues = colFilter.ListOfFilterValues;
+            }
+            //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
+            grid.Rebind();
+        }
+
+        private void RestoreBaseFilters(RadGrid grid)
+        {
+            if (Session["base_" + grid.ID] == null) return;
+
+            GridFilters storedFilters = Session["base_" + grid.ID] as GridFilters;
+
+            if (storedFilters == null) return;
+
+            grid.MasterTableView.FilterExpression = storedFilters.FilterExpression;
+
+            foreach (ColumnFilter colFilter in storedFilters.ListOfColumnFilter)
+            {
+                GridColumn col = grid.MasterTableView.GetColumn(colFilter.ColumnName);
+
+                col.CurrentFilterValue = colFilter.CurrentFilterValue;
+                col.CurrentFilterFunction = colFilter.CurrentFilterFunction;
+                col.AndCurrentFilterValue = colFilter.AndCurrentFilterValue;
+                col.AndCurrentFilterFunction = colFilter.AndCurrentFilterFunction;
+                col.ListOfFilterValues = colFilter.ListOfFilterValues;
+            }
+            //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
+            grid.Rebind();
+        }
     }
 }

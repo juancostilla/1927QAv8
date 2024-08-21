@@ -133,6 +133,7 @@
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
 
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
@@ -155,7 +156,7 @@
                             <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                                    <asp:Parameter Name="CourseType" DbType="Int32" DefaultValue="1" />
+                                    <asp:ControlParameter ControlID="hfCourseType" PropertyName="Value" Name="CourseType" Type="Int32" />
                                     <asp:Parameter Name="All" DbType="Int32" DefaultValue="1" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
@@ -332,6 +333,7 @@
                                 <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
                                 <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
                                 <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
+                                <asp:QueryStringParameter Name="Source" QueryStringField="ExhibitSourceID" Type="Int32" ConvertEmptyStringToNull="true" />
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
@@ -401,7 +403,6 @@
             // GetRadWindow().close();
             setTimeout(function () {
                 GetRadWindow().close();
-                top.location.href = top.location.href;
             }, 0);
         }
         function toggleSelection(sender, args) {

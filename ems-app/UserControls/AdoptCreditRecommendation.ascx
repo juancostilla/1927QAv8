@@ -97,7 +97,7 @@
 </div>
 
 <div style="clear: both;"></div>
-<telerik:RadWindowManager ID="RadWindowManagerAdp" EnableViewState="false" runat="server" CssClass="height-fit-content" OnClientClose="closeRadWindow"></telerik:RadWindowManager>
+<telerik:RadWindowManager ID="RadWindowManagerAdp" EnableViewState="false" runat="server"  OnClientClose="closeRadWindow"></telerik:RadWindowManager>
 <div class="row" style="display:flex;justify-content:end;">
     <div style="margin:10px;">
         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" OnClick="btnExcel_Click" ToolTip="Click here to export to Excel">
@@ -107,7 +107,7 @@
         </telerik:RadButton>        
     </div>
 </div>
-<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges based on your search criteria. Please review your search options." Height="680px" GroupHeaderItemStyle-Font-Bold="true" EnableGroupsExpandAll="true"  MasterTableView-AllowMultiColumnSorting="true" GroupingSettings-ExpandAllTooltip="Click to expand/collapse all credit recommendation and articulation details" HierarchySettings-ExpandAllTooltip="Click to expand/collapse college course articulation details." ShowFooter="true" ItemStyle-BackColor="LightGray">
+<telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges based on your search criteria. Please review your search options." Height="680px" GroupHeaderItemStyle-Font-Bold="true" EnableGroupsExpandAll="true" MasterTableView-AllowMultiColumnSorting="true" GroupingSettings-ExpandAllTooltip="Click to expand/collapse all credit recommendation and articulation details" HierarchySettings-ExpandAllTooltip="Click to expand/collapse college course articulation details." ShowFooter="true" ItemStyle-BackColor="LightGray" OnPreRender="rgOtherCollegeArticulations_SaveFilters">
     <GroupingSettings CaseSensitive="false" />
     <PagerStyle PagerTextFormat="{4} {3} Articulations in {0} of {1} pages" />
     <ExportSettings ExportOnlyData="true" IgnorePaging="true" OpenInNewWindow="true" Excel-Format="Html">
@@ -129,6 +129,11 @@
                 <telerik:RadButton runat="server" ID="btnView" Visible="false" ToolTip="Check to view selected articulation." CommandName="View" Text=" View selected articulations" ButtonType="LinkButton">
                     <ContentTemplate>
                         <i class="fa fa-eye"></i>View articulations
+                    </ContentTemplate>
+                </telerik:RadButton>
+                <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear" OnClick="btnClear_Click">
+                    <ContentTemplate>
+                        <i class='fa fa-refresh'></i>CLEAR FILTERS
                     </ContentTemplate>
                 </telerik:RadButton>
             </div>

@@ -22,6 +22,8 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
         public List<string> ErrorMessage { get; set; }
 
+        public List<string> NoticeMessage { get; set; }
+
         public int TranscriptCount { get; set; }
 
         public string BirthDate { get; set; }
@@ -79,6 +81,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 ParseJST(results);
 
                 ErrorMessage = new List<string>();
+                NoticeMessage = new List<string>();
                 int vetIndex = 0;
 
                 //foreach (List<SummaryCourse> vetSummaryCourseList in SummaryCourseLists)
@@ -95,25 +98,36 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
                 foreach (Veteran vetCurrentVeterans in CurrentVeterans)
                 {
+                    ErrorMessage.Add(string.Empty);
+                    NoticeMessage.Add(string.Empty);
+
                     if (vetCurrentVeterans.LastName == null)
                     {
-                        ErrorMessage.Add("Couldn't find the Current Veteran's name.");
+                        //ErrorMessage.Add("Couldn't find the Current Veteran's name.");
+                        ErrorMessage[vetIndex] = "Couldn't find the Current Veteran's name.";
                     }
                     else if (SummaryCourseLists.Count > vetIndex)
                     {
-                        if (SummaryCourseLists[vetIndex].Count == 0)
+                        if (!vetCurrentVeterans.JSTContainsSummary)
                         {
-                            ErrorMessage.Add("Your JST doesn't contain a Summary section.");
+                            //ErrorMessage.Add("Your JST doesn't contain a Summary section.");
+                            ErrorMessage[vetIndex] = "Your JST doesn't contain a Summary section.";
                         }
-                        else
+                        else if (SummaryCourseLists[vetIndex].Count == 0)
                         {
-                            ErrorMessage.Add(string.Empty);
+                            //NoticeMessage.Add("This student's JST does not contain any ACE credit recommendations.");
+                            NoticeMessage[vetIndex] = "This student's JST does not contain any ACE credit recommendations.";
+                            //ErrorMessage.Add(string.Empty);
                         }
+                        //else
+                        //{
+                        //    ErrorMessage.Add(string.Empty);
+                        //}
                     }
-                    else
-                    {
-                        ErrorMessage.Add(string.Empty);
-                    }
+                    //else
+                    //{
+                    //    ErrorMessage.Add(string.Empty);
+                    //}
                     vetIndex++;
                 }
             }
@@ -201,6 +215,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             CurrentVeteran.EducationFirstPage = 0;
                             CurrentVeteran.EducationLastPage = 0;
                             CurrentVeteran.EducationIsBlank = false;
+                            CurrentVeteran.JSTContainsSummary = false;
                             break;
                         
                         case "Military Courses":
@@ -215,6 +230,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                             break;
                         case "SUMMARY":
                             summaryStarted = true;
+                            CurrentVeteran.JSTContainsSummary = true;
                             //MilitaryCourseLines.Add(MilitaryCourseLine);
                             break;
                         case "EDUCATION":

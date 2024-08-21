@@ -73,6 +73,9 @@ namespace ems_app.modules.popups
                     rcbCourses.DataBind();
                     //pnlDisclaimer.Visible = true;
                 }
+                else {
+                    sqlCourses.SelectParameters["CourseType"].DefaultValue = "1";
+                }
                 if (Session["RoleName"].ToString() == "Ambassador")
                 {
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -110,16 +113,16 @@ namespace ems_app.modules.popups
                 pnlCriteriaPackage.Visible = true;
                 foreach (var value in values)
                 {
-                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, value, Convert.ToInt32(Session["CollegeID"]));
+                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value,value, Convert.ToInt32(Session["CollegeID"]) );
                     if (criteriaHasArticulations > 0)
                     {
                         Random rnd = new Random();
                         HtmlGenericControl divAlert = new HtmlGenericControl("div");
                         divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
                         divAlert.Attributes["role"] = "alert";
-
+                        
                         HtmlGenericControl p = new HtmlGenericControl("p");
-                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()), value);
+                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
                         p.Attributes["class"] = "m-0";
                         divAlert.Controls.Add(p);
 
@@ -187,47 +190,6 @@ namespace ems_app.modules.popups
             ResetForm();
         }
 
-        public bool ValidateSelection()
-        {
-            bool isValid = true;
-            if (rgCreditRecommendations.SelectedItems.Count > 0)
-            {
-                GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
-                foreach (GridDataItem crItem in CreditRecommendationTbl.Items)
-                {
-                    if (crItem.HasChildItems)
-                    {
-                        GridTableView ExhibitsTbl = crItem.ChildItem.NestedTableViews[0];
-                        bool hasSelectedExhibit = false;
-
-                        foreach (GridDataItem exhibitItem in ExhibitsTbl.Items)
-                        {
-                            if (exhibitItem.Selected)
-                            {
-                                hasSelectedExhibit = true;
-                                break;
-                            }
-                        }
-
-                        if (!hasSelectedExhibit)
-                        {
-                            isValid = false;
-                            crItem.Selected = true;
-                        }
-                        else
-                        {
-                            crItem.Selected = false;
-                        }
-                    }
-                }
-            }
-            else
-            {
-                isValid = false;
-            }
-            return isValid;
-        }
-
         // #1255 - handle user confirmed event from ConfirmCreateArticulation user control
         protected void ucConfirmCreateArticulation_UserConfirmed(object sender, EventArgs e)
         {
@@ -279,8 +241,6 @@ namespace ems_app.modules.popups
                 total_courses = GetTotalCoursesInDistrict(Convert.ToInt32(Session["CollegeID"]), subject, course_number);
                 if (rgCreditRecommendations.SelectedItems.Count > 0)
                 {
-                    if (ValidateSelection())
-                    {
                         //Create Criteria Package
                         package_id = Criteria.AddCriteriaPackage(hfSelectedCourse.Value, hfSelectedCriteria.Value, Convert.ToInt32(Session["UserID"]));
                         GridTableView CreditRecommendationTbl = rgCreditRecommendations.MasterTableView;
@@ -305,7 +265,7 @@ namespace ems_app.modules.popups
                                             }
                                             var signature = string.Empty;   // assign this once available
 
-                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
+                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]));
                                             articulations.Add(articulation_id, 0);
                                             // Add articulation to Criteria Pckage
                                             Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
@@ -333,14 +293,8 @@ namespace ems_app.modules.popups
                         NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
                         if (package_id != 0)
                         {
-                            AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                            AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]), Convert.ToInt32(Request["CombinedCourse"]));
                         }
-                    }
-                    else
-                    {
-                        rnMessage.Text = "Please select at least one Exhibit per Credit Recommendation";
-                        rnMessage.Show();
-                    }
                 } // End have selected rows
                 else
                 {
@@ -350,7 +304,7 @@ namespace ems_app.modules.popups
             }
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
+        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID, int CombinedCourse)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -359,6 +313,7 @@ namespace ems_app.modules.popups
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", userID);
             cmd.Parameters.AddWithValue("RoleID", roleID);
+            cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -436,8 +391,6 @@ namespace ems_app.modules.popups
                             if (item["ExhibitID"].Text == Session["SelectedAceExhibitID"].ToString() && aceIDs.Count == 1)
                             {
                                 item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                item.Selected = true;
-                                tbSelectedItems.Text = "1";
                                 return;
                             }
                         }
@@ -452,8 +405,6 @@ namespace ems_app.modules.popups
                                         if (item["AceID"].Text == aceID)
                                         {
                                             item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                            item.Selected = true;
-                                            tbSelectedItems.Text = "1";
                                         }
                                         else
                                         {
@@ -465,8 +416,6 @@ namespace ems_app.modules.popups
                                         if (item["AceID"].Text == aceID)
                                         {
                                             item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                            item.Selected = true;
-                                            tbSelectedItems.Text = "1";
                                         }
                                     }
 

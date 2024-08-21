@@ -1307,7 +1307,13 @@ namespace ems_app.modules.settings
             }
         
         }
-
+        protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
+        {
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
+        }
         protected void rgWorkflow_ItemDataBound(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
@@ -1319,6 +1325,12 @@ namespace ems_app.modules.settings
             }
         }
 
+        private void ClearAllFilters()
+        {
+            rgWorkflow.MasterTableView.SortExpressions.Clear();
+            rgWorkflow.DataBind();
+            rgWorkflow.MasterTableView.ClearSelectedItems();
+        }
 
         class CreditRecommendation
         {
