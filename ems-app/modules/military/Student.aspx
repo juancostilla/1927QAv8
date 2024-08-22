@@ -1189,7 +1189,7 @@
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
                             <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
-                                <i class="fa fa-comments-o" aria-hidden="true"  style="font-size: 2em; cursor: pointer;"></i>
+                                <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
