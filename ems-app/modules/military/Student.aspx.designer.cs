@@ -374,14 +374,23 @@ namespace ems_app.modules.military
 		/// </remarks>
 		protected global::Telerik.Web.UI.RadTextBox txtNotes2;
 
-		/// <summary>
-		/// btnInsertNotes control.
-		/// </summary>
-		/// <remarks>
-		/// Auto-generated field.
-		/// To modify move field declaration from designer file to code-behind file.
-		/// </remarks>
-		protected global::Telerik.Web.UI.RadButton btnInsertNotes;
+        /// <summary>
+        /// lblModalNotesCharCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblModalNotesCharCount;
+
+        /// <summary>
+        /// btnInsertNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnInsertNotes;
 
 		/// <summary>
 		/// modalPopup control.
