@@ -184,8 +184,9 @@
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage=""></telerik:RadTextBox>
-                    <div style="float: right; padding-top: 15px">
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="" MaxLength="280" OnPreRender="modalNotesPreRender" oninput="updateNotesCharCountLbl(event)"></telerik:RadTextBox>
+                    <div style="display: flex; justify-content:space-between; padding-top: 15px">
+                        <asp:Label ID="lblModalNotesCharCount" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnInsertNotes" runat="server" OnClick="btnInsertNotes_Click" Text="Save"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
@@ -1209,7 +1210,7 @@
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
                             <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
-                                <i class="fa fa-comments-o" aria-hidden="true"  style="font-size: 2em; cursor: pointer;"></i>
+                                <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -1688,6 +1689,13 @@
             checkbox.addEventListener('change', function () {
                 uploadButton.set_enabled(checkbox.checked);
             });
+        }
+
+        function updateNotesCharCountLbl(event) {
+            var notesTextArea = document.getElementById('<%= txtNotes2.ClientID %>');
+            var notesCharCountLbl = document.getElementById('<%= lblModalNotesCharCount.ClientID %>');
+            var remainingChars = notesTextArea.maxLength - notesTextArea.value.length;
+            notesCharCountLbl.innerText = remainingChars + "/" + notesTextArea.maxLength + " Characters Remain";
         }
 
     </script>
