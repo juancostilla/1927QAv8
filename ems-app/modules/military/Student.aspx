@@ -183,7 +183,7 @@
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="" MaxLength="280" OnPreRender="modalNotesPreRender"></telerik:RadTextBox>
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="" MaxLength="280" OnPreRender="modalNotesPreRender" onkeydown="keyDownHandler(event)"></telerik:RadTextBox>
                     <div style="display: flex; justify-content:space-between; padding-top: 15px">
                         <asp:Label ID="lblModalNotesCharCount" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnInsertNotes" runat="server" OnClick="btnInsertNotes_Click" Text="Save"></telerik:RadButton>
@@ -1659,6 +1659,14 @@
             checkbox.addEventListener('change', function () {
                 uploadButton.set_enabled(checkbox.checked);
             });
+        }
+
+        function keyDownHandler(event) {
+            var notesTextArea = document.getElementById('<%= txtNotes2.ClientID %>');
+            var notesCharCountLbl = document.getElementById('<%= lblModalNotesCharCount.ClientID %>');
+            // TODO: update logic since counter is not accurate when backspacing
+            var remainingChars = notesTextArea.maxLength - notesTextArea.value.length;
+            notesCharCountLbl.innerText = remainingChars + "/" + notesTextArea.maxLength + " Characters Remain";
         }
 
     </script>
