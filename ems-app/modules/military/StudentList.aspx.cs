@@ -178,6 +178,9 @@ namespace ems_app.modules.military
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             Debug.WriteLine("btnDownloadJst Clicked");
+            // Get the selected items from the grid
+            var selectedItems = rgStudents.SelectedItems;
+            Debug.WriteLine("Amount of Selected JST's: " + selectedItems.Count);
         }
 
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
