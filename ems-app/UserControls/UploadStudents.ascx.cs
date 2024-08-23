@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using Telerik.Web.UI;
 using static ems_app.modules.military.StudentList;
@@ -142,7 +143,12 @@ namespace ems_app.UserControls
                 try
                 {
                     string csvPath = Server.MapPath("~/UploadedFiles/") + files.GetNameWithoutExtension() + "_" + Guid.NewGuid().ToString("N") + files.GetExtension();
-                    files.SaveAs(csvPath);
+
+                    using (FileStream fileToSave = new FileStream(csvPath, FileMode.Create))
+                    {
+                        files.InputStream.CopyTo(fileToSave);
+                    }
+
                     var veteran_id = 0;
                     int student_added = 0;
                     int student_found = 0;
