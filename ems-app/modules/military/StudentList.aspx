@@ -151,6 +151,15 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
+    <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
+        <Windows>
+            <telerik:RadWindow ID="selectedNoJstWindow" runat="server" VisibleOnPageLoad="false" Modal="true" Width="300px" Height="150px">
+                <ContentTemplate>
+                    <asp:Label ID="selectedNoJstLbl" runat="server" Text="No rows selected." />
+                </ContentTemplate>
+            </telerik:RadWindow>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />

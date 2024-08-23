@@ -69,6 +69,33 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnCancelConfirm;
 
         /// <summary>
+        /// selectNoJstWindowManager control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager selectNoJstWindowManager;
+
+        /// <summary>
+        /// selectedNoJstWindow control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow selectedNoJstWindow;
+
+        /// <summary>
+        /// selectedNoJstLbl control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label selectedNoJstLbl;
+
+        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>

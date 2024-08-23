@@ -180,6 +180,11 @@ namespace ems_app.modules.military
             Debug.WriteLine("btnDownloadJst Clicked");
             // Get the selected items from the grid
             var selectedItems = rgStudents.SelectedItems;
+            if (selectedItems.Count <= 0)
+            {
+                selectNoJstWindowManager.RadAlert("No rows selected.", 300, 150, "Alert", null);
+                return;
+            }
             Debug.WriteLine("Amount of Selected JST's: " + selectedItems.Count);
         }
 
