@@ -179,13 +179,18 @@ namespace ems_app.modules.military
         {
             Debug.WriteLine("btnDownloadJst Clicked");
             // Get the selected items from the grid
-            var selectedItems = rgStudents.SelectedItems;
-            if (selectedItems.Count <= 0)
+            var students = rgStudents.SelectedItems;
+            if (students.Count <= 0)
             {
                 selectNoJstWindowManager.RadAlert("No rows selected.", 300, 150, "Alert", null);
                 return;
             }
-            Debug.WriteLine("Amount of Selected JST's: " + selectedItems.Count);
+            Debug.WriteLine("Amount of Selected Student's: " + students.Count);
+            // Iterate through the selected items (NOTE: the selected items are guaranteed to have JST's)
+            foreach (GridDataItem student in students)
+            {
+                Debug.WriteLine("Student ID: " + student["StudentID"].Text);
+            }
         }
 
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
@@ -1052,6 +1057,8 @@ namespace ems_app.modules.military
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataItem = (GridDataItem)e.Item;
+                // default not make a student selectable (only selectable when student has JST)
+                dataItem.SelectableMode = GridItemSelectableMode.None;
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
                 if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1069,6 +1076,7 @@ namespace ems_app.modules.military
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
                 if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
+                    dataItem.SelectableMode = GridItemSelectableMode.ServerAndClientSide;
                     linkIconCPLDoc.Style.Add("color", "green");
                     linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                     linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
@@ -1077,6 +1085,7 @@ namespace ems_app.modules.military
                 {
                     if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
                     {
+                        dataItem.SelectableMode = GridItemSelectableMode.ServerAndClientSide;
                         linkIconCPLDoc.Style.Add("color", "orange");
                         linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                         linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
