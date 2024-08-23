@@ -542,6 +542,11 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                                 <i class='fa fa-file-excel-o'></i>Export to Excel
                             </ContentTemplate>
                         </telerik:RadButton>
+                        <telerik:RadButton ID="btnDownloadJst" runat="server" Text="Download JST" ButtonType="StandardButton" CommandName="DownloadJst" OnClick="btnDownloadJst_OnClick">
+                            <ContentTemplate>
+                                <i class='fa fa-download'></i>Download JST
+                            </ContentTemplate>
+                        </telerik:RadButton>
                     </div>
                 </CommandItemTemplate>
                 <Columns>

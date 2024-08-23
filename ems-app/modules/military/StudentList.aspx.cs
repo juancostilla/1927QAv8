@@ -22,6 +22,7 @@ using Telerik.Web.Spreadsheet;
 using Telerik.Web.Data;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
+using System.Diagnostics;
 
 
 namespace ems_app.modules.military
@@ -172,6 +173,11 @@ namespace ems_app.modules.military
                 rgStudents.Rebind();
 
             }
+        }
+        
+        protected void btnDownloadJst_OnClick(object sender, EventArgs e)
+        {
+            Debug.WriteLine("btnDownloadJst Clicked");
         }
 
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
