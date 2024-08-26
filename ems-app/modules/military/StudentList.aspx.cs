@@ -177,7 +177,6 @@ namespace ems_app.modules.military
         
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
-            Debug.WriteLine("btnDownloadJst Clicked");
             // Get the selected items from the grid
             var students = rgStudents.SelectedItems;
             if (students.Count <= 0)
@@ -185,11 +184,30 @@ namespace ems_app.modules.military
                 selectNoJstWindowManager.RadAlert("No rows selected.", 300, 150, "Alert", null);
                 return;
             }
-            Debug.WriteLine("Amount of Selected Student's: " + students.Count);
             // Iterate through the selected items (NOTE: the selected items are guaranteed to have JST's)
             foreach (GridDataItem student in students)
             {
-                Debug.WriteLine("Student ID: " + student["StudentID"].Text);
+                // with user's ID, get the ID of each user's JST file
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string selectQuery = $"SELECT id FROM VeteranDocuments WHERE VeteranID={student["id"].Text} AND DocumentTypeID=1;";
+                    conn.Open();
+                    using (SqlCommand command = new SqlCommand(selectQuery, conn))
+                    {
+                        // Execute the command and obtain a reader
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            // Iterate through the results
+                            while (reader.Read())
+                            {
+                                // Access the column values by column name or index
+                                // store ID of user's JST file
+                                int id = reader.GetInt32(0);
+                                Debug.WriteLine("JST ID: " + id);
+                            }
+                        }
+                    }
+                }
             }
         }
 
