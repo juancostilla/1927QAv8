@@ -185,6 +185,8 @@ namespace ems_app.modules.military
                 selectNoJstWindowManager.RadAlert("No rows selected.", 300, 150, "Alert", null);
                 return;
             }
+            Session["batchJSTDownload"] = new List<int>();
+            List<int> batchJSTDownloadArray = Session["batchJSTDownload"] as List<int>;
             // Iterate through the selected items (NOTE: the selected items are guaranteed to have JST's)
             foreach (GridDataItem student in students)
             {
@@ -204,14 +206,17 @@ namespace ems_app.modules.military
                                 // Access the column values by column name or index
                                 // store ID of user's JST file
                                 int jstId = reader.GetInt32(0);
-                                string jstFileName = reader["Filename"].ToString();
-                                Byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
-                                Response.Redirect($"/modules/Veteran/Download.ashx?ID={jstId}");
+                                // store in session batch jst array to be sent to download handler
+                                batchJSTDownloadArray.Add(jstId);
                             }
                         }
                     }
                 }
             }
+            // save all jst file ids for download handler
+            Session["batchJSTDownload"] = batchJSTDownloadArray;
+            // send to download handler
+            Response.Redirect($"/modules/Veteran/Download.ashx?batchDownload=true");
         }
 
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
