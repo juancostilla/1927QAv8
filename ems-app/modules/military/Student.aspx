@@ -112,6 +112,14 @@
         }
     </style>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
+        <AjaxSettings>
+        <telerik:AjaxSetting>
+            <UpdatedControls>
+                <telerik:AjaxUpdatedControl ControlID="modalRepeatRecords" />
+                <telerik:AjaxUpdatedControl ControlID="btnConfirmDuplicate" />
+            </UpdatedControls>
+        </telerik:AjaxSetting>
+		</AjaxSettings>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
@@ -140,6 +148,7 @@
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -546,7 +555,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" CenterIfModal="true" KeepInScreenBounds="true">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
@@ -563,6 +572,62 @@
                         </div>
                         <div class="col" style="text-align: left">
                             <telerik:RadButton ID="RadButton4" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmCPLDoc" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalRepeatRecords" runat="server" Title="" Width="900px" Height="600px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row">
+                        <div class="col" style="text-align: center">
+                            <p>
+                                <h5>Duplicate records detected; further attention needed. <br />The Credit Recommendations and Exhibits you selected contain multiple instances. <br />To proceed, please select one of the records to set to 'NA' and try again</h5>
+                            </p>
+                        </div>
+                        <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
+                            SelectCommand="SELECT * FROM ( SELECT VeteranCreditRecommendationID,AceID,TeamRevd,Title,Criteria,CourseNumber,CourseVersion,Level,JSTOrder,1 as IsRepeat from [fn_GetEligibleCredits](@VeteranId,@CollegeId) e where VeteranCreditRecommendationID > 0 and Criteria = @Criteria ) as t order by AceID, Criteria;">																												   
+                            <SelectParameters>
+                                <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfRepeatSelected" PropertyName="Value" Name="Criteria" Type="String" />
+                            </SelectParameters> 
+                        </asp:SqlDataSource>
+                        <telerik:RadGrid ID="rgDuplicateRecs" DataSourceID="sqlrgDuplicateRecs" runat="server" AutoGenerateColumns="false" AllowAutomaticUpdates="true" Width="100%" Height="350px" AllowSorting="True" AllowMultiRowSelection="false" AllowCustomPaging="true" >
+                            <ClientSettings>
+                                <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                                <Selecting AllowRowSelect="true" />
+                                <ClientEvents OnRowSelecting="OnRepeatRecsRowSelecting" OnRowDeselecting="OnRepeatRecsRowDeselecting" />
+                            </ClientSettings>
+                            <MasterTableView>
+                                <Columns>
+                                    <telerik:GridTemplateColumn UniqueName="rbColumnDuplicateRecs">
+                                        <ItemTemplate>
+                                            <telerik:RadRadioButton ID="rbDuplicateRec" runat="server" Text="" AutoPostBack="false" 
+                                                OnClientCheckedChanged="rbDuplicateRecsCheckedChanged" 
+                                                data-aceid='<%#DataBinder.Eval(Container.DataItem, "AceID")%>' 
+                                                data-criteria='<%#DataBinder.Eval(Container.DataItem, "Criteria")%>' 
+                                                data-teamrevd='<%#DataBinder.Eval(Container.DataItem, "TeamRevd")%>'
+                                                data-jstorder='<%#DataBinder.Eval(Container.DataItem, "JSTOrder")%>'>
+                                            </telerik:RadRadioButton>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+                                    <telerik:GridBoundColumn DataField="Criteria" HeaderText="Course" HeaderStyle-Width="256px" />
+                                    <telerik:GridBoundColumn DataField="AceID" HeaderText="AceID" HeaderStyle-Width="90px" />
+                                    <telerik:GridBoundColumn DataField="TeamRevd" HeaderText="Date" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="120px" />
+                                    <telerik:GridBoundColumn DataField="CourseNumber" HeaderText="Number" />
+                                    <telerik:GridBoundColumn DataField="CourseVersion" HeaderText="Version" />
+                                    <telerik:GridBoundColumn DataField="Level" HeaderText="Level" />
+                                    <telerik:GridBoundColumn DataField="JSTOrder" HeaderText="JSTOrder" Visible="false"/>
+                                </Columns>
+                            </MasterTableView>
+                        </telerik:RadGrid>
+                    </div>
+                    <div class="row">
+                        <div class="col" style="text-align: left">
+                            <telerik:RadButton ID="btnCancelDuplicate" runat="server" Text="Cancel" OnClientClicked="CancelModalDuplicate" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirmDuplicate" ClientIDMode="Static" runat="server" Text="OK" OnClick="btnDoRecRepeat_Click" Enabled="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -1245,6 +1310,8 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="IsRepeat" UniqueName="IsRepeat" Display="false">
+                    </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>
@@ -1480,6 +1547,10 @@
             wnd.hide();
             refreshGrid();
         }
+        function CancelModalDuplicate() {
+            var wnd = $find("<%= modalRepeatRecords.ClientID %>");
+            wnd.close();
+        }
         function buttonClick() {
             var grid = $find("<%= rgAdjustCreditsRecomendation.ClientID %>");
             var masterTableView = grid.get_masterTableView();
@@ -1658,6 +1729,53 @@
             checkbox.addEventListener('change', function () {
                 uploadButton.set_enabled(checkbox.checked);
             });
+        }
+
+        function ConfirmDuplicateRecs(JSTOrder) {
+            $('#hfJSTOrder').val(JSTOrder);
+            $('#btnDoRepeatItemNA').trigger('click');
+        }
+
+        function rbDuplicateRecsCheckedChanged(sender, args) {
+            if (args.get_checked() == true) {
+                let radioButton = sender.get_element();
+
+                $('#hfAceID2').val(radioButton.getAttribute('data-aceid'));
+                $('#hfCriteria').val(radioButton.getAttribute('data-criteria'));
+                $('#hfTeamRevd').val(radioButton.getAttribute('data-teamrevd'));
+                $('#hfJSTOrder').val(radioButton.getAttribute('data-jstorder'));
+
+                let currentRow = $telerik.$(radioButton).closest('tr')[0];
+
+                if (currentRow) {
+                    let table = $telerik.$(currentRow).closest('table')[0];
+
+                    if (table && table.control) {
+                        let masterTable = table.control;
+                        masterTable.selectItem(currentRow)
+                    }
+                }
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
+        }
+
+        function OnRepeatRecsRowSelecting(sender, args) {
+
+            if (args.get_domEvent().type && args.get_domEvent().type == "click") {
+                args.set_cancel(true);
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
+        }
+
+        function OnRepeatRecsRowDeselecting(sender, args) {
+
+            if (args.get_domEvent().type && args.get_domEvent().type == "click") {
+                args.set_cancel(true);
+            } else {
+                let radioButton = $telerik.findControl(args.get_gridDataItem().get_cell("rbColumnDuplicateRecs"), "rbDuplicateRec");
+                radioButton.set_checked(false);
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
         }
 
     </script>
