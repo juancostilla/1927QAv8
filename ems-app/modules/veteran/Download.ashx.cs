@@ -43,37 +43,42 @@ namespace ems_app.modules.veteran
                                     // Access the column values by column name or index
                                     // store attributes of user's JST file
                                     string jstFileName = reader["Filename"].ToString();
-                                    Byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
+                                    byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
                                     jstFilesDictionary[jstFileName] = jstFileBinaryData;
                                 }
                             }
                         }
                     }
                 }
-                // zip and download all JST files
-                Stream memoryStream = new MemoryStream();
-                // The third parameter of ZipArchive's constructor specifies that the stream should be left open  
-                using (ZipArchive archive = ZipArchive.Create(memoryStream, null))
+                // Zip and download all JST files
+                using (var memoryStream = new MemoryStream())
                 {
-                    using (ZipArchiveEntry entry = archive.CreateEntry("text.txt"))
+                    using (var archive = ZipArchive.Create(memoryStream, null))
                     {
-                        Stream entryStream = entry.Open();
-                        StreamWriter writer = new StreamWriter(entryStream);
-                        writer.WriteLine("Hello world!");
-                        writer.Flush();
+                        foreach (var file in jstFilesDictionary)
+                        {
+                            DeflateSettings compressionSettings = new DeflateSettings();
+                            compressionSettings.CompressionLevel = CompressionLevel.Best;
+                            using (ZipArchiveEntry entry = archive.CreateEntry(file.Key))
+                            {
+                                Stream entryStream = entry.Open();
+                                StreamWriter writer = new StreamWriter(entryStream);
+                                writer.BaseStream.Write(file.Value, 0, file.Value.Length);
+                                writer.Flush();
+                            }
+                        }
                     }
+                    // Set the response headers to download the file
+                    context.Response.Clear();
+                    context.Response.ContentType = "application/zip";
+                    context.Response.AddHeader("Content-Disposition", "attachment; filename=batchJSTFileDownload.zip");
+                    context.Response.AddHeader("Content-Length", memoryStream.Length.ToString());
+                    // Write the zip file to the response
+                    memoryStream.Seek(0, SeekOrigin.Begin);
+                    memoryStream.CopyTo(context.Response.OutputStream);
+                    context.Response.Flush();
+                    context.Response.End();
                 }
-                // Set the response headers to download the file
-                context.Response.Clear();
-                context.Response.ContentType = "application/zip";
-                context.Response.AddHeader("Content-Disposition", "attachment; filename=batchJSTFileDownload.zip");
-                context.Response.AddHeader("Content-Length", memoryStream.Length.ToString());
-
-                // Write the zip file to the response
-                memoryStream.Seek(0, SeekOrigin.Begin);
-                memoryStream.CopyTo(context.Response.OutputStream);
-                context.Response.Flush();
-                context.Response.End();
             }
             else
             {
