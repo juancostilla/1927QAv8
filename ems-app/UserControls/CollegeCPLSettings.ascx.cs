@@ -61,6 +61,7 @@ namespace ems_app.UserControls
             public string BodyBackground { get; set; } = "#FFFFFF";
             public string BodyFontColor { get; set; } = "#000000";
             public bool? HideCollegeName { get; set; }
+            public string Slug { get; set; }
             public UIConfig() { }
         }
         public class DatabaseHandler
@@ -105,7 +106,8 @@ namespace ems_app.UserControls
                             LinkHoverColor = reader["LinkHoverColor"] as string ?? config.LinkHoverColor,
                             BodyBackground = reader["BodyBackground"] as string ?? config.BodyBackground,
                             BodyFontColor = reader["BodyFontColor"] as string ?? config.BodyFontColor,
-                            HideCollegeName = reader["HideCollegeName"] != DBNull.Value ? (bool?)reader["HideCollegeName"] : null
+                            HideCollegeName = reader["HideCollegeName"] != DBNull.Value ? (bool?)reader["HideCollegeName"] : null,
+                            Slug = reader["Slug"] as string
                         };
                     }
                 }
@@ -141,6 +143,7 @@ namespace ems_app.UserControls
                     cmd.Parameters.AddWithValue("@BodyBackground", config.BodyBackground ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@BodyFontColor", config.BodyFontColor ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@HideCollegeName", (object)config.HideCollegeName ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Slug", config.Slug ?? (object)DBNull.Value);
                     conn.Open();
                     int result = cmd.ExecuteNonQuery();
                     return result > 0;
@@ -151,13 +154,13 @@ namespace ems_app.UserControls
         private System.Drawing.Color ParseColor(string colorHex)
         {
             if (string.IsNullOrEmpty(colorHex))
-                return System.Drawing.Color.Transparent;  // Return a default color if null or empty
+                return System.Drawing.Color.Transparent; 
             return System.Drawing.ColorTranslator.FromHtml(colorHex);
         }
         private string ColorToString(System.Drawing.Color color)
         {
             if (color.IsEmpty)
-                return null;  // Return null or default value if color is not set
+                return null;  
             return System.Drawing.ColorTranslator.ToHtml(color);
         }
 
@@ -175,13 +178,14 @@ namespace ems_app.UserControls
             }
             else
             {
-                logo.Src = ResolveUrl("~/Path/To/Default/Image.png"); // Example default path
+                logo.Src = ResolveUrl("~/Path/To/Default/Image.png"); 
                 hfFilePath.Value = string.Empty;
             }
             ContactEmail.InnerText = config.Email;
             ContactPhone.InnerText = config.PhoneNumber;
             ContactWebsite.InnerText = config.Website;
             rcbHideCollegeNme.Checked = config.HideCollegeName ?? false;
+            rtbSlug.Text = config.Slug;
             rcpBodyBackgroundColor.SelectedColor = ParseColor(config.BodyBackground);
             rcpBodyFontColor.SelectedColor = ParseColor(config.BodyFontColor);
             rcpHeaderBackgroundColor.SelectedColor = ParseColor(config.HeaderBackgroundColor);
@@ -206,8 +210,8 @@ namespace ems_app.UserControls
             }
             else
             {
-                rcbHideCollegeNme.Checked = false; // Default if null
-                CollegeName.Visible = true; // Default visibility if null
+                rcbHideCollegeNme.Checked = false; 
+                CollegeName.Visible = true; 
             }
         }
         private void UpdateTemplateColors(UIConfig config)
@@ -246,6 +250,7 @@ namespace ems_app.UserControls
                 PhoneNumber = rtbPhoneNumber.Text,
                 Website = rtbWebsite.Text,
                 HideCollegeName = rcbHideCollegeNme.Checked,
+                Slug = rtbSlug.Text,
                 BodyBackground = ColorToString(rcpBodyBackgroundColor.SelectedColor),
                 BodyFontColor = ColorToString(rcpBodyFontColor.SelectedColor),
                 HeaderBackgroundColor = ColorToString(rcpHeaderBackgroundColor.SelectedColor),
@@ -288,7 +293,7 @@ namespace ems_app.UserControls
             {
                 return absolutePath.Substring(rootIndex + rootPath.Length).Replace('\\', '/');
             }
-            return null; // or handle this case as needed
+            return null; 
         }
 
         protected void RadUpload_FileUploaded(object sender, FileUploadedEventArgs e)
@@ -296,7 +301,6 @@ namespace ems_app.UserControls
             string targetFolder = Server.MapPath(RadUpload.TargetFolder);
             string filePath = Path.Combine(targetFolder, e.File.GetName());
             string relativePath = GetRelativePath(filePath);
-            // Optional: Handle existing files, if necessary
             ManageExistingFile(filePath);
             hfFilePath.Value = $"/{relativePath}";
             UpdateUIConfig();
