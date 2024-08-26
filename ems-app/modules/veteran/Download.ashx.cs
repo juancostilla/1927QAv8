@@ -1,10 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.SessionState;
+using Telerik.Windows.Zip;
 
 namespace ems_app.modules.veteran
 {
@@ -18,29 +22,32 @@ namespace ems_app.modules.veteran
         {
             if (context.Request.QueryString["batchDownload"] != null)
             {
-                List<byte[]> batchJSTFileBytes = new List<byte[]>();
+                // initialize zip file that holds all jst files
                 foreach (int jstID in (List<int>)context.Session["batchJSTDownload"])
                 {
-                    context.Response.Buffer = true;
-                    context.Response.Charset = "";
-                    context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
-                    var parameters = new SqlParameter[]
-                            {
-                            new SqlParameter("@ID", jstID)
-                            };
-                    var dt = GlobalUtil.GetDataTableWithParameters("SELECT *, RIGHT(FileName, CHARINDEX('.', REVERSE(FileName)) - 1) AS Extension FROM VeteranDocuments WHERE id = @ID", CommandType.Text, parameters);
-                    Byte[] bytes = null;
-                    if (dt.Rows.Count > 0)
+                    // with user's ID, get the ID of each user's JST file
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                     {
-                        context.Response.ContentType = $"application/{dt.Rows[0]["Extension"].ToString()}";
-                        string fileName = dt.Rows[0]["FileName"].ToString();
-                        string encodedFileName = HttpUtility.UrlEncode(fileName, System.Text.Encoding.UTF8);
-                        context.Response.AddHeader("Content-Disposition", $"attachment; filename=\"{encodedFileName}\"");
-                        bytes = (Byte[])dt.Rows[0]["BinaryData"];
+                        string selectQuery = $"SELECT id, Filename, BinaryData, FileDescription FROM VeteranDocuments WHERE id={jstID};";
+                        conn.Open();
+                        using (SqlCommand command = new SqlCommand(selectQuery, conn))
+                        {
+                            // Execute the command and obtain a reader
+                            using (SqlDataReader reader = command.ExecuteReader())
+                            {
+                                // Iterate through the results
+                                while (reader.Read())
+                                {
+                                    // Access the column values by column name or index
+                                    // store attributes of user's JST file
+                                    string jstFileName = reader["Filename"].ToString();
+                                    Byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
+                                    Debug.WriteLine($"jstFileName: {jstFileName}");
+                                    Debug.WriteLine($"jstFileBinaryData: {jstFileBinaryData}");
+                                }
+                            }
+                        }
                     }
-                    context.Response.BinaryWrite(bytes);
-                    context.Response.Flush();
-                    context.Response.End();
                 }
             }
             else
