@@ -45,7 +45,7 @@ namespace ems_app
             {
                 Port = 2525,
                 Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                EnableSsl = false,
+                EnableSsl = true,
             };
 
             MailMessage msg = new MailMessage();
@@ -100,8 +100,8 @@ namespace ems_app
                                     msg.Body = (string)reader["txtHtml_bodyTable"];
                                     msg.Subject = "MAP Notifications - Articulation(s) pending to review";
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                    //msg.To.Add((string)reader["useremail"]);
-                                    msg.To.Add("pedro.bernal@theinfotechpartners.com");
+                                    msg.To.Add((string)reader["useremail"]);
+                                    //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
                                     try
                                     {
