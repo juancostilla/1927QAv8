@@ -23,7 +23,16 @@ namespace ems_app
     {
         public static string dbConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         public static int emails = 0;
+        public static bool resend = false;
+        public static int messageID = 0;
 
+        public static int Resend_Email_Notif(bool resendFunc, int collegeID, int messID)
+        {
+            resend = resendFunc;
+            messageID = messID;
+            int resendReturn = Send_Email_Notif(collegeID);
+            return resendReturn;
+        }
         public static int Send_Email_Notif(int college_ID)
         {
 
@@ -36,7 +45,7 @@ namespace ems_app
             {
                 Port = 2525,
                 Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                EnableSsl = false,
+                EnableSsl = true,
             };
 
             MailMessage msg = new MailMessage();
@@ -47,13 +56,19 @@ namespace ems_app
             int result = 0;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
 
-            if (GetTotalColleges(college_ID) > 1)
+            if (!resend)
             {
-                storproc = "Sister_Colleges_Send_Notification_Email";
+                if (GetTotalColleges(college_ID) > 1)
+                {
+                    storproc = "Sister_Colleges_Send_Notification_Email";
+                }
+                else
+                {
+                    storproc = "Send_Notification_Email";
+                }
             }
-            else
-            {
-                storproc = "Send_Notification_Email";
+            else {
+                storproc = "Resend_Notification_Email";
             }
 
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -66,6 +81,10 @@ namespace ems_app
                     command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("CollegeID", college_ID);
                     command.Parameters.AddWithValue("Domain", val_domain);
+                    if (resend)
+                    {
+                        command.Parameters.AddWithValue("MessageIDToFind", messageID);
+                    }
                     SqlDataReader reader = command.ExecuteReader();
 
                     if (reader.HasRows)

@@ -352,10 +352,62 @@
                             Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
-                            <p style="display:none;">
+                            <p style="display: block;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
+
+
+        <div class="row" style="margin-bottom: 15px !important">
+            <div class="col-md-12">
+                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="7" OnItemCreated="RadGrid2_ItemCreated" DataKeyNames="MessageID">
+                    <MasterTableView>
+                        <Columns>
+<%--                            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="SelectColumn">
+                                <ItemTemplate>
+                                    <asp:CheckBox ID="chkSelect" runat="server" />
+                                </ItemTemplate>
+                            </telerik:GridTemplateColumn>--%>
+
+            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="CheckBoxTemplateColumn">
+                <HeaderTemplate>
+                    <asp:CheckBox ID="chkSelectAll" runat="server" AutoPostBack="True" OnCheckedChanged="chkSelectAll_CheckedChanged" />
+                </HeaderTemplate>
+                <ItemTemplate>
+                    <asp:CheckBox ID="chkSelect" runat="server" AutoPostBack="false" />
+                </ItemTemplate>
+            </telerik:GridTemplateColumn>
+
+<%--                            <telerik:GridTemplateColumn UniqueName="CheckBoxTemplateColumn">
+                              <ItemTemplate>
+                                <asp:CheckBox ID="chkSelect" runat="server" AutoPostBack="True" />
+                              </ItemTemplate>
+                              <HeaderTemplate>
+                                <asp:CheckBox ID="headerChkbox" runat="server" OnCheckedChanged="ToggleSelectedState" AutoPostBack="True" />
+                              </HeaderTemplate>
+                            </telerik:GridTemplateColumn>--%>
+                            
+
+<telerik:GridTemplateColumn HeaderText="Status" UniqueName="StatusIcon">
+    <ItemTemplate>
+        <asp:Image ID="imgStatus" runat="server" Width="16px" />
+    </ItemTemplate>
+</telerik:GridTemplateColumn>
+
+                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" />
+                            <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" />
+                            <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User" />
+                            <telerik:GridBoundColumn DataField="ActionTaken" HeaderText="ActionTaken" UniqueName="ActionTaken" />
+                            <telerik:GridBoundColumn DataField="Body" HeaderText="Body" UniqueName="Body" />
+                            <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
+                            <telerik:GridBoundColumn DataField="IsSent" HeaderText="IsSent" UniqueName="IsSent" Visible="false" />
+                        </Columns>
+                    </MasterTableView>
+                    <PagerStyle Mode="NextPrevAndNumeric" />
+                </telerik:RadGrid>
+            </div>
+        </div>
+
 
 
                         <%--                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px"

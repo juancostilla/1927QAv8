@@ -38,6 +38,7 @@ namespace ems_app.modules.military
 
                 GetStudentCredits();
                 GetStatusStudent();
+                GetMAPCohortInformation();
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)

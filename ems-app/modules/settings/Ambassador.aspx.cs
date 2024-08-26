@@ -14,6 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
+using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -120,6 +121,7 @@ namespace ems_app.modules.settings
                     if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
+                RadGrid2.Rebind();
             }
         }
 
@@ -148,7 +150,49 @@ namespace ems_app.modules.settings
             return myDataTable;
         }
 
+        protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            //string selectQuery = "SELECT m.MessageID, m.FromUserID, m.ToUserID, m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " ORDER BY MessageID DESC";
 
+            string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(selectQuery, conn))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dataTable = new DataTable();
+                    adapter.Fill(dataTable);
+
+                    RadGrid2.DataSource = dataTable;
+                }
+            }
+        }
+        protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                if (item.DataItem != null)
+                {
+                    string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
+                    Image imgStatus = (Image)item.FindControl("imgStatus");
+                    if (isSentValue == "True")
+                    {
+                        //item.BackColor = System.Drawing.Color.LightGreen;
+                        imgStatus.ImageUrl = "~/Common/images/approve.png";
+                        imgStatus.AlternateText = "Sent"; 
+                    }
+                    else if (isSentValue == "False")
+                    {
+                        //item.BackColor = System.Drawing.Color.IndianRed;
+                        imgStatus.ImageUrl = "~/Common/images/deny.png"; 
+                        imgStatus.AlternateText = "Not Sent"; 
+                    }
+                }
+            }
+        }
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             if (ValidateEmail())
@@ -356,7 +400,44 @@ namespace ems_app.modules.settings
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
         }
 
+        //protected void ToggleRowSelection(object sender, EventArgs e)
+        //{
+        //    ((sender as CheckBox).NamingContainer as GridItem).Selected = (sender as CheckBox).Checked;
+        //    bool checkHeader = true;
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        if (!(dataItem.FindControl("chkSelect") as CheckBox).Checked)
+        //        {
+        //            checkHeader = false;
+        //            break;
+        //        }
+        //    }
+        //    GridHeaderItem headerItem = RadGrid2.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+        //    (headerItem.FindControl("headerChkbox") as CheckBox).Checked = checkHeader;
+        //}
 
+        //protected void ToggleSelectedState(object sender, EventArgs e)
+        //{
+        //    CheckBox headerCheckBox = (sender as CheckBox);
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        (dataItem.FindControl("chkSelect") as CheckBox).Checked = headerCheckBox.Checked;
+        //        dataItem.Selected = headerCheckBox.Checked;
+        //    }
+        //}
+        protected void chkSelectAll_CheckedChanged(object sender, EventArgs e)
+        {
+            CheckBox chkSelectAll = (CheckBox)sender;
+
+            foreach (GridDataItem item in RadGrid2.Items)
+            {
+                CheckBox chkSelect = (CheckBox)item.FindControl("chkSelect");
+                if (chkSelect != null)
+                {
+                    chkSelect.Checked = chkSelectAll.Checked;
+                }
+            }
+        }
 
         protected void rbBack_Click(object sender, EventArgs e)
         {
@@ -374,23 +455,66 @@ namespace ems_app.modules.settings
         //Modified by Pedro B. /20/2023
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+            List<int> selectedMessageIDs = new List<int>();
 
-            if (emails != -1)
+            foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
             {
+                CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
+                if (chkSelect != null && chkSelect.Checked)
+                {
+                    int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    selectedMessageIDs.Add(messageID);
+                }
+            }
+            ProcessSelectedMessages(selectedMessageIDs);
+
+            RadGrid2.Rebind();
+
+            //int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+
+            //if (emails != -1)
+            //{
+            //    if (emails > 0)
+            //    {
+            //        ShowNotification("Success message!", "Your email message was sent successfully.");
+            //    }
+            //    else
+            //    {
+            //        ShowNotification("Info message!", "You don't have any pending messages to send.");
+            //    }
+            //}
+            //else
+            //{
+            //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            //}
+        }
+        private void ProcessSelectedMessages(List<int> messageIDs)
+        {
+            int emails = 0;
+            int emailsSentCount = 0; 
+            foreach (int id in messageIDs)
+            {
+                //emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                emails = EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
                 if (emails > 0)
                 {
-                    ShowNotification("Success message!", "Your email message was sent successfully.");
-                }
-                else
-                {
-                    ShowNotification("Info message!", "You don't have any pending messages to send.");
+                    emailsSentCount++;
                 }
             }
-            else
+
+            string notificationType = emailsSentCount == messageIDs.Count ? "Success message!"
+                    : emails == 0 ? "Info message!"
+                    : "Error message!";
+
+            string notificationMessage = emails > 0 ? "Your email messages was sent successfully."
+                                    : emails == 0 ? "You don't have any pending messages to send."
+                                    : "It was not possible to send the email message. Please contact the system administrator.";
+            if (messageIDs.Count == 0)
             {
-                ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+                notificationType = "Info message!";
+                notificationMessage = "You have not selected any messages from the list";
             }
+            ShowNotification(notificationType, notificationMessage);
         }
         protected void rgPrograms_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
         {
