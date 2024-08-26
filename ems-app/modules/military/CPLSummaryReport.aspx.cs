@@ -39,6 +39,7 @@ namespace ems_app.modules.military
 
                 GetStudentCredits();
                 GetStatusStudent();
+                GetMAPCohortInformation();
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
@@ -424,7 +425,7 @@ namespace ems_app.modules.military
                 if (myDataTable.Rows.Count > 0)
                 {
                     rlCounselorEmail.Text = myDataTable.Rows[0]["CPL_COUNCELOR_CONTACT_EMAIL"].ToString().Trim();
-                 }
+                }
             }
             finally
             {
