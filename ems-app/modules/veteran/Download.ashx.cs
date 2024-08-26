@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -22,7 +23,8 @@ namespace ems_app.modules.veteran
         {
             if (context.Request.QueryString["batchDownload"] != null)
             {
-                // initialize zip file that holds all jst files
+                // initialize key value that holds all jst files (key is file name, value is byte)
+                Dictionary<string, byte[]> jstFilesDictionary = new Dictionary<string, byte[]>();
                 foreach (int jstID in (List<int>)context.Session["batchJSTDownload"])
                 {
                     // with user's ID, get the ID of each user's JST file
@@ -42,13 +44,36 @@ namespace ems_app.modules.veteran
                                     // store attributes of user's JST file
                                     string jstFileName = reader["Filename"].ToString();
                                     Byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
-                                    Debug.WriteLine($"jstFileName: {jstFileName}");
-                                    Debug.WriteLine($"jstFileBinaryData: {jstFileBinaryData}");
+                                    jstFilesDictionary[jstFileName] = jstFileBinaryData;
                                 }
                             }
                         }
                     }
                 }
+                // zip and download all JST files
+                Stream memoryStream = new MemoryStream();
+                // The third parameter of ZipArchive's constructor specifies that the stream should be left open  
+                using (ZipArchive archive = ZipArchive.Create(memoryStream, null))
+                {
+                    using (ZipArchiveEntry entry = archive.CreateEntry("text.txt"))
+                    {
+                        Stream entryStream = entry.Open();
+                        StreamWriter writer = new StreamWriter(entryStream);
+                        writer.WriteLine("Hello world!");
+                        writer.Flush();
+                    }
+                }
+                // Set the response headers to download the file
+                context.Response.Clear();
+                context.Response.ContentType = "application/zip";
+                context.Response.AddHeader("Content-Disposition", "attachment; filename=batchJSTFileDownload.zip");
+                context.Response.AddHeader("Content-Length", memoryStream.Length.ToString());
+
+                // Write the zip file to the response
+                memoryStream.Seek(0, SeekOrigin.Begin);
+                memoryStream.CopyTo(context.Response.OutputStream);
+                context.Response.Flush();
+                context.Response.End();
             }
             else
             {
