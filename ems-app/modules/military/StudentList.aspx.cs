@@ -23,6 +23,7 @@ using Telerik.Web.Data;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Diagnostics;
+using Telerik.Web.UI.Widgets;
 
 
 namespace ems_app.modules.military
@@ -190,7 +191,7 @@ namespace ems_app.modules.military
                 // with user's ID, get the ID of each user's JST file
                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    string selectQuery = $"SELECT id FROM VeteranDocuments WHERE VeteranID={student["id"].Text} AND DocumentTypeID=1;";
+                    string selectQuery = $"SELECT id, Filename, BinaryData, FileDescription FROM VeteranDocuments WHERE VeteranID={student["id"].Text} AND DocumentTypeID=1;";
                     conn.Open();
                     using (SqlCommand command = new SqlCommand(selectQuery, conn))
                     {
@@ -202,8 +203,10 @@ namespace ems_app.modules.military
                             {
                                 // Access the column values by column name or index
                                 // store ID of user's JST file
-                                int id = reader.GetInt32(0);
-                                Debug.WriteLine("JST ID: " + id);
+                                int jstId = reader.GetInt32(0);
+                                string jstFileName = reader["Filename"].ToString();
+                                Byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
+                                Response.Redirect($"/modules/Veteran/Download.ashx?ID={jstId}");
                             }
                         }
                     }
