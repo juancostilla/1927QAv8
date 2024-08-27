@@ -1,16 +1,22 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Web;
+using System.Web.SessionState;
+using Telerik.Windows.Zip;
 
 namespace ems_app.modules.veteran
 {
     /// <summary>
     /// Summary description for Download
     /// </summary>
-    public class Download : IHttpHandler
+    public class Download : IHttpHandler, IReadOnlySessionState
     {
 
         public void ProcessRequest(HttpContext context)
