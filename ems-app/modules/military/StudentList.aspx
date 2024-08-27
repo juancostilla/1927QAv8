@@ -138,6 +138,15 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
+    <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
+        <Windows>
+            <telerik:RadWindow ID="selectedNoJstWindow" runat="server" VisibleOnPageLoad="false" Modal="true" Width="300px" Height="150px">
+                <ContentTemplate>
+                    <asp:Label ID="selectedNoJstLbl" runat="server" Text="No rows selected." />
+                </ContentTemplate>
+            </telerik:RadWindow>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
@@ -499,9 +508,13 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         </div>
         <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material" AllowSorting="true"
             AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
-            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" >
+            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" AllowMultiRowSelection="true" OnItemEvent="rgStudents_OnItemEvent" OnItemCreated="rgStudents_OnItemCreated">
+            <MasterTableView>
+                <PagerStyle AlwaysVisible="false" />
+            </MasterTableView>
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
                 <Scrolling />
+                <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
@@ -520,9 +533,15 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                                 <i class='fa fa-file-excel-o'></i>Export to Excel
                             </ContentTemplate>
                         </telerik:RadButton>
+                        <telerik:RadButton ID="btnDownloadJst" runat="server" Text="Download JST" ButtonType="StandardButton" CommandName="DownloadJst" OnClick="btnDownloadJst_OnClick">
+                            <ContentTemplate>
+                                <i class='fa fa-download'></i>Download JST
+                            </ContentTemplate>
+                        </telerik:RadButton>
                     </div>
                 </CommandItemTemplate>
                 <Columns>
+                    <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />

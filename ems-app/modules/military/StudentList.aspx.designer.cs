@@ -69,6 +69,33 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnCancelConfirm;
 
         /// <summary>
+        /// selectNoJstWindowManager control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager selectNoJstWindowManager;
+
+        /// <summary>
+        /// selectedNoJstWindow control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow selectedNoJstWindow;
+
+        /// <summary>
+        /// selectedNoJstLbl control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label selectedNoJstLbl;
+
+        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>
@@ -228,7 +255,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUpload;
 
         /// <summary>
         /// ucUploadStudents control.
@@ -237,7 +264,16 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
+        protected global::ems_app.UserControls.UploadStudents ucUploadStudents;
+
+        /// <summary>
+        /// rbCloseUpload control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton rbCloseUpload;
 
         /// <summary>
         /// rbRefresh control.
@@ -246,7 +282,7 @@ namespace ems_app.modules.military
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUpload;
+        protected global::Telerik.Web.UI.RadButton rbRefresh;
 
         /// <summary>
         /// RadPanelBar1 control.
@@ -256,6 +292,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar RadPanelBar1;
+
+        /// <summary>
+        /// sqlCreditRecommendations control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
 
         /// <summary>
         /// rgCreditRecs control.
@@ -319,7 +364,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgProgramGoals;
-        protected global::ems_app.UserControls.UploadStudents ucUploadStudents;
 
         /// <summary>
         /// racbProgramGoal control.
@@ -356,7 +400,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedTransferDestination;
-        protected global::Telerik.Web.UI.RadButton rbCloseUpload;
 
         /// <summary>
         /// rbScanJST control.
