@@ -89,6 +89,7 @@
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Data.Linq" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Net" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Net.Http.Formatting, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
@@ -374,6 +375,7 @@
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
+    <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
@@ -4940,6 +4942,13 @@
     </Compile>
     <Compile Include="modules\popups\Submit.aspx.designer.cs">
       <DependentUpon>Submit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\BatchJstDownload.aspx.cs">
+      <DependentUpon>BatchJstDownload.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\BatchJstDownload.aspx.designer.cs">
+      <DependentUpon>BatchJstDownload.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\TESReport.aspx.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
