@@ -1553,9 +1553,6 @@ namespace ems_app.modules.military
         protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             if (rgStudents.IsExporting)
-
-
-
             {
                 foreach (GridFilteringItem item in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
                 {
@@ -1569,8 +1566,21 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
-
+            if (Session["RoleName"].ToString() != "Ambassador")
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = false;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = false;
+            }
+            else
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = true;
+                rgStudents.AllowMultiRowSelection = true;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
+            }
         }
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
