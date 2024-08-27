@@ -267,13 +267,13 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfSaveClicked;
 
         /// <summary>
-        /// hfIsEnableTranscribedClick control.
+        /// hfRepeatSelected control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfIsEnableTranscribedClick;
+        protected global::System.Web.UI.WebControls.HiddenField hfRepeatSelected;
 
         /// <summary>
         /// RadWindowManager1 control.
@@ -382,15 +382,6 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox txtNotes2;
-
-        /// <summary>
-        /// lblModalNotesCharCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblModalNotesCharCount;
 
         /// <summary>
         /// btnInsertNotes control.
@@ -969,31 +960,49 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton RadButton4;
 
         /// <summary>
-        /// modalConfirmTranscribe control.
+        /// modalRepeatRecords control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadWindow modalConfirmTranscribe;
+        protected global::Telerik.Web.UI.RadWindow modalRepeatRecords;
 
         /// <summary>
-        /// btnConfirmTranscribe control.
+        /// sqlrgDuplicateRecs control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnConfirmTranscribe;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlrgDuplicateRecs;
 
         /// <summary>
-        /// btnCancelTranscribe control.
+        /// rgDuplicateRecs control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnCancelTranscribe;
+        protected global::Telerik.Web.UI.RadGrid rgDuplicateRecs;
+
+        /// <summary>
+        /// btnCancelDuplicate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnCancelDuplicate;
+
+        /// <summary>
+        /// btnConfirmDuplicate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnConfirmDuplicate;
 
         /// <summary>
         /// rnStudent control.

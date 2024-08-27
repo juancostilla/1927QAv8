@@ -112,6 +112,14 @@
         }
     </style>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
+        <AjaxSettings>
+        <telerik:AjaxSetting>
+            <UpdatedControls>
+                <telerik:AjaxUpdatedControl ControlID="modalRepeatRecords" />
+                <telerik:AjaxUpdatedControl ControlID="btnConfirmDuplicate" />
+            </UpdatedControls>
+        </telerik:AjaxSetting>
+		</AjaxSettings>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
@@ -140,7 +148,7 @@
     <asp:HiddenField ID="hfHasChanges" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
-    <asp:HiddenField ID="hfIsEnableTranscribedClick" runat="server" ClientIDMode="Static" Value="0" />
+    <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -184,9 +192,8 @@
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="" MaxLength="280" OnPreRender="modalNotesPreRender" oninput="updateNotesCharCountLbl(event)"></telerik:RadTextBox>
-                    <div style="display: flex; justify-content:space-between; padding-top: 15px">
-                        <asp:Label ID="lblModalNotesCharCount" runat="server"></asp:Label>
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage=""></telerik:RadTextBox>
+                    <div style="float: right; padding-top: 15px">
                         <telerik:RadButton ID="btnInsertNotes" runat="server" OnClick="btnInsertNotes_Click" Text="Save"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
@@ -548,7 +555,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" CenterIfModal="true" KeepInScreenBounds="true">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
@@ -569,21 +576,58 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmTranscribe" runat="server" Title="Transcribe confirmation" Width="550px" Height="220px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalRepeatRecords" runat="server" Title="" Width="900px" Height="600px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h4>There are pending records to review, are you sure you want to continue?</h4>
+                                <h5>Duplicate records detected; further attention needed. <br />The Credit Recommendations and Exhibits you selected contain multiple instances. <br />To proceed, please select one of the records to set to 'NA' and try again</h5>
                             </p>
                         </div>
+                        <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
+                            SelectCommand="SELECT * FROM ( SELECT VeteranCreditRecommendationID,AceID,TeamRevd,Title,Criteria,CourseNumber,CourseVersion,Level,JSTOrder,1 as IsRepeat from [fn_GetEligibleCredits](@VeteranId,@CollegeId) e where VeteranCreditRecommendationID > 0 and Criteria = @Criteria ) as t order by AceID, Criteria;">																												   
+                            <SelectParameters>
+                                <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfRepeatSelected" PropertyName="Value" Name="Criteria" Type="String" />
+                            </SelectParameters> 
+                        </asp:SqlDataSource>
+                        <telerik:RadGrid ID="rgDuplicateRecs" DataSourceID="sqlrgDuplicateRecs" runat="server" AutoGenerateColumns="false" AllowAutomaticUpdates="true" Width="100%" Height="350px" AllowSorting="True" AllowMultiRowSelection="false" AllowCustomPaging="true" >
+                            <ClientSettings>
+                                <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                                <Selecting AllowRowSelect="true" />
+                                <ClientEvents OnRowSelecting="OnRepeatRecsRowSelecting" OnRowDeselecting="OnRepeatRecsRowDeselecting" />
+                            </ClientSettings>
+                            <MasterTableView>
+                                <Columns>
+                                    <telerik:GridTemplateColumn UniqueName="rbColumnDuplicateRecs">
+                                        <ItemTemplate>
+                                            <telerik:RadRadioButton ID="rbDuplicateRec" runat="server" Text="" AutoPostBack="false" 
+                                                OnClientCheckedChanged="rbDuplicateRecsCheckedChanged" 
+                                                data-aceid='<%#DataBinder.Eval(Container.DataItem, "AceID")%>' 
+                                                data-criteria='<%#DataBinder.Eval(Container.DataItem, "Criteria")%>' 
+                                                data-teamrevd='<%#DataBinder.Eval(Container.DataItem, "TeamRevd")%>'
+                                                data-jstorder='<%#DataBinder.Eval(Container.DataItem, "JSTOrder")%>'>
+                                            </telerik:RadRadioButton>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+                                    <telerik:GridBoundColumn DataField="Criteria" HeaderText="Course" HeaderStyle-Width="256px" />
+                                    <telerik:GridBoundColumn DataField="AceID" HeaderText="AceID" HeaderStyle-Width="90px" />
+                                    <telerik:GridBoundColumn DataField="TeamRevd" HeaderText="Date" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="120px" />
+                                    <telerik:GridBoundColumn DataField="CourseNumber" HeaderText="Number" />
+                                    <telerik:GridBoundColumn DataField="CourseVersion" HeaderText="Version" />
+                                    <telerik:GridBoundColumn DataField="Level" HeaderText="Level" />
+                                    <telerik:GridBoundColumn DataField="JSTOrder" HeaderText="JSTOrder" Visible="false"/>
+                                </Columns>
+                            </MasterTableView>
+                        </telerik:RadGrid>
                     </div>
                     <div class="row">
-                        <div class="col" style="text-align: right">
-                            <telerik:RadButton ID="btnConfirmTranscribe" runat="server" Text="Yes" OnClick="btnConfirmTranscribe_Click" ></telerik:RadButton>
-                        </div>
                         <div class="col" style="text-align: left">
-                            <telerik:RadButton ID="btnCancelTranscribe" runat="server" Text="No" OnClientClicked="CancelModalTranscribe" AutoPostBack="false"></telerik:RadButton>
+                            <telerik:RadButton ID="btnCancelDuplicate" runat="server" Text="Cancel" OnClientClicked="CancelModalDuplicate" AutoPostBack="false"></telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align: right">
+                            <telerik:RadButton ID="btnConfirmDuplicate" ClientIDMode="Static" runat="server" Text="OK" OnClick="btnDoRecRepeat_Click" Enabled="false"></telerik:RadButton>
                         </div>
                     </div>
                 </ContentTemplate>
@@ -916,14 +960,14 @@
             <div class="col-4">
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource ID="sqlDocumentType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT [documenttypeid],[documenttypeDescription] FROM [dbo].[DocumentTypes]" SelectCommandType="Text"></asp:SqlDataSource>
                         <asp:HiddenField ID="hDocumentIDDelete" runat="server" />
-                        <telerik:RadListView ID="rlvDocuments" DataSourceID="sqlDocument" runat="server" RenderMode="Lightweight" DataKeyNames="id" AllowPaging="false">
+                        <telerik:RadListView ID="rlvDocuments" DataSourceID="sqlDocument" runat="server" RenderMode="Lightweight" DataKeyNames="id" AllowPaging="false" OnItemDataBound="rlvDocuments_ItemDataBound">
                             <ItemTemplate>
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
@@ -936,9 +980,9 @@
                                         <div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
-                                        <%--<div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}')") %>><i class="fa fa-eye" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
-                                        </div>--%>
+                                        <div class="col-1 text-center">
+                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
+                                        </div>
                                         <div class="col-1 text-center">
                                             <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                         </div>
@@ -1114,7 +1158,7 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnDataBound="Grid_Studient_DataBound">
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%"  >
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
@@ -1210,7 +1254,7 @@
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
                             <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
-                                <i class='fa fa-commenting fa-lg'></i>
+                                <i class="fa fa-comments-o" aria-hidden="true"  style="font-size: 2em; cursor: pointer;"></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -1224,9 +1268,6 @@
                             </div>
                             <div id="divNull" runat="server" style="color: red" title="Needs Action">
                                 <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;"></i>
-                            </div>
-                            <div id="divDuplicates" runat="server" style="color: #ffef33" title="Duplicates, requires further attention">
-                                <i class="fa fa-messages-question" aria-hidden="true" style="font-size: 2em;"></i>
                             </div>
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
@@ -1506,10 +1547,9 @@
             wnd.hide();
             refreshGrid();
         }
-        function CancelModalTranscribe() {
-            var wnd = $find("<%= modalConfirmTranscribe.ClientID %>");
-            wnd.hide();
-            refreshGrid();
+        function CancelModalDuplicate() {
+            var wnd = $find("<%= modalRepeatRecords.ClientID %>");
+            wnd.close();
         }
         function buttonClick() {
             var grid = $find("<%= rgAdjustCreditsRecomendation.ClientID %>");
@@ -1691,11 +1731,51 @@
             });
         }
 
-        function updateNotesCharCountLbl(event) {
-            var notesTextArea = document.getElementById('<%= txtNotes2.ClientID %>');
-            var notesCharCountLbl = document.getElementById('<%= lblModalNotesCharCount.ClientID %>');
-            var remainingChars = notesTextArea.maxLength - notesTextArea.value.length;
-            notesCharCountLbl.innerText = remainingChars + "/" + notesTextArea.maxLength + " Characters Remain";
+        function ConfirmDuplicateRecs(JSTOrder) {
+            $('#hfJSTOrder').val(JSTOrder);
+            $('#btnDoRepeatItemNA').trigger('click');
+        }
+
+        function rbDuplicateRecsCheckedChanged(sender, args) {
+            if (args.get_checked() == true) {
+                let radioButton = sender.get_element();
+
+                $('#hfAceID2').val(radioButton.getAttribute('data-aceid'));
+                $('#hfCriteria').val(radioButton.getAttribute('data-criteria'));
+                $('#hfTeamRevd').val(radioButton.getAttribute('data-teamrevd'));
+                $('#hfJSTOrder').val(radioButton.getAttribute('data-jstorder'));
+
+                let currentRow = $telerik.$(radioButton).closest('tr')[0];
+
+                if (currentRow) {
+                    let table = $telerik.$(currentRow).closest('table')[0];
+
+                    if (table && table.control) {
+                        let masterTable = table.control;
+                        masterTable.selectItem(currentRow)
+                    }
+                }
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
+        }
+
+        function OnRepeatRecsRowSelecting(sender, args) {
+
+            if (args.get_domEvent().type && args.get_domEvent().type == "click") {
+                args.set_cancel(true);
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
+        }
+
+        function OnRepeatRecsRowDeselecting(sender, args) {
+
+            if (args.get_domEvent().type && args.get_domEvent().type == "click") {
+                args.set_cancel(true);
+            } else {
+                let radioButton = $telerik.findControl(args.get_gridDataItem().get_cell("rbColumnDuplicateRecs"), "rbDuplicateRec");
+                radioButton.set_checked(false);
+            }
+            $find('btnConfirmDuplicate').set_enabled(true);
         }
 
     </script>
