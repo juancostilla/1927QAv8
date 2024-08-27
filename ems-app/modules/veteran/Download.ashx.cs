@@ -24,7 +24,8 @@ namespace ems_app.modules.veteran
             if (context.Request.QueryString["batchDownload"] != null)
             {
                 // initialize key value that holds all jst files (key is file name, value is byte)
-                Dictionary<string, byte[]> jstFilesDictionary = new Dictionary<string, byte[]>();
+                Dictionary<int, string> jstFileIDToName = new Dictionary<int, string>();
+                Dictionary<int, byte[]> jstFileIDToBinary = new Dictionary<int, byte[]>();
                 foreach (int jstID in (List<int>)context.Session["batchJSTDownload"])
                 {
                     // with user's ID, get the ID of each user's JST file
@@ -44,7 +45,8 @@ namespace ems_app.modules.veteran
                                     // store attributes of user's JST file
                                     string jstFileName = reader["Filename"].ToString();
                                     byte[] jstFileBinaryData = (byte[])reader["BinaryData"];
-                                    jstFilesDictionary[jstFileName] = jstFileBinaryData;
+                                    jstFileIDToName[jstID] = jstFileName;
+                                    jstFileIDToBinary[jstID] = jstFileBinaryData;
                                 }
                             }
                         }
@@ -55,15 +57,15 @@ namespace ems_app.modules.veteran
                 {
                     using (var archive = ZipArchive.Create(memoryStream, null))
                     {
-                        foreach (var file in jstFilesDictionary)
+                        foreach (var file in jstFileIDToName)
                         {
                             DeflateSettings compressionSettings = new DeflateSettings();
                             compressionSettings.CompressionLevel = CompressionLevel.Best;
-                            using (ZipArchiveEntry entry = archive.CreateEntry(file.Key))
+                            using (ZipArchiveEntry entry = archive.CreateEntry(file.Value))
                             {
                                 Stream entryStream = entry.Open();
                                 StreamWriter writer = new StreamWriter(entryStream);
-                                writer.BaseStream.Write(file.Value, 0, file.Value.Length);
+                                writer.BaseStream.Write(jstFileIDToBinary[file.Key], 0, jstFileIDToBinary[file.Key].Length);
                                 writer.Flush();
                             }
                         }
