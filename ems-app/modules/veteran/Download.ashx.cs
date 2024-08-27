@@ -61,7 +61,7 @@ namespace ems_app.modules.veteran
                         {
                             DeflateSettings compressionSettings = new DeflateSettings();
                             compressionSettings.CompressionLevel = CompressionLevel.Best;
-                            using (ZipArchiveEntry entry = archive.CreateEntry(file.Value))
+                            using (ZipArchiveEntry entry = archive.CreateEntry(Path.GetFileName(file.Value) + file.Key + Path.GetExtension(file.Value)))
                             {
                                 Stream entryStream = entry.Open();
                                 StreamWriter writer = new StreamWriter(entryStream);
