@@ -374,6 +374,7 @@
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
+    <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
@@ -4940,6 +4941,13 @@
     <Compile Include="modules\popups\Submit.aspx.designer.cs">
       <DependentUpon>Submit.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\BatchJstDownload.aspx.cs">
+      <DependentUpon>BatchJstDownload.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\BatchJstDownload.aspx.designer.cs">
+      <DependentUpon>BatchJstDownload.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\TESReport.aspx.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6822,7 +6830,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

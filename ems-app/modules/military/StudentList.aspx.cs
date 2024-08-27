@@ -240,7 +240,9 @@ namespace ems_app.modules.military
             // save all jst file ids for download handler
             Session["batchJSTDownload"] = batchJSTDownloadArray;
             // send to download handler
-            Response.Redirect($"/modules/Veteran/Download.ashx?batchDownload=true");
+            string url = "../popups/BatchJstDownload.aspx"; // Replace with your target URL
+            string script = $"window.open('{url}', '_blank');";
+            ScriptManager.RegisterStartupScript(this, typeof(Page), "OpenNewTab", script, true);
         }
 
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
