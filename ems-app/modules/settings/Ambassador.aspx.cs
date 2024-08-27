@@ -282,7 +282,6 @@ namespace ems_app.modules.settings
                     return "CPL_COUNCELOR_CONTACT_EMAIL";
                     break;
 
-
                 case "rtbAcademicSenatePresident":
                     return "ACADEMIC_SENATE_PRESIDENT";
                     break;
