@@ -71,7 +71,18 @@
             width: 90px;
             height: 40px;
         }
-
+        .my-radbutton-style {
+            background-color: #007acc; 
+            color: #fff;
+            border: 1px solid #007acc; 
+            padding: 6px 12px; 
+            border-radius: 3px; 
+            font-size: 14px; 
+            cursor: pointer; 
+            text-align: center; 
+            text-decoration: none; 
+            display: inline-block; 
+        }
         .Column_Header {
             background-color: white;
             border-top-style: solid;
@@ -210,7 +221,49 @@
         <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
 
 
-        <div class="row" style="margin-bottom: 30px; margin-top: -30px">
+        <div class="row">
+            <div class="col-md-7">
+                <div class="row">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">Articulate:</label>
+                        <textarea readonly="readonly" type="text" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:82%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:90%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="row">
+                    <div class="col-md-4">
+                        <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
+                            <SelectParameters>
+                                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
+                            <ItemTemplate>
+                                <%# Eval("Matrix") %>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </div>
+                    <div class="col-md-8">
+                        <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
+                        <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
+                        <telerik:RadButton ID="RadButton1" runat="server" Text="Print" AutoPostBack="false" Primary="false" OnClientClicked="printContent"></telerik:RadButton>
+                        <telerik:RadButton ID="RadButton2" runat="server" Text="Close" AutoPostBack="false" Primary="false" OnClientClicked="closeConfirm_o"></telerik:RadButton>
+                        <%--<button type="button" class="my-radbutton-style" onclick="window.print();">Print</button>--%>
+                        <button type="button" id="btnClose" onclick="window.open('', '_self', ''); window.close();" style="display:none;">Close</button>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+<%--        <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
                 <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
                     <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
@@ -235,10 +288,8 @@
                     <div class="section-to-print_matrix">
                         <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
                             <ItemTemplate>
-                                <%-- <div class="col-sm-4">--%>
                                 <p class="bold"></p>
                                 <%# Eval("Matrix") %>
-                                <%--</div>--%>
                             </ItemTemplate>
                         </asp:Repeater>
                     </div>
@@ -251,7 +302,7 @@
                 </div>
             </div>
 
-        </div>
+        </div>--%>
 
         <div class="row" style="margin-bottom: 50px; height: 50px">
             <div class="col-12">
@@ -464,7 +515,7 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
+                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" HeaderStyle-Width="55%" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
                                                 <ItemTemplate>
                                                     <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true" HeaderStyle-BorderColor="#203864" ForeColor="Blue"></asp:HyperLink>
                                                 </ItemTemplate>
@@ -825,6 +876,17 @@
                 }
                 grid.updateClientState();
             }
+        }
+
+        function printContent() {
+            window.print();
+        }
+
+        function closeConfirm_o() {
+            //window.open('', '_self', '');
+            //window.close();
+            var button1 = document.getElementById('btnClose');
+            button1.click();
         }
 
         function getValueHiddenField() {
