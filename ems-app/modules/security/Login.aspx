@@ -167,7 +167,7 @@
                         </div>
                         <div class="col-md-12">
                             <label class="d-flex justify-content-start" style="margin-top: 10px;">College </label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120 ) order by college "></asp:SqlDataSource>
+                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
                             <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
                                 <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
                             </asp:DropDownList>
