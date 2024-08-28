@@ -24,6 +24,15 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadAsyncUpload RadUpload;
 
         /// <summary>
+        /// rtbSlug control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbSlug;
+
+        /// <summary>
         /// rtbEmail control.
         /// </summary>
         /// <remarks>
@@ -58,6 +67,15 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadCheckBox rcbHideCollegeNme;
+
+        /// <summary>
+        /// reWebsiteText control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadEditor reWebsiteText;
 
         /// <summary>
         /// rcpBodyBackgroundColor control.
