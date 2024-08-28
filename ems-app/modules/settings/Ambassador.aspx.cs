@@ -178,6 +178,38 @@ namespace ems_app.modules.settings
                 }
             }
         }
+        //protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        //{
+        //    string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        //    string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+        //    if (Session["CollegeID"] != null && int.TryParse(Session["CollegeID"].ToString(), out int collegeID))
+        //    {
+        //        using (SqlConnection conn = new SqlConnection(connectionString))
+        //        {
+        //            using (SqlCommand cmd = new SqlCommand("Resend_Notification_Email", conn))
+        //            {
+        //                cmd.CommandType = CommandType.StoredProcedure;
+
+        //                cmd.Parameters.AddWithValue("CollegeID", collegeID);
+        //                cmd.Parameters.AddWithValue("Domain", val_domain);
+
+        //                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+        //                {
+        //                    DataTable dataTable = new DataTable();
+        //                    adapter.Fill(dataTable);
+
+        //                    RadGrid2.DataSource = dataTable;
+        //                }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        RadGrid2.DataSource = null;
+        //    }
+        //}
+
         protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
