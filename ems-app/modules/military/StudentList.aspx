@@ -469,8 +469,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom: 5px !important;">
-            <telerik:RadLabel ID="rlIntro" runat="server" Width="250px" Text="Current view is displaying filter(s)">
-            </telerik:RadLabel>
             <telerik:RadLabel ID="rlPotential" runat="server" Width="140px" Text="Show Public Uploads">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px">
