@@ -1058,7 +1058,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramRequirements;
 
         /// <summary>
-        /// CollegeCPLSettings control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.

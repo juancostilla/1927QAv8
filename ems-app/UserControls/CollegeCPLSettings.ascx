@@ -12,12 +12,12 @@
         align-items: center;
         justify-content: space-between;
         padding: 10px;
-        background-color:#f1f1f1;
+        background-color: #f1f1f1;
     }
 
-        .template-header h1 {
-            font-size: 24px !important;
-        }
+    .template-header h1 {
+        font-size: 24px !important;
+    }
 
     .template-header-info {
         display: flex;
@@ -31,7 +31,7 @@
         display: flex;
         flex: 1;
         height: auto;
-        padding-bottom:20px;
+        padding-bottom: 20px;
     }
 
     .template-sidebar {
@@ -59,15 +59,15 @@
         margin-bottom: 10px;
     }
 
-        .search-panel p {
-            padding: 0px;
-        }
+    .search-panel p {
+        padding: 0px;
+    }
 
-        .search-panel input {
-            width: 100%;
-            border: none;
-            padding: 10px;
-        }
+    .search-panel input {
+        width: 100%;
+        border: none;
+        padding: 10px;
+    }
 
     .most-common-cpl-courses {
         margin-top: 15px;
@@ -116,22 +116,22 @@
         width: 100%;
     }
 
-        .input-icon .fa-search {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 10px;
-            margin: auto;
-            height: 14px;
-            color: #ccc;
-            z-index: 10;
-        }
+    .input-icon .fa-search {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 10px;
+        margin: auto;
+        height: 14px;
+        color: #ccc;
+        z-index: 10;
+    }
 
-        .input-icon input[type="search"] {
-            padding-left: 30px;
-            width: 100%;
-            box-sizing: border-box;
-        }
+    .input-icon input[type="search"] {
+        padding-left: 30px;
+        width: 100%;
+        box-sizing: border-box;
+    }
 
     .highlight-effect {
         box-shadow: 0 0 20px 6px #FFCE53;
@@ -146,6 +146,10 @@
                     AllowedFileExtensions=".jpg,.jpeg,.png,.gif"
                     TargetFolder="~/Common/images/college-logos" OverwriteExistingFiles="true" />
             </div>
+            <div class="col-4">Custom URL Name</div>
+            <div class="col-8">
+                <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%"></telerik:RadTextBox>
+            </div>
             <div class="col-4">Email</div>
             <div class="col-8">
                 <telerik:RadTextBox ID="rtbEmail" runat="server" Width="100%"></telerik:RadTextBox>
@@ -158,9 +162,29 @@
             <div class="col-8">
                 <telerik:RadTextBox ID="rtbWebsite" runat="server" Width="100%"></telerik:RadTextBox>
             </div>
-            <div class="col-4">Hide College name</div>
+            <div class="col-4 d-flex align-items-center">Hide College name</div>
             <div class="col-8">
                 <telerik:RadCheckBox ID="rcbHideCollegeNme" runat="server" Text="" AutoPostBack="false"></telerik:RadCheckBox>
+            </div>
+            <div class="col-4">Website text</div>
+            <div class="col-8">
+                <telerik:RadEditor RenderMode="Lightweight" runat="server" ID="reWebsiteText" SkinID="DefaultSetOfTools" ToolbarMode="Default" NewLineMode="P" EditModes="Design" Height="200px" Width="95%" StripFormattingOptions="MsWord,Span,Css,ConvertWordLists">
+                    <Tools>
+                        <telerik:EditorToolGroup Tag="Formatting">
+                            <telerik:EditorTool Name="FontName" />
+                            <telerik:EditorTool Name="FontSize" />
+                            <telerik:EditorTool Name="Bold" />
+                            <telerik:EditorTool Name="Italic" />
+                            <telerik:EditorTool Name="Underline" />
+                            <telerik:EditorTool Name="InsertUnorderedList" />
+                            <telerik:EditorTool Name="InsertOrderedList" />
+                            <telerik:EditorTool Name="Indent" />
+                            <telerik:EditorTool Name="Outdent" />
+                        </telerik:EditorToolGroup>
+                    </Tools>
+                    <Content>
+                    </Content>
+                </telerik:RadEditor>
             </div>
             <div class="col-4 d-flex align-items-center">
                 Body Background Color
@@ -170,7 +194,7 @@
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpBodyBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-content'); }">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Body Font Color
             </div>
             <div class="col-2">
@@ -185,7 +209,7 @@
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpHeaderBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-header'); }">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Header Font Color
             </div>
             <div class="col-2">
@@ -200,7 +224,7 @@
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'template-header'); }">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Comp Font Color
             </div>
             <div class="col-2">
@@ -245,7 +269,7 @@
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableHeaderBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Table Header Font Color
             </div>
             <div class="col-2">
@@ -254,13 +278,13 @@
             </div>
             <div class="col-4 d-flex align-items-center">
                 Table Row Background Color
-                                <div style="padding-left: 5px;" onmouseover="highlightElement('table-row')" onmouseout="removeHighlight('table-row')"><i class="fa fa-info-circle" aria-hidden="true"></i></div>
+                <div style="padding-left: 5px;" onmouseover="highlightElement('table-row')" onmouseout="removeHighlight('table-row')"><i class="fa fa-info-circle" aria-hidden="true"></i></div>
             </div>
             <div class="col-2">
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableRowBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB" OnClientColorChange="function(sender, eventArgs){ OnClientColorChange(sender, eventArgs, 'table th'); }">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Table Row Font Color
             </div>
             <div class="col-2">
@@ -269,13 +293,13 @@
             </div>
             <div class="col-4 d-flex align-items-center">
                 Link Color
-                                <div style="padding-left: 5px;" onmouseover="highlightElement('link')" onmouseout="removeHighlight('link')"><i class="fa fa-info-circle" aria-hidden="true"></i></div>
+                <div style="padding-left: 5px;" onmouseover="highlightElement('link')" onmouseout="removeHighlight('link')"><i class="fa fa-info-circle" aria-hidden="true"></i></div>
             </div>
             <div class="col-2">
                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpLinkColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSB">
                 </telerik:RadColorPicker>
             </div>
-            <div class="col-4">
+            <div class="col-4 d-flex align-items-center">
                 Link Hover Color
             </div>
             <div class="col-2">
