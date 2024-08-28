@@ -126,6 +126,10 @@ namespace ems_app.modules.military
                 ClearAllFilters();
                 ClearGridFilters();
             }
+			if (e.CommandName == "Refresh")
+            {
+                rgStudents.Rebind();
+            }						   
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -1553,6 +1557,9 @@ namespace ems_app.modules.military
         protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             if (rgStudents.IsExporting)
+
+
+
             {
                 foreach (GridFilteringItem item in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
                 {
