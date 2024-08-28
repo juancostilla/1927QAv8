@@ -62,6 +62,7 @@ namespace ems_app.UserControls
             public string BodyFontColor { get; set; } = "#000000";
             public bool? HideCollegeName { get; set; }
             public string Slug { get; set; }
+            public string WebsiteText { get; set; }
             public UIConfig() { }
         }
         public class DatabaseHandler
@@ -107,7 +108,8 @@ namespace ems_app.UserControls
                             BodyBackground = reader["BodyBackground"] as string ?? config.BodyBackground,
                             BodyFontColor = reader["BodyFontColor"] as string ?? config.BodyFontColor,
                             HideCollegeName = reader["HideCollegeName"] != DBNull.Value ? (bool?)reader["HideCollegeName"] : null,
-                            Slug = reader["Slug"] as string
+                            Slug = reader["Slug"] as string,
+                            WebsiteText = reader["WebsiteText"] as string
                         };
                     }
                 }
@@ -144,6 +146,7 @@ namespace ems_app.UserControls
                     cmd.Parameters.AddWithValue("@BodyFontColor", config.BodyFontColor ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@HideCollegeName", (object)config.HideCollegeName ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Slug", config.Slug ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@WebsiteText", config.WebsiteText ?? (object)DBNull.Value);
                     conn.Open();
                     int result = cmd.ExecuteNonQuery();
                     return result > 0;
@@ -186,6 +189,7 @@ namespace ems_app.UserControls
             ContactWebsite.InnerText = config.Website;
             rcbHideCollegeNme.Checked = config.HideCollegeName ?? false;
             rtbSlug.Text = config.Slug;
+            reWebsiteText.Content = config.WebsiteText;
             rcpBodyBackgroundColor.SelectedColor = ParseColor(config.BodyBackground);
             rcpBodyFontColor.SelectedColor = ParseColor(config.BodyFontColor);
             rcpHeaderBackgroundColor.SelectedColor = ParseColor(config.HeaderBackgroundColor);
@@ -251,6 +255,7 @@ namespace ems_app.UserControls
                 Website = rtbWebsite.Text,
                 HideCollegeName = rcbHideCollegeNme.Checked,
                 Slug = rtbSlug.Text,
+                WebsiteText = reWebsiteText.Content,
                 BodyBackground = ColorToString(rcpBodyBackgroundColor.SelectedColor),
                 BodyFontColor = ColorToString(rcpBodyFontColor.SelectedColor),
                 HeaderBackgroundColor = ColorToString(rcpHeaderBackgroundColor.SelectedColor),

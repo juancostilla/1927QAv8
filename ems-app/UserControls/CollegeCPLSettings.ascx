@@ -146,7 +146,7 @@
                     AllowedFileExtensions=".jpg,.jpeg,.png,.gif"
                     TargetFolder="~/Common/images/college-logos" OverwriteExistingFiles="true" />
             </div>
-            <div class="col-4">Slug</div>
+            <div class="col-4">Custom URL Name</div>
             <div class="col-8">
                 <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%"></telerik:RadTextBox>
             </div>
@@ -165,6 +165,26 @@
             <div class="col-4 d-flex align-items-center">Hide College name</div>
             <div class="col-8">
                 <telerik:RadCheckBox ID="rcbHideCollegeNme" runat="server" Text="" AutoPostBack="false"></telerik:RadCheckBox>
+            </div>
+            <div class="col-4">Website text</div>
+            <div class="col-8">
+                <telerik:RadEditor RenderMode="Lightweight" runat="server" ID="reWebsiteText" SkinID="DefaultSetOfTools" ToolbarMode="Default" NewLineMode="P" EditModes="Design" Height="200px" Width="95%" StripFormattingOptions="MsWord,Span,Css,ConvertWordLists">
+                    <Tools>
+                        <telerik:EditorToolGroup Tag="Formatting">
+                            <telerik:EditorTool Name="FontName" />
+                            <telerik:EditorTool Name="FontSize" />
+                            <telerik:EditorTool Name="Bold" />
+                            <telerik:EditorTool Name="Italic" />
+                            <telerik:EditorTool Name="Underline" />
+                            <telerik:EditorTool Name="InsertUnorderedList" />
+                            <telerik:EditorTool Name="InsertOrderedList" />
+                            <telerik:EditorTool Name="Indent" />
+                            <telerik:EditorTool Name="Outdent" />
+                        </telerik:EditorToolGroup>
+                    </Tools>
+                    <Content>
+                    </Content>
+                </telerik:RadEditor>
             </div>
             <div class="col-4 d-flex align-items-center">
                 Body Background Color
