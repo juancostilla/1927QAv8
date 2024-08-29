@@ -501,12 +501,12 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 </CommandItemTemplate>
                 <Columns>
                     <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
-                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -614,7 +614,7 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="IsValidPDFFormat" UniqueName="IsValidPDFFormat" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 CPL Docs
@@ -623,8 +623,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -638,7 +638,7 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblEdPlan" runat="server" Text='<%# Convert.ToBoolean(Eval("EdPlan")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 EdPlan
@@ -647,8 +647,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -668,7 +668,7 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblAnalysis" runat="server" Text='<%# Convert.ToBoolean(Eval("Analysis")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 Analysis
@@ -677,8 +677,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -707,8 +707,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -722,7 +722,7 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblStudent" runat="server" Text='<%# Convert.ToBoolean(Eval("Student")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 Student
@@ -731,8 +731,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsStudent" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
@@ -746,7 +746,7 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblTranscribed" runat="server" Text='<%# Convert.ToBoolean(Eval("Transcribed")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="90px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 Transcribed
@@ -755,8 +755,8 @@ SA:  Standarized Assessment	">
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
-                                    <ToggleStateOn Text="Yes" />
-                                    <ToggleStateOff Text="No" />
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
                                 </ToggleStates>
                             </telerik:RadSwitch>
                         </FilterTemplate>
