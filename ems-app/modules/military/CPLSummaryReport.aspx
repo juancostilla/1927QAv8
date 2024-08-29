@@ -3,8 +3,6 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         h2 {
-            background-color: #203864 !important;
-            color: #fff !important;
             padding: 5px;
             width: 400px;
             margin: 0 auto;
