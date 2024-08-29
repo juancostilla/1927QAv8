@@ -1215,11 +1215,17 @@ namespace ems_app.modules.military
             _Exhibit.Value = "";
             foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
             {
-                var radSwitch = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
-                if (radSwitch != null)
+                var publicUploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (publicUploadedToggle != null)
                 {
-                    radSwitch.Checked = false;
-                    ViewState["rsPublicUpload"] = radSwitch.Checked;
+                    publicUploadedToggle.Checked = false;
+                    ViewState["rsPublicUpload"] = publicUploadedToggle.Checked;
+                }
+                var uploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
+                if (uploadedToggle != null)
+                {
+                    uploadedToggle.Checked = false;
+                    ViewState["rsUploaded"] = uploadedToggle.Checked;
                 }
             }
             rsAnalysis.Checked = false;
@@ -1227,7 +1233,6 @@ namespace ems_app.modules.military
             rsEdPlan.Checked = false;
             rsStudent.Checked = false;
             rsTranscribed.Checked = false;
-            rsUploaded.Checked = false;
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
@@ -1503,6 +1508,7 @@ namespace ems_app.modules.military
             {
                 case "rsUploaded":
                     _Uploaded.Value = isChecked.ToString();
+                    ViewState["rsUploaded"] = isChecked;
                     break;
                 case "rsEdPlan":
                     _EdPlan.Value = isChecked.ToString();
@@ -1596,13 +1602,24 @@ namespace ems_app.modules.military
 
             foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
             {
-                var radSwitch = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
-                if (radSwitch != null)
+                // Public Upload Toggle
+                var publicUploadToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (publicUploadToggle != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsPublicUpload"] != null)
                     {
-                        radSwitch.Checked = (bool)ViewState["rsPublicUpload"];
+                        publicUploadToggle.Checked = (bool)ViewState["rsPublicUpload"];
+                    }
+                }
+                // Uploaded CPL Doc Toggle
+                var uploadedCPLDocToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
+                if (uploadedCPLDocToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsUploaded"] != null)
+                    {
+                        uploadedCPLDocToggle.Checked = (bool)ViewState["rsUploaded"];
                     }
                 }
             }
