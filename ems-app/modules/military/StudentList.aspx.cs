@@ -1245,8 +1245,13 @@ namespace ems_app.modules.military
                     counselorToggle.Checked = false;
                     ViewState["rsCounselor"] = counselorToggle.Checked;
                 }
+                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
+                if (studentToggle != null)
+                {
+                    studentToggle.Checked = false;
+                    ViewState["rsStudent"] = studentToggle.Checked;
+                }
             }
-            rsStudent.Checked = false;
             rsTranscribed.Checked = false;
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
@@ -1539,6 +1544,7 @@ namespace ems_app.modules.military
                     break;
                 case "rsStudent":
                     _Student.Value = isChecked.ToString();
+                    ViewState["rsStudent"] = isChecked;
                     break;
                 case "rsTranscribed":
                     _Transcribed.Value = isChecked.ToString();
@@ -1668,6 +1674,16 @@ namespace ems_app.modules.military
                     if (ViewState["rsCounselor"] != null)
                     {
                         counselorToggle.Checked = (bool)ViewState["rsCounselor"];
+                    }
+                }
+                // Student Toggle
+                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
+                if (studentToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsStudent"] != null)
+                    {
+                        studentToggle.Checked = (bool)ViewState["rsStudent"];
                     }
                 }
             }
