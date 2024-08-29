@@ -136,6 +136,9 @@
     .highlight-effect {
         box-shadow: 0 0 20px 6px #FFCE53;
     }
+    .reToolBarWrapper {
+        display: block;
+    }
 </style>
 <div class="row">
     <div class="col-4" style="border-right: 1px solid #c1c1c1;">
@@ -166,8 +169,8 @@
             <div class="col-8">
                 <telerik:RadCheckBox ID="rcbHideCollegeNme" runat="server" Text="" AutoPostBack="false"></telerik:RadCheckBox>
             </div>
-            <div class="col-4">Website text</div>
-            <div class="col-8">
+            <div class="col-12">Website text</div>
+            <div class="col-12">
                 <telerik:RadEditor RenderMode="Lightweight" runat="server" ID="reWebsiteText" SkinID="DefaultSetOfTools" ToolbarMode="Default" NewLineMode="P" EditModes="Design" Height="200px" Width="95%" StripFormattingOptions="MsWord,Span,Css,ConvertWordLists">
                     <Tools>
                         <telerik:EditorToolGroup Tag="Formatting">
