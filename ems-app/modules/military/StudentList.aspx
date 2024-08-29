@@ -13,12 +13,9 @@
 
         .rotated {
             width: 80px;
-            margin-left: -25px;
-            margin-bottom: -15px;
-            padding-left: 20px;
             display: inline-block;
             vertical-align: middle;
-            transform: rotate(280.0deg);
+            transform: rotate(315.0deg);
         }
 
         html div.RadAsyncUpload .ruButton.ruBrowse {
@@ -618,6 +615,11 @@ SA:  Standarized Assessment	">
                     <telerik:GridBoundColumn DataField="IsValidPDFFormat" UniqueName="IsValidPDFFormat" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="65px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <HeaderTemplate>
+                            <div class="rotated">
+                                CPL Docs
+                            </div>
+                        </HeaderTemplate>
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
@@ -637,6 +639,11 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <HeaderTemplate>
+                            <div class="rotated">
+                                EdPlan
+                            </div>
+                        </HeaderTemplate>
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
@@ -662,6 +669,11 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <HeaderTemplate>
+                            <div class="rotated">
+                                Analysis
+                            </div>
+                        </HeaderTemplate>
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
@@ -687,6 +699,11 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="CounselorTemplate" DataField="Counselor" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Counselor" SortExpression="Counselor" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <HeaderTemplate>
+                            <div class="rotated">
+                                Counselor
+                            </div>
+                        </HeaderTemplate>
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
@@ -706,6 +723,11 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <HeaderTemplate>
+                            <div class="rotated">
+                                Student
+                            </div>
+                        </HeaderTemplate>
                         <FilterTemplate>
                             <telerik:RadSwitch ID="rsStudent" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
                                 <ToggleStates>
