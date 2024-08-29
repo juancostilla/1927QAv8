@@ -52,7 +52,9 @@
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
-                    <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    <a href="https://map.rccd.edu/">
+                       <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    </a>
                 </div>
                 <div class="map">
                     <div class="login-app-site-description" style="display: none;">
