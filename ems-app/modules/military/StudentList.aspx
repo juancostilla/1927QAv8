@@ -469,14 +469,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom: 5px !important;">
-            <telerik:RadLabel ID="rlPotential" runat="server" Width="140px" Text="Show Public Uploads">
-            </telerik:RadLabel>
-            <telerik:RadSwitch ID="rsPotential" runat="server" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowPotential_CheckedChanged" Width="65px">
-                <ToggleStates>
-                    <ToggleStateOn Text="Yes" Value="true" />
-                    <ToggleStateOff Text="No" Value="false" />
-                </ToggleStates>
-            </telerik:RadSwitch>
             <telerik:RadLabel ID="RadLabel1" runat="server" Width="50px" Text="CPL Docs">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
@@ -562,7 +554,15 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 </CommandItemTemplate>
                 <Columns>
                     <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
-                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="false" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <FilterTemplate>
+                            <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="Yes" />
+                                    <ToggleStateOff Text="No" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
+                        </FilterTemplate>
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
                         </ItemTemplate>

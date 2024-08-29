@@ -56,11 +56,10 @@ namespace ems_app.modules.military
                 rbCloseUpload.Visible = false;
                 if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                 {
-                    rsPotential.Checked = true;
+
                 }
                 else
                 {
-                    rsPotential.Checked = false;
                     Session["PotentialStudent"] = 0;
                 }
                 RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
@@ -1188,23 +1187,6 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rsShowPotential_CheckedChanged(object sender, EventArgs e)
-        {
-            if (rsPotential.Checked == true)
-            {
-                Session["PotentialStudent"] = 1; // Set the @PotentialStudent parm to 1 - Get all students and potential students
-
-            }
-            else
-            {
-                Session["PotentialStudent"] = 0; // Set the @PotentialStudent parm to 0 - Get all students Only - No potential students
-
-            }
-
-            sqlVeteran.DataBind();
-
-        }
-
         protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -1231,10 +1213,18 @@ namespace ems_app.modules.military
             _TransferDestination.Value = "";
             _ProgramGoals.Value = "";
             _Exhibit.Value = "";
+            foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
+            {
+                var radSwitch = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (radSwitch != null)
+                {
+                    radSwitch.Checked = false;
+                    ViewState["rsPublicUpload"] = radSwitch.Checked;
+                }
+            }
             rsAnalysis.Checked = false;
             rsCounselor.Checked = false;
             rsEdPlan.Checked = false;
-            rsPotential.Checked = false;
             rsStudent.Checked = false;
             rsTranscribed.Checked = false;
             rsUploaded.Checked = false;
@@ -1552,6 +1542,26 @@ namespace ems_app.modules.military
                 }
             }
         }
+
+        protected void rsPublicUpload_OnCheckChanged(object sender, EventArgs e)
+        {
+            var radSwitch = (Telerik.Web.UI.RadSwitch)sender;
+            bool isChecked = (bool)radSwitch.Checked;
+            // Save the state of the RadSwitch in ViewState
+            ViewState["rsPublicUpload"] = isChecked;
+            if (isChecked)
+            {
+                Session["PotentialStudent"] = 1;
+            }
+            else
+            {
+                Session["PotentialStudent"] = 0;
+            }
+            // Rebind the grid to apply any filtering logic
+            rgStudents.Rebind();
+            sqlVeteran.DataBind();
+        }
+
         protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             if (rgStudents.IsExporting)
@@ -1582,6 +1592,19 @@ namespace ems_app.modules.military
                 downloadJstButton.Visible = true;
                 rgStudents.AllowMultiRowSelection = true;
                 rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
+            }
+
+            foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
+            {
+                var radSwitch = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (radSwitch != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsPublicUpload"] != null)
+                    {
+                        radSwitch.Checked = (bool)ViewState["rsPublicUpload"];
+                    }
+                }
             }
         }
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
