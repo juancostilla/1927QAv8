@@ -3401,6 +3401,7 @@ namespace ems_app.modules.military
                 GridSortExpression sortExpressionFound;
                 bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
             }
+        }       
         protected void rlvDocuments_ItemDataBound(object sender, RadListViewItemEventArgs e)
         {
             if (e.Item is RadListViewDataItem)
