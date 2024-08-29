@@ -3401,8 +3401,6 @@ namespace ems_app.modules.military
                 GridSortExpression sortExpressionFound;
                 bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
             }
-        }       
-
                 if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
                 {
                     expression.SortOrder = GridSortOrder.Descending;
