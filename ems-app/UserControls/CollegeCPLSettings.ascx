@@ -137,8 +137,8 @@
         box-shadow: 0 0 20px 6px #FFCE53;
     }
     .reToolBarWrapper {
-        display: block;
-    }
+    display: block;
+}
 </style>
 <div class="row">
     <div class="col-4" style="border-right: 1px solid #c1c1c1;">
