@@ -469,14 +469,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </InsertParameters>
         </asp:SqlDataSource>
         <div class="row d-flex justify-content-around align-items-center" style="margin-bottom: 5px !important;">
-            <telerik:RadLabel ID="RadLabel2" runat="server" Width="50px" Text="EdPlan">
-            </telerik:RadLabel>
-            <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
-                <ToggleStates>
-                    <ToggleStateOn Text="Yes" Value="true" />
-                    <ToggleStateOff Text="No" Value="false" />
-                </ToggleStates>
-            </telerik:RadSwitch>
             <telerik:RadLabel ID="RadLabel3" runat="server" Width="50px" Text="Analysis">
             </telerik:RadLabel>
             <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
@@ -678,7 +670,15 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblEdPlan" runat="server" Text='<%# Convert.ToBoolean(Eval("EdPlan")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="true" AllowFiltering="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="55px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="true" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                        <FilterTemplate>
+                            <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="Yes" />
+                                    <ToggleStateOff Text="No" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
+                        </FilterTemplate>
                         <ItemTemplate>
                             <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                         </ItemTemplate>

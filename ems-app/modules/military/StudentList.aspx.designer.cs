@@ -528,24 +528,6 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.SqlDataSource sqlVeteran;
 
         /// <summary>
-        /// RadLabel2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel RadLabel2;
-
-        /// <summary>
-        /// rsEdPlan control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadSwitch rsEdPlan;
-
-        /// <summary>
         /// RadLabel3 control.
         /// </summary>
         /// <remarks>
