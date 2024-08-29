@@ -468,16 +468,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
             </InsertParameters>
         </asp:SqlDataSource>
-        <div class="row d-flex justify-content-around align-items-center" style="margin-bottom: 5px !important;">
-            <telerik:RadLabel ID="RadLabel6" runat="server" Width="50px" Text="Transcribed">
-            </telerik:RadLabel>
-            <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsChange_CheckedChanged">
-                <ToggleStates>
-                    <ToggleStateOn Text="Yes" Value="true" />
-                    <ToggleStateOff Text="No" Value="false" />
-                </ToggleStates>
-            </telerik:RadSwitch>
-        </div>
         <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material" AllowSorting="true"
             AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
             OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" AllowMultiRowSelection="true" OnItemEvent="rgStudents_OnItemEvent" OnItemCreated="rgStudents_OnItemCreated">
@@ -734,12 +724,20 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblTranscribed" runat="server" Text='<%# Convert.ToBoolean(Eval("Transcribed")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
+                    <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div class="rotated">
                                 Transcribed
                             </div>
                         </HeaderTemplate>
+                        <FilterTemplate>
+                            <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="Yes" />
+                                    <ToggleStateOff Text="No" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
+                        </FilterTemplate>
                         <ItemTemplate>
                             <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
