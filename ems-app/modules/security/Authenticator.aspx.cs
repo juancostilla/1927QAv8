@@ -122,16 +122,16 @@ namespace ems_app.modules.users
 
 
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
                 {
-                    FormsAuthentication.SetAuthCookie(AuthenticationTitle, false);
+                    FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
                     Response.Redirect("~/modules/dashboard/SuperUser.aspx");
                 }
                 else
                 {
-                    FormsAuthentication.RedirectFromLoginPage(AuthenticationTitle, false);
+                    FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
                 }
-                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
             }
             else
             {
@@ -195,5 +195,7 @@ namespace ems_app.modules.users
             }
             return result;
         }
+
+
     }
 }

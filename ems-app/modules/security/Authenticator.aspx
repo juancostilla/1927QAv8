@@ -19,7 +19,8 @@
     <!-- Font Awesome 6.2.1 -->
     <link href="/Common/vendors/fontawesome/css/all.css" rel="stylesheet">
     <!-- update existing v4 CSS to use v6 icons and assets -->
-    <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet">
+    <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet"> 
+    
 
     <!-- Custom Theme Style -->
     <link href="/Common/build/css/custom.css" rel="stylesheet">

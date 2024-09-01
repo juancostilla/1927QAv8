@@ -12,6 +12,7 @@ using System.Data;
 using System.Security.Policy;
 using ems_app.Common.infrastructure;
 using Telerik.Barcode;
+using System.Net.PeerToPeer;
 
 namespace ems_app.modules.users
 {
@@ -58,7 +59,54 @@ namespace ems_app.modules.users
             if (authUser == 1)
             {
                 Session["UserName"] = Login1.UserName;
-                Response.Redirect("~/modules/security/Authenticator.aspx");
+                var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                foreach (GetUserDataByUserNameResult p in userData)
+                {
+                    if (Convert.ToBoolean(p.TwoFactorAuthentication)) {
+                        if (p.AuthProvider == 1)
+                        {
+                            Response.Redirect("~/modules/security/Authenticator.aspx");
+                        }
+                    } else
+                    {
+                        Session["UserID"] = p.UserID;
+                        Session["LastName"] = p.LastName;
+                        Session["FirstName"] = p.FirstName;
+                        Session["CollegeID"] = p.CollegeID;
+                        Session["College"] = p.College;
+                        Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
+                        Session["RoleID"] = p.RoleID;
+                        Session["RoleName"] = p.RoleName;
+                        Session["StyleSheet"] = p.StyleSheet;
+                        Session["isAdministrator"] = p.isAdministrator;
+                        Session["reviewArticulations"] = p.reviewArticulations;
+                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                        Session["PendingDataIntake"] = p.PendingDataIntake;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                        Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
+                        Session["CollegeLogo"] = p.CollegeLogo;
+                        Session["OnBoarding"] = p.Welcome.ToString();
+                        Session["SuperUser"] = p.SuperUser ?? false;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
+                        Session["SystemNotificationUpdate"] = true;
+                        Session["SystemNotificationAlert"] = true;
+                        Session["rcRoleID"] = "";
+                        Session["rcCollegeID"] = "";
+
+                        Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", Login1.UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+
+                        if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+                        {
+                            FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                            Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                        }
+                        else
+                        {
+                            FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                        }
+                    }
+                }
             }
             else
             {
