@@ -465,9 +465,15 @@ namespace ems_app.modules.cpl
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add(new SqlParameter("@AceID", ViewState["NewAceID"].ToString() == "" ? null : ViewState["NewAceID"]));
-                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
-                    cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
-                    cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd",
+                    string.IsNullOrEmpty(rtbTeamRevd.SelectedDate.ToString()) ? "1900-01-01" : rtbTeamRevd.SelectedDate.ToString()));
+
+                    cmd.Parameters.Add(new SqlParameter("@StartDate",
+                        string.IsNullOrEmpty(rtStartDate.SelectedDate.ToString()) ? "1900-01-01" : rtStartDate.SelectedDate.ToString()));
+
+                    cmd.Parameters.Add(new SqlParameter("@EndDate",
+                        string.IsNullOrEmpty(rtEndDate.SelectedDate.ToString()) ? "1900-01-01" : rtEndDate.SelectedDate.ToString()));
+
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@Title", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
@@ -535,10 +541,16 @@ namespace ems_app.modules.cpl
                     } else
                     {
                         cmd.Parameters.Add(new SqlParameter("@AceID", ViewState["NewAceID"]));
-                    }                    
-                    cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
-                    cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
-                    cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
+                    }
+                    cmd.Parameters.Add(new SqlParameter("@TeamRevd",
+                    string.IsNullOrEmpty(rtbTeamRevd.SelectedDate.ToString()) ? "1900-01-01" : rtbTeamRevd.SelectedDate.ToString()));
+
+                    cmd.Parameters.Add(new SqlParameter("@StartDate",
+                        string.IsNullOrEmpty(rtStartDate.SelectedDate.ToString()) ? "1900-01-01" : rtStartDate.SelectedDate.ToString()));
+
+                    cmd.Parameters.Add(new SqlParameter("@EndDate",
+                        string.IsNullOrEmpty(rtEndDate.SelectedDate.ToString()) ? "1900-01-01" : rtEndDate.SelectedDate.ToString())); 
+                    
                     cmd.Parameters.Add(new SqlParameter("@CPLType", rcbCPLType.SelectedValue == "" ? null : rcbCPLType.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@ModelLearning", rcbModelLearning.SelectedValue == "" ? null : rcbModelLearning.SelectedValue));
                     cmd.Parameters.Add(new SqlParameter("@Title", rtUniformTitle.Text == "" ? null : rtUniformTitle.Text));
