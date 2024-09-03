@@ -1003,8 +1003,6 @@
                                             </Columns>
                                         </MasterTableView>
                                     </telerik:RadGrid>
-                                            </telerik:RadGrid>
-                                    </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>
                         </Items>

@@ -761,7 +761,7 @@ namespace ems_app.modules.military
                 }
                 loadingDiv.Style["display"] = "none";
                 pnlUploadCPLDoc.Style["display"] = "none";
-
+                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
             }
             catch (Exception ex)
             {
@@ -1473,6 +1473,7 @@ namespace ems_app.modules.military
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
             rgStudents.DataBind();
+            RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
         }
 
         protected void rbUpload_Click(object sender, EventArgs e)
@@ -1613,21 +1614,6 @@ namespace ems_app.modules.military
                         col.HeaderStyle.Width = 50;
                     }
                 }
-            }
-            if (Session["RoleName"].ToString() != "Ambassador")
-            {
-                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
-                downloadJstButton.Visible = false;
-                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = false;
-            }
-            else
-            {
-                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
-                downloadJstButton.Visible = true;
-                rgStudents.AllowMultiRowSelection = true;
-                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
             }
             if (Session["RoleName"].ToString() != "Ambassador")
             {
