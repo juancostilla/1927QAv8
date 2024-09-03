@@ -80,7 +80,10 @@
                                     <label>MAP Ambassador Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
+                                        <ClientEvents OnBlur="validateEmail" />
+                                    </telerik:RadTextBox>
+                                    <asp:Label ID="lblEmailError" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
                                 </div>
                             </div>
                             <div class="row">
@@ -221,7 +224,10 @@
                                     <label>Primary Contact Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
+                                        <ClientEvents OnBlur="validateEmail2" />
+                                    </telerik:RadTextBox>
+                                     <asp:Label ID="lblErrorPrimaryContactEmail" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
                                 </div>
                             </div>
 
@@ -1086,5 +1092,60 @@
                 }
             }
         }
+
+        function validateEmail() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var email = emailField.value;
+            var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
+            
+            if (!regex.test(email)) {
+                emailField.style.backgroundColor = 'red';
+                errorLabel.style.display = 'block';
+                return false;
+            } else {
+                emailField.style.backgroundColor = 'white';
+                errorLabel.style.display = 'none';
+                return true;
+            }
+        }
+
+        function validateEmail2() {
+            var emailField = document.getElementById('<%= rtbPrimaryContactEmail.ClientID %>');
+            var email = emailField.value;
+            var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                                                          
+            var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
+
+            if (!regex.test(email)) {
+                emailField.style.backgroundColor = 'red';
+                errorLabel.style.display = 'block';
+                return false;
+            } else {
+                emailField.style.backgroundColor = 'white';
+                errorLabel.style.display = 'none';
+                return true;
+            }
+        }
+
+        function resetEmailValidation() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
+            emailField.style.backgroundColor = 'white';
+            errorLabel.style.display = 'none';
+        }
+
+        function resetEmailValidation2() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
+            emailField.style.backgroundColor = 'white';
+            errorLabel.style.display = 'none';
+        }
+
+        window.onload = function () {
+            resetEmailValidation();
+            resetEmailValidation2();
+        };
     </script>
 </asp:Content>

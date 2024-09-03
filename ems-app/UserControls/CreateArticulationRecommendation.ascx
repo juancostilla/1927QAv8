@@ -73,6 +73,7 @@
                             <asp:ControlParameter Name="OutlineIDs" ControlID="rcbCourses" PropertyName="SelectedValue" Type="String" ConvertEmptyStringToNull="true" />
                             <asp:Parameter Name="CollegeID" DbType="Int32" />
                             <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:Parameter Name="ShowAll" DefaultValue="1" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
