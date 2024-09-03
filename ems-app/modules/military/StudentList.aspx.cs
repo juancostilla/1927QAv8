@@ -1129,6 +1129,7 @@ namespace ems_app.modules.military
                 if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
                     lk.Visible = true;
+                    lk.Style.Add("color", "#0000FF !important;");
                 }
                 else
                 {

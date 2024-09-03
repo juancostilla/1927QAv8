@@ -508,15 +508,19 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
+                            <div style="text-align: center;">
+                                <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
@@ -621,20 +625,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                CPL Docs
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    CPL Docs
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false" />
@@ -645,20 +655,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                EdPlan
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    EdPlan
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="GlobalCR" UniqueName="GlobalCR" Display="false" />
@@ -675,20 +691,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                Analysis
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    Analysis
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnAnalysis" CommandName="UpdateStatus" CommandArgument="Analysis" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconAnalysis" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnAnalysis" CommandName="UpdateStatus" CommandArgument="Analysis" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconAnalysis" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Applied" UniqueName="Applied" Display="false" />
@@ -705,20 +727,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="CounselorTemplate" DataField="Counselor" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Counselor" SortExpression="Counselor" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                Counselor
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    Counselor
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnCounselor" CommandName="UpdateStatus" CommandArgument="Counselor" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCounselor" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnCounselor" CommandName="UpdateStatus" CommandArgument="Counselor" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCounselor" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Student" UniqueName="Student" Display="false" Exportable="false" />
@@ -729,20 +757,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                Student
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    Student
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsStudent" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsStudent" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnStudent" CommandName="UpdateStatus" CommandArgument="Student" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconStudent" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnStudent" CommandName="UpdateStatus" CommandArgument="Student" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconStudent" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Transcribed" UniqueName="Transcribed" Display="false" Exportable="false" />
@@ -753,20 +787,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="90px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                Transcribed
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    Transcribed
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
