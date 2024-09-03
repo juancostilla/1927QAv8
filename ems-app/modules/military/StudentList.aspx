@@ -503,15 +503,19 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsPublicUpload" runat="server" Width="65px" OnCheckedChanged="rsPublicUpload_OnCheckChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
+                            <div style="text-align: center;">
+                                <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
