@@ -123,28 +123,6 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rgStudents_OnItemEvent(object sender, GridItemEventArgs e)
-        {
-            if (e.EventInfo is GridInitializePagerItem)
-            {
-                totalItemCount = (e.EventInfo as GridInitializePagerItem).PagingManager.DataSourceCount;
-            }
-        }
-
-        protected void rgStudents_OnItemCreated(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is GridPagerItem)
-            {
-                GridPagerItem pagerItem = (GridPagerItem)e.Item;
-                RadComboBox PageSizeCombo = (RadComboBox)pagerItem.FindControl("PageSizeComboBox");
-                RadComboBoxItem item1 = new RadComboBoxItem();
-                item1 = new RadComboBoxItem("Show All", totalItemCount.ToString());
-                item1.Attributes.Add("ownerTableViewId", e.Item.OwnerTableView.ClientID);
-                PageSizeCombo.Items.Add(item1);
-
-            }
-        }
-
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -234,52 +212,7 @@ namespace ems_app.modules.military
 
             }
         }
-        
-        protected void btnDownloadJst_OnClick(object sender, EventArgs e)
-        {
-            // Get the selected items from the grid
-            var students = rgStudents.SelectedItems;
-            if (students.Count <= 0)
-            {
-                selectNoJstWindowManager.RadAlert("No rows selected.", 300, 150, "Alert", null);
-                return;
-            }
-            Session["batchJSTDownload"] = new List<int>();
-            List<int> batchJSTDownloadArray = Session["batchJSTDownload"] as List<int>;
-            // Iterate through the selected items (NOTE: the selected items are guaranteed to have JST's)
-            foreach (GridDataItem student in students)
-            {
-                // with user's ID, get the ID of each user's JST file
-                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    string selectQuery = $"SELECT id, Filename, BinaryData, FileDescription FROM VeteranDocuments WHERE VeteranID={student["id"].Text} AND DocumentTypeID=1;";
-                    conn.Open();
-                    using (SqlCommand command = new SqlCommand(selectQuery, conn))
-                    {
-                        // Execute the command and obtain a reader
-                        using (SqlDataReader reader = command.ExecuteReader())
-                        {
-                            // Iterate through the results
-                            while (reader.Read())
-                            {
-                                // Access the column values by column name or index
-                                // store ID of user's JST file
-                                int jstId = reader.GetInt32(0);
-                                // store in session batch jst array to be sent to download handler
-                                batchJSTDownloadArray.Add(jstId);
-                            }
-                        }
-                    }
-                }
-            }
-            // save all jst file ids for download handler
-            Session["batchJSTDownload"] = batchJSTDownloadArray;
-            // send to download handler
-            string url = "../popups/BatchJstDownload.aspx"; // Replace with your target URL
-            string script = $"window.open('{url}', '_blank');";
-            ScriptManager.RegisterStartupScript(this, typeof(Page), "OpenNewTab", script, true);
-        }
-        
+               
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             // Get the selected items from the grid
