@@ -616,20 +616,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                CPL Docs
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    CPL Docs
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false" />
