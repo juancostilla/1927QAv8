@@ -1390,11 +1390,13 @@ namespace ems_app.modules.military
 
 
                                                     rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
                                                     if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
                                                     {
                                                         rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
                                                         rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
                                                     }
+
 
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
