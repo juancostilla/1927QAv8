@@ -127,7 +127,7 @@
     </asp:SqlDataSource>--%>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
-        <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
+    <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"  AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
 
             <Windows>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
@@ -559,6 +559,11 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                             <ContentTemplate>
                                 <i class='fa fa-download'></i>Download JST
                             </ContentTemplate>
+                        </telerik:RadButton>
+                        <telerik:RadButton ID="btnRefresh" runat="server" Text="Print" ButtonType="StandardButton" CommandName="Refresh">
+                        <ContentTemplate>
+                        <i class='fa fa-refresh'></i> Refresh
+                        </ContentTemplate>
                         </telerik:RadButton>
                     </div>
                 </CommandItemTemplate>

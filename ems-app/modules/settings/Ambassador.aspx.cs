@@ -197,23 +197,45 @@ namespace ems_app.modules.settings
         }
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
-            if (sender is RadTextBox)
+            if (ValidateEmail())
             {
-                RadTextBox tb = (RadTextBox)sender;
-                var tableField = getFieldNameByTextBoxID(tb.ID);
-                var newTexttoChange = tb.Text;
-                try
+                if (sender is RadTextBox)
                 {
-                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                    ViewState["ContactInfoSaved"] = true;
-                }
-                catch (Exception ex)
-                {
-                    HandleException(ex);
+                    RadTextBox tb = (RadTextBox)sender;
+                    var tableField = getFieldNameByTextBoxID(tb.ID);
+                    var newTexttoChange = tb.Text;
+                    try
+                    {
+                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                        ViewState["ContactInfoSaved"] = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        HandleException(ex);
+                    }
                 }
             }
         }
+        private bool ValidateEmail()
+        {
+            string email = rtbLeadManagerEmail.Text;
+            string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+            bool isValid = Regex.IsMatch(email, pattern);
 
+            if (!isValid)
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.Red;
+                lblEmailError.Text = "Please enter a valid email address.";
+                lblEmailError.Visible = true;
+            }
+            else
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
+                lblEmailError.Visible = false;
+            }
+
+            return isValid;
+        }
 
         private string getFieldNameByTextBoxID(string ID)
         {
@@ -362,6 +384,11 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
+            if (!ValidateEmail())
+            {
+                RadWizard1.ActiveStepIndex = 0;
+                return;
+            }
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
@@ -375,7 +402,7 @@ namespace ems_app.modules.settings
                 }
                 catch (Exception ex)
                 {
-                    HandleException(ex);
+                        HandleException(ex);
                 }
             }
             if (activeStepIndex == 3)
@@ -383,8 +410,23 @@ namespace ems_app.modules.settings
                 Response.Redirect(Request.RawUrl);
             }
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
-
         }
+
+        //protected void ToggleRowSelection(object sender, EventArgs e)
+        //{
+        //    ((sender as CheckBox).NamingContainer as GridItem).Selected = (sender as CheckBox).Checked;
+        //    bool checkHeader = true;
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        if (!(dataItem.FindControl("chkSelect") as CheckBox).Checked)
+        //        {
+        //            checkHeader = false;
+        //            break;
+        //        }
+        //    }
+        //    GridHeaderItem headerItem = RadGrid2.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+        //    (headerItem.FindControl("headerChkbox") as CheckBox).Checked = checkHeader;
+        //}
 
         //protected void ToggleRowSelection(object sender, EventArgs e)
         //{
