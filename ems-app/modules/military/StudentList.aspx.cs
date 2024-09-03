@@ -123,28 +123,6 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rgStudents_OnItemEvent(object sender, GridItemEventArgs e)
-        {
-            if (e.EventInfo is GridInitializePagerItem)
-            {
-                totalItemCount = (e.EventInfo as GridInitializePagerItem).PagingManager.DataSourceCount;
-            }
-        }
-
-        protected void rgStudents_OnItemCreated(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is GridPagerItem)
-            {
-                GridPagerItem pagerItem = (GridPagerItem)e.Item;
-                RadComboBox PageSizeCombo = (RadComboBox)pagerItem.FindControl("PageSizeComboBox");
-                RadComboBoxItem item1 = new RadComboBoxItem();
-                item1 = new RadComboBoxItem("Show All", totalItemCount.ToString());
-                item1.Attributes.Add("ownerTableViewId", e.Item.OwnerTableView.ClientID);
-                PageSizeCombo.Items.Add(item1);
-
-            }
-        }
-
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
