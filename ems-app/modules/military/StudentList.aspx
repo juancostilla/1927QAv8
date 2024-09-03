@@ -646,20 +646,26 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
-                            <div class="rotated">
-                                EdPlan
+                            <div style="text-align: center;">
+                                <div class="rotated">
+                                    EdPlan
+                                </div>
                             </div>
                         </HeaderTemplate>
                         <FilterTemplate>
-                            <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <div style="text-align: center;">
+                                <telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="ON" />
+                                        <ToggleStateOff Text="OFF" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <div style="text-align: center;">
+                                <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="GlobalCR" UniqueName="GlobalCR" Display="false" />
