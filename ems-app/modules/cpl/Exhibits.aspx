@@ -288,10 +288,9 @@
                 <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false" ClientIDMode="Static"></telerik:RadDatePicker>
-                    <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtbTeamRevd" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                    
                     &nbsp;&nbsp;&nbsp;&nbsp;<telerik:RadLabel ID="RadLabel11" runat="server" Font-Size="Small" Font-Bold="false" Text=" Start Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtStartDate" runat="server" Width="145px" ClientIDMode="Static" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
-                    <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtStartDate" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     &nbsp;&nbsp;&nbsp;&nbsp;<telerik:RadLabel ID="RadLabel12" runat="server" Font-Size="Small" Font-Bold="false" Text="End Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" ClientIDMode="Static" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     &nbsp;&nbsp;&nbsp;&nbsp;
