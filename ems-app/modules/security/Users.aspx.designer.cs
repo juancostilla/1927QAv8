@@ -402,6 +402,33 @@ namespace ems_app.modules.security
         protected global::Telerik.Web.UI.RadCheckBox rchkActive;
 
         /// <summary>
+        /// rchkTwoFactorAuthentication control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkTwoFactorAuthentication;
+
+        /// <summary>
+        /// divTwoFactorAuthentication control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divTwoFactorAuthentication;
+
+        /// <summary>
+        /// rblAutProvider control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadRadioButtonList rblAutProvider;
+
+        /// <summary>
         /// rbSave control.
         /// </summary>
         /// <remarks>
