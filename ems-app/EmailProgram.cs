@@ -45,7 +45,7 @@ namespace ems_app
             {
                 Port = 2525,
                 Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                EnableSsl = true,
+                EnableSsl = false,
             };
 
             MailMessage msg = new MailMessage();
