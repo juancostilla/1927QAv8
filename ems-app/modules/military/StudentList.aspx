@@ -559,6 +559,11 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                                 <i class='fa fa-download'></i>Download JST
                             </ContentTemplate>
                         </telerik:RadButton>
+                        <telerik:RadButton ID="btnRefresh" runat="server" Text="Print" ButtonType="StandardButton" CommandName="Refresh">
+                        <ContentTemplate>
+                        <i class='fa fa-refresh'></i> Refresh
+                        </ContentTemplate>
+                        </telerik:RadButton>
                     </div>
                 </CommandItemTemplate>
                 <Columns>
