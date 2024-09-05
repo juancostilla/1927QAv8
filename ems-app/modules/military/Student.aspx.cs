@@ -16,6 +16,7 @@ using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Windows.Controls.Primitives;
+using System.Diagnostics;
 
 namespace ems_app.modules.military
 {
@@ -32,39 +33,39 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                        if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    {
+                        togglePanels(false);
+                        hfCollegeID.Value = Session["CollegeID"].ToString();
+                        hfUserID.Value = Session["UserID"].ToString();
+                        // Initialize the state of the upload button based on the checkbox state
+                        confirmCheckbox.Checked = false;
+                        rauDocuments.Enabled = false;
+                        //radTextBoxNotes.Text = "";
+                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
                         {
-                            togglePanels(false);
-                            hfCollegeID.Value = Session["CollegeID"].ToString();
-                            hfUserID.Value = Session["UserID"].ToString();
-                            // Initialize the state of the upload button based on the checkbox state
-                            confirmCheckbox.Checked = false;
-                            rauDocuments.Enabled = false;
-                            //radTextBoxNotes.Text = "";
-                            if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
-                            {
-                                hfVeteranID.Value = "";
-                                btnNewStudent.Text = "Save to Proceed";
-                                btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                                student_status_section.Visible = false;
-                            }
-                            else
-                            {
-                                togglePanels(true);
-                                hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
-                                GetStudent(hfVeteranID.Value);
-                                student_status_section.Visible = true;
-                                GetStatusStudent();
-                            }
-                            //hfRowColor.Value = Color.LightYellow.Name;                    
+                            hfVeteranID.Value = "";
+                            btnNewStudent.Text = "Save to Proceed";
+                            btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                            student_status_section.Visible = false;
                         }
                         else
                         {
-                            //Response.Redirect("~/modules/dashboard/Default.aspx", false);
-                            Response.Redirect("~/modules/military/StudentList.aspx", false);
-                            Context.ApplicationInstance.CompleteRequest();
-
+                            togglePanels(true);
+                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                            GetStudent(hfVeteranID.Value);
+                            student_status_section.Visible = true;
+                            GetStatusStudent();
                         }
+                        //hfRowColor.Value = Color.LightYellow.Name;                    
+                    }
+                    else
+                    {
+                        //Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                        Response.Redirect("~/modules/military/StudentList.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+
+                    }
                 }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
@@ -78,6 +79,13 @@ namespace ems_app.modules.military
                 Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void modalNotesPreRender(object sender, EventArgs e)
+        {
+            int remainingCharacters = txtNotes2.MaxLength - txtNotes2.Text.Length;
+            lblModalNotesCharCount.Text = remainingCharacters + "/" + txtNotes2.MaxLength + " Characters Remain";
+        }
+
         private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
         {
             int result = 0;
@@ -1382,11 +1390,13 @@ namespace ems_app.modules.military
 
 
                                                     rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
                                                     if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
                                                     {
                                                         rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
                                                         rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
                                                     }
+
 
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
@@ -3449,6 +3459,7 @@ namespace ems_app.modules.military
 
                 GridSortExpression sortExpressionFound;
                 bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
+        
 
                 if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
                 {
@@ -3491,6 +3502,5 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-
     }
 }

@@ -985,7 +985,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.DuplicatedEmbeddedFileNameException">
             <summary>
-            Occurs when an duplicated embedded file name is added.
+            Represents an exception for embedding a file with a duplicated name.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.DuplicatedEmbeddedFileNameException.#ctor">
@@ -1028,7 +1028,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.InvalidActionException">
             <summary>
-            Occurs when an invalid action is imported.
+            Represents an exception for importing an invalid action.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.InvalidActionException.#ctor">
@@ -1071,7 +1071,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.InvalidGraphicOperandsCountException">
             <summary>
-            Occurs when a graphic operator with an invalid number of operands is imported.
+            Represents an exception for importing a graphic operator with an invalid number of operands.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.InvalidGraphicOperandsCountException.#ctor">
@@ -1114,7 +1114,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedActionException">
             <summary>
-            Represents not supported action exception.
+            Represents an exception for an action which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedActionException.#ctor(System.String,System.String)">
@@ -1131,7 +1131,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedCharsetFormatException">
             <summary>
-            Represents not supported charset format exception.
+            Represents an exception for an charset format which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedCharsetFormatException.#ctor">
@@ -1184,7 +1184,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedColorSpaceException">
             <summary>
-            Represents not supported color space exception.
+            Represents an exception for a color space which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedColorSpaceException.#ctor">
@@ -1237,7 +1237,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedCompressionMethodException">
             <summary>
-            Occurs when a not supported FlateDecode method is imported.
+            Represents an exception for importing a FlateDecode method which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedCompressionMethodException.#ctor">
@@ -1280,7 +1280,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionException">
             <summary>
-            Represents not supported encryption exception.
+            Represents an exception for an encryption which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionException.#ctor">
@@ -1333,7 +1333,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException">
             <summary>
-            Represents not supported encryption revision exception.
+            Represents an exception for an encryption revision which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedEncryptionRevisionException.#ctor">
@@ -1386,7 +1386,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFontException">
             <summary>
-            Represents not supported font exception.
+            Represents an exception for a font which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFontException.#ctor">
@@ -1439,7 +1439,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFontFamilyException">
             <summary>
-            Represents not supported font family exception.
+            Represents an exception for a font family which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFontFamilyException.#ctor">
@@ -1469,7 +1469,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFunctionTypeException">
             <summary>
-            Represents not supported function type exception.
+            Represents an exception for a function type which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFunctionTypeException.#ctor">
@@ -1526,9 +1526,51 @@
             <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" />
             structure that contains contextual information about the source or destination.</param>
         </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException">
+            <summary>
+            Represents not supported image format exception.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException" /> class.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException" /> class.
+            </summary>
+            <param name="message">The message that describes the error.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException.#ctor(System.String,System.Exception)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException" /> class.
+            </summary>
+            <param name="message">The message.</param>
+            <param name="cause">The cause.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException" /> class.
+            </summary>
+            <param name="info">The <see cref="T:System.Runtime.Serialization.SerializationInfo"/> 
+            that holds the serialized object data about the exception being thrown.</param>
+            <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext"/> 
+            that contains contextual information about the source or destination.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedImageFormatException.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <summary>
+            Provides COM objects with version-independent access to the 
+            <see cref="M:System.Exception.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)"/> method.
+            </summary>
+            <param name="info">The <see cref="T:System.Runtime.Serialization.SerializationInfo" />
+            object that holds the serialized object data about the exception being thrown.</param>
+            <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" />
+            structure that contains contextual information about the source or destination.</param>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedPaintTypeException">
             <summary>
-            Represents not supported paint type exception.
+            Represents an exception for a paint type which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedPaintTypeException.#ctor">
@@ -1587,7 +1629,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedPredefinedCMapException">
             <summary>
-            Represents not supported predefined CMap exception.
+            Represents an exception for a predefined CMap which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedPredefinedCMapException.#ctor">
@@ -1640,7 +1682,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedReservedMethodException">
             <summary>
-            Occurs when a not supported FlateDecode reserved method is imported.
+            Represents an exception for importing a FlateDecode reserved method which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedReservedMethodException.#ctor">
@@ -1683,7 +1725,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedShadingTypeException">
             <summary>
-            Represents not supported shading type exception.
+            Represents an exception for a shading type which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedShadingTypeException.#ctor">
@@ -1742,7 +1784,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedStreamTypeException">
             <summary>
-            Represents not supported stream type exception.
+            Represents an exception for a stream type which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedStreamTypeException.#ctor">
@@ -1809,7 +1851,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedXObjectTypeException">
             <summary>
-            Represents not supported XObject exception.
+            Represents an exception for document with an XObject type which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedXObjectTypeException.#ctor">
@@ -1839,7 +1881,7 @@
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFilterException">
             <summary>
-            Represents not supported filter exception.
+            Represents an exception for a filter which is not supported.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Exceptions.NotSupportedFilterException.#ctor">
@@ -2258,6 +2300,18 @@
             Gets or sets the content stream compression type.
             </summary>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfExportSettings.CanRaiseEvent">
+            <summary>
+            Determines whether the object can raise an exception event.
+            </summary>
+            <returns>True if the object can raise an exception event; otherwise, false.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Export.PdfExportSettings.RaiseEvent(Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs)">
+            <summary>
+            Raises the <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> event.
+            </summary>
+            <param name="args">The <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> containing the event data.</param>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Filters.ASCIIHexDecode">
             <summary>
             Implements the ASCIIHexDecode filter.
@@ -2652,6 +2706,18 @@
             the original stream must be kept open while the document is in use. 
             When true, the original stream can be disposed after import, regardless of the reading mode.
             </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#CanRaiseEvent">
+            <summary>
+            Determines whether the object can raise an exception event.
+            </summary>
+            <returns>True if the object can raise an exception event; otherwise, false.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Import.PdfImportSettings.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#RaiseEvent(Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs)">
+            <summary>
+            Raises the <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> event.
+            </summary>
+            <param name="args">The <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> containing the event data.</param>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.FormatProviders.Pdf.Model.Converters.TypeAwareConverterWithParameter`2">
             <summary>
@@ -3691,6 +3757,309 @@
             Gets or sets the button normal caption displayed when the mouse is not interacting with the widget.
             </summary>
         </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotation">
+            <summary>
+            Represents an annotation with appearance.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotation.Content">
+            <summary>
+            Gets the source defining the visual content of the annotation.
+            This content is with bigger priority compared to the annotation appearance characteristics and text properties and it is visualized by default when opening the exported document in some PDF viewer.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotationBase">
+            <summary>
+            Represents a base class for annotations with appearance.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotationBase.RecalculateContent">
+            <summary>
+            Recalculates the annotation <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.AnnotationContentSource"/> content based on annotations text properties and dynamic appearance characteristics if there are such.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotationBase.EnsureContentIsUpToDate">
+            <summary>
+            Makes sure that the content of the annotation has been recalculated.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation">
+            <summary>
+            Represents an annotation of type Line.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.Type">
+            <summary>
+            Gets the type of the annotation.
+            </summary>
+            <value>The type of the annotation.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.Start">
+            <summary>
+            Gets or sets the starting point of the annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.End">
+            <summary>
+            Gets or sets the ending point of the annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.StartLineEndingType">
+            <summary>
+            Gets or sets the line ending type for the start of the line.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.EndLineEndingType">
+            <summary>
+            Gets or sets the line ending type for the end of the line.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation.RecalculateContent">
+            <summary>
+            Recalculates the annotation <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.AnnotationContentSource"/> content based on annotations text properties and dynamic appearance characteristics if there are such.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType">
+            <summary>
+            Represents the ending type of a line annotation.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.None">
+            <summary>
+            Represents no line ending.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.OpenArrow">
+            <summary>
+            Represents two short lines meeting in an acute angle to form an open arrow.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.Square">
+            <summary>
+            Represents a square ending.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.Circle">
+            <summary>
+            Represents a circle ending.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.Diamond">
+            <summary>
+            Represents a diamond ending.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.ClosedArrow">
+            <summary>
+            Represents two short lines meeting in an acute angle as in the OpenArrow style
+            and connected by a third line to form a triangular closed arrowhead.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.Butt">
+            <summary>
+            Represents a short line at the endpoint perpendicular to the line itself.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.ROpenArrow">
+            <summary>
+            Represents two short lines in the reverse direction from OpenArrow.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.RClosedArrow">
+            <summary>
+            Represents a triangular closed arrowhead in the reverse direction from ClosedArrow.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.LineEndingType.Slash">
+            <summary>
+            Represents A short line at the endpoint approximately 30 degrees clockwise from perpendicular to the line itself.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.MarkupAnnotation">
+            <summary>
+            Represents a markup annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.MarkupAnnotation.Opacity">
+            <summary>
+            Gets or sets the opacity of the annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.MarkupAnnotation.Contents">
+            <summary>
+            Gets or sets the contents of the annotation. The purpose of the content string varies per type of annotation, typically, it is the text that shall be displayed for the annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.MarkupAnnotation.Color">
+            <summary>
+            Gets or sets the color of the annotation.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.PopupAnnotation">
+            <summary>
+            Represents a popup annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.PopupAnnotation.Type">
+            <summary>
+            Gets the type of the annotation.
+            </summary>
+            <value>The type of the annotation.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.PopupAnnotation.ParentAnnotation">
+            <summary>
+            The parent annotation of the popup.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.PopupAnnotation.IsOpen">
+            <summary>
+            Gets or sets the value indicating whether the popup is open or closed upon opening the document.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotation">
+            <summary>
+            Represents an annotation of type stamp.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotation.Type">
+            <summary>
+            Gets the type of the annotation.
+            </summary>
+            <value>The type of the annotation.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotation.Name">
+            <summary>
+            Gets or sets the name of the stamp. The name can be chosen from the predefined names in the <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames"/> class or
+            it can be a custom string. In the case of a custom string an appearance should be provided via the <see cref="P:Telerik.Windows.Documents.Fixed.Model.Annotations.ContentAnnotation.Content"/> property.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames">
+            <summary>
+            Represents a list of predefined stamp names.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBApproved">
+            <summary>
+            Creates a stamp with the "Approved" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBNotApproved">
+            <summary>
+            Creates a stamp with the "Not Approved" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBDraft">
+            <summary>
+            Creates a stamp with the "Draft" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBFinal">
+            <summary>
+            Creates a stamp with the "Final" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBForComment">
+            <summary>
+            Creates a stamp with the "For Comment" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBForPublicRelease">
+            <summary>
+            Creates a stamp with the "For Public Release" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBNotForPublicRelease">
+            <summary>
+            Creates a stamp with the "Not For Public Release" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBVoid">
+            <summary>
+            Creates a stamp with the "Void" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBPreliminaryResults">
+            <summary>
+            Creates a stamp with the "Preliminary Results" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBInformationOnly">
+            <summary>
+            Creates a stamp with the "Information Only" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBConfidential">
+            <summary>
+            Creates a stamp with the "Confidential" text.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBRejected">
+            <summary>
+            Creates a stamp in the shape of a red X.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotationPredefinedNames.SBCompleted">
+            <summary>
+            Creates a stamp with the "Completed" text.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.TextAnnotation">
+            <summary>
+            Represents a text (comment) annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.TextAnnotation.Type">
+            <summary>
+            Gets the type of the annotation.
+            </summary>
+            <value>The type of the annotation.</value>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotation">
+            <summary>
+            Represents a text markup annotation.
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotation.Type">
+            <summary>
+            Gets the type of the annotation.
+            </summary>
+            <value>The type of the annotation.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotation.TextMarkupType">
+            <summary>
+            Gets or sets the type of the text markup annotation.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotation.RecalculateContent">
+            <summary>
+            Recalculates the annotation <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.AnnotationContentSource"/> content based on annotations text properties and dynamic appearance characteristics if there are such.
+            </summary>
+        </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotationType">
+            <summary>
+            Represents the text markup type.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotationType.Highlight">
+            <summary>
+            Represents highlight text markup.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotationType.Underline">
+            <summary>
+            Represents underline text markup.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotationType.Squiggly">
+            <summary>
+            Represents squiggly text markup.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Annotations.TextMarkupAnnotationType.StrikeOut">
+            <summary>
+            Represents strike out text markup.
+            </summary>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.SignatureWidget">
             <summary>
             Represents widget used by the signature annotation.
@@ -3926,7 +4295,7 @@
         <member name="P:Telerik.Windows.Documents.Fixed.Model.Annotations.PushButtonWidget.Content">
             <summary>
             Gets the source defining the visual content of the widget.
-            This content is with bigger priority compared to Widget appearance characteristics and text properties and it is visualized by default when opening the exported document in some PDF viewer.
+            This content is with bigger priority compared to the widget appearance characteristics and text properties and it is visualized by default when opening the exported document in some PDF viewer.
             </summary>
         </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.PushButtonWidget.RecalculateContent">
@@ -4093,11 +4462,6 @@
             Gets the type of the annotation.
             </summary>
             <value>The type of the annotation.</value>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Fixed.Model.Annotations.Widget.RecalculateContent">
-            <summary>
-            Recalculates the Widget <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.AnnotationContentSource"/> content based on Widget text properties and dynamic appearance characteristics.
-            </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Annotations.Widget`1">
             <summary>
@@ -4651,6 +5015,63 @@
             </summary>
             <param name="namedDestination">The named destination.</param>
             <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddHighlight(System.Windows.Rect)">
+            <summary>
+            Creates and adds a highlight annotation.
+            </summary>
+            <param name="rect">The rectangle where the highlight annotation should be added.</param>
+            <returns>The created annotation</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddSquiggly(System.Windows.Rect)">
+            <summary>
+            Adds a squiggly underline annotation.
+            </summary>
+            <param name="rect"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddUnderline(System.Windows.Rect)">
+            <summary>
+            Creates and adds an underline annotation.
+            </summary>
+            <param name="rect">The rectangle where the underline annotation should be added.</param>
+            <returns>The created annotation.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddStrikeout(System.Windows.Rect)">
+            <summary>
+            Creates and adds a strikeout annotation.
+            </summary>
+            <param name="rect">The rectangle where the strikeout annotation should be added.</param>
+            <returns>The created annotation.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddStamp(System.Windows.Rect)">
+            <summary>
+            Creates and adds a stamp annotation.
+            </summary>
+            <param name="rect">The rectangle where the stamp annotation should be added.</param>
+            <returns>The created annotation.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddText(System.Windows.Rect)">
+            <summary>
+            Creates and adds a text annotation.
+            </summary>
+            <param name="rect">The rectangle where the text annotation should be added.</param>
+            <returns>The created annotation.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddLine(System.Windows.Point,System.Windows.Point)">
+            <summary>
+            Creates an adds a line annotation.
+            </summary>
+            <param name="start">The starting point of the line.</param>
+            <param name="end">The ending point of the line.</param>
+            <returns>The created annotation.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Collections.AnnotationCollection.AddPopup(Telerik.Windows.Documents.Fixed.Model.Annotations.MarkupAnnotation)">
+            <summary>
+            Creates and adds a popup annotation.
+            </summary>
+            <param name="parent">The parent associated with the popup annotation.</param>
+            <returns>The created annotation.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Collections.ContentElementCollection">
             <summary>
@@ -7065,6 +7486,21 @@
             </summary>
             <value>The source of the image.</value>
         </member>
+        <member name="T:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.StrikethroughPattern">
+            <summary>
+            Specifies the types of patterns which may be used to create an striketrough.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.StrikethroughPattern.None">
+            <summary>
+            Represents empty decoration.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.StrikethroughPattern.Single">
+            <summary>
+            Single line striketrough.
+            </summary>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.TabStopLeader">
             <summary>
             Defines tab stop leader types.
@@ -7415,11 +7851,23 @@
             </summary>
             <value>The underline pattern.</value>
         </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.CharacterProperties.StrikethroughPattern">
+            <summary>
+            Gets or sets the strikethrough  pattern.
+            </summary>
+            <value>The strikethrough  pattern.</value>
+        </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.CharacterProperties.UnderlineColor">
             <summary>
             Gets or sets the color of the underline.
             </summary>
             <value>The color of the underline.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.CharacterProperties.StrikethroughColor">
+            <summary>
+            Gets or sets the color of the striketrough.
+            </summary>
+            <value>The color of the striketrough.</value>
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Flow.CharacterProperties.IsItalicSimulation">
             <summary>
@@ -7804,6 +8252,21 @@
         <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.BorderStyle.Single">
             <summary>
             Represent border with single line.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.BorderStyle.Dotted">
+            <summary>
+            Represent border with dotted line.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.BorderStyle.Dashed">
+            <summary>
+            Represent border with dashed line.
+            </summary>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.BorderStyle.DashSmallGap">
+            <summary>
+            Represent border with dashed small gap line.
             </summary>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditorBase">
@@ -8766,7 +9229,7 @@
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Tables.Table.HorizontalAlignment">
             <summary>
-            Gets or sets the alignment of the entire table. 
+            Gets or sets the alignment of the entire table.
             </summary>
         </member>
         <member name="P:Telerik.Windows.Documents.Fixed.Model.Editing.Tables.Table.Borders">
@@ -9133,6 +9596,31 @@
             <param name="option">The option that should be represented by the widget.</param>
             <param name="annotationSize">The <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.Annotation"/> size.</param>
         </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditor.DrawStampAnnotation(System.Windows.Size,System.String)">
+            <summary>
+            Creates a new <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.StampAnnotation"/> and draws it with a specified <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.Annotation"/> size and name.
+            This method will add the stamp only in cases when the <see cref="T:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditor"/> Root supports annotations.
+            </summary>
+            <param name="annotationSize">The size of the stamp.</param>
+            <param name="stampName">The name of the stamp.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditor.DrawTextAnnotation(System.Windows.Size,System.Windows.Size,System.String,System.Boolean)">
+            <summary>
+            Creates a new <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.TextAnnotation"/> and draws it with a specified size and text and can create a <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.PopupAnnotation"/> to go with it.
+            </summary>
+            <param name="annotationSize">The size of the text annotation.</param>
+            <param name="popupSize">The size of the popup annotation.</param>
+            <param name="text">The text that will appear in the popup annotation.</param>
+            <param name="addPopup">A value indicating whether to create a popup for the text annotation.</param>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditor.DrawLineAnnotation(System.Double,System.Double)">
+            <summary>
+            Creates a new <see cref="T:Telerik.Windows.Documents.Fixed.Model.Annotations.LineAnnotation"/> with starting point the current point of the editor and end point the current point of the editor plus 
+            the given distances.
+            </summary>
+            <param name="xDistance">The distance between the start and the end point of the line along the x-axis.</param>
+            <param name="yDistance">The distance between the start and the end point of the line along the y-axis.</param>
+        </member>
         <member name="M:Telerik.Windows.Documents.Fixed.Model.Editing.FixedContentEditor.DrawLine(System.Windows.Point,System.Windows.Point)">
             <summary>
             Draws a line.
@@ -9229,15 +9717,27 @@
         </member>
         <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.TextProperties.UnderlinePattern">
             <summary>
-            Gets or sets the text decorations.
+            Gets or sets the underline pattern.
             </summary>
-            <value>The text decorations.</value>
+            <value>The text underline pattern.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.TextProperties.StrikethroughPattern">
+            <summary>
+            Gets or sets the strikethrough pattern.
+            </summary>
+            <value>The text strikethrough pattern.</value>
         </member>
         <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.TextProperties.UnderlineColor">
             <summary>
             Gets or sets the color of the underline.
             </summary>
             <value>The color of the underline.</value>
+        </member>
+        <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.TextProperties.StrikethroughColor">
+            <summary>
+            Gets or sets the color of the striketrough.
+            </summary>
+            <value>The color of the striketrough.</value>
         </member>
         <member name="F:Telerik.Windows.Documents.Fixed.Model.Editing.TextProperties.HighlightColor">
             <summary>
@@ -10443,46 +10943,6 @@
             </summary>
             <returns>The options.</returns>
         </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Graphics.LineCap">
-            <summary>
-            Represents line cap types.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineCap.Flat">
-            <summary>
-            Flat line cap.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineCap.Round">
-            <summary>
-            Round line cap.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineCap.Square">
-            <summary>
-            Square line cap.
-            </summary>
-        </member>
-        <member name="T:Telerik.Windows.Documents.Fixed.Model.Graphics.LineJoin">
-            <summary>
-            Represents line join types.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineJoin.Miter">
-            <summary>
-            Miter line join.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineJoin.Round">
-            <summary>
-            Round line join.
-            </summary>
-        </member>
-        <member name="F:Telerik.Windows.Documents.Fixed.Model.Graphics.LineJoin.Bevel">
-            <summary>
-            Bevel line join.
-            </summary>
-        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Graphics.Path">
             <summary>
             Represents path.
@@ -11142,6 +11602,11 @@
             This class handles the logic for both ImageMask and ColorKeyMask depending on the constructor.
             </summary>
         </member>
+        <member name="P:Telerik.Windows.Documents.Fixed.Model.Resources.FixedSvgRenderer.Transform">
+            <summary>
+            Gets or sets the PDF transform matrix. SVG calculations are internally converted to pixels, the PDF accepts mm and internally converts them to points.
+            </summary>
+        </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource">
             <summary>
             Represents a PDF form source. This class owns a <see cref="T:Telerik.Windows.Documents.Fixed.Model.Collections.ContentElementCollection"/> and
@@ -11183,6 +11648,27 @@
             <summary>
             Gets or sets the matrix which maps the form space into user space.
             </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource.FromSvg(System.IO.Stream)">
+            <summary>
+            Creates a FormSource object from an SVG file provided as a stream.
+            </summary>
+            <param name="stream">The stream containing the SVG file data.</param>
+            <returns>A FormSource object representing the SVG content.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource.FromSvg(System.Byte[])">
+            <summary>
+            Creates a FormSource object from an SVG file provided as a byte[].
+            </summary>
+            <param name="svgData">The byte array containing the SVG file data.</param>
+            <returns>A FormSource object representing the SVG content.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.Resources.FormSource.FromSvg(System.String)">
+            <summary>
+            Creates a FormSource object from an SVG file provided as an XML content.
+            </summary>
+            <param name="xml">The SVG XML string representing the form.</param>
+            <returns>A FormSource object representing the SVG content.</returns>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.Resources.ImageSource">
             <summary>
@@ -11360,6 +11846,18 @@
             <summary>
             Gets or sets the Cache Manager responsible for page content caching operations.
             </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#CanRaiseEvent">
+            <summary>
+            Determines whether the object can raise an exception event.
+            </summary>
+            <returns>True if the object can raise an exception event; otherwise, false.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Fixed.Model.RadFixedDocument.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#RaiseEvent(Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs)">
+            <summary>
+            Raises the <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> event.
+            </summary>
+            <param name="args">The <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> containing the event data.</param>
         </member>
         <member name="T:Telerik.Windows.Documents.Fixed.Model.RadFixedPage">
             <summary>
@@ -12394,6 +12892,16 @@
             </summary>
             <param name="file">Font file.</param>
             <param name="glyphs">Array of cids or character codes, depending of the font encoding.</param>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Core.Fonts.Type1.CFFFormat.CFFTables.Range3.First">
+            <summary>
+            First glyph index in range
+            </summary>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Core.Fonts.Type1.CFFFormat.CFFTables.Range3.FD">
+            <summary>
+            Font Dict index for all glyphs in range
+            </summary>
         </member>
         <member name="F:JBig2Decoder.MMRDecoder.whiteTable1">
             white run lengths 

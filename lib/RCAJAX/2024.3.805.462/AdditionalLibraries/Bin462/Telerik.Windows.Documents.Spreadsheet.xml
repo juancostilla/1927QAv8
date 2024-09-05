@@ -18199,26 +18199,6 @@
             Extensions for the Point class.
             </summary>
         </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.PointExtensions.Add(System.Windows.Point,System.Windows.Vector)">
-            <summary>
-            Adds the specified point and vector together.
-            </summary>
-            <seealso cref="T:System.Windows.Vector">The Vector struct and its operations.</seealso>
-            <param name="point">A point.</param>
-            <param name="vector">A vector.</param>
-            <returns>The augmented point.</returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.PointExtensions.Add(System.Windows.Point,System.Windows.Point)">
-            <summary>
-            Adds the specified points together.
-            </summary>
-            <param name="point">A point.</param>
-            <param name="p2">The p2.</param>
-            <returns>
-            The augmented point.
-            </returns>
-            <seealso cref="T:System.Windows.Vector">The Vector struct and its operations.</seealso>
-        </member>
         <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.PointExtensions.Swap(System.Windows.Point@,System.Windows.Point@)">
             <summary>
             Swaps the values of the two points.
@@ -18357,14 +18337,6 @@
             <param name="p">A point.</param>
             <param name="u">The second point.</param>
             <param name="v">The third point.</param>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.PointExtensions.Minus(System.Windows.Point,System.Windows.Point)">
-            <summary>
-            Subtracts the specified p1.
-            </summary>
-            <param name="p1">The p1.</param>
-            <param name="p2">The p2.</param>
-            <returns></returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.PointExtensions.MirrorPoint(System.Windows.Point,System.Windows.Point)">
             <summary>
@@ -18983,14 +18955,6 @@
             <param name="x">A value.</param>
             <param name="y">Another value.</param>
             <param name="fraction">A value in the [0,1] interval. At zero the interpolation returns the first value, at one it results in the second value.</param>
-            <returns></returns>
-        </member>
-        <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.Utils.Multiply(System.Windows.Media.Matrix,System.Windows.Media.Matrix)">
-            <summary>
-            Multiplies the given matrices.
-            </summary>
-            <param name="m1">A matrix.</param>
-            <param name="m2">Another matrix.</param>
             <returns></returns>
         </member>
         <member name="M:Telerik.Windows.Documents.Spreadsheet.Maths.Utils.NormalizeAngle(System.Double)">
@@ -28640,6 +28604,12 @@
             Gets or sets the name of the shape.
             </summary>
             <value>The name of the shape.</value>
+        </member>
+        <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.Description">
+            <summary>
+            Gets or sets the description of the shape.
+            </summary>
+            <value>The description of the shape.</value>
         </member>
         <member name="P:Telerik.Windows.Documents.Spreadsheet.Model.Shapes.FloatingShapeBase.LockAspectRatio">
             <summary>

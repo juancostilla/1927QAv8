@@ -32,6 +32,7 @@ namespace ems_app.modules.military
     {
         NORCODataContext norco_db = new NORCODataContext();
         int _VeteranID = 0;
+        static int _MenuID = 64;
         public class ExhibitInfo
         {
             public int ExhibitID { get; set; }
@@ -46,28 +47,36 @@ namespace ems_app.modules.military
         List<string> selectedFilters = new List<string>();
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            try
             {
-                Session["CPLSearchUpload"] = 0;
-                ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
-                ucUploadStudents.DeleteAndReplaceWarning = false;
-                pnlUpload.Style["display"] = "none";
-                pnlUploadCPLDoc.Style["display"] = "none";
-                rbCloseUpload.Visible = false;
-                if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
+                if (!IsPostBack)
                 {
-                    rsPotential.Checked = true;
+                    Session["CPLSearchUpload"] = 0;
+                    ucUploadStudents.SampleFilePath = "~/Common/sampleFiles/Students.csv?v=0";
+                    ucUploadStudents.DeleteAndReplaceWarning = false;
+                    pnlUpload.Style["display"] = "none";
+                    pnlUploadCPLDoc.Style["display"] = "none";
+                    rbCloseUpload.Visible = false;
+                    if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
+                    {
+                        rsPotential.Checked = true;
+                    }
+                    else
+                    {
+                        rsPotential.Checked = false;
+                        Session["PotentialStudent"] = 0;
+                    }
+                    RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+                    RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
                 }
-                else
-                {
-                    rsPotential.Checked = false;
-                    Session["PotentialStudent"] = 0;
-                }
-                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
-                RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
+    
             }
-        }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "StudentList Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
 
+        }
         private static string EncryptVetID_SI(string veteranID)
         {
             string cipherVetID = "";
@@ -128,6 +137,10 @@ namespace ems_app.modules.military
                 ClearGridFilters();
                 ResetFilters();
             }
+			if (e.CommandName == "Refresh")
+            {
+                rgStudents.Rebind();
+            }						   
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -199,7 +212,7 @@ namespace ems_app.modules.military
 
             }
         }
-        
+               
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             // Get the selected items from the grid
@@ -565,7 +578,7 @@ namespace ems_app.modules.military
                                                             }
                                                         }
                                                         //save Education pages
-                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        if(veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
                                                         {
                                                             using (Stream stream = uploadedFile.InputStream)
                                                             {
@@ -574,7 +587,7 @@ namespace ems_app.modules.military
 
                                                                 pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
                                                                 outStream = pdf.OutputStream;
-                                                                fileByes = new byte[outStream.Length];
+                                                            fileByes = new byte[outStream.Length];
 
                                                                 string fileName;
                                                                 fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
@@ -667,7 +680,7 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $"<br/><br/>  <strong> {JstNoticeCount.ToString()} JST files had an alert.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithNotices)}";
                         }
-
+                            
                     }
 
                     if (JstErrorCount > 0)

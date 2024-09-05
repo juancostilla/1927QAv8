@@ -1,20 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Mail;
 using System.Net;
-using System.Web;
 using ems_app.Controllers;
 using System.Data.SqlClient;
 using System.Text;
 using System.Data;
 using System.IO;
 using System.Security.Cryptography;
-using ems_app.modules.settings;
 using System.Configuration;
-using DocumentFormat.OpenXml.Vml.Spreadsheet;
-using Telerik.Web.UI.com.hisoftware.api2;
-using ems_app.modules.popups;
 
 
 namespace ems_app
