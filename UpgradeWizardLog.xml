@@ -4424,6 +4424,9 @@
   <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Audit.aspx" />
   <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Audit.aspx" />
   <event action="Analyze" type="Success" name="Audit.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Audit.aspx" />
+  <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\BatchJstDownload.aspx" />
+  <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\BatchJstDownload.aspx" />
+  <event action="Analyze" type="Success" name="BatchJstDownload.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\BatchJstDownload.aspx" />
   <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Campaign.aspx" />
   <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Campaign.aspx" />
   <event action="Analyze" type="Success" name="Campaign.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Campaign.aspx" />
@@ -4553,6 +4556,9 @@
   <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\VeteranArticulations.aspx" />
   <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\VeteranArticulations.aspx" />
   <event action="Analyze" type="Success" name="VeteranArticulations.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\VeteranArticulations.aspx" />
+  <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\ViewDocument.aspx" />
+  <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\ViewDocument.aspx" />
+  <event action="Analyze" type="Success" name="ViewDocument.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\ViewDocument.aspx" />
   <event action="Analyze" type="Success" name="Register Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Welcome.aspx" />
   <event action="Analyze" type="Success" name="Assembly Directives" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Welcome.aspx" />
   <event action="Analyze" type="Success" name="Welcome.aspx" path="D:\Documents\T &amp; L Consulting\Clients\ITPI\Visual Studio\Projects\MAPv2\ems-app\modules\popups\Welcome.aspx" />

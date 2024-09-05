@@ -1,30 +1,18 @@
-﻿using ems_app.Controllers;
-using ems_app.modules.military;
-using ems_app.modules.popups;
-using ems_app.modules.users;
-using Microsoft.VisualBasic.FileIO;
+﻿using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
-using System.Data.Common;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Mail;
-using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Windows.Interop;
-using Telerik.Pdf;
 using Telerik.Web.UI;
-using Telerik.Web.UI.com.hisoftware.api2;
-using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 namespace ems_app.modules.settings
 {
