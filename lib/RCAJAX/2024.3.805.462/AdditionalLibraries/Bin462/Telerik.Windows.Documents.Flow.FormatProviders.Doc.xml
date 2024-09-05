@@ -6330,11 +6330,11 @@
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.SeekToDirectoryEntry(System.UInt32)">
             <summary>
             Seeks to the start sector of the directory entry of the given sid
-            </summary>        
+            </summary>
         </member>
-        <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetDirectoryEntry(System.String)">
+        <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetDirectoryEntry(System.String,System.Boolean)">
             <summary>
-            Returns the directory entry with the given name/path 
+            Returns the directory entry with the given name/path
             </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetDirectoryEntry(System.UInt32)">
@@ -6355,32 +6355,32 @@
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetNamesOfAllEntries">
             <summary>
             Returns all entry names contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetPathsOfAllEntries">
             <summary>
             Returns all entry paths contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetNamesOfAllStreamEntries">
             <summary>
             Returns all stream entry names contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetPathsOfAllStreamEntries">
             <summary>
             Returns all stream entry paths contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetAllEntries">
             <summary>
             Returns all _entries contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="M:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.DirectoryTree.GetAllStreamEntries">
             <summary>
             Returns all stream _entries contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="T:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.Fat">
             <summary>
@@ -6928,22 +6928,22 @@
         <member name="P:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.StructuredStorageReader.FullNameOfAllEntries">
             <summary>
             Collection of all entry names contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="P:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.StructuredStorageReader.FullNameOfAllStreamEntries">
             <summary>
             Collection of all stream entry names contained in a compound file
-            </summary>        
+            </summary>
         </member>
         <member name="P:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.StructuredStorageReader.AllEntries">
             <summary>
             Collection of all _entries contained in a compound file
-            </summary> 
+            </summary>
         </member>
         <member name="P:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.StructuredStorageReader.AllStreamEntries">
-            <summary> 
+            <summary>
             Collection of all stream _entries contained in a compound file
-            </summary> 
+            </summary>
         </member>
         <member name="P:DIaLOGIKa.b2xtranslator.StructuredStorage.Reader.StructuredStorageReader.RootDirectoryEntry">
             <summary>
@@ -8852,15 +8852,15 @@
         </member>
         <member name="F:DIaLOGIKa.b2xtranslator.DocFileFormat.PictureDescriptor.MetafilePicture.yExt">
             <summary>
-            Specifies the size of the metafile picture for all modes except the MM_ISOTROPIC and MM_ANISOTROPIC modes.<br/> 
+            Specifies the size of the metafile picture for all modes except the MM_ISOTROPIC and MM_ANISOTROPIC modes.<br/>
             The y-extent specifies the height of the rectangle within which the picture is drawn.<br/>
             The coordinates are in units that correspond to the mapping mode. <br/>
-            For MM_ISOTROPIC and MM_ANISOTROPIC modes, which can be scaled, the xExt and yExt members 
+            For MM_ISOTROPIC and MM_ANISOTROPIC modes, which can be scaled, the xExt and yExt members
             contain an optional suggested size in MM_HIMETRIC units.<br/>
             For MM_ANISOTROPIC pictures, xExt and yExt can be zero when no suggested size is supplied.<br/>
             For MM_ISOTROPIC pictures, an aspect ratio must be supplied even when no suggested size is given.<br/>
             (If a suggested size is given, the aspect ratio is implied by the size.)<br/>
-            To give an aspect ratio without implying a suggested size, set xExt and yExt to negative values 
+            To give an aspect ratio without implying a suggested size, set xExt and yExt to negative values
             whose ratio is the appropriate aspect ratio.<br/>
             The magnitude of the negative xExt and yExt values is ignored; only the ratio is used.
             </summary>
