@@ -59,11 +59,9 @@ namespace ems_app.modules.military
                     rbCloseUpload.Visible = false;
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
-                        rsPotential.Checked = true;
                     }
                     else
-                    {
-                        rsPotential.Checked = false;
+                    {                     
                         Session["PotentialStudent"] = 0;
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
