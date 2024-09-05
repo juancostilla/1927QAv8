@@ -32,7 +32,8 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
-                LoadUIConfig(System.Convert.ToInt32(Session["CollegeID"]));
+                hfCollegeID.Value = CollegeID.ToString();
+                LoadUIConfig(CollegeID);
                 CollegeName.InnerText = Session["College"].ToString();
             }
         }
@@ -316,6 +317,19 @@ namespace ems_app.UserControls
             if (File.Exists(filePath))
             {
                 File.Delete(filePath);
+            }
+        }
+
+        protected void rgLinks_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                ImageButton btnDelete = (ImageButton)item["DeleteColumn"].Controls[0];
+                if (item["Default"].Text == "True")
+                {
+                    btnDelete.Visible = false;
+                }
             }
         }
     }
