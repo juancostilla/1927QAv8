@@ -41,6 +41,23 @@
             </summary>
             <value>The precision level.</value>
         </member>
+        <member name="E:Telerik.Windows.Documents.Flow.FormatProviders.Pdf.Export.PdfExportSettings.DocumentUnhandledException">
+            <summary>
+            Occurs when unhandled exception is thrown during document import.
+            </summary>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.FormatProviders.Pdf.Export.PdfExportSettings.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#CanRaiseEvent">
+            <summary>
+            Determines whether the object can raise an exception event.
+            </summary>
+            <returns>True if the object can raise an exception event; otherwise, false.</returns>
+        </member>
+        <member name="M:Telerik.Windows.Documents.Flow.FormatProviders.Pdf.Export.PdfExportSettings.Telerik#Windows#Documents#Fixed#FormatProviders#Pdf#ExceptionHandling#IOnExceptionEventRaiser#RaiseEvent(Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs)">
+            <summary>
+            Raises the <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> event.
+            </summary>
+            <param name="args">The <see cref="T:Telerik.Windows.Documents.Fixed.Model.DocumentUnhandledExceptionEventArgs"/> containing the event data.</param>
+        </member>
         <member name="T:Telerik.Windows.Documents.Flow.FormatProviders.Pdf.PdfFormatProvider">
             <summary>
             Represents PDF format provider.
