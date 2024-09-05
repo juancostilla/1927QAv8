@@ -360,3 +360,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/ems-app/Common/images/college-logos/AllanHancockCollegelogo.png
+/ems-app/Common/images/college-logos/NORCO COLLEGE Logo.gif
