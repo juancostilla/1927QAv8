@@ -71,7 +71,7 @@
                     <asp:SqlDataSource runat="server" ID="sqlCriteria" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteria" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
                         <SelectParameters>
                             <asp:ControlParameter Name="OutlineIDs" ControlID="rcbCourses" PropertyName="SelectedValue" Type="String" ConvertEmptyStringToNull="true" />
-                            <asp:Parameter Name="CollegeID" DbType="Int32" />
+                            <asp:SessionParameter Name="CollegeID" DbType="Int32" />
                             <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
