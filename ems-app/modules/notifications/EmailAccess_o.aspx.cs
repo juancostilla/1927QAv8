@@ -1,20 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 using System.Web.Security;
 using System.Security.Cryptography;
 using System.Data.SqlClient;
 using System.Configuration;
 using System.Data;
-using System.Security.Policy;
-using ems_app.Common.infrastructure;
-using ems_app.modules.popups;
 using System.IO;
 using System.Text;
-using Telerik.Web.UI.com.hisoftware.api2;
 
 namespace ems_app.modules.notifications
 {

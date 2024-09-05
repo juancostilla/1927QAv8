@@ -75,11 +75,6 @@
             <param name="minimum"></param>
             <param name="maximum"></param>
         </member>
-        <member name="M:Telerik.Web.Device.Detection.ScreenRange.ContainsValue(System.Int32)">
-            <summary>
-            Determines if the provided value is inside the range
-            </summary>
-        </member>
         <member name="P:Telerik.Web.Device.Detection.ScreenRange.Minimum">
             <summary>
             Minimum value of the range
@@ -95,6 +90,11 @@
             <remarks>
             The values should considered as CSS pixels not as a standard ones
             </remarks>
+        </member>
+        <member name="M:Telerik.Web.Device.Detection.ScreenRange.ContainsValue(System.Int32)">
+            <summary>
+            Determines if the provided value is inside the range
+            </summary>
         </member>
         <member name="T:Telerik.Web.Device.Detection.ScreenRanges">
             <summary>
