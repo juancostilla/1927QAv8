@@ -28,9 +28,6 @@ namespace ems_app.modules.security
                     rchkWelcome.Checked = p.Welcome;
                     hfUserID.Value = p.UserID.ToString();
                     hfCryptPwd.Value = p.Password;
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1";
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
                 }
                 hfOnBoarding.Value = Session["OnBOarding"].ToString();
             }
@@ -69,16 +66,10 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            var updUser = norco_db.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+            var updUser = norco_db.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"]);
             Session["OnBoarding"] = rchkWelcome.Checked;
             lblUserMessage.CssClass = "alert-success";
             lblUserMessage.Text = Resources.Messages.UserUpdated;
-        }
-
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
-        {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
         }
     }
 }

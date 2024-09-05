@@ -1172,8 +1172,6 @@
     <Parameter Name="Welcome" Parameter="welcome" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="SuperUser" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="AuthProvider" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.GetUserFavoriteState" Method="GetUserFavoriteState" IsComposable="true">
@@ -1284,8 +1282,6 @@
       <Column Name="Welcome" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="SuperUser" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.GetLeadIDByCampaign" Method="GetLeadIDByCampaign" IsComposable="true">
@@ -1395,8 +1391,6 @@
     <Parameter Name="Welcome" Parameter="welcome" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="SuperUser" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="AuthProvider" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.GetLeadInformation" Method="GetLeadInformation">

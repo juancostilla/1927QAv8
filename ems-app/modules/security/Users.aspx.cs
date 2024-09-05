@@ -110,9 +110,6 @@ namespace ems_app.modules.security
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                         sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                     }
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1"; 
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
                 }
                 pnlUserSubjects.Visible = false;
                 if (isFaculty)
@@ -149,9 +146,8 @@ namespace ems_app.modules.security
             {
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
 
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                 if (updUser == 0)
-
                 {
                     SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
@@ -238,7 +234,7 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked);
                     if (insertUser > 0)
                     {
                         sendCredentialsEmail("User Credentials");
@@ -284,8 +280,6 @@ namespace ems_app.modules.security
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
-            rchkTwoFactorAuthentication.Checked = false;
-            divTwoFactorAuthentication.Visible = false;
         }
 
         private string autoGeneratePassword()
@@ -489,12 +483,6 @@ namespace ems_app.modules.security
             {
                 rgUsers.Rebind();
             }
-        }
-
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
-        {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
         }
     }
 }
