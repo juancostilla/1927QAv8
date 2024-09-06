@@ -216,6 +216,7 @@ namespace ems_app.modules.settings
                     }
                 }
             }
+            rgWorkflow.Rebind();
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
