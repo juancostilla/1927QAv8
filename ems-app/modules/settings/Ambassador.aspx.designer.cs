@@ -124,6 +124,7 @@ namespace ems_app.modules.settings
 
         /// <summary>
         /// Control lblEmailError.
+
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
@@ -420,9 +421,10 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
 
         /// <summary>
-        /// Control lblErrorPrimaryContactEmail.
+        /// lblErrorPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
+
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
