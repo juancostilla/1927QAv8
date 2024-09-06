@@ -96,16 +96,19 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManager;
 
         /// <summary>
+
         /// Control lblEmailError.
+
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblEmailError;
 
         /// <summary>
         /// iconMAPAmbassador control.
+
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -114,7 +117,9 @@ namespace ems_app.modules.settings
         protected global::System.Web.UI.WebControls.Label iconMAPAmbassador;
 
         /// <summary>
+
         /// rttMAPAMbassador control.
+
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -123,7 +128,9 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadToolTip rttMAPAMbassador;
 
         /// <summary>
+
         /// rtbLeadManagerEmail control.
+
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -414,6 +421,17 @@ namespace ems_app.modules.settings
         /// rtbPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
+
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
+
+        /// <summary>
+        /// lblErrorPrimaryContactEmail control.
+        /// </summary>
+        /// <remarks>
+
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
