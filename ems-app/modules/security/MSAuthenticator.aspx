@@ -36,7 +36,7 @@
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="container" style="width: 70%; margin: 0 auto;">
                 <div class="jumbotron">
-                    <div class="col-6">
+                    <div class="col-6" style="color:#fff !important;">
                         <h2 class="text-center">Two-Factor Authentication</h2>
                         <hr />
                         <div class="row">
@@ -85,7 +85,7 @@
                         </div>
                         <div class="clearfix"></div>
                         <div class="col-md-12" style="margin-top: 2%">
-                            <label for="txtTotp">Authenticator Code:</label>
+                            <label for="txtTotp" style="color:#fff !important;">Authenticator Code:</label>
                             <asp:TextBox ID="txtTotp" runat="server"></asp:TextBox>
                             <asp:Button ID="btnLogin" runat="server" Text="Login" OnClick="btnLogin_Click" />
                         </div>
