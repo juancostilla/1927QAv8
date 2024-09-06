@@ -149,6 +149,80 @@ namespace ems_app.modules.settings
         }
 
 
+            string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(selectQuery, conn))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dataTable = new DataTable();
+                    adapter.Fill(dataTable);
+
+                    RadGrid2.DataSource = dataTable;
+                }
+            }
+        }
+        protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                if (item.DataItem != null)
+                {
+                    string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
+                    Image imgStatus = (Image)item.FindControl("imgStatus");
+                    if (isSentValue == "True")
+                    {
+                        //item.BackColor = System.Drawing.Color.LightGreen;
+                        imgStatus.ImageUrl = "~/Common/images/approve.png";
+                        imgStatus.AlternateText = "Sent"; 
+                    }
+                    else if (isSentValue == "False")
+                    {
+                        //item.BackColor = System.Drawing.Color.IndianRed;
+                        imgStatus.ImageUrl = "~/Common/images/deny.png"; 
+                        imgStatus.AlternateText = "Not Sent"; 
+                    }
+                }
+            }
+        }
+
+        protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
+        {
+            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+            // Find the parent GridDataItem
+            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+            // Retrieve the specific approval stage
+            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+            // get bypass stage checked status for the specific approval stage
+            bool isChecked = (bool)bypassCheckbox.Checked;
+            // update approval stage's bypass stage
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+            }
+            rgWorkflow.Rebind();
+        }
+
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             if (sender is RadTextBox)
