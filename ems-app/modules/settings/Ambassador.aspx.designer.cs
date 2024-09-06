@@ -411,9 +411,14 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
 
         /// <summary>
-        /// rtbAcademicSenatePresident control.
+        /// lblErrorPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
+
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorPrimaryContactEmail;
 
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
