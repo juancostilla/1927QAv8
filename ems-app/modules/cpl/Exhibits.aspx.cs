@@ -377,13 +377,24 @@ namespace ems_app.modules.cpl
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
-                        rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
-                        rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
+
+                        if (row["TeamRevd"].ToString() != "")
+                        {
+                            rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
+                        }
+                        
+                        
+                        if (row["StartDate"].ToString() != "")
+                        {
+                            rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
+                        }
+                        
                         if (row["EndDate"].ToString() != "")
                         {
                             rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
                         }
+
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();

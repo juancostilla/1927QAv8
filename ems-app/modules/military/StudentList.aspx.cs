@@ -61,7 +61,7 @@ namespace ems_app.modules.military
                     {
                     }
                     else
-                    {                     
+                    {
                         Session["PotentialStudent"] = 0;
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
@@ -210,7 +210,7 @@ namespace ems_app.modules.military
 
             }
         }
-                
+               
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             // Get the selected items from the grid
@@ -259,7 +259,7 @@ namespace ems_app.modules.military
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
         {
             GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "Email"  || e.SortExpression == "DocUpload" || e.SortExpression == "EdPlan" || e.SortExpression == "Analysis" || e.SortExpression == "Counselor" || e.SortExpression == "Student" || e.SortExpression == "Transcribed" || e.SortExpression == "CreatedOn"  )
+            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits")
             {
                 e.Canceled = true;
                 GridSortExpression expression = new GridSortExpression();
@@ -1643,6 +1643,21 @@ namespace ems_app.modules.military
                 rgStudents.AllowMultiRowSelection = true;
                 rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
             }
+            if (Session["RoleName"].ToString() != "Ambassador")
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = false;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = false;
+            }
+            else
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = true;
+                rgStudents.AllowMultiRowSelection = true;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
+            }
 
             foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
             {
@@ -1820,11 +1835,14 @@ namespace ems_app.modules.military
 
         protected void rbRefresh_Click(object sender, EventArgs e)
         {
-             ResetFilters();
+            RadButton button = sender as RadButton;
+            string commandArgument = button.CommandArgument;
+            ResetFilters();
         }
 
         public void ResetFilters()
         {
+
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
