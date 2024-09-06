@@ -183,6 +183,42 @@ namespace ems_app.modules.settings
                 }
             }
         }
+
+        protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
+        {
+            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+            // Find the parent GridDataItem
+            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+            // Retrieve the specific approval stage
+            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+            // get bypass stage checked status for the specific approval stage
+            bool isChecked = (bool)bypassCheckbox.Checked;
+            // update approval stage's bypass stage
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+            }
+            rgWorkflow.Rebind();
+        }
+
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             if (ValidateEmail())
