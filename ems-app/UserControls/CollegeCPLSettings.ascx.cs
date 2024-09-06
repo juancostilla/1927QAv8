@@ -289,6 +289,8 @@ namespace ems_app.UserControls
         protected void btnSave_Click(object sender, EventArgs e)
         {
             UpdateUIConfig();
+            rgLinks.Rebind();
+            rptContacts.DataBind();
         }
 
         private string GetRelativePath(string absolutePath)
