@@ -36,7 +36,7 @@
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="container" style="width: 70%; margin: 0 auto;">
                 <div class="jumbotron">
-                    <div class="col-6">
+                    <div class="col-6" style="color:#fff !important;">
                         <h2 class="text-center">Two-Factor Authentication</h2>
                         <hr />
                         <div class="row">
