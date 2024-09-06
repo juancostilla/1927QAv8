@@ -234,6 +234,29 @@
                                         Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
                                         Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
                                 </div>
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSecurityStatement" Width="100%" CssClass="mb-2">
+                                    <Items>
+                                        <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                                            <HeaderTemplate>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                        Security Statement
+                                                    </div>
+                                                    <div class="col-1">
+                                                        <a class="rpExpandable">
+                                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </HeaderTemplate>
+                                            <ContentTemplate>
+                                                <div style="padding: 10px;">
+                                                    <p style="text-align: left;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
+                                                </div>
+                                            </ContentTemplate>
+                                        </telerik:RadPanelItem>
+                                    </Items>
+                                </telerik:RadPanelBar>
                                 <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="My Notifications" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
