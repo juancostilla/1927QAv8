@@ -447,7 +447,7 @@
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
                             <ClientSettings>
-                                <Selecting AllowRowSelect="True" />
+                                <Selecting AllowRowSelect="False" />
                             </ClientSettings>
                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlWorkflow" DataKeyNames="id" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                 <NoRecordsTemplate>
@@ -480,7 +480,7 @@
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn DataField="BypassStage" DataType="System.Boolean" HeaderText="Bypass Stage" UniqueName="BypassStage" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="workflow-bypassstage">
                                         <ItemTemplate>
-                                            <asp:CheckBox runat="server" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" />
+                                            <asp:CheckBox runat="server" AutoPostBack="true" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" OnCheckedChanged="cbBypass_OnCheckChanged"/>
                                         </ItemTemplate>
                                         <EditItemTemplate>
                                             <asp:CheckBox runat="server" ID="CheckBox2" />
