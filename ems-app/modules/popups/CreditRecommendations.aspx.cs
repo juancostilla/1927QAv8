@@ -24,7 +24,7 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
-                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
+                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
@@ -33,13 +33,13 @@ namespace ems_app.modules.popups
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
                 // Added on 03-13-23 to check for null value (coming from student intake where value will always be a single cr)
-
+                Session["CreditRecommendationsCount"] = 1;
                 if (Session["CreditRecommendationsCount"] != null)  // not set when coming from SI
 
                 {
                     if ((int)Session["CreditRecommendationsCount"] > 1)
                     {
-                        rlSelectedCRiteria.Text = $"Credit Recommendations : {Session["SelectedCriteriaText"].ToString().Replace("|", Session["SelectedConditionText"].ToString())}";
+                        rlSelectedCRiteria.Text = $"Credit Recommendations : {Session["SelectedCriteriaText"].ToString()}";
                     }
                     else
                     {
@@ -106,7 +106,7 @@ namespace ems_app.modules.popups
             pnlCriteriaPackage.Visible = false;
             string criteria = hfSelectedCriteria.Value;
             var values = !string.IsNullOrEmpty(criteria)
-                ? criteria.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).Select(v => v.Trim()).ToList()
+                ? criteria.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(v => v.Trim()).ToList()
                 : new List<string>();
             if (values.Count > 0)
             {
@@ -290,7 +290,7 @@ namespace ems_app.modules.popups
                         {
                             selectedCondition = Session["SelectedConditionText"].ToString();
                         }
-                        NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString().Replace("|", $" {selectedCondition} "), auto_adopt, total_courses);
+                        NotifyPopup("CriteriaPackage", Convert.ToInt32(Session["UserStageID"]), Session["UserName"].ToString(), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), 1000, 700, package_id, Session["SelectedCourseText"].ToString(), Session["SelectedCriteria"].ToString(), auto_adopt, total_courses);
                         if (package_id != 0)
                         {
                             AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
