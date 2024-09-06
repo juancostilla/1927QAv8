@@ -57,6 +57,35 @@
                         <div class="form-group">
                             <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self Guided Training tool" ToolTip="When this option is checked, MAP will automatically show Self Guided Training tool"></telerik:RadCheckBox>
                         </div>
+                        <div style="display:none;">
+                            <div class="form-group">
+                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip="" ></telerik:RadCheckBox>
+                            </div>
+                            <div id="divTwoFactorAuthentication" runat="server">
+                                <div class="form-group">
+                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
+                                    <Items>
+                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
+                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
+                                    </Items>
+                                </telerik:RadRadioButtonList>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
+                        </div>
+                        <div id="divTwoFactorAuthentication" runat="server">
+                            <div class="form-group">
+                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
+                                    <Items>
+                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
+                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
+                                    </Items>
+                                </telerik:RadRadioButtonList>
+                            </div>
+                        </div>
                         <div class="form-group">
                             <asp:Label ID="lblUserMessage" runat="server" />
                         </div>
