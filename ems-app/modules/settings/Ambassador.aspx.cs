@@ -208,6 +208,7 @@ namespace ems_app.modules.settings
                     try
                     {
                         connection.Open();
+                        cmd.ExecuteNonQuery();
                     }
                     catch (Exception ex)
                     {
