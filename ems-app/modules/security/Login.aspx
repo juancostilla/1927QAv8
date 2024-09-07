@@ -39,10 +39,7 @@
         .RadPanelBar_Material, .RadPanelBar .rpLast .rpRootLink, .RadPanelBar .rpLast .rpHeaderTemplate {
             background-color: transparent !important;
             border: none !important;
-            color: #ffffff !important;
-        }
-        .RadPanelBar_Material .rpSelected .rpExpandHandle {
-            color: #ffffff !important;
+            color: #244d95 !important;
         }
     </style>
 </head>
@@ -55,7 +52,9 @@
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
-                    <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    <a href="https://map.rccd.edu/">
+                       <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    </a>
                 </div>
                 <div class="map">
                     <div class="login-app-site-description" style="display: none;">
@@ -169,47 +168,53 @@
                             <h2>Request an account</h2>
                         </div>
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">College </label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
-                            <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
-                                <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
-                            </asp:DropDownList>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator7" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
+                            <h6>Note: Employment with a California Community <br /> College is required</h6>
                         </div>
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">First Name </label>
+                            <label class="d-flex justify-content-start" style="margin-top: 10px;">*First Name </label>
                             <asp:TextBox ID="rtFirstName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Last Name </label>
+                            <label class="d-flex justify-content-start">*Last Name </label>
                             <asp:TextBox ID="rtLastName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
+                         <div class="col-md-12">
+                            <label class="d-flex justify-content-start">*Institutional email </label>
+                            <asp:TextBox ID="rbtInstEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
+                            <asp:RequiredFieldValidator ID="RequiredFieldValidator8" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
+                            <asp:RegularExpressionValidator ID="RegularExpressionValidator3" runat="server" ControlToValidate="rbtInstEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
+                        </div>
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Email </label>
+                            <label class="d-flex justify-content-start">*Verify email address</label>
                             <asp:TextBox ID="rtbEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                             <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Password </label>
-                            <asp:TextBox ID="rtPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator5" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:RegularExpressionValidator ID="RequiredValidator77" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Password needs to be at least 5 characters." ValidationExpression='^[\s]*[\x21-\x7E][\x20-\x7E]{3,}[\x21-\x7E][\s]*$' ValidationGroup="UserData" CssClass="validators" />
+                            <label class="d-flex justify-content-start" style="margin-top: 10px;">*College </label>
+                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
+                            <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
+                                <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
+
                         <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Confirm Password </label>
-                            <asp:TextBox ID="rtConfirmPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="rtConfirmPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:CompareValidator ID="CompareValidator1" runat="server" ControlToValidate="rtPassword" ControlToCompare="rtConfirmPassword" Operator="Equal" ErrorMessage="* Confirm password must match" ValidationGroup="UserData" CssClass="validators"></asp:CompareValidator>
+                            <label class="d-flex justify-content-start" style="margin-top: 10px;">College Afiliation</label>
+                            <asp:SqlDataSource ID="sqlCollegeAffiliation" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from CollegeAffiliation order by description "></asp:SqlDataSource>
+                            <asp:DropDownList ID="ddCollegeAfiliation" runat="server" Width="100%" DataSourceID="sqlCollegeAffiliation" DataTextField="description" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="Select a College Afiliation" Value=""></asp:ListItem>
+                            </asp:DropDownList>
                         </div>
+
                         <div class="col-md-12">
                             <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
                         </div>
                         <div class="col-md-12 text-center">
-                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Request New  User" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
-                            <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" OnClick="btnCancelUser_Click" />
+                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
+                            <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="Cancel" OnClick="btnCancelUser_Click" />
                         </div>
 
                     </div>
@@ -225,38 +230,9 @@
                             <h3 style="display: none;">
                                 <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
                             <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
-                            <div style="width: 590px; margin: 0 auto;">    
-                                <div class="d-flex flex-column">
-                                    <p>The MAP Initiative is made possible by:<br />
-                                        California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
-                                        <a href="https://a58.asmdc.org/" target="_blank">Assemblymember Sabrina Cervantes</a>, District 58, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
-                                        U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
-                                        Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
-                                        Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
-                                </div>
-                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSecurityStatement" Width="100%" CssClass="mb-2">
-                                    <Items>
-                                        <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
-                                            <HeaderTemplate>
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
-                                                        Security Statement
-                                                    </div>
-                                                    <div class="col-1">
-                                                        <a class="rpExpandable">
-                                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            </HeaderTemplate>
-                                            <ContentTemplate>
-                                                <div style="padding: 10px;">
-                                                    <p style="text-align: left;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
-                                                </div>
-                                            </ContentTemplate>
-                                        </telerik:RadPanelItem>
-                                    </Items>
-                                </telerik:RadPanelBar>
+                            <div style="width: 490px; margin: 0 auto;">
+                                <p>Funding is provided by: <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes,</a> District 60, and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a> and 2023 Federal Omnibus Community Project Sponsored by U.S. Representative Ken Calvert, 41st District, Chairman of the Defense Appropriations Subcommittee.</p>
+                                <br />
                                 <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="My Notifications" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
