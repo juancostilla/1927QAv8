@@ -238,6 +238,7 @@ namespace ems_app.modules.security
                 }
                 else
                 {
+                    //Check for empty string or null values
                     var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
                                             ? 0  
                                             : Convert.ToInt32(rblAutProvider.SelectedValue);
