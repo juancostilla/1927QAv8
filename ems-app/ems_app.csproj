@@ -375,6 +375,7 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\popups\NotifyEmailNotif.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="Reports\images\check-icon-black.png" />
@@ -4843,6 +4844,13 @@
     <Compile Include="modules\popups\Notify.aspx.designer.cs">
       <DependentUpon>Notify.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\NotifyEmailNotif.aspx.cs">
+      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\NotifyEmailNotif.aspx.designer.cs">
+      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Onboarding.aspx.cs">
       <DependentUpon>Onboarding.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6830,7 +6838,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

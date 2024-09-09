@@ -15,6 +15,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Web.DynamicData;
 using System.Web.Security;
+using System.Windows;
 
 
 
@@ -730,9 +731,30 @@ namespace ems_app.modules.notifications
         public void NotifyPopup(string action, string user_stage_id, string user_name, string user_id, string college_id, int width, int height)
         {
             //var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, rtbNotes.Text);
-            var url = String.Format("/modules/popups/Notify.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}", action, user_stage_id, user_name, user_id, college_id, "");
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, width, height));
+            var url = String.Format("/modules/popups/NotifyEmailNotif.aspx?Action={0}&UserStageID={1}&UserName={2}&UserID={3}&CollegeID={4}&Notes={5}&Criteria={6}&MessageID={7}", action, user_stage_id, user_name, user_id, college_id, "", txtACriteria.Value, DecryptDB(Request["MessageID"]));
+            //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, width, height));
 
+            double screenWidth = SystemParameters.PrimaryScreenWidth;
+            double screenHeight = SystemParameters.PrimaryScreenHeight;
+
+            RadWindow radWindow = GlobalUtil.CreateRadWindow(url, true, false, false, Convert.ToInt32(screenWidth*0.99), Convert.ToInt32(screenHeight));
+
+            if (action == "MoveForward")
+            {
+                radWindow.Title = "Approve and notify";
+            }
+            else if (action == "Denied")
+            {
+                radWindow.Title = "Deny and notify";
+            }
+
+            radWindow.NavigateUrl = url;
+            radWindow.VisibleOnPageLoad = true;
+            radWindow.Modal = false;
+            radWindow.VisibleStatusbar = false;
+            //radWindow.InitialBehaviors = WindowBehaviors.Maximize;
+            radWindow.Behaviors = WindowBehaviors.Close | WindowBehaviors.Resize;
+            RadWindowManager1.Windows.Add(radWindow);
         }
         public void ConfirmDeny(string articulation_list, int width, int height)
         {
