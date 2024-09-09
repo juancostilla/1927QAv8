@@ -1193,7 +1193,65 @@ namespace ems_app
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulations, college_id, selectedStages, district_initiators, iedrc_initiators, district_faculty, iedrc_faculty, district_articulation, iedrc_articulation, isDenial);
 			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
 		}
-	}
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.UpdateUserTwoFactorStatus")]
+        public int UpdateUserTwoFactorStatus([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Enabled", DbType = "Bit")] bool enabled, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "SecretKey", DbType = "NVarChar(100)")] string secretKey, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "ActivationDate", DbType = "DateTime")] System.DateTime activationDate, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "AuthProvider", DbType = "Int")] int authProvider)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, enabled, secretKey, activationDate, authProvider);
+            return ((int)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.GenerateBackupCodes")]
+        public ISingleResult<GenerateBackupCodesResult> GenerateBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "BackupCodes", DbType = "NVarChar(500)")] string backupCodes)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCodes);
+            return ((ISingleResult<GenerateBackupCodesResult>)(result.ReturnValue));
+        }
+        public partial class GenerateBackupCodesResult
+        {
+            public string Result { get; set; }
+        }
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.GetBackupCodes")]
+        public string GetBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
+            return ((string)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.ValidateAndUseBackupCode")]
+        public bool ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "BackupCode", DbType = "NVarChar(10)")] string backupCode)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
+            return ((bool)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.InitiateAccountRecovery")]
+        public string InitiateAccountRecovery([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
+            return ((string)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.ValidateRecoveryToken")]
+        public bool ValidateRecoveryToken([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "RecoveryToken", DbType = "NVarChar(50)")] string recoveryToken)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, recoveryToken);
+            return ((bool)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.DisableTwoFactorAuthentication")]
+        public int DisableTwoFactorAuthentication([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
+            return ((int)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.Insert2FAActivityLog")]
+        public int Insert2FAActivityLog([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Activity", DbType = "NVarChar(100)")] string activity, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Details", DbType = "NVarChar(MAX)")] string details, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Timestamp", DbType = "DateTime")] System.DateTime timestamp)
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, activity, details, timestamp);
+            return ((int)(result.ReturnValue));
+        }
+    }
 	
 	[global::System.Data.Linq.Mapping.TableAttribute(Name="dbo.AceCourseCatalog")]
 	public partial class AceCourseCatalog
@@ -8628,6 +8686,12 @@ namespace ems_app
         private System.Nullable<bool> _TwoFactorAuthentication;
         private System.Nullable<int> _AuthProvider;
 
+        private System.Nullable<System.DateTime> _TwoFactorActivationDate;
+        private string _TwoFactorSecretKey;
+        private string _BackupCodes;
+        private string _RecoveryToken;
+        private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
+
         public GetUserDataByUserNameResult()
 		{
 		}
@@ -9094,6 +9158,7 @@ namespace ems_app
                 }
             }
         }
+
         [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_AuthProvider", DbType = "Int")]
         public System.Nullable<int> AuthProvider
         {
@@ -9109,6 +9174,84 @@ namespace ems_app
                 }
             }
         }
+
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorActivationDate", DbType = "DateTime")]
+        public System.Nullable<System.DateTime> TwoFactorActivationDate
+        {
+            get
+            {
+                return this._TwoFactorActivationDate;
+            }
+            set
+            {
+                if ((this._TwoFactorActivationDate != value))
+                {
+                    this._TwoFactorActivationDate = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorSecretKey", DbType = "VarChar(50)")]
+        public string TwoFactorSecretKey
+        {
+            get
+            {
+                return this._TwoFactorSecretKey;
+            }
+            set
+            {
+                if ((this._TwoFactorSecretKey != value))
+                {
+                    this._TwoFactorSecretKey = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_BackupCodes", DbType = "VarChar(50)")]
+        public string BackupCodes
+        {
+            get
+            {
+                return this._BackupCodes;
+            }
+            set
+            {
+                if ((this._BackupCodes != value))
+                {
+                    this._BackupCodes = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_RecoveryToken", DbType = "VarChar(50)")]
+        public string RecoveryToken
+        {
+            get
+            {
+                return this._RecoveryToken;
+            }
+            set
+            {
+                if ((this._RecoveryToken != value))
+                {
+                    this._RecoveryToken = value;
+                }
+            }
+        }
+
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_RecoveryTokenExpiration", DbType = "DateTime")]
+        public System.Nullable<System.DateTime> RecoveryTokenExpiration
+        {
+            get
+            {
+                return this._RecoveryTokenExpiration;
+            }
+            set
+            {
+                if ((this._RecoveryTokenExpiration != value))
+                {
+                    this._RecoveryTokenExpiration = value;
+                }
+            }
+        }
+
     }
 	
 	public partial class GetUserDataByIDResult
@@ -9151,6 +9294,13 @@ namespace ems_app
 		private System.Nullable<bool> _DistrictAdministrator;
 		private System.Nullable<bool> _TwoFactorAuthentication;
         private System.Nullable<int> _AuthProvider;
+
+        private System.Nullable<System.DateTime> _TwoFactorActivationDate;
+        private string _TwoFactorSecretKey;
+        private string _BackupCodes;
+		private string _RecoveryToken;
+        private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
+
 
         public GetUserDataByIDResult()
 		{
@@ -9470,6 +9620,82 @@ namespace ems_app
                 if ((this._AuthProvider != value))
                 {
                     this._AuthProvider = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorActivationDate", DbType = "DateTime")]
+        public System.Nullable<System.DateTime> TwoFactorActivationDate
+        {
+            get
+            {
+                return this._TwoFactorActivationDate;
+            }
+            set
+            {
+                if ((this._TwoFactorActivationDate != value))
+                {
+                    this._TwoFactorActivationDate = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorSecretKey", DbType = "VarChar(50)")]
+        public string TwoFactorSecretKey
+        {
+            get
+            {
+                return this._TwoFactorSecretKey;
+            }
+            set
+            {
+                if ((this._TwoFactorSecretKey != value))
+                {
+                    this._TwoFactorSecretKey = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_BackupCodes", DbType = "VarChar(50)")]
+        public string BackupCodes
+        {
+            get
+            {
+                return this._BackupCodes;
+            }
+            set
+            {
+                if ((this._BackupCodes != value))
+                {
+                    this._BackupCodes = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_RecoveryToken", DbType = "VarChar(50)")]
+        public string RecoveryToken
+        {
+            get
+            {
+                return this._RecoveryToken;
+            }
+            set
+            {
+                if ((this._RecoveryToken != value))
+                {
+                    this._RecoveryToken = value;
+                }
+            }
+        }
+
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_RecoveryTokenExpiration", DbType = "DateTime")]
+        public System.Nullable<System.DateTime> RecoveryTokenExpiration
+        {
+            get
+            {
+                return this._RecoveryTokenExpiration;
+            }
+            set
+            {
+                if ((this._RecoveryTokenExpiration != value))
+                {
+                    this._RecoveryTokenExpiration = value;
                 }
             }
         }
@@ -11078,6 +11304,8 @@ namespace ems_app
 				}
 			}
 		}
+
+
 	}
 }
 #pragma warning restore 1591

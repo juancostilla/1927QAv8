@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using Google.Authenticator;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -31,6 +33,35 @@ namespace ems_app.modules.security
                     rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
                     rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1";
                     divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
+
+                    // 2FA Status
+                    bool isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
+                    lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
+                    lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
+
+                    // 2FA Activation Date
+                    if (p.TwoFactorActivationDate.HasValue)
+                    {
+                        lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd HH:mm:ss");
+                    }
+                    else
+                    {
+                        lbl2FAActivationDate.Text = "Not activated";
+                    }
+
+                    // Show/Hide 2FA Management Section
+                    div2FAManagement.Visible = isTwoFactorEnabled;
+
+                    // Mandatory 2FA Message
+                    if (DateTime.Now >= new DateTime(2024, 10, 21) && !isTwoFactorEnabled)
+                    {
+                        lbl2FAMandatory.Text = "Two-Factor Authentication is mandatory. Please set it up to continue using the application.";
+                        lbl2FAMandatory.Visible = true;
+                        btnSetup2FA.Visible = true;
+                    }
+
+                    // Show/Hide Backup Codes section
+                    pnlBackupCodes.Visible = isTwoFactorEnabled;
                 }
                 hfOnBoarding.Value = Session["OnBOarding"].ToString();
             }
@@ -69,6 +100,12 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            if (DateTime.Now >= new DateTime(2024, 10, 21) && !(bool)rchkTwoFactorAuthentication.Checked)
+            {
+                lblUserMessage.CssClass = "alert-warning";
+                lblUserMessage.Text = "Two-Factor Authentication is mandatory. Please set it up before updating your profile.";
+                return;
+            }
             var updUser = norco_db.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
             Session["OnBoarding"] = rchkWelcome.Checked;
             lblUserMessage.CssClass = "alert-success";
@@ -80,5 +117,48 @@ namespace ems_app.modules.security
             bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
             divTwoFactorAuthentication.Visible = isChecked;
         }
+
+        protected void btnGenerateBackupCodes_Click(object sender, EventArgs e)
+        {
+            String userName = User.Identity.Name;
+            var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+            string backupCodesString = string.Join(",", backupCodes);
+            norco_db.GenerateBackupCodes(userName, GlobalUtil.Encrypt2FAKey(backupCodesString));
+            lblBackupCodes.Text = string.Join("<br />", backupCodes);
+            lblBackupCodes.Visible = true;
+            Logger.Log2FAActivity(userName, "Backup Codes Generated", "New set of backup codes generated");
+        }
+
+        protected void btnSetup2FA_Click(object sender, EventArgs e)
+        {
+            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+        }
+
+        protected void btnRegenerateSecret_Click(object sender, EventArgs e)
+        {
+            String userName = User.Identity.Name;
+
+            // Generate new secret key
+            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
+            string newSecretKey = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 10);
+
+            // Deactivate old key and set up new key
+            //norco_db.UpdateUserTwoFactorKey(userName, newSecretKey, DateTime.Now);
+
+            // Log the activity
+            Logger.Log2FAActivity(userName, "2FA Key Regenerated", "New 2FA key generated and stored");
+
+            // Generate setup info for display
+            var setupInfo = tfa.GenerateSetupCode("MAP", userName, newSecretKey, false, 3);
+
+            // Display new QR code and secret key
+            imgQRCode.ImageUrl = setupInfo.QrCodeSetupImageUrl;
+            lblNewSecretKey.Text = setupInfo.ManualEntryKey;
+
+            // Show verification panel
+            pnlVerifyNewKey.Visible = true;
+            pnlRegenerateKey.Visible = false;
+        }
+
     }
 }

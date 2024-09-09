@@ -48,30 +48,31 @@ namespace ems_app.modules.users
                 var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 foreach (GetUserDataByUserNameResult p in userData)
                 {
-                    if (Convert.ToBoolean(p.TwoFactorAuthentication)) {
+                    if (DateTime.Now >= new DateTime(2024, 8, 21))
+                    {
+                        if (!(p?.TwoFactorAuthentication ?? false))
+                        {
+                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                            return;
+                        }
+                    }
+
+                    if (p?.TwoFactorAuthentication == true)
+                    {
+                        Session["TempUserData"] = p;
+
                         if (p.AuthProvider == 1)
                         {
                             Response.Redirect("~/modules/security/Authenticator.aspx");
                         }
-                        if (p.AuthProvider == 2)
+                        else if (p.AuthProvider == 2)
                         {
                             Response.Redirect("~/modules/security/MSAuthenticator.aspx");
                         }
-                    } else
+                    }
+                    else
                     {
-                        SessionManager.InitializeUserSession(p);
-
-                        Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", Login1.UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-                        if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-                        {
-                            FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                            Response.Redirect("~/modules/dashboard/SuperUser.aspx");
-                        }
-                        else
-                        {
-                            FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
-                        }
+                        CompleteLogin(p);
                     }
                 }
             }
@@ -207,6 +208,23 @@ namespace ems_app.modules.users
                 lblUserMessage.Text = ex.ToString();
             }
         }
-        
+
+        private void CompleteLogin(GetUserDataByUserNameResult userData)
+        {
+            SessionManager.InitializeUserSession(userData);
+
+            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+
+            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+            {
+                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+            }
+            else
+            {
+                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+            }
+        }
+
     }
 }

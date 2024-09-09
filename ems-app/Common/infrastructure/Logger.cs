@@ -62,5 +62,22 @@ namespace ems_app.Common.infrastructure
             var message = "Please contact MAP Customer Support for assistance and provide the following tracking ID: " + trackingId.ToString();
             return message;
         }
+
+        public static void Log2FAActivity(string userName, string activity, string details)
+        {
+            try
+            {
+                using (NORCODataContext db = new NORCODataContext())
+                {
+                    db.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle any logging errors
+                LogException(ex, "Error logging 2FA activity", "2FA Activity Logging Error", 1, 0, 0, null);
+            }
+        }
+
     }
 }

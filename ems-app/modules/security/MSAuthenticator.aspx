@@ -92,6 +92,11 @@
                         <div class="alert alert-success col-md-12" runat="server" role="alert">
                             <asp:Label ID="lblResult" runat="server" Text=""></asp:Label>
                         </div>
+                        <div class="col-md-12 mt-4">
+                            <h3>Backup Codes</h3>
+                            <p>These are your backup codes. Store them securely. You can use these codes to log in if you lose access to your authenticator device.</p>
+                            <asp:Label ID="lblBackupCodes" runat="server" CssClass="font-monospace"></asp:Label>
+                        </div>
                     </div>
 
                 </div>

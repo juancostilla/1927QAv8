@@ -5,6 +5,7 @@ using System.Web.Security;
 using ems_app.Common.infrastructure;
 using Google.Authenticator;
 using ems_app.Controllers;
+using System.Linq;
 
 namespace ems_app.modules.users
 {
@@ -83,7 +84,9 @@ namespace ems_app.modules.users
                     SessionManager.InitializeUserSession(p);
                 }
 
-
+                norco_db.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(AuthenticationCode), DateTime.Now, 1);
+                Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
+                GenerateBackupCodes(Session["UserName"].ToString());
 
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
@@ -119,6 +122,17 @@ namespace ems_app.modules.users
                 return true;
             }
             return false;
+        }
+
+        private void GenerateBackupCodes(string username)
+        {
+            var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+            string backupCodesString = string.Join(",", backupCodes);
+
+            norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
+
+            lblBackupCodes.Text = string.Join("<br />", backupCodes);
+            lblBackupCodes.Visible = true;
         }
 
 

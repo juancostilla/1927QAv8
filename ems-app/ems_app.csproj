@@ -391,6 +391,12 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\security\AccountRecovery.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="modules\security\SetupTwoFactor.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -5079,6 +5085,24 @@
     <Compile Include="modules\reports\ViewProgram.aspx.designer.cs">
       <DependentUpon>ViewProgram.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.designer.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Include="modules\security\MSAuthenticator.aspx.cs">
       <DependentUpon>MSAuthenticator.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6881,7 +6905,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

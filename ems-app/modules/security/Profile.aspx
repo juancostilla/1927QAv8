@@ -70,6 +70,48 @@
                                 </telerik:RadRadioButtonList>
                             </div>
                         </div>
+                         <h3>Two-Factor Authentication</h3>
+                        <asp:Label ID="lbl2FAMandatory" runat="server" CssClass="text-danger" Visible="false"></asp:Label>
+                        <div class="form-group">
+                            <label>Status:</label>
+                            <asp:Label ID="lbl2FAStatus" runat="server"></asp:Label>
+                        </div>
+                        <div class="form-group">
+                            <label>Activation Date:</label>
+                            <asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label>
+                        </div>
+        
+                        <asp:Button ID="btnSetup2FA" runat="server" Text="Set Up Two-Factor Authentication" OnClick="btnSetup2FA_Click" Visible="false" CssClass="btn btn-primary" />
+
+                        <asp:Panel ID="div2FAManagement" runat="server" Visible="false">
+                            <h4>Manage Two-Factor Authentication</h4>
+            
+                            <asp:Panel ID="pnlRegenerateKey" runat="server">
+                                <p>If you've lost access to your authenticator device or need to set up a new one, you can regenerate your secret key.</p>
+                                <asp:Button ID="btnRegenerateSecret" runat="server" Text="Regenerate Secret Key" OnClick="btnRegenerateSecret_Click" CssClass="btn btn-warning" />
+                            </asp:Panel>
+
+                            <asp:Panel ID="pnlVerifyNewKey" runat="server" Visible="false">
+                                <h5>New Secret Key Generated</h5>
+                                <p>Scan this QR code with your authenticator app:</p>
+                                <asp:Image ID="imgQRCode" runat="server" />
+                                <p>Or enter this secret key manually: <asp:Label ID="lblNewSecretKey" runat="server"></asp:Label></p>
+                                <div class="form-group">
+                                    <label for="<%= txtVerificationCode.ClientID %>">Enter the verification code from your authenticator app:</label>
+                                    <asp:TextBox ID="txtVerificationCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <asp:Button ID="btnVerifyNewKey" runat="server" Text="Verify and Activate New Key" OnClick="btnVerifyNewKey_Click" CssClass="btn btn-primary" />
+                                <asp:Label ID="lblVerificationResult" runat="server" Visible="false"></asp:Label>
+                            </asp:Panel>
+                        </asp:Panel>
+
+                        <asp:Panel ID="pnlBackupCodes" runat="server" Visible="false">
+                            <h3>Backup Codes</h3>
+                            <p>Generate backup codes to use if you lose access to your authenticator device.</p>
+                            <asp:Button ID="btnGenerateBackupCodes" runat="server" Text="Generate Backup Codes" OnClick="btnGenerateBackupCodes_Click" CssClass="btn btn-warning" />
+                            <asp:Label ID="lblBackupCodes" runat="server" Visible="false"></asp:Label>
+                            <p>Store these codes in a safe place. Each code can only be used once.</p>
+                        </asp:Panel>
                         <div class="form-group">
                             <asp:Label ID="lblUserMessage" runat="server" />
                         </div>
