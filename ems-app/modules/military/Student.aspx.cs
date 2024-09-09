@@ -3198,7 +3198,30 @@ namespace ems_app.modules.military
                     }
                 }
                 rlvDocuments.DataBind();
+                // simulate cpl doc status being clicked to grey
+                UpdateStudentStatus(1, 0);
+                hfCPLDoc.Value = "0";
+                divCPLDoc.Style.Remove("color");
+                if (hfNeedsFurtherReview.Value == "True")
+                {
+                    divCPLDoc.Style.Add("color", "orange");
+                    CPLIcon.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                }
+                else
+                {
+                    if (hfIsValidPDFFormat.Value == "False")
+                    {
+                        IsInvalidPDF();
+                        CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                    }
+                    else
+                    {
+
+                        CPLIcon.Attributes.Add("title", "CPL documents not verified");
+                    }
+                }
                 GetStatusStudent();
+                rlDocUpload.Text = "";
                 rgMilitaryCredits.DataBind();
             }
             catch (Exception ex)
