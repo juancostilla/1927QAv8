@@ -35,7 +35,7 @@
     }
 
     .template-sidebar {
-        width: 35%;
+        width: 40%;
         display: flex;
         flex-direction: column;
         align-items: start;
@@ -165,6 +165,10 @@
                             <div class="col-4">Custom URL Name</div>
                             <div class="col-8">
                                 <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%"></telerik:RadTextBox>
+                            </div>
+                            <div class="col-4 d-flex align-items-center">Hide Logo</div>
+                            <div class="col-8">
+                                <telerik:RadCheckBox ID="rchkHideLogo" runat="server" Text="" AutoPostBack="false"></telerik:RadCheckBox>
                             </div>
                             <div class="col-4 d-flex align-items-center">Hide College name</div>
                             <div class="col-8">
@@ -419,28 +423,30 @@
                         <li class="list-group-item"><i class="fa fa-envelope-o" aria-hidden="true"></i>
                             <a href="#" class="link"><span id="ContactEmail" runat="server"></span></a>
                         </li>
-                        <li class="list-group-item"><i class="fa fa-phone" aria-hidden="true"></i>
+                        <li class="list-group-item" style="display:none;"><i class="fa fa-phone" aria-hidden="true"></i>
                             <a href="#" class="link"><span id="ContactPhone" runat="server"></span></a>
                         </li>
                     </ul>
+                    <div class="d-grid gap-3">
                     <button class="btn btn-secondary full-width">Contact a CPL Couselor</button>
+                    <button class="btn btn-secondary full-width">Upload you Joint Services Transcript</button>
+                    <button class="btn btn-secondary full-width">CCCApply</button>
+                    <button class="btn btn-secondary full-width">FAFSA Application</button>
+                    </div>
                 </div>
                 <div class="template-footer-buttons">
-                    <button class="btn btn-secondary full-width">CCC Apply</button>
-                    <button class="btn btn-secondary full-width">FAFSA Application</button>
                 </div>
             </div>
             <div class="template-main">
-                <div class="search-panel">
-                    <p>Search for industry certifications, military occupations and keywords</p>
-                    <div class="input-icon">
-                        <i class="fa fa-search" aria-hidden="true"></i>
-                        <input type="search" name="search" placeholder="SEARCH" />
-                    </div>
-                </div>
                 <div>
                     <div class="card" style="width: 100%">
-                        <div class="card-header">Most Common CPL Industry Certifications</div>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3>Most Common CPL Industry Certifications</h3> 
+                            <div class="input-icon" style="width:400px;">
+                                <i class="fa fa-search" aria-hidden="true"></i>
+                                <input type="search" name="search" placeholder="Search by keyword..." style="border:none;" />
+                            </div>
+                        </div>
                         <div class="card-body">
                             <table class="table table-bordered">
                                 <thead>
