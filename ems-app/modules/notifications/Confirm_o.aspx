@@ -387,7 +387,7 @@
                             <asp:ControlParameter Name="outline_id" ControlID="hfOutlineID" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="section-to-print" style="border: none; border-width: 0px; margin-top: 7px">
+                    <div class="section-to-print" style="margin-top: 7px">
                         <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                             <ItemTemplate>
                                 <div class="row" style="font-size: 12px; color: #203864; border: solid; border-color: #203864; border-width: thin; height: 40px; text-align: center; display: flex; align-content: center; align-items: center;">
@@ -968,5 +968,3 @@
 
     </script>
 </asp:Content>
-
-

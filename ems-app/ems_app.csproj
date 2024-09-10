@@ -397,9 +397,13 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+
+    <Content Include="modules\popups\NotifyEmailNotif.aspx" />
+
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="modules\security\Authenticator.aspx">
@@ -4874,6 +4878,13 @@
     </Compile>
     <Compile Include="modules\popups\Notify.aspx.designer.cs">
       <DependentUpon>Notify.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\NotifyEmailNotif.aspx.cs">
+      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\NotifyEmailNotif.aspx.designer.cs">
+      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\Onboarding.aspx.cs">
       <DependentUpon>Onboarding.aspx</DependentUpon>
