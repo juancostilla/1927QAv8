@@ -235,8 +235,8 @@ namespace ems_app.modules.cpl
             rcbSourceCode.SelectedValue = "4";
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure all the information for this Exhibit is correct?";
             hfUserID.Value = Session["UserID"].ToString();
-            rtbTeamRevd.SelectedDate = DateTime.Now;
-            rtStartDate.SelectedDate = DateTime.Now;
+            rtbTeamRevd.SelectedDate = null;
+            rtStartDate.SelectedDate = null;
             rtEndDate.SelectedDate = null;
             rtVersion.Text = "1";
             rtRevision.Text = "001";
@@ -388,7 +388,28 @@ namespace ems_app.modules.cpl
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
                         rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
-                        rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
+
+                        if (row["TeamRevd"].ToString() != "")
+                        {
+                            rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
+                        }
+
+                        if (row["TeamRevd"].ToString() == "01-Jan-00 12:00:00 AM")
+                        {
+                            rtbTeamRevd.SelectedDate = null;
+                        }
+
+
+                        if (row["StartDate"].ToString() != "")
+                        {
+                            rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
+                        }
+
+                        if (row["StartDate"].ToString() == "01-Jan-00 12:00:00 AM")
+                        {
+                            rtStartDate.SelectedDate = null;
+                        }
+
                         if (row["EndDate"].ToString() != "")
                         {
                             rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
