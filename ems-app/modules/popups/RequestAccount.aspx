@@ -107,9 +107,29 @@
             </div>
             <div class="col-md-12 text-center">
                 <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
-                <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit btn-cancel-request" CausesValidation="false" Text="Cancel" OnClick="btnCancelUser_Click" />
+                <asp:LinkButton runat="server" ID="LinkButton1" CssClass="btn btn-default submit btn-cancel-request" CausesValidation="false" Text="Cancel" 
+                  OnClick="btnCancelUser_Click"
+                   OnClientClick="CloseModal(); return false;"/>
             </div>
         </div>
+    
+
+    <script>
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+        function CloseModal() {
+            // GetRadWindow().close();
+            setTimeout(function () {
+                GetRadWindow().close();
+            }, 0);
+        }
+        </script>
     </form>
 </body>
 </html>

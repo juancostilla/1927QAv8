@@ -9,11 +9,6 @@ namespace ems_app.modules.popups
 {
     public partial class RequestAccount : System.Web.UI.Page
     {
-        
-        protected void Page_Load(object sender, EventArgs e)
-        {
-
-        }
 
         protected void btnCancelUser_Click(object sender, EventArgs e)
         {
