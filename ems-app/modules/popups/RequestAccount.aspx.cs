@@ -9,7 +9,7 @@ namespace ems_app.modules.popups
 {
     public partial class RequestAccount : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        
         protected void Page_Load(object sender, EventArgs e)
         {
 
@@ -25,6 +25,7 @@ namespace ems_app.modules.popups
         {
             try
             {
+                NORCODataContext norco_db = new NORCODataContext();
                 int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
                 lblUserMessage.Style.Add("color", "#ff0000");
                 if (exist == 1)
