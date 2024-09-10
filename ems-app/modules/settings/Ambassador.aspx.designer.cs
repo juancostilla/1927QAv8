@@ -97,7 +97,11 @@ namespace ems_app.modules.settings
 
         /// <summary>
 
+
         /// Control lblEmailError.
+
+        /// iconMAPAmbassador control.
+
 
         /// </summary>
         /// <remarks>
