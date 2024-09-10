@@ -402,19 +402,18 @@
     </div>
     <div class="col-8" style="padding-left: 10px !important;">
         <asp:Literal runat="server" ID="CustomStyles" />
-        <div class="template-header" runat="server">
-            <div id="logoContainer">
-                <img id="logo" src="" alt="" runat="server" />
-            </div>
-            <div class="template-header-info">
-                <h1 id="CollegeName" runat="server"></h1>
-                <p class="app-title">Credit for Prior Learning Program</p>
-            </div>
-            <div>
-            </div>
-        </div>
         <div class="template-content">
             <div class="template-sidebar">
+                <div class="template-header-sidebar" runat="server">
+                    <div id="logoContainer" class="m-auto">
+                        <img id="logo" src="" alt="" runat="server" />
+                    </div>
+                    <div class="template-header-info text-center mb-4">
+                        <h3 id="CollegeName" runat="server"></h3>
+                    </div>
+                    <div>
+                    </div>
+                </div>
                 <div class="template-contact-info">
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><i class="fa fa-globe" aria-hidden="true"></i>
@@ -427,54 +426,86 @@
                             <a href="#" class="link"><span id="ContactPhone" runat="server"></span></a>
                         </li>
                     </ul>
-                    <div class="d-grid gap-3">
+                    <div class="d-grid gap-3 mt-4">
                     <button class="btn btn-secondary full-width">Contact a CPL Couselor</button>
                     <button class="btn btn-secondary full-width">Upload you Joint Services Transcript</button>
                     <button class="btn btn-secondary full-width">CCCApply</button>
                     <button class="btn btn-secondary full-width">FAFSA Application</button>
                     </div>
-                </div>
-                <div class="template-footer-buttons">
-                </div>
-            </div>
-            <div class="template-main">
-                <div>
-                    <div class="card" style="width: 100%">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h3>Most Common CPL Industry Certifications</h3> 
-                            <div class="input-icon" style="width:400px;">
-                                <i class="fa fa-search" aria-hidden="true"></i>
-                                <input type="search" name="search" placeholder="Search by keyword..." style="border:none;" />
-                            </div>
+
+                    <div class="card mt-4 mb-4" style="width: 100%">
+                        <div class="card-header">
+                            <h3>Most Common Approved Opportunities</h3> 
+                            
                         </div>
                         <div class="card-body">
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="table-header">
                                         <th scope="col" class="table-header">Title</th>
-                                        <th scope="col" class="table-header">Students</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr class="table-row">
                                         <td>Credit By Exam San Diego City College</td>
-                                        <td>1877</td>
                                     </tr>
                                     <tr class="table-row">
                                         <td>Credit By Exam at Mesa</td>
-                                        <td>1569</td>
                                     </tr>
                                     <tr class="table-row">
                                         <td>Seaman</td>
-                                        <td>327</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
+                    <div class="card mt-4 mb-4" style="width: 100%">
+                        <div class="card-body">
+                            <p><b>School Certifying Official</b></p>
+                            <p>John Smith</p>
+                            <p><b>Veteran Rep Counselor</b></p>
+                            <p>Mary Parker</p>
+                        </div>
+                    </div>
                 </div>
+                <div class="template-footer-buttons">
+                </div>
+            </div>
+            <div class="template-main">
+                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSecurityStatement" Width="100%" CssClass="mb-2">
+                    <Items>
+                        <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                            <HeaderTemplate>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                        Credit for Prior Learning
+                                    </div>
+                                    <div class="col-1">
+                                        <a class="rpExpandable">
+                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </HeaderTemplate>
+                            <ContentTemplate>
+                                <div style="padding: 10px; text-align:center;">
+                                    <p><strong>Save Time and Money with College Credit for Your Skills and Experience!<br /> </strong>You might be able to earn college credit based on what you already know. Check out the list of approved College Prior Learning (CPL) below.<br /> Just enter a keyword to see if you&rsquo;re eligible!</p> <p><strong>Can&rsquo;t find what you&rsquo;re looking for? No problem!</strong><br /> You can request a CPL review to see if we can give you credit for your certifications or skills. Here&rsquo;s how to get started:<br /> &nbsp;</p> <p>1. <strong>Apply to the College:</strong>&nbsp;First, go to CCCApply and fill out your application. You&rsquo;ll find the link on the left sidebar.<br /> 2.&nbsp;<strong>Contact a CPL Counselor:</strong>&nbsp;After you&rsquo;ve applied, come back here and click &ldquo;Contact a CPL Counselor&rdquo; to send us an email.<br /> <br /> Provide Your Details: In your email, include your certification details, your work experience, and your CCCApply ID.<br /> <strong>We&rsquo;ll review your information and get back to you with the next steps!</strong></p>
+                                </div>
+                            </ContentTemplate>
+                        </telerik:RadPanelItem>
+                    </Items>
+                </telerik:RadPanelBar>
                 <div class="card" style="width: 100%; margin-top: 10px;">
-                    <div class="card-header">Most Common CPL Courses</div>
+                    <div class="">
+                        <div class="card-header d-flex justify-content-between align-items-center w-100">
+                            <h3>Eligible Courses</h3> 
+                        <div class="input-icon" style="width:400px;">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <input type="search" name="search" placeholder="Search by keyword..." style="border:none;" />
+                        </div>
+                        </div>
+
+                    </div>
                     <div class="card-body">
                         <div class="most-common-cpl-courses">
                             <div class="card">
