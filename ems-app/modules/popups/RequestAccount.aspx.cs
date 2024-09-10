@@ -17,7 +17,6 @@ namespace ems_app.modules.popups
 
         protected void btnCancelUser_Click(object sender, EventArgs e)
         {
-            //divNewUser.Visible = false;
             lblUserMessage.Text = "";
         }
 
@@ -30,6 +29,10 @@ namespace ems_app.modules.popups
                 if (exist == 1)
                 {
                     lblUserMessage.Text = "Email already registered";
+                }
+                else if (rtbEmail.Text != rbtInstEmail.Text)
+                {
+                    lblUserMessage.Text = "Email does not match";
                 }
                 else
                 {
@@ -47,11 +50,6 @@ namespace ems_app.modules.popups
                         var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
                         var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
                         var _isBodyHtml = true;
-                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
-                        //foreach (GetAdminUsersResult item in adminUsers)
-                        //{
-                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
-                        //}
                         GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
                     }
                     catch (Exception ex)

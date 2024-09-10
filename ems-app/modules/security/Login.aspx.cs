@@ -39,11 +39,7 @@ namespace ems_app.modules.users
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
                 }
                 divForgotPassword.Visible = false;
-                divNewUser.Visible = false;
             }
-
-
-            //  rnSystemNotification.Show();
 
         }
 
@@ -203,7 +199,6 @@ namespace ems_app.modules.users
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
             divForgotPassword.Visible = true;
-            divNewUser.Visible = false;
             rtbUsername.Text = "";
             rtbUsername.Focus();
         }
@@ -212,71 +207,6 @@ namespace ems_app.modules.users
         {
             var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));            
-        }
-
-        protected void btnCancelUser_Click(object sender, EventArgs e)
-        {
-            divNewUser.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnRequestSubmit_Click(object sender, EventArgs e)
-        {
-            divNewUser.Visible = true;
-            divForgotPassword.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnRequestUser_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
-                lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                }
-                else
-                {
-                    int collegeId = string.IsNullOrEmpty(ddlCollege.SelectedValue) ? 0 : Convert.ToInt32(ddlCollege.SelectedValue);
-
-                    int collegeAfiliationId = string.IsNullOrEmpty(ddCollegeAfiliation.SelectedValue) ? 0 : Convert.ToInt32(ddCollegeAfiliation.SelectedValue);
-
-                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, collegeAfiliationId, false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                    lblUserMessage.Style.Add("color", "#2a6537");
-                    lblUserMessage.Text = "Request sent successfully";
-                    try
-                    {
-                        var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
-                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
-                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
-                        var _isBodyHtml = true;
-                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
-                        //foreach (GetAdminUsersResult item in adminUsers)
-                        //{
-                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
-                        //}
-                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
-                    }
-                    catch (Exception ex)
-                    {
-                        lblUserMessage.Text = ex.ToString();
-                    }
-                    rtFirstName.Text = "";
-                    rtLastName.Text = "";
-                    rtbEmail.Text = "";
-                    rbtInstEmail.Text = "";
-                    ddlCollege.SelectedValue = "";
-                    ddCollegeAfiliation.SelectedValue = "";
-                }
-                lblUserMessage.Visible = true;
-            }
-            catch (Exception ex)
-            {
-                lblUserMessage.Text = ex.ToString();
-            }
         }
 
         public static bool CheckChangedPassword(int user_id)
