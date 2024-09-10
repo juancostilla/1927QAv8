@@ -50,6 +50,7 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
+          <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
@@ -213,6 +214,7 @@
                             <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
                         </div>
                         <div class="col-md-12 text-center">
+                            <asp:LinkButton runat="server" ID="btnRequestSubmit" CssClass="btn btn-default submit submit-login" Text="Submit2" OnClick="btnRequestSubmit_Click" CausesValidation="false" />
                             <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
                             <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="Cancel" OnClick="btnCancelUser_Click" />
                         </div>

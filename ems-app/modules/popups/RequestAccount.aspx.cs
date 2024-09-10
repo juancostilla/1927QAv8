@@ -1,0 +1,76 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+namespace ems_app.modules.popups
+{
+    public partial class RequestAccount : System.Web.UI.Page
+    {
+        NORCODataContext norco_db = new NORCODataContext();
+        protected void Page_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        protected void btnCancelUser_Click(object sender, EventArgs e)
+        {
+            //divNewUser.Visible = false;
+            lblUserMessage.Text = "";
+        }
+
+        protected void btnRequestUser_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
+                lblUserMessage.Style.Add("color", "#ff0000");
+                if (exist == 1)
+                {
+                    lblUserMessage.Text = "Email already registered";
+                }
+                else
+                {
+                    int collegeId = string.IsNullOrEmpty(ddlCollege.SelectedValue) ? 0 : Convert.ToInt32(ddlCollege.SelectedValue);
+
+                    int? collegeAfiliationId = string.IsNullOrEmpty(ddCollegeAfiliation.SelectedValue) ? (int?)null : int.Parse(ddCollegeAfiliation.SelectedValue);
+
+                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, collegeAfiliationId, false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    lblUserMessage.Style.Add("color", "#2a6537");
+                    lblUserMessage.Text = "Request sent successfully";
+                    try
+                    {
+                        var _subject = "New User Request";
+                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
+                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
+                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
+                        var _isBodyHtml = true;
+                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
+                        //foreach (GetAdminUsersResult item in adminUsers)
+                        //{
+                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
+                        //}
+                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
+                    }
+                    catch (Exception ex)
+                    {
+                        lblUserMessage.Text = ex.ToString();
+                    }
+                    rtFirstName.Text = "";
+                    rtLastName.Text = "";
+                    rtbEmail.Text = "";
+                    rbtInstEmail.Text = "";
+                    ddlCollege.SelectedValue = "";
+                    ddCollegeAfiliation.SelectedValue = "";
+                }
+                lblUserMessage.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.Text = ex.ToString();
+            }
+        }
+    }
+}

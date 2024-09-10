@@ -7,6 +7,7 @@ using System.Data.SqlClient;
 using System.Configuration;
 using System.Data;
 using ems_app.Common.infrastructure;
+using Telerik.Web.UI;
 
 namespace ems_app.modules.users
 {
@@ -209,14 +210,20 @@ namespace ems_app.modules.users
 
         protected void btnNewUser_Click(object sender, EventArgs e)
         {
-            divNewUser.Visible = true;
-            divForgotPassword.Visible = false;
-            lblUserMessage.Text = "";
+            var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));            
         }
 
         protected void btnCancelUser_Click(object sender, EventArgs e)
         {
             divNewUser.Visible = false;
+            lblUserMessage.Text = "";
+        }
+
+        protected void btnRequestSubmit_Click(object sender, EventArgs e)
+        {
+            divNewUser.Visible = true;
+            divForgotPassword.Visible = false;
             lblUserMessage.Text = "";
         }
 
