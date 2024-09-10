@@ -112,6 +112,24 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
                                     </telerik:GridBoundColumn>
+
+                                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                                        <ItemTemplate>
+                                            <div id="divImplementation" runat="server" style="color: green">
+                                                <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
+                                            </div>
+                                            <div id="divOther" runat="server" style="color: #ffef33" title="In Process">
+                                                <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 2em;"></i>
+                                            </div>
+                                            <div id="divNull" runat="server" style="color: red" title="Needs Action">
+                                                <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;"></i>
+                                            </div>
+                                            <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
+                                                <span><strong>NA</strong></span>
+                                            </div>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
+
                                 </Columns>
                             </MasterTableView>
                         </telerik:RadGrid>
