@@ -17,6 +17,7 @@ using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Windows.Controls.Primitives;
 using System.Diagnostics;
+using System.Xml;
 
 namespace ems_app.modules.military
 {
@@ -3150,8 +3151,57 @@ namespace ems_app.modules.military
                         connection.Close();
                     }
                 }
+                // grab current amount of documents from student after deletion
+                int documentCount = 0;
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    cmd.CommandText = "SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL";
+                    cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
+                    connection.Open();
+                    try
+                    {
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                documentCount++;
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
+                }
+                // simulate cpl doc status being clicked to grey when no more student documents
+                if (documentCount <= 0)
+                {
+                    UpdateStudentStatus(1, 0);
+                    hfCPLDoc.Value = "0";
+                    divCPLDoc.Style.Remove("color");
+                    if (hfNeedsFurtherReview.Value == "True")
+                    {
+                        divCPLDoc.Style.Add("color", "orange");
+                        CPLIcon.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                    }
+                    else
+                    {
+                        if (hfIsValidPDFFormat.Value == "False")
+                        {
+                            IsInvalidPDF();
+                            CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                        }
+                        else
+                        {
+
+                            CPLIcon.Attributes.Add("title", "CPL documents not verified");
+                        }
+                    }
+                }
                 rlvDocuments.DataBind();
                 GetStatusStudent();
+                rlDocUpload.Text = "";
                 rgMilitaryCredits.DataBind();
             }
             catch (Exception ex)
