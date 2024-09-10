@@ -72,7 +72,8 @@ namespace ems_app.modules.notifications
                     string href = "";
                     string url_parameters = "";
                     string Criteria2 = "";
-                    // string host = "http://localhost:49573";
+                    //string host = "http://localhost:49573";
+
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);

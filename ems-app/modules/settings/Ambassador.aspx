@@ -2,6 +2,8 @@
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
+<%@ Register Src="~/UserControls/CollegeCPLSettings.ascx" TagPrefix="uc" TagName="CollegeCPLSettings" %>
+
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="stylesheet" />
@@ -232,17 +234,17 @@
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact</label>
+                                    <label>CPL Counselor Contact</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCPLCouncelorContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Councelor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Counselor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact Email</label>
+                                    <label>CPL Counselor Contact Email</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
@@ -447,7 +449,7 @@
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
                             <ClientSettings>
-                                <Selecting AllowRowSelect="True" />
+                                <Selecting AllowRowSelect="False" />
                             </ClientSettings>
                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlWorkflow" DataKeyNames="id" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                 <NoRecordsTemplate>
@@ -480,7 +482,7 @@
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn DataField="BypassStage" DataType="System.Boolean" HeaderText="Bypass Stage" UniqueName="BypassStage" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="workflow-bypassstage">
                                         <ItemTemplate>
-                                            <asp:CheckBox runat="server" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" />
+                                            <asp:CheckBox runat="server" AutoPostBack="true" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" OnCheckedChanged="cbBypass_OnCheckChanged"/>
                                         </ItemTemplate>
                                         <EditItemTemplate>
                                             <asp:CheckBox runat="server" ID="CheckBox2" />
@@ -764,7 +766,7 @@
                                             </MasterTableView>
                                         </telerik:RadGrid>
                                         <telerik:RadGrid ID="RadGrid1" runat="server" AllowPaging="True"
-                                            AllowSorting="True" AutoGenerateEditColumn="True"
+                                            AllowSorting="True" AutoGenerateEditColumn="False"
                                             DataSourceID="sqlDefaultAreaEGlobalCredit" GridLines="None"
                                             AllowAutomaticDeletes="true"
                                             OnUpdateCommand="RadGrid1_UpdateCommand"
@@ -773,6 +775,8 @@
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
                                                 DataKeyNames="ID" CommandItemDisplay="Top">
                                                 <Columns>
+                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Our institution waives area E and does not award credit" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
+                                                    </telerik:GridCheckBoxColumn>
                                                     <telerik:GridTemplateColumn DataField="Area" HeaderText="Area" UniqueName="Area">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label1" runat="server" Text='<%# Eval("Area") %>'></asp:Label>
@@ -781,12 +785,10 @@
                                                             <telerik:RadTextBox ID="txtArea" runat="server" Text='<%# Bind("Area") %>'
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
+                                                            <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
                                                     <telerik:GridTemplateColumn DataField="Title" HeaderText="Title" UniqueName="Title">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label2" runat="server" Text='<%# Eval("Title") %>'></asp:Label>
@@ -795,25 +797,8 @@
                                                             <telerik:RadTextBox ID="txtTitle" runat="server" Text='<%# Bind("Title") %>'
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
-                                                        </EditItemTemplate>
-                                                    </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type" UniqueName="AreaCreditType">
-                                                        <ItemTemplate>
-                                                            <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
-                                                        </ItemTemplate>
-                                                        <EditItemTemplate>
-                                                            <telerik:RadComboBox ID="rcbAreaCreditType" Width="200px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true"
-                                                                runat="server"
-                                                                AutoPostBack="true"
-                                                                DataSourceID="sqlAreaCreditType"
-                                                                DataTextField="AreaCreditType"
-                                                                DataValueField="AreaCreditTypeID"
-                                                                SelectedValue='<%# Eval("AreaCreditTypeID") %>'
-                                                                OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
-                                                                <Items>
-                                                                    <telerik:RadComboBoxItem Text="" Value="0" />
-                                                                </Items>
-                                                            </telerik:RadComboBox>
+                                                            <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course" UniqueName="CourseName">
@@ -829,18 +814,15 @@
                                                                     <telerik:RadComboBoxItem Text="" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                            <asp:RequiredFieldValidator ID="rfvCourses" runat="server" ControlToValidate="rcbCourses"
+                                                            InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridBoundColumn SortExpression="TranscriptCode" HeaderText="Transcript Code" UniqueName="TranscriptCode" DataField="TranscriptCode" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="Link" HeaderText="Link" UniqueName="Link" DataField="Link" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
+                                                    
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
                                                     </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="CPLUnitLimit" HeaderText="CPL Unit Limit" UniqueName="CPLUnitLimit" DataField="CPLUnitLimit" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="50px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Waive Area E Requirement" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
-                                                    </telerik:GridCheckBoxColumn>
+                                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">
+                                                    </telerik:GridEditCommandColumn>
                                                     <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this item?"
                                                         ConfirmDialogType="RadWindow"
                                                         ConfirmTitle="Delete"
@@ -1062,7 +1044,10 @@
                     </telerik:RadPanelBar>
                 </div>
             </telerik:RadWizardStep>
+            <telerik:RadWizardStep Title="Custom College CPL Settings" ValidationGroup="CustomCollegeSettings" CausesValidation="false" CssClass="custom-college-settings">
+                <uc:CollegeCPLSettings runat="server" id="CollegeCPLSettings" />
 
+            </telerik:RadWizardStep>
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
                 <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
@@ -1105,10 +1090,7 @@
 
                     sender.checked = false;
                 }
-
             }
-
-
         }
 
         function validateEmail() {

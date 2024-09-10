@@ -112,8 +112,12 @@ namespace ems_app.modules.settings
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
                 RadGrid2.Rebind();
+                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+
             }
         }
+
+
 
         public void clearFields()
         {
@@ -159,6 +163,38 @@ namespace ems_app.modules.settings
                 }
             }
         }
+        //protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        //{
+        //    string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        //    string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+        //    if (Session["CollegeID"] != null && int.TryParse(Session["CollegeID"].ToString(), out int collegeID))
+        //    {
+        //        using (SqlConnection conn = new SqlConnection(connectionString))
+        //        {
+        //            using (SqlCommand cmd = new SqlCommand("Resend_Notification_Email", conn))
+        //            {
+        //                cmd.CommandType = CommandType.StoredProcedure;
+
+        //                cmd.Parameters.AddWithValue("CollegeID", collegeID);
+        //                cmd.Parameters.AddWithValue("Domain", val_domain);
+
+        //                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+        //                {
+        //                    DataTable dataTable = new DataTable();
+        //                    adapter.Fill(dataTable);
+
+        //                    RadGrid2.DataSource = dataTable;
+        //                }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        RadGrid2.DataSource = null;
+        //    }
+        //}
+
         protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
@@ -183,6 +219,42 @@ namespace ems_app.modules.settings
                 }
             }
         }
+
+        protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
+        {
+            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+            // Find the parent GridDataItem
+            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+            // Retrieve the specific approval stage
+            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+            // get bypass stage checked status for the specific approval stage
+            bool isChecked = (bool)bypassCheckbox.Checked;
+            // update approval stage's bypass stage
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+            }
+            rgWorkflow.Rebind();
+        }
+
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             if (ValidateEmail())
@@ -393,7 +465,7 @@ namespace ems_app.modules.settings
                         HandleException(ex);
                 }
             }
-            if (activeStepIndex == 3)
+            if (activeStepIndex == 4)
             {
                 Response.Redirect(Request.RawUrl);
             }
