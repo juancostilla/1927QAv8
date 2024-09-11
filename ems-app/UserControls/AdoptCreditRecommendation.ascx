@@ -359,11 +359,8 @@
         if (selectAllCheckbox) {
             // Attach a custom event handler to the checkbox
             selectAllCheckbox.addEventListener('click', function (event) {
-                // Implement your custom logic here
                 var isChecked = selectAllCheckbox.checked;
-                console.log('Select All Checkbox clicked. Checked:', isChecked);
-
-                // Example: Toggle selection of all rows
+                // Toggle selection of all rows (even under griddropdowncolumns)
                 var grid = $find('<%= rgOtherCollegeArticulations.ClientID %>');
                 if (grid) {
                     var masterTable = grid.get_masterTableView();
