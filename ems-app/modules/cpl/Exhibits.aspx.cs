@@ -386,7 +386,6 @@ namespace ems_app.modules.cpl
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
-                        rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
 
                         var defaultDate = DateTime.Parse("1/1/1900");
@@ -400,8 +399,9 @@ namespace ems_app.modules.cpl
                         }
                         if (row["EndDate"] != DBNull.Value && (DateTime)row["EndDate"] != defaultDate)
                         {
-                            rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
+                            rtEndDate.SelectedDate = (DateTime)row["EndDate"];
                         }
+
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();
