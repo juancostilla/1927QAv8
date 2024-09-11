@@ -379,31 +379,20 @@ namespace ems_app.modules.cpl
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
 
-                        if (row["TeamRevd"].ToString() != "")
+                        var defaultDate = DateTime.Parse("1/1/1900");
+                        if (row["TeamRevd"] != DBNull.Value && (DateTime)row["TeamRevd"] != defaultDate)
                         {
-                            rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
+                            rtbTeamRevd.SelectedDate = (DateTime)row["TeamRevd"];
+                        }
+                        if (row["StartDate"] != DBNull.Value && (DateTime)row["StartDate"] != defaultDate)
+                        {
+                            rtStartDate.SelectedDate = (DateTime)row["StartDate"];
+                        }
+                        if (row["EndDate"] != DBNull.Value && (DateTime)row["EndDate"] != defaultDate)
+                        {
+                            rtEndDate.SelectedDate = (DateTime)row["EndDate"];
                         }
 
-                        if (row["TeamRevd"].ToString() == "01-Jan-00 12:00:00 AM")
-                        {
-                            rtbTeamRevd.SelectedDate = null;
-                        }
-
-
-                        if (row["StartDate"].ToString() != "")
-                        {
-                            rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
-                        }
-
-                        if (row["StartDate"].ToString() == "01-Jan-00 12:00:00 AM")
-                        {
-                            rtStartDate.SelectedDate = null;
-                        }
-
-                        if (row["EndDate"].ToString() != "")
-                        {
-                            rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
-                        }
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();
