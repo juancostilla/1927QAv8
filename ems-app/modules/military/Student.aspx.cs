@@ -3478,6 +3478,7 @@ namespace ems_app.modules.military
             {
                 RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
                 string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
+                Debug.WriteLine("veteranID: " + veteranID);
                 string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
                 var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
                 var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
@@ -3493,7 +3494,7 @@ namespace ems_app.modules.military
                     } else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
-                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
+                        btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
                 }
             }
