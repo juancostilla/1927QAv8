@@ -353,4 +353,32 @@
         }
     }
 
+    document.addEventListener('DOMContentLoaded', function () {
+        // Select the checkbox using its ID
+        var selectAllCheckbox = document.getElementById('ctl00_ContentPlaceHolder1_AdoptCreditRecommendationViewer_rgOtherCollegeArticulations_ctl00_ctl02_ctl01_ClientSelectColumnSelectCheckBox');
+        if (selectAllCheckbox) {
+            // Attach a custom event handler to the checkbox
+            selectAllCheckbox.addEventListener('click', function (event) {
+                // Implement your custom logic here
+                var isChecked = selectAllCheckbox.checked;
+                console.log('Select All Checkbox clicked. Checked:', isChecked);
+
+                // Example: Toggle selection of all rows
+                var grid = $find('<%= rgOtherCollegeArticulations.ClientID %>');
+                if (grid) {
+                    var masterTable = grid.get_masterTableView();
+                    var rows = masterTable.get_dataItems();
+
+                    for (var i = 0; i < rows.length; i++) {
+                        var row = rows[i];
+                        if (isChecked) {
+                            masterTable.selectItem(row.get_element());
+                        } else {
+                            masterTable.deselectItem(row.get_element());
+                        }
+                    }
+                }
+            });
+        }
+    });
 </script>
