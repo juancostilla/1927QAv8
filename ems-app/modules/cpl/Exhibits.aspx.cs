@@ -389,28 +389,16 @@ namespace ems_app.modules.cpl
                         rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
 
-                        if (row["TeamRevd"].ToString() != "")
+                        var defaultDate = DateTime.Parse("1/1/1900");
+                        if (row["TeamRevd"] != DBNull.Value && (DateTime)row["TeamRevd"] != defaultDate)
                         {
-                            rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
+                            rtbTeamRevd.SelectedDate = (DateTime)row["TeamRevd"];
                         }
-
-                        if (row["TeamRevd"].ToString() == "01-Jan-00 12:00:00 AM")
+                        if (row["StartDate"] != DBNull.Value && (DateTime)row["StartDate"] != defaultDate)
                         {
-                            rtbTeamRevd.SelectedDate = null;
+                            rtStartDate.SelectedDate = (DateTime)row["StartDate"];
                         }
-
-
-                        if (row["StartDate"].ToString() != "")
-                        {
-                            rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
-                        }
-
-                        if (row["StartDate"].ToString() == "01-Jan-00 12:00:00 AM")
-                        {
-                            rtStartDate.SelectedDate = null;
-                        }
-
-                        if (row["EndDate"].ToString() != "")
+                        if (row["EndDate"] != DBNull.Value && (DateTime)row["EndDate"] != defaultDate)
                         {
                             rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
                         }
