@@ -24,7 +24,6 @@
         flex-direction: column;
         align-items: center;
         justify-content: end;
-        height: 100%;
     }
 
     .template-content {
@@ -607,16 +606,16 @@
             for (var i = 0; i < elements.length; i++) {
                 elements[i].classList.remove('highlight-effect');
             }
-            const element = document.querySelector('.search-panel');
-            if (element) {
-                element.classList.remove('highlight-effect');
-            } else {
-                console.error('Element not found:', selector);
-            }
-            var elements = document.getElementsByClassName('card-header');
-            for (var i = 0; i < elements.length; i++) {
-                elements[i].classList.remove('highlight-effect');
-            }
+            //const element = document.querySelector('.search-panel');
+            //if (element) {
+            //    element.classList.remove('highlight-effect');
+            //} else {
+            //    console.error('Element not found:', selector);
+            //}
+            //var elements = document.getElementsByClassName('card-header');
+            //for (var i = 0; i < elements.length; i++) {
+            //    elements[i].classList.remove('highlight-effect');
+            //}
         } else {
             var elements = document.getElementsByClassName(selector);
             for (var i = 0; i < elements.length; i++) {
