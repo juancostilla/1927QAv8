@@ -355,7 +355,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         // Select the checkbox using its ID
-        var selectAllCheckbox = document.getElementById('ctl00_ContentPlaceHolder1_AdoptCreditRecommendationViewer_rgOtherCollegeArticulations_ctl00_ctl02_ctl01_ClientSelectColumnSelectCheckBox');
+        var selectAllCheckbox = document.querySelector('th.rgHeader.rgCheck input[type="checkbox"]');
         if (selectAllCheckbox) {
             // Attach a custom event handler to the checkbox
             selectAllCheckbox.addEventListener('click', function (event) {
