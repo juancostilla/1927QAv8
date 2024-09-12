@@ -24,7 +24,6 @@
         flex-direction: column;
         align-items: center;
         justify-content: end;
-        height: 100%;
     }
 
     .template-content {
@@ -164,7 +163,9 @@
                             </div>
                             <div class="col-4">Custom URL Name</div>
                             <div class="col-8">
-                                <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%"></telerik:RadTextBox>
+                                <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%">
+                                     <ClientEvents OnKeyPress="OnKeyPress" />  
+                                </telerik:RadTextBox>
                             </div>
                             <div class="col-4 d-flex align-items-center">Hide Logo</div>
                             <div class="col-8">
@@ -398,6 +399,9 @@
                 <asp:HiddenField ID="hfFilePath" runat="server" />
                 <telerik:RadButton ID="rbSaveChanges" runat="server" Width="200px" Primary="true" Text="Save Changes" OnClick="btnSave_Click"></telerik:RadButton>
             </div>
+            <div class="row">
+                <p class="alert alert-warning mt-4">Note: Content in the preview window is for formatting preview only and does not reflect your college's existing articulations.</p>
+            </div>
         </div>
     </div>
     <div class="col-8" style="padding-left: 10px !important;">
@@ -607,21 +611,31 @@
             for (var i = 0; i < elements.length; i++) {
                 elements[i].classList.remove('highlight-effect');
             }
-            const element = document.querySelector('.search-panel');
-            if (element) {
-                element.classList.remove('highlight-effect');
-            } else {
-                console.error('Element not found:', selector);
-            }
-            var elements = document.getElementsByClassName('card-header');
-            for (var i = 0; i < elements.length; i++) {
-                elements[i].classList.remove('highlight-effect');
-            }
+            //const element = document.querySelector('.search-panel');
+            //if (element) {
+            //    element.classList.remove('highlight-effect');
+            //} else {
+            //    console.error('Element not found:', selector);
+            //}
+            //var elements = document.getElementsByClassName('card-header');
+            //for (var i = 0; i < elements.length; i++) {
+            //    elements[i].classList.remove('highlight-effect');
+            //}
         } else {
             var elements = document.getElementsByClassName(selector);
             for (var i = 0; i < elements.length; i++) {
                 elements[i].classList.remove('highlight-effect');
             }
         }
-    }
+    } 
+    function OnKeyPress(sender, eventArgs) {
+        var keyCode = eventArgs.get_keyCode();
+        if (keyCode == 8 || keyCode == 46 || keyCode == 110) {
+            return;
+        }
+        var keyChar = String.fromCharCode(keyCode);
+        if (!/^[a-zA-Z-]$/.test(keyChar) || keyChar === '.') {
+            eventArgs.set_cancel(true);
+        }
+    } 
 </script>

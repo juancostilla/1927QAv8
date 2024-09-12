@@ -117,7 +117,7 @@
                 GetRadWindow().close();
             }, 0);
         }
-        </script>
+    </script>
     </form>
 </body>
 </html>
