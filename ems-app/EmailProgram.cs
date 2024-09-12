@@ -13,7 +13,7 @@ using System.Security.Cryptography;
 using ems_app.modules.settings;
 using System.Configuration;
 using DocumentFormat.OpenXml.Vml.Spreadsheet;
-using Telerik.Web.UI.com.hisoftware.api2;
+//using Telerik.Web.UI.com.hisoftware.api2;
 using ems_app.modules.popups;
 using System.Data.Common;
 using System.Windows.Controls.Primitives;
