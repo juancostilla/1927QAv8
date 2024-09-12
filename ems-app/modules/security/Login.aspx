@@ -41,6 +41,23 @@
             border: none !important;
             color: #244d95 !important;
         }
+
+        .RadWindow_Material {
+            background-color: #455A64 !important;
+        }
+
+        .RadWindow_Material .rwTitleBar {
+            margin: 0px !important;
+            width: 450px;
+        }
+
+        .RadWindow {
+            padding: 0px !important;
+        }
+
+        .RadWindow .rwContent {
+            border-width: 0px !important;
+        }
     </style>
 </head>
 
