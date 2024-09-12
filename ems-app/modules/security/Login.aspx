@@ -113,7 +113,7 @@
                                         <h3 class=" d-flex justify-content-start">Login</h3>
                                         <br />
                                         <div class="mb-3">
-                                            <label for="UserName" class="form-label d-flex justify-content-start">User name:</label>
+                                            <label for="UserName" class="form-label d-flex justify-content-start">Username:</label>
                                             <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Username" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="UserNameRequired" runat="server" CssClass="validators" ControlToValidate="UserName" Text="*"></asp:RequiredFieldValidator>
                                         </div>
