@@ -39,7 +39,10 @@
         .RadPanelBar_Material, .RadPanelBar .rpLast .rpRootLink, .RadPanelBar .rpLast .rpHeaderTemplate {
             background-color: transparent !important;
             border: none !important;
-            color: #244d95 !important;
+            color: #ffffff !important;
+        }
+        .RadPanelBar_Material .rpSelected .rpExpandHandle {
+            color: #ffffff !important;
         }
     </style>
 </head>
@@ -53,9 +56,7 @@
           <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
-                    <a href="https://map.rccd.edu/">
-                       <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
-                    </a>
+                    <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
                 </div>
                 <div class="map">
                     <div class="login-app-site-description" style="display: none;">
@@ -176,9 +177,38 @@
                             <h3 style="display: none;">
                                 <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
                             <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
-                            <div style="width: 490px; margin: 0 auto;">
-                                <p>Funding is provided by: <a href="https://a60.asmdc.org/" style="font-weight: bold; text-decoration: underline;" target="_blank">Assembly member Sabrina Cervantes,</a> District 60, and the <a href="https://latinocaucus.legislature.ca.gov/" style="font-weight: bold; text-decoration: underline;" target="_blank">California Latino Legislative Caucus.</a> and 2023 Federal Omnibus Community Project Sponsored by U.S. Representative Ken Calvert, 41st District, Chairman of the Defense Appropriations Subcommittee.</p>
-                                <br />
+                            <div style="width: 590px; margin: 0 auto;">    
+                                <div class="d-flex flex-column">
+                                    <p>The MAP Initiative is made possible by:<br />
+                                        California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
+                                        <a href="https://a58.asmdc.org/" target="_blank">Assemblymember Sabrina Cervantes</a>, District 58, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
+                                        U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
+                                        Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
+                                        Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
+                                </div>
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSecurityStatement" Width="100%" CssClass="mb-2">
+                                    <Items>
+                                        <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                                            <HeaderTemplate>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                        Security Statement
+                                                    </div>
+                                                    <div class="col-1">
+                                                        <a class="rpExpandable">
+                                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </HeaderTemplate>
+                                            <ContentTemplate>
+                                                <div style="padding: 10px;">
+                                                    <p style="text-align: left;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
+                                                </div>
+                                            </ContentTemplate>
+                                        </telerik:RadPanelItem>
+                                    </Items>
+                                </telerik:RadPanelBar>
                                 <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="My Notifications" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
