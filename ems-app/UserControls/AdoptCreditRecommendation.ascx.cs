@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Reporting;
 using Telerik.Web.UI;
 
 namespace ems_app.UserControls
@@ -242,70 +243,35 @@ namespace ems_app.UserControls
 
             try
             {
-                if (rgOtherCollegeArticulations.SelectedItems.Count <= 0)
+                // go through each articulation group
+                foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.Items)
+                {
+                    // go through the inner radgrid
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.SelectedItems)
+                            {
+                                string articulationID = articulation["id"].Text;
+                                articulations.Add(Convert.ToInt32(articulationID));
+                            }
+                        }
+                    }
+                }
+                if (articulations.Count <= 0)
                 {
                     DisplayMessagesControl.DisplayMessage(false, "Select an Articulation.");
                 }
                 else
                 {
-                    if (rgOtherCollegeArticulations.SelectedItems.Count > 1)
-                    {
-                        foreach (GridDataItem item in rgOtherCollegeArticulations.SelectedItems)
-                        {
-                            switch (command)
-                            {
-                                case "Adopt":
-                                    DataTable selectedArticulations = GlobalUtil.GetSelectedArticulations(Convert.ToInt32(Session["CollegeID"].ToString()), Convert.ToInt32(item["outline_id"].Text), item["SelectedCriteria"].Text, (bool)rchkOnlyImplemented.Checked, (bool)rchkSubjectCourseCIDNumber.Checked, Convert.ToInt32(hfExcludeArticulationOverYears.Value));
-                                    if (selectedArticulations != null)
-                                    {
-                                        if (selectedArticulations.Rows.Count > 0)
-                                        {
-                                            foreach (DataRow row in selectedArticulations.Rows)
-                                            {
-                                                articulations.Add(Convert.ToInt32(row["id"].ToString()));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                case "View":
-                                    DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        foreach (GridDataItem item in rgOtherCollegeArticulations.SelectedItems)
-                        {
-                            switch (command)
-                            {
-                                case "Adopt":
-                                    DataTable selectedArticulations = GlobalUtil.GetSelectedArticulations(Convert.ToInt32(Session["CollegeID"].ToString()), Convert.ToInt32(item["outline_id"].Text), item["SelectedCriteria"].Text, (bool)rchkOnlyImplemented.Checked, (bool)rchkSubjectCourseCIDNumber.Checked, Convert.ToInt32(hfExcludeArticulationOverYears.Value));
-
-                                    if (selectedArticulations != null)
-                                    {
-                                        if (selectedArticulations.Rows.Count > 0)
-                                        {
-                                            foreach (DataRow row in selectedArticulations.Rows)
-                                            {
-                                                articulations.Add(Convert.ToInt32(row["id"].ToString()));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                case "View":
-                                    showArticulations(item["SelectedCriteria"].Text, Convert.ToInt32(item["outline_id"].Text), 800,400);
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
                     if (command == "Adopt")
                     {
-                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
+                        ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
                         rgOtherCollegeArticulations.DataBind();
                     }
                 }
