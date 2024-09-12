@@ -135,10 +135,10 @@ namespace ems_app.modules.military
                 ClearGridFilters();
                 ResetFilters();
             }
-            if (e.CommandName == "Refresh")
+			if (e.CommandName == "Refresh")
             {
                 rgStudents.Rebind();
-            }
+            }						   
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;

@@ -56,7 +56,9 @@
           <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
-                    <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    <a href="https://map.rccd.edu/">
+                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                    </a>
                 </div>
                 <div class="map">
                     <div class="login-app-site-description" style="display: none;">
@@ -112,7 +114,7 @@
                                         <h3 class=" d-flex justify-content-start">Login</h3>
                                         <br />
                                         <div class="mb-3">
-                                            <label for="UserName" class="form-label d-flex justify-content-start">User name:</label>
+                                            <label for="UserName" class="form-label d-flex justify-content-start">Username:</label>
                                             <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Username" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="UserNameRequired" runat="server" CssClass="validators" ControlToValidate="UserName" Text="*"></asp:RequiredFieldValidator>
                                         </div>

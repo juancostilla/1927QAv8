@@ -96,13 +96,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManager;
 
         /// <summary>
-
-
-        /// Control lblEmailError.
-
         /// iconMAPAmbassador control.
-
-
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
