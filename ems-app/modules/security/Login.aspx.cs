@@ -1,17 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.Security;
-using System.Security.Cryptography;
-using System.Data.SqlClient;
-using System.Configuration;
-using System.Data;
-using System.Security.Policy;
 using ems_app.Common.infrastructure;
-using Telerik.Barcode;
+using ems_app.Controllers;
 
 namespace ems_app.modules.users
 {
@@ -45,67 +37,43 @@ namespace ems_app.modules.users
                 divForgotPassword.Visible = false;
                 divNewUser.Visible = false;
             }
-
-
-           //  rnSystemNotification.Show();
-
         }
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
-            //var authUser = norco_db.ValidateUser(Login1.UserName,  GlobalUtil.Encrypt(Login1.Password));
-            var authUser = CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
+            var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
             if (authUser == 1)
             {
-                //User Information
+                Session["UserName"] = Login1.UserName;
                 var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 foreach (GetUserDataByUserNameResult p in userData)
                 {
-                    Session["UserID"] = p.UserID;
-                    Session["LastName"] = p.LastName;
-                    Session["FirstName"] = p.FirstName;
-                    Session["UserName"] = p.UserName;
-                    Session["CollegeID"] = p.CollegeID;
-                    Session["College"] = p.College;
-                    Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
-                    Session["RoleID"] = p.RoleID;
-                    Session["RoleName"] = p.RoleName;
-                    Session["StyleSheet"] = p.StyleSheet;
-                    Session["isAdministrator"] = p.isAdministrator;
-                    Session["reviewArticulations"] = p.reviewArticulations;
-                    Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                    Session["PendingDataIntake"] = p.PendingDataIntake;
-                    Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                    Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
-                    Session["CollegeLogo"] = p.CollegeLogo;
-                    Session["OnBoarding"] = p.Welcome.ToString();
-                    Session["SuperUser"] = p.SuperUser ?? false;
-                    Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
-                    Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
-                    Session["SystemNotificationUpdate"] = true;
-                    Session["SystemNotificationAlert"] = true;
-                }
-                // 04-30-23
-                //if (Session["UserID"].ToString() != "1")
-                //{
-                //    Response.Redirect("~/Down.htm");
-                //};
-                Session["rcRoleID"] = "";
-                Session["rcCollegeID"] = "";
+                    if (Convert.ToBoolean(p.TwoFactorAuthentication)) {
+                        if (p.AuthProvider == 1)
+                        {
+                            Response.Redirect("~/modules/security/Authenticator.aspx");
+                        }
+                        if (p.AuthProvider == 2)
+                        {
+                            Response.Redirect("~/modules/security/MSAuthenticator.aspx");
+                        }
+                    } else
+                    {
+                        SessionManager.InitializeUserSession(p);
 
+                        Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", Login1.UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
-                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", this.Login1.UserName.ToString()), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-                if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-                {
-                    FormsAuthentication.SetAuthCookie(Login1.UserName, false);
-                    Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                        if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+                        {
+                            FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                            Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                        }
+                        else
+                        {
+                            FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                        }
+                    }
                 }
-                else
-                {
-                    FormsAuthentication.RedirectFromLoginPage(Login1.UserName, false);
-                }
-                
             }
             else
             {
@@ -140,7 +108,7 @@ namespace ems_app.modules.users
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
                     var _subject = "Recover your password";
-                    var _body = GetUser(rtbUsername.Text);
+                    var _body = Controllers.User.GetUser(rtbUsername.Text);
                     var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _to = rtbUsername.Text;
                     var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
@@ -164,35 +132,6 @@ namespace ems_app.modules.users
                 lblRememberPassword.Text = ex.ToString();
             }
             lblRememberPassword.Visible = true;
-        }
-
-        private static string GetUser(string email)
-        {
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand command = new SqlCommand(string.Format("SELECT U.[UserName],U.[Password],C.College,R.RoleName FROM [dbo].[TBLUSERS] U LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID WHERE U.[Email] = '{0}'", email), connection);
-                SqlDataAdapter adapter = new SqlDataAdapter();
-                adapter.SelectCommand = command;
-                connection.Open();
-                var _body = "";
-                var decryptedPwd = String.Empty;
-                var siteName = String.Empty;
-                DataTable dt = new DataTable();
-                adapter.Fill(dt);
-                if (dt.Rows.Count > 0)
-                {
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
-                        //siteName = GlobalUtil.GetDatabaseSetting("SiteName");
-                        siteName = HttpContext.Current.Request.Url.Host;
-                        //_body = "Your Username is: " + dt.Rows[0].ItemArray[0].ToString().Trim() + "<br /> Your Password is: " + decryptedPwd + "<br /> <a href='" + siteName + "/modules/security/Login.aspx'>Click here to Sign into MAP";
-                        _body += $"<p>College : {row["College"].ToString().Trim()}</p><p>Role : {row["RoleName"].ToString().Trim()}</p><p>Username : {row["UserName"].ToString().Trim()}</p><p>Password : {decryptedPwd}</p>";
-                    }
-                }
-                _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
-                return _body;
-            }
         }
 
         protected void btnCancel_Click(object sender, EventArgs e)
@@ -268,65 +207,6 @@ namespace ems_app.modules.users
                 lblUserMessage.Text = ex.ToString();
             }
         }
-
-        public static bool CheckChangedPassword(int user_id)
-        {
-            bool exists = false;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = $"select [dbo].[CheckPasswordChanged] ({user_id});";
-                    exists = ((bool)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
-        }
         
-        public static int CheckPassword(string user_name, string pwd)
-        {
-            int result = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = $"select [dbo].[CheckPassword] ('{user_name}','{pwd}');";
-                    result = ((int)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return result;
-        }
-        public static string GetCollegeAbbreviation(int collegeid)
-        {
-
-            string result = string.Empty;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = $"select [CollegeAbbreviation] from LookupColleges where collegeid =  {collegeid};";
-                    result = ((string)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return result;
-        }
     }
 }
