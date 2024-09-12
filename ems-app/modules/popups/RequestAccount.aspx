@@ -8,6 +8,11 @@
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">    
 
+    <!-- Font Awesome 6.2.1 -->
+    <link href="/Common/vendors/fontawesome/css/all.css" rel="stylesheet">
+    <!-- update existing v4 CSS to use v6 icons and assets -->
+    <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet">
+
     <!-- Custom Theme Style -->
     <link href="/Common/build/css/custom.css" rel="stylesheet">
     <style type="text/css">
@@ -88,8 +93,8 @@
                         <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
                     </div>
                     <div class="col-sm-12 text-center">
-                        <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
-                        <asp:LinkButton runat="server" ID="btnCancelRequest" CssClass="btn btn-default submit btn-cancel-request" CausesValidation="false" Text="Cancel" 
+                        <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
+                        <asp:LinkButton runat="server" ID="btnCancelRequest" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" 
                           OnClick="btnCancelUser_Click"
                            OnClientClick="CloseModal(); return false;"/>
                     </div>
