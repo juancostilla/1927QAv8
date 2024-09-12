@@ -439,16 +439,11 @@
 
                     <div class="card mt-4 mb-4" style="width: 100%">
                         <div class="card-header">
-                            <h3>Most Common Approved Opportunities</h3> 
+                            <h3>Approved Opportunities</h3> 
                             
                         </div>
                         <div class="card-body">
                             <table class="table table-bordered">
-                                <thead>
-                                    <tr class="table-header">
-                                        <th scope="col" class="table-header">Title</th>
-                                    </tr>
-                                </thead>
                                 <tbody>
                                     <tr class="table-row">
                                         <td>Credit By Exam San Diego City College</td>
