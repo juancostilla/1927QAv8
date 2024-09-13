@@ -774,15 +774,25 @@ namespace ems_app
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID, articulationType, outlineID, userID);
 			return ((int)(result.ReturnValue));
 		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
-		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID);
-			return ((int)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetStages")]
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.AddUserRequest")]
+        public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "VarChar(50)")] string userName,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Password", DbType = "VarChar(200)")] string password,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "FirstName", DbType = "VarChar(50)")] string firstName,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "LastName", DbType = "VarChar(50)")] string lastName,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "Email", DbType = "VarChar(150)")] string email,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "CollegeID", DbType = "Int")] System.Nullable<int> collegeID,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "CollegeAffiliationId", DbType = "Int")] System.Nullable<int> collegeAfiliationId,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "IsInstructor", DbType = "Bit")] System.Nullable<bool> isInstructor,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "RequestedCourses", DbType = "VarChar(MAX)")] string requestedCourses,
+            [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "ApplicationID", DbType = "Int")] System.Nullable<int> applicationID
+            )
+        {
+            IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, collegeAfiliationId, isInstructor, requestedCourses, applicationID);
+            return ((int)(result.ReturnValue));
+        }
+
+        [global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetStages")]
 		public ISingleResult<GetStagesResult> GetStages([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), collegeID);
@@ -978,9 +988,9 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.InsertUser")]
-		public int InsertUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> SuperUser, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> DistrictAdministrator)
+		public int InsertUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> SuperUser, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> DistrictAdministrator, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType = "Bit")] System.Nullable<bool> TwoFactorAuthentication, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType = "Int")] System.Nullable<int> AuthProvider)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, collegeID, automaticNotify, welcome, SuperUser, DistrictAdministrator);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, collegeID, automaticNotify, welcome, SuperUser, DistrictAdministrator, TwoFactorAuthentication, AuthProvider);
 			return ((int)(result.ReturnValue));
 		}
 		
@@ -1139,9 +1149,9 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.UpdateUser")]
-		public int UpdateUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> SuperUser, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> DistrictAdministrator)
+		public int UpdateUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> SuperUser, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> DistrictAdministrator, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType = "Bit")] System.Nullable<bool> TwoFactorAuthentication, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType = "Int")] System.Nullable<int> AuthProvider)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, userID, automaticNotify, welcome, SuperUser, DistrictAdministrator);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, userID, automaticNotify, welcome, SuperUser, DistrictAdministrator, TwoFactorAuthentication, AuthProvider);
 			return ((int)(result.ReturnValue));
 		}
 		
@@ -8625,8 +8635,10 @@ namespace ems_app
 		private System.Nullable<bool> _SuperUser;
 		
 		private System.Nullable<bool> _DistrictAdministrator;
-		
-		public GetUserDataByUserNameResult()
+        private System.Nullable<bool> _TwoFactorAuthentication;
+        private System.Nullable<int> _AuthProvider;
+
+        public GetUserDataByUserNameResult()
 		{
 		}
 		
@@ -9077,7 +9089,37 @@ namespace ems_app
 				}
 			}
 		}
-	}
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorAuthentication", DbType = "Bit")]
+        public System.Nullable<bool> TwoFactorAuthentication
+        {
+            get
+            {
+                return this._TwoFactorAuthentication;
+            }
+            set
+            {
+                if ((this._TwoFactorAuthentication != value))
+                {
+                    this._TwoFactorAuthentication = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_AuthProvider", DbType = "Int")]
+        public System.Nullable<int> AuthProvider
+        {
+            get
+            {
+                return this._AuthProvider;
+            }
+            set
+            {
+                if ((this._AuthProvider != value))
+                {
+                    this._AuthProvider = value;
+                }
+            }
+        }
+    }
 	
 	public partial class GetUserDataByIDResult
 	{
@@ -9117,8 +9159,10 @@ namespace ems_app
 		private System.Nullable<bool> _SuperUser;
 		
 		private System.Nullable<bool> _DistrictAdministrator;
-		
-		public GetUserDataByIDResult()
+		private System.Nullable<bool> _TwoFactorAuthentication;
+        private System.Nullable<int> _AuthProvider;
+
+        public GetUserDataByIDResult()
 		{
 		}
 		
@@ -9409,7 +9453,37 @@ namespace ems_app
 				}
 			}
 		}
-	}
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_TwoFactorAuthentication", DbType = "Bit")]
+        public System.Nullable<bool> TwoFactorAuthentication
+        {
+            get
+            {
+                return this._TwoFactorAuthentication;
+            }
+            set
+            {
+                if ((this._TwoFactorAuthentication != value))
+                {
+                    this._TwoFactorAuthentication = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_AuthProvider", DbType = "Int")]
+        public System.Nullable<int> AuthProvider
+        {
+            get
+            {
+                return this._AuthProvider;
+            }
+            set
+            {
+                if ((this._AuthProvider != value))
+                {
+                    this._AuthProvider = value;
+                }
+            }
+        }
+    }
 	
 	public partial class ApprovalArticulationWorkflowResult
 	{

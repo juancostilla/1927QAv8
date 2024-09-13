@@ -32,7 +32,8 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
-                LoadUIConfig(System.Convert.ToInt32(Session["CollegeID"]));
+                hfCollegeID.Value = CollegeID.ToString();
+                LoadUIConfig(CollegeID);
                 CollegeName.InnerText = Session["College"].ToString();
             }
         }
@@ -44,9 +45,9 @@ namespace ems_app.UserControls
             public string Email { get; set; }
             public string PhoneNumber { get; set; }
             public string Website { get; set; }
-            public string HeaderBackgroundColor { get; set; } = "#C1C1C1";
+            public string HeaderBackgroundColor { get; set; } = "#F3F4F6";
             public string HeaderFontColor { get; set; } = "#FFFFFF";
-            public string CompBackgroundColor { get; set; } = "#C1C1C1";
+            public string CompBackgroundColor { get; set; } = "#F3F4F6";
             public string CompFontColor { get; set; } = "#000000";
             public string PanelBackgroundColor { get; set; }
             public string PanelFontColor { get; set; }
@@ -54,15 +55,16 @@ namespace ems_app.UserControls
             public string TableRowFontColor { get; set; } = "#000000";
             public string TableRowBackgroundColor { get; set; }
             public string CompHoverBackgroundColor { get; set; }
-            public string TableHeaderBackgroundColor { get; set; } = "#C1C1C1";
+            public string TableHeaderBackgroundColor { get; set; } = "#F3F4F6";
             public string TableHeaderFontColor { get; set; } = "#FFFFFF";
             public string LinkColor { get; set; } = "#000000";
-            public string LinkHoverColor { get; set; } = "#C1C1C1";
+            public string LinkHoverColor { get; set; } = "#F3F4F6";
             public string BodyBackground { get; set; } = "#FFFFFF";
             public string BodyFontColor { get; set; } = "#000000";
             public bool? HideCollegeName { get; set; }
             public string Slug { get; set; }
             public string WebsiteText { get; set; }
+            public bool? HideLogo { get; set; }
             public UIConfig() { }
         }
         public class DatabaseHandler
@@ -109,7 +111,8 @@ namespace ems_app.UserControls
                             BodyFontColor = reader["BodyFontColor"] as string ?? config.BodyFontColor,
                             HideCollegeName = reader["HideCollegeName"] != DBNull.Value ? (bool?)reader["HideCollegeName"] : null,
                             Slug = reader["Slug"] as string,
-                            WebsiteText = reader["WebsiteText"] as string
+                            WebsiteText = reader["WebsiteText"] as string,
+                            HideLogo = reader["HideLogo"] != DBNull.Value ? (bool?)reader["HideLogo"] : null
                         };
                     }
                 }
@@ -147,6 +150,7 @@ namespace ems_app.UserControls
                     cmd.Parameters.AddWithValue("@HideCollegeName", (object)config.HideCollegeName ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Slug", config.Slug ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@WebsiteText", config.WebsiteText ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@HideLogo", (object)config.HideLogo ?? DBNull.Value);
                     conn.Open();
                     int result = cmd.ExecuteNonQuery();
                     return result > 0;
@@ -188,6 +192,7 @@ namespace ems_app.UserControls
             ContactPhone.InnerText = config.PhoneNumber;
             ContactWebsite.InnerText = config.Website;
             rcbHideCollegeNme.Checked = config.HideCollegeName ?? false;
+            rchkHideLogo.Checked = config.HideLogo ?? false;
             rtbSlug.Text = config.Slug;
             reWebsiteText.Content = config.WebsiteText;
             rcpBodyBackgroundColor.SelectedColor = ParseColor(config.BodyBackground);
@@ -209,13 +214,11 @@ namespace ems_app.UserControls
             UpdateTemplateColors(config);
             if (config.HideCollegeName.HasValue)
             {
-                rcbHideCollegeNme.Checked = config.HideCollegeName.Value;
                 CollegeName.Visible = !config.HideCollegeName.Value;
             }
-            else
+            if (config.HideLogo.HasValue)
             {
-                rcbHideCollegeNme.Checked = false; 
-                CollegeName.Visible = true; 
+                logo.Visible = !config.HideLogo.Value;
             }
         }
         private void UpdateTemplateColors(UIConfig config)
@@ -229,14 +232,14 @@ namespace ems_app.UserControls
             styles.AppendLine($".template-content {{ color: {config.BodyFontColor ?? "#FFFFFF"} !important; }}");
             styles.AppendLine($".btn {{ background-color: {config.CompBackgroundColor ?? "#C1C1C1"} !important; }}");
             styles.AppendLine($".btn {{ color: {config.CompFontColor ?? "#000000"} !important; }}");
-            styles.AppendLine($".search-panel {{ background-color: {config.CompBackgroundColor ?? "#C1C1C1"} !important; }}");
-            styles.AppendLine($".search-panel {{ color: {config.CompFontColor ?? "#000000"} !important; }}");
-            styles.AppendLine($".card-header {{ background-color: {config.CompBackgroundColor ?? "#C1C1C1"} !important; }}");
-            styles.AppendLine($".card-header {{ color: {config.CompFontColor ?? "#000000"} !important; }}");
-            styles.AppendLine($".table th {{ background-color: {config.TableHeaderBackgroundColor ?? "#C1C1C1"} !important; }}");
-            styles.AppendLine($".table th {{ color: {config.TableHeaderFontColor ?? "#FFFFFF"} !important; }}");
-            styles.AppendLine($".table td {{ background-color: {config.TableRowBackgroundColor ?? "#FFFFFF"} !important; }}");
-            styles.AppendLine($".table td {{ color: {config.TableRowFontColor ?? "#000000"} !important; }}");
+            //styles.AppendLine($".search-panel {{ background-color: {config.CompBackgroundColor ?? "#C1C1C1"} !important; }}");
+            //styles.AppendLine($".search-panel {{ color: {config.CompFontColor ?? "#000000"} !important; }}");
+            //styles.AppendLine($".card-header {{ background-color: {config.CompBackgroundColor ?? "#C1C1C1"} !important; }}");
+            //styles.AppendLine($".card-header {{ color: {config.CompFontColor ?? "#000000"} !important; }}");
+            //styles.AppendLine($".table th {{ background-color: {config.TableHeaderBackgroundColor ?? "#C1C1C1"} !important; }}");
+            //styles.AppendLine($".table th {{ color: {config.TableHeaderFontColor ?? "#FFFFFF"} !important; }}");
+            //styles.AppendLine($".table td {{ background-color: {config.TableRowBackgroundColor ?? "#FFFFFF"} !important; }}");
+            //styles.AppendLine($".table td {{ color: {config.TableRowFontColor ?? "#000000"} !important; }}");
             styles.AppendLine($".link {{ color: {config.LinkColor ?? "#000000"} !important; }}");
             styles.AppendLine($".link:hover{{ color: {config.LinkHoverColor ?? "#C1C1C1"} !important; }}");
             styles.AppendLine("</style>");
@@ -254,6 +257,7 @@ namespace ems_app.UserControls
                 PhoneNumber = rtbPhoneNumber.Text,
                 Website = rtbWebsite.Text,
                 HideCollegeName = rcbHideCollegeNme.Checked,
+                HideLogo = rchkHideLogo.Checked,
                 Slug = rtbSlug.Text,
                 WebsiteText = reWebsiteText.Content,
                 BodyBackground = ColorToString(rcpBodyBackgroundColor.SelectedColor),
@@ -288,6 +292,8 @@ namespace ems_app.UserControls
         protected void btnSave_Click(object sender, EventArgs e)
         {
             UpdateUIConfig();
+            rgLinks.Rebind();
+            rptContacts.DataBind();
         }
 
         private string GetRelativePath(string absolutePath)
@@ -316,6 +322,19 @@ namespace ems_app.UserControls
             if (File.Exists(filePath))
             {
                 File.Delete(filePath);
+            }
+        }
+
+        protected void rgLinks_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                ImageButton btnDelete = (ImageButton)item["DeleteColumn"].Controls[0];
+                if (item["Default"].Text == "True")
+                {
+                    btnDelete.Visible = false;
+                }
             }
         }
     }

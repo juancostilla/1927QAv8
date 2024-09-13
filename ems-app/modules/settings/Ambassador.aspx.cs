@@ -1,33 +1,18 @@
-﻿using DocumentFormat.OpenXml.EMMA;
-using ems_app.Controllers;
-using ems_app.modules.military;
-using ems_app.modules.popups;
-using ems_app.modules.users;
-using Microsoft.VisualBasic.FileIO;
+﻿using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
-using System.Data.Common;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Mail;
-using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Windows.Interop;
-using Telerik.Pdf;
 using Telerik.Web.UI;
-using Telerik.Web.UI.com.hisoftware.api2;
-using Telerik.Web.UI.Widgets;
-using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
-using static ems_app.modules.settings.Ambassador;
 
 namespace ems_app.modules.settings
 {
@@ -234,25 +219,83 @@ namespace ems_app.modules.settings
                 }
             }
         }
+
+        protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
+        {
+            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+            // Find the parent GridDataItem
+            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+            // Retrieve the specific approval stage
+            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+            // get bypass stage checked status for the specific approval stage
+            bool isChecked = (bool)bypassCheckbox.Checked;
+            // update approval stage's bypass stage
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+            }
+            rgWorkflow.Rebind();
+        }
+
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
-            if (sender is RadTextBox)
+            if (ValidateEmail())
             {
-                RadTextBox tb = (RadTextBox)sender;
-                var tableField = getFieldNameByTextBoxID(tb.ID);
-                var newTexttoChange = tb.Text;
-                try
+                if (sender is RadTextBox)
                 {
-                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                    ViewState["ContactInfoSaved"] = true;
-                }
-                catch (Exception ex)
-                {
-                    HandleException(ex);
+                    RadTextBox tb = (RadTextBox)sender;
+                    var tableField = getFieldNameByTextBoxID(tb.ID);
+                    var newTexttoChange = tb.Text;
+                    try
+                    {
+                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                        ViewState["ContactInfoSaved"] = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        HandleException(ex);
+                    }
                 }
             }
         }
+        private bool ValidateEmail()
+        {
+            string email = rtbLeadManagerEmail.Text;
+            string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+            bool isValid = Regex.IsMatch(email, pattern);
 
+            if (!isValid)
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.Red;
+                lblEmailError.Text = "Please enter a valid email address.";
+                lblEmailError.Visible = true;
+            }
+            else
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
+                lblEmailError.Visible = false;
+            }
+
+            return isValid;
+        }
 
         private string getFieldNameByTextBoxID(string ID)
         {
@@ -401,6 +444,11 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
+            if (!ValidateEmail())
+            {
+                RadWizard1.ActiveStepIndex = 0;
+                return;
+            }
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
@@ -414,7 +462,7 @@ namespace ems_app.modules.settings
                 }
                 catch (Exception ex)
                 {
-                    HandleException(ex);
+                        HandleException(ex);
                 }
             }
             if (activeStepIndex == 4)
@@ -422,8 +470,23 @@ namespace ems_app.modules.settings
                 Response.Redirect(Request.RawUrl);
             }
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
-
         }
+
+        //protected void ToggleRowSelection(object sender, EventArgs e)
+        //{
+        //    ((sender as CheckBox).NamingContainer as GridItem).Selected = (sender as CheckBox).Checked;
+        //    bool checkHeader = true;
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        if (!(dataItem.FindControl("chkSelect") as CheckBox).Checked)
+        //        {
+        //            checkHeader = false;
+        //            break;
+        //        }
+        //    }
+        //    GridHeaderItem headerItem = RadGrid2.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+        //    (headerItem.FindControl("headerChkbox") as CheckBox).Checked = checkHeader;
+        //}
 
         //protected void ToggleRowSelection(object sender, EventArgs e)
         //{

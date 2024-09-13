@@ -1,24 +1,15 @@
 ﻿
-using DocumentFormat.OpenXml.Drawing;
-using DocumentFormat.OpenXml.EMMA;
-using DocumentFormat.OpenXml.Math;
-using DocumentFormat.OpenXml.Office2010.Excel;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.IO;
-using System.IO.Pipes;
 using System.Linq;
-using System.Web;
 using System.Web.UI;
-using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
-using Telerik.Web.UI.com.hisoftware.api2;
 
 namespace ems_app.modules.cpl
 {
@@ -235,8 +226,8 @@ namespace ems_app.modules.cpl
             rcbSourceCode.SelectedValue = "4";
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure all the information for this Exhibit is correct?";
             hfUserID.Value = Session["UserID"].ToString();
-            rtbTeamRevd.SelectedDate = DateTime.Now;
-            rtStartDate.SelectedDate = DateTime.Now;
+            rtbTeamRevd.SelectedDate = null;
+            rtStartDate.SelectedDate = null;
             rtEndDate.SelectedDate = null;
             rtVersion.Text = "1";
             rtRevision.Text = "001";
@@ -386,13 +377,22 @@ namespace ems_app.modules.cpl
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
-                        rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
-                        rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
-                        if (row["EndDate"].ToString() != "")
+
+                        var defaultDate = DateTime.Parse("1/1/1900");
+                        if (row["TeamRevd"] != DBNull.Value && (DateTime)row["TeamRevd"] != defaultDate)
                         {
-                            rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
+                            rtbTeamRevd.SelectedDate = (DateTime)row["TeamRevd"];
                         }
+                        if (row["StartDate"] != DBNull.Value && (DateTime)row["StartDate"] != defaultDate)
+                        {
+                            rtStartDate.SelectedDate = (DateTime)row["StartDate"];
+                        }
+                        if (row["EndDate"] != DBNull.Value && (DateTime)row["EndDate"] != defaultDate)
+                        {
+                            rtEndDate.SelectedDate = (DateTime)row["EndDate"];
+                        }
+
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();

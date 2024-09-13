@@ -16,6 +16,8 @@ using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Windows.Controls.Primitives;
+using System.Diagnostics;
+using System.Xml;
 
 namespace ems_app.modules.military
 {
@@ -32,39 +34,39 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                        if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    {
+                        togglePanels(false);
+                        hfCollegeID.Value = Session["CollegeID"].ToString();
+                        hfUserID.Value = Session["UserID"].ToString();
+                        // Initialize the state of the upload button based on the checkbox state
+                        confirmCheckbox.Checked = false;
+                        rauDocuments.Enabled = false;
+                        //radTextBoxNotes.Text = "";
+                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
                         {
-                            togglePanels(false);
-                            hfCollegeID.Value = Session["CollegeID"].ToString();
-                            hfUserID.Value = Session["UserID"].ToString();
-                            // Initialize the state of the upload button based on the checkbox state
-                            confirmCheckbox.Checked = false;
-                            rauDocuments.Enabled = false;
-                            //radTextBoxNotes.Text = "";
-                            if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
-                            {
-                                hfVeteranID.Value = "";
-                                btnNewStudent.Text = "Save to Proceed";
-                                btnNewStudent.ToolTip = "Must fill required student information to move forward.";
-                                student_status_section.Visible = false;
-                            }
-                            else
-                            {
-                                togglePanels(true);
-                                hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
-                                GetStudent(hfVeteranID.Value);
-                                student_status_section.Visible = true;
-                                GetStatusStudent();
-                            }
-                            //hfRowColor.Value = Color.LightYellow.Name;                    
+                            hfVeteranID.Value = "";
+                            btnNewStudent.Text = "Save to Proceed";
+                            btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+                            student_status_section.Visible = false;
                         }
                         else
                         {
-                            //Response.Redirect("~/modules/dashboard/Default.aspx", false);
-                            Response.Redirect("~/modules/military/StudentList.aspx", false);
-                            Context.ApplicationInstance.CompleteRequest();
-
+                            togglePanels(true);
+                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                            GetStudent(hfVeteranID.Value);
+                            student_status_section.Visible = true;
+                            GetStatusStudent();
                         }
+                        //hfRowColor.Value = Color.LightYellow.Name;                    
+                    }
+                    else
+                    {
+                        //Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                        Response.Redirect("~/modules/military/StudentList.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+
+                    }
                 }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
@@ -78,6 +80,13 @@ namespace ems_app.modules.military
                 Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void modalNotesPreRender(object sender, EventArgs e)
+        {
+            int remainingCharacters = txtNotes2.MaxLength - txtNotes2.Text.Length;
+            lblModalNotesCharCount.Text = remainingCharacters + "/" + txtNotes2.MaxLength + " Characters Remain";
+        }
+
         private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
         {
             int result = 0;
@@ -1382,11 +1391,13 @@ namespace ems_app.modules.military
 
 
                                                     rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
                                                     if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
                                                     {
                                                         rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
                                                         rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
                                                     }
+
 
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
@@ -3187,8 +3198,57 @@ namespace ems_app.modules.military
                         connection.Close();
                     }
                 }
+                // grab current amount of documents from student after deletion
+                int documentCount = 0;
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    cmd.CommandText = "SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL";
+                    cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
+                    connection.Open();
+                    try
+                    {
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                documentCount++;
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
+                }
+                // simulate cpl doc status being clicked to grey when no more student documents
+                if (documentCount <= 0)
+                {
+                    UpdateStudentStatus(1, 0);
+                    hfCPLDoc.Value = "0";
+                    divCPLDoc.Style.Remove("color");
+                    if (hfNeedsFurtherReview.Value == "True")
+                    {
+                        divCPLDoc.Style.Add("color", "orange");
+                        CPLIcon.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
+                    }
+                    else
+                    {
+                        if (hfIsValidPDFFormat.Value == "False")
+                        {
+                            IsInvalidPDF();
+                            CPLIcon.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                        }
+                        else
+                        {
+
+                            CPLIcon.Attributes.Add("title", "CPL documents not verified");
+                        }
+                    }
+                }
                 rlvDocuments.DataBind();
                 GetStatusStudent();
+                rlDocUpload.Text = "";
                 rgMilitaryCredits.DataBind();
             }
             catch (Exception ex)
@@ -3418,6 +3478,7 @@ namespace ems_app.modules.military
             {
                 RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
                 string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
+                Debug.WriteLine("veteranID: " + veteranID);
                 string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
                 var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
                 var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
@@ -3433,7 +3494,7 @@ namespace ems_app.modules.military
                     } else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
-                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
+                        btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
                 }
             }
@@ -3449,6 +3510,7 @@ namespace ems_app.modules.military
 
                 GridSortExpression sortExpressionFound;
                 bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
+        
 
                 if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
                 {
@@ -3491,6 +3553,5 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-
     }
 }

@@ -152,6 +152,7 @@
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
+            <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler"/>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -192,8 +193,9 @@
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage=""></telerik:RadTextBox>
-                    <div style="float: right; padding-top: 15px">
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes2" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="" MaxLength="280" OnPreRender="modalNotesPreRender" oninput="updateNotesCharCountLbl(event)"></telerik:RadTextBox>
+                    <div style="display: flex; justify-content:space-between; padding-top: 15px">
+                        <asp:Label ID="lblModalNotesCharCount" runat="server"></asp:Label>
                         <telerik:RadButton ID="btnInsertNotes" runat="server" OnClick="btnInsertNotes_Click" Text="Save"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
@@ -555,7 +557,7 @@
                     </telerik:RadGrid>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalNAGroup" runat="server" Title="Not Applicable (NA) Credit Recommendations" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmCPLDoc" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
@@ -1254,7 +1256,7 @@
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
                             <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
-                                <i class="fa fa-comments-o" aria-hidden="true"  style="font-size: 2em; cursor: pointer;"></i>
+                                <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -1778,5 +1780,22 @@
             $find('btnConfirmDuplicate').set_enabled(true);
         }
 
+        function updateNotesCharCountLbl(event) {
+            var notesTextArea = document.getElementById('<%= txtNotes2.ClientID %>');
+            var notesCharCountLbl = document.getElementById('<%= lblModalNotesCharCount.ClientID %>');
+            var remainingChars = notesTextArea.maxLength - notesTextArea.value.length;
+            notesCharCountLbl.innerText = remainingChars + "/" + notesTextArea.maxLength + " Characters Remain";
+        }
+
+       function openPopupWindow(url) {
+            var oWnd = $find("<%= modalViewFile.ClientID %>");
+            oWnd.setUrl(url);
+            oWnd.show();
+        }
+
+        function onClientCloseHandler(oWnd, args) {
+            var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
+            oWnd.close();
+        }
     </script>
 </asp:Content>

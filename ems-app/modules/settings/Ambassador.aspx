@@ -80,7 +80,10 @@
                                     <label>MAP Ambassador Email</label>
                                 </div>
                                 <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
+                                        <ClientEvents OnBlur="validateEmail" />
+                                    </telerik:RadTextBox>
+                                    <asp:Label ID="lblEmailError" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
                                 </div>
                             </div>
                             <div class="row">
@@ -221,24 +224,27 @@
                                     <label>Primary Contact Email</label>
                                 </div>
                                 <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
+                                        <ClientEvents OnBlur="validateEmail2" />
+                                    </telerik:RadTextBox>
+                                     <asp:Label ID="lblErrorPrimaryContactEmail" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
                                 </div>
                             </div>
 
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact</label>
+                                    <label>CPL Counselor Contact</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCPLCouncelorContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Councelor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Counselor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact Email</label>
+                                    <label>CPL Counselor Contact Email</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
@@ -443,7 +449,7 @@
                             <ExportSettings IgnorePaging="true" ExportOnlyData="true">
                             </ExportSettings>
                             <ClientSettings>
-                                <Selecting AllowRowSelect="True" />
+                                <Selecting AllowRowSelect="False" />
                             </ClientSettings>
                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlWorkflow" DataKeyNames="id" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                 <NoRecordsTemplate>
@@ -476,7 +482,7 @@
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn DataField="BypassStage" DataType="System.Boolean" HeaderText="Bypass Stage" UniqueName="BypassStage" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="workflow-bypassstage">
                                         <ItemTemplate>
-                                            <asp:CheckBox runat="server" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" />
+                                            <asp:CheckBox runat="server" AutoPostBack="true" ID="CheckBox1" Text='Test' Enabled="true" Checked='<%# Convert.ToBoolean(Eval("BypassStage")) %>' onclick="checkBoxClick(this, event);" CssClass="checkboxStage" OnCheckedChanged="cbBypass_OnCheckChanged"/>
                                         </ItemTemplate>
                                         <EditItemTemplate>
                                             <asp:CheckBox runat="server" ID="CheckBox2" />
@@ -1003,8 +1009,6 @@
                                             </Columns>
                                         </MasterTableView>
                                     </telerik:RadGrid>
-                                            </telerik:RadGrid>
-                                    </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>
                         </Items>
@@ -1088,5 +1092,60 @@
                 }
             }
         }
+
+        function validateEmail() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var email = emailField.value;
+            var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
+            
+            if (!regex.test(email)) {
+                emailField.style.backgroundColor = 'red';
+                errorLabel.style.display = 'block';
+                return false;
+            } else {
+                emailField.style.backgroundColor = 'white';
+                errorLabel.style.display = 'none';
+                return true;
+            }
+        }
+
+        function validateEmail2() {
+            var emailField = document.getElementById('<%= rtbPrimaryContactEmail.ClientID %>');
+            var email = emailField.value;
+            var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                                                          
+            var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
+
+            if (!regex.test(email)) {
+                emailField.style.backgroundColor = 'red';
+                errorLabel.style.display = 'block';
+                return false;
+            } else {
+                emailField.style.backgroundColor = 'white';
+                errorLabel.style.display = 'none';
+                return true;
+            }
+        }
+
+        function resetEmailValidation() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
+            emailField.style.backgroundColor = 'white';
+            errorLabel.style.display = 'none';
+        }
+
+        function resetEmailValidation2() {
+            var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
+            var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
+            emailField.style.backgroundColor = 'white';
+            errorLabel.style.display = 'none';
+        }
+
+        window.onload = function () {
+            resetEmailValidation();
+            resetEmailValidation2();
+        };
     </script>
 </asp:Content>

@@ -95,8 +95,59 @@
         }
 
         @media print {
+
+            @-moz-document url-prefix() {
+                body * {
+                    font-size: 25pt !important;
+                }
+
+                .specific-class {
+                    /*font-size: 50pt !important;*/
+                    margin-top: -200px;
+                }
+
+                .print-container {
+                    position: absolute !important;
+                    top: 20px !important;
+                }
+
+                .section-to-print {
+                    position: absolute !important;
+                    top: 420px !important;
+                }
+
+                .section-to-print2 {
+                    position: absolute;
+                    left: 0;
+                    top: 1600px !important;
+                    width: 120% !important;
+                }
+
+                .section-to-print3 {
+                    position: absolute;
+                    left: 0px;
+                    top: 1060px !important;
+                    border-bottom: 0px solid black;
+                    width: 120%;
+                }
+
+            }
+            
+            
             body * {
                 visibility: hidden;
+                font-size: 14pt;
+                margin-top: 0px;
+            }
+            
+/*            .print-container {
+                position: absolute;
+                top: 100px;
+            }*/
+
+            .print-container {
+                position: absolute !important;
+                top: 500px !important;
             }
 
             .section-to-print-title, .section-to-print-title * {
@@ -115,10 +166,12 @@
             }
 
             .section-to-print {
-                position: absolute;
+/*                position: absolute;
                 left: 0;
                 top: 180px;
-                border-bottom: 1px solid black;
+                border-bottom: 1px solid black;*/
+                position: absolute;
+                top: 300px;
             }
 
             .section-to-print2, .section-to-print2 * {
@@ -130,8 +183,13 @@
                 left: 0;
                 top: 1100px;
                 border-bottom: 0px solid black;
-                width: 40%;
+                width: 100%;
             }
+
+/*            .section-to-print-central {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+            }*/
 
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
@@ -140,9 +198,9 @@
             .section-to-print3 {
                 position: absolute;
                 left: 0px;
-                top: 600px;
+                top: 660px;
                 border-bottom: 0px solid black;
-                width: 100%;
+                width: 120%;
             }
 
             .section-to-print_matrix {
@@ -166,6 +224,8 @@
                     visibility: visible;
                     font-weight: bolder;
                 }
+            
+
         }
         /*.RadGrid_Material .rgRow > td, .RadGrid_Material .rgAltRow > td, .RadGrid_Material .rgEditRow > td {
             padding: 5px !important;
@@ -189,6 +249,8 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+
+<div id="mainContent" class="specific-class">
     <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" Height="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"></telerik:RadWindowManager>
@@ -326,7 +388,7 @@
                             <asp:ControlParameter Name="outline_id" ControlID="hfOutlineID" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="section-to-print" style="border: none; border-width: 0px; margin-top: 7px">
+                    <div class="section-to-print" style="margin-top: 7px">
                         <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                             <ItemTemplate>
                                 <div class="row" style="font-size: 12px; color: #203864; border: solid; border-color: #203864; border-width: thin; height: 40px; text-align: center; display: flex; align-content: center; align-items: center;">
@@ -439,7 +501,7 @@
 
                     <div class="section-to-print2">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-12 col-sm-6 col-md-6">
                                 <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
@@ -719,10 +781,8 @@
 
                                     <div class="row" style="padding: 10px 0;">
 
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-10">
                                             <h3 style="color: #203864">Articulation Documents :</h3>
-                                        </div>
-
                                         <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                                             SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationsID,','))">
                                             <SelectParameters>
@@ -752,6 +812,10 @@
                                             </MasterTableView>
                                         </telerik:RadGrid>
 
+                                        </div>
+
+
+
                                     </div>
 
 
@@ -764,11 +828,14 @@
                 </telerik:RadPane>
             </telerik:RadSplitter>
         </div>
+
+</div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+
     <script type="text/javascript">
         ; (function ($, undefined) {
             var menu;
@@ -896,9 +963,9 @@
             }
         }
 
+
         Sys.Application.add_load(getValueHiddenField);
 
 
     </script>
 </asp:Content>
-
