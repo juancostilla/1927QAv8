@@ -275,8 +275,11 @@
                 </ClientSettings>
                 <MasterTableView Name="ParentGrid" DataSourceID="sqlArticulations" PageSize="8" CommandItemDisplay="none" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" DataKeyNames="id" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1">
                     <Columns>
-                        <telerik:GridClientSelectColumn UniqueName="singleArticulationSelect" HeaderStyle-Width="30px" ItemStyle-BackColor="#f4f7f8" Exportable="false">
-                        </telerik:GridClientSelectColumn>
+                        <telerik:GridTemplateColumn UniqueName="singleArticulationCheckboxes">
+                            <ItemTemplate>
+                            <asp:CheckBox ID="selectSingleArticulation" runat="server" AutoPostBack="True" OnCheckedChanged="selectSingleArticulation_OnCheckedChanged"/>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
                         <telerik:GridBoundColumn SortExpression="id" DataField="id" UniqueName="id">
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn SortExpression="ExhibitID" DataField="ExhibitID" UniqueName="ExhibitID" Display="false">

@@ -679,5 +679,17 @@ namespace ems_app.UserControls
                 }
             }
         }
+
+        protected void selectSingleArticulation_OnCheckedChanged(object sender, EventArgs e)
+        {
+            System.Web.UI.WebControls.CheckBox singleArticulationCheckbox = sender as System.Web.UI.WebControls.CheckBox;
+            // Find the corresponding GridDataItem
+            GridDataItem singleArticulation = singleArticulationCheckbox.NamingContainer as GridDataItem;
+            if (singleArticulation != null)
+            {
+                // Set the selected status of the row based on the CheckBox state
+                singleArticulation.Selected = singleArticulationCheckbox.Checked;
+            }
+        }
     }
 }
