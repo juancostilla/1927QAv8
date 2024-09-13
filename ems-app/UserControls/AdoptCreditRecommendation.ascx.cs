@@ -626,6 +626,7 @@ namespace ems_app.UserControls
                             // Loop through the selected items of the inner RadGrid
                             foreach (GridDataItem articulation in rgArticulations.SelectedItems)
                             {
+                                (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = false;
                                 articulation.Selected = false;
                             }
                         }
@@ -643,6 +644,7 @@ namespace ems_app.UserControls
                             // Loop through the selected items of the inner RadGrid
                             foreach (GridDataItem articulation in rgArticulations.Items)
                             {
+                                (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = true;
                                 articulation.Selected = true;
                             }
                         }
