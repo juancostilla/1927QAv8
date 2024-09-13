@@ -659,10 +659,10 @@ namespace ems_app.UserControls
             // go through each articulation group
             foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
             {
-                // change status of articulation group checkbox to select all articulation groups checkbox status
+                // change checkbox and selected status of articulation group
                 (articulationGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = selectAllArticulationGroupsCheckbox.Checked;
                 articulationGroup.Selected = selectAllArticulationGroupsCheckbox.Checked;
-                // change status of single articulations within that group checkbox to select all articulation groups checkbox status 
+                // change checkbox and selected status of each single articulation in the articulation group 
                 GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
                 if (singleArticulations != null)
                 {
@@ -673,6 +673,8 @@ namespace ems_app.UserControls
                         // Loop through the selected items of the inner RadGrid
                         foreach (GridDataItem articulation in rgArticulations.Items)
                         {
+                            // udpate checkbox and selected status of single articulation
+                            (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = selectAllArticulationGroupsCheckbox.Checked;
                             articulation.Selected = selectAllArticulationGroupsCheckbox.Checked;
                         }
                     }
