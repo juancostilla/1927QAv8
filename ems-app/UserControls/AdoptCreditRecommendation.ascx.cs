@@ -600,5 +600,84 @@ namespace ems_app.UserControls
             //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
             grid.Rebind();
         }
+
+        protected void selectSingleArticulationGroup_OnCheckedChanged(object sender, EventArgs e)
+        {
+            ((sender as System.Web.UI.WebControls.CheckBox).NamingContainer as GridItem).Selected = (sender as System.Web.UI.WebControls.CheckBox).Checked;
+            bool checkHeader = true;
+            // go through each articulation group
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // if an articulation group is unchecked, uncheck the selectAllArticulationGroups Header checkbox 
+                // and deselect all singular articulations
+                if (!(articulationGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked)
+                {
+                    // uncheck the selectAllArticulationGroups Header checkbox 
+                    checkHeader = false;
+                    // and deselect all singular articulations
+                    // go through the inner radgrid
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.SelectedItems)
+                            {
+                                articulation.Selected = false;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.Items)
+                            {
+                                articulation.Selected = true;
+                            }
+                        }
+                    }
+                }
+            }
+            GridHeaderItem headerItem = rgOtherCollegeArticulations.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+            (headerItem.FindControl("selectAllArticulationGroups") as System.Web.UI.WebControls.CheckBox).Checked = checkHeader;
+        }
+
+        protected void selectAllArticulationGroups_OnCheckedChanged(object sender, EventArgs e)
+        {
+            System.Web.UI.WebControls.CheckBox selectAllArticulationGroupsCheckbox = sender as System.Web.UI.WebControls.CheckBox;
+            // go through each articulation group
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // change status of articulation group checkbox to select all articulation groups checkbox status
+                (articulationGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = selectAllArticulationGroupsCheckbox.Checked;
+                articulationGroup.Selected = selectAllArticulationGroupsCheckbox.Checked;
+                // change status of single articulations within that group checkbox to select all articulation groups checkbox status 
+                GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                if (singleArticulations != null)
+                {
+                    // Find the inner RadGrid (rgArticulations)
+                    RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                    if (rgArticulations != null)
+                    {
+                        // Loop through the selected items of the inner RadGrid
+                        foreach (GridDataItem articulation in rgArticulations.Items)
+                        {
+                            articulation.Selected = selectAllArticulationGroupsCheckbox.Checked;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
