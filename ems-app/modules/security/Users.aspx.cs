@@ -147,6 +147,7 @@ namespace ems_app.modules.security
         {
             try
             {
+                //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
                 var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
                                         ? 0
