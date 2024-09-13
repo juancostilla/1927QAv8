@@ -1661,6 +1661,10 @@
             args.set_cancel(true);
         }
 
+        function closeModalSaveNotification(sender, args) {
+            $('#rnNotifications').modal('hide');
+        }
+
         function onEntryAdded(sender, eventArgs) {
             var entry = eventArgs.get_entry();
             var value = entry.get_text(); // Assuming you want to manipulate the text. Use get_value() if you need to manipulate the value instead.
