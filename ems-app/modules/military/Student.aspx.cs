@@ -661,7 +661,7 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true);
+                        SaveNotification("Student updated successfully<br><br>", false, true,false);
                     }
                     hfHasChanges.Value = "0";
                 }
@@ -1025,17 +1025,27 @@ namespace ems_app.modules.military
 
             if (allowPopups)
             {
-                SaveNotification("Student updated successfully<br><br>", exists, false);
+                SaveNotification("Student updated successfully<br><br>", exists, false,true);
             }
         }
-        private void SaveNotification(string message, bool exists, bool manually_added)
+        private void SaveNotification(string message, bool exists, bool manually_added, bool updated = true)
         {
             RadButton btnOk = new RadButton();
             btnOk.Text = "OK";
-            btnOk.OnClientClicking = "refreshPage";
             if (manually_added)
             {
                 btnOk.OnClientClicking = "refreshPageManuallyAdded";
+            }
+            else
+            {
+                if (updated)
+                {
+                    btnOk.OnClientClicking = "closeModalSaveNotification";
+                }
+                else
+                {
+                    btnOk.OnClientClicking = "refreshPage";
+                }
             }
             Panel divPanel = new Panel();
             divPanel.Style.Add("width", "100%");
