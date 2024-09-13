@@ -161,8 +161,14 @@
                     <asp:LinkButton runat="server" ToolTip="View Articulation Details" CommandName="View" ID="ViewArticulation" Text='<i class="fa fa-eye fa-lg" aria-hidden="true"></i>' />
                 </ItemTemplate>
             </telerik:GridTemplateColumn>
-            <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" HeaderStyle-Width="30px" ItemStyle-BackColor="#f4f7f8" Exportable="false">
-            </telerik:GridClientSelectColumn>
+            <telerik:GridTemplateColumn UniqueName="CheckBoxTemplateColumn">
+              <ItemTemplate>
+                <asp:CheckBox ID="selectSingleArticulationGroup" runat="server" AutoPostBack="True" OnCheckedChanged="selectSingleArticulationGroup_OnCheckedChanged"/>
+              </ItemTemplate>
+              <HeaderTemplate>
+                <asp:CheckBox ID="selectAllArticulationGroups" runat="server" AutoPostBack="True" OnCheckedChanged="selectAllArticulationGroups_OnCheckedChanged"/>
+              </HeaderTemplate>
+            </telerik:GridTemplateColumn>
             <telerik:GridBoundColumn DataField="CourseCollege" UniqueName="CourseCollege" HeaderText="College Course" HeaderStyle-Width="220px" FilterControlToolTip="Filter by College Course" FilterControlWidth="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="true" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#f4f7f8" ItemStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="CIDNumber" HeaderText="C-ID Number" DataField="CIDNumber" UniqueName="CIDNumber" HeaderStyle-Font-Bold="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderTooltip="Filter by Course Identification Numbering System (C-ID)" FilterControlToolTip="Filter by Course Identification Numbering System (C-ID)">
@@ -355,29 +361,4 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        // Select the checkbox using its ID
-        var selectAllCheckbox = document.querySelector('th.rgHeader.rgCheck input[type="checkbox"]');
-        if (selectAllCheckbox) {
-            // Attach a custom event handler to the checkbox
-            selectAllCheckbox.addEventListener('click', function (event) {
-                var isChecked = selectAllCheckbox.checked;
-                // Toggle selection of all rows (even under griddropdowncolumns)
-                var grid = $find('<%= rgOtherCollegeArticulations.ClientID %>');
-                if (grid) {
-                    var masterTable = grid.get_masterTableView();
-                    var rows = masterTable.get_dataItems();
-
-                    for (var i = 0; i < rows.length; i++) {
-                        var row = rows[i];
-                        if (isChecked) {
-                            masterTable.selectItem(row.get_element());
-                        } else {
-                            masterTable.deselectItem(row.get_element());
-                        }
-                    }
-                }
-            });
-        }
-    });
 </script>
