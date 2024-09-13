@@ -57,7 +57,7 @@
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
-                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                       <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
                     </a>
                 </div>
                 <div class="map">
