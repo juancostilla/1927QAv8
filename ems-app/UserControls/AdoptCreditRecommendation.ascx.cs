@@ -694,6 +694,38 @@ namespace ems_app.UserControls
                 // Set the selected status of the row based on the CheckBox state
                 singleArticulation.Selected = singleArticulationCheckbox.Checked;
             }
+            // check if the whole articulation group it is in is all checked (if so, checkbox the articulation group checkbox and selected)
+            RadGrid articulationGroup = singleArticulation.OwnerTableView.OwnerGrid;
+            if (articulationGroup.Items.Count == articulationGroup.SelectedItems.Count)
+            {
+                // Find the parent GridDataItem that contains the nested grid
+                GridNestedViewItem parentItem = articulationGroup.NamingContainer as GridNestedViewItem;
+                if (parentItem != null)
+                {
+                    // find the specific row the articulation group is in within the WHOLE table
+                    GridDataItem parentDataItem = parentItem.ParentItem as GridDataItem;
+                    if (parentDataItem != null)
+                    {
+                        (parentDataItem.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = true;
+                        parentDataItem.Selected = true;
+                    }
+                }
+            }
+            else
+            {
+                // Find the parent GridDataItem that contains the nested grid
+                GridNestedViewItem parentItem = articulationGroup.NamingContainer as GridNestedViewItem;
+                if (parentItem != null)
+                {
+                    // find the specific row the articulation group is in within the WHOLE table
+                    GridDataItem parentDataItem = parentItem.ParentItem as GridDataItem;
+                    if (parentDataItem != null)
+                    {
+                        (parentDataItem.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = false;
+                        parentDataItem.Selected = false;
+                    }
+                }
+            }
         }
     }
 }
