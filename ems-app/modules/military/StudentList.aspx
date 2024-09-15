@@ -431,14 +431,17 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_TransferDestination" runat="server" Value="" />
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure" InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting">
+            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure" InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting" OnSelected="sqlVeteran_Selected">
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
             <SelectParameters>
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:Parameter Name="PageNumber" DbType="Int32" />
+                <asp:Parameter Name="PageSize" DbType="Int32" />
+                <asp:Parameter Name="SortExpression" DbType="String" ConvertEmptyStringToNull="true" />
+                <asp:Parameter Name="FilterExpression" DbType="String" ConvertEmptyStringToNull="true" />
                 <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0" />
                 <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
@@ -451,6 +454,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:ControlParameter Name="_TransferDestination" ControlID="_TransferDestination" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter Name="_ProgramGoal" ControlID="_ProgramGoals" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter Name="_Exhibit" ControlID="_Exhibit" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
+                <asp:Parameter Name="TotalRowCount" DbType="Int32" Direction="ReturnValue" />
             </SelectParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
@@ -465,9 +469,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
             </InsertParameters>
         </asp:SqlDataSource>
-        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material" AllowSorting="true"
-            AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
-            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" AllowMultiRowSelection="true" OnItemEvent="rgStudents_OnItemEvent" OnItemCreated="rgStudents_OnItemCreated">
+        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" Skin="Material" AllowSorting="true"
+            AllowPaging="true" AllowCustomPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
+            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" AllowMultiRowSelection="true" OnItemEvent="rgStudents_OnItemEvent" OnItemCreated="rgStudents_OnItemCreated" OnNeedDataSource="rgStudents_NeedDataSource">
             <MasterTableView>
                 <PagerStyle AlwaysVisible="false" />
             </MasterTableView>
@@ -479,7 +483,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
             </ExportSettings>
             <GroupingSettings CaseSensitive="false" />
-            <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true">
+            <MasterTableView DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true">
                 <CommandItemTemplate>
                     <div class="commandItems">
                         <telerik:RadButton ID="btnClear" runat="server" Text="Clear" ButtonType="StandardButton" CommandName="Clear">

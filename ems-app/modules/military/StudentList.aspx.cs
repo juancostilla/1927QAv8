@@ -33,6 +33,8 @@ namespace ems_app.modules.military
         NORCODataContext norco_db = new NORCODataContext();
         int _VeteranID = 0;
         static int _MenuID = 64;
+        private RadGridFilterAndSortSqlBuilder _filterAndSortBuilder = new RadGridFilterAndSortSqlBuilder();
+
         public class ExhibitInfo
         {
             public int ExhibitID { get; set; }
@@ -206,11 +208,19 @@ namespace ems_app.modules.military
                     default:
                         break;
                 }
+
                 rgStudents.Rebind();
 
             }
+
+            if (e.CommandName == "Filter")
+            {
+                var filterPair = (Pair)e.CommandArgument;
+                var filterBox = (e.Item as GridFilteringItem)[filterPair.Second.ToString()].Controls[0] as TextBox;
+                _filterAndSortBuilder.AddFilter(filterPair.First.ToString(), filterPair.Second.ToString(), filterBox.Text);
+            }
         }
-               
+        
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             // Get the selected items from the grid
@@ -1733,9 +1743,20 @@ namespace ems_app.modules.military
                 }
             }
         }
+
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
+            e.Command.Parameters["@PageNumber"].Value = rgStudents.CurrentPageIndex + 1;
+            e.Command.Parameters["@PageSize"].Value = rgStudents.PageSize.ToString();
+            //e.Command.Parameters["@SortExpression"].Value = rgStudents.MasterTableView.SortExpressions[0].ToString();
+            e.Command.Parameters["@FilterExpression"].Value = _filterAndSortBuilder.BuildFilter();
             e.Command.CommandTimeout = 60;
+        }
+
+        protected void sqlVeteran_Selected(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            // set the virtual item count to the total row count, which is needed for paging
+            rgStudents.VirtualItemCount = (int)e.Command.Parameters["@TotalRowCount"].Value;
         }
 
         protected void ClearGridFilters()
@@ -2035,5 +2056,36 @@ namespace ems_app.modules.military
             }
         }
 
+        protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        {
+            var sqlFilter = rgStudents.MasterTableView.GetEntitySqlFilterExpression();
+            if (sqlFilter.Length == 0)
+            {
+                sqlFilter = null;
+            }
+            else
+            {
+                sqlFilter = sqlFilter.Replace("it.", "v.");
+                sqlFilter = sqlFilter.Replace("\"", "'");
+            }
+
+            // clear filter expression to prevent telerik from managing the filtering
+            rgStudents.MasterTableView.FilterExpression = "";
+
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("CollegeID", (int)Session["CollegeID"]),
+                new SqlParameter("PageNumber", rgStudents.CurrentPageIndex + 1),
+                new SqlParameter("PageSize", rgStudents.PageSize),
+                new SqlParameter("SortExpression", DBNull.Value),
+                new SqlParameter("FilterExpression", sqlFilter)
+            };
+
+            var studentList = Database.ExecuteStoredProcedure("GetStudentList", parameters);
+            rgStudents.DataSource = studentList;
+
+
+
+        }
     }
 }
