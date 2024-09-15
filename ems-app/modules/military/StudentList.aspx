@@ -431,31 +431,10 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_TransferDestination" runat="server" Value="" />
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure" InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting" OnSelected="sqlVeteran_Selected">
+            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
-            <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:Parameter Name="PageNumber" DbType="Int32" />
-                <asp:Parameter Name="PageSize" DbType="Int32" />
-                <asp:Parameter Name="SortExpression" DbType="String" ConvertEmptyStringToNull="true" />
-                <asp:Parameter Name="FilterExpression" DbType="String" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_TransferDestination" ControlID="_TransferDestination" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_ProgramGoal" ControlID="_ProgramGoals" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Exhibit" ControlID="_Exhibit" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:Parameter Name="TotalRowCount" DbType="Int32" Direction="ReturnValue" />
-            </SelectParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
                 <asp:Parameter Name="StudentID" Type="String" />
@@ -813,7 +792,7 @@ SA:  Standarized Assessment	">
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
+                    <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">

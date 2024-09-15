@@ -24,6 +24,8 @@ using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Diagnostics;
 using Telerik.Web.UI.Widgets;
+using System.Web.SessionState;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 
 namespace ems_app.modules.military
@@ -33,7 +35,6 @@ namespace ems_app.modules.military
         NORCODataContext norco_db = new NORCODataContext();
         int _VeteranID = 0;
         static int _MenuID = 64;
-        private RadGridFilterAndSortSqlBuilder _filterAndSortBuilder = new RadGridFilterAndSortSqlBuilder();
 
         public class ExhibitInfo
         {
@@ -213,12 +214,6 @@ namespace ems_app.modules.military
 
             }
 
-            if (e.CommandName == "Filter")
-            {
-                var filterPair = (Pair)e.CommandArgument;
-                var filterBox = (e.Item as GridFilteringItem)[filterPair.Second.ToString()].Controls[0] as TextBox;
-                _filterAndSortBuilder.AddFilter(filterPair.First.ToString(), filterPair.Second.ToString(), filterBox.Text);
-            }
         }
         
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
@@ -668,7 +663,7 @@ namespace ems_app.modules.military
 
                     string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                     rnStudentIntake.Text = "";
-                    rgStudents.DataBind();
+                    rgStudents.Rebind();
 
                     if (JstProcessCount > 0)
                     {
@@ -1218,8 +1213,7 @@ namespace ems_app.modules.military
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
                 Session["SelectedCreditRecommendation"] = itemDetail["CreditRecommendation"].Text;
-                sqlVeteran.DataBind();
-                rgStudents.DataBind();
+                rgStudents.Rebind();
             }
         }
         private void ClearAllFilters()
@@ -1284,8 +1278,7 @@ namespace ems_app.modules.military
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
-            sqlVeteran.DataBind();
-            rgStudents.DataBind();
+            rgStudents.Rebind();
             rgCreditRecs.SelectedIndexes.Clear();
             rgTransferDestinations.SelectedIndexes.Clear();
             rgProgramGoals.SelectedIndexes.Clear();
@@ -1495,7 +1488,7 @@ namespace ems_app.modules.military
         }
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
-            rgStudents.DataBind();
+            rgStudents.Rebind();
             RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
         }
 
@@ -1529,7 +1522,7 @@ namespace ems_app.modules.military
             {
                 hfCPLType.Value = selectedValue;
             }
-            sqlVeteran.DataBind();
+            rgStudents.Rebind();
         }
 
         protected void ddlLearningMode_SelectedIndexChanged(object sender, EventArgs e)
@@ -1545,7 +1538,7 @@ namespace ems_app.modules.military
             {
                 hfLearningMode.Value = selectedValue;
             }
-            sqlVeteran.DataBind();
+            rgStudents.Rebind();
         }
 
         protected void rsChange_CheckedChanged(object sender, EventArgs e)
@@ -1582,7 +1575,7 @@ namespace ems_app.modules.military
                 default:
                     break;
             }
-            rgStudents.DataBind();
+            rgStudents.Rebind();
         }
 
         private void UpdateStudentStatus(string college_id, string user_id, string nroStatus, string swStatus, string veteran_id)
@@ -1619,7 +1612,6 @@ namespace ems_app.modules.military
             }
             // Rebind the grid to apply any filtering logic
             rgStudents.Rebind();
-            sqlVeteran.DataBind();
         }
 
         protected void rgStudents_PreRender(object sender, EventArgs e)
@@ -1637,21 +1629,6 @@ namespace ems_app.modules.military
                         col.HeaderStyle.Width = 50;
                     }
                 }
-            }
-            if (Session["RoleName"].ToString() != "Ambassador")
-            {
-                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
-                downloadJstButton.Visible = false;
-                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = false;
-            }
-            else
-            {
-                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
-                downloadJstButton.Visible = true;
-                rgStudents.AllowMultiRowSelection = true;
-                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
             }
             if (Session["RoleName"].ToString() != "Ambassador")
             {
@@ -1744,20 +1721,20 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
-        {
-            e.Command.Parameters["@PageNumber"].Value = rgStudents.CurrentPageIndex + 1;
-            e.Command.Parameters["@PageSize"].Value = rgStudents.PageSize.ToString();
-            //e.Command.Parameters["@SortExpression"].Value = rgStudents.MasterTableView.SortExpressions[0].ToString();
-            e.Command.Parameters["@FilterExpression"].Value = _filterAndSortBuilder.BuildFilter();
-            e.Command.CommandTimeout = 60;
-        }
+        //protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        //{
+        //    e.Command.Parameters["@PageNumber"].Value = rgStudents.CurrentPageIndex + 1;
+        //    e.Command.Parameters["@PageSize"].Value = rgStudents.PageSize.ToString();
+        //    //e.Command.Parameters["@SortExpression"].Value = rgStudents.MasterTableView.SortExpressions[0].ToString();
+        //    e.Command.Parameters["@FilterExpression"].Value = _filterAndSortBuilder.BuildFilter();
+        //    e.Command.CommandTimeout = 60;
+        //}
 
-        protected void sqlVeteran_Selected(object sender, SqlDataSourceStatusEventArgs e)
-        {
-            // set the virtual item count to the total row count, which is needed for paging
-            rgStudents.VirtualItemCount = (int)e.Command.Parameters["@TotalRowCount"].Value;
-        }
+        //protected void sqlVeteran_Selected(object sender, SqlDataSourceStatusEventArgs e)
+        //{
+        //    // set the virtual item count to the total row count, which is needed for paging
+        //    rgStudents.VirtualItemCount = (int)e.Command.Parameters["@TotalRowCount"].Value;
+        //}
 
         protected void ClearGridFilters()
         {
@@ -1839,7 +1816,7 @@ namespace ems_app.modules.military
                         default:
                             break;
                     }
-                    sqlVeteran.DataBind();
+                    rgStudents.Rebind();
                 }
             }
         }
@@ -2058,6 +2035,7 @@ namespace ems_app.modules.military
 
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
+            // get the filter expression as a sql statement
             var sqlFilter = rgStudents.MasterTableView.GetEntitySqlFilterExpression();
             if (sqlFilter.Length == 0)
             {
@@ -2065,27 +2043,109 @@ namespace ems_app.modules.military
             }
             else
             {
+                // configure the sql expression to work in the stored procedure
                 sqlFilter = sqlFilter.Replace("it.", "v.");
                 sqlFilter = sqlFilter.Replace("\"", "'");
+                // special case to fix date filter
+                if (sqlFilter.Contains("CreatedOn"))
+                {
+                    sqlFilter = sqlFilter.Replace("v.CreatedOn", "CAST(v.CreatedOn as date)");
+                    sqlFilter = sqlFilter.Replace("DATETIME", "");
+                }
+            }
+
+            // get the sort expressions as a sql statement
+            string sqlSort;
+            var sqlSortCollection = rgStudents.MasterTableView.SortExpressions;
+            if (sqlSortCollection.Count == 0)
+            {
+                sqlSort = null;
+            }
+            else
+            {
+                var sqlSortArray = new string[sqlSortCollection.Count];
+                for (int i = 0; i < sqlSortCollection.Count; i++)
+                {
+                    sqlSortArray[i] = sqlSortCollection[i].ToString();
+                }
+                sqlSort = string.Join(", ", sqlSortArray);
             }
 
             // clear filter expression to prevent telerik from managing the filtering
             rgStudents.MasterTableView.FilterExpression = "";
 
+            // configure the parameters to be passed into the stored procedure
             var parameters = new SqlParameter[]
             {
                 new SqlParameter("CollegeID", (int)Session["CollegeID"]),
                 new SqlParameter("PageNumber", rgStudents.CurrentPageIndex + 1),
                 new SqlParameter("PageSize", rgStudents.PageSize),
-                new SqlParameter("SortExpression", DBNull.Value),
-                new SqlParameter("FilterExpression", sqlFilter)
+                new SqlParameter("TotalRowCount", 0),
+                new SqlParameter("SortExpression", sqlSort),
+                new SqlParameter("FilterExpression", sqlFilter),
+                new SqlParameter("_PotentialStudent", GetBitParameterValue(Session["PotentialStudent"]?.ToString())),
+                new SqlParameter("_CreditRecommendation", GetVarcharParameterValue(Session["SelectedCreditRecommendation"]?.ToString())),
+                new SqlParameter("_CPLType", GetVarcharParameterValue(hfCPLType.Value)),
+                new SqlParameter("_LearningMode", GetVarcharParameterValue(hfLearningMode.Value)),
+                new SqlParameter("_Uploaded", GetBitParameterValue(_Uploaded.Value)),
+                new SqlParameter("_EdPlan", GetBitParameterValue(_EdPlan.Value)),
+                new SqlParameter("_Analysis", GetBitParameterValue(_Analysis.Value)),
+                new SqlParameter("_Counselor", GetBitParameterValue(_Counselor.Value)),
+                new SqlParameter("_Student", GetBitParameterValue(_Student.Value)),
+                new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
+                new SqlParameter("_TransferDestination", GetVarcharParameterValue(_TransferDestination.Value)),
+                new SqlParameter("_ProgramGoal", GetVarcharParameterValue(_ProgramGoals.Value)),
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(_Exhibit.Value))
             };
 
+            // configure the output parameter that gets the total row count
+            var totalRowCountParam = Array.Find(parameters, p => p.ParameterName == "TotalRowCount");
+            totalRowCountParam.Direction = ParameterDirection.InputOutput;
+            totalRowCountParam.DbType = DbType.Int32;
+
+            // execute the stored procedure and assign the data source
             var studentList = Database.ExecuteStoredProcedure("GetStudentList", parameters);
             rgStudents.DataSource = studentList;
 
+            // set the virtual item count to the total row count; needed for paging
+            rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+        }
 
+        private string GetVarcharParameterValue(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return null;
+            }
+            return value;
+        }
 
+        private bool? GetBitParameterValue(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return null;
+            }
+            if (bool.TryParse(value, out var parsedValue))
+            {
+                if (parsedValue)
+                {
+                    return true;
+                }
+                return null;
+            }
+            else if (value == "1")
+            {
+                return true;
+            }
+            else if (value == "0")
+            {
+                return null;
+            }
+            else
+            { 
+                throw new InvalidOperationException("The value " + value + " does not contain a boolean value");
+            }
         }
     }
 }
