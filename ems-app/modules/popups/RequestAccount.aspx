@@ -46,10 +46,10 @@
             <div class="new-user">
                 <div class="row login_wrapper text-center">
                     <div class="col-xs-12 text-center">
-                        <h1>Request an account</h1>
+                        <h1>Request an Account</h1>
                     </div>
                     <div class="col-xs-12 text-center mt-2">
-                        <h6>Note: Employment with a California Community <br /> College is required</h6>
+                        <h6>Note: Employment with a California Community <br /> College is Required</h6>
                     </div>
                     <div class="col-sm-12">
                         <label class="d-flex justify-content-start" style="margin-top: 10px;">*First Name </label>
@@ -62,19 +62,19 @@
                         <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                     </div>
                     <div class="col-sm-12">
-                        <label class="d-flex justify-content-start">*Institutional email </label>
+                        <label class="d-flex justify-content-start">*Institutional Email </label>
                         <asp:TextBox ID="rtbEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
                     </div>
                     <div class="col-sm-12">
-                        <label class="d-flex justify-content-start">*Verify email address</label>
+                        <label class="d-flex justify-content-start">*Verify Email Address</label>
                         <asp:TextBox ID="rbtInstEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="RequiredFieldValidator8" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         <asp:RegularExpressionValidator ID="RegularExpressionValidator3" runat="server" ControlToValidate="rbtInstEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
                     </div>
                     <div class="col-sm-12">
-                        <label class="d-flex justify-content-start mt-2">*College </label>
+                        <label class="d-flex justify-content-start mt-2">*College</label>
                         <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
                         <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
                             <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
