@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -10,23 +9,9 @@ using System.IO;
 using System.Data.SqlClient;
 using System.Configuration;
 using System.Data;
-using DocumentFormat.OpenXml.Bibliography;
 using System.Web.UI.HtmlControls;
-using DocumentFormat.OpenXml.Wordprocessing;
-using CheckBox = System.Web.UI.WebControls.CheckBox;
 using GridColumn = Telerik.Web.UI.GridColumn;
-using Microsoft.VisualBasic.FileIO;
-using static ems_app.modules.military.VeteranManagement;
-using System.Text;
-using Telerik.Web.Spreadsheet;
-using Telerik.Web.Data;
 using ems_app.Common.infrastructure;
-using ems_app.Controllers;
-using System.Diagnostics;
-using Telerik.Web.UI.Widgets;
-using System.Web.SessionState;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-
 
 namespace ems_app.modules.military
 {
@@ -69,6 +54,8 @@ namespace ems_app.modules.military
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
+
+                    ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder();
                 }
     
             }
@@ -214,6 +201,27 @@ namespace ems_app.modules.military
 
             }
 
+            if (e.CommandName == "Filter")
+            {
+                var filterPair = (Pair)e.CommandArgument;
+                var filterBox = (e.Item as GridFilteringItem)[filterPair.Second.ToString()].Controls[0] as TextBox;
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.InputFilter()
+                {
+                    FilterType = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterBox.Text
+                };
+                if (filter.ColumnName.Contains("Email"))
+                {
+                    filter.ParameterLength = 300;
+                }
+                else
+                {
+                    filter.ParameterLength = 50;
+                }
+                filterAndSortBuilder.AddFilter(filter);
+            }
         }
         
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
@@ -2033,27 +2041,20 @@ namespace ems_app.modules.military
             }
         }
 
+        // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
-            // get the filter expression as a sql statement
-            var sqlFilter = rgStudents.MasterTableView.GetEntitySqlFilterExpression();
-            if (sqlFilter.Length == 0)
-            {
-                sqlFilter = null;
-            }
-            else
-            {
-                // configure the sql expression to work in the stored procedure
-                sqlFilter = sqlFilter.Replace("it.", "v.");
-                sqlFilter = sqlFilter.Replace("\"", "'");
-                // special case to fix date filter
-                if (sqlFilter.Contains("CreatedOn"))
-                {
-                    sqlFilter = sqlFilter.Replace("v.CreatedOn", "CAST(v.CreatedOn as date)");
-                    sqlFilter = sqlFilter.Replace("DATETIME", "");
-                }
-            }
+            var cancelCustomPaging = false;
+            var excludedColumns = new string[] { "CreditsInReview", "EligibleCredits", "ArticulatedCredits", "AppliedCredits" };
 
+            var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+            var outputFilter = filterAndSortBuilder.BuildFilter();
+
+            if (Array.Exists(excludedColumns, value => filterAndSortBuilder.FilterContainsColumn(value)))
+            {
+                cancelCustomPaging = true;
+            }
+            
             // get the sort expressions as a sql statement
             string sqlSort;
             var sqlSortCollection = rgStudents.MasterTableView.SortExpressions;
@@ -2066,23 +2067,48 @@ namespace ems_app.modules.military
                 var sqlSortArray = new string[sqlSortCollection.Count];
                 for (int i = 0; i < sqlSortCollection.Count; i++)
                 {
-                    sqlSortArray[i] = sqlSortCollection[i].ToString();
+                    // for calculated columns returned by fn_GetEligibleCredits, if the user wants to sort on these, we need to return the entire resultset.
+                    // this is done by cancelling the custom paging, returning the entire resultset, and allowing Telerik to manage the sorting and paging.
+                    if (sqlSortCollection[i].FieldName == "CreditsInReview" || sqlSortCollection[i].FieldName == "EligibleCredits" || sqlSortCollection[i].FieldName == "ArticulatedCredits" || sqlSortCollection[i].FieldName == "AppliedCredits")
+                    {
+                        cancelCustomPaging = true;
+                        break;
+                    }
+                    else
+                    {
+                        sqlSortArray[i] = sqlSortCollection[i].ToString();
+                    }
                 }
                 sqlSort = string.Join(", ", sqlSortArray);
             }
 
-            // clear filter expression to prevent telerik from managing the filtering
-            rgStudents.MasterTableView.FilterExpression = "";
+            var pageNumber = rgStudents.CurrentPageIndex + 1;
+            var pageSize = rgStudents.PageSize;
+            if (cancelCustomPaging)
+            {
+                pageNumber = 1;
+                pageSize = 1000000;
+                sqlSort = null;
+                rgStudents.AllowCustomPaging = false;
+            }
+            else
+            {
+                rgStudents.AllowCustomPaging = true;
+                // clear filter expression to prevent telerik from managing the filtering
+                rgStudents.MasterTableView.FilterExpression = "";
+            }
 
             // configure the parameters to be passed into the stored procedure
             var parameters = new SqlParameter[]
             {
                 new SqlParameter("CollegeID", (int)Session["CollegeID"]),
-                new SqlParameter("PageNumber", rgStudents.CurrentPageIndex + 1),
-                new SqlParameter("PageSize", rgStudents.PageSize),
+                new SqlParameter("PageNumber", pageNumber),
+                new SqlParameter("PageSize", pageSize),
                 new SqlParameter("TotalRowCount", 0),
                 new SqlParameter("SortExpression", sqlSort),
-                new SqlParameter("FilterExpression", sqlFilter),
+                new SqlParameter("FilterSql", outputFilter?.FilterSql),
+                new SqlParameter("FilterParameterDefinitions", outputFilter?.ParameterDefinitions),
+                new SqlParameter("FilterParameterValues", outputFilter?.ParameterValues),
                 new SqlParameter("_PotentialStudent", GetBitParameterValue(Session["PotentialStudent"]?.ToString())),
                 new SqlParameter("_CreditRecommendation", GetVarcharParameterValue(Session["SelectedCreditRecommendation"]?.ToString())),
                 new SqlParameter("_CPLType", GetVarcharParameterValue(hfCPLType.Value)),
@@ -2107,8 +2133,11 @@ namespace ems_app.modules.military
             var studentList = Database.ExecuteStoredProcedure("GetStudentList", parameters);
             rgStudents.DataSource = studentList;
 
-            // set the virtual item count to the total row count; needed for paging
-            rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+            if (!cancelCustomPaging)
+            {
+                // set the virtual item count to the total row count; needed for paging
+                rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+            }
         }
 
         private string GetVarcharParameterValue(string value)
