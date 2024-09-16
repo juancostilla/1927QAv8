@@ -90,13 +90,8 @@ namespace ems_app.UserControls
                     dataItem["course_number"].BackColor = Color.LightYellow;
                     dataItem["course_title"].BackColor = Color.LightYellow;
                     dataItem["unit_id"].BackColor = Color.LightYellow;
-                    dataItem["CatalogDescription"].BackColor = Color.LightYellow;
                     dataItem["topscode_id"].BackColor = Color.LightYellow;
                     dataItem["comments"].BackColor = Color.LightYellow;
-                }
-                else
-                {
-                    dataItem["CatalogDescription"].BackColor = Color.LightYellow;
                 }
                 if (courseType == 2)
                 {
