@@ -556,6 +556,21 @@ namespace ems_app.UserControls
 
         protected void rgOtherCollegeArticulations_SaveFilters(object sender, EventArgs e)
         {
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // change checkbox and selected status of each single articulation in the articulation group 
+                GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                if (singleArticulations != null)
+                {
+                    // Find the inner RadGrid (rgArticulations)
+                    RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                    if (rgArticulations != null)
+                    {
+                        articulationGroup["ArticulationsCount"].Text = rgArticulations.Items.Count.ToString();
+                    }
+                }
+
+            }
             SaveFilters(rgOtherCollegeArticulations);
         }
 
