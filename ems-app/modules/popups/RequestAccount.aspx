@@ -82,10 +82,10 @@
                         <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                     </div>
                     <div class="col-sm-12">
-                        <label class="d-flex justify-content-start mt-2">College Afiliation</label>
+                        <label class="d-flex justify-content-start mt-2">College Affiliation</label>
                         <asp:SqlDataSource ID="sqlCollegeAffiliation" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from CollegeAffiliation order by description "></asp:SqlDataSource>
-                        <asp:DropDownList ID="ddCollegeAfiliation" runat="server" Width="100%" DataSourceID="sqlCollegeAffiliation" DataTextField="description" DataValueField="id" AppendDataBoundItems="true">
-                            <asp:ListItem Text="Select a College Afiliation" Value=""></asp:ListItem>
+                        <asp:DropDownList ID="ddCollegeAffiliation" runat="server" Width="100%" DataSourceID="sqlCollegeAffiliation" DataTextField="description" DataValueField="id" AppendDataBoundItems="true">
+                            <asp:ListItem Text="Select a College Affiliation" Value=""></asp:ListItem>
                         </asp:DropDownList>
                     </div>
 

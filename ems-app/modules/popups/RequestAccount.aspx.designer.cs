@@ -150,13 +150,13 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCollegeAffiliation;
 
         /// <summary>
-        /// ddCollegeAfiliation control.
+        /// ddCollegeAffiliation control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddCollegeAfiliation;
+        protected global::System.Web.UI.WebControls.DropDownList ddCollegeAffiliation;
 
         /// <summary>
         /// lblUserMessage control.
