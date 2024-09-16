@@ -423,7 +423,6 @@ namespace ems_app.modules.settings
         /// lblErrorPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
-
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
@@ -457,11 +456,11 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadToolTip rttCPLCouncelorContact;
 
         /// <summary>
-        /// Control rtbAcademicSenatePresidentEmail.
+        /// rtbCPLCouncelorContactEmail control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContactEmail;
 
@@ -469,26 +468,26 @@ namespace ems_app.modules.settings
         /// rtbAcademicSenatePresident control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbAcademicSenatePresident;
 
         /// <summary>
-        /// Control iconAcademicSenate.
+        /// iconAcademicSenate control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label iconAcademicSenate;
 
         /// <summary>
-        /// Control rttAcademicSenate.
+        /// rttAcademicSenate control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadToolTip rttAcademicSenate;
 
