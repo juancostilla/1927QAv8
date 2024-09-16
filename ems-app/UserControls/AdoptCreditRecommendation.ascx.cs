@@ -778,6 +778,21 @@ namespace ems_app.UserControls
                     }
                 }
             }
+            // check if all articulation groups are checked (if so, checkbox the selectAllArticulationGroups checkbox)
+            bool checkHeader = true;
+            // go through each articulation group
+            foreach (GridDataItem articGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // if an articulation group is unchecked, uncheck the selectAllArticulationGroups Header checkbox 
+                // and deselect all singular articulations
+                if (!(articGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked)
+                {
+                    // uncheck the selectAllArticulationGroups Header checkbox 
+                    checkHeader = false;
+                }
+            }
+            GridHeaderItem headerItem = rgOtherCollegeArticulations.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+            (headerItem.FindControl("selectAllArticulationGroups") as System.Web.UI.WebControls.CheckBox).Checked = checkHeader;
         }
     }
 }
