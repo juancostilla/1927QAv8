@@ -167,6 +167,12 @@ namespace ems_app.UserControls
                     RestoreFilters(rgOtherCollegeArticulations);
                 }
 
+                // on first page load, track search bars
+                if (Session["ExhibitIdAdoptionModuleSearchItems"] == null)
+                {
+                    Session["ExhibitIdAdoptionModuleSearchItems"] = "";
+                }
+
                 setDataSource();
                 setDataSourceSearch();
                 setDataSourceACEID();
@@ -329,7 +335,7 @@ namespace ems_app.UserControls
             sqlOtherCollegeArticulations.SelectParameters["BySubjectCourseNumberorCIDNumber"].DefaultValue = rchkSubjectCourseCIDNumber.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = hfCreditRecommendation.Value;
-            sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = hfAceID.Value;
+            sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = Session["ExhibitIdAdoptionModuleSearchItems"] as string;
             sqlOtherCollegeArticulations.DataBind();
             rgOtherCollegeArticulations.DataBind();
         }
@@ -406,6 +412,11 @@ namespace ems_app.UserControls
                 }
                 aceIDs.Distinct().ToList();
                 hfAceID.Value = string.Join("|", aceIDs);
+                Session["ExhibitIdAdoptionModuleSearchItems"] = string.Join("|", aceIDs);
+            }
+            else
+            {
+                Session["ExhibitIdAdoptionModuleSearchItems"] = "";
             }
             if (cboCriteria.CheckedItems.Count > 0)
             {
@@ -417,6 +428,21 @@ namespace ems_app.UserControls
                 hfCreditRecommendation.Value = string.Join("|", creditRecommendations);
             }
             setDataSource();
+        }
+
+        protected void rcbCboAdvancedSearch_OnPreRender(object sender, EventArgs e)
+        {
+            if (Session["ExhibitIdAdoptionModuleSearchItems"] != null)
+            {
+                string[] aceIDs = Session["ExhibitIdAdoptionModuleSearchItems"].ToString().Split('|');
+                foreach (RadComboBoxItem item in cboAdvancedSearch.Items)
+                {
+                    if (aceIDs.Contains(item.Value))
+                    {
+                        item.Checked = true;
+                    }
+                }
+            }
         }
 
         protected void rbClear_Click(object sender, EventArgs e)
@@ -431,6 +457,7 @@ namespace ems_app.UserControls
             Session["OnlyImplemented"] = true;
             Session["SubjectCourseCIDNumber"] = false;
             Session["ExcludeOverYears"] = false;
+            Session["ExhibitIdAdoptionModuleSearchItems"] = "";
             rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
             rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
             rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
