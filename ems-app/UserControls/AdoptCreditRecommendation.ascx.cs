@@ -172,6 +172,10 @@ namespace ems_app.UserControls
                 {
                     Session["ExhibitIdAdoptionModuleSearchItems"] = "";
                 }
+                if (Session["CreditRecommendationSearchItems"] == null)
+                {
+                    Session["CreditRecommendationSearchItems"] = "";
+                }
 
                 setDataSource();
                 setDataSourceSearch();
@@ -334,7 +338,7 @@ namespace ems_app.UserControls
             sqlOtherCollegeArticulations.SelectParameters["OnlyImplemented"].DefaultValue = rchkOnlyImplemented.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["BySubjectCourseNumberorCIDNumber"].DefaultValue = rchkSubjectCourseCIDNumber.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
-            sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = hfCreditRecommendation.Value;
+            sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = Session["CreditRecommendationSearchItems"] as string;
             sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = Session["ExhibitIdAdoptionModuleSearchItems"] as string;
             sqlOtherCollegeArticulations.DataBind();
             rgOtherCollegeArticulations.DataBind();
@@ -426,8 +430,28 @@ namespace ems_app.UserControls
                 }
                 creditRecommendations.Distinct().ToList();
                 hfCreditRecommendation.Value = string.Join("|", creditRecommendations);
+                Session["CreditRecommendationSearchItems"] = string.Join("|", creditRecommendations);
+            }
+            else
+            {
+                Session["CreditRecommendationSearchItems"] = "";
             }
             setDataSource();
+        }
+
+        protected void rcbCboCriteria_OnPreRender(object sender, EventArgs e)
+        {
+            if (Session["CreditRecommendationSearchItems"] != null)
+            {
+                string[] creditRecommendations = Session["CreditRecommendationSearchItems"].ToString().Split('|');
+                foreach (RadComboBoxItem item in cboCriteria.Items)
+                {
+                    if (creditRecommendations.Contains(item.Value))
+                    {
+                        item.Checked = true;
+                    }
+                }
+            }
         }
 
         protected void rcbCboAdvancedSearch_OnPreRender(object sender, EventArgs e)
@@ -457,6 +481,7 @@ namespace ems_app.UserControls
             Session["OnlyImplemented"] = true;
             Session["SubjectCourseCIDNumber"] = false;
             Session["ExcludeOverYears"] = false;
+            Session["CreditRecommendationSearchItems"] = "";
             Session["ExhibitIdAdoptionModuleSearchItems"] = "";
             rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
             rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
