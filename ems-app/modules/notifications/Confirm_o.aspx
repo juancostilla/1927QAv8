@@ -1,4 +1,4 @@
-﻿%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/mainNotification.Master" AutoEventWireup="true" CodeBehind="Confirm_o.aspx.cs" Inherits="ems_app.modules.notifications.Confirm_o" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/mainNotification.Master" AutoEventWireup="true" CodeBehind="Confirm_o.aspx.cs" Inherits="ems_app.modules.notifications.Confirm_o" %>
 
 <%@ Register Src="~/UserControls/UnknownOccupationsNotification.ascx" TagPrefix="uc" TagName="UnknownOccupations" %>
 <%@ Register Src="../../UserControls/UI/Favorites.ascx" TagName="Favorites" TagPrefix="uc1" %>
@@ -282,46 +282,47 @@
         <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
 
 
-            <div class="row">
-                <div class="col-md-7">
-                    <div class="row print-container">
-                        <div class="col-md-6 d-flex align-items-center">
-                            <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">Articulate:</label>
-                            <textarea readonly="readonly" type="text" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:82%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                        </div>
-                        <div class="col-md-6 d-flex align-items-center">
-                            <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">with</label>
-                            <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:90%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                        </div>
+        <div class="row">
+            <div class="col-md-7">
+                <div class="row">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">Articulate:</label>
+                        <textarea readonly="readonly" type="text" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:82%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
                     </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                                SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
-                                <SelectParameters>
-                                    <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
-                                </SelectParameters>
-                            </asp:SqlDataSource>
-                            <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
-                                <ItemTemplate>
-                                    <%# Eval("Matrix") %>
-                                </ItemTemplate>
-                            </asp:Repeater>
-                        </div>
-                        <div class="col-md-8">
-                            <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
-                            <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
-                            <telerik:RadButton ID="RadButton1" runat="server" Text="Print" AutoPostBack="false" Primary="false" OnClientClicked="printContent"></telerik:RadButton>
-                            <telerik:RadButton ID="RadButton2" runat="server" Text="Close" AutoPostBack="false" Primary="false" OnClientClicked="closeConfirm_o"></telerik:RadButton>
-                            <%--<button type="button" class="my-radbutton-style" onclick="window.print();">Print</button>--%>
-                            <button type="button" id="btnClose" onclick="window.open('', '_self', ''); window.close();" style="display:none;">Close</button>
-                        </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:90%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
                     </div>
                 </div>
             </div>
+            <div class="col-md-5">
+                <div class="row">
+                    <div class="col-md-4">
+                        <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
+                            <SelectParameters>
+                                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
+                            <ItemTemplate>
+                                <%# Eval("Matrix") %>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </div>
+                    <div class="col-md-8">
+                        <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
+                        <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
+                        <telerik:RadButton ID="RadButton1" runat="server" Text="Print" AutoPostBack="false" Primary="false" OnClientClicked="printContent"></telerik:RadButton>
+                        <telerik:RadButton ID="RadButton2" runat="server" Text="Close" AutoPostBack="false" Primary="false" OnClientClicked="closeConfirm_o"></telerik:RadButton>
+                        <%--<button type="button" class="my-radbutton-style" onclick="window.print();">Print</button>--%>
+                        <button type="button" id="btnClose" onclick="window.open('', '_self', ''); window.close();" style="display:none;">Close</button>
+                    </div>
+                </div>
 
+
+            </div>
+        </div>
 
 <%--        <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">

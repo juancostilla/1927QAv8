@@ -152,7 +152,7 @@
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
-            <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler"/>
+            <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -1659,6 +1659,10 @@
         function refreshPage(sender, args) {
             window.location.reload(true);
             args.set_cancel(true);
+        }
+
+        function closeModalSaveNotification(sender, args) {
+            $('#rnNotifications').modal('hide');
         }
 
         function onEntryAdded(sender, eventArgs) {

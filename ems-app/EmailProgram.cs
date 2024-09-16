@@ -1,14 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Mail;
 using System.Net;
+using System.Web;
 using ems_app.Controllers;
 using System.Data.SqlClient;
 using System.Text;
 using System.Data;
 using System.IO;
 using System.Security.Cryptography;
+using ems_app.modules.settings;
 using System.Configuration;
+using DocumentFormat.OpenXml.Vml.Spreadsheet;
+//using Telerik.Web.UI.com.hisoftware.api2;
+using ems_app.modules.popups;
+using System.Data.Common;
+using System.Windows.Controls.Primitives;
+using Telerik.Windows.Documents.Fixed.Model.Objects;
+using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 
 namespace ems_app
@@ -97,6 +107,28 @@ namespace ems_app
                                     msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
+                                    //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
+
+                                    //MemoryStream ms = new MemoryStream(fileBytes);
+                                    //if (fileBytes != null)
+                                    //{
+                                    //    Attachment attachment = new Attachment(ms, "Document.pdf", "application/pdf");
+                                    //    attachment.ContentStream.Position = 0;
+                                    //    msg.Attachments.Add(attachment);
+                                    //}
+
+
+                                    var (fileBytes, fileName) = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                    string fileExtension = Path.GetExtension(fileName);
+                                    string mimeType = MimeMapping.GetMimeMapping(fileName);
+
+                                    MemoryStream ms = new MemoryStream(fileBytes);
+                                    if (fileBytes != null)
+                                    {
+                                        Attachment attachment = new Attachment(ms, fileName, mimeType); 
+                                        msg.Attachments.Add(attachment);
+                                    }
+
                                     try
                                     {
                                         smtpClient.Send(msg);
@@ -108,6 +140,8 @@ namespace ems_app
                                     {
                                         emails = -1;
                                     }
+
+                                    ms.Close();
 
                                     msg.Body = "";
                                     msg.To.Clear();
@@ -140,6 +174,63 @@ namespace ems_app
             }
             return emails;
         }
+
+        private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)
+        {
+            byte[] fileBytes = null;
+            string fileName = null;
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlGetBinaryData = $@"
+            SELECT DISTINCT BinaryData, FileName 
+            FROM ArticulationDocuments 
+            WHERE ArticulationID IN (
+                SELECT CAST(value AS INT) AS articulation 
+                FROM STRING_SPLIT((SELECT articulations FROM Messages WHERE messageID = {messageID}), ',')
+            )";
+
+                conn.Open();
+                using (SqlCommand comm = new SqlCommand(sqlGetBinaryData, conn))
+                {
+                    using (SqlDataReader reader = comm.ExecuteReader())
+                    {
+                        if (reader.HasRows && reader.Read())
+                        {
+                            fileBytes = (byte[])reader["BinaryData"];
+                            fileName = reader["FileName"].ToString(); // Asegúrate de tener esta columna
+                        }
+                    }
+                }
+            }
+            return (fileBytes, fileName);
+        }
+
+
+        //private static byte[] GetFileFromDatabase(int messageID)
+        //{
+        //    byte[] fileBytes = null;
+        //    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        //    {
+        //        string sqlGetBinaryData = $"select DISTINCT BinaryData from [ArticulationDocuments] where ArticulationID IN(SELECT CAST(value AS INT) AS articulation FROM STRING_SPLIT((SELECT articulations FROM[Messages] WHERE messageID = {messageID}), ','))";
+        //        conn.Open();
+        //        using (SqlCommand comm = new SqlCommand(sqlGetBinaryData, conn)) 
+        //        {
+
+        //            using (SqlDataReader reader = comm.ExecuteReader())
+        //            {
+        //                if (reader.HasRows)
+        //                {
+        //                    if (reader.Read())
+        //                    {
+        //                        fileBytes = (byte[])reader["BinaryData"];
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //    return fileBytes;
+        //}
 
         public static int GetTotalColleges(int collegeID)
         {
