@@ -37,6 +37,13 @@
         .login_wrapper {
             width: 400px;
         }
+   
+        /* Asegura que el checkbox y el texto estén alineados en la misma línea */
+        .checkbox-label {
+            display: flex; /* Asegura que los elementos hijos estén en la misma línea */
+            align-items: center; /* Alinea verticalmente el checkbox y el texto */
+            font-size: 15px; /* Tamaño del texto */
+        }
     </style>
 </head>
 
@@ -49,8 +56,11 @@
                         <h1>Request an Account</h1>
                     </div>
                     <div class="col-xs-12 text-center mt-2">
-                        <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" Text="By checking this box, I confirm that I am currently employed by California Community College"></asp:CheckBox>
+                        <label class="checkbox-label">
+                            <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" Text="By checking this box, I confirm that I am currently employed by California Community College"></asp:CheckBox>
+                        </label> 
                     </div>
+
                     <div class="col-sm-12">
                         <label class="d-flex justify-content-start" style="margin-top: 10px;">*First Name </label>
                         <asp:TextBox ID="rtFirstName" runat="server" CssClass="form-control" Width="100%" Enabled="false"></asp:TextBox>
