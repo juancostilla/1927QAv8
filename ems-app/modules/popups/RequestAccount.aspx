@@ -38,11 +38,11 @@
             width: 400px;
         }
    
-        /* Asegura que el checkbox y el texto estén alineados en la misma línea */
+         /* Ensures that the checkbox and text are aligned on the same line */
         .checkbox-label {
-            display: flex; /* Asegura que los elementos hijos estén en la misma línea */
-            align-items: center; /* Alinea verticalmente el checkbox y el texto */
-            font-size: 15px; /* Tamaño del texto */
+            display: flex; /* Ensures that child elements are on the same line */
+            align-items: center; /* Vertically aligns the checkbox and text */
+            font-size: 15px; 
         }
     </style>
 </head>
