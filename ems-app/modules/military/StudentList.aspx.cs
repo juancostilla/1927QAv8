@@ -42,7 +42,7 @@ namespace ems_app.modules.military
                     pnlUpload.Style["display"] = "none";
                     pnlUploadCPLDoc.Style["display"] = "none";
                     rbCloseUpload.Visible = false;
-                    // populate filters to reflect session variables
+                    // populate filters to reflect session variables, which could be passed from other pages
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
                         ViewState["rsPublicUpload"] = true;

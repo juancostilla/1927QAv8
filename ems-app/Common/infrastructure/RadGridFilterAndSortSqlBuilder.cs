@@ -5,6 +5,12 @@ using Telerik.Web.UI;
 
 namespace ems_app.Common.infrastructure
 {
+    /// <summary>
+    /// A class to handle building dynamic sql statements based on the user's filters and sorts on a radgrid.
+    /// BuildFilter returns a SqlFilter object that can used in a parameterized where clause within a dynamic sql statement. 
+    /// Sql, parameter list and parameter values are returned as part of the object. These can be passed to sp_executesql. Parameterization prevents sql injection.
+    /// BuildSort returns a comma separated list of columns and their direction (ASC or DESC) to be used in the order by statement.
+    /// </summary>
     [Serializable]
     public class RadGridFilterAndSortSqlBuilder
     {
