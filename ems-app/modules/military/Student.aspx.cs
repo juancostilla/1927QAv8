@@ -662,7 +662,7 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true);
+                        SaveNotification("Student updated successfully<br><br>", false, true,false);
                     }
                     hfHasChanges.Value = "0";
                 }
@@ -1026,17 +1026,27 @@ namespace ems_app.modules.military
 
             if (allowPopups)
             {
-                SaveNotification("Student updated successfully<br><br>", exists, false);
+                SaveNotification("Student updated successfully<br><br>", exists, false,true);
             }
         }
-        private void SaveNotification(string message, bool exists, bool manually_added)
+        private void SaveNotification(string message, bool exists, bool manually_added, bool updated = true)
         {
             RadButton btnOk = new RadButton();
             btnOk.Text = "OK";
-            btnOk.OnClientClicking = "refreshPage";
             if (manually_added)
             {
                 btnOk.OnClientClicking = "refreshPageManuallyAdded";
+            }
+            else
+            {
+                if (updated)
+                {
+                    btnOk.OnClientClicking = "closeModalSaveNotification";
+                }
+                else
+                {
+                    btnOk.OnClientClicking = "refreshPage";
+                }
             }
             Panel divPanel = new Panel();
             divPanel.Style.Add("width", "100%");
@@ -3478,6 +3488,7 @@ namespace ems_app.modules.military
             {
                 RadListViewDataItem dataItem = (RadListViewDataItem)e.Item;
                 string veteranID = DataBinder.Eval(dataItem.DataItem, "id").ToString();
+                Debug.WriteLine("veteranID: " + veteranID);
                 string extension = DataBinder.Eval(dataItem.DataItem, "FileExtension").ToString();
                 var btnDownload2 = dataItem.FindControl("btnDownload2") as LinkButton;
                 var iconEye = dataItem.FindControl("iconEye") as HtmlGenericControl;
@@ -3493,7 +3504,7 @@ namespace ems_app.modules.military
                     } else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
-                        btnDownload2.OnClientClick = $"javascript:OpenPopupWindow({url}, 1100, 700, true); return false;";
+                        btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
                 }
             }
