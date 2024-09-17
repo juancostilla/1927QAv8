@@ -61,7 +61,7 @@ namespace ems_app.modules.popups
                     ddCollegeAffiliation.SelectedValue = "";
                     chkFields.Checked = false;
                     this.chkEnableTextboxes(sender, e);
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "CloseModal();", true);
+                    this.close_popup(sender, e);
                 }
                 lblUserMessage.Visible = true;
             }
@@ -78,12 +78,31 @@ namespace ems_app.modules.popups
             rtLastName.Enabled = isEnabled;
             rtbEmail.Enabled = isEnabled;
             rbtInstEmail.Enabled = isEnabled;
-
             ddlCollege.Enabled = isEnabled;
             ddCollegeAffiliation.Enabled = isEnabled;
         }
 
-       
+        protected void close_popup(object sender, EventArgs e)
+        {
+            string script = @"
+            <script type='text/javascript'>
+                function GetRadWindow() {
+                    var oWindow = null;
+                    if (window.radWindow)
+                        oWindow = window.radWindow;
+                    else if (window.frameElement && window.frameElement.radWindow)
+                        oWindow = window.frameElement.radWindow;
+                    return oWindow;
+                }
+                function CloseModal() {
+                    setTimeout(function () {
+                        GetRadWindow().close();
+                    }, 8000);
+                }
+                CloseModal();
+            </script>";
 
+            ClientScript.RegisterStartupScript(this.GetType(), "CloseModalScript", script);
+        }
     }
 }
