@@ -44,6 +44,11 @@
             align-items: center; /* Vertically aligns the checkbox and text */
             font-size: 15px; 
         }
+        input[disabled], select[disabled] {
+            background-color: #7271715b !important; /* Color de fondo deshabilitado */
+            color: white;  
+           
+        }
     </style>
 </head>
 
@@ -57,7 +62,8 @@
                     </div>
                     <div class="col-xs-12 text-center mt-2">
                         <label class="checkbox-label">
-                            <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" Text="By checking this box, I confirm that I am currently employed by California Community College"></asp:CheckBox>
+                            <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" 
+                                Text=":&nbsp;&nbsp; I'm an employee for California Community College"></asp:CheckBox>
                         </label> 
                     </div>
 
