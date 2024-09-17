@@ -149,8 +149,10 @@ namespace ems_app.modules.security
             {
                 //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+               var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
+                                        ? 0
+                                        : Convert.ToInt32(rblAutProvider.SelectedValue);
+                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue);
                 if (updUser == 0)
 
                 {
