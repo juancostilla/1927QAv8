@@ -98,30 +98,6 @@
             text-align:center !important; 
         }
     </style>
-    <%--<asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-        SelectCommand="GetStudentList" SelectCommandType="StoredProcedure"  InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],[IsValidPDFFormat]) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat)"  DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false">
-        <DeleteParameters>
-            <asp:Parameter Name="ID" Type="Int32" />
-        </DeleteParameters>
-         <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue ="" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0"/>
-                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true"/>
-                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true"/>
-            </SelectParameters>
-        <InsertParameters>
-                <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
-                <asp:Parameter Name="FirstName" Type="String" />
-                <asp:Parameter Name="LastName" Type="String" />
-                <asp:Parameter Name="BirthDate" Type="DateTime" />
-                <asp:Parameter Name="Rank" Type="String" />
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true"/>
-                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean"  />
-            </InsertParameters>
-    </asp:SqlDataSource>--%>
     <asp:SqlDataSource ID="sqlServices" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupService order by Description"></asp:SqlDataSource>
     <asp:SqlDataSource ID="SqlOrigin" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from VeteranOrigin order by Description"></asp:SqlDataSource>
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"  AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
@@ -404,18 +380,6 @@
         <div class="row" style="margin-top: 20px; padding-left: 15px !important;">
             <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbScanJST" Visible="false" Text="Scan JSTs" OnClick="rbScanJST_Click" ToolTip="Scan all Veteran JSTs"></telerik:RadButton>
         </div>
-        <asp:SqlDataSource ID="sqlVeteran2" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
-            <UpdateParameters>
-                <asp:Parameter Name="id" Type="Int32" />
-                <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="UpdatedBy" SessionField="UserID" Type="Int32" />
-                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
-                <asp:Parameter Name="CPLDoc" Type="Int32" />
-            </UpdateParameters>
-
-        </asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode, SortOrder FROM   dbo.CPLType where Active = 1 union 
 SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlLearningMode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT ID, CPLModeofLearningDescription AS LearningModeDescription, ModeofLearningCode LearningModeCode, SortOrder FROM   dbo.CPLModeofLearning where Active = 1 union 
@@ -430,27 +394,12 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_TransferDestination" runat="server" Value="" />
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetStudentList" SelectCommandType="StoredProcedure" InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" CancelSelectOnNullParameter="false" OnSelecting="sqlVeteran_Selecting">
+            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc)" 
+            DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" 
+            UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
             <DeleteParameters>
                 <asp:Parameter Name="ID" Type="Int32" />
             </DeleteParameters>
-            <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="_PotentialStudent" SessionField="PotentialStudent" Type="Byte" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:SessionParameter Name="_CPLSearchUpload" SessionField="CPLSearchUpload" Type="Byte" DefaultValue="0" />
-                <asp:SessionParameter Name="_CreditRecommendation" SessionField="SelectedCreditRecommendation" Type="String" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_CPLType" ControlID="hfCPLType" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_LearningMode" ControlID="hfLearningMode" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Uploaded" ControlID="_Uploaded" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_EdPlan" ControlID="_EdPlan" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Analysis" ControlID="_Analysis" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Counselor" ControlID="_Counselor" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Student" ControlID="_Student" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Transcribed" ControlID="_Transcribed" Type="Boolean" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_TransferDestination" ControlID="_TransferDestination" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_ProgramGoal" ControlID="_ProgramGoals" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-                <asp:ControlParameter Name="_Exhibit" ControlID="_Exhibit" Type="String" PropertyName="Value" DefaultValue="" ConvertEmptyStringToNull="true" />
-            </SelectParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
                 <asp:Parameter Name="StudentID" Type="String" />
@@ -463,12 +412,20 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
             </InsertParameters>
+            <UpdateParameters>
+                <asp:Parameter Name="id" Type="Int32" />
+                <asp:Parameter Name="CampaignID" Type="Int32" />
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:SessionParameter Name="UpdatedBy" SessionField="UserID" Type="Int32" />
+                <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
+                <asp:Parameter Name="CPLDoc" Type="Int32" />
+            </UpdateParameters>
         </asp:SqlDataSource>
-        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" DataSourceID="sqlVeteran" Skin="Material" AllowSorting="true"
-            AllowPaging="true" PageSize="20" AllowFilteringByColumn="true" OnItemCommand="rgStudents_ItemCommand" Width="100%" AllowAutomaticDeletes="true"
-            OnItemDataBound="rgStudents_ItemDataBound" ShowFooter="true" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand" AllowMultiRowSelection="true" OnItemEvent="rgStudents_OnItemEvent" OnItemCreated="rgStudents_OnItemCreated">
+        <telerik:RadGrid ID="rgStudents" runat="server" AutoGenerateColumns="False" EnableHeaderContextMenu="true" Skin="Material" AllowSorting="true"
+            AllowPaging="true" AllowCustomPaging="true" PageSize="20" AllowFilteringByColumn="true" Width="100%" AllowAutomaticDeletes="true" ShowFooter="true" AllowMultiRowSelection="true"
+            OnNeedDataSource="rgStudents_NeedDataSource" OnItemCommand="rgStudents_ItemCommand" OnItemDataBound="rgStudents_ItemDataBound" OnPreRender="rgStudents_PreRender" OnSortCommand="rgStudents_SortCommand">
             <MasterTableView>
-                <PagerStyle AlwaysVisible="false" />
+                <PagerStyle AlwaysVisible="true" PageSizes="int[] { 10,20,50 }" EnableAllOptionInPagerComboBox="true" />
             </MasterTableView>
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
                 <Scrolling />
@@ -478,7 +435,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
             </ExportSettings>
             <GroupingSettings CaseSensitive="false" />
-            <MasterTableView DataSourceID="sqlVeteran" DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true">
+            <MasterTableView DataKeyNames="id" EditMode="EditForms" CommandItemDisplay="Top" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Height="76px" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemStyle-HorizontalAlign="Left" CommandItemSettings-ExportToExcelText="Export to Excel" SortHeaderContextMenuColumns="true">
                 <CommandItemTemplate>
                     <div class="commandItems">
                         <telerik:RadButton ID="btnClear" runat="server" Text="Clear" ButtonType="StandardButton" CommandName="Clear">
@@ -504,7 +461,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     </div>
                 </CommandItemTemplate>
                 <Columns>
-                    <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="20px"></telerik:GridClientSelectColumn>
+                    <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="25px"></telerik:GridClientSelectColumn>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
@@ -808,7 +765,7 @@ SA:  Standarized Assessment	">
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" EnableTimeIndependentFiltering="true" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
+                    <telerik:GridDateTimeColumn DataField="CreatedOn" DataType="System.DateTime" FilterControlAltText="Filter CreatedOn column" HeaderText="Date Added" SortExpression="CreatedOn" UniqueName="CreatedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
                         <ItemStyle HorizontalAlign="Center" />
                     </telerik:GridDateTimeColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="30px" ReadOnly="true" AllowFiltering="false">
