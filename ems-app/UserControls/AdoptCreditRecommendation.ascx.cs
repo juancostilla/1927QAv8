@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Reporting;
 using Telerik.Web.UI;
 
 namespace ems_app.UserControls
@@ -166,6 +167,16 @@ namespace ems_app.UserControls
                     RestoreFilters(rgOtherCollegeArticulations);
                 }
 
+                // on first page load, track search bars
+                if (Session["ExhibitIdAdoptionModuleSearchItems"] == null)
+                {
+                    Session["ExhibitIdAdoptionModuleSearchItems"] = "";
+                }
+                if (Session["CreditRecommendationSearchItems"] == null)
+                {
+                    Session["CreditRecommendationSearchItems"] = "";
+                }
+
                 setDataSource();
                 setDataSourceSearch();
                 setDataSourceACEID();
@@ -242,70 +253,35 @@ namespace ems_app.UserControls
 
             try
             {
-                if (rgOtherCollegeArticulations.SelectedItems.Count <= 0)
+                // go through each articulation group
+                foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.Items)
+                {
+                    // go through the inner radgrid
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.SelectedItems)
+                            {
+                                string articulationID = articulation["id"].Text;
+                                articulations.Add(Convert.ToInt32(articulationID));
+                            }
+                        }
+                    }
+                }
+                if (articulations.Count <= 0)
                 {
                     DisplayMessagesControl.DisplayMessage(false, "Select an Articulation.");
                 }
                 else
                 {
-                    if (rgOtherCollegeArticulations.SelectedItems.Count > 1)
-                    {
-                        foreach (GridDataItem item in rgOtherCollegeArticulations.SelectedItems)
-                        {
-                            switch (command)
-                            {
-                                case "Adopt":
-                                    DataTable selectedArticulations = GlobalUtil.GetSelectedArticulations(Convert.ToInt32(Session["CollegeID"].ToString()), Convert.ToInt32(item["outline_id"].Text), item["SelectedCriteria"].Text, (bool)rchkOnlyImplemented.Checked, (bool)rchkSubjectCourseCIDNumber.Checked, Convert.ToInt32(hfExcludeArticulationOverYears.Value));
-                                    if (selectedArticulations != null)
-                                    {
-                                        if (selectedArticulations.Rows.Count > 0)
-                                        {
-                                            foreach (DataRow row in selectedArticulations.Rows)
-                                            {
-                                                articulations.Add(Convert.ToInt32(row["id"].ToString()));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                case "View":
-                                    DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        foreach (GridDataItem item in rgOtherCollegeArticulations.SelectedItems)
-                        {
-                            switch (command)
-                            {
-                                case "Adopt":
-                                    DataTable selectedArticulations = GlobalUtil.GetSelectedArticulations(Convert.ToInt32(Session["CollegeID"].ToString()), Convert.ToInt32(item["outline_id"].Text), item["SelectedCriteria"].Text, (bool)rchkOnlyImplemented.Checked, (bool)rchkSubjectCourseCIDNumber.Checked, Convert.ToInt32(hfExcludeArticulationOverYears.Value));
-
-                                    if (selectedArticulations != null)
-                                    {
-                                        if (selectedArticulations.Rows.Count > 0)
-                                        {
-                                            foreach (DataRow row in selectedArticulations.Rows)
-                                            {
-                                                articulations.Add(Convert.ToInt32(row["id"].ToString()));
-                                            }
-                                        }
-                                    }
-                                    break;
-                                case "View":
-                                    showArticulations(item["SelectedCriteria"].Text, Convert.ToInt32(item["outline_id"].Text), 800,400);
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
                     if (command == "Adopt")
                     {
-                       ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
+                        ConfirmAdopt(string.Join(",", articulations), user_id, college_id, 1000, 700, hfExcludeArticulationOverYears.Value, rchkSubjectCourseCIDNumber.Checked.ToString(), rchkOnlyImplemented.Checked.ToString());
                         rgOtherCollegeArticulations.DataBind();
                     }
                 }
@@ -362,8 +338,8 @@ namespace ems_app.UserControls
             sqlOtherCollegeArticulations.SelectParameters["OnlyImplemented"].DefaultValue = rchkOnlyImplemented.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["BySubjectCourseNumberorCIDNumber"].DefaultValue = rchkSubjectCourseCIDNumber.Checked.ToString();
             sqlOtherCollegeArticulations.SelectParameters["ShowAll"].DefaultValue = rchkShowAll.Checked.ToString();
-            sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = hfCreditRecommendation.Value;
-            sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = hfAceID.Value;
+            sqlOtherCollegeArticulations.SelectParameters["CreditRecommendation"].DefaultValue = Session["CreditRecommendationSearchItems"] as string;
+            sqlOtherCollegeArticulations.SelectParameters["AceIDs"].DefaultValue = Session["ExhibitIdAdoptionModuleSearchItems"] as string;
             sqlOtherCollegeArticulations.DataBind();
             rgOtherCollegeArticulations.DataBind();
         }
@@ -440,6 +416,11 @@ namespace ems_app.UserControls
                 }
                 aceIDs.Distinct().ToList();
                 hfAceID.Value = string.Join("|", aceIDs);
+                Session["ExhibitIdAdoptionModuleSearchItems"] = string.Join("|", aceIDs);
+            }
+            else
+            {
+                Session["ExhibitIdAdoptionModuleSearchItems"] = "";
             }
             if (cboCriteria.CheckedItems.Count > 0)
             {
@@ -449,8 +430,43 @@ namespace ems_app.UserControls
                 }
                 creditRecommendations.Distinct().ToList();
                 hfCreditRecommendation.Value = string.Join("|", creditRecommendations);
+                Session["CreditRecommendationSearchItems"] = string.Join("|", creditRecommendations);
+            }
+            else
+            {
+                Session["CreditRecommendationSearchItems"] = "";
             }
             setDataSource();
+        }
+
+        protected void rcbCboCriteria_OnPreRender(object sender, EventArgs e)
+        {
+            if (Session["CreditRecommendationSearchItems"] != null)
+            {
+                string[] creditRecommendations = Session["CreditRecommendationSearchItems"].ToString().Split('|');
+                foreach (RadComboBoxItem item in cboCriteria.Items)
+                {
+                    if (creditRecommendations.Contains(item.Value))
+                    {
+                        item.Checked = true;
+                    }
+                }
+            }
+        }
+
+        protected void rcbCboAdvancedSearch_OnPreRender(object sender, EventArgs e)
+        {
+            if (Session["ExhibitIdAdoptionModuleSearchItems"] != null)
+            {
+                string[] aceIDs = Session["ExhibitIdAdoptionModuleSearchItems"].ToString().Split('|');
+                foreach (RadComboBoxItem item in cboAdvancedSearch.Items)
+                {
+                    if (aceIDs.Contains(item.Value))
+                    {
+                        item.Checked = true;
+                    }
+                }
+            }
         }
 
         protected void rbClear_Click(object sender, EventArgs e)
@@ -465,6 +481,8 @@ namespace ems_app.UserControls
             Session["OnlyImplemented"] = true;
             Session["SubjectCourseCIDNumber"] = false;
             Session["ExcludeOverYears"] = false;
+            Session["CreditRecommendationSearchItems"] = "";
+            Session["ExhibitIdAdoptionModuleSearchItems"] = "";
             rchkOnlyImplemented.Checked = (bool)Session["OnlyImplemented"];
             rchkSubjectCourseCIDNumber.Checked = (bool)Session["SubjectCourseCIDNumber"];
             rchkExcludeOverYears.Checked = (bool)Session["ExcludeOverYears"];
@@ -538,6 +556,21 @@ namespace ems_app.UserControls
 
         protected void rgOtherCollegeArticulations_SaveFilters(object sender, EventArgs e)
         {
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // change checkbox and selected status of each single articulation in the articulation group 
+                GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                if (singleArticulations != null)
+                {
+                    // Find the inner RadGrid (rgArticulations)
+                    RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                    if (rgArticulations != null)
+                    {
+                        articulationGroup["ArticulationsCount"].Text = rgArticulations.Items.Count.ToString();
+                    }
+                }
+
+            }
             SaveFilters(rgOtherCollegeArticulations);
         }
 
@@ -633,6 +666,148 @@ namespace ems_app.UserControls
             }
             //Session[grid.ID] = null; //Only clear the session if you're sure the filters are no longer needed.
             grid.Rebind();
+        }
+
+        protected void selectSingleArticulationGroup_OnCheckedChanged(object sender, EventArgs e)
+        {
+            ((sender as System.Web.UI.WebControls.CheckBox).NamingContainer as GridItem).Selected = (sender as System.Web.UI.WebControls.CheckBox).Checked;
+            bool checkHeader = true;
+            // go through each articulation group
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // if an articulation group is unchecked, uncheck the selectAllArticulationGroups Header checkbox 
+                // and deselect all singular articulations
+                if (!(articulationGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked)
+                {
+                    // uncheck the selectAllArticulationGroups Header checkbox 
+                    checkHeader = false;
+                    // and deselect all singular articulations
+                    // go through the inner radgrid
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.SelectedItems)
+                            {
+                                (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = false;
+                                articulation.Selected = false;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                    if (singleArticulations != null)
+                    {
+                        // Find the inner RadGrid (rgArticulations)
+                        RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                        if (rgArticulations != null)
+                        {
+                            // Loop through the selected items of the inner RadGrid
+                            foreach (GridDataItem articulation in rgArticulations.Items)
+                            {
+                                (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = true;
+                                articulation.Selected = true;
+                            }
+                        }
+                    }
+                }
+            }
+            GridHeaderItem headerItem = rgOtherCollegeArticulations.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+            (headerItem.FindControl("selectAllArticulationGroups") as System.Web.UI.WebControls.CheckBox).Checked = checkHeader;
+        }
+
+        protected void selectAllArticulationGroups_OnCheckedChanged(object sender, EventArgs e)
+        {
+            System.Web.UI.WebControls.CheckBox selectAllArticulationGroupsCheckbox = sender as System.Web.UI.WebControls.CheckBox;
+            // go through each articulation group
+            foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // change checkbox and selected status of articulation group
+                (articulationGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = selectAllArticulationGroupsCheckbox.Checked;
+                articulationGroup.Selected = selectAllArticulationGroupsCheckbox.Checked;
+                // change checkbox and selected status of each single articulation in the articulation group 
+                GridNestedViewItem singleArticulations = articulationGroup.ChildItem as GridNestedViewItem;
+                if (singleArticulations != null)
+                {
+                    // Find the inner RadGrid (rgArticulations)
+                    RadGrid rgArticulations = singleArticulations.FindControl("rgArticulations") as RadGrid;
+                    if (rgArticulations != null)
+                    {
+                        // Loop through the selected items of the inner RadGrid
+                        foreach (GridDataItem articulation in rgArticulations.Items)
+                        {
+                            // udpate checkbox and selected status of single articulation
+                            (articulation.FindControl("selectSingleArticulation") as System.Web.UI.WebControls.CheckBox).Checked = selectAllArticulationGroupsCheckbox.Checked;
+                            articulation.Selected = selectAllArticulationGroupsCheckbox.Checked;
+                        }
+                    }
+                }
+            }
+        }
+
+        protected void selectSingleArticulation_OnCheckedChanged(object sender, EventArgs e)
+        {
+            System.Web.UI.WebControls.CheckBox singleArticulationCheckbox = sender as System.Web.UI.WebControls.CheckBox;
+            // Find the corresponding GridDataItem
+            GridDataItem singleArticulation = singleArticulationCheckbox.NamingContainer as GridDataItem;
+            if (singleArticulation != null)
+            {
+                // Set the selected status of the row based on the CheckBox state
+                singleArticulation.Selected = singleArticulationCheckbox.Checked;
+            }
+            // check if the whole articulation group it is in is all checked (if so, checkbox the articulation group checkbox and selected)
+            RadGrid articulationGroup = singleArticulation.OwnerTableView.OwnerGrid;
+            if (articulationGroup.Items.Count == articulationGroup.SelectedItems.Count)
+            {
+                // Find the parent GridDataItem that contains the nested grid
+                GridNestedViewItem parentItem = articulationGroup.NamingContainer as GridNestedViewItem;
+                if (parentItem != null)
+                {
+                    // find the specific row the articulation group is in within the WHOLE table
+                    GridDataItem parentDataItem = parentItem.ParentItem as GridDataItem;
+                    if (parentDataItem != null)
+                    {
+                        (parentDataItem.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = true;
+                        parentDataItem.Selected = true;
+                    }
+                }
+            }
+            else
+            {
+                // Find the parent GridDataItem that contains the nested grid
+                GridNestedViewItem parentItem = articulationGroup.NamingContainer as GridNestedViewItem;
+                if (parentItem != null)
+                {
+                    // find the specific row the articulation group is in within the WHOLE table
+                    GridDataItem parentDataItem = parentItem.ParentItem as GridDataItem;
+                    if (parentDataItem != null)
+                    {
+                        (parentDataItem.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked = false;
+                        parentDataItem.Selected = false;
+                    }
+                }
+            }
+            // check if all articulation groups are checked (if so, checkbox the selectAllArticulationGroups checkbox)
+            bool checkHeader = true;
+            // go through each articulation group
+            foreach (GridDataItem articGroup in rgOtherCollegeArticulations.MasterTableView.Items)
+            {
+                // if an articulation group is unchecked, uncheck the selectAllArticulationGroups Header checkbox 
+                // and deselect all singular articulations
+                if (!(articGroup.FindControl("selectSingleArticulationGroup") as System.Web.UI.WebControls.CheckBox).Checked)
+                {
+                    // uncheck the selectAllArticulationGroups Header checkbox 
+                    checkHeader = false;
+                }
+            }
+            GridHeaderItem headerItem = rgOtherCollegeArticulations.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+            (headerItem.FindControl("selectAllArticulationGroups") as System.Web.UI.WebControls.CheckBox).Checked = checkHeader;
         }
     }
 }
