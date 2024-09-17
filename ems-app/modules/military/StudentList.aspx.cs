@@ -30,9 +30,6 @@ namespace ems_app.modules.military
             public String EndDate { get; set; }
         }
 
-        private int totalItemCount;
-
-        List<string> selectedFilters = new List<string>();
         protected void Page_Load(object sender, EventArgs e)
         {
             try
@@ -45,12 +42,18 @@ namespace ems_app.modules.military
                     pnlUpload.Style["display"] = "none";
                     pnlUploadCPLDoc.Style["display"] = "none";
                     rbCloseUpload.Visible = false;
+                    // populate filters to reflect session variables
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
+                        ViewState["rsPublicUpload"] = true;
                     }
                     else
                     {
                         Session["PotentialStudent"] = 0;
+                    }
+                    if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
+                    {
+                        UpdateAutoCompleteBox(Session["SelectedCreditRecommendation"].ToString(), racbSelectedCred);
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
@@ -88,28 +91,6 @@ namespace ems_app.modules.military
                 }
             }
             return cipherVetID;
-        }
-
-        protected void rgStudents_OnItemEvent(object sender, GridItemEventArgs e)
-        {
-            if (e.EventInfo is GridInitializePagerItem)
-            {
-                totalItemCount = (e.EventInfo as GridInitializePagerItem).PagingManager.DataSourceCount;
-            }
-        }
-
-        protected void rgStudents_OnItemCreated(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is GridPagerItem)
-            {
-                GridPagerItem pagerItem = (GridPagerItem)e.Item;
-                RadComboBox PageSizeCombo = (RadComboBox)pagerItem.FindControl("PageSizeComboBox");
-                RadComboBoxItem item1 = new RadComboBoxItem();
-                item1 = new RadComboBoxItem("Show All", totalItemCount.ToString());
-                item1.Attributes.Add("ownerTableViewId", e.Item.OwnerTableView.ClientID);
-                PageSizeCombo.Items.Add(item1);
-
-            }
         }
 
         protected void rgStudents_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
@@ -200,6 +181,13 @@ namespace ems_app.modules.military
 
                 rgStudents.Rebind();
 
+            }
+            if (e.CommandName == "Delete")
+            {
+                var itemDetail = (GridDataItem)e.Item;
+                var veteranId = itemDetail["id"].Text;
+                sqlVeteran.DeleteParameters["id"].DefaultValue = veteranId;
+                sqlVeteran.Delete();
             }
 
             if (e.CommandName == "Filter")
@@ -958,11 +946,11 @@ namespace ems_app.modules.military
             if (id > 0)
             {
                 _VeteranID = id;
-                sqlVeteran2.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
-                sqlVeteran2.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
-                sqlVeteran2.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
-                sqlVeteran2.UpdateParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1" : "0";
-                sqlVeteran2.Update();
+                sqlVeteran.UpdateParameters["id"].DefaultValue = _VeteranID.ToString();
+                sqlVeteran.UpdateParameters["CampaignID"].DefaultValue = hfCampaignID.Value;
+                sqlVeteran.UpdateParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
+                sqlVeteran.UpdateParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1" : "0";
+                sqlVeteran.Update();
             }
             else
             {
@@ -1137,6 +1125,10 @@ namespace ems_app.modules.military
                 GridDataItem dataItem = (GridDataItem)e.Item;
                 // default not make a student selectable (only selectable when student has JST)
                 dataItem.SelectableMode = GridItemSelectableMode.None;
+                if (((DataRowView)e.Item.DataItem)["JSTUpload"].ToString() == "True")
+                {
+                    dataItem.SelectableMode = GridItemSelectableMode.ServerAndClientSide;
+                }
                 LinkButton lk = (LinkButton)dataItem.FindControl("btnPublicUpload");
                 if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1155,7 +1147,6 @@ namespace ems_app.modules.military
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
                 if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
-                    dataItem.SelectableMode = GridItemSelectableMode.ServerAndClientSide;
                     linkIconCPLDoc.Style.Add("color", "green");
                     linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                     linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
@@ -1164,7 +1155,6 @@ namespace ems_app.modules.military
                 {
                     if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
                     {
-                        dataItem.SelectableMode = GridItemSelectableMode.ServerAndClientSide;
                         linkIconCPLDoc.Style.Add("color", "orange");
                         linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                         linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
@@ -1762,6 +1752,7 @@ namespace ems_app.modules.military
 
         protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
+            List<string> selectedFilters = new List<string>();
             RadGrid grid = (RadGrid)sender;
             if (e.CommandName == "FilterArticulations")
             {
@@ -1868,6 +1859,7 @@ namespace ems_app.modules.military
                 rgCreditRecs.SelectedIndexes.Clear();
                 Session["SelectedCreditRecommendation"] = string.Empty;
             }
+            rgStudents.Rebind();
         }
 
         protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -1883,6 +1875,7 @@ namespace ems_app.modules.military
                 _ProgramGoals.Value = string.Empty;
                 rgProgramGoals.SelectedIndexes.Clear();
             }
+            rgStudents.Rebind();
         }
 
         protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -1895,9 +1888,10 @@ namespace ems_app.modules.military
             }
             else
             {
-                _TransferDestination.Value += string.Empty;
+                _TransferDestination.Value = string.Empty;
                 rgTransferDestinations.SelectedIndexes.Clear();
             }
+            rgStudents.Rebind();
         }
 
         protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -1913,6 +1907,7 @@ namespace ems_app.modules.military
                 _Exhibit.Value = string.Empty;
                 rgExhibits.SelectedIndexes.Clear();
             }
+            rgStudents.Rebind();
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
