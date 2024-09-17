@@ -883,7 +883,7 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgExistingArticulations" runat="server" CellSpacing="-1" DataSourceID="sqlExistingArticulations" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="ExistingArticulations">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPArticulationsExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
@@ -1008,7 +1008,8 @@
                                     </div>
                                 </HeaderTemplate>
                                 <ContentTemplate>
-                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
+                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false"
+                                        OnPreRender="rgProgramLearningOutcomes_PreRender">
                                         <GroupingSettings CaseSensitive="false" />
                                         <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPPLOExport">
                                         </ExportSettings>
