@@ -78,6 +78,7 @@ namespace ems_app.modules.popups
             rtLastName.Enabled = isEnabled;
             rtbEmail.Enabled = isEnabled;
             rbtInstEmail.Enabled = isEnabled;
+
             ddlCollege.Enabled = isEnabled;
             ddCollegeAffiliation.Enabled = isEnabled;
         }
