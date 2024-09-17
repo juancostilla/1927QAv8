@@ -45,9 +45,8 @@
             font-size: 15px; 
         }
         input[disabled], select[disabled] {
-            background-color: #7271715b !important; /* Color de fondo deshabilitado */
-            color: white;  
-           
+            background-color: #7271715b !important; 
+            color: white;
         }
     </style>
 </head>
