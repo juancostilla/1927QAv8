@@ -4369,6 +4369,7 @@
     <Compile Include="Common\infrastructure\Database.cs" />
     <Compile Include="Common\infrastructure\Logger.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
+    <Compile Include="Common\infrastructure\RadGridFilterAndSortSqlBuilder.cs" />
     <Compile Include="Common\models\GenericLookup.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotification.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotificationsDataAccess.cs" />
