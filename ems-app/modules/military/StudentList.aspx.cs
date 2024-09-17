@@ -55,7 +55,8 @@ namespace ems_app.modules.military
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
-                    ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder();
+                    var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits"  };
+                    ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
                 }
     
             }
@@ -204,14 +205,15 @@ namespace ems_app.modules.military
             if (e.CommandName == "Filter")
             {
                 var filterPair = (Pair)e.CommandArgument;
-                var filterBox = (e.Item as GridFilteringItem)[filterPair.Second.ToString()].Controls[0] as TextBox;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
                 var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
-                var filter = new RadGridFilterAndSortSqlBuilder.InputFilter()
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
                 {
-                    FilterType = filterPair.First.ToString(),
+                    FilterFunction = filterPair.First.ToString(),
                     ColumnName = filterPair.Second.ToString(),
-                    Value = filterBox.Text
+                    Value = filterValue
                 };
+                filter.ColumnPrefix = GetFilterSortColumnPrefix(filter.ColumnName);
                 if (filter.ColumnName.Contains("Email"))
                 {
                     filter.ParameterLength = 300;
@@ -1729,21 +1731,6 @@ namespace ems_app.modules.military
             }
         }
 
-        //protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
-        //{
-        //    e.Command.Parameters["@PageNumber"].Value = rgStudents.CurrentPageIndex + 1;
-        //    e.Command.Parameters["@PageSize"].Value = rgStudents.PageSize.ToString();
-        //    //e.Command.Parameters["@SortExpression"].Value = rgStudents.MasterTableView.SortExpressions[0].ToString();
-        //    e.Command.Parameters["@FilterExpression"].Value = _filterAndSortBuilder.BuildFilter();
-        //    e.Command.CommandTimeout = 60;
-        //}
-
-        //protected void sqlVeteran_Selected(object sender, SqlDataSourceStatusEventArgs e)
-        //{
-        //    // set the virtual item count to the total row count, which is needed for paging
-        //    rgStudents.VirtualItemCount = (int)e.Command.Parameters["@TotalRowCount"].Value;
-        //}
-
         protected void ClearGridFilters()
         {
             rgStudents.MasterTableView.FilterExpression = "";
@@ -2044,46 +2031,33 @@ namespace ems_app.modules.military
         // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
-            var cancelCustomPaging = false;
-            var excludedColumns = new string[] { "CreditsInReview", "EligibleCredits", "ArticulatedCredits", "AppliedCredits" };
-
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
 
-            if (Array.Exists(excludedColumns, value => filterAndSortBuilder.FilterContainsColumn(value)))
+            // get the sort expressions as a sql statement
+            filterAndSortBuilder.ClearSorts();
+            foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
+            {
+                var sort = new RadGridFilterAndSortSqlBuilder.RadGridSort()
+                {
+                    ColumnName = sortExpression.FieldName,
+                    SortDirection = sortExpression.SortOrderAsString()
+                };
+                sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
+                filterAndSortBuilder.AddSort(sort);
+            }
+            string sqlSort = filterAndSortBuilder.BuildSort();
+
+            // for calculated columns returned by fn_GetEligibleCredits, if the user wants to filter or sort on these, we need to return the entire resultset.
+            // this is done by cancelling the custom paging, returning the entire resultset, and allowing Telerik to manage the sorting and paging.
+            var cancelCustomPaging = false;
+            if (filterAndSortBuilder.FilterContainsExcludedColumn() || filterAndSortBuilder.SortContainsExcludedColumn())
             {
                 cancelCustomPaging = true;
             }
-            
-            // get the sort expressions as a sql statement
-            string sqlSort;
-            var sqlSortCollection = rgStudents.MasterTableView.SortExpressions;
-            if (sqlSortCollection.Count == 0)
-            {
-                sqlSort = null;
-            }
-            else
-            {
-                var sqlSortArray = new string[sqlSortCollection.Count];
-                for (int i = 0; i < sqlSortCollection.Count; i++)
-                {
-                    // for calculated columns returned by fn_GetEligibleCredits, if the user wants to sort on these, we need to return the entire resultset.
-                    // this is done by cancelling the custom paging, returning the entire resultset, and allowing Telerik to manage the sorting and paging.
-                    if (sqlSortCollection[i].FieldName == "CreditsInReview" || sqlSortCollection[i].FieldName == "EligibleCredits" || sqlSortCollection[i].FieldName == "ArticulatedCredits" || sqlSortCollection[i].FieldName == "AppliedCredits")
-                    {
-                        cancelCustomPaging = true;
-                        break;
-                    }
-                    else
-                    {
-                        sqlSortArray[i] = sqlSortCollection[i].ToString();
-                    }
-                }
-                sqlSort = string.Join(", ", sqlSortArray);
-            }
 
-            var pageNumber = rgStudents.CurrentPageIndex + 1;
-            var pageSize = rgStudents.PageSize;
+            int pageNumber;
+            int pageSize;
             if (cancelCustomPaging)
             {
                 pageNumber = 1;
@@ -2093,6 +2067,8 @@ namespace ems_app.modules.military
             }
             else
             {
+                pageNumber = rgStudents.CurrentPageIndex + 1;
+                pageSize = rgStudents.PageSize;
                 rgStudents.AllowCustomPaging = true;
                 // clear filter expression to prevent telerik from managing the filtering
                 rgStudents.MasterTableView.FilterExpression = "";
@@ -2175,6 +2151,17 @@ namespace ems_app.modules.military
             { 
                 throw new InvalidOperationException("The value " + value + " does not contain a boolean value");
             }
+        }
+
+        private string GetFilterSortColumnPrefix(string columnName)
+        {
+            var columnPrefix = "v";
+            var kColumnNames = new string[] { "DocUpload", "EdPlan", "Analysis", "Counselor", "Student", "Transcribed", "CreatedOn" };
+            if (kColumnNames.Contains(columnName))
+            {
+                columnPrefix = "k";
+            }
+            return columnPrefix;
         }
     }
 }
