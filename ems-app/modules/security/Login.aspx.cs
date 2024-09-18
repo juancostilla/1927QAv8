@@ -60,15 +60,7 @@ namespace ems_app.modules.users
                     if (p?.TwoFactorAuthentication == true)
                     {
                         Session["TempUserData"] = p;
-
-                        if (p.AuthProvider == 1)
-                        {
-                            Response.Redirect("~/modules/security/Authenticator.aspx");
-                        }
-                        else if (p.AuthProvider == 2)
-                        {
-                            Response.Redirect("~/modules/security/MSAuthenticator.aspx");
-                        }
+                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
                     }
                     else
                     {

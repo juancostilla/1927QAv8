@@ -8,6 +8,7 @@ using System.IO;
 using ems_app.Controllers;
 using System.Linq;
 using System.Net.PeerToPeer;
+using System.Web.UI;
 
 namespace ems_app.modules.users
 {
@@ -93,7 +94,7 @@ namespace ems_app.modules.users
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
-            string totpCode = txtTotp.Text;
+            string totpCode = rtbVerifictionCode.Text;
             string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
 
             if (ValidateTotp(totpCode, secretKey))
@@ -105,10 +106,13 @@ namespace ems_app.modules.users
                     SessionManager.InitializeUserSession(p);
                 }
 
-                norco_db.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(secretKey), DateTime.Now, 2);
+                norco_db.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(totpCode), DateTime.Now, 2);
                 Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
-                GenerateBackupCodes(Session["UserName"].ToString());
-
+                //GenerateBackupCodes(Session["UserName"].ToString());
+                if (Session["Regenerate"] != null)
+                {
+                    Response.Redirect("~/modules/security/Profile.aspx");
+                }
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
@@ -125,6 +129,7 @@ namespace ems_app.modules.users
             {
                 lblResult.Visible = true;
                 lblResult.Text = "Invalid Code.";
+                ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
 
@@ -135,17 +140,17 @@ namespace ems_app.modules.users
             return totp.VerifyTotp(totpCode, out long timeStepMatched, new VerificationWindow(2, 2));
         }
 
-        private void GenerateBackupCodes(string username)
-        {
+        //private void GenerateBackupCodes(string username)
+        //{
 
-            var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
-            string backupCodesString = string.Join(",", backupCodes);
+        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+        //    string backupCodesString = string.Join(",", backupCodes);
 
-            norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
+        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
 
-            lblBackupCodes.Text = string.Join("<br />", backupCodes);
-            lblBackupCodes.Visible = true;
-        }
+        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
+        //    lblBackupCodes.Visible = true;
+        //}
 
 
     }

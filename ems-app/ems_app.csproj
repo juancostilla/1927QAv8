@@ -311,6 +311,7 @@
     <Content Include="Common\build\js\custom.min.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\css\Auth.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.min.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.rtl.css" />
@@ -387,11 +388,17 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Common\images\support.jpg" />
+    <Content Include="Common\js\Auth.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\security\AccountRecovery.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="modules\security\TwoFactorVerify.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\security\SetupTwoFactor.aspx">
@@ -5094,6 +5101,15 @@
       <DependentUpon>AccountRecovery.aspx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.designer.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Include="modules\security\SetupTwoFactor.aspx.cs">
       <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6905,7 +6921,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

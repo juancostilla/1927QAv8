@@ -1211,12 +1211,22 @@ namespace ems_app
             public string Result { get; set; }
         }
         [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.GetBackupCodes")]
-        public string GetBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName)
+        public ISingleResult<GetBackupCodesResult> GetBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName)
         {
             IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
-            return ((string)(result.ReturnValue));
+            return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
         }
+        public partial class GetBackupCodesResult
+        {
+            private string _BackupCodes;
 
+            [global::System.Data.Linq.Mapping.ColumnAttribute(Name = "BackupCodes")]
+            public string BackupCodes
+            {
+                get { return this._BackupCodes; }
+                set { this._BackupCodes = value; }
+            }
+        }
         [global::System.Data.Linq.Mapping.FunctionAttribute(Name = "dbo.ValidateAndUseBackupCode")]
         public bool ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name = "UserName", DbType = "NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name = "BackupCode", DbType = "NVarChar(10)")] string backupCode)
         {

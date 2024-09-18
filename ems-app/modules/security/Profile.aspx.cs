@@ -7,6 +7,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
+
 namespace ems_app.modules.security
 {
     public partial class Profile : System.Web.UI.Page
@@ -48,18 +49,22 @@ namespace ems_app.modules.security
                     {
                         lbl2FAActivationDate.Text = "Not activated";
                     }
-
+                    if (p.TwoFactorSecretKey != "")
+                    {
+                        rlAuthenticationCode.Text = GlobalUtil.Decrypt2FAKey(p.TwoFactorSecretKey);
+                    }
+                     
                     // Show/Hide 2FA Management Section
                     div2FAManagement.Visible = isTwoFactorEnabled;
 
                     // Mandatory 2FA Message
-                    if (DateTime.Now >= new DateTime(2024, 10, 21) && !isTwoFactorEnabled)
+                    if (DateTime.Now >= new DateTime(2024, 8, 21) && !isTwoFactorEnabled)
                     {
                         lbl2FAMandatory.Text = "Two-Factor Authentication is mandatory. Please set it up to continue using the application.";
                         lbl2FAMandatory.Visible = true;
                         btnSetup2FA.Visible = true;
                     }
-
+                    ShowBackupCodes();
                     // Show/Hide Backup Codes section
                     pnlBackupCodes.Visible = isTwoFactorEnabled;
                 }
@@ -138,27 +143,54 @@ namespace ems_app.modules.security
         {
             String userName = User.Identity.Name;
 
-            // Generate new secret key
-            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
-            string newSecretKey = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 10);
+            //// Generate new secret key
+            //TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
+            //string newSecretKey = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 10);
 
-            // Deactivate old key and set up new key
-            //norco_db.UpdateUserTwoFactorKey(userName, newSecretKey, DateTime.Now);
+            //// Deactivate old key and set up new key
+            ////norco_db.UpdateUserTwoFactorKey(userName, newSecretKey, DateTime.Now);
 
-            // Log the activity
-            Logger.Log2FAActivity(userName, "2FA Key Regenerated", "New 2FA key generated and stored");
+            //// Log the activity
+            //Logger.Log2FAActivity(userName, "2FA Key Regenerated", "New 2FA key generated and stored");
 
-            // Generate setup info for display
-            var setupInfo = tfa.GenerateSetupCode("MAP", userName, newSecretKey, false, 3);
+            //// Generate setup info for display
+            //var setupInfo = tfa.GenerateSetupCode("MAP", userName, newSecretKey, false, 3);
 
-            // Display new QR code and secret key
-            imgQRCode.ImageUrl = setupInfo.QrCodeSetupImageUrl;
-            lblNewSecretKey.Text = setupInfo.ManualEntryKey;
+            //// Display new QR code and secret key
+            //imgQRCode.ImageUrl = setupInfo.QrCodeSetupImageUrl;
+            //lblNewSecretKey.Text = setupInfo.ManualEntryKey;
 
-            // Show verification panel
-            pnlVerifyNewKey.Visible = true;
-            pnlRegenerateKey.Visible = false;
+            //// Show verification panel
+            //pnlVerifyNewKey.Visible = true;
+            //pnlRegenerateKey.Visible = false;
+            Session["Regenerate"] = true;
+            if (rblAutProvider.SelectedValue == "1" )
+            {
+                Response.Redirect("~/modules/security/Authenticator.aspx");
+            }
+            if (rblAutProvider.SelectedValue == "2")
+            {
+                Response.Redirect("~/modules/security/MSAuthenticator.aspx");
+            }
         }
 
+        private void ShowBackupCodes()
+        {
+            String userName = User.Identity.Name;
+            string backupCodes = string.Empty;
+            var result = norco_db.GetBackupCodes(userName).SingleOrDefault();
+            if (result != null)
+            {
+                backupCodes = result.BackupCodes;
+            }
+            string backupCodesString = string.Join(",", GlobalUtil.Decrypt2FAKey(backupCodes));
+            lblBackupCodes.Text = string.Join("<br />", backupCodesString);
+            lblBackupCodes.Visible = true;
+        }
+
+        protected void btnVerifyNewKey_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

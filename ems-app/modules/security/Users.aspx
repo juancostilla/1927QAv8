@@ -306,7 +306,7 @@
                                             <div class="col-sm-12">
                                                 <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
                                                     <Items>
-                                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
+                                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" Selected="true" />
                                                         <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
                                                     </Items>
                                                 </telerik:RadRadioButtonList>
