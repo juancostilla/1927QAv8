@@ -4,6 +4,7 @@ using System.Web.UI.WebControls;
 using System.Web.Security;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
+using System.Configuration;
 
 namespace ems_app.modules.users
 {
@@ -40,6 +41,7 @@ namespace ems_app.modules.users
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
+            string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
             var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
             if (authUser == 1)
             {
@@ -47,22 +49,22 @@ namespace ems_app.modules.users
                 var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 foreach (GetUserDataByUserNameResult p in userData)
                 {
-                    if (DateTime.Now >= new DateTime(2024, 8, 21))
+                    if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
                     {
-                        if (!(p?.TwoFactorAuthentication ?? false))
+                        if (DateTime.Now >= implementationDate)
                         {
-                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                            return;
+                            if (!(p?.TwoFactorAuthentication ?? false))
+                            {
+                                Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                                return;
+                            }
+                            if (p?.TwoFactorAuthentication == true)
+                            {
+                                Session["TempUserData"] = p;
+                                Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                                return;
+                            }
                         }
-                    }
-
-                    if (p?.TwoFactorAuthentication == true)
-                    {
-                        Session["TempUserData"] = p;
-                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                    }
-                    else
-                    {
                         CompleteLogin(p);
                     }
                 }
