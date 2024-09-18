@@ -856,6 +856,19 @@
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
+  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
+    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
+    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="CollegeAffiliationId" Parameter="CollegeAffiliationId" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
   <Function Name="dbo.GetStages" Method="GetStages">
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetStagesResult">
