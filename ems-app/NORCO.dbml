@@ -1263,6 +1263,12 @@
       <Column Name="Welcome" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="SuperUser" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />    
     </ElementType>
   </Function>
   <Function Name="dbo.GetUserDataByID" Method="GetUserDataByID">
@@ -1288,6 +1294,10 @@
       <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.GetLeadIDByCampaign" Method="GetLeadIDByCampaign" IsComposable="true">
@@ -1528,5 +1538,54 @@
       <Column Name="ToRoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="IsCC" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>
+  </Function>
+  <Function Name="dbo.UpdateUserTwoFactorStatus" Method="UpdateUserTwoFactorStatus">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Enabled" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="SecretKey" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="ActivationDate" Type="System.DateTime" DbType="DateTime" />
+    <Parameter Name="AuthProvider" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
+
+  <Function Name="dbo.GenerateBackupCodes" Method="GenerateBackupCodes">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" />
+    <Return Type="System.String" />
+  </Function>
+
+  <Function Name="dbo.GetBackupCodes" Method="GetBackupCodes">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Return Type="System.String" />
+  </Function>
+
+  <Function Name="dbo.ValidateAndUseBackupCode" Method="ValidateAndUseBackupCode">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="BackupCode" Type="System.String" DbType="NVarChar(10)" />
+    <Return Type="System.Boolean" />
+  </Function>
+
+  <Function Name="dbo.InitiateAccountRecovery" Method="InitiateAccountRecovery">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Return Type="System.String" />
+  </Function>
+
+  <Function Name="dbo.ValidateRecoveryToken" Method="ValidateRecoveryToken">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" />
+    <Return Type="System.Boolean" />
+  </Function>
+
+  <Function Name="dbo.DisableTwoFactorAuthentication" Method="DisableTwoFactorAuthentication">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Return Type="System.Int32" />
+  </Function>
+
+  <Function Name="dbo.Insert2FAActivityLog" Method="Insert2FAActivityLog">
+    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Activity" Type="System.String" DbType="NVarChar(100)" />
+    <Parameter Name="Details" Type="System.String" DbType="NVarChar(MAX)" />
+    <Parameter Name="Timestamp" Type="System.DateTime" DbType="DateTime" />
+    <Return Type="System.Int32" />
   </Function>
 </Database>

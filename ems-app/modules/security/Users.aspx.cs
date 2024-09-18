@@ -147,7 +147,6 @@ namespace ems_app.modules.security
         {
             try
             {
-                //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
                 var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
                                         ? 0
@@ -242,9 +241,10 @@ namespace ems_app.modules.security
                 else
                 {
                     var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0  
+                                            ? 0
                                             : Convert.ToInt32(rblAutProvider.SelectedValue);
                     var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue);
+
                     if (insertUser > 0)
                     {
                         sendCredentialsEmail("User Credentials");
