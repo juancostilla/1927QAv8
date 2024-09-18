@@ -4,6 +4,7 @@ using System.Web.UI.WebControls;
 using System.Web.Security;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
+using System.Configuration;
 
 namespace ems_app.modules.users
 {
@@ -35,12 +36,12 @@ namespace ems_app.modules.users
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
                 }
                 divForgotPassword.Visible = false;
-                divNewUser.Visible = false;
             }
         }
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
+            string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
             var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
             if (authUser == 1)
             {
@@ -48,22 +49,22 @@ namespace ems_app.modules.users
                 var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 foreach (GetUserDataByUserNameResult p in userData)
                 {
-                    if (DateTime.Now >= new DateTime(2024, 8, 21))
+                    if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
                     {
-                        if (!(p?.TwoFactorAuthentication ?? false))
+                        if (DateTime.Now >= implementationDate)
                         {
-                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                            return;
+                            if (!(p?.TwoFactorAuthentication ?? false))
+                            {
+                                Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                                return;
+                            }
+                            if (p?.TwoFactorAuthentication == true)
+                            {
+                                Session["TempUserData"] = p;
+                                Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                                return;
+                            }
                         }
-                    }
-
-                    if (p?.TwoFactorAuthentication == true)
-                    {
-                        Session["TempUserData"] = p;
-                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                    }
-                    else
-                    {
                         CompleteLogin(p);
                     }
                 }
@@ -136,69 +137,14 @@ namespace ems_app.modules.users
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
             divForgotPassword.Visible = true;
-            divNewUser.Visible = false;
             rtbUsername.Text = "";
             rtbUsername.Focus();
         }
 
         protected void btnNewUser_Click(object sender, EventArgs e)
         {
-            divNewUser.Visible = true;
-            divForgotPassword.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnCancelUser_Click(object sender, EventArgs e)
-        {
-            divNewUser.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnRequestUser_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
-                lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                } else
-                {
-                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue),false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                    lblUserMessage.Style.Add("color", "#00ff00");
-                    lblUserMessage.Text = "User request success";
-                    try
-                    {
-                        var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName") );
-                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
-                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
-                        var _isBodyHtml = true;
-                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
-                        //foreach (GetAdminUsersResult item in adminUsers)
-                        //{
-                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
-                        //}
-                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
-                    }
-                    catch (Exception ex)
-                    {
-                        lblUserMessage.Text = ex.ToString();
-                    }
-                    rtFirstName.Text = "";
-                    rtLastName.Text = "";
-                    rtPassword.Text = "";
-                    rtConfirmPassword.Text = "";
-                    rtbEmail.Text = "";
-                    ddlCollege.SelectedValue = "";
-                }
-                lblUserMessage.Visible = true;
-            }
-            catch (Exception ex)
-            {
-                lblUserMessage.Text = ex.ToString();
-            }
+            var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));
         }
 
         private void CompleteLogin(GetUserDataByUserNameResult userData)
