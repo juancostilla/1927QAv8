@@ -137,7 +137,19 @@ namespace ems_app.UserControls
                     }
                     else
                     {
-                        InsertCourse(collegeId, userId, subjectId, courseNumber, courseTitle, unitId, comments, catalogDescription, topsCodeId);
+                        bool areaCredit = radCourseFilterAreaCredit.Checked;
+                        int courseType;
+                        if (areaCredit)
+                        {
+                            // courseType = 2 means mark it as area credit
+                            courseType = 2;
+                        }
+                        else
+                        {
+                            // courseType = 1 means mark it as elective course
+                            courseType = 1;
+                        }
+                        InsertCourse(collegeId, userId, subjectId, courseNumber, courseTitle, unitId, comments, catalogDescription, topsCodeId, courseType);
                     }
                 }
                 else if (command.Type == GridBatchEditingCommandType.Update)
@@ -198,7 +210,7 @@ namespace ems_app.UserControls
             return courseName;
         }
 
-        private void InsertCourse(int collegeId, int userId, int subjectId, string courseNumber, string courseTitle, int? unitId, string comments, string catalogDescription, int? topsCodeId)
+        private void InsertCourse(int collegeId, int userId, int subjectId, string courseNumber, string courseTitle, int? unitId, string comments, string catalogDescription, int? topsCodeId, int courseType)
         {
             using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -215,6 +227,7 @@ namespace ems_app.UserControls
                     cmd.Parameters.Add(new SqlParameter("author_user_id", userId));
                     cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogDescription));
                     cmd.Parameters.Add(new SqlParameter("topscode_id", topsCodeId));
+                    cmd.Parameters.Add(new SqlParameter("course_type", courseType));
                     ConvertNullToDbNull(cmd.Parameters);
                     cmd.ExecuteNonQuery();
                 }
