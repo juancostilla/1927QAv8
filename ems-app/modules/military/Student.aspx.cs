@@ -1456,7 +1456,7 @@ namespace ems_app.modules.military
                                     rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
                                 }
 
-
+                                GetStatusStudent();
                                 rnStudent.Show();
                             }
                         }
