@@ -62,7 +62,7 @@
                     <div class="col-xs-12 text-center mt-2">
                         <label class="checkbox-label">
                             <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" 
-                                Text=":&nbsp;&nbsp; I'm an employee for California Community College"></asp:CheckBox>
+                                Text=":&nbsp;&nbsp; I am a CCC Employee"></asp:CheckBox>
                         </label> 
                     </div>
 
