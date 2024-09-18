@@ -2,6 +2,7 @@
 using Google.Authenticator;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -34,16 +35,15 @@ namespace ems_app.modules.security
                     rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
                     rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1";
                     divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
-
-                    // 2FA Status
-                    bool isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
-                    lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
-                    lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
-
+                    bool isTwoFactorEnabled = false;
                     // 2FA Activation Date
                     if (p.TwoFactorActivationDate.HasValue)
                     {
                         lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd HH:mm:ss");
+                        // 2FA Status
+                        isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
+                        lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
+                        lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
                     }
                     else
                     {
@@ -58,11 +58,15 @@ namespace ems_app.modules.security
                     div2FAManagement.Visible = isTwoFactorEnabled;
 
                     // Mandatory 2FA Message
-                    if (DateTime.Now >= new DateTime(2024, 8, 21) && !isTwoFactorEnabled)
+                    string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
+                    if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
                     {
-                        lbl2FAMandatory.Text = "Two-Factor Authentication is mandatory. Please set it up to continue using the application.";
-                        lbl2FAMandatory.Visible = true;
-                        btnSetup2FA.Visible = true;
+                        if (DateTime.Now >= implementationDate)
+                        {
+                            lbl2FAMandatory.Text = "Two-Factor Authentication is mandatory. Please set it up to continue using the application.";
+                            lbl2FAMandatory.Visible = true;
+                            btnSetup2FA.Visible = true;
+                        }
                     }
                     ShowBackupCodes();
                     // Show/Hide Backup Codes section
