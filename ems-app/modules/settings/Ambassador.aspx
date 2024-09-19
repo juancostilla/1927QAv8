@@ -967,7 +967,7 @@
                                                         </telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn SortExpression="DegreeType" HeaderText="Degree Type" DataField="DegreeType" UniqueName="DegreeType" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" ReadOnly="true">
                                                         </telerik:GridBoundColumn>
-                                                        <telerik:GridBoundColumn SortExpression="ProgramDescription" HeaderText="Program Description" DataField="ProgramDescription" UniqueName="ProgramDescription" HeaderStyle-Width="370px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        <telerik:GridBoundColumn SortExpression="ProgramDescription" HeaderText="Program Description" DataField="ProgramDescription" UniqueName="ProgramDescription" HeaderStyle-Width="370px" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#FFFFE0">
                                                         </telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn SortExpression="AcademicProgram" HeaderText="Academic Program" DataField="AcademicProgram" UniqueName="AcademicProgram" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
                                                         </telerik:GridBoundColumn>
