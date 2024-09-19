@@ -59,11 +59,9 @@ namespace ems_app.modules.military
                     rbCloseUpload.Visible = false;
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
-                        rsPotential.Checked = true;
                     }
                     else
                     {
-                        rsPotential.Checked = false;
                         Session["PotentialStudent"] = 0;
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
@@ -261,7 +259,7 @@ namespace ems_app.modules.military
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
         {
             GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits")
+            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "Email"  || e.SortExpression == "DocUpload" || e.SortExpression == "EdPlan" || e.SortExpression == "Analysis" || e.SortExpression == "Counselor" || e.SortExpression == "Student" || e.SortExpression == "Transcribed" || e.SortExpression == "CreatedOn"  )
             {
                 e.Canceled = true;
                 GridSortExpression expression = new GridSortExpression();
@@ -1128,6 +1126,7 @@ namespace ems_app.modules.military
                 if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
                     lk.Visible = true;
+                    lk.Style.Add("color", "#0000FF !important;");
                 }
                 else
                 {
@@ -1201,23 +1200,6 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rsShowPotential_CheckedChanged(object sender, EventArgs e)
-        {
-            if (rsPotential.Checked == true)
-            {
-                Session["PotentialStudent"] = 1; // Set the @PotentialStudent parm to 1 - Get all students and potential students
-
-            }
-            else
-            {
-                Session["PotentialStudent"] = 0; // Set the @PotentialStudent parm to 0 - Get all students Only - No potential students
-
-            }
-
-            sqlVeteran.DataBind();
-
-        }
-
         protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -1244,13 +1226,51 @@ namespace ems_app.modules.military
             _TransferDestination.Value = "";
             _ProgramGoals.Value = "";
             _Exhibit.Value = "";
-            rsAnalysis.Checked = false;
-            rsCounselor.Checked = false;
-            rsEdPlan.Checked = false;
-            rsPotential.Checked = false;
-            rsStudent.Checked = false;
-            rsTranscribed.Checked = false;
-            rsUploaded.Checked = false;
+            foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
+            {
+                var publicUploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (publicUploadedToggle != null)
+                {
+                    publicUploadedToggle.Checked = false;
+                    ViewState["rsPublicUpload"] = publicUploadedToggle.Checked;
+                }
+                var uploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
+                if (uploadedToggle != null)
+                {
+                    uploadedToggle.Checked = false;
+                    ViewState["rsUploaded"] = uploadedToggle.Checked;
+                }
+                var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
+                if (edPlanToggle != null)
+                {
+                    edPlanToggle.Checked = false;
+                    ViewState["rsEdPlan"] = edPlanToggle.Checked;
+                }
+                var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
+                if (analysisToggle != null)
+                {
+                    analysisToggle.Checked = false;
+                    ViewState["rsAnalysis"] = analysisToggle.Checked;
+                }
+                var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
+                if (counselorToggle != null)
+                {
+                    counselorToggle.Checked = false;
+                    ViewState["rsCounselor"] = counselorToggle.Checked;
+                }
+                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
+                if (studentToggle != null)
+                {
+                    studentToggle.Checked = false;
+                    ViewState["rsStudent"] = studentToggle.Checked;
+                }
+                var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
+                if (transcribedToggle != null)
+                {
+                    transcribedToggle.Checked = false;
+                    ViewState["rsTranscribed"] = transcribedToggle.Checked;
+                }
+            }
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
@@ -1527,21 +1547,27 @@ namespace ems_app.modules.military
             {
                 case "rsUploaded":
                     _Uploaded.Value = isChecked.ToString();
+                    ViewState["rsUploaded"] = isChecked;
                     break;
                 case "rsEdPlan":
                     _EdPlan.Value = isChecked.ToString();
+                    ViewState["rsEdPlan"] = isChecked;
                     break;
                 case "rsAnalysis":
                     _Analysis.Value = isChecked.ToString();
+                    ViewState["rsAnalysis"] = isChecked;
                     break;
                 case "rsCounselor":
                     _Counselor.Value = isChecked.ToString();
+                    ViewState["rsCounselor"] = isChecked;
                     break;
                 case "rsStudent":
                     _Student.Value = isChecked.ToString();
+                    ViewState["rsStudent"] = isChecked;
                     break;
                 case "rsTranscribed":
                     _Transcribed.Value = isChecked.ToString();
+                    ViewState["rsTranscribed"] = isChecked;
                     break;
                 default:
                     break;
@@ -1566,6 +1592,26 @@ namespace ems_app.modules.military
                 }
             }
         }
+
+        protected void rsPublicUpload_OnCheckChanged(object sender, EventArgs e)
+        {
+            var radSwitch = (Telerik.Web.UI.RadSwitch)sender;
+            bool isChecked = (bool)radSwitch.Checked;
+            // Save the state of the RadSwitch in ViewState
+            ViewState["rsPublicUpload"] = isChecked;
+            if (isChecked)
+            {
+                Session["PotentialStudent"] = 1;
+            }
+            else
+            {
+                Session["PotentialStudent"] = 0;
+            }
+            // Rebind the grid to apply any filtering logic
+            rgStudents.Rebind();
+            sqlVeteran.DataBind();
+        }
+
         protected void rgStudents_PreRender(object sender, EventArgs e)
         {
             if (rgStudents.IsExporting)
@@ -1596,6 +1642,95 @@ namespace ems_app.modules.military
                 downloadJstButton.Visible = true;
                 rgStudents.AllowMultiRowSelection = true;
                 rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
+            }
+            if (Session["RoleName"].ToString() != "Ambassador")
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = false;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = false;
+            }
+            else
+            {
+                GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
+                downloadJstButton.Visible = true;
+                rgStudents.AllowMultiRowSelection = true;
+                rgStudents.MasterTableView.GetColumn("selectSingleJst").Display = true;
+            }
+
+            foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
+            {
+                // Public Upload Toggle
+                var publicUploadToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
+                if (publicUploadToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsPublicUpload"] != null)
+                    {
+                        publicUploadToggle.Checked = (bool)ViewState["rsPublicUpload"];
+                    }
+                }
+                // Uploaded CPL Doc Toggle
+                var uploadedCPLDocToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
+                if (uploadedCPLDocToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsUploaded"] != null)
+                    {
+                        uploadedCPLDocToggle.Checked = (bool)ViewState["rsUploaded"];
+                    }
+                }
+                // Ed Plan Toggle
+                var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
+                if (edPlanToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsEdPlan"] != null)
+                    {
+                        edPlanToggle.Checked = (bool)ViewState["rsEdPlan"];
+                    }
+                }
+                // Analysis Toggle
+                var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
+                if (analysisToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsAnalysis"] != null)
+                    {
+                        analysisToggle.Checked = (bool)ViewState["rsAnalysis"];
+                    }
+                }
+                // Counselor Toggle
+                var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
+                if (counselorToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsCounselor"] != null)
+                    {
+                        counselorToggle.Checked = (bool)ViewState["rsCounselor"];
+                    }
+                }
+                // Student Toggle
+                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
+                if (studentToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsStudent"] != null)
+                    {
+                        studentToggle.Checked = (bool)ViewState["rsStudent"];
+                    }
+                }
+                // Transcribed Toggle
+                var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
+                if (transcribedToggle != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rsTranscribed"] != null)
+                    {
+                        transcribedToggle.Checked = (bool)ViewState["rsTranscribed"];
+                    }
+                }
             }
         }
         protected void sqlVeteran_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
