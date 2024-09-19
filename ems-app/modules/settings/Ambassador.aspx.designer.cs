@@ -102,22 +102,10 @@ namespace ems_app.modules.settings
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEmailError;
-
-        /// <summary>
-        /// iconMAPAmbassador control.
-
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Label iconMAPAmbassador;
 
         /// <summary>
-
         /// rttMAPAMbassador control.
-
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -126,15 +114,22 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadToolTip rttMAPAMbassador;
 
         /// <summary>
-
         /// rtbLeadManagerEmail control.
-
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManagerEmail;
+
+        /// <summary>
+        /// lblEmailError control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblEmailError;
 
         /// <summary>
         /// rtbLeadInitiator control.
@@ -419,11 +414,19 @@ namespace ems_app.modules.settings
         /// rtbPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
-
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
+
+        /// <summary>
+        /// lblErrorPrimaryContactEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorPrimaryContactEmail;
 
         /// <summary>
         /// rtbCPLCouncelorContact control.
@@ -1072,15 +1075,6 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramRequirements;
-
-        /// <summary>
-        /// CollegeCPLSettings control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::ems_app.UserControls.CollegeCPLSettings CollegeCPLSettings;
 
         /// <summary>
         /// pnlMessage control.

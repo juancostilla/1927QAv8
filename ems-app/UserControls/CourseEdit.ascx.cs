@@ -97,7 +97,7 @@ namespace ems_app.UserControls
                 else
                 {
                     dataItem["CatalogDescription"].BackColor = Color.LightYellow;
-                }
+                }                
                 if (courseType == 2)
                 {
                     dataItem["unit_id"].BackColor = Color.LightYellow;
