@@ -68,7 +68,7 @@ Show:
             </telerik:GridBoundColumn>
             <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridDropDownColumn>
-            <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+            <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
             <telerik:GridDropDownColumn SortExpression="TopsCode" HeaderText="TOP Code" DataField="topscode_id" UniqueName="topscode_id" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="TOP Code" DataSourceID="sqlTopsCode" ListTextField="Program_Title" ListValueField="topscode_id">
             </telerik:GridDropDownColumn>
