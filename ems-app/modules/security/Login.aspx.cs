@@ -173,7 +173,7 @@ namespace ems_app.modules.users
                 }
                 else
                 {
-                    //norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue), false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue), false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                     lblUserMessage.Style.Add("color", "#00ff00");
                     lblUserMessage.Text = "User request success";
                     try
