@@ -25,7 +25,17 @@ namespace ems_app.Common.infrastructure
 
         public static bool UrlIsValid(string url)
         {
-            var uri = new Uri(url);
+            Uri uri;
+            try
+            {
+                uri = new Uri(url);
+            }
+            catch (Exception)
+            {
+                // if the url was invalid, fail
+                return false;
+            }
+            
             var queryString = uri.ParseQueryString();
             var inputDigest = queryString["digest"];
             // if the digest is missing, fail
@@ -34,7 +44,10 @@ namespace ems_app.Common.infrastructure
                 return false;
             }
             // remove digest and create another url that should match the original
-            var compareUrl = CreateTamperProofUrl(url.Substring(0, url.IndexOf("digest") - 1));
+            var digestSeparator = url.Substring(url.IndexOf("digest") - 1, 1);
+            var textToRemove = $"{digestSeparator}digest={inputDigest}";
+            var urlWithoutDigest = url.Replace(textToRemove, "");
+            var compareUrl = CreateTamperProofUrl(urlWithoutDigest);
             // if the urls don't match, fail
             if (url != compareUrl)
             {
