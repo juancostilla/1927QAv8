@@ -149,49 +149,19 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(GetUserDataByUserNameResult userData)
         {
-            divNewUser.Visible = false;
-            lblUserMessage.Text = "";
-        }
+            SessionManager.InitializeUserSession(userData);
 
-        protected void btnRequestUser_Click(object sender, EventArgs e)
-        {
-            try
+            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+
+            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
             {
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
-                lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                }
-                else
-                {
-                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue), false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                    lblUserMessage.Style.Add("color", "#00ff00");
-                    lblUserMessage.Text = "User request success";
-                    try
-                    {
-                        var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
-                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
-                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
-                        var _isBodyHtml = true;
-                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
-                        //foreach (GetAdminUsersResult item in adminUsers)
-                        //{
-                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
-                        //}
-                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
-                    }
-                    catch (Exception ex)
-
-            {
-
+                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
             }
             else
             {
                 FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
             }
         }
-
     }
 }

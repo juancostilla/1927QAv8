@@ -42,7 +42,7 @@ namespace ems_app.modules.users
             string userName = txtUserName.Text.Trim();
             string backupCode = txtBackupCode.Text.Trim();
 
-            if (norco_db.ValidateAndUseBackupCode(userName, backupCode))
+            if (norco_db.ValidateAndUseBackupCode(userName, backupCode).FirstOrDefault().IsValidCode == true)
             {
                 // Backup code is valid, disable 2FA for the user
                 norco_db.DisableTwoFactorAuthentication(userName);
@@ -61,7 +61,7 @@ namespace ems_app.modules.users
         protected void btnSendRecoveryEmail_Click(object sender, EventArgs e)
         {
             string userName = txtEmailUserName.Text.Trim();
-            string recoveryToken = norco_db.InitiateAccountRecovery(userName);
+            string recoveryToken = norco_db.InitiateAccountRecovery(userName).FirstOrDefault().RecoveryToken;
 
             if (!string.IsNullOrEmpty(recoveryToken))
             {
@@ -89,7 +89,7 @@ namespace ems_app.modules.users
                 string token = Request.QueryString["token"];
                 string username = Request.QueryString["username"];
 
-                if (norco_db.ValidateRecoveryToken(username, token))
+                if (norco_db.ValidateRecoveryToken(username, token).FirstOrDefault().IsValidToken == true)
                 {
                     // Token is valid, disable 2FA for the user
                     norco_db.DisableTwoFactorAuthentication(username);
