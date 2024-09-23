@@ -1607,7 +1607,7 @@
       <Column Name="Initials" Type="System.String" DbType="Char(10)" CanBeNull="true" />
       <Column Name="AllowEmailFacultyNotification" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="AllowEmailNotificationTrigger" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TestCollege" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="TestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="RoleName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="isAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="reviewArticulations" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
@@ -1620,12 +1620,12 @@
       <Column Name="ChangedPassword" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="TwoFactorSecretKey" Type="System.String" DbType="NVarChar(100)" CanBeNull="true" />
       <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
       <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="isTestCollege" Type="System.Int32" DbType="Int" CanBeNull="true" />
     </ElementType>
   </Function>
 </Database>

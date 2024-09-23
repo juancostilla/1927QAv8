@@ -49,6 +49,7 @@ namespace ems_app
         {
             OnCreated();
         }
+
         public NORCODataContext(string connection) : 
 				base(connection, mappingSource)
 		{
@@ -11085,7 +11086,7 @@ namespace ems_app
 		
 		private System.Nullable<bool> _AllowEmailNotificationTrigger;
 		
-		private System.Nullable<int> _TestCollege;
+		private System.Nullable<bool> _TestCollege;
 		
 		private string _RoleName;
 		
@@ -11111,6 +11112,8 @@ namespace ems_app
 		
 		private System.Nullable<int> _AuthProvider;
 		
+		private System.Nullable<bool> _isTestCollege;
+		
 		private System.Nullable<System.DateTime> _TwoFactorActivationDate;
 		
 		private string _TwoFactorSecretKey;
@@ -11120,8 +11123,6 @@ namespace ems_app
 		private string _RecoveryToken;
 		
 		private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
-		
-		private System.Nullable<int> _isTestCollege;
 		
 		public GetUserDataByUserNameResult()
 		{
@@ -11783,8 +11784,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TestCollege", DbType="Int")]
-		public System.Nullable<int> TestCollege
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TestCollege", DbType="Bit")]
+		public System.Nullable<bool> TestCollege
 		{
 			get
 			{
@@ -11991,6 +11992,22 @@ namespace ems_app
 			}
 		}
 		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isTestCollege", DbType="Bit")]
+		public System.Nullable<bool> isTestCollege
+		{
+			get
+			{
+				return this._isTestCollege;
+			}
+			set
+			{
+				if ((this._isTestCollege != value))
+				{
+					this._isTestCollege = value;
+				}
+			}
+		}
+		
 		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorActivationDate", DbType="DateTime")]
 		public System.Nullable<System.DateTime> TwoFactorActivationDate
 		{
@@ -12067,22 +12084,6 @@ namespace ems_app
 				if ((this._RecoveryTokenExpiration != value))
 				{
 					this._RecoveryTokenExpiration = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isTestCollege", DbType="Int")]
-		public System.Nullable<int> isTestCollege
-		{
-			get
-			{
-				return this._isTestCollege;
-			}
-			set
-			{
-				if ((this._isTestCollege != value))
-				{
-					this._isTestCollege = value;
 				}
 			}
 		}

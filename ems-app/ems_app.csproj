@@ -405,7 +405,6 @@
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-
     <Content Include="modules\popups\NotifyEmailNotif.aspx" />
     <Content Include="modules\security\AccountRecovery.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -419,7 +418,6 @@
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="modules\security\Authenticator.aspx">
@@ -6745,8 +6743,8 @@
     <Content Include="packages.config" />
     <Content Include="NORCO.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
     </Content>
     <Content Include="modules\settings\docs\Course.csv" />
     <Content Include="modules\settings\docs\PLO.csv" />
@@ -6961,7 +6959,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
