@@ -259,8 +259,7 @@
                                         <Columns>
                                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
-                                            </telerik:GridBoundColumn>
+                                            
                                             <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false">
@@ -273,6 +272,8 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
                                             <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="110px">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="AceType" HeaderText="Source" UniqueName="AceType" Display="true" HeaderStyle-Width="60px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
                                                 HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
