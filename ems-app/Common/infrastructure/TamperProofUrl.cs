@@ -1,6 +1,8 @@
 ﻿using ems_app.Controllers;
 using System;
 using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Web;
 
 namespace ems_app.Common.infrastructure
@@ -55,10 +57,14 @@ namespace ems_app.Common.infrastructure
             return true;
         }
 
-        // TODO: create hash digest of valueToHash, return as base-64 encoded string
         private static string GetDigest(string valueToHash)
         {
-            return "TEST";
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(valueToHash);
+                byte[] hash = sha256.ComputeHash(bytes);
+                return Convert.ToBase64String(hash);
+            }
         }
     }
 }
