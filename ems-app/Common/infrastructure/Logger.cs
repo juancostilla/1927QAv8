@@ -69,7 +69,7 @@ namespace ems_app.Common.infrastructure
             {
                 using (NORCODataContext db = new NORCODataContext())
                 {
-                    db.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
+                    Controllers.User.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
                 }
             }
             catch (Exception ex)

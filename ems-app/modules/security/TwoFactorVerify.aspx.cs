@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using Telerik.Windows.Documents.Fixed.Model.Objects;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
@@ -27,7 +28,7 @@ namespace ems_app.modules.users
 
             if (Session["TempUserData"] != null)
             {
-                var userData = Session["TempUserData"] as GetUserDataByUserNameResult;
+                var userData = Session["TempUserData"] as UserData;
                 if (userData != null)
                 {
                     string secretKey = GlobalUtil.Decrypt2FAKey(userData.TwoFactorSecretKey);
@@ -44,7 +45,7 @@ namespace ems_app.modules.users
             }
         }
 
-        private void CompleteLogin(GetUserDataByUserNameResult userData)
+        private void CompleteLogin(UserData userData)
         {
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);

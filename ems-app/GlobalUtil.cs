@@ -1046,5 +1046,14 @@ namespace ems_app
             }
         }
 
+        public static T GetSafeValue<T>(DataRow row, string columnName, T defaultValue = default(T))
+        {
+            if (row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value)
+            {
+                return (T)Convert.ChangeType(row[columnName], typeof(T));
+            }
+            return defaultValue;
+        }
+
     }
 }

@@ -63,6 +63,7 @@
                             <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
                         </div>
                         <div id="divTwoFactorAuthentication" runat="server">
+                            <asp:Label ID="lbl2FAMandatory" runat="server" CssClass="text-danger" Visible="false"></asp:Label>
                             <div class="row">
                             <div class="col-4">
                                 <div class="form-group">
@@ -72,7 +73,6 @@
                                             <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
                                         </Items>
                                     </telerik:RadRadioButtonList>
-                                    <asp:Label ID="lbl2FAMandatory" runat="server" CssClass="text-danger" Visible="false"></asp:Label>
                                 </div>
                             </div>
                             <div class="col-4">
@@ -124,8 +124,8 @@
                                 <asp:Label ID="lblUserMessage" runat="server" />
                             </div>
                         </div>
-                        <div id="update_anchor" class="row text-center" style="padding-top:15px !important;">
-                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" runat="server" Text="Update"></telerik:RadButton>
+                        <div id="update_anchor" class="row text-center d-block d-flex justify-content-center" style="padding-top:15px !important;">
+                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" Width="150px" Primary="true" runat="server" Text="Update"></telerik:RadButton>
                         </div>
                     </asp:Panel>
                 </div>
@@ -135,7 +135,7 @@
                     <h3 class="panel-title">Change Password</h3>
                 </div>
                 <div class="panel-body change-password">
-                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword"
+                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-secondary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword"
                         RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                     </asp:ChangePassword>
                     <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size: 9px;">

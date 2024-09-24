@@ -57,7 +57,7 @@
                                 <div class="mb-3">
                                     <div class="mb-3">
                                         <label for="txtTotp" class="form-label">Authenticator Code:</label>
-                                        <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
+                                        <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" TextMode="Password" AutoCompleteType="Disabled" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
                                     </div>
                                     <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
                                     <telerik:RadButton ID="rbVerify" runat="server" Text="Validate" OnClick="btnValidate_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>

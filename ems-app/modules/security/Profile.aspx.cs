@@ -7,6 +7,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using static ems_app.Controllers.User;
 
 
 namespace ems_app.modules.security
@@ -20,9 +21,8 @@ namespace ems_app.modules.security
             if (!IsPostBack)
             {
                 String userName = User.Identity.Name;
-                var userData = norco_db.GetUserDataByUserName(userName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
-                {
+                UserData p = Controllers.User.GetUserDataByUserName(userName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+
                     rtFirstName.Text = p.FirstName;
                     rtLastName.Text = p.LastName;
                     rtUserName.Text = p.UserName;
@@ -33,7 +33,7 @@ namespace ems_app.modules.security
                     hfUserID.Value = p.UserID.ToString();
                     hfCryptPwd.Value = p.Password;
                     rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1";
+                    rblAutProvider.SelectedValue = (p?.AuthProvider != null) ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1";
                     divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
                     bool isTwoFactorEnabled = false;
                     // 2FA Activation Date
@@ -61,7 +61,7 @@ namespace ems_app.modules.security
                     string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
                     if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
                     {
-                        if (DateTime.Now >= implementationDate)
+                        if (DateTime.Now >= implementationDate && !p.TwoFactorAuthentication )
                         {
                             lbl2FAMandatory.Text = "Two-Factor Authentication is mandatory. Please set it up to continue using the application.";
                             lbl2FAMandatory.Visible = true;
@@ -71,7 +71,7 @@ namespace ems_app.modules.security
                     ShowBackupCodes();
                     // Show/Hide Backup Codes section
                     pnlBackupCodes.Visible = isTwoFactorEnabled;
-                }
+
                 hfOnBoarding.Value = Session["OnBOarding"].ToString();
             }
         }
@@ -115,7 +115,7 @@ namespace ems_app.modules.security
                 lblUserMessage.Text = "Two-Factor Authentication is mandatory. Please set it up before updating your profile.";
                 return;
             }
-            var updUser = norco_db.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+            var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue), null);
             Session["OnBoarding"] = rchkWelcome.Checked;
             lblUserMessage.CssClass = "alert-success";
             lblUserMessage.Text = Resources.Messages.UserUpdated;
@@ -129,13 +129,13 @@ namespace ems_app.modules.security
 
         protected void btnGenerateBackupCodes_Click(object sender, EventArgs e)
         {
-            String userName = User.Identity.Name;
-            var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
-            string backupCodesString = string.Join(",", backupCodes);
-            norco_db.GenerateBackupCodes(userName, GlobalUtil.Encrypt2FAKey(backupCodesString));
-            lblBackupCodes.Text = string.Join("<br />", backupCodes);
-            lblBackupCodes.Visible = true;
-            Logger.Log2FAActivity(userName, "Backup Codes Generated", "New set of backup codes generated");
+            //String userName = User.Identity.Name;
+            //var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+            //string backupCodesString = string.Join(",", backupCodes);
+            //Controllers.User.GenerateBackupCodes(userName, GlobalUtil.Encrypt2FAKey(backupCodesString));
+            //lblBackupCodes.Text = string.Join("<br />", backupCodes);
+            //lblBackupCodes.Visible = true;
+            //Logger.Log2FAActivity(userName, "Backup Codes Generated", "New set of backup codes generated");
         }
 
         protected void btnSetup2FA_Click(object sender, EventArgs e)
