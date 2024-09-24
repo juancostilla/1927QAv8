@@ -429,6 +429,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadLabel rlAppliedCredits;
 
         /// <summary>
+        /// rlCounselorEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlCounselorEmail;
+
+        /// <summary>
         /// sqlApprovedCredits control.
         /// </summary>
         /// <remarks>
