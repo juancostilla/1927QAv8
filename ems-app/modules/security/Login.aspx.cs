@@ -5,6 +5,7 @@ using System.Web.Security;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Configuration;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
@@ -46,27 +47,39 @@ namespace ems_app.modules.users
             if (authUser == 1)
             {
                 Session["UserName"] = Login1.UserName;
-                var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
+                UserData userData = Controllers.User.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+
+                if (userData != null)
                 {
-                    if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
+                    bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
+                    if (enable2FATestingMode)
                     {
-                        if (DateTime.Now >= implementationDate)
+                        if (userData.Enable2FAForTesting)
                         {
-                            if (!(p?.TwoFactorAuthentication ?? false))
+                            if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
                             {
-                                Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                                return;
-                            }
-                            if (p?.TwoFactorAuthentication == true)
-                            {
-                                Session["TempUserData"] = p;
-                                Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                                return;
+                                if (DateTime.Now >= implementationDate)
+                                {
+                                    if (!userData.TwoFactorAuthentication)
+                                    {
+                                        Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                                        return;
+                                    }
+                                    if (userData.TwoFactorAuthentication)
+                                    {
+                                        Session["TempUserData"] = userData;
+                                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                                        return;
+                                    }
+                                }
                             }
                         }
-                        CompleteLogin(p);
                     }
+                    CompleteLogin(userData);
+                }
+                else
+                {
+                    Login1.FailureText = "User not found.";
                 }
             }
             else
@@ -74,14 +87,14 @@ namespace ems_app.modules.users
                 if (authUser == -1)
                 {
                     Login1.FailureText = Resources.Messages.InvalidCredentials;
-                } else {
+                }
+                else
+                {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
-                Logger.LogException(null, String.Format("The user {0} has tried to log in unsuccessfully", this.Login1.UserName.ToString()), "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
+                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-
 
         protected void btnSend_Click(object sender, EventArgs e)
         {
@@ -147,21 +160,27 @@ namespace ems_app.modules.users
             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));
         }
 
-        private void CompleteLogin(GetUserDataByUserNameResult userData)
+        private void CompleteLogin(UserData userData)
         {
             SessionManager.InitializeUserSession(userData);
+            Logger.LogException(null,
+                $"The User {userData.UserName} has been logged into the System successfully.",
+                "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                2,
+                0,
+                userData.UserID,
+                null);
 
-            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+            if (userData.SuperUser || userData.DistrictAdministrator)
             {
-                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                FormsAuthentication.SetAuthCookie(userData.UserName, false);
                 Response.Redirect("~/modules/dashboard/SuperUser.aspx");
             }
             else
             {
-                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
             }
         }
+
     }
 }

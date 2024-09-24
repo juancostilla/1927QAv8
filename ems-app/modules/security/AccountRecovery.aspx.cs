@@ -45,10 +45,10 @@ namespace ems_app.modules.users
             if (norco_db.ValidateAndUseBackupCode(userName, backupCode).FirstOrDefault().IsValidCode == true)
             {
                 // Backup code is valid, disable 2FA for the user
-                norco_db.DisableTwoFactorAuthentication(userName);
-                Logger.Log2FAActivity(userName, "Account Recovered", "Account recovered using backup code");
-                lblBackupCodeResult.Text = "Account recovered successfully. Two-factor authentication has been disabled. Please log in and set up 2FA again.";
-                lblBackupCodeResult.CssClass = "text-success";
+                //Controllers.User.DisableTwoFactorAuthentication(userName);
+                //Logger.Log2FAActivity(userName, "Account Recovered", "Account recovered using backup code");
+                //lblBackupCodeResult.Text = "Account recovered successfully. Two-factor authentication has been disabled. Please log in and set up 2FA again.";
+                //lblBackupCodeResult.CssClass = "text-success";
             }
             else
             {
@@ -60,51 +60,51 @@ namespace ems_app.modules.users
 
         protected void btnSendRecoveryEmail_Click(object sender, EventArgs e)
         {
-            string userName = txtEmailUserName.Text.Trim();
-            string recoveryToken = norco_db.InitiateAccountRecovery(userName).FirstOrDefault().RecoveryToken;
+            //string userName = txtEmailUserName.Text.Trim();
+            //string recoveryToken = Controllers.User.InitiateAccountRecovery(userName).FirstOrDefault().RecoveryToken;
 
-            if (!string.IsNullOrEmpty(recoveryToken))
-            {
-                // Send recovery email
-                string recoveryLink = $"{Request.Url.GetLeftPart(UriPartial.Authority)}/modules/security/AccountRecovery.aspx?token={recoveryToken}&username={userName}";
-                string emailBody = $"Click the following link to recover your account: {recoveryLink}";
-                GlobalUtil.SendEmail("Account Recovery", emailBody, GlobalUtil.ReadSetting("SystemNotificationEmail"), userName, "", true);
+            //if (!string.IsNullOrEmpty(recoveryToken))
+            //{
+            //    // Send recovery email
+            //    string recoveryLink = $"{Request.Url.GetLeftPart(UriPartial.Authority)}/modules/security/AccountRecovery.aspx?token={recoveryToken}&username={userName}";
+            //    string emailBody = $"Click the following link to recover your account: {recoveryLink}";
+            //    GlobalUtil.SendEmail("Account Recovery", emailBody, GlobalUtil.ReadSetting("SystemNotificationEmail"), userName, "", true);
 
-                lblEmailResult.Text = "Recovery email sent. Please check your inbox and follow the instructions.";
-                lblEmailResult.CssClass = "text-success";
-            }
-            else
-            {
-                lblEmailResult.Text = "Unable to initiate account recovery. Please contact support.";
-                lblEmailResult.CssClass = "text-danger";
-            }
-            lblEmailResult.Visible = true;
+            //    lblEmailResult.Text = "Recovery email sent. Please check your inbox and follow the instructions.";
+            //    lblEmailResult.CssClass = "text-success";
+            //}
+            //else
+            //{
+            //    lblEmailResult.Text = "Unable to initiate account recovery. Please contact support.";
+            //    lblEmailResult.CssClass = "text-danger";
+            //}
+            //lblEmailResult.Visible = true;
         }
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
             // Check if there's a recovery token in the URL
-            if (!IsPostBack && !string.IsNullOrEmpty(Request.QueryString["token"]) && !string.IsNullOrEmpty(Request.QueryString["username"]))
-            {
-                string token = Request.QueryString["token"];
-                string username = Request.QueryString["username"];
+            //if (!IsPostBack && !string.IsNullOrEmpty(Request.QueryString["token"]) && !string.IsNullOrEmpty(Request.QueryString["username"]))
+            //{
+            //    string token = Request.QueryString["token"];
+            //    string username = Request.QueryString["username"];
 
-                if (norco_db.ValidateRecoveryToken(username, token).FirstOrDefault().IsValidToken == true)
-                {
-                    // Token is valid, disable 2FA for the user
-                    norco_db.DisableTwoFactorAuthentication(username);
-                    Logger.Log2FAActivity(username, "Account Recovered", "Account recovered using email verification");
-                    lblRecoveryResult.Text = "Account recovered successfully. Two-factor authentication has been disabled. Please log in and set up 2FA again.";
-                    lblRecoveryResult.CssClass = "text-success";
-                }
-                else
-                {
-                    lblRecoveryResult.Text = "Invalid or expired recovery token. Please try the recovery process again.";
-                    lblRecoveryResult.CssClass = "text-danger";
-                }
-                lblRecoveryResult.Visible = true;
-                pnlRecoveryOptions.Visible = false;
-            }
+            //    if (Controllers.User.ValidateRecoveryToken(username, token).FirstOrDefault().IsValidToken == true)
+            //    {
+            //        // Token is valid, disable 2FA for the user
+            //        Controllers.User.DisableTwoFactorAuthentication(username);
+            //        Logger.Log2FAActivity(username, "Account Recovered", "Account recovered using email verification");
+            //        lblRecoveryResult.Text = "Account recovered successfully. Two-factor authentication has been disabled. Please log in and set up 2FA again.";
+            //        lblRecoveryResult.CssClass = "text-success";
+            //    }
+            //    else
+            //    {
+            //        lblRecoveryResult.Text = "Invalid or expired recovery token. Please try the recovery process again.";
+            //        lblRecoveryResult.CssClass = "text-danger";
+            //    }
+            //    lblRecoveryResult.Visible = true;
+            //    pnlRecoveryOptions.Visible = false;
+            //}
         }
 
     }
