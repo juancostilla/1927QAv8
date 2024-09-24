@@ -123,17 +123,16 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManagerEmail;
 
         /// <summary>
-        /// Control lblEmailError.
-
+        /// lblEmailError control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblEmailError;
 
         /// <summary>
-        /// Control rtbLeadInitiator.
+        /// rtbLeadInitiator control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -424,14 +423,49 @@ namespace ems_app.modules.settings
         /// lblErrorPrimaryContactEmail control.
         /// </summary>
         /// <remarks>
-
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblErrorPrimaryContactEmail;
 
         /// <summary>
-        /// Control rtbAcademicSenatePresident.
+        /// rtbCPLCouncelorContact control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContact;
+
+        /// <summary>
+        /// iconCPLCouncelorContact control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label iconCPLCouncelorContact;
+
+        /// <summary>
+        /// rttCPLCouncelorContact control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip rttCPLCouncelorContact;
+
+        /// <summary>
+        /// rtbCPLCouncelorContactEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContactEmail;
+
+        /// <summary>
+        /// rtbAcademicSenatePresident control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -692,16 +726,16 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadButton RadButton1;
 
         /// <summary>
-        /// Control RadGrid2.
+        /// RadGrid2 control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid RadGrid2;
 
         /// <summary>
-        /// Control RadNotification1.
+        /// RadNotification1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
