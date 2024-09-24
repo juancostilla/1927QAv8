@@ -257,22 +257,19 @@ namespace ems_app.modules.settings
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
-            if (ValidateEmail())
+            if (sender is RadTextBox)
             {
-                if (sender is RadTextBox)
+                RadTextBox tb = (RadTextBox)sender;
+                var tableField = getFieldNameByTextBoxID(tb.ID);
+                var newTexttoChange = tb.Text;
+                try
                 {
-                    RadTextBox tb = (RadTextBox)sender;
-                    var tableField = getFieldNameByTextBoxID(tb.ID);
-                    var newTexttoChange = tb.Text;
-                    try
-                    {
-                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                        ViewState["ContactInfoSaved"] = true;
-                    }
+                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                    ViewState["ContactInfoSaved"] = true;
+                }
                     catch (Exception ex)
-                    {
-                        HandleException(ex);
-                    }
+                {
+                    HandleException(ex);
                 }
             }
         }
@@ -293,7 +290,6 @@ namespace ems_app.modules.settings
                 rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
                 lblEmailError.Visible = false;
             }
-
             return isValid;
         }
 
@@ -444,11 +440,11 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
-            if (!ValidateEmail())
-            {
-                RadWizard1.ActiveStepIndex = 0;
-                return;
-            }
+            //if (!ValidateEmail())
+            //{
+            //    RadWizard1.ActiveStepIndex = 0;
+            //    return;
+            //}
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
