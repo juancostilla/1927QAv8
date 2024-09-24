@@ -6,6 +6,10 @@ using QRCoder;
 using System.Drawing;
 using System.IO;
 using ems_app.Controllers;
+using System.Linq;
+using System.Net.PeerToPeer;
+using System.Web.UI;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
@@ -97,13 +101,19 @@ namespace ems_app.modules.users
             if (ValidateTotp(totpCode, secretKey))
             {
                 //User Information
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
+                UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                if (userData != null)
                 {
-                    SessionManager.InitializeUserSession(p);
+                    SessionManager.InitializeUserSession(userData);
                 }
 
-
+                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(totpCode), DateTime.Now, 2);
+                Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
+                //GenerateBackupCodes(Session["UserName"].ToString());
+                if (Session["Regenerate"] != null)
+                {
+                    Response.Redirect("~/modules/security/Profile.aspx");
+                }
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])

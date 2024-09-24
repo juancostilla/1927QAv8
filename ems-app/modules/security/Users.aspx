@@ -300,6 +300,11 @@
                                         </div>
                                     </div>
                                     <div class="row">
+                                        <div class="col-sm-6">
+                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
+                                        </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col-sm-12">
                                             <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" AutoPostBack="true" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
                                         </div>
