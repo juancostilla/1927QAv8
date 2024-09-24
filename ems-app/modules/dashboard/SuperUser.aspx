@@ -88,7 +88,7 @@ div.RadListView {
         <HeaderStyle BackColor="#8BC34A" ForeColor="#FFFFFF"  />
         <ItemStyle BackColor="#ffffff" Font-Bold="true" CssClass="RadGrid_TopLine"  />
         <AlternatingItemStyle Font-Bold="true" BackColor="#ffffff" CssClass="RadGrid_TopLine" />
-        <MasterTableView CommandItemDisplay="Top" DataKeyNames="CollegeID,College,CollegeLogo,isTestCollege" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="false" HierarchyLoadMode="ServerBind" CommandItemSettings-AddNewRecordText="false" EnableHeaderContextMenu="true" ShowFooter="true" FooterStyle-Font-Bold="true">
+        <MasterTableView CommandItemDisplay="Top" DataKeyNames="CollegeID,College,CollegeLogo" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="false" HierarchyLoadMode="ServerBind" CommandItemSettings-AddNewRecordText="false" EnableHeaderContextMenu="true" ShowFooter="true" FooterStyle-Font-Bold="true">
 		<ColumnGroups>
                  <telerik:GridColumnGroup HeaderText="Articulated" Name="ARTICULATED" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true">
                         <HeaderStyle Font-Bold="True" HorizontalAlign="Center" />
