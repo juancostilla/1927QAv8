@@ -9,7 +9,6 @@ namespace ems_app.Common.infrastructure
     {
         public static string CreateTamperProofUrl(string url)
         {
-            // TODO: create a script to insert a record into the Setting table with name 'SecureUrlHashKey' that will be the secret key using in the hash. It should be a random string of a good length.
             var secretKey = Setting.GetSetting("TamperProofUrlHashKey");
             if (string.IsNullOrEmpty(secretKey))
             {
