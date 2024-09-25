@@ -69,7 +69,7 @@ namespace ems_app.modules.cpl
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}")}','_blank')", true);
                     }
                     else
                     {
