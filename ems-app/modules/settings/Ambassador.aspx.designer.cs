@@ -457,15 +457,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadToolTip rttCPLCouncelorContact;
 
         /// <summary>
-        /// iconAcademicSenate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label iconCPLCouncelorContact;
-
-        /// <summary>
         /// Control rtbAcademicSenatePresidentEmail.
         /// </summary>
         /// <remarks>
