@@ -606,7 +606,7 @@ namespace ems_app.modules.cpl
                 }
             }
             // Redirect to the same page to refresh it
-            Response.Redirect(Request.RawUrl);
+            Response.Redirect(Request.UrlReferrer.ToString());
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
