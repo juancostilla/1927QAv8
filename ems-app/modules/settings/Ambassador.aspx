@@ -971,6 +971,12 @@
                                                         </telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn SortExpression="AcademicProgram" HeaderText="Academic Program" DataField="AcademicProgram" UniqueName="AcademicProgram" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
                                                         </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="TopCode" HeaderText="Top Code" DataField="TopCode" UniqueName="TopCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="CipCode" HeaderText="Cip Code" DataField="CipCode" UniqueName="CipCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="SocCode" HeaderText="Soc Code" DataField="SocCode" UniqueName="SocCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#FFFFE0">
+                                                        </telerik:GridBoundColumn>
                                                     </Columns>
                                                 </MasterTableView>
                                             </telerik:RadGrid>
