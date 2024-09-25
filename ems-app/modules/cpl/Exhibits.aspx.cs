@@ -1,4 +1,5 @@
 ﻿
+using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,11 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
+                // check if url was tampered
+                if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
+                {
+                    throw new UriFormatException("URL has been tampered with");
+                }
                 ViewState["NewAceID"] = "";
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbCPLType.DataBind();

@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using ems_app.Common.infrastructure;
 using ems_app.modules.military;
 using ems_app.UserControls;
 using System;
@@ -62,6 +63,9 @@ namespace ems_app.modules.cpl
                     hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
                     rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
+                    // Get the base URI dynamically including the full path up to the current directory
+                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + rbViewExhibit.NavigateUrl);
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {

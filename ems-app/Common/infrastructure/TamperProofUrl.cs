@@ -63,7 +63,10 @@ namespace ems_app.Common.infrastructure
             {
                 byte[] bytes = Encoding.UTF8.GetBytes(valueToHash);
                 byte[] hash = sha256.ComputeHash(bytes);
-                return Convert.ToBase64String(hash);
+                string digest = Convert.ToBase64String(hash);
+                // have to remove + character since url thinks it is a space
+                digest = digest.Replace("+", "");
+                return digest;
             }
         }
     }
