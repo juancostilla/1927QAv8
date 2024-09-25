@@ -9,6 +9,7 @@ namespace ems_app.Common.infrastructure
 {
     public class TamperProofUrl
     {
+
         public static string CreateTamperProofUrl(string url)
         {
             var secretKey = Setting.GetSetting("TamperProofUrlHashKey");
@@ -55,6 +56,14 @@ namespace ems_app.Common.infrastructure
                 return false;
             }
             return true;
+        }
+
+        public static string GetBaseUrl()
+        {
+            // get the current url without the page name
+            var request = HttpContext.Current.Request;
+            var baseUrl = $"{request.Url.Scheme}://{request.Url.Authority}{request.Url.AbsolutePath.Substring(0, request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+            return baseUrl;
         }
 
         private static string GetDigest(string valueToHash)

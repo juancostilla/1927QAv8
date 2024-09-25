@@ -143,9 +143,7 @@ namespace ems_app.modules.cpl
             var btnMoveForward = e.Item.FindControl("btnMoveForward") as Telerik.Web.UI.RadButton;
             if (btnMoveForward != null)
             {
-                // Get the base URI dynamically including the full path up to the current directory
-                string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                btnMoveForward.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + "Exhibits.aspx");
+                btnMoveForward.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + "Exhibits.aspx");
             }
             if (e.Item is GridDataItem)
             {
