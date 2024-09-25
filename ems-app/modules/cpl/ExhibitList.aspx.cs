@@ -75,7 +75,7 @@ namespace ems_app.modules.cpl
                     {
                         if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
                         {
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}")}','_blank')", true);
                         } else
                         {
                             string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -98,7 +98,9 @@ namespace ems_app.modules.cpl
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}&ReadOnly=True";
-                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                    // Get the base URI dynamically including the full path up to the current directory
+                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}")}','_blank')", true);
                 }
                 if (e.CommandName == "Delete")
                 {
@@ -367,7 +369,10 @@ namespace ems_app.modules.cpl
                 rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully cloned.";
                 HyperLink lnkClonedExhibit = new HyperLink();
                 lnkClonedExhibit.Text = $"Click here to view cloned Exhibit";
-                lnkClonedExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                // Get the base URI dynamically including the full path up to the current directory
+                var url = $"Exhibits.aspx?ID={id}";
+                string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+                lnkClonedExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}");
                 lnkClonedExhibit.Target = "_blank";
                 rnMessage.ContentContainer.Controls.Add(lnkClonedExhibit);
                 rgCPLExhibits.DataBind();
