@@ -40,7 +40,7 @@ namespace ems_app.Common.infrastructure
             var queryString = uri.ParseQueryString();
             var inputDigest = queryString["digest"];
             // if the digest is missing, fail
-            if (string.IsNullOrEmpty("digest"))
+            if (string.IsNullOrEmpty(inputDigest))
             {
                 return false;
             }
