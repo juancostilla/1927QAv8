@@ -228,7 +228,10 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {hfSelectedAceID.Value} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    // Get the base URI dynamically including the full path up to the current directory
+                    var url = $"Exhibits.aspx?ID={id}";
+                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                     rgCPLExhibits.DataBind();
