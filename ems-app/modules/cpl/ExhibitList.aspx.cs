@@ -62,10 +62,9 @@ namespace ems_app.modules.cpl
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}";
                     hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
-                    rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
                     // Get the base URI dynamically including the full path up to the current directory
                     string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + rbViewExhibit.NavigateUrl);
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}&ReadOnly=True");
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
