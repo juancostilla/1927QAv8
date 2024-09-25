@@ -610,10 +610,11 @@ namespace ems_app.modules.settings
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
                     string programDescription = newValues["ProgramDescription"].ToString();
+                    string socCode = newValues["SocCode"].ToString();
 
                     try
                     {
-                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"]);
+                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"], socCode);
                     }
                     catch (Exception ex)
                     {
@@ -635,7 +636,7 @@ namespace ems_app.modules.settings
             conn.Close();
         }
 
-        public void UpdateProgram(int issuedFormId, string programDescription, int userID)
+        public void UpdateProgram(int issuedFormId, string programDescription, int userID, string socCode)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -644,6 +645,7 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("issuedformid", issuedFormId);
             cmd.Parameters.AddWithValue("ProgramDescription", programDescription);
             cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.Parameters.AddWithValue("SocCode", socCode);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -1014,7 +1016,8 @@ namespace ems_app.modules.settings
                         else
                         {
                             var description = cells[columns["Program Description"]];
-                            UpdateProgram(issuedFormId, description, (int)Session["UserID"]);
+                            var socCode = cells[columns["Soc Code"]];
+                            UpdateProgram(issuedFormId, description, (int)Session["UserID"], socCode);
                         }
                         i++;
                     }
