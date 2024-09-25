@@ -582,7 +582,9 @@ namespace ems_app.modules.cpl
                 else
                 {
                     UpdateCollaborative();
-                    Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
+                    // Get the base URI dynamically including the full path up to the current directory
+                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
+                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(baseUrl + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
                 }
             }
             else
