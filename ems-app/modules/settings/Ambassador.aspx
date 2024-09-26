@@ -499,13 +499,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgSLOs" runat="server" CellSpacing="-1" DataSourceID="sqlSLO" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPSLOExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlSLO" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlSLO" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -560,13 +560,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgCrossListed" runat="server" CellSpacing="-1" DataSourceID="sqlCrossListed" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPCrossListedCourseExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlCrossListed" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlCrossListed" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -671,7 +671,7 @@
                                             <ClientSettings>
                                                 <Selecting AllowRowSelect="True" />
                                             </ClientSettings>
-                                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="ID" DataSourceID="sqlDefaultAreaEGlobalCredit" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="true" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="ID" DataSourceID="sqlDefaultAreaEGlobalCredit" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="true" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                 <NoRecordsTemplate>
                                                     <p>No records to display</p>
                                                 </NoRecordsTemplate>
@@ -712,7 +712,7 @@
                                             OnItemDataBound="RadGrid1_ItemDataBound"
                                             OnInsertCommand="RadGrid1_InsertCommand">
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
-                                                DataKeyNames="ID" CommandItemDisplay="Top">
+                                                DataKeyNames="ID" CommandItemDisplay="Top" CommandItemSettings-ShowRefreshButton="false">
                                                 <Columns>
                                                     <telerik:GridTemplateColumn DataField="Area" HeaderText="Area" UniqueName="Area">
                                                         <ItemTemplate>
@@ -824,13 +824,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgExistingArticulations" runat="server" CellSpacing="-1" DataSourceID="sqlExistingArticulations" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPArticulationsExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlExistingArticulations" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlExistingArticulations" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -890,13 +890,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgPrograms" runat="server" CellSpacing="-1" DataSourceID="sqlPrograms" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" OnBatchEditCommand="rgPrograms_BatchEditCommand">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPProgramExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlPrograms" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlPrograms" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -949,13 +949,16 @@
                                     </div>
                                 </HeaderTemplate>
                                 <ContentTemplate>
-                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
+                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false"
+                                        OnPreRender="rgProgramLearningOutcomes_PreRender">
                                         <GroupingSettings CaseSensitive="false" />
+                                        <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPPLOExport">
+                                        </ExportSettings>
                                         <ClientSettings>
                                             <Selecting AllowRowSelect="True" />
                                             <ClientEvents />
                                         </ClientSettings>
-                                        <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                        <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                             <NoRecordsTemplate>
                                                 <p>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</p>
                                             </NoRecordsTemplate>
