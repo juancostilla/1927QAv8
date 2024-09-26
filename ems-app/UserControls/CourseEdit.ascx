@@ -47,14 +47,14 @@ Show:
 <asp:RadioButton runat="server" ID="radCourseFilterAreaCredit" GroupName="radCourseFilter" Text="Area Credit" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions"/>
 <telerik:RadGrid ID="rgCourses" runat="server" CellSpacing="-1" DataSourceID="sqlCourses" Width="100%" PageSize="40" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" AllowAutomaticInserts="true" OnBatchEditCommand="rgCourses_BatchEditCommand" OnItemDataBound="rgCourses_ItemDataBound" >
     <GroupingSettings CaseSensitive="false" />
-    <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+    <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPCourseExport">
     </ExportSettings>
     <ClientSettings AllowKeyboardNavigation="true">
         <Selecting AllowRowSelect="True" />
         <Scrolling AllowScroll="True" UseStaticHeaders="True"></Scrolling>
         <ClientEvents OnBatchEditOpening="rgCourses_OnBatchEditOpening" />
     </ClientSettings>
-    <MasterTableView AutoGenerateColumns="False" DataKeyNames="outline_id,status,CourseType" ClientDataKeyNames="status,CourseType" DataSourceID="sqlCourses" CommandItemDisplay="Top" PageSize="40" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch" >
+    <MasterTableView AutoGenerateColumns="False" DataKeyNames="outline_id,status,CourseType" ClientDataKeyNames="status,CourseType" DataSourceID="sqlCourses" CommandItemDisplay="Top" PageSize="40" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch" >
         <NoRecordsTemplate>
             <p>No records to display</p>
         </NoRecordsTemplate>
