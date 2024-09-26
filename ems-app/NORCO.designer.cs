@@ -11,70 +11,70 @@
 
 namespace ems_app
 {
-	using System.Data.Linq;
-	using System.Data.Linq.Mapping;
-	using System.Data;
-	using System.Collections.Generic;
-	using System.Reflection;
-	using System.Linq;
-	using System.Linq.Expressions;
-	using System.ComponentModel;
-	using System;
-	
-	
-	[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO")]
-	public partial class NORCODataContext : System.Data.Linq.DataContext
-	{
-		
-		private static System.Data.Linq.Mapping.MappingSource mappingSource = new AttributeMappingSource();
-		
-    #region Extensibility Method Definitions
-    partial void OnCreated();
-    partial void InserttblLookupSemesters(tblLookupSemesters instance);
-    partial void UpdatetblLookupSemesters(tblLookupSemesters instance);
-    partial void DeletetblLookupSemesters(tblLookupSemesters instance);
-    partial void InsertIssuedFormProperties(IssuedFormProperties instance);
-    partial void UpdateIssuedFormProperties(IssuedFormProperties instance);
-    partial void DeleteIssuedFormProperties(IssuedFormProperties instance);
-    partial void InsertArticulationCourse(ArticulationCourse instance);
-    partial void UpdateArticulationCourse(ArticulationCourse instance);
-    partial void DeleteArticulationCourse(ArticulationCourse instance);
-    partial void InserttblProgramCourse(tblProgramCourse instance);
-    partial void UpdatetblProgramCourse(tblProgramCourse instance);
-    partial void DeletetblProgramCourse(tblProgramCourse instance);
-        #endregion
+using System.Data.Linq;
+using System.Data.Linq.Mapping;
+using System.Data;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Linq;
+using System.Linq.Expressions;
+using System.ComponentModel;
+using System;
 
-        public NORCODataContext() :
-                base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
-        {
-            OnCreated();
-        }
 
-        public NORCODataContext(string connection) : 
-				base(connection, mappingSource)
-		{
-			OnCreated();
-		}
-		
-		public NORCODataContext(System.Data.IDbConnection connection) : 
-				base(connection, mappingSource)
-		{
-			OnCreated();
-		}
-		
-		public NORCODataContext(string connection, System.Data.Linq.Mapping.MappingSource mappingSource) : 
-				base(connection, mappingSource)
-		{
-			OnCreated();
-		}
-		
-		public NORCODataContext(System.Data.IDbConnection connection, System.Data.Linq.Mapping.MappingSource mappingSource) : 
-				base(connection, mappingSource)
-		{
-			OnCreated();
-		}
-		
-		public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
+[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO")]
+public partial class NORCODataContext : System.Data.Linq.DataContext
+{
+
+private static System.Data.Linq.Mapping.MappingSource mappingSource = new AttributeMappingSource();
+
+#region Extensibility Method Definitions
+partial void OnCreated();
+partial void InserttblLookupSemesters(tblLookupSemesters instance);
+partial void UpdatetblLookupSemesters(tblLookupSemesters instance);
+partial void DeletetblLookupSemesters(tblLookupSemesters instance);
+partial void InsertIssuedFormProperties(IssuedFormProperties instance);
+partial void UpdateIssuedFormProperties(IssuedFormProperties instance);
+partial void DeleteIssuedFormProperties(IssuedFormProperties instance);
+partial void InsertArticulationCourse(ArticulationCourse instance);
+partial void UpdateArticulationCourse(ArticulationCourse instance);
+partial void DeleteArticulationCourse(ArticulationCourse instance);
+partial void InserttblProgramCourse(tblProgramCourse instance);
+partial void UpdatetblProgramCourse(tblProgramCourse instance);
+partial void DeletetblProgramCourse(tblProgramCourse instance);
+#endregion
+
+public NORCODataContext() :
+base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
+{
+OnCreated();
+}
+
+public NORCODataContext(string connection) :
+base(connection, mappingSource)
+{
+OnCreated();
+}
+
+public NORCODataContext(System.Data.IDbConnection connection) :
+base(connection, mappingSource)
+{
+OnCreated();
+}
+
+public NORCODataContext(string connection, System.Data.Linq.Mapping.MappingSource mappingSource) :
+base(connection, mappingSource)
+{
+OnCreated();
+}
+
+public NORCODataContext(System.Data.IDbConnection connection, System.Data.Linq.Mapping.MappingSource mappingSource) :
+base(connection, mappingSource)
+{
+OnCreated();
+}
+
+public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 		{
 			get
 			{
@@ -775,6 +775,13 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
+		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> CollegeAffiliationId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, CollegeAffiliationId, isInstructor, requestedCourses, applicationID);
+			return ((int)(result.ReturnValue));
+		}
+		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetStages")]
 		public ISingleResult<GetStagesResult> GetStages([global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
@@ -1236,18 +1243,18 @@ namespace ems_app
 			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
-		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
-			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
 		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID);
 			return ((int)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
+		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
+			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
 		}
 	}
 	
@@ -10982,7 +10989,7 @@ namespace ems_app
 		
 		private System.Nullable<bool> _AllowEmailNotificationTrigger;
 		
-		private System.Nullable<int> _TestCollege;
+		private System.Nullable<bool> _TestCollege;
 		
 		private string _RoleName;
 		
@@ -11670,8 +11677,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TestCollege", DbType="Int")]
-		public System.Nullable<int> TestCollege
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TestCollege", DbType="Bit")]
+		public System.Nullable<bool> TestCollege
 		{
 			get
 			{
