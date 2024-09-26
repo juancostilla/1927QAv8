@@ -5334,6 +5334,9 @@
     <Compile Include="modules\veteran\Download.ashx.cs">
       <DependentUpon>Download.ashx</DependentUpon>
     </Compile>
+    <Compile Include="NORCO.cs">
+      <DependentUpon>NORCO.dbml</DependentUpon>
+    </Compile>
     <Compile Include="NORCO.designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -6879,7 +6882,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
