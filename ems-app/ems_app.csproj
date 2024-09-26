@@ -4370,6 +4370,7 @@
     <Compile Include="Common\infrastructure\Logger.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
     <Compile Include="Common\infrastructure\RadGridFilterAndSortSqlBuilder.cs" />
+    <Compile Include="Common\infrastructure\TamperProofUrl.cs" />
     <Compile Include="Common\models\GenericLookup.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotification.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotificationsDataAccess.cs" />
@@ -4406,6 +4407,7 @@
     <Compile Include="Controllers\ReportsController.cs" />
     <Compile Include="Controllers\Role.cs" />
     <Compile Include="Controllers\SessionManager.cs" />
+    <Compile Include="Controllers\Setting.cs" />
     <Compile Include="Controllers\User.cs" />
     <Compile Include="Controllers\Veteran.cs" />
     <Compile Include="Controllers\VeteranEligibleCredits.cs" />

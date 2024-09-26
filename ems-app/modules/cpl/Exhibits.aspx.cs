@@ -1,4 +1,5 @@
 ﻿
+using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,11 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
+                // check if url was tampered
+                if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
+                {
+                    throw new UriFormatException("URL has been tampered with");
+                }
                 ViewState["NewAceID"] = "";
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbCPLType.DataBind();
@@ -576,7 +582,7 @@ namespace ems_app.modules.cpl
                 else
                 {
                     UpdateCollaborative();
-                    Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
+                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
                 }
             }
             else
@@ -593,14 +599,14 @@ namespace ems_app.modules.cpl
                 }
                 else
                 {
-                    var url = $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
-                    rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
+                    var url = TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl($"{url}&ReadOnly=True");
                     string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
             // Redirect to the same page to refresh it
-            Response.Redirect(Request.RawUrl);
+            Response.Redirect(Request.UrlReferrer.ToString());
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
@@ -925,7 +931,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A New Version for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view New Version Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
@@ -954,7 +961,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }

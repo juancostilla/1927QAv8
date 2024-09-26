@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using ems_app.Common.infrastructure;
 using ems_app.modules.military;
 using ems_app.UserControls;
 using System;
@@ -13,6 +14,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using static QRCoder.PayloadGenerator;
 
 namespace ems_app.modules.cpl
 {
@@ -61,17 +63,17 @@ namespace ems_app.modules.cpl
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}";
                     hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
-                    rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=True");
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
                     }
                     else
                     {
                         if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
                         {
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
                         } else
                         {
                             string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -90,7 +92,7 @@ namespace ems_app.modules.cpl
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}&ReadOnly=True";
-                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{url}','_blank')", true);
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
                 }
                 if (e.CommandName == "Delete")
                 {
@@ -130,6 +132,11 @@ namespace ems_app.modules.cpl
         protected void rgCPLExhibits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
+            var btnMoveForward = e.Item.FindControl("btnMoveForward") as Telerik.Web.UI.RadButton;
+            if (btnMoveForward != null)
+            {
+                btnMoveForward.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + "Exhibits.aspx");
+            }
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
@@ -186,7 +193,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A New Version for Exhibit {hfSelectedAceID.Value} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view New Version Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                     rgCPLExhibits.DataBind();
@@ -217,7 +225,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {hfSelectedAceID.Value} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                     rgCPLExhibits.DataBind();
@@ -353,7 +362,8 @@ namespace ems_app.modules.cpl
                 rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully cloned.";
                 HyperLink lnkClonedExhibit = new HyperLink();
                 lnkClonedExhibit.Text = $"Click here to view cloned Exhibit";
-                lnkClonedExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                var url = $"Exhibits.aspx?ID={id}";
+                lnkClonedExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                 lnkClonedExhibit.Target = "_blank";
                 rnMessage.ContentContainer.Controls.Add(lnkClonedExhibit);
                 rgCPLExhibits.DataBind();
