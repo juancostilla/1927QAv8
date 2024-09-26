@@ -1769,6 +1769,38 @@ namespace ems_app.modules.settings
                 return clearText;
             }
         }
+        protected void rgProgramLearningOutcomes_PreRender(object sender, EventArgs e)
+        {
+            //remove the refresh event
+            if (rgProgramLearningOutcomes.IsExporting)
+            {
+                foreach (GridFilteringItem item in rgProgramLearningOutcomes.MasterTableView.GetItems(GridItemType.FilteringItem))
+                {
+                    item.Visible = false;
+                }
+
+            }
+
+            //increase with in excel format
+            foreach (GridColumn col in rgProgramLearningOutcomes.MasterTableView.RenderColumns)
+            {
+                if (col.UniqueName == "program_of_study" || col.UniqueName == "degree")
+                {
+                    col.HeaderStyle.Width = 130;
+                }
+
+                if (col.UniqueName == "slo_description")
+                {
+                    col.HeaderStyle.Width = 200;
+                }
+
+                if (col.UniqueName == "slos_order")
+                {
+                    col.HeaderStyle.Width = 70;
+                }
+            }
+
+        }
 
     }
 }
