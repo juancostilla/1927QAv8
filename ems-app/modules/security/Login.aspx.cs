@@ -170,15 +170,16 @@ namespace ems_app.modules.users
                 if (exist == 1)
                 {
                     lblUserMessage.Text = "Email already registered";
-                } else
+                }
+                else
                 {
-                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue),false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue), false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                     lblUserMessage.Style.Add("color", "#00ff00");
                     lblUserMessage.Text = "User request success";
                     try
                     {
                         var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName") );
+                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
                         var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
                         var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
                         var _isBodyHtml = true;
@@ -207,6 +208,6 @@ namespace ems_app.modules.users
                 lblUserMessage.Text = ex.ToString();
             }
         }
-        
+
     }
 }

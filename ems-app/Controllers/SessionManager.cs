@@ -32,6 +32,7 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["SystemNotificationAlert"] = true;
             HttpContext.Current.Session["rcRoleID"] = "";
             HttpContext.Current.Session["rcCollegeID"] = "";
+            HttpContext.Current.Session["isTestCollege"] = userData.isTestCollege;
         }
 
         public static void ClearUserSession()
