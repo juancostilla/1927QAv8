@@ -582,9 +582,7 @@ namespace ems_app.modules.cpl
                 else
                 {
                     UpdateCollaborative();
-                    // Get the base URI dynamically including the full path up to the current directory
-                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(baseUrl + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
+                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
                 }
             }
             else
@@ -601,9 +599,7 @@ namespace ems_app.modules.cpl
                 }
                 else
                 {
-                    // Get the base URI dynamically including the full path up to the current directory
-                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                    var url = baseUrl + $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
+                    var url = TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
                     rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl($"{url}&ReadOnly=True");
                     string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -935,10 +931,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A New Version for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view New Version Exhibit";
-                    // Get the base URI dynamically including the full path up to the current directory
                     var url = $"Exhibits.aspx?ID={id}";
-                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}");
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
@@ -967,10 +961,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    // Get the base URI dynamically including the full path up to the current directory
                     var url = $"Exhibits.aspx?ID={id}";
-                    string baseUrl = $"{Request.Url.Scheme}://{Request.Url.Authority}{Request.Url.AbsolutePath.Substring(0, Request.Url.AbsolutePath.LastIndexOf('/') + 1)}";
-                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(baseUrl + $"{url}");
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
