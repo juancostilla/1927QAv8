@@ -20,8 +20,9 @@ namespace ems_app.modules.popups
             {
                 hfVeteranID.Value = Request["VeteranID"].ToString();
                 hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();
-                hfAceID.Value = Request["AceID"].ToString();
-                hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString();
+                hfAceID.Value = Request["AceID"].ToString().Trim() == "" ? " " : Request["AceID"].ToString().Trim();
+                hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString().Trim() == "" ? " " : Request["CreditRecommendation"].ToString().Trim();
+
             }
         }
 
@@ -55,21 +56,21 @@ namespace ems_app.modules.popups
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
 
-                if (hfVeteranCreditRecommendationID.Value != "")
+                if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value )
+                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim() )
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
-                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
+                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
                     {
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
                     }
                 }
-                else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                else if (dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
                 {
                     CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                     checkBox.Checked = true;
