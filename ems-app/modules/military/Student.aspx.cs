@@ -1936,7 +1936,7 @@ namespace ems_app.modules.military
                         if (divAceExhibit != null)
                             divAceExhibit.Style.Remove("Display");
                     }
-                    if (dataBoundItem["CourseType"].Contains("Default Area E"))
+                    if (dataBoundItem["CourseType"].Text.Contains("Default Area E"))
                     {
                         if (dataBoundItem["DNA"].Text == "True")
                         {
