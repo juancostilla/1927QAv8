@@ -104,6 +104,7 @@ namespace ems_app.modules.users
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
+                    Session["TempUserData"] = userData;
                     SessionManager.InitializeUserSession(userData);
                 }
 

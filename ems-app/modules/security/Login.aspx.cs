@@ -162,6 +162,7 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
+            Session["TempUserData"] = userData;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                 $"The User {userData.UserName} has been logged into the System successfully.",
