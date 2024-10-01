@@ -1120,15 +1120,7 @@
 
             var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
             
-            if (!regex.test(email)) {
-                emailField.style.backgroundColor = 'red';
-                errorLabel.style.display = 'block';
-                return false;
-            } else {
-                emailField.style.backgroundColor = 'white';
-                errorLabel.style.display = 'none';
-                return true;
-            }
+
         }
 
         function validateEmail2() {
@@ -1138,15 +1130,6 @@
                                                           
             var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
 
-            if (!regex.test(email)) {
-                emailField.style.backgroundColor = 'red';
-                errorLabel.style.display = 'block';
-                return false;
-            } else {
-                emailField.style.backgroundColor = 'white';
-                errorLabel.style.display = 'none';
-                return true;
-            }
         }
 
         function resetEmailValidation() {
@@ -1163,9 +1146,6 @@
             errorLabel.style.display = 'none';
         }
 
-        window.onload = function () {
-            resetEmailValidation();
-            resetEmailValidation2();
-        };
+        
     </script>
 </asp:Content>
