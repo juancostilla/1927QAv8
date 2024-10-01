@@ -157,9 +157,14 @@ namespace ems_app.modules.users
 
         protected void btnCancelUser_Click(object sender, EventArgs e)
         {
-            divNewUser.Visible = false;
-            lblUserMessage.Text = "";
-        }
+            SessionManager.InitializeUserSession(userData);
+            Logger.LogException(null,
+                $"The User {userData.UserName} has been logged into the System successfully.",
+                "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                2,
+                0,
+                userData.UserID,
+                null);
 
         protected void btnRequestUser_Click(object sender, EventArgs e)
         {
