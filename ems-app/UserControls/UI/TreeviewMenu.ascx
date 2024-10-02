@@ -1,4 +1,68 @@
 ﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TreeviewMenu.ascx.cs" Inherits="ems_app.UserControls.UI.TreeviewMenu" %>
+<style>    
+    .lds-ellipsis,
+    .lds-ellipsis div {
+      box-sizing: border-box;
+    }
+    .lds-ellipsis {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .lds-ellipsis div {
+      position: absolute;
+      top: 33.33333px;
+      width: 13.33333px;
+      height: 13.33333px;
+      border-radius: 50%;
+      background: currentColor;
+      animation-timing-function: cubic-bezier(0, 1, 1, 0);
+    }
+    .lds-ellipsis div:nth-child(1) {
+      left: 8px;
+      animation: lds-ellipsis1 0.6s infinite;
+    }
+    .lds-ellipsis div:nth-child(2) {
+      left: 8px;
+      animation: lds-ellipsis2 0.6s infinite;
+    }
+    .lds-ellipsis div:nth-child(3) {
+      left: 32px;
+      animation: lds-ellipsis2 0.6s infinite;
+    }
+    .lds-ellipsis div:nth-child(4) {
+      left: 56px;
+      animation: lds-ellipsis3 0.6s infinite;
+    }
+    @keyframes lds-ellipsis1 {
+      0% {
+        transform: scale(0);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    @keyframes lds-ellipsis3 {
+      0% {
+        transform: scale(1);
+      }
+      100% {
+        transform: scale(0);
+      }
+    }
+    @keyframes lds-ellipsis2 {
+      0% {
+        transform: translate(0, 0);
+      }
+      100% {
+        transform: translate(24px, 0);
+      }
+    }
+</style>
+<asp:Panel ID="pnlLoading" runat="server" style="text-align:center; display:none;">
+    <div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+</asp:Panel>
 <telerik:RadTreeView RenderMode="Lightweight" ID="rtvMenu" runat="server" Width="280px" Height="550px" DataFieldID="MenuID" DataFieldParentID="ParentMenuID" DataTextField="Title" DataValueField="MenuID" DataSourceID="sqlMenu" DataNavigateUrlField="url" OnContextMenuItemClick="rtvMenu_ContextMenuItemClick" OnClientLoad="TreeviewLoad" OnClientNodeClicked="onClientNodeClickedHandler">
     <ContextMenus>
         <telerik:RadTreeViewContextMenu ID="MainContextMenu" runat="server" RenderMode="Lightweight">
@@ -53,6 +117,18 @@
     }
     function onClientNodeClickedHandler(sender, eventArgs) {
         var node = eventArgs.get_node();
+
+        var loadingPanel = document.getElementById("<%= pnlLoading.ClientID %>");        
+        loadingPanel.style.display = "block";
+        window.onload = function () {
+            loadingPanel.style.display = "none";
+        };
+
         node.toggle();
     }
+    
+    Sys.Application.add_load(function () {
+        var loadingPanel = document.getElementById("<%= pnlLoading.ClientID %>");
+        loadingPanel.style.display = "none";
+    });
 </script>
