@@ -265,7 +265,7 @@ namespace ems_app.modules.popups
                                             }
                                             var signature = string.Empty;   // assign this once available
 
-                                            articulation_id = Controllers.Articulation.AddNewArticulation(articulation_id + 1, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]));
+                                            articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]));
                                             articulations.Add(articulation_id, 0);
                                             // Add articulation to Criteria Pckage
                                             Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
@@ -458,7 +458,6 @@ namespace ems_app.modules.popups
                 hfExcludeArticulationOverYears.Value = "200";
             }
         }
-
 
         protected void rsInclude_CheckedChanged(object sender, EventArgs e)
         {
