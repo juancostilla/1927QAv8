@@ -257,8 +257,7 @@
                                     </ToggleStates>
                                 </telerik:RadSwitch>
                             </div>
-
-                                 <div class="col-12 d-flex justify-content-end">
+                            <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
                                 <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
                                     <ToggleStates>
