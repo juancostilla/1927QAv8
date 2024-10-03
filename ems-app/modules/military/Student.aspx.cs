@@ -1754,6 +1754,58 @@ namespace ems_app.modules.military
                 }
             }
         }
+
+        private List<int> getStudentCplTypes(string veteranId)
+        {
+            List<int> studentCplTypes = new List<int>();
+            using (SqlCommand command = new SqlCommand("SELECT [CPLType], [Value] FROM VeteranCPLType WHERE VeteranID = '" + veteranId + "'", new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString)))
+            {
+                SqlDataAdapter adapter = new SqlDataAdapter();
+                adapter.SelectCommand = command;
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        // Cpl type is checked
+                        if (Convert.ToInt32(row["Value"]) == 1)
+                        {
+                            int cplType = Convert.ToInt32(row["CPLType"]);
+                            studentCplTypes.Add(cplType);
+                        }
+
+                    }
+                }
+            }
+            return studentCplTypes;
+        }
+
+        private List<int> getStudentLearningModes(string veteranId)
+        {
+            List<int> studentLearningModes = new List<int>();
+            using (SqlCommand command = new SqlCommand("SELECT [LearningMode], [Value] FROM VeteranLearningMode WHERE VeteranID = '" + veteranId + "'", new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString)))
+            {
+                SqlDataAdapter adapter = new SqlDataAdapter();
+                adapter.SelectCommand = command;
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        // learning mode is checked
+                        if (Convert.ToInt32(row["Value"]) == 1)
+                        {
+                            int learningMode = Convert.ToInt32(row["LearningMode"]);
+                            studentLearningModes.Add(learningMode);
+                        }
+                    }
+                }
+            }
+            return studentLearningModes;
+        }
+
         protected void rgMilitaryCredits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             try
@@ -2036,6 +2088,45 @@ namespace ems_app.modules.military
                     };
                         FilterDropDownListItems(ddlAction, itemsToShow);
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                    }
+
+                    // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
+                    List<int> studentCplTypes = getStudentCplTypes(hfVeteranID.Value);
+                    List<int> studentLearningModes = getStudentLearningModes(hfVeteranID.Value);
+                    int exhibitID = 0;
+                    if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        // get exhibit cpl type and learning mode information to be compared to student's cpl type and learning mode
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            string query = $"SELECT CPLType, ModelOfLearning FROM ACEExhibit WHERE ID={exhibitID}";
+                            using (SqlCommand command = new SqlCommand(query, connection))
+                            {
+                                try
+                                {
+                                    connection.Open();
+                                    using (SqlDataReader reader = command.ExecuteReader())
+                                    {
+                                        if (reader.Read())
+                                        {
+                                            int exhibitCplType = Convert.ToInt32(reader["CPLType"]);
+                                            int exhibitLearningMode = Convert.ToInt32(reader["ModelOfLearning"]);
+
+                                            if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                                            {
+                                                HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                                                if (divExhibitMismatch != null)
+                                                    divExhibitMismatch.Style.Add("Display", "none");
+                                            }
+                                        }
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    throw new Exception("Error executing SQL command", ex);
+                                }
+                            }
+                        }
                     }
 
                 }
