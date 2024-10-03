@@ -53,6 +53,7 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
+          <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
@@ -165,55 +166,6 @@
                                 <asp:LinkButton runat="server" ID="btnCancel" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" OnClick="btnCancel_Click" />
                             </div>
                         </asp:Panel>
-                    </div>
-                    <div id="divNewUser" runat="server" class="new-user">
-                        <div class="col-md-12">
-                            <h2>Request an account</h2>
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">College </label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
-                            <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
-                                <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
-                            </asp:DropDownList>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator7" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">First Name </label>
-                            <asp:TextBox ID="rtFirstName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Last Name </label>
-                            <asp:TextBox ID="rtLastName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Email </label>
-                            <asp:TextBox ID="rtbEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Password </label>
-                            <asp:TextBox ID="rtPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator5" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:RegularExpressionValidator ID="RequiredValidator77" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Password needs to be at least 5 characters." ValidationExpression='^[\s]*[\x21-\x7E][\x20-\x7E]{3,}[\x21-\x7E][\s]*$' ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Confirm Password </label>
-                            <asp:TextBox ID="rtConfirmPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="rtConfirmPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:CompareValidator ID="CompareValidator1" runat="server" ControlToValidate="rtPassword" ControlToCompare="rtConfirmPassword" Operator="Equal" ErrorMessage="* Confirm password must match" ValidationGroup="UserData" CssClass="validators"></asp:CompareValidator>
-                        </div>
-                        <div class="col-md-12">
-                            <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
-                        </div>
-                        <div class="col-md-12 text-center">
-                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Request New  User" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
-                            <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" OnClick="btnCancelUser_Click" />
-                        </div>
-
                     </div>
 
                     <div class="clearfix"></div>

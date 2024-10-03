@@ -37,12 +37,12 @@ namespace ems_app.modules.users
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
                 }
                 divForgotPassword.Visible = false;
-                divNewUser.Visible = false;
             }
         }
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
+            string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
             var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
             if (authUser == 1)
             {
@@ -150,20 +150,19 @@ namespace ems_app.modules.users
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
             divForgotPassword.Visible = true;
-            divNewUser.Visible = false;
             rtbUsername.Text = "";
             rtbUsername.Focus();
         }
 
         protected void btnNewUser_Click(object sender, EventArgs e)
         {
-            divNewUser.Visible = true;
-            divForgotPassword.Visible = false;
-            lblUserMessage.Text = "";
+            var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));
         }
 
         private void CompleteLogin(UserData userData)
         {
+            Session["TempUserData"] = userData;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                 $"The User {userData.UserName} has been logged into the System successfully.",
