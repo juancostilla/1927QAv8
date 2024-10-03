@@ -350,7 +350,7 @@
                     </telerik:RadPageView>
                     <telerik:RadPageView ID="Pageview3" runat="server">
                         <div class="row">
-                            <asp:SqlDataSource ID="sqlLinks" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CollegeUILinks WHERE CollegeID = @CollegeID" UpdateCommand="UPDATE CollegeUILinks SET LinkText = @LinkText , LinkUrl = @LinkUrl where Id = @ID" UpdateCommandType="Text" InsertCommand="INSERT INTO CollegeUILinks (CollegeID, LinkText, LinkUrl, LinkTarget) VALUES (@CollegeID, @LinkText, @LinkUrl, '_blank')" InsertCommandType="Text" DeleteCommand="DELETE FROM CollegeUILinks WHERE Id = @Id">
+                            <asp:SqlDataSource ID="sqlLinks" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CollegeUILinks WHERE CollegeID = @CollegeID" UpdateCommand="UPDATE CollegeUILinks SET LinkText = @LinkText , LinkUrl = @LinkUrl, Tooltip = @Tooltip where Id = @ID" UpdateCommandType="Text" InsertCommand="INSERT INTO CollegeUILinks (CollegeID, LinkText, LinkUrl, LinkTarget, Tooltip) VALUES (@CollegeID, @LinkText, @LinkUrl, '_blank', @Tooltip)" InsertCommandType="Text" DeleteCommand="DELETE FROM CollegeUILinks WHERE Id = @Id">
                                 <SelectParameters>
                                     <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                                 </SelectParameters>
@@ -358,10 +358,12 @@
                                     <asp:Parameter Name="Id" Type="Int32" />
                                     <asp:Parameter Name="LinkText" Type="String" />
                                     <asp:Parameter Name="LinkUrl" Type="String" />
+                                    <asp:Parameter Name="Tooltip" Type="String" />
                                 </UpdateParameters>
                                 <InsertParameters>
                                     <asp:Parameter Name="LinkText" Type="String" />
                                     <asp:Parameter Name="LinkUrl" Type="String" />
+                                    <asp:Parameter Name="Tooltip" Type="String" />
                                     <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                                 </InsertParameters>
                                 <DeleteParameters>
@@ -383,7 +385,9 @@
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn SortExpression="LinkText" HeaderText="Link Text" DataField="LinkText" UniqueName="LinkText" AllowFiltering="false" HeaderStyle-Width="35%">
                                         </telerik:GridBoundColumn>
-                                        <telerik:GridBoundColumn SortExpression="LinkUrl" HeaderText="Link Url" DataField="LinkUrl" UniqueName="LinkUrl" AllowFiltering="false" HeaderStyle-Width="55%">
+                                        <telerik:GridBoundColumn SortExpression="LinkUrl" HeaderText="Link Url" DataField="LinkUrl" UniqueName="LinkUrl" AllowFiltering="false" HeaderStyle-Width="20%">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn SortExpression="Tooltip" HeaderText="Tooltip" DataField="Tooltip" UniqueName="Tooltip" AllowFiltering="false" HeaderStyle-Width="35%">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this link ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                             <HeaderStyle Width="10%" />
