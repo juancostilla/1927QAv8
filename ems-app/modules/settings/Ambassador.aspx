@@ -386,8 +386,8 @@
 
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
-                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="7" OnItemCreated="RadGrid2_ItemCreated" DataKeyNames="MessageID">
-                    <MasterTableView>
+                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
+                    <MasterTableView DataKeyNames="MessageID" HierarchyDefaultExpanded="false" AllowFilteringByColumn="True">
                         <Columns>
 <%--                            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="SelectColumn">
                                 <ItemTemplate>
@@ -395,7 +395,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>--%>
 
-            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="CheckBoxTemplateColumn">
+            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="CheckBoxTemplateColumn" AllowFiltering="False">
                 <HeaderTemplate>
                     <asp:CheckBox ID="chkSelectAll" runat="server" AutoPostBack="True" OnCheckedChanged="chkSelectAll_CheckedChanged" />
                 </HeaderTemplate>
@@ -414,20 +414,48 @@
                             </telerik:GridTemplateColumn>--%>
                             
 
-<telerik:GridTemplateColumn HeaderText="Status" UniqueName="StatusIcon">
+<telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
     <ItemTemplate>
-        <asp:Image ID="imgStatus" runat="server" Width="16px" />
+        <asp:Image ID="imgStatus" runat="server" Width="20px" />
     </ItemTemplate>
 </telerik:GridTemplateColumn>
 
-                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" />
+
+                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" Visible="false" />
+                            
+                            <telerik:GridBoundColumn DataField="course_area" HeaderText="Course/Area" UniqueName="course_area" AllowFiltering="True" />
+
+
+                            <telerik:GridBoundColumn DataField="Criteria" HeaderText="Credit Recommendation" UniqueName="Criteria" AllowFiltering="True" />
+                            <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" Visible="false" />
+                            <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User"  Visible="false" />
+                             
+                            <telerik:GridTemplateColumn HeaderText="Articulation Detail" UniqueName="art_detail" AllowFiltering="False">
+                                <ItemTemplate>
+                                    <asp:Label ID="lblArtDetail" runat="server" Text="Manual Text"></asp:Label>
+                                </ItemTemplate>
+                            </telerik:GridTemplateColumn>
+                            
+                            <telerik:GridBoundColumn DataField="ToUser" HeaderText="Sending To:" UniqueName="Email" AllowFiltering="True" />
+<%--                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" />
                             <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" />
                             <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User" />
                             <telerik:GridBoundColumn DataField="ActionTaken" HeaderText="ActionTaken" UniqueName="ActionTaken" />
                             <telerik:GridBoundColumn DataField="Body" HeaderText="Body" UniqueName="Body" />
                             <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                            <telerik:GridBoundColumn DataField="IsSent" HeaderText="IsSent" UniqueName="IsSent" Visible="false" />
+                            <telerik:GridBoundColumn DataField="IsSent" HeaderText="IsSent" UniqueName="IsSent" Visible="false" />--%>
                         </Columns>
+                        <DetailTables>
+                            <telerik:GridTableView runat="server" DataKeyNames="MessageID"  AllowPaging="False" AllowFilteringByColumn="False">
+                                <ParentTableRelation>
+                                    <telerik:GridRelationFields DetailKeyField="MessageID" MasterKeyField="MessageID" />
+                                    <%--<telerik:GridRelationFields DetailKeyField="course_area" MasterKeyField="course_area" />--%>
+                                </ParentTableRelation>
+                                <Columns>
+                                    <telerik:GridBoundColumn DataField="Body" HeaderText="Body" UniqueName="Body" AllowFiltering="False" />
+                                </Columns>
+                            </telerik:GridTableView>
+                        </DetailTables>
                     </MasterTableView>
                     <PagerStyle Mode="NextPrevAndNumeric" />
                 </telerik:RadGrid>

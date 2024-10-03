@@ -148,8 +148,16 @@ namespace ems_app.modules.settings
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             //string selectQuery = "SELECT m.MessageID, m.FromUserID, m.ToUserID, m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " ORDER BY MessageID DESC";
-
-            string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+            //string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', 
+concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r where r.RoleID = u2.UserID), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received  
+                    FROM [Messages] m
+                    JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID
+                    JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID
+                    JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id
+                    JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id
+                    JOIN tblSubjects s ON c.subject_id = s.subject_id
+                    WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -194,32 +202,122 @@ namespace ems_app.modules.settings
         //        RadGrid2.DataSource = null;
         //    }
         //}
-
+        //protected void RadGrid2_Init(object sender, System.EventArgs e)
+        //{
+        //    GridFilterMenu menu = RadGrid2.FilterMenu;
+        //    int i = 0;
+        //    while (i < menu.Items.Count)
+        //    {
+        //        if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+        //        {
+        //            i++;
+        //        }
+        //        else
+        //        {
+        //            menu.Items.RemoveAt(i);
+        //        }
+        //    }
+        //}
         protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
             {
+                GridFilterMenu menu = RadGrid2.FilterMenu;
+                int i = 0;
+                while (i < menu.Items.Count)
+                {
+                    if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+                    {
+                        i++;
+                    }
+                    else
+                    {
+                        menu.Items.RemoveAt(i);
+                    }
+                }
                 GridDataItem item = e.Item as GridDataItem;
                 if (item.DataItem != null)
                 {
                     string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
+                    //string dateReceived = ((DataRowView)item.DataItem)["Received"].ToString();
+                    string dateReceived = Convert.ToDateTime(((DataRowView)item.DataItem)["Received"]).ToString("MM/dd/yyyy");
                     Image imgStatus = (Image)item.FindControl("imgStatus");
-                    if (isSentValue == "True")
-                    {
-                        //item.BackColor = System.Drawing.Color.LightGreen;
-                        imgStatus.ImageUrl = "~/Common/images/approve.png";
-                        imgStatus.AlternateText = "Sent"; 
+                    if (imgStatus != null) {
+                        if (isSentValue == "True")
+                        {
+                            //item.BackColor = System.Drawing.Color.LightGreen;
+                            imgStatus.ImageUrl = "~/Common/images/green_envelope.png";
+                            imgStatus.AlternateText = "Sent";
+                            imgStatus.ToolTip = "Successfully sent on " + dateReceived;
+                        }
+                        else if (isSentValue == "False")
+                        {
+                            //item.BackColor = System.Drawing.Color.IndianRed;
+                            imgStatus.ImageUrl = "~/Common/images/red_envelope.png";
+                            imgStatus.AlternateText = "Not Sent";
+                            imgStatus.ToolTip = "Failed to send on "+ dateReceived + ". Please resend email";
+                        }
                     }
-                    else if (isSentValue == "False")
+                    string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
+                    Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
+                    
+                    if (lblViewDetail != null)
                     {
-                        //item.BackColor = System.Drawing.Color.IndianRed;
-                        imgStatus.ImageUrl = "~/Common/images/deny.png"; 
-                        imgStatus.AlternateText = "Not Sent"; 
+                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
+        private string getViewDetailURL(int messageID) 
+        {  
+            string viewDetailUrl = string.Empty;
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
 
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
+                    command.Parameters.AddWithValue("Domain", val_domain);
+                    command.Parameters.AddWithValue("MessageIDToFind", messageID);
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
+                    {
+                        while (reader.Read())
+                        {
+                            viewDetailUrl= (string)reader["txtHtml_bodyTable"];
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+
+            string extractedUrl = "";
+            String extractedLink = "";
+            string strViewDetalias = viewDetailUrl;
+            string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
+            Match match = Regex.Match(strViewDetalias, pattern);
+
+            if (match.Success)
+            {
+                extractedLink = match.Value;
+                string pattern2 = @"<a\s+href='([^']*)'";
+                Match match2 = Regex.Match(extractedLink, pattern2);
+                if (match2.Success)
+                {
+                    extractedUrl = match.Groups[1].Value;
+                }
+            }
+            return extractedUrl;
+        }
         protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
         {
             var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
@@ -546,7 +644,8 @@ namespace ems_app.modules.settings
                 CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
                 if (chkSelect != null && chkSelect.Checked)
                 {
-                    int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    //int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    int messageID = Convert.ToInt32(dataItem.GetDataKeyValue("MessageID"));
                     selectedMessageIDs.Add(messageID);
                 }
             }
