@@ -118,11 +118,13 @@
     function onClientNodeClickedHandler(sender, eventArgs) {
         var node = eventArgs.get_node();
 
-        var loadingPanel = document.getElementById("<%= pnlLoading.ClientID %>");        
-        loadingPanel.style.display = "block";
-        window.onload = function () {
-            loadingPanel.style.display = "none";
-        };
+        if (node.get_nodes().get_count() === 0) {
+            var loadingPanel = document.getElementById("<%= pnlLoading.ClientID %>");        
+            loadingPanel.style.display = "block";
+            window.onload = function () {
+                loadingPanel.style.display = "none";
+            };
+        }
 
         node.toggle();
     }
