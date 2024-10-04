@@ -1044,6 +1044,10 @@
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
+        <div id="divWarningExhibitMismatch" runat="server" style="color: red; display: none;" title="This CPL Type or Learning Mode is not selected for the student.">
+            <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+            <b>CPL Type / Learning Mode Exhibit Mismatch</b>
+        </div>
         <!-- SAVE STUDENT -->
         <div class="col-9 text-right" style="text-align: right;">
                 <telerik:RadButton ID="btnNewStudent" runat="server" Text="Save" CssClass="btn" Width="200px" OnClick="btnNewStudent_Click" ValidationGroup="StudentInformation" BackColor="#203864" ForeColor="White" BorderStyle="Solid" AutoPostBack="true" BorderColor="White" ClientIDMode="Static" />

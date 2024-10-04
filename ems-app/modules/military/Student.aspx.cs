@@ -666,7 +666,7 @@ namespace ems_app.modules.military
                     }
                     hfHasChanges.Value = "0";
                 }
-
+                divWarningExhibitMismatch.Style["display"] = "none"; 
                 rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
@@ -2112,11 +2112,17 @@ namespace ems_app.modules.military
                                             int exhibitCplType = Convert.ToInt32(reader["CPLType"]);
                                             int exhibitLearningMode = Convert.ToInt32(reader["ModelOfLearning"]);
 
+                                            // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
                                             if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
                                             {
                                                 HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
                                                 if (divExhibitMismatch != null)
                                                     divExhibitMismatch.Style.Add("Display", "none");
+                                            }
+                                            else
+                                            {
+                                                // show warning message to student of mismatch
+                                                divWarningExhibitMismatch.Style.Remove("display");
                                             }
                                         }
                                     }
