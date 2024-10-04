@@ -62,7 +62,7 @@
                             <div style="margin-left: 10px;">
                                 <telerik:RadComboBox ID="rcbSources" Label="Source :" DataSourceID="sqlSources" DataTextField="ShortDescription" DataValueField="Id" MaxHeight="200px" Width="220px" AppendDataBoundItems="true" EmptyMessage="Select a source" ToolTip="Select the source for credit recommendations" runat="server" CssClass="ml-2" DropDownAutoWidth="Enabled" AutoPostBack="true">
                                     <Items>
-                                        <telerik:RadComboBoxItem Text="" Value="" />
+                                        <telerik:RadComboBoxItem Text="All" Value="" />
                                     </Items>
                                 </telerik:RadComboBox>
                             </div>
