@@ -12,6 +12,7 @@ namespace ems_app.modules.users
 {
     public partial class Authenticator : System.Web.UI.Page
     {
+
         NORCODataContext norco_db = new NORCODataContext();
         String AuthenticationCode
         {
@@ -74,7 +75,7 @@ namespace ems_app.modules.users
         }
         protected void btnValidate_Click(object sender, EventArgs e)
         {
-            String pin = txtSecurityCode.Text.Trim();
+            String pin = rtbVerifictionCode.Text.Trim();
             Boolean status = ValidateTwoFactorPIN(pin);
             if (status)
             {
@@ -108,6 +109,7 @@ namespace ems_app.modules.users
             {
                 lblResult.Visible = true;
                 lblResult.Text = "Invalid Code.";
+                ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
         public Boolean GenerateTwoFactorAuthentication()
@@ -127,6 +129,17 @@ namespace ems_app.modules.users
             }
             return false;
         }
+
+        //private void GenerateBackupCodes(string username)
+        //{
+        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+        //    string backupCodesString = string.Join(",", backupCodes);
+
+        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
+
+        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
+        //    lblBackupCodes.Visible = true;
+        //}
 
 
     }

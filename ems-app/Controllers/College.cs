@@ -26,6 +26,5 @@ namespace ems_app.Controllers
             }
             return result;
         }
-
     }
 }

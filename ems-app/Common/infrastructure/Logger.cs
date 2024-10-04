@@ -78,6 +78,5 @@ namespace ems_app.Common.infrastructure
                 LogException(ex, "Error logging 2FA activity", "2FA Activity Logging Error", 1, 0, 0, null);
             }
         }
-
     }
 }

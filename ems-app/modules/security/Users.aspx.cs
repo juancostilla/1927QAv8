@@ -148,9 +148,8 @@ namespace ems_app.modules.security
         {
             try
             {
-                //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-               var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
+                var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
                                         ? 0
                                         : Convert.ToInt32(rblAutProvider.SelectedValue);
                 var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
@@ -242,9 +241,8 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    //Check for empty string or null values
                     var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0  
+                                            ? 0
                                             : Convert.ToInt32(rblAutProvider.SelectedValue);
                     var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
 

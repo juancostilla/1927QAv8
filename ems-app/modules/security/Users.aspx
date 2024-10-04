@@ -488,6 +488,5 @@
         function NewUser_passwordChangedIndicator() {
             passwordChangedIndicator = true;
         }
-
     </script>
 </asp:Content>
