@@ -2128,7 +2128,13 @@ namespace ems_app.modules.military
                             }
                         }
                     }
-
+                    // default area credit
+                    else
+                    {
+                        HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                        if (divExhibitMismatch != null)
+                            divExhibitMismatch.Style.Add("Display", "none");
+                    }
                 }
             }
             catch (Exception ex)
