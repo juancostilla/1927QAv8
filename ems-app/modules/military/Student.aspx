@@ -1277,8 +1277,8 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
-                            <div id="divExhibitMismatch" runat="server" style="color: gray;" title="This CPL Type or Learning Mode is not selected for the student.">
-                                <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;"></i>
+                            <div id="divExhibitMismatch" runat="server" style="color: red;" title="This CPL Type or Learning Mode is not selected for the student.">
+                                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
