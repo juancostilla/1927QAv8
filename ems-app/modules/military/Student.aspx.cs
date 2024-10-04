@@ -1259,8 +1259,16 @@ namespace ems_app.modules.military
                                                         cmd.ExecuteNonQuery();
                                                     }
 
+                                                    string fileUploaded = "";
+                                                    string collegeIDfromJST = "";
+                                                    fileUploaded = e.File.FileName.Replace(",", "_").Replace(";", "_");
+
                                                     if (jstLooksGood)   // save JST
                                                     {
+                                                        string TranscriptCollegeName = veteran.TranscriptCollegeName;
+                                                        collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+
+
                                                         using (Stream streamJST = e.File.InputStream)
                                                         {
                                                             byte[] fileByes;
@@ -1395,10 +1403,24 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
+                                                        Logger.LogException(null,
+                                                                         $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                                                                         collegeIDfromJST,
+                                                                         3,
+                                                                         _MenuID,
+                                                                         Int32.Parse(Session["UserID"].ToString()),
+                                                                         null);
                                                     }
-
-
-
+                                                    else
+                                                    {
+                                                        Logger.LogException(null,
+                                                                          $"The file {fileUploaded} has been uploaded into the System but it was unsuccessfully saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                          collegeIDfromJST,
+                                                                          3,
+                                                                          _MenuID,
+                                                                         Int32.Parse(Session["UserID"].ToString()),
+                                                                          null);
+                                                    }
 
                                                     rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
 
@@ -1495,6 +1517,16 @@ namespace ems_app.modules.military
                                     rlvDocuments.DataBind();
                                 }
                             }
+
+                            string fileUploaded = e.File.FileName.Replace(",", "_").Replace(";", "_");
+
+                            Logger.LogException(null,
+                                                $"The file {fileUploaded} has been uploaded into the System successfully.",
+                                                "0",
+                                                3,
+                                                _MenuID,
+                                                Int32.Parse(Session["UserID"].ToString()),
+                                                null);
                         }
                     }
                     htypeDocto.Value = "";

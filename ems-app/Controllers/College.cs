@@ -27,5 +27,32 @@ namespace ems_app.Controllers
             return result;
         }
 
+        public static int GetCollegeIDByName(string college)
+        {
+            int result = 0;
+            try
+            {
+              
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    connection.Open();
+                    try
+                    {
+                        cmd.CommandText = $"select top 1 [CollegeID] from LookupColleges where college like '%{college}%';";
+                        result = ((Int32)cmd.ExecuteScalar());
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return 0;
+            }
+            return result;
+        }
     }
 }
