@@ -61,7 +61,9 @@ namespace ems_app.modules.users
                         imgQrCode.ImageUrl = AuthenticationBarCodeImage;
                         lblManualSetupCode.Text = AuthenticationManualCode;
                         lblAccountName.Text = AuthenticationTitle;
-                    } else {
+                    }
+                    else
+                    {
                         Response.Redirect("~/modules/security/Login.aspx");
                     }
                 }

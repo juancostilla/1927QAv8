@@ -50,23 +50,25 @@ namespace ems_app.modules.users
         }
         protected void Page_Load(object sender, EventArgs e)
         {
-                if (!IsPostBack)
+            if (!IsPostBack)
+            {
+                if (Session["UserName"] != null)
                 {
-                    if (Session["UserName"] != null)
-                    {
-                        lblResult.Text = String.Empty;
-                        lblResult.Visible = false;
-                        AuthenticationTitle = Session["UserName"].ToString();
-                        string secretKey = GenerateSecretKey(); // Generate a new key for demonstration
-                        string qrCodeImageUrl = GenerateQrCode(Session["UserName"].ToString(), secretKey);
-                        imgQrCode.ImageUrl = qrCodeImageUrl;
-                        ViewState["SecretKey"] = secretKey;
-                        lblManualSetupCode.Text = secretKey;
-                        lblAccountName.Text = AuthenticationTitle;
-                    } else {
-                        Response.Redirect("~/modules/security/Login.aspx");
-                    }
+                    lblResult.Text = String.Empty;
+                    lblResult.Visible = false;
+                    AuthenticationTitle = Session["UserName"].ToString();
+                    string secretKey = GenerateSecretKey(); // Generate a new key for demonstration
+                    string qrCodeImageUrl = GenerateQrCode(Session["UserName"].ToString(), secretKey);
+                    imgQrCode.ImageUrl = qrCodeImageUrl;
+                    ViewState["SecretKey"] = secretKey;
+                    lblManualSetupCode.Text = secretKey;
+                    lblAccountName.Text = AuthenticationTitle;
                 }
+                else
+                {
+                    Response.Redirect("~/modules/security/Login.aspx");
+                }
+            }
         }
 
         private string GenerateSecretKey()
