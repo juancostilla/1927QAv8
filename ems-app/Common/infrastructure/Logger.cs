@@ -33,14 +33,13 @@ namespace ems_app.Common.infrastructure
             bool isTestCollege = false;
             bool isTestCollegeUpload = false;
             int collegeID = 0;
-            string collegeName = "";
+            string collegeName = HttpContext.Current.Session["College"].ToString();
 
             var userData = HttpContext.Current.Session["TempUserData"] as UserData;
             if (userData != null)
             {
                 userName = userData.UserName;
                 userEmail = userData.Email;
-                collegeName = userData.College;
             }
           
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
