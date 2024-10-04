@@ -40,33 +40,23 @@ namespace ems_app.Common.infrastructure
             {
                 userName = userData.UserName;
                 userEmail = userData.Email;
-                isTestCollege = userData.IsTestCollege;
+                collegeName = userData.College;
             }
-
+          
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
-            if (Type == 3)
+            if (Type == 3 && (Int32.Parse(additionalInfo) == 120 || collegeID ==120))
             {
-                isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
-
-                if (isTestCollegeUpload || isTestCollege)
-                {
-                    return;
-                }
-
-                if (HttpContext.Current.Session["College"] is null == false)
-                {
-                    collegeName = HttpContext.Current.Session["College"].ToString();
-                }
+                return;
             }
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;
             log4net.LogicalThreadContext.Properties["UserName"] = userName;
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
-            log4net.LogicalThreadContext.Properties["CollegeID"] = Type == 3 ? Int32.Parse(additionalInfo) == 0 ? collegeID : Int32.Parse(additionalInfo) : collegeID;
+            log4net.LogicalThreadContext.Properties["CollegeID"] = Type==3 ? Int32.Parse(additionalInfo)==0? collegeID: Int32.Parse(additionalInfo):collegeID;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
-            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage + (Type == 3 & additionalInfo.Trim() == "0" ? " TranscriptCollegeName not found." : ""), (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage + (Type == 3 & additionalInfo.Trim() =="0" ? " TranscriptCollegeName not found.":""), (Type== 3? "College loaded in MAP: " + collegeName: additionalInfo));
             _log.Error(message, exception);
         }
 

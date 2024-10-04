@@ -54,33 +54,5 @@ namespace ems_app.Controllers
             }
             return result;
         }
-
-        public static bool GetIsTestCollegeByCollegeID(int CollegeID)
-        {
-            bool result = false;
-            try
-            {
-
-                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    SqlCommand cmd = connection.CreateCommand();
-                    connection.Open();
-                    try
-                    {
-                        cmd.CommandText = $"select TestCollege from LookupColleges where CollegeID = {CollegeID};";
-                        result = ((bool)cmd.ExecuteScalar());
-                    }
-                    finally
-                    {
-                        connection.Close();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                return false;
-            }
-            return result;
-        }
     }
 }
