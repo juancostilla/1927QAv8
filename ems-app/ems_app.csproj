@@ -400,6 +400,7 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\popups\RequestAccount.aspx" />
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -4934,6 +4935,13 @@
     <Compile Include="modules\popups\Quiz.aspx.designer.cs">
       <DependentUpon>Quiz.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.designer.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Requirements.aspx.cs">
       <DependentUpon>Requirements.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6936,7 +6944,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
