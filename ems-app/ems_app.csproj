@@ -413,9 +413,6 @@
     <Content Include="modules\security\SetupTwoFactor.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="modules\security\MSAuthenticator.aspx">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
     <Content Include="modules\security\Authenticator.aspx">
@@ -5112,8 +5109,8 @@
     </Compile>
     <Compile Include="modules\security\MSAuthenticator.aspx.cs">
       <DependentUpon>MSAuthenticator.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="modules\security\MSAuthenticator.aspx.designer.cs">
       <DependentUpon>MSAuthenticator.aspx</DependentUpon>
@@ -5144,15 +5141,6 @@
     </Compile>
     <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
       <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="modules\security\MSAuthenticator.aspx.cs">
-      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="modules\security\MSAuthenticator.aspx.designer.cs">
-      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Include="modules\security\ChangePassword.aspx.cs">
