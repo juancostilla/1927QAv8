@@ -95,7 +95,7 @@ namespace ems_app.modules.users
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
-            string totpCode = txtTotp.Text;
+            string totpCode = rtbVerifictionCode.Text;
             string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
 
             if (ValidateTotp(totpCode, secretKey))
@@ -130,6 +130,7 @@ namespace ems_app.modules.users
             {
                 lblResult.Visible = true;
                 lblResult.Text = "Invalid Code.";
+                ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
 
@@ -139,6 +140,18 @@ namespace ems_app.modules.users
             Totp totp = new Totp(secretBytes);
             return totp.VerifyTotp(totpCode, out long timeStepMatched, new VerificationWindow(2, 2));
         }
+
+        //private void GenerateBackupCodes(string username)
+        //{
+
+        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+        //    string backupCodesString = string.Join(",", backupCodes);
+
+        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
+
+        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
+        //    lblBackupCodes.Visible = true;
+        //}
 
 
     }

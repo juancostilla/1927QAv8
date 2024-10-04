@@ -10,7 +10,6 @@
 namespace ems_app.modules.security
 {
 
-
     public partial class Profile
     {
 

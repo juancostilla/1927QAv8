@@ -124,6 +124,5 @@ namespace ems_app.modules.users
                 return false;
             }
         }
-
     }
 }

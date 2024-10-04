@@ -1054,6 +1054,5 @@ namespace ems_app
             }
             return defaultValue;
         }
-
     }
 }

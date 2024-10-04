@@ -311,6 +311,7 @@
     <Content Include="Common\build\js\custom.min.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\css\Auth.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.min.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.rtl.css" />
@@ -392,10 +393,25 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Common\images\support.jpg" />
+    <Content Include="Common\js\Auth.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\security\MSAuthenticator.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="modules\security\AccountRecovery.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="modules\security\TwoFactorVerify.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="modules\security\SetupTwoFactor.aspx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="modules\security\MSAuthenticator.aspx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -5095,6 +5111,42 @@
       <DependentUpon>MSAuthenticator.aspx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.designer.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.designer.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\MSAuthenticator.aspx.cs">
+      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\MSAuthenticator.aspx.designer.cs">
+      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Include="modules\security\ChangePassword.aspx.cs">
       <DependentUpon>ChangePassword.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6668,8 +6720,8 @@
     <Content Include="packages.config" />
     <Content Include="NORCO.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
     </Content>
     <Content Include="modules\settings\docs\Course.csv" />
     <Content Include="modules\settings\docs\PLO.csv" />

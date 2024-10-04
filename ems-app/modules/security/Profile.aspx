@@ -9,12 +9,13 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
         .btn {
-            display:inline-block !important;
-            margin-right:2px !important;
-            border:none !important;
+            display: inline-block !important;
+            margin-right: 2px !important;
+            border: none !important;
         }
+
         .btn-primary {
-            background-color:#011454 !important;
+            background-color: #011454 !important;
         }
     </style>
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ROLES] ORDER BY [RoleName]"></asp:SqlDataSource>
@@ -123,8 +124,8 @@
                                 <asp:Label ID="lblUserMessage" runat="server" />
                             </div>
                         </div>
-                        <div id="update_anchor" class="row text-center" style="padding-top:15px !important;">
-                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" runat="server" Text="Update"></telerik:RadButton>
+                        <div id="update_anchor" class="row text-center d-block d-flex justify-content-center" style="padding-top:15px !important;">
+                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" Width="150px" Primary="true" runat="server" Text="Update"></telerik:RadButton>
                         </div>
                     </asp:Panel>
                 </div>
@@ -137,7 +138,7 @@
                     <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-secondary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword"
                         RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                     </asp:ChangePassword>
-                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size:9px;">
+                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size: 9px;">
                         <li>Password hints : </li>
                         <li>Must have at least 12 characters and a maximum of 25 characters</li>
                         <li>At least 1 special characters.</li>

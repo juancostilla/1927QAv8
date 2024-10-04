@@ -11,70 +11,69 @@
 
 namespace ems_app
 {
-using System.Data.Linq;
-using System.Data.Linq.Mapping;
-using System.Data;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Linq;
-using System.Linq.Expressions;
-using System.ComponentModel;
-using System;
+	using System.Data.Linq;
+	using System.Data.Linq.Mapping;
+	using System.Data;
+	using System.Collections.Generic;
+	using System.Reflection;
+	using System.Linq;
+	using System.Linq.Expressions;
+	using System.ComponentModel;
+	using System;
+	
+	
+	[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO")]
+	public partial class NORCODataContext : System.Data.Linq.DataContext
+	{
+		
+		private static System.Data.Linq.Mapping.MappingSource mappingSource = new AttributeMappingSource();
+		
+    #region Extensibility Method Definitions
+    partial void OnCreated();
+    partial void InserttblLookupSemesters(tblLookupSemesters instance);
+    partial void UpdatetblLookupSemesters(tblLookupSemesters instance);
+    partial void DeletetblLookupSemesters(tblLookupSemesters instance);
+    partial void InsertIssuedFormProperties(IssuedFormProperties instance);
+    partial void UpdateIssuedFormProperties(IssuedFormProperties instance);
+    partial void DeleteIssuedFormProperties(IssuedFormProperties instance);
+    partial void InsertArticulationCourse(ArticulationCourse instance);
+    partial void UpdateArticulationCourse(ArticulationCourse instance);
+    partial void DeleteArticulationCourse(ArticulationCourse instance);
+    partial void InserttblProgramCourse(tblProgramCourse instance);
+    partial void UpdatetblProgramCourse(tblProgramCourse instance);
+    partial void DeletetblProgramCourse(tblProgramCourse instance);
+        #endregion
+        public NORCODataContext() :
+        base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
+        {
+            OnCreated();
+        }
 
-
-[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO")]
-public partial class NORCODataContext : System.Data.Linq.DataContext
-{
-
-private static System.Data.Linq.Mapping.MappingSource mappingSource = new AttributeMappingSource();
-
-#region Extensibility Method Definitions
-partial void OnCreated();
-partial void InserttblLookupSemesters(tblLookupSemesters instance);
-partial void UpdatetblLookupSemesters(tblLookupSemesters instance);
-partial void DeletetblLookupSemesters(tblLookupSemesters instance);
-partial void InsertIssuedFormProperties(IssuedFormProperties instance);
-partial void UpdateIssuedFormProperties(IssuedFormProperties instance);
-partial void DeleteIssuedFormProperties(IssuedFormProperties instance);
-partial void InsertArticulationCourse(ArticulationCourse instance);
-partial void UpdateArticulationCourse(ArticulationCourse instance);
-partial void DeleteArticulationCourse(ArticulationCourse instance);
-partial void InserttblProgramCourse(tblProgramCourse instance);
-partial void UpdatetblProgramCourse(tblProgramCourse instance);
-partial void DeletetblProgramCourse(tblProgramCourse instance);
-#endregion
-
-public NORCODataContext() :
-base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
-{
-OnCreated();
-}
-
-public NORCODataContext(string connection) :
-base(connection, mappingSource)
-{
-OnCreated();
-}
-
-public NORCODataContext(System.Data.IDbConnection connection) :
-base(connection, mappingSource)
-{
-OnCreated();
-}
-
-public NORCODataContext(string connection, System.Data.Linq.Mapping.MappingSource mappingSource) :
-base(connection, mappingSource)
-{
-OnCreated();
-}
-
-public NORCODataContext(System.Data.IDbConnection connection, System.Data.Linq.Mapping.MappingSource mappingSource) :
-base(connection, mappingSource)
-{
-OnCreated();
-}
-
-public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
+        public NORCODataContext(string connection) : 
+				base(connection, mappingSource)
+		{
+			OnCreated();
+		}
+		
+		public NORCODataContext(System.Data.IDbConnection connection) : 
+				base(connection, mappingSource)
+		{
+			OnCreated();
+		}
+		
+		public NORCODataContext(string connection, System.Data.Linq.Mapping.MappingSource mappingSource) : 
+				base(connection, mappingSource)
+		{
+			OnCreated();
+		}
+		
+		public NORCODataContext(System.Data.IDbConnection connection, System.Data.Linq.Mapping.MappingSource mappingSource) : 
+				base(connection, mappingSource)
+		{
+			OnCreated();
+		}
+		
+		public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 		{
 			get
 			{
@@ -1194,13 +1193,6 @@ public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 			return ((string)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
-		public bool ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(10)")] string BackupCode)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, BackupCode);
-			return ((bool)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.InitiateAccountRecovery")]
 		public string InitiateAccountRecovery([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName)
 		{
@@ -1243,18 +1235,18 @@ public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
-		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
 		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
 			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
+		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
+			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
 		}
 	}
 	
@@ -11017,6 +11009,16 @@ public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 		
 		private System.Nullable<bool> _isTestCollege;
 		
+		private System.Nullable<System.DateTime> _TwoFactorActivationDate;
+		
+		private string _TwoFactorSecretKey;
+		
+		private string _BackupCodes;
+		
+		private string _RecoveryToken;
+		
+		private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
+		
 		public GetUserDataByUserNameResult()
 		{
 		}
@@ -11897,6 +11899,112 @@ public System.Data.Linq.Table<AceCourseCatalog> AceCourseCatalog
 				if ((this._isTestCollege != value))
 				{
 					this._isTestCollege = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorActivationDate", DbType="DateTime")]
+		public System.Nullable<System.DateTime> TwoFactorActivationDate
+		{
+			get
+			{
+				return this._TwoFactorActivationDate;
+			}
+			set
+			{
+				if ((this._TwoFactorActivationDate != value))
+				{
+					this._TwoFactorActivationDate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorSecretKey", DbType="NVarChar(100)")]
+		public string TwoFactorSecretKey
+		{
+			get
+			{
+				return this._TwoFactorSecretKey;
+			}
+			set
+			{
+				if ((this._TwoFactorSecretKey != value))
+				{
+					this._TwoFactorSecretKey = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
+		public string BackupCodes
+		{
+			get
+			{
+				return this._BackupCodes;
+			}
+			set
+			{
+				if ((this._BackupCodes != value))
+				{
+					this._BackupCodes = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryToken", DbType="NVarChar(50)")]
+		public string RecoveryToken
+		{
+			get
+			{
+				return this._RecoveryToken;
+			}
+			set
+			{
+				if ((this._RecoveryToken != value))
+				{
+					this._RecoveryToken = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryTokenExpiration", DbType="DateTime")]
+		public System.Nullable<System.DateTime> RecoveryTokenExpiration
+		{
+			get
+			{
+				return this._RecoveryTokenExpiration;
+			}
+			set
+			{
+				if ((this._RecoveryTokenExpiration != value))
+				{
+					this._RecoveryTokenExpiration = value;
+				}
+			}
+		}
+	}
+	
+	public partial class ValidateAndUseBackupCodeResult
+	{
+		
+		private System.Nullable<bool> _IsValidCode;
+		
+		public ValidateAndUseBackupCodeResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
+		public System.Nullable<bool> IsValidCode
+		{
+			get
+			{
+				return this._IsValidCode;
+			}
+			set
+			{
+				if ((this._IsValidCode != value))
+				{
+					this._IsValidCode = value;
 				}
 			}
 		}
