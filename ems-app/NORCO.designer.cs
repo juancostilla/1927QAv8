@@ -43,9 +43,8 @@ namespace ems_app
     partial void UpdatetblProgramCourse(tblProgramCourse instance);
     partial void DeletetblProgramCourse(tblProgramCourse instance);
         #endregion
-
         public NORCODataContext() :
-        base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
+				base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
         {
             OnCreated();
         }
@@ -1160,7 +1159,7 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddVeteranACECourse")]
-		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(30)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseNumber", DbType="VarChar(50)")] string courseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseVersion", DbType="VarChar(50)")] string courseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
+		public int AddVeteranACECourse([global::System.Data.Linq.Mapping.ParameterAttribute(Name="AceID", DbType="VarChar(12)")] string aceID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TeamRevd", DbType="DateTime")] System.Nullable<System.DateTime> teamRevd, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseNumber", DbType="VarChar(50)")] string courseNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CourseVersion", DbType="VarChar(50)")] string courseVersion, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranID", DbType="Int")] System.Nullable<int> veteranID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), aceID, teamRevd, courseNumber, courseVersion, veteranID, collegeID);
 			return ((int)(result.ReturnValue));
@@ -1174,51 +1173,44 @@ namespace ems_app
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.UpdateUserTwoFactorStatus")]
-		public int UpdateUserTwoFactorStatus([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Enabled", DbType="Bit")] System.Nullable<bool> enabled, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SecretKey", DbType="NVarChar(100)")] string secretKey, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ActivationDate", DbType="DateTime")] System.Nullable<System.DateTime> activationDate, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AuthProvider", DbType="Int")] System.Nullable<int> authProvider)
+		public int UpdateUserTwoFactorStatus([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> Enabled, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(100)")] string SecretKey, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="DateTime")] System.Nullable<System.DateTime> ActivationDate, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> AuthProvider)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, enabled, secretKey, activationDate, authProvider);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, Enabled, SecretKey, ActivationDate, AuthProvider);
 			return ((int)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GenerateBackupCodes")]
-		public ISingleResult<GenerateBackupCodesResult> GenerateBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCodes", DbType="NVarChar(500)")] string backupCodes)
+		public string GenerateBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(500)")] string BackupCodes)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCodes);
-			return ((ISingleResult<GenerateBackupCodesResult>)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
-		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
-			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, BackupCodes);
+			return ((string)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.InitiateAccountRecovery")]
-		public ISingleResult<InitiateAccountRecoveryResult> InitiateAccountRecovery([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName)
+		public string InitiateAccountRecovery([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
-			return ((ISingleResult<InitiateAccountRecoveryResult>)(result.ReturnValue));
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName);
+			return ((string)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateRecoveryToken")]
-		public ISingleResult<ValidateRecoveryTokenResult> ValidateRecoveryToken([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RecoveryToken", DbType="NVarChar(50)")] string recoveryToken)
+		public bool ValidateRecoveryToken([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string RecoveryToken)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, recoveryToken);
-			return ((ISingleResult<ValidateRecoveryTokenResult>)(result.ReturnValue));
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, RecoveryToken);
+			return ((bool)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.DisableTwoFactorAuthentication")]
-		public int DisableTwoFactorAuthentication([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName)
+		public int DisableTwoFactorAuthentication([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName);
 			return ((int)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.Insert2FAActivityLog")]
-		public int Insert2FAActivityLog([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Activity", DbType="NVarChar(100)")] string activity, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Details", DbType="NVarChar(MAX)")] string details, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Timestamp", DbType="DateTime")] System.Nullable<System.DateTime> timestamp)
+		public int Insert2FAActivityLog([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(100)")] string Activity, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(MAX)")] string Details, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="DateTime")] System.Nullable<System.DateTime> Timestamp)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, activity, details, timestamp);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, Activity, Details, Timestamp);
 			return ((int)(result.ReturnValue));
 		}
 		
@@ -1236,18 +1228,25 @@ namespace ems_app
 			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
-		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeAffiliationId", DbType="Int")] System.Nullable<int> collegeAffiliationId)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
 		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
 			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
+		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
+			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
+		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeAffiliationId", DbType="Int")] System.Nullable<int> collegeAffiliationId)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
+			return ((int)(result.ReturnValue));
 		}
 	}
 	
@@ -9999,110 +9998,6 @@ namespace ems_app
 		}
 	}
 	
-	public partial class GenerateBackupCodesResult
-	{
-		
-		private string _GeneratedCodes;
-		
-		public GenerateBackupCodesResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_GeneratedCodes", DbType="NVarChar(500)")]
-		public string GeneratedCodes
-		{
-			get
-			{
-				return this._GeneratedCodes;
-			}
-			set
-			{
-				if ((this._GeneratedCodes != value))
-				{
-					this._GeneratedCodes = value;
-				}
-			}
-		}
-	}
-	
-	public partial class ValidateAndUseBackupCodeResult
-	{
-		
-		private System.Nullable<bool> _IsValidCode;
-		
-		public ValidateAndUseBackupCodeResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
-		public System.Nullable<bool> IsValidCode
-		{
-			get
-			{
-				return this._IsValidCode;
-			}
-			set
-			{
-				if ((this._IsValidCode != value))
-				{
-					this._IsValidCode = value;
-				}
-			}
-		}
-	}
-	
-	public partial class InitiateAccountRecoveryResult
-	{
-		
-		private string _RecoveryToken;
-		
-		public InitiateAccountRecoveryResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryToken", DbType="NVarChar(50)")]
-		public string RecoveryToken
-		{
-			get
-			{
-				return this._RecoveryToken;
-			}
-			set
-			{
-				if ((this._RecoveryToken != value))
-				{
-					this._RecoveryToken = value;
-				}
-			}
-		}
-	}
-	
-	public partial class ValidateRecoveryTokenResult
-	{
-		
-		private System.Nullable<bool> _IsValidToken;
-		
-		public ValidateRecoveryTokenResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidToken", DbType="Bit")]
-		public System.Nullable<bool> IsValidToken
-		{
-			get
-			{
-				return this._IsValidToken;
-			}
-			set
-			{
-				if ((this._IsValidToken != value))
-				{
-					this._IsValidToken = value;
-				}
-			}
-		}
-	}
-	
 	public partial class GetArticulationByIDResult
 	{
 		
@@ -12084,6 +11979,32 @@ namespace ems_app
 				if ((this._RecoveryTokenExpiration != value))
 				{
 					this._RecoveryTokenExpiration = value;
+				}
+			}
+		}
+	}
+	
+	public partial class ValidateAndUseBackupCodeResult
+	{
+		
+		private System.Nullable<bool> _IsValidCode;
+		
+		public ValidateAndUseBackupCodeResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
+		public System.Nullable<bool> IsValidCode
+		{
+			get
+			{
+				return this._IsValidCode;
+			}
+			set
+			{
+				if ((this._IsValidCode != value))
+				{
+					this._IsValidCode = value;
 				}
 			}
 		}

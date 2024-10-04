@@ -71,8 +71,8 @@ namespace ems_app.modules.popups
         }
 
         protected void chkEnableTextboxes(object sender, EventArgs e)
-        {            
-            bool isEnabled = chkFields.Checked;      
+        {
+            bool isEnabled = chkFields.Checked;
             rtFirstName.Enabled = isEnabled;
             rtLastName.Enabled = isEnabled;
             rtbEmail.Enabled = isEnabled;
@@ -82,7 +82,7 @@ namespace ems_app.modules.popups
             ddCollegeAffiliation.Enabled = isEnabled;
         }
 
-       
+
 
     }
 }

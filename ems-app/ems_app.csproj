@@ -4945,6 +4945,13 @@
     <Compile Include="modules\popups\Quiz.aspx.designer.cs">
       <DependentUpon>Quiz.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.designer.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Requirements.aspx.cs">
       <DependentUpon>Requirements.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5043,13 +5050,6 @@
     <Compile Include="modules\popups\ViewDocument.aspx.designer.cs">
       <DependentUpon>ViewDocument.aspx</DependentUpon>
     </Compile>
-    <Compile Include="modules\popups\RequestAccount.aspx.cs">
-      <DependentUpon>RequestAccount.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="modules\popups\RequestAccount.aspx.designer.cs">
-      <DependentUpon>RequestAccount.aspx</DependentUpon>
-    </Compile>
     <Compile Include="modules\popups\Welcome.aspx.cs">
       <DependentUpon>Welcome.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5119,6 +5119,42 @@
     </Compile>
     <Compile Include="modules\reports\ViewProgram.aspx.designer.cs">
       <DependentUpon>ViewProgram.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\security\MSAuthenticator.aspx.cs">
+      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\MSAuthenticator.aspx.designer.cs">
+      <DependentUpon>MSAuthenticator.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\AccountRecovery.aspx.designer.cs">
+      <DependentUpon>AccountRecovery.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\TwoFactorVerify.aspx.designer.cs">
+      <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Include="modules\security\MSAuthenticator.aspx.cs">
       <DependentUpon>MSAuthenticator.aspx</DependentUpon>
@@ -6961,7 +6997,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
