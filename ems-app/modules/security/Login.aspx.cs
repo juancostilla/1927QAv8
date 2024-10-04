@@ -24,7 +24,7 @@ namespace ems_app.modules.users
             Session.Remove("_csrf");
 
             if (!IsPostBack)
-            {         
+            {
                 this.Page.Title = GlobalUtil.ReadSetting("AppName");
                 lblAppName.Text = GlobalUtil.ReadSetting("AppName");
                 lblBussinesName.Text = GlobalUtil.ReadSetting("BusinessName");
@@ -124,7 +124,8 @@ namespace ems_app.modules.users
                     {
                         lblRememberPassword.Text = string.Format("<p>Your password has been successfully sent to {0}</p>", rtbUsername.Text.ToString());
                         lblRememberPassword.Style.Add("color", "#000000");
-                    } else
+                    }
+                    else
                     {
                         lblRememberPassword.Text = "<p>There was a problem sending the email.</p>";
                         lblRememberPassword.Style.Add("color", "red");
@@ -162,6 +163,7 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
+            Session["TempUserData"] = userData;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                 $"The User {userData.UserName} has been logged into the System successfully.",
