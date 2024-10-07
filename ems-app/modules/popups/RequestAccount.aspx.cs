@@ -20,12 +20,8 @@ namespace ems_app.modules.popups
             try
             {
                 NORCODataContext norco_db = new NORCODataContext();
-                //int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
                 lblUserMessage.Style.Add("color", "#ff0000");
-                /*if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                }*/
+
                  if (rtbEmail.Text != rbtInstEmail.Text)
                 {
                     lblUserMessage.Text = "Email does not match";
