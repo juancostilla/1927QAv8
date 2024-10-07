@@ -365,6 +365,7 @@
     <Content Include="Common\images\filtroreloj64x64.png" />
     <Content Include="Common\images\Firefox-logo.png" />
     <Content Include="Common\images\gestionar64x64.png" />
+    <Content Include="Common\images\green_envelope.png" />
     <Content Include="Common\images\hb.gif" />
     <Content Include="Common\images\icons\account_tree-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -393,6 +394,7 @@
     <Content Include="Common\images\MAP-Logo-White-Transparent.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\images\red_envelope.png" />
     <Content Include="Common\images\support.jpg" />
     <Content Include="Common\js\Auth.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
