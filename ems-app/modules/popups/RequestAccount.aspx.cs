@@ -20,13 +20,13 @@ namespace ems_app.modules.popups
             try
             {
                 NORCODataContext norco_db = new NORCODataContext();
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
+                //int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
                 lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
+                /*if (exist == 1)
                 {
                     lblUserMessage.Text = "Email already registered";
-                }
-                else if (rtbEmail.Text != rbtInstEmail.Text)
+                }*/
+                 if (rtbEmail.Text != rbtInstEmail.Text)
                 {
                     lblUserMessage.Text = "Email does not match";
                 }
@@ -36,8 +36,9 @@ namespace ems_app.modules.popups
 
                     int? collegeAffiliationId = string.IsNullOrEmpty(ddCollegeAffiliation.SelectedValue) ? (int?)null : int.Parse(ddCollegeAffiliation.SelectedValue);
 
-                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, collegeAffiliationId, false, "", 
-                        Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, false, "",
+                     Convert.ToInt32(GlobalUtil.ReadSetting("AppID")), collegeAffiliationId);
+
                     lblUserMessage.Style.Add("color", "#2a6537");
                     lblUserMessage.Text = "Request sent successfully";
                     try
