@@ -152,6 +152,7 @@
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
+            <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -264,7 +265,7 @@
                     <h3>Add/Remove MAP Exhibit</h3>
                     <div class="row">
                         <div class="col-10">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="SELECT DISTINCT AE.ID, 
@@ -276,9 +277,12 @@
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
                                                 INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND AE.CollegeId not in(63,120)
+                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND C.TestCollege = 0 AND AE.CollegeId not in(63)))
                                                 ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
+                                <SelectParameters>
+                                    <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
+                                </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
                         <div class="col-2">
@@ -1660,6 +1664,10 @@
             args.set_cancel(true);
         }
 
+        function closeModalSaveNotification(sender, args) {
+            $('#rnNotifications').modal('hide');
+        }
+
         function onEntryAdded(sender, eventArgs) {
             var entry = eventArgs.get_entry();
             var value = entry.get_text(); // Assuming you want to manipulate the text. Use get_value() if you need to manipulate the value instead.
@@ -1786,5 +1794,15 @@
             notesCharCountLbl.innerText = remainingChars + "/" + notesTextArea.maxLength + " Characters Remain";
         }
 
+       function openPopupWindow(url) {
+            var oWnd = $find("<%= modalViewFile.ClientID %>");
+            oWnd.setUrl(url);
+            oWnd.show();
+        }
+
+        function onClientCloseHandler(oWnd, args) {
+            var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
+            oWnd.close();
+        }
     </script>
 </asp:Content>

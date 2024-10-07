@@ -183,24 +183,57 @@ namespace ems_app.modules.settings
                 }
             }
         }
-        protected void rtChangeManager_Changed(object sender, EventArgs e)
+
+        protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
         {
-            if (ValidateEmail())
+            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+            // Find the parent GridDataItem
+            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+            // Retrieve the specific approval stage
+            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+            // get bypass stage checked status for the specific approval stage
+            bool isChecked = (bool)bypassCheckbox.Checked;
+            // update approval stage's bypass stage
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                if (sender is RadTextBox)
+                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
                 {
-                    RadTextBox tb = (RadTextBox)sender;
-                    var tableField = getFieldNameByTextBoxID(tb.ID);
-                    var newTexttoChange = tb.Text;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+
                     try
                     {
-                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                        ViewState["ContactInfoSaved"] = true;
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
                     }
                     catch (Exception ex)
                     {
-                        HandleException(ex);
+
                     }
+                }
+            }
+            rgWorkflow.Rebind();
+        }
+
+        protected void rtChangeManager_Changed(object sender, EventArgs e)
+        {
+            if (sender is RadTextBox)
+            {
+                RadTextBox tb = (RadTextBox)sender;
+                var tableField = getFieldNameByTextBoxID(tb.ID);
+                var newTexttoChange = tb.Text;
+                try
+                {
+                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                    ViewState["ContactInfoSaved"] = true;
+                }
+                    catch (Exception ex)
+                {
+                    HandleException(ex);
                 }
             }
         }
@@ -221,7 +254,6 @@ namespace ems_app.modules.settings
                 rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
                 lblEmailError.Visible = false;
             }
-
             return isValid;
         }
 
@@ -372,11 +404,11 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
-            if (!ValidateEmail())
-            {
-                RadWizard1.ActiveStepIndex = 0;
-                return;
-            }
+            //if (!ValidateEmail())
+            //{
+            //    RadWizard1.ActiveStepIndex = 0;
+            //    return;
+            //}
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
@@ -542,10 +574,11 @@ namespace ems_app.modules.settings
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
                     string programDescription = newValues["ProgramDescription"].ToString();
+                    string socCode = newValues["SocCode"].ToString();
 
                     try
                     {
-                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"]);
+                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"], socCode);
                     }
                     catch (Exception ex)
                     {
@@ -567,7 +600,7 @@ namespace ems_app.modules.settings
             conn.Close();
         }
 
-        public void UpdateProgram(int issuedFormId, string programDescription, int userID)
+        public void UpdateProgram(int issuedFormId, string programDescription, int userID, string socCode)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -576,6 +609,7 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("issuedformid", issuedFormId);
             cmd.Parameters.AddWithValue("ProgramDescription", programDescription);
             cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.Parameters.AddWithValue("SocCode", socCode);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -946,7 +980,8 @@ namespace ems_app.modules.settings
                         else
                         {
                             var description = cells[columns["Program Description"]];
-                            UpdateProgram(issuedFormId, description, (int)Session["UserID"]);
+                            var socCode = cells[columns["Soc Code"]];
+                            UpdateProgram(issuedFormId, description, (int)Session["UserID"], socCode);
                         }
                         i++;
                     }
@@ -1749,6 +1784,38 @@ namespace ems_app.modules.settings
                 }
                 return clearText;
             }
+        }
+        protected void rgProgramLearningOutcomes_PreRender(object sender, EventArgs e)
+        {
+            //remove the refresh event
+            if (rgProgramLearningOutcomes.IsExporting)
+            {
+                foreach (GridFilteringItem item in rgProgramLearningOutcomes.MasterTableView.GetItems(GridItemType.FilteringItem))
+                {
+                    item.Visible = false;
+                }
+
+            }
+
+            //increase with in excel format
+            foreach (GridColumn col in rgProgramLearningOutcomes.MasterTableView.RenderColumns)
+            {
+                if (col.UniqueName == "program_of_study" || col.UniqueName == "degree")
+                {
+                    col.HeaderStyle.Width = 130;
+                }
+
+                if (col.UniqueName == "slo_description")
+                {
+                    col.HeaderStyle.Width = 200;
+                }
+
+                if (col.UniqueName == "slos_order")
+                {
+                    col.HeaderStyle.Width = 70;
+                }
+            }
+
         }
 
     }

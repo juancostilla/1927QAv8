@@ -1,0 +1,82 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="MSAuthenticator.aspx.cs" Inherits="ems_app.modules.users.MSAuthenticator" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
+    <link href="/Common/vendors/fontawesome/css/all.css" rel="stylesheet">
+    <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet">
+    <link href="/Common/build/css/custom.css" rel="stylesheet">
+    <link href="/Common/css/Auth.css" rel="stylesheet">
+    <style type="text/css">
+        .auth-card {
+            max-width: 800px;
+        }
+    </style>
+</head>
+
+<body class="login d-flex justify-content-center align-items-center">
+    <form id="form1" runat="server">
+        <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
+        <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
+        <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+        <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
+            <div class="container">
+                <div class="card auth-card">
+                    <div class="card-header">
+                        <i class="fas fa-shield-alt auth-icon"></i>
+                        <h2 class="mb-0">Two-Factor Authentication Setup</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h4>Step 1: Install Microsoft Authenticator</h4>
+                                <p>Download and install Microsoft Authenticator on your IPhone/IPad/Android device if not already installed.</p>
+
+                                <h4 class="mt-4">Step 2: Link your device to your account</h4>
+                                <p>You have two options to link your device:</p>
+                                <ol>
+                                    <li><strong>Using QR Code:</strong> Select "Scan a barcode" in the app and scan the QR code on the right.</li>
+                                    <li><strong>Using Secret Key:</strong> Select "Enter provided key" in the app and enter the following details:</li>
+                                </ol>
+                                <div class="mb-3">
+                                    <strong>Account Name:</strong>
+                                    <asp:Label runat="server" ID="lblAccountName"></asp:Label>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Secret Key:</strong>
+                                    <asp:Label runat="server" ID="lblManualSetupCode"></asp:Label>
+                                </div>
+
+                                <h4 class="mt-4">Step 3: Verify Setup</h4>
+                                <div class="mb-3">
+                                    <label for="txtTotp" class="form-label">Authenticator Code:</label>
+                                    <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" TextMode="Password" AutoCompleteType="Disabled" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
+                                </div>
+                                <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
+                                <telerik:RadButton ID="rbVerify" runat="server" Text="Validate" OnClick="btnLogin_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>
+                                <asp:Label ID="lblResult" runat="server" CssClass="alert alert-success mt-3 d-block" Visible="false" ClientIDMode="Static"></asp:Label>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="qr-code-container">
+                                    <asp:Image ID="imgQrCode" runat="server" CssClass="img-fluid" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </telerik:RadAjaxPanel>
+    </form>
+    <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
+    <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="/Common/js/Auth.js"></script>
+    <script type="text/javascript">
+    </script>
+</body>
+</html>

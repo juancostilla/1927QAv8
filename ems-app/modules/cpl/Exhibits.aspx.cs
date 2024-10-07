@@ -1,4 +1,5 @@
 ﻿
+using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,11 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
+                // check if url was tampered
+                if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
+                {
+                    throw new UriFormatException("URL has been tampered with");
+                }
                 ViewState["NewAceID"] = "";
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbCPLType.DataBind();
@@ -226,8 +232,8 @@ namespace ems_app.modules.cpl
             rcbSourceCode.SelectedValue = "4";
             rbUpdate.ConfirmSettings.ConfirmText = "Are you sure all the information for this Exhibit is correct?";
             hfUserID.Value = Session["UserID"].ToString();
-            rtbTeamRevd.SelectedDate = DateTime.Now;
-            rtStartDate.SelectedDate = DateTime.Now;
+            rtbTeamRevd.SelectedDate = null;
+            rtStartDate.SelectedDate = null;
             rtEndDate.SelectedDate = null;
             rtVersion.Text = "1";
             rtRevision.Text = "001";
@@ -377,13 +383,22 @@ namespace ems_app.modules.cpl
                         rcbSourceCode.SelectedValue = row["SourceID"].ToString();
                         rcbCPLType.SelectedValue = row["CPLType"].ToString();
                         rcbModelLearning.SelectedValue = row["ModelOfLearning"].ToString();
-                        rtbTeamRevd.SelectedDate = Convert.ToDateTime(row["TeamRevd"].ToString());
                         rtCollaborativeNotes.Text = row["CollaborativeNotes"].ToString();
-                        rtStartDate.SelectedDate = Convert.ToDateTime(row["StartDate"].ToString());
-                        if (row["EndDate"].ToString() != "")
+
+                        var defaultDate = DateTime.Parse("1/1/1900");
+                        if (row["TeamRevd"] != DBNull.Value && (DateTime)row["TeamRevd"] != defaultDate)
                         {
-                            rtEndDate.SelectedDate = Convert.ToDateTime(row["EndDate"].ToString());
+                            rtbTeamRevd.SelectedDate = (DateTime)row["TeamRevd"];
                         }
+                        if (row["StartDate"] != DBNull.Value && (DateTime)row["StartDate"] != defaultDate)
+                        {
+                            rtStartDate.SelectedDate = (DateTime)row["StartDate"];
+                        }
+                        if (row["EndDate"] != DBNull.Value && (DateTime)row["EndDate"] != defaultDate)
+                        {
+                            rtEndDate.SelectedDate = (DateTime)row["EndDate"];
+                        }
+
                         rtEstimatedHours.Text = row["EstimatedUnits"].ToString();
                         rtVersion.Text = row["VersionNumber"].ToString();
                         rtRevision.Text = row["Revision"].ToString();
@@ -427,7 +442,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM VeteranACECourse A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM VeteranACECourse A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID AND COL.TestCollege = 0 ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -567,7 +582,7 @@ namespace ems_app.modules.cpl
                 else
                 {
                     UpdateCollaborative();
-                    Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
+                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
                 }
             }
             else
@@ -584,14 +599,14 @@ namespace ems_app.modules.cpl
                 }
                 else
                 {
-                    var url = $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
-                    rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
+                    var url = TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl($"{url}&ReadOnly=True");
                     string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
             // Redirect to the same page to refresh it
-            Response.Redirect(Request.RawUrl);
+            Response.Redirect(Request.UrlReferrer.ToString());
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
@@ -916,7 +931,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A New Version for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view New Version Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
@@ -945,7 +961,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }

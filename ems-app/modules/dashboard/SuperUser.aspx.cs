@@ -8,6 +8,7 @@ using Telerik.Web.UI;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.dashboard
 {
@@ -22,12 +23,11 @@ namespace ems_app.modules.dashboard
                 lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
 
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID"))).LastOrDefault();
+                UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 Session["RoleID"] = userData.RoleID;
                 Session["CollegeID"] = userData.CollegeID;
                 Session["College"] = userData.College;
                 Session["CollegeLogo"] = userData.CollegeLogo;
-
             }
         }
 
@@ -46,6 +46,7 @@ namespace ems_app.modules.dashboard
                 Session["rcCollegeID"] = (int)item.GetDataKeyValue("CollegeID");
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
+                Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else

@@ -9,12 +9,13 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
         .btn {
-            display:inline-block !important;
-            margin-right:2px !important;
-            border:none !important;
+            display: inline-block !important;
+            margin-right: 2px !important;
+            border: none !important;
         }
+
         .btn-primary {
-            background-color:#011454 !important;
+            background-color: #011454 !important;
         }
     </style>
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ROLES] ORDER BY [RoleName]"></asp:SqlDataSource>
@@ -57,11 +58,74 @@
                         <div class="form-group">
                             <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self Guided Training tool" ToolTip="When this option is checked, MAP will automatically show Self Guided Training tool"></telerik:RadCheckBox>
                         </div>
+                        <h3 class="my-3">Two-Factor Authentication</h3>
                         <div class="form-group">
-                            <asp:Label ID="lblUserMessage" runat="server" />
+                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
                         </div>
-                        <div id="update_anchor" class="row text-center">
-                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-default" runat="server" Text="Update"></telerik:RadButton>
+                        <div id="divTwoFactorAuthentication" runat="server">
+                            <asp:Label ID="lbl2FAMandatory" runat="server" CssClass="text-danger" Visible="false"></asp:Label>
+                            <div class="row">
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
+                                        <Items>
+                                            <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
+                                            <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
+                                        </Items>
+                                    </telerik:RadRadioButtonList>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <label>Authentication Code:</label>
+                                <telerik:RadLabel ID="rlAuthenticationCode" runat="server" Text="" Font-Bold="true" Font-Size="Large"></telerik:RadLabel>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group" stye="margin-top:15px !important;">
+                                    <label>Status:</label>
+                                    <asp:Label ID="lbl2FAStatus" Font-Bold="true" runat="server"></asp:Label>
+                                </div>
+                                <div class="form-group">
+                                    <label>Activation Date:</label>
+                                    <asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label>
+                                </div>
+                            </div>
+                            </div>
+                            <asp:Button ID="btnSetup2FA" runat="server" Text="Set Up Two-Factor Authentication" OnClick="btnSetup2FA_Click" Visible="false" CssClass="btn btn-primary" />
+
+                            <asp:Panel ID="div2FAManagement" runat="server" Visible="false">
+                                <asp:Panel ID="pnlRegenerateKey" runat="server" CssClass="mt-4">
+                                    <p>If you've lost access to your authenticator device or need to set up a new one, you can regenerate your Authentication Code.</p>
+                                    <asp:Button ID="btnRegenerateSecret" runat="server" Text="Regenerate Auth Code" OnClick="btnRegenerateSecret_Click" CssClass="btn btn-secondary my-4"  />
+                                </asp:Panel>
+                                <asp:Panel ID="pnlVerifyNewKey" runat="server" Visible="false">
+                                    <h5>New Secret Key Generated</h5>
+                                    <p>Scan this QR code with your authenticator app:</p>
+                                    <asp:Image ID="imgQRCode" runat="server" />
+                                    <p>Or enter this secret key manually:
+                                        <asp:Label ID="lblNewSecretKey" runat="server"></asp:Label></p>
+                                    <div class="form-group">
+                                        <label for="<%= txtVerificationCode.ClientID %>">Enter the verification code from your authenticator app:</label>
+                                        <asp:TextBox ID="txtVerificationCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                    </div>
+                                    <asp:Button ID="btnVerifyNewKey" runat="server" Text="Verify and Activate New Key" OnClick="btnVerifyNewKey_Click" CssClass="btn btn-primary" />
+                                    <asp:Label ID="lblVerificationResult" runat="server" Visible="false"></asp:Label>
+                                </asp:Panel>
+                            </asp:Panel>
+                            <div style="display:none;">
+                                <asp:Panel ID="pnlBackupCodes" runat="server" Visible="false">
+                                    <h3>Backup Codes</h3>
+                                    <p>Generate backup codes to use if you lose access to your authenticator device.</p>
+                                    <asp:Button ID="btnGenerateBackupCodes" runat="server" Text="Generate Backup Codes" OnClick="btnGenerateBackupCodes_Click" CssClass="btn btn-warning" />
+                                    <asp:Label ID="lblBackupCodes" runat="server" Visible="false"></asp:Label>
+                                    <p>Store these codes in a safe place. Each code can only be used once.</p>
+                                </asp:Panel>
+                            </div>
+                            <div class="form-group">
+                                <asp:Label ID="lblUserMessage" runat="server" />
+                            </div>
+                        </div>
+                        <div id="update_anchor" class="row text-center d-block d-flex justify-content-center" style="padding-top:15px !important;">
+                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" Width="150px" Primary="true" runat="server" Text="Update"></telerik:RadButton>
                         </div>
                     </asp:Panel>
                 </div>
@@ -71,10 +135,10 @@
                     <h3 class="panel-title">Change Password</h3>
                 </div>
                 <div class="panel-body change-password">
-                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword" 
-                        RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx" >
+                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-secondary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword"
+                        RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                     </asp:ChangePassword>
-                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size:9px;">
+                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size: 9px;">
                         <li>Password hints : </li>
                         <li>Must have at least 12 characters and a maximum of 25 characters</li>
                         <li>At least 1 special characters.</li>
