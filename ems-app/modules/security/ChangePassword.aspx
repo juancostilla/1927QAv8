@@ -32,7 +32,7 @@
             <div class="row" style="padding: 20px;">
                 <div class="d-flex flex-column">
                     <div class="logo d-flex justify-content-center">
-                        <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" />
+                        <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" />
                     </div>
                     <div class="map">
                         <div class="login-app-site-description" style="display: none;">
