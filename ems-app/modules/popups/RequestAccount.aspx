@@ -65,7 +65,7 @@
                     <div class="col-xs-12 text-center mt-2">
                         <label class="checkbox-label">
                             <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" 
-                                Text=":&nbsp;&nbsp; I confirm that I am employed by a college within the California Community College System."></asp:CheckBox>
+                                Text="&nbsp; I confirm that I am employed by a college within the California Community College System."></asp:CheckBox>
                         </label> 
                     </div>
                      <div class="new-user">
@@ -111,7 +111,7 @@
                             <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
                         </div>
                         <div class="col-sm-12 text-center">
-                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
+                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Submit" OnClick="btnRequestUser_Click" ValidationGroup="UserData"  />
                             <asp:LinkButton runat="server" ID="btnCancelRequest" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" 
                               OnClick="btnCancelUser_Click"
                                OnClientClick="CloseModal(); return false;"/>
@@ -135,6 +135,12 @@
             setTimeout(function () {
                 GetRadWindow().close();
             }, 0);
+        }
+
+        function CloseModalAfterRequest() {
+            setTimeout(function () {
+                GetRadWindow().close();
+            }, 10000);
         }
     </script>
     </form>
