@@ -1044,9 +1044,9 @@
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
-        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;" title="This CPL Type or Learning Mode is not selected for the student.">
+        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;" title="The student has no exhibits with the selected CPL Type(s) or Learning Mode(s).">
             <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-            <b>CPL Type / Learning Mode Exhibit Mismatch</b>
+            <b>CPL Type / Learning Mode Mismatch</b>
         </div>
         <!-- SAVE STUDENT -->
         <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
@@ -1281,7 +1281,7 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
-                            <div id="divExhibitMismatch" runat="server" style="color: red;" title="This CPL Type or Learning Mode is not selected for the student.">
+                            <div id="divExhibitMismatch" runat="server" style="color: red;" title="This exhibits' CPL Type or Learning Mode is not selected for the student.">
                                 <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
                             </div>
                         </ItemTemplate>
