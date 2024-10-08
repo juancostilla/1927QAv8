@@ -2096,42 +2096,20 @@ namespace ems_app.modules.military
                     int exhibitID = 0;
                     if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
                     {
-                        // get exhibit cpl type and learning mode information to be compared to student's cpl type and learning mode
-                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                        {
-                            string query = $"SELECT CPLType, ModelOfLearning FROM ACEExhibit WHERE ID={exhibitID}";
-                            using (SqlCommand command = new SqlCommand(query, connection))
-                            {
-                                try
-                                {
-                                    connection.Open();
-                                    using (SqlDataReader reader = command.ExecuteReader())
-                                    {
-                                        if (reader.Read())
-                                        {
-                                            int exhibitCplType = Convert.ToInt32(reader["CPLType"]);
-                                            int exhibitLearningMode = Convert.ToInt32(reader["ModelOfLearning"]);
+                        int exhibitCplType = Int32.Parse(dataBoundItem["CPLType"].Text);
+                        int exhibitLearningMode = Int32.Parse(dataBoundItem["LearningMode"].Text);
 
-                                            // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
-                                            if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
-                                            {
-                                                HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
-                                                if (divExhibitMismatch != null)
-                                                    divExhibitMismatch.Style.Add("Display", "none");
-                                            }
-                                            else
-                                            {
-                                                // show warning message to student of mismatch
-                                                divWarningExhibitMismatch.Style.Remove("display");
-                                            }
-                                        }
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    throw new Exception("Error executing SQL command", ex);
-                                }
-                            }
+                        // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
+                        if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                        {
+                            HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                            if (divExhibitMismatch != null)
+                                divExhibitMismatch.Style.Add("Display", "none");
+                        }
+                        else
+                        {
+                            // show warning message to student of mismatch
+                            divWarningExhibitMismatch.Style.Remove("display");
                         }
                     }
                     // default area credit
