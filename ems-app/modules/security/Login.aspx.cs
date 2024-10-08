@@ -144,7 +144,7 @@ namespace ems_app.modules.users
         protected void btnNewUser_Click(object sender, EventArgs e)
         {
             var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 450, 750));
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 700, 750));
         }
 
         private void CompleteLogin(GetUserDataByUserNameResult userData)
