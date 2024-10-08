@@ -575,6 +575,7 @@ namespace ems_app.modules.military
                         }
                     }
                     //CPL Type
+                    List<int> veteranCplTypes = new List<int>();
                     using (SqlCommand command = new SqlCommand("SELECT [CPLType], [Value] FROM VeteranCPLType WHERE VeteranID = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
@@ -589,12 +590,15 @@ namespace ems_app.modules.military
                                 if (dt.AsEnumerable().Any(x => x.Field<Int32>("CPLType").ToString() == item.Value && x.Field<bool>("Value") == true))
                                 {
                                     item.Checked = true;
+                                    veteranCplTypes.Add(Convert.ToInt32(item.Value));
                                 }
                             }
                         }
                     }
+                    ViewState["VeteranCplTypes"] = veteranCplTypes;
 
                     //Learning Mode
+                    List<int> veteranLearningMode = new List<int>();
                     using (SqlCommand command = new SqlCommand("SELECT [LearningMode], [Value] FROM VeteranLearningMode WHERE VeteranID = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
@@ -609,10 +613,12 @@ namespace ems_app.modules.military
                                 if (dt.AsEnumerable().Any(x => x.Field<Int32>("LearningMode").ToString() == item.Value && x.Field<bool>("Value") == true))
                                 {
                                     item.Checked = true;
+                                    veteranLearningMode.Add(Convert.ToInt32(item.Value));
                                 }
                             }
                         }
                     }
+                    ViewState["VeteranLearningMode"] = veteranLearningMode;
 
                     //Program Study
                     using (SqlCommand command = new SqlCommand("SELECT [VeteranID],[ProgramStudy],[Value] FROM [dbo].[VeteranProgramStudy] WHERE VeteranID = '" + id + "'", connection))
@@ -666,7 +672,8 @@ namespace ems_app.modules.military
                     }
                     hfHasChanges.Value = "0";
                 }
-
+                divWarningExhibitMismatch.Style["display"] = "none";
+                GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
@@ -1786,6 +1793,7 @@ namespace ems_app.modules.military
                 }
             }
         }
+
         protected void rgMilitaryCredits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             try
@@ -2070,6 +2078,35 @@ namespace ems_app.modules.military
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                     }
 
+                    // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
+                    List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int>;
+                    List<int> studentLearningModes = ViewState["VeteranLearningMode"] as List<int>;
+                    int exhibitID = 0;
+                    if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        int exhibitCplType = Int32.Parse(dataBoundItem["CPLType"].Text);
+                        int exhibitLearningMode = Int32.Parse(dataBoundItem["LearningMode"].Text);
+
+                        // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
+                        if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                        {
+                            HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                            if (divExhibitMismatch != null)
+                                divExhibitMismatch.Style.Add("Display", "none");
+                        }
+                        else
+                        {
+                            // show warning message to student of mismatch
+                            divWarningExhibitMismatch.Style.Remove("display");
+                        }
+                    }
+                    // default area credit
+                    else
+                    {
+                        HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                        if (divExhibitMismatch != null)
+                            divExhibitMismatch.Style.Add("Display", "none");
+                    }
                 }
             }
             catch (Exception ex)
