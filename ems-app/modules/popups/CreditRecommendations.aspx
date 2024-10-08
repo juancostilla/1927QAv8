@@ -450,8 +450,38 @@
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
         }
+
+
         
     </script>
+
+    
+<script type="text/javascript">
+    // Function to update tooltips for the expand/collapse icons
+    function updateExpandCollapseTooltips() {
+        
+        var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
+
+        
+        expandCollapseButtons.forEach(function (button) {
+            if (button.classList.contains('rgExpand')) {
+                button.title = "Associated Exhibits";  
+            } else if (button.classList.contains('rgCollapse')) {
+                button.title = "Associated Exhibits";  
+            }
+        });
+    }
+
+    // Execute the function after the grid has been created
+    function GridCreated(sender, args) {
+        updateExpandCollapseTooltips();
+    }
+
+    // Ensure tooltips are updated whenever the page or partial postback is loaded
+    Sys.Application.add_load(function () {
+        updateExpandCollapseTooltips();
+    });
+</script>
 </body>
 </html>
 
