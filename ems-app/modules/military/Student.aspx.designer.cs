@@ -1850,6 +1850,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadSwitch rsbOptOut;
 
         /// <summary>
+        /// divWarningExhibitMismatch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divWarningExhibitMismatch;
+
+        /// <summary>
         /// btnNewStudent control.
         /// </summary>
         /// <remarks>
