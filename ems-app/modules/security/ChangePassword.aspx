@@ -44,7 +44,7 @@
                         <div class="panel-heading d-flex justify-content-center mb-4">
                         </div>
                         <div class="panel-body change-password d-flex justify-content-center">
-                            <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White"
+                            <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red"
                                 RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                             </asp:ChangePassword>
                             <ul class="d-block alert alert-warning h-25 m-2 list-unstyled">
