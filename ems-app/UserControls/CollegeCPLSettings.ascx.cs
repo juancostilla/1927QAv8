@@ -32,8 +32,9 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
-                LoadUIConfig(System.Convert.ToInt32(Session["CollegeID"]));
-                CollegeName.InnerText = Session["College"].ToString();
+                hfCollegeID.Value = CollegeID.ToString();
+                rtbSlug.EmptyMessage = ConfigurationManager.AppSettings["CPLLandingPageURL"] + "[Custom URL Name]";
+                LoadUIConfig(CollegeID);
             }
         }
 
@@ -176,47 +177,25 @@ namespace ems_app.UserControls
             rtbWebsite.Text = config.Website;
             if (!string.IsNullOrEmpty(config.LogoUrl))
             {
-                logo.Src = config.LogoUrl;
                 hfFilePath.Value = config.LogoUrl;
             }
             else
             {
-                logo.Src = ResolveUrl("~/Path/To/Default/Image.png"); 
                 hfFilePath.Value = string.Empty;
             }
-            ContactEmail.InnerText = config.Email;
-            ContactPhone.InnerText = config.PhoneNumber;
-            ContactWebsite.InnerText = config.Website;
             rcbHideCollegeNme.Checked = config.HideCollegeName ?? false;
             rtbSlug.Text = config.Slug;
             reWebsiteText.Content = config.WebsiteText;
-            rcpBodyBackgroundColor.SelectedColor = ParseColor(config.BodyBackground);
-            rcpBodyFontColor.SelectedColor = ParseColor(config.BodyFontColor);
-            rcpHeaderBackgroundColor.SelectedColor = ParseColor(config.HeaderBackgroundColor);
-            rcpHeaderFontColor.SelectedColor = ParseColor(config.HeaderFontColor);
             rcpCompBackgroundColor.SelectedColor = ParseColor(config.CompBackgroundColor);
             rcpCompFontColor.SelectedColor = ParseColor(config.CompFontColor);
-            rcpPanelBackgroundColor.SelectedColor = ParseColor(config.PanelBackgroundColor);
-            rcpPanelFontColor.SelectedColor = ParseColor(config.PanelFontColor);
             rcpCompHoverFontColor.SelectedColor = ParseColor(config.CompHoverFontColor);
-            rcpTableRowFontColor.SelectedColor = ParseColor(config.TableRowFontColor);
-            rcpTableRowBackgroundColor.SelectedColor = ParseColor(config.TableRowBackgroundColor);
             rcpCompHoverBackgroundColor.SelectedColor = ParseColor(config.CompHoverBackgroundColor);
-            rcpTableHeaderBackgroundColor.SelectedColor = ParseColor(config.TableHeaderBackgroundColor);
-            rcpTableHeaderFontColor.SelectedColor = ParseColor(config.TableHeaderFontColor);
-            rcpLinkColor.SelectedColor = ParseColor(config.LinkColor);
-            rcpLinkHoverColor.SelectedColor = ParseColor(config.LinkHoverColor);
+            inlineFramePreview.Attributes["src"] = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}/not-found";
+            if (!string.IsNullOrEmpty(config.Slug))
+            {
+                inlineFramePreview.Attributes["src"] = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}/{config.Slug}"; 
+            }
             UpdateTemplateColors(config);
-            if (config.HideCollegeName.HasValue)
-            {
-                rcbHideCollegeNme.Checked = config.HideCollegeName.Value;
-                CollegeName.Visible = !config.HideCollegeName.Value;
-            }
-            else
-            {
-                rcbHideCollegeNme.Checked = false; 
-                CollegeName.Visible = true; 
-            }
         }
         private void UpdateTemplateColors(UIConfig config)
         {
@@ -288,6 +267,8 @@ namespace ems_app.UserControls
         protected void btnSave_Click(object sender, EventArgs e)
         {
             UpdateUIConfig();
+            rgCPLLinks.Rebind();
+            rgCPLContacts.DataBind();
         }
 
         private string GetRelativePath(string absolutePath)
@@ -316,6 +297,21 @@ namespace ems_app.UserControls
             if (File.Exists(filePath))
             {
                 File.Delete(filePath);
+            }
+        }
+
+        protected void rgLinks_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                ElasticButton btnEdit = (ElasticButton)item["EditCommandColumn"].Controls[0];
+                ImageButton btnDelete = (ImageButton)item["DeleteColumn"].Controls[0];
+                if (item["Default"].Text == "True")
+                {
+                    btnDelete.Visible = false;
+                    btnEdit.Visible = false;
+                }
             }
         }
     }

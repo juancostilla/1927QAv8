@@ -57,7 +57,7 @@
             </ToggleStates>
         </telerik:RadSwitch>
     </div>
-    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material" OnActiveStepChanged="RadWizard1_ActiveStepChanged">
+    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material"  OnActiveStepChanged="RadWizard1_ActiveStepChanged">
         <WizardSteps>
             <telerik:RadWizardStep Title="Contact Log" StepType="Start" CssClass="additional-information">
                 <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">

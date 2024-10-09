@@ -42,45 +42,7 @@ namespace ems_app.modules.settings
                 rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
-                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
-                if (dtAdditionalInformation != null)
-                {
-                    if (dtAdditionalInformation.Rows.Count > 0)
-                    {
-                        foreach (DataRow row in dtAdditionalInformation.Rows)
-                        {
-                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
-                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
-                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
-                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
-                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
-                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
-                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
-                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
-                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
-                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
-                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
-                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
-                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
-                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
-                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
-                            rtbVPAA.Text = row["VPAA"].ToString();
-                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
-                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
-                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
-                            rtbCEO.Text = row["CEO"].ToString();
-                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
-                            rtbITContact.Text = row["IT_CONTACT"].ToString();
-                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
-                            rtbStatus.Text = row["STATUS"].ToString();
-                            rtbVeterans.Text = row["VETERANS"].ToString();
-                            rtbVPSS.Text = row["VPSS"].ToString();
-                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
-                        }
-                    }
-                }
-
+                GetContactLog();
 
                 rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
 
@@ -126,7 +88,47 @@ namespace ems_app.modules.settings
             }
         }
 
-
+        private void GetContactLog()
+        {
+            DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+            if (dtAdditionalInformation != null)
+            {
+                if (dtAdditionalInformation.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtAdditionalInformation.Rows)
+                    {
+                        rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+                        rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                        rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+                        rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                        rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+                        rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+                        rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+                        rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+                        rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+                        rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+                        rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+                        rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+                        rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+                        rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+                        rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+                        rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+                        rtbVPAA.Text = row["VPAA"].ToString();
+                        rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+                        rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+                        rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+                        rtbCEO.Text = row["CEO"].ToString();
+                        rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+                        rtbITContact.Text = row["IT_CONTACT"].ToString();
+                        rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+                        rtbStatus.Text = row["STATUS"].ToString();
+                        rtbVeterans.Text = row["VETERANS"].ToString();
+                        rtbVPSS.Text = row["VPSS"].ToString();
+                        rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+                    }
+                }
+            }
+        }
 
         public void clearFields()
         {
@@ -360,6 +362,7 @@ namespace ems_app.modules.settings
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
+                GetContactLog();
             }
             else if (!(bool)ViewState["ContactInfoSaved"])
             {
@@ -372,6 +375,10 @@ namespace ems_app.modules.settings
                 {
                     HandleException(ex);
                 }
+            }
+            if (activeStepIndex == 3)
+            {
+                CollegeCPLSettings.DataBind();
             }
             if (activeStepIndex == 4)
             {
