@@ -577,8 +577,8 @@ namespace ems_app.modules.settings
                     Hashtable newValues = command.NewValues;
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
-                    string programDescription = newValues["ProgramDescription"].ToString();
-                    string socCode = newValues["SocCode"].ToString();
+                    string programDescription = newValues["ProgramDescription"]?.ToString() ?? string.Empty;
+                    string socCode = newValues["SocCode"]?.ToString() ?? string.Empty;
 
                     try
                     {
