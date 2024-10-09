@@ -715,8 +715,8 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
                     Hashtable newValues = command.NewValues;
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
-                    string programDescription = newValues["ProgramDescription"].ToString();
-                    string socCode = newValues["SocCode"].ToString();
+                    string programDescription = newValues["ProgramDescription"]?.ToString() ?? string.Empty;
+                    string socCode = newValues["SocCode"]?.ToString() ?? string.Empty;
 
                     try
                     {
