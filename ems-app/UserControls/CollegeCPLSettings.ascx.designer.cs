@@ -276,22 +276,22 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadTextBox rtbWebsite;
 
         /// <summary>
-        /// rptContacts control.
+        /// sqlCPLContacts control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptContacts;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCPLContacts;
 
         /// <summary>
-        /// sqlContacts control.
+        /// rgCPLContacts control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlContacts;
+        protected global::Telerik.Web.UI.RadGrid rgCPLContacts;
 
         /// <summary>
         /// Pageview3 control.
@@ -312,13 +312,13 @@ namespace ems_app.UserControls
         protected global::System.Web.UI.WebControls.SqlDataSource sqlLinks;
 
         /// <summary>
-        /// rgLinks control.
+        /// rgCPLLinks control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgLinks;
+        protected global::Telerik.Web.UI.RadGrid rgCPLLinks;
 
         /// <summary>
         /// hfFilePath control.
@@ -348,57 +348,12 @@ namespace ems_app.UserControls
         protected global::System.Web.UI.WebControls.Literal CustomStyles;
 
         /// <summary>
-        /// logo control.
+        /// inlineFramePreview control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlImage logo;
-
-        /// <summary>
-        /// CollegeName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl CollegeName;
-
-        /// <summary>
-        /// ContactWebsite control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ContactWebsite;
-
-        /// <summary>
-        /// ContactEmail control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ContactEmail;
-
-        /// <summary>
-        /// ContactPhone control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ContactPhone;
-
-        /// <summary>
-        /// rpbSecurityStatement control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadPanelBar rpbSecurityStatement;
+        protected global::System.Web.UI.HtmlControls.HtmlIframe inlineFramePreview;
     }
 }
