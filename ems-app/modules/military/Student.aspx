@@ -903,20 +903,24 @@
                             <ItemTemplate>
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
-                                        <div class="col-1">
-                                            <i class="fa fa-check" aria-hidden="true" style="color: green; font-size: 1.5em"></i>
+                                        <div class="col-1" style="display:contents;">
+                                            <i class="<%# ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa fa-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "" : "No additional education is listed on the JST."%>"></i>
                                         </div>
                                         <div class="col-5">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
                                         </div>
-                                        <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
-                                        </div>
-                                        <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
-                                        </div>
-                                        <div class="col-1 text-center">
-                                            <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
+                                        <div class="col-3">
+                                            <div class="col-1 text-center" style="display:contents;">
+                                                <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
+                                                &nbsp;
+                                            </div>
+                                            <div class="col-1 text-center" style="display:contents;">
+                                                <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
+                                                &nbsp;
+                                            </div>
+                                            <div class="col-1 text-center" style="display:contents;">
+                                                <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
+                                            </div>
                                         </div>
                                         <div class="col-3">
                                             <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
@@ -926,11 +930,7 @@
                                                 </Items>
                                             </telerik:RadDropDownList>--%>
                                             <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
-                                        </div>
-                                        <div class="col-1">
-                                            
-                                            <i id="VeteranDocumentIsBlank" class="fa-solid fa-file-circle-exclamation" aria-hidden="true" style="<%# Eval("IsBlank")%> color: black; font-size: 1.5em;" title="No additional education is listed on the JST."></i>
-                                        </div>
+                                        </div>                                     
                                     </div>
                                 </fieldset>
                             </ItemTemplate>
