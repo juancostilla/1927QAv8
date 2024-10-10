@@ -33,7 +33,6 @@ namespace ems_app.UserControls
             if (!IsPostBack)
             {
                 hfCollegeID.Value = CollegeID.ToString();
-                rtbSlug.EmptyMessage = ConfigurationManager.AppSettings["CPLLandingPageURL"] + "[Custom URL Name]";
                 LoadUIConfig(CollegeID);
             }
         }
@@ -198,6 +197,12 @@ namespace ems_app.UserControls
             if (!string.IsNullOrEmpty(config.Slug))
             {
                 inlineFramePreview.Attributes["src"] = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}/{config.Slug}"; 
+            }
+            rtbSlug.EmptyMessage = ConfigurationManager.AppSettings["CPLLandingPageURL"] + "[Custom URL Name]";
+            if (config.Slug != null)
+            {
+                hlCustomUrl.Text = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}{config.Slug}";
+                hlCustomUrl.NavigateUrl = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}{config.Slug}";
             }
             UpdateTemplateColors(config);
         }
