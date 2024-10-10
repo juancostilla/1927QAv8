@@ -2094,11 +2094,6 @@ namespace ems_app.modules.military
                             if (divExhibitMismatch != null)
                                 divExhibitMismatch.Style.Add("Display", "none");
                         }
-                        else
-                        {
-                            // show warning message to student of mismatch
-                            divWarningExhibitMismatch.Style.Remove("display");
-                        }
                     }
                     // default area credit
                     else
@@ -2114,6 +2109,35 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "Military Credits", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void rgMilitaryCredits_OnPreRender(object sender, EventArgs e)
+        {
+            // get student's collection of CPL Types and Learning Modes
+            List<int> studentCplTypes = new List<int>(ViewState["VeteranCplTypes"] as List<int>);
+            List<int> studentLearningModes = new List<int>(ViewState["VeteranLearningMode"] as List<int>);
+            RadGrid rgMilitaryCredits = sender as RadGrid;
+            if (rgMilitaryCredits != null && rgMilitaryCredits.Items.Count > 0)
+            {
+                foreach (GridDataItem item in rgMilitaryCredits.Items)
+                {
+                    int exhibitID = 0;
+                    // exhibit exists 
+                    if (Int32.TryParse(item["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        int exhibitCplType = Int32.Parse(item["CPLType"].Text);
+                        int exhibitLearningMode = Int32.Parse(item["LearningMode"].Text);
+                        studentCplTypes.Remove(exhibitCplType);
+                        studentLearningModes.Remove(exhibitLearningMode);
+                    }
+                }
+            }
+            // show warning message to student of mismatch (shows student does not have exhibits for their CPL type(s)/Learning Mode(s)
+            if (studentCplTypes.Count > 0 || studentLearningModes.Count > 0)
+            {
+                divWarningExhibitMismatch.Style.Remove("display");
+            }
+        }
+
         protected void rgMilitaryCredits_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
