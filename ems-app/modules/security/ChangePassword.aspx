@@ -63,15 +63,22 @@
                         </div>
                         <div class="panel-body change-password d-flex justify-content-center">
                             <div class="d-flex flex-column align-items-center">
+                                <div>
+                                    <asp:Label ID="lbl" runat="server">
+                                        <i class="fa fa-info-circle" aria-hidden="true" style="color: white; font-size: 1.5rem;"></i>
+                                    </asp:Label>
+                                    <telerik:RadToolTip RenderMode="Lightweight" ID="RadToolTip2" runat="server" TargetControlID="lbl" RelativeTo="Element" Position="TopRight" RenderInPageRoot="true">
+                                        <ul class="d-block h-25 m-2 list-unstyled">
+                                            <li>Password hints : </li>
+                                            <li>At least 1 special character</li>
+                                            <li>At least 1 digit</li>
+                                            <li>At least 1 upper case character</li>
+                                        </ul>
+                                    </telerik:RadToolTip>
+                                </div>
                                 <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3 password-section" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red"
                                     RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                                 </asp:ChangePassword>
-                                <ul class="d-block alert alert-warning h-25 m-2 list-unstyled">
-                                    <li>Password hints : </li>
-                                    <li>At least 1 special characters.</li>
-                                    <li>At least 1 digit</li>
-                                    <li>At least 1 upper case character</li>
-                                </ul>
                                 <asp:Label ID="lblMessage" runat="server" />
                             </div>
                         </div>
