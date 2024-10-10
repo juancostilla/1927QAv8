@@ -12,6 +12,31 @@
     <!-- Custom Theme Style -->
     <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet" />
     <style>
+        .password-section tbody tr td table tbody {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .password-section tbody tr td table tbody tr:not(:last-child) {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .password-section tbody tr td table tbody tr:nth-child(4),
+        .password-section tbody tr td table tbody tr:nth-child(5) {
+            text-align: center;
+            margin-bottom: 0.25rem;
+            width: 27ch; 
+        }
+
+        .password-section tbody tr td table tbody tr:not(:last-child) label {
+            display: flex;  
+            margin-bottom: 0.25rem;
+        }
+
+        .password-section tbody tr td table tbody tr:last-child td:last-child input {
+            margin-left: 1rem !important;
+        }
     </style>
 </head>
 <body class="login d-flex justify-content-center align-items-center" style="background-color: #fff;">
@@ -45,15 +70,15 @@
                         </div>
                         <div class="panel-body change-password d-flex justify-content-center">
                             <div class="d-flex flex-column align-items-center">
-                                <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red"
-                                    RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
-                                </asp:ChangePassword>
                                 <ul class="d-block alert alert-warning h-25 m-2 list-unstyled">
                                     <li>Password hints : </li>
                                     <li>At least 1 special characters.</li>
                                     <li>At least 1 digit</li>
                                     <li>At least 1 upper case character</li>
                                 </ul>
+                                <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3 password-section" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red" FailureTextStyle-BackColor="Red"
+                                    RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
+                                </asp:ChangePassword>
                                 <asp:Label ID="lblMessage" runat="server" />
                             </div>
                         </div>
