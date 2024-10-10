@@ -22,6 +22,13 @@
             flex-direction: column;
         }
 
+        .password-section tbody tr td table tbody tr:nth-child(4),
+        .password-section tbody tr td table tbody tr:nth-child(5) {
+            text-align: center;
+            margin-bottom: 0.25rem;
+            width: 30ch; 
+        }
+
         .password-section tbody tr td table tbody tr:not(:last-child) label {
             display: flex;  
             margin-bottom: 0.25rem;
