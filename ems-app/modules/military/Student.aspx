@@ -3,6 +3,14 @@
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
+        .scrollable-tooltip .rtContent {
+            max-height: 200px !important; /* Set the desired height */
+            max-width: 300px !important; /* Set the desired width */
+            overflow-x: auto !important; /* Enable horizontal scrolling */
+            overflow-y: auto !important; /* Enable vertical scrolling */
+            white-space: nowrap !important; /* Prevent text wrapping */
+        }
+
         .customRadWindow .rwContent {
             overflow: hidden !important;
         }
@@ -1049,8 +1057,10 @@
                 <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
                 <b>CPL Type / Learning Mode Mismatch</b>
             </asp:Label>
-            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
-                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip">
+            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
+                TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
+                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                HideEvent="LeaveTargetAndToolTip" CssClass="scrollable-tooltip">
             </telerik:RadToolTip>
         </div>
         <!-- SAVE STUDENT -->
