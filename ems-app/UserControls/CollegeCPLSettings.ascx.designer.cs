@@ -57,7 +57,34 @@ namespace ems_app.UserControls
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbWebsite;
+        protected global::Telerik.Web.UI.RadAsyncUpload RadUpload;
+
+        /// <summary>
+        /// rtbSlug control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbSlug;
+
+        /// <summary>
+        /// hlCustomUrl control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink hlCustomUrl;
+
+        /// <summary>
+        /// rchkHideLogo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkHideLogo;
 
         /// <summary>
         /// rcbHideCollegeNme control.
