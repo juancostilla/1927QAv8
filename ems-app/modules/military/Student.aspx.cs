@@ -2063,6 +2063,61 @@ namespace ems_app.modules.military
                             if (divExhibitMismatch != null)
                                 divExhibitMismatch.Style.Add("Display", "none");
                         }
+                        else 
+                        {
+                            // get exhibit level exhibit mismatch tool tip element
+                            RadToolTip exhibitLevelExhibitMismatchTooltip = (RadToolTip)dataBoundItem.FindControl("exhibitLevelExhibitMismatchTooltip");
+                            if (exhibitLevelExhibitMismatchTooltip != null)
+                            {
+                                // Construct the HTML content
+                                var exhibitLevelExhibitMismatchTooltipContent = new StringBuilder();
+                                // when student does not have exhibit's cpl type AND learning mode
+                                if (!studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    // convert exhibit cpl type (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
+                                    var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
+                                    if (exhibitCplTypeText != null)
+                                    {
+                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitCplTypeText.Text);
+                                    }
+                                    // convert exhibit learning mode (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" and Learning Mode: ");
+                                    var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
+                                    if (exhibitLearningModeText != null)
+                                    {
+                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitLearningModeText.Text);
+                                    }
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" are not selected for the student.");
+                                }
+                                // when student does not have exhibit's cpl type ONLY
+                                else if (!studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    // convert exhibit cpl type (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
+                                    var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
+                                    if (exhibitCplTypeText != null)
+                                    {
+                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitCplTypeText.Text);
+                                    }
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student.");
+                                }
+                                // when student does not have exhibit's learning mode type ONLY
+                                else if (studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    // convert exhibit learning mode (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append("Learning Mode: ");
+                                    var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
+                                    if (exhibitLearningModeText != null)
+                                    {
+                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitLearningModeText.Text);
+                                    }
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student.");
+                                }
+                                // Set the HTML content of the RadToolTip
+                                exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
+                            }
+                        }
                     }
                     // default area credit
                     else

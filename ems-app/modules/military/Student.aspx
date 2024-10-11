@@ -1296,8 +1296,15 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
-                            <div id="divExhibitMismatch" runat="server" style="color: red;" title="This exhibits' CPL Type or Learning Mode is not selected for the student.">
-                                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                            <div id="divExhibitMismatch" runat="server" style="color: red;">
+                                <asp:Label ID="lblExhibitLevelExhibitMismatch" runat="server">
+                                    <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                                </asp:Label>
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="exhibitLevelExhibitMismatchTooltip" runat="server" 
+                                    TargetControlID="lblExhibitLevelExhibitMismatch" RelativeTo="Element" 
+                                    Position="MiddleLeft" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                    HideEvent="LeaveTargetAndToolTip">
+                                </telerik:RadToolTip>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
