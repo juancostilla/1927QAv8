@@ -165,18 +165,20 @@
                 <telerik:RadMultiPage ID="RadMultiPage1" runat="server" SelectedIndex="0" Width="100%">
                     <telerik:RadPageView ID="Pageview1" runat="server">
                         <div class="row">
-                            <div class="col-4">Logo</div>
+                            <div class="col-4">Logo (jpg, gif, png, or webp)</div>
                             <div class="col-8">
                                 <telerik:RadAsyncUpload ID="RadUpload" runat="server" OnFileUploaded="RadUpload_FileUploaded"
-                                    AllowedFileExtensions=".jpg,.jpeg,.png,.gif" 
+                                    AllowedFileExtensions=".jpg,.jpeg,.png,.gif, .webp" 
                                     TargetFolder="~/Common/images/college-logos" OverwriteExistingFiles="true" />
-                                <p class="alert alert-info mt-4">Note: Allowed image extensions jpg, gif, png or webp.</p>
                             </div>
                             <div class="col-4">Custom URL Name</div>
                             <div class="col-8">
                                 <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%" EmptyMessageStyle-ForeColor="LightGray">
                                     <ClientEvents OnKeyPress="OnKeyPress" />
                                 </telerik:RadTextBox>
+                                <div class="mt-3 pl-4">
+                                    <asp:HyperLink ID="hlCustomUrl" CssClass="alert alert-light" runat="server" Target="_blank"></asp:HyperLink>
+                                </div>
                             </div>
                             <div class="col-4 d-flex align-items-center">Hide Logo</div>
                             <div class="col-8">
@@ -237,7 +239,6 @@
                                 </div>
                             </div>
                             <div class="col-12 mt-3">
-                                <b>Call to Action buttons</b>
                             </div>
                             <div class="col-4 d-flex align-items-center">
                                 Background Color
