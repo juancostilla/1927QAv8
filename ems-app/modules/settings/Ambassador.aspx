@@ -1152,6 +1152,11 @@
             errorLabel.style.display = 'none';
         }
 
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+            }
+        });
         
     </script>
 </asp:Content>
