@@ -1050,7 +1050,7 @@
                 <b>CPL Type / Learning Mode Mismatch</b>
             </asp:Label>
             <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
-                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="ManualClose">
+                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip">
             </telerik:RadToolTip>
         </div>
         <!-- SAVE STUDENT -->
