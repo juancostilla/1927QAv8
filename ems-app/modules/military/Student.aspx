@@ -1044,9 +1044,14 @@
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
-        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;" title="The student has no exhibits with the selected CPL Type(s) or Learning Mode(s).">
-            <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-            <b>CPL Type / Learning Mode Mismatch</b>
+        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
+            <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
+                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                <b>CPL Type / Learning Mode Mismatch</b>
+            </asp:Label>
+            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
+                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="ManualClose">
+            </telerik:RadToolTip>
         </div>
         <!-- SAVE STUDENT -->
         <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
