@@ -19,6 +19,7 @@ using System.Windows.Controls.Primitives;
 using System.Diagnostics;
 using System.Xml;
 using System.Text;
+using System.Security.Cryptography;
 
 namespace ems_app.modules.military
 {
@@ -2076,43 +2077,21 @@ namespace ems_app.modules.military
                                 {
                                     // convert exhibit cpl type (value) to text value
                                     exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
-                                    var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
-                                    if (exhibitCplTypeText != null)
-                                    {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitCplTypeText.Text + "</b>");
-                                    }
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, exhibitCplType.ToString());
                                     // convert exhibit learning mode (value) to text value
                                     exhibitLevelExhibitMismatchTooltipContent.Append(" and Learning Mode: ");
-                                    var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
-                                    if (exhibitLearningModeText != null)
-                                    {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitLearningModeText.Text + "</b>");
-                                    }
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, exhibitLearningMode.ToString());
                                     exhibitLevelExhibitMismatchTooltipContent.Append(" are not selected for the student.");
                                 }
                                 // when student does not have exhibit's cpl type ONLY
                                 else if (!studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
                                 {
-                                    // convert exhibit cpl type (value) to text value
-                                    exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
-                                    var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
-                                    if (exhibitCplTypeText != null)
-                                    {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitCplTypeText.Text + "</b>");
-                                    }
-                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student.");
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, "CPL Type", exhibitCplType.ToString());
                                 }
                                 // when student does not have exhibit's learning mode type ONLY
                                 else if (studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
                                 {
-                                    // convert exhibit learning mode (value) to text value
-                                    exhibitLevelExhibitMismatchTooltipContent.Append("Learning Mode: ");
-                                    var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
-                                    if (exhibitLearningModeText != null)
-                                    {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitLearningModeText.Text + "</b>");
-                                    }
-                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student." + "</b>");
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, "Learning Mode", exhibitLearningMode.ToString());
                                 }
                                 // Set the HTML content of the RadToolTip
                                 exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
@@ -2131,6 +2110,23 @@ namespace ems_app.modules.military
             catch (Exception ex)
             {
                 Logger.LogException_Popup(ex, "Military Credits", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        // helper function for exhibit mismatch tooltips
+        private void appendExhibitInformation(StringBuilder tooltipContent, RadComboBox dropdown, string exhibitType, string exhibitTypeValue)
+        {
+            tooltipContent.Append(exhibitType + ": ");
+            convertExhibitTypeToText(tooltipContent, dropdown, exhibitTypeValue);
+            tooltipContent.Append(" is not selected for the student.");
+        }
+
+        private void convertExhibitTypeToText(StringBuilder tooltipContent, RadComboBox dropdown, string exhibitTypeValue)
+        {
+            var exhibitTypeText = dropdown.Items.FindItemByValue(exhibitTypeValue);
+            if (exhibitTypeText != null)
+            {
+                tooltipContent.Append("<b>" + exhibitTypeText.Text + "</b>");
             }
         }
 
