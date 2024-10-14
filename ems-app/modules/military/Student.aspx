@@ -3,6 +3,14 @@
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
+        .scrollable-tooltip .rtContent {
+            max-height: 250px !important; /* Set the desired height */
+            max-width: 500px !important; /* Set the desired width */
+            overflow-x: auto !important; /* Enable horizontal scrolling */
+            overflow-y: auto !important; /* Enable vertical scrolling */
+            white-space: nowrap !important; /* Prevent text wrapping */
+        }
+
         .customRadWindow .rwContent {
             overflow: hidden !important;
         }
@@ -1044,9 +1052,16 @@
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
-        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;" title="The student has no exhibits with the selected CPL Type(s) or Learning Mode(s).">
-            <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-            <b>CPL Type / Learning Mode Mismatch</b>
+        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
+            <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
+                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                <b>CPL Type / Learning Mode Mismatch</b>
+            </asp:Label>
+            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
+                TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
+                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                HideEvent="LeaveTargetAndToolTip" CssClass="scrollable-tooltip">
+            </telerik:RadToolTip>
         </div>
         <!-- SAVE STUDENT -->
         <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
@@ -1281,8 +1296,15 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
-                            <div id="divExhibitMismatch" runat="server" style="color: red;" title="This exhibits' CPL Type or Learning Mode is not selected for the student.">
-                                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                            <div id="divExhibitMismatch" runat="server" style="color: red;">
+                                <asp:Label ID="lblExhibitLevelExhibitMismatch" runat="server">
+                                    <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                                </asp:Label>
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="exhibitLevelExhibitMismatchTooltip" runat="server" 
+                                    TargetControlID="lblExhibitLevelExhibitMismatch" RelativeTo="Element" 
+                                    Position="MiddleLeft" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                    HideEvent="LeaveTargetAndToolTip">
+                                </telerik:RadToolTip>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
