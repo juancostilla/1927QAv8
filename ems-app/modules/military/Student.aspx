@@ -4,8 +4,8 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
         .scrollable-tooltip .rtContent {
-            max-height: 200px !important; /* Set the desired height */
-            max-width: 300px !important; /* Set the desired width */
+            max-height: 250px !important; /* Set the desired height */
+            max-width: 500px !important; /* Set the desired width */
             overflow-x: auto !important; /* Enable horizontal scrolling */
             overflow-y: auto !important; /* Enable vertical scrolling */
             white-space: nowrap !important; /* Prevent text wrapping */
