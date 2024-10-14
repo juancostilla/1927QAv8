@@ -2079,14 +2079,14 @@ namespace ems_app.modules.military
                                     var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
                                     if (exhibitCplTypeText != null)
                                     {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitCplTypeText.Text);
+                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitCplTypeText.Text + "</b>");
                                     }
                                     // convert exhibit learning mode (value) to text value
                                     exhibitLevelExhibitMismatchTooltipContent.Append(" and Learning Mode: ");
                                     var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
                                     if (exhibitLearningModeText != null)
                                     {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitLearningModeText.Text);
+                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitLearningModeText.Text + "</b>");
                                     }
                                     exhibitLevelExhibitMismatchTooltipContent.Append(" are not selected for the student.");
                                 }
@@ -2098,7 +2098,7 @@ namespace ems_app.modules.military
                                     var exhibitCplTypeText = ddlCPLType.Items.FindItemByValue(exhibitCplType.ToString());
                                     if (exhibitCplTypeText != null)
                                     {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitCplTypeText.Text);
+                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitCplTypeText.Text + "</b>");
                                     }
                                     exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student.");
                                 }
@@ -2110,9 +2110,9 @@ namespace ems_app.modules.military
                                     var exhibitLearningModeText = rcbModelLearning.Items.FindItemByValue(exhibitLearningMode.ToString());
                                     if (exhibitLearningModeText != null)
                                     {
-                                        exhibitLevelExhibitMismatchTooltipContent.Append(exhibitLearningModeText.Text);
+                                        exhibitLevelExhibitMismatchTooltipContent.Append("<b>" + exhibitLearningModeText.Text + "</b>");
                                     }
-                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student.");
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" is not selected for the student." + "</b>");
                                 }
                                 // Set the HTML content of the RadToolTip
                                 exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
