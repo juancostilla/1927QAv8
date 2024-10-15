@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Linq;
 using System.Web;
 using System.Web.Configuration;
@@ -87,7 +88,7 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    lblMessage.CssClass = "alert-danger";
+                    lblMessage.ForeColor = Color.Red;
                     lblMessage.Text = Resources.Messages.PasswordMismatch;
                 }
             }
