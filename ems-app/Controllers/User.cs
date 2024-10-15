@@ -491,8 +491,8 @@ namespace ems_app.Controllers
                 using (SqlCommand cmd = new SqlCommand("Insert2FAActivityLog", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@UserID", userName);
-                    cmd.Parameters.AddWithValue("@ActivityType", activityType);
+                    cmd.Parameters.AddWithValue("@UserName", userName);
+                    cmd.Parameters.AddWithValue("@Activity", activityType);
                     cmd.Parameters.AddWithValue("@Details", details);
                     cmd.Parameters.AddWithValue("@Timestamp", timeStamp);
                     try
