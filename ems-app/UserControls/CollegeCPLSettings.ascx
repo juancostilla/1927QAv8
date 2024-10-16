@@ -330,7 +330,7 @@
                     </telerik:RadPageView>
                     <telerik:RadPageView ID="Pageview2" runat="server">
                         <div class="row">
-                            <div class="col-4">Email</div>
+                            <div class="col-4">CPL Assistant Email</div>
                             <div class="col-8">
                                 <telerik:RadTextBox ID="rtbEmail" runat="server" Width="100%"></telerik:RadTextBox>
                             </div>
