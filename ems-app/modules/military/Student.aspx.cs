@@ -1890,7 +1890,7 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -2037,7 +2037,7 @@ namespace ems_app.modules.military
                         }
                     }
 
-                    if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
+                    if (dataBoundItem["DNA"].Text == "True" && !dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
                         List<string> itemsToShow = new List<string> {
                         "ACTION",
@@ -2047,23 +2047,6 @@ namespace ems_app.modules.military
                         FilterDropDownListItems(ddlAction, itemsToShow);
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                     }
-
-                    // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
-                    List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int>;
-                    List<int> studentLearningModes = ViewState["VeteranLearningMode"] as List<int>;
-                    int exhibitID = 0;
-                    if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
-                    {
-                        int exhibitCplType = Int32.Parse(dataBoundItem["CPLType"].Text);
-                        int exhibitLearningMode = Int32.Parse(dataBoundItem["LearningMode"].Text);
-
-                        // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
-                        if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
-                        {
-                            HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
-                            if (divExhibitMismatch != null)
-                                divExhibitMismatch.Style.Add("Display", "none");
-                        }
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int>;
