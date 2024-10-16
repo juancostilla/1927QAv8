@@ -78,31 +78,31 @@ namespace ems_app.modules.users
         protected global::System.Web.UI.WebControls.Label lblManualSetupCode;
 
         /// <summary>
-        /// imgQrCode control.
+        /// rtbVerifictionCode control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image imgQrCode;
+        protected global::Telerik.Web.UI.RadTextBox rtbVerifictionCode;
 
         /// <summary>
-        /// txtSecurityCode control.
+        /// VerificationRequired control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtSecurityCode;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator VerificationRequired;
 
         /// <summary>
-        /// btnValidate control.
+        /// rbVerify control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnValidate;
+        protected global::Telerik.Web.UI.RadButton rbVerify;
 
         /// <summary>
         /// lblResult control.
@@ -112,5 +112,14 @@ namespace ems_app.modules.users
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblResult;
+
+        /// <summary>
+        /// imgQrCode control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Image imgQrCode;
     }
 }

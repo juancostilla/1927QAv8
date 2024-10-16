@@ -18,6 +18,8 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Windows.Controls.Primitives;
 using System.Diagnostics;
 using System.Xml;
+using System.Text;
+using System.Security.Cryptography;
 
 namespace ems_app.modules.military
 {
@@ -575,6 +577,7 @@ namespace ems_app.modules.military
                         }
                     }
                     //CPL Type
+                    List<int> veteranCplTypes = new List<int>();
                     using (SqlCommand command = new SqlCommand("SELECT [CPLType], [Value] FROM VeteranCPLType WHERE VeteranID = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
@@ -589,12 +592,15 @@ namespace ems_app.modules.military
                                 if (dt.AsEnumerable().Any(x => x.Field<Int32>("CPLType").ToString() == item.Value && x.Field<bool>("Value") == true))
                                 {
                                     item.Checked = true;
+                                    veteranCplTypes.Add(Convert.ToInt32(item.Value));
                                 }
                             }
                         }
                     }
+                    ViewState["VeteranCplTypes"] = veteranCplTypes;
 
                     //Learning Mode
+                    List<int> veteranLearningMode = new List<int>();
                     using (SqlCommand command = new SqlCommand("SELECT [LearningMode], [Value] FROM VeteranLearningMode WHERE VeteranID = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
@@ -609,10 +615,12 @@ namespace ems_app.modules.military
                                 if (dt.AsEnumerable().Any(x => x.Field<Int32>("LearningMode").ToString() == item.Value && x.Field<bool>("Value") == true))
                                 {
                                     item.Checked = true;
+                                    veteranLearningMode.Add(Convert.ToInt32(item.Value));
                                 }
                             }
                         }
                     }
+                    ViewState["VeteranLearningMode"] = veteranLearningMode;
 
                     //Program Study
                     using (SqlCommand command = new SqlCommand("SELECT [VeteranID],[ProgramStudy],[Value] FROM [dbo].[VeteranProgramStudy] WHERE VeteranID = '" + id + "'", connection))
@@ -666,7 +674,8 @@ namespace ems_app.modules.military
                     }
                     hfHasChanges.Value = "0";
                 }
-
+                divWarningExhibitMismatch.Style["display"] = "none";
+                GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
@@ -1259,8 +1268,16 @@ namespace ems_app.modules.military
                                                         cmd.ExecuteNonQuery();
                                                     }
 
+                                                    string fileUploaded = "";
+                                                    string collegeIDfromJST = "";
+                                                    fileUploaded = e.File.FileName.Replace(",", "_").Replace(";", "_");
+
                                                     if (jstLooksGood)   // save JST
                                                     {
+                                                        string TranscriptCollegeName = veteran.TranscriptCollegeName;
+                                                        collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+
+
                                                         using (Stream streamJST = e.File.InputStream)
                                                         {
                                                             byte[] fileByes;
@@ -1395,10 +1412,24 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
+                                                        Logger.LogException(null,
+                                                                         $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                                                                         collegeIDfromJST,
+                                                                         3,
+                                                                         _MenuID,
+                                                                         Int32.Parse(Session["UserID"].ToString()),
+                                                                         null);
                                                     }
-
-
-
+                                                    else
+                                                    {
+                                                        Logger.LogException(null,
+                                                                          $"The file {fileUploaded} has been uploaded into the System but it was unsuccessfully saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                          collegeIDfromJST,
+                                                                          3,
+                                                                          _MenuID,
+                                                                         Int32.Parse(Session["UserID"].ToString()),
+                                                                          null);
+                                                    }
 
                                                     rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
 
@@ -1495,6 +1526,16 @@ namespace ems_app.modules.military
                                     rlvDocuments.DataBind();
                                 }
                             }
+
+                            string fileUploaded = e.File.FileName.Replace(",", "_").Replace(";", "_");
+
+                            Logger.LogException(null,
+                                                $"The file {fileUploaded} has been uploaded into the System successfully.",
+                                                "0",
+                                                3,
+                                                _MenuID,
+                                                Int32.Parse(Session["UserID"].ToString()),
+                                                null);
                         }
                     }
                     htypeDocto.Value = "";
@@ -1754,6 +1795,7 @@ namespace ems_app.modules.military
                 }
             }
         }
+
         protected void rgMilitaryCredits_ItemDataBound(object sender, GridItemEventArgs e)
         {
             try
@@ -1880,7 +1922,7 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -1936,7 +1978,7 @@ namespace ems_app.modules.military
                         if (divAceExhibit != null)
                             divAceExhibit.Style.Remove("Display");
                     }
-                    if (dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                    if (dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
                         if (dataBoundItem["DNA"].Text == "True")
                         {
@@ -2027,7 +2069,7 @@ namespace ems_app.modules.military
                         }
                     }
 
-                    if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
+                    if (dataBoundItem["DNA"].Text == "True" && !dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
                         List<string> itemsToShow = new List<string> {
                         "ACTION",
@@ -2038,6 +2080,63 @@ namespace ems_app.modules.military
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                     }
 
+                    // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
+                    List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int>;
+                    List<int> studentLearningModes = ViewState["VeteranLearningMode"] as List<int>;
+                    int exhibitID = 0;
+                    if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        int exhibitCplType = Int32.Parse(dataBoundItem["CPLType"].Text);
+                        int exhibitLearningMode = Int32.Parse(dataBoundItem["LearningMode"].Text);
+
+                        // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
+                        if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                        {
+                            HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                            if (divExhibitMismatch != null)
+                                divExhibitMismatch.Style.Add("Display", "none");
+                        }
+                        else 
+                        {
+                            // get exhibit level exhibit mismatch tool tip element
+                            RadToolTip exhibitLevelExhibitMismatchTooltip = (RadToolTip)dataBoundItem.FindControl("exhibitLevelExhibitMismatchTooltip");
+                            if (exhibitLevelExhibitMismatchTooltip != null)
+                            {
+                                // Construct the HTML content
+                                var exhibitLevelExhibitMismatchTooltipContent = new StringBuilder();
+                                // when student does not have exhibit's cpl type AND learning mode
+                                if (!studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    // convert exhibit cpl type (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, exhibitCplType.ToString());
+                                    // convert exhibit learning mode (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" and Learning Mode: ");
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, exhibitLearningMode.ToString());
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" are not selected for the student.");
+                                }
+                                // when student does not have exhibit's cpl type ONLY
+                                else if (!studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, "CPL Type", exhibitCplType.ToString());
+                                }
+                                // when student does not have exhibit's learning mode type ONLY
+                                else if (studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, "Learning Mode", exhibitLearningMode.ToString());
+                                }
+                                // Set the HTML content of the RadToolTip
+                                exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
+                            }
+                        }
+                    }
+                    // default area credit
+                    else
+                    {
+                        HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                        if (divExhibitMismatch != null)
+                            divExhibitMismatch.Style.Add("Display", "none");
+                    }
                 }
             }
             catch (Exception ex)
@@ -2045,6 +2144,93 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "Military Credits", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        // helper function for exhibit mismatch tooltips
+        private void appendExhibitInformation(StringBuilder tooltipContent, RadComboBox dropdown, string exhibitType, string exhibitTypeValue)
+        {
+            tooltipContent.Append(exhibitType + ": ");
+            convertExhibitTypeToText(tooltipContent, dropdown, exhibitTypeValue);
+            tooltipContent.Append(" is not selected for the student.");
+        }
+
+        private void convertExhibitTypeToText(StringBuilder tooltipContent, RadComboBox dropdown, string exhibitTypeValue)
+        {
+            var exhibitTypeText = dropdown.Items.FindItemByValue(exhibitTypeValue);
+            if (exhibitTypeText != null)
+            {
+                tooltipContent.Append("<b>" + exhibitTypeText.Text + "</b>");
+            }
+        }
+
+        protected void rgMilitaryCredits_OnPreRender(object sender, EventArgs e)
+        {
+            // get student's collection of CPL Types and Learning Modes
+            List<int> studentCplTypes = new List<int>(ViewState["VeteranCplTypes"] as List<int>);
+            List<int> studentLearningModes = new List<int>(ViewState["VeteranLearningMode"] as List<int>);
+            RadGrid rgMilitaryCredits = sender as RadGrid;
+            if (rgMilitaryCredits != null && rgMilitaryCredits.Items.Count > 0)
+            {
+                foreach (GridDataItem item in rgMilitaryCredits.Items)
+                {
+                    int exhibitID = 0;
+                    // exhibit exists 
+                    if (Int32.TryParse(item["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        int exhibitCplType = Int32.Parse(item["CPLType"].Text);
+                        int exhibitLearningMode = Int32.Parse(item["LearningMode"].Text);
+                        studentCplTypes.Remove(exhibitCplType);
+                        studentLearningModes.Remove(exhibitLearningMode);
+                    }
+                }
+            }
+            // show warning message to student of mismatch (shows student does not have exhibits for their CPL type(s)/Learning Mode(s)
+            if (studentCplTypes.Count > 0 || studentLearningModes.Count > 0)
+            {
+                divWarningExhibitMismatch.Style.Remove("display");
+                // Construct the HTML content
+                var studentLevelExhibitMismatchTooltipContent = new StringBuilder();
+                studentLevelExhibitMismatchTooltipContent.Append("The student has the following CPL Type(s) or Learning Mode(s) selected but no matching exhibits have been added:\r\n");
+
+                // for leftover cpl types
+                if (studentCplTypes.Count > 0)
+                {
+                    // gets string value of cpl type based of cpl type value
+                    List<string> cplTypeNames = new List<string>();
+                    foreach (int type in studentCplTypes)
+                    {
+                        var item = ddlCPLType.Items.FindItemByValue(type.ToString());
+                        if (item != null)
+                        {
+                            cplTypeNames.Add(item.Text);
+                        }
+                    }
+                    studentLevelExhibitMismatchTooltipContent.Append("<li>CPL Type(s): ");
+                    studentLevelExhibitMismatchTooltipContent.Append(string.Join(", ", cplTypeNames));
+                    studentLevelExhibitMismatchTooltipContent.Append("</li>");
+
+                }
+                // for leftover learning modes
+                if (studentLearningModes.Count > 0)
+                {
+                    // gets string value of learning mode based of learning mode value
+                    List<string> learningModeNames = new List<string>();
+                    foreach (int mode in studentLearningModes)
+                    {
+                        var item = rcbModelLearning.Items.FindItemByValue(mode.ToString());
+                        if (item != null)
+                        {
+                            learningModeNames.Add(item.Text);
+                        }
+                    }
+                    studentLevelExhibitMismatchTooltipContent.Append("<li>Learning Mode(s): ");
+                    studentLevelExhibitMismatchTooltipContent.Append(string.Join(", ", learningModeNames));
+                    studentLevelExhibitMismatchTooltipContent.Append("</li>");
+                }
+                // Set the HTML content of the RadToolTip
+                studentLevelExhibitMismatchTooltip.Text = studentLevelExhibitMismatchTooltipContent.ToString();
+            }
+        }
+
         protected void rgMilitaryCredits_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;

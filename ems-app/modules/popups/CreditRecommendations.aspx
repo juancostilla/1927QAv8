@@ -238,6 +238,15 @@
                                     </ToggleStates>
                                 </telerik:RadSwitch>
                             </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
+                                <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
+                                    <ToggleStates>
+                                        <ToggleStateOn Text="Yes" />
+                                        <ToggleStateOff Text="No" />
+                                    </ToggleStates>
+                                </telerik:RadSwitch>
+                            </div>
                         </div>
                         <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server"></telerik:RadLabel>
 
@@ -259,8 +268,7 @@
                                         <Columns>
                                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
-                                            </telerik:GridBoundColumn>
+                                           
                                             <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false">
@@ -273,6 +281,10 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
                                             <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="110px">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="AceTypeDesc" UniqueName="AceTypeDesc" Display="true" HeaderText="Source" HeaderStyle-Width="60px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
                                                 HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
@@ -438,8 +450,38 @@
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
         }
+
+
         
     </script>
+
+    
+<script type="text/javascript">
+    // Function to update tooltips for the expand/collapse icons
+    function updateExpandCollapseTooltips() {
+        
+        var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
+
+        
+        expandCollapseButtons.forEach(function (button) {
+            if (button.classList.contains('rgExpand')) {
+                button.title = "Associated Exhibits";  
+            } else if (button.classList.contains('rgCollapse')) {
+                button.title = "Associated Exhibits";  
+            }
+        });
+    }
+
+    // Execute the function after the grid has been created
+    function GridCreated(sender, args) {
+        updateExpandCollapseTooltips();
+    }
+
+    // Ensure tooltips are updated whenever the page or partial postback is loaded
+    Sys.Application.add_load(function () {
+        updateExpandCollapseTooltips();
+    });
+</script>
 </body>
 </html>
 

@@ -10,7 +10,6 @@
 namespace ems_app.modules.security
 {
 
-
     public partial class Users
     {
 
@@ -400,6 +399,15 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadCheckBox rchkActive;
+
+        /// <summary>
+        /// rchkEnable2FAForTesting control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkEnable2FAForTesting;
 
         /// <summary>
         /// rchkTwoFactorAuthentication control.

@@ -6,6 +6,10 @@ using QRCoder;
 using System.Drawing;
 using System.IO;
 using ems_app.Controllers;
+using System.Linq;
+using System.Net.PeerToPeer;
+using System.Web.UI;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
@@ -46,23 +50,25 @@ namespace ems_app.modules.users
         }
         protected void Page_Load(object sender, EventArgs e)
         {
-                if (!IsPostBack)
+            if (!IsPostBack)
+            {
+                if (Session["UserName"] != null)
                 {
-                    if (Session["UserName"] != null)
-                    {
-                        lblResult.Text = String.Empty;
-                        lblResult.Visible = false;
-                        AuthenticationTitle = Session["UserName"].ToString();
-                        string secretKey = GenerateSecretKey(); // Generate a new key for demonstration
-                        string qrCodeImageUrl = GenerateQrCode(Session["UserName"].ToString(), secretKey);
-                        imgQrCode.ImageUrl = qrCodeImageUrl;
-                        ViewState["SecretKey"] = secretKey;
-                        lblManualSetupCode.Text = secretKey;
-                        lblAccountName.Text = AuthenticationTitle;
-                    } else {
-                        Response.Redirect("~/modules/security/Login.aspx");
-                    }
+                    lblResult.Text = String.Empty;
+                    lblResult.Visible = false;
+                    AuthenticationTitle = Session["UserName"].ToString();
+                    string secretKey = GenerateSecretKey(); // Generate a new key for demonstration
+                    string qrCodeImageUrl = GenerateQrCode(Session["UserName"].ToString(), secretKey);
+                    imgQrCode.ImageUrl = qrCodeImageUrl;
+                    ViewState["SecretKey"] = secretKey;
+                    lblManualSetupCode.Text = secretKey;
+                    lblAccountName.Text = AuthenticationTitle;
                 }
+                else
+                {
+                    Response.Redirect("~/modules/security/Login.aspx");
+                }
+            }
         }
 
         private string GenerateSecretKey()
@@ -91,19 +97,26 @@ namespace ems_app.modules.users
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
-            string totpCode = txtTotp.Text;
+            string totpCode = rtbVerifictionCode.Text;
             string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
 
             if (ValidateTotp(totpCode, secretKey))
             {
                 //User Information
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
+                UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                if (userData != null)
                 {
-                    SessionManager.InitializeUserSession(p);
+                    Session["TempUserData"] = userData;
+                    SessionManager.InitializeUserSession(userData);
                 }
 
-
+                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(totpCode), DateTime.Now, 2);
+                Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
+                //GenerateBackupCodes(Session["UserName"].ToString());
+                if (Session["Regenerate"] != null)
+                {
+                    Response.Redirect("~/modules/security/Profile.aspx");
+                }
                 Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
@@ -120,6 +133,7 @@ namespace ems_app.modules.users
             {
                 lblResult.Visible = true;
                 lblResult.Text = "Invalid Code.";
+                ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
 
@@ -129,6 +143,18 @@ namespace ems_app.modules.users
             Totp totp = new Totp(secretBytes);
             return totp.VerifyTotp(totpCode, out long timeStepMatched, new VerificationWindow(2, 2));
         }
+
+        //private void GenerateBackupCodes(string username)
+        //{
+
+        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
+        //    string backupCodesString = string.Join(",", backupCodes);
+
+        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
+
+        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
+        //    lblBackupCodes.Visible = true;
+        //}
 
 
     }

@@ -856,19 +856,6 @@
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
-  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
-    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
-    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="CollegeAffiliationId" Type="System.Int32" DbType="Int" />
-    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
-    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
-    <Return Type="System.Int32" />
-  </Function>
   <Function Name="dbo.GetStages" Method="GetStages">
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetStagesResult">
@@ -1470,11 +1457,6 @@
     <Parameter Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" />
     <Return Type="System.String" />
   </Function>
-  <Function Name="dbo.ValidateAndUseBackupCode" Method="ValidateAndUseBackupCode">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="BackupCode" Type="System.String" DbType="NVarChar(10)" />
-    <Return Type="System.Boolean" />
-  </Function>
   <Function Name="dbo.InitiateAccountRecovery" Method="InitiateAccountRecovery">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
     <Return Type="System.String" />
@@ -1554,18 +1536,6 @@
       <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
     </ElementType>
   </Function>
-  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
-    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
-    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
-    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
-    <Return Type="System.Int32" />
-  </Function>
   <Function Name="dbo.GetUserDataByUserName" Method="GetUserDataByUserName">
     <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
     <Parameter Name="AppID" Parameter="appID" Type="System.Int32" DbType="Int" />
@@ -1625,6 +1595,31 @@
       <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="TwoFactorSecretKey" Type="System.String" DbType="NVarChar(100)" CanBeNull="true" />
+      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
     </ElementType>
+  </Function>
+  <Function Name="dbo.ValidateAndUseBackupCode" Method="ValidateAndUseBackupCode">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="BackupCode" Parameter="backupCode" Type="System.String" DbType="NVarChar(10)" />
+    <ElementType Name="ValidateAndUseBackupCodeResult">
+      <Column Name="IsValidCode" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
+    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
+    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="CollegeAffiliationId" Parameter="collegeAffiliationId" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
   </Function>
 </Database>

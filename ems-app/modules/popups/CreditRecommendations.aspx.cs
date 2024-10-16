@@ -459,6 +459,21 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void rsInclude_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rsInclude.Checked == true)
+            {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
+            }
+            else
+            {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
+            }
+
+            // Rebind the RadGrid to update the displayed exhibits
+            rgCreditRecommendations.Rebind();
+        }
+
         protected void rcbCourses_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;

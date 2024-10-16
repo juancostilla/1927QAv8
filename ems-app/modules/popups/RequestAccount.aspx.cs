@@ -36,8 +36,7 @@ namespace ems_app.modules.popups
 
                     int? collegeAffiliationId = string.IsNullOrEmpty(ddCollegeAffiliation.SelectedValue) ? (int?)null : int.Parse(ddCollegeAffiliation.SelectedValue);
 
-                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, collegeAffiliationId, false, "", 
-                        Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                    norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")), collegeAffiliationId);
                     lblUserMessage.Style.Add("color", "#2a6537");
                     lblUserMessage.Text = "Request sent successfully";
                     try
@@ -72,8 +71,8 @@ namespace ems_app.modules.popups
         }
 
         protected void chkEnableTextboxes(object sender, EventArgs e)
-        {            
-            bool isEnabled = chkFields.Checked;      
+        {
+            bool isEnabled = chkFields.Checked;
             rtFirstName.Enabled = isEnabled;
             rtLastName.Enabled = isEnabled;
             rtbEmail.Enabled = isEnabled;
@@ -83,7 +82,7 @@ namespace ems_app.modules.popups
             ddCollegeAffiliation.Enabled = isEnabled;
         }
 
-       
+
 
     }
 }
