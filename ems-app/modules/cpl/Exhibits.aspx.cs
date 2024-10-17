@@ -10,6 +10,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Net.PeerToPeer;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -667,7 +668,37 @@ namespace ems_app.modules.cpl
             {
                 if (AsyncUpload1.UploadedFiles.Count > 0)
                 {
-                    foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+
+                    List<UploadedFile> newFiles = new List<UploadedFile>();
+
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        conn.Open();
+                        foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+                        {
+                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM [CPLExhibitDocuments] WHERE FileName = @FileName and CPLExhibitID = @CPLExhibitID", conn);
+                            checkCmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                            checkCmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
+
+                            int fileCount = (int)checkCmd.ExecuteScalar();
+
+                            if (fileCount == 0)
+                            {
+                                newFiles.Add(uploadedFile);
+                            }
+                        }
+                        conn.Close();
+                    }
+
+                    if(newFiles.Count == 0)
+                    {
+                        rgCPLExhibitDocs.DataBind();
+                        RadWindowManager1.RadAlert("Some files had already been uploaded", 330, 180, "Upload document", null);
+                        return;
+                    }
+
+
+                    foreach (UploadedFile uploadedFile in newFiles)
                     {
                         using (Stream stream = uploadedFile.InputStream)
                         {
