@@ -35,13 +35,14 @@ namespace ems_app.Common.infrastructure
             int collegeID = 0;
             string collegeName = "";
 
-            var userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData != null)
-            {
-                userName = userData.UserName;
-                userEmail = userData.Email;
-                isTestCollege = userData.IsTestCollege;
-            }
+            // comment out until 2FA is implemented
+            //var userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            //if (userData != null)
+            //{
+            //    userName = userData.UserName;
+            //    userEmail = userData.Email;
+            //    isTestCollege = userData.IsTestCollege;
+            //}
 
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
@@ -98,21 +99,22 @@ namespace ems_app.Common.infrastructure
             return message;
         }
 
-        public static void Log2FAActivity(string userName, string activity, string details)
-        {
-            try
-            {
-                using (NORCODataContext db = new NORCODataContext())
-                {
-                    Controllers.User.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
-                }
-            }
-            catch (Exception ex)
-            {
-                // Handle any logging errors
-                LogException(ex, "Error logging 2FA activity", "2FA Activity Logging Error", 1, 0, 0, null);
-            }
-        }
+        // comment out until 2FA is implemented
+        //public static void Log2FAActivity(string userName, string activity, string details)
+        //{
+        //    try
+        //    {
+        //        using (NORCODataContext db = new NORCODataContext())
+        //        {
+        //            Controllers.User.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Handle any logging errors
+        //        LogException(ex, "Error logging 2FA activity", "2FA Activity Logging Error", 1, 0, 0, null);
+        //    }
+        //}
 
     }
 }
