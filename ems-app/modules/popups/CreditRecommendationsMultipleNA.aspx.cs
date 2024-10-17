@@ -78,7 +78,7 @@ namespace ems_app.modules.popups
                     dataBoundItem.Selected = true;
                 }
 
-                if (dataBoundItem["CourseType"].Text == "Defaul Area E Credit" && dataBoundItem["DNA"].Text == "True")
+                if (dataBoundItem["CourseType"].Text.Contains("Default Area") && dataBoundItem["DNA"].Text == "True")
                 {
 
                     HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
@@ -117,15 +117,15 @@ namespace ems_app.modules.popups
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text == "Default Area E Credit")
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text.Contains("Elective") || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
-                        if (divOther != null)
-                            divOther.Style.Add("Display", "none");
-                        if (divNull != null)
-                            divNull.Style.Add("Display", "none");
-                        if (divNA != null)
-                            divNA.Style.Add("Display", "none");
-                    }
+                            if (divOther != null)
+                                divOther.Style.Add("Display", "none");
+                            if (divNull != null)
+                                divNull.Style.Add("Display", "none");
+                            if (divNA != null)
+                                divNA.Style.Add("Display", "none");
+                        }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
