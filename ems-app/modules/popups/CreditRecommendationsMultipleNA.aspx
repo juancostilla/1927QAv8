@@ -81,6 +81,8 @@
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="CreditType" UniqueName="CourseType" Display="false" ReadOnly="true">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn DataField="DNA" UniqueName="DNA" HeaderStyle-Width="30px">
                                         <HeaderTemplate>
                                             <asp:CheckBox runat="server" ID="chkSelectAll" onclick="toggleSelectAll(this);" />
