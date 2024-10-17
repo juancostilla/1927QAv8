@@ -86,7 +86,7 @@
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom: 40px;">
-        <h1 style="padding-bottom: 10px;">CPL Summary Report</h1>
+        <h1 style="padding-bottom: 10px;">CPL Summary</h1>
 
     </div>
     <div id="section-to-print">
@@ -293,7 +293,7 @@
             <br />
             <br />
             <br />
-            <h2 class="section-header p-2 text-center">MAP Credits Not Applied</h2>
+            <h2 class="section-header p-2 text-center">Credit Recommendations Not Applied</h2>
             <p>Note: The credits below are currently not approved for transcription. If you believe that any of these CPL credits need to be applied, please contact the CPL Counselor at your institution: <telerik:RadLabel ID="rlCounselorEmail" runat="server" Text="" Font-Bold="true"></telerik:RadLabel></p>
             <br />
             <div class="d-flex justify-content-center">
