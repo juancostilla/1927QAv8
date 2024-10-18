@@ -143,7 +143,7 @@
     .RadInputDisabled a, .RadInputDisabled .riTextBox, .RadComboBox .rcbDisabled, .RadInput_Material .riDisabled, .RadInput_Disabled_Material, .RadComboBox .rcbEmptyMessage, .RadComboBox_Material .p-icon::before, .RadInput_Material .riEmpty, .RadInput_Empty_Material {
         color: #c1c1c1 !important;
     }
-    .RadGrid_Material .rgEditForm {
+    .RadGrid .rgEditPopup {
             position: fixed !important;
             top: 50% !important;
             left: 50% !important;
@@ -176,9 +176,9 @@
                                 <telerik:RadTextBox ID="rtbSlug" runat="server" Width="100%" EmptyMessageStyle-ForeColor="LightGray">
                                     <ClientEvents OnKeyPress="OnKeyPress" />
                                 </telerik:RadTextBox>
-                                <div class="mt-3 pl-4">
-                                    <asp:HyperLink ID="hlCustomUrl" CssClass="alert alert-light" runat="server" Target="_blank"></asp:HyperLink>
-                                </div>
+                            </div>
+                            <div class="col-12">
+                                URL : <asp:HyperLink ID="hlCustomUrl" CssClass="alert alert-light" runat="server" Target="_blank"></asp:HyperLink>
                             </div>
                             <div class="col-4 d-flex align-items-center">Hide Logo</div>
                             <div class="col-8">
@@ -334,9 +334,11 @@
                             <div class="col-8">
                                 <telerik:RadTextBox ID="rtbEmail" runat="server" Width="100%"></telerik:RadTextBox>
                             </div>
-                            <div class="col-4">Phone Number</div>
-                            <div class="col-8">
-                                <telerik:RadTextBox ID="rtbPhoneNumber" runat="server" Width="100%"></telerik:RadTextBox>
+                            <div style="display:none;">
+                                <div class="col-4">Phone Number</div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbPhoneNumber" runat="server" Width="100%"></telerik:RadTextBox>
+                                </div>
                             </div>
                             <div class="col-4">Website</div>
                             <div class="col-8">
