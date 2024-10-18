@@ -242,17 +242,31 @@
                             <div class="col-12 mt-3">
                             </div>
                             <div class="col-4 d-flex align-items-center">
-                                Background Color
+                                Primary Background Color
                             </div>
                             <div class="col-8">
                                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
                                 </telerik:RadColorPicker>
                             </div>
                             <div class="col-4 d-flex align-items-center">
-                                Font Color
+                                Primary Font Color
                             </div>
                             <div class="col-8">
                                 <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Secondary Background Color
+                            </div>
+                            <div class="col-8">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
+                                </telerik:RadColorPicker>
+                            </div>
+                            <div class="col-4">
+                                Secondary Font Color
+                            </div>
+                            <div class="col-8">
+                                <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
                                 </telerik:RadColorPicker>
                             </div>
                             <div style="display: none;">
@@ -268,20 +282,6 @@
                                 </div>
                                 <div class="col-2">
                                     <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpCompHoverBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
-                                    </telerik:RadColorPicker>
-                                </div>
-                                <div class="col-4">
-                                    Panel Background Color
-                                </div>
-                                <div class="col-2">
-                                    <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
-                                    </telerik:RadColorPicker>
-                                </div>
-                                <div class="col-4">
-                                    Panel Font Color
-                                </div>
-                                <div class="col-2">
-                                    <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpPanelFontColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
                                     </telerik:RadColorPicker>
                                 </div>
                                 <div class="col-4 d-flex align-items-center">

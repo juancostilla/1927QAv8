@@ -159,24 +159,6 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadColorPicker rcpCompFontColor;
 
         /// <summary>
-        /// rcpCompHoverFontColor control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadColorPicker rcpCompHoverFontColor;
-
-        /// <summary>
-        /// rcpCompHoverBackgroundColor control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadColorPicker rcpCompHoverBackgroundColor;
-
-        /// <summary>
         /// rcpPanelBackgroundColor control.
         /// </summary>
         /// <remarks>
@@ -193,6 +175,24 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadColorPicker rcpPanelFontColor;
+
+        /// <summary>
+        /// rcpCompHoverFontColor control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadColorPicker rcpCompHoverFontColor;
+
+        /// <summary>
+        /// rcpCompHoverBackgroundColor control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadColorPicker rcpCompHoverBackgroundColor;
 
         /// <summary>
         /// rcpTableHeaderBackgroundColor control.
