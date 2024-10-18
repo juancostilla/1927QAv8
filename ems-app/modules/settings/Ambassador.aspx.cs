@@ -1428,10 +1428,10 @@ namespace ems_app.modules.settings
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
-            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string transcript_code = null;
+            string link = null;
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
             string query = $"Update DefaultAreaEGlobalCredit SET Area='{area}', Title='{title}', AreaCreditTypeID={area_credit}, Outline_id={outline_id}, Min_Unit_id = {min_unit}, Max_Unit_id = {max_unit}, TranscriptCode = '{transcript_code}', Link = '{link}', Notes = '{notes}', CPLUnitLimit = {cpl_units}, WaiveAreaERequirement = '{waive_area}' Where ID={ID}";
 
@@ -1447,10 +1447,10 @@ namespace ems_app.modules.settings
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
-            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string transcript_code = null;
+            string link = null;
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
             string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
 
