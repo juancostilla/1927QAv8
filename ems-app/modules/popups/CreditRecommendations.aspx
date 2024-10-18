@@ -229,7 +229,7 @@
                             <div class="col-7">
                                 <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
                             </div>
-                            <div class="col-5 d-flex justify-content-end">
+                            <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over "></telerik:RadLabel>
                                 <telerik:RadSwitch ID="rsExclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsExclude_CheckedChanged">
                                     <ToggleStates>
@@ -250,7 +250,7 @@
                         </div>
                         <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server"></telerik:RadLabel>
 
-                        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="false">
+                        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
@@ -345,7 +345,7 @@
                                 <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
                                 <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
                                 <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
-                                <asp:QueryStringParameter Name="Source" QueryStringField="ExhibitSourceID" Type="Int32" ConvertEmptyStringToNull="true" />
+                                <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
