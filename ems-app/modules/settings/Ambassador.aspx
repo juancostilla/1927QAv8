@@ -249,7 +249,25 @@
                                 </div>
                             </div>
 
-
+                            
+                            <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>CPL Coordinator</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbCPLCoordinator" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <asp:Label runat="server" ID="iconCPLCoordinator" Text="<i class='fa fa-question-circle'></i>" />
+                                    <telerik:RadToolTip ManualClose="true" ID="RadToolTip4" TargetControlID="iconCPLCoordinator" runat="server" Text="A staff member who manages the Credit for Prior Learning (CPL) process, helping students earn college credit for skills and knowledge gained outside traditional classrooms through work experience, military training, or industry certifications." Width="500px"></telerik:RadToolTip>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>CPL Coordinator Email</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbCPLCoordinatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                </div>
+                            </div>
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
