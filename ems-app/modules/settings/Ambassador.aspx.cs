@@ -92,6 +92,8 @@ namespace ems_app.modules.settings
                         rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
                         rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
                         rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                        rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+                        rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
                         rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
                         rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                         rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
@@ -452,7 +454,12 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
                 case "rtbCPLCouncelorContactEmail":
                     return "CPL_COUNCELOR_CONTACT_EMAIL";
                     break;
-
+                case "rtbCPLCoordinator":
+                    return "CPL_COORDINATOR";
+                    break;
+                case "rtbCPLCoordinatorEmail":
+                    return "CPL_COORDINATOR_EMAIL";
+                    break;
                 case "rtbAcademicSenatePresident":
                     return "ACADEMIC_SENATE_PRESIDENT";
                     break;
@@ -507,6 +514,8 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
             cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
             cmd.Parameters.AddWithValue("CPLCounselorContact", rtbCPLCouncelorContact.Text);
             cmd.Parameters.AddWithValue("CPLCounselorContactEmail", rtbCPLCouncelorContactEmail.Text);
+            cmd.Parameters.AddWithValue("CPLCoordinator", rtbCPLCoordinator.Text);
+            cmd.Parameters.AddWithValue("CPLCoordinatorEmail", rtbCPLCoordinatorEmail.Text);
             cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
             cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
             cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
