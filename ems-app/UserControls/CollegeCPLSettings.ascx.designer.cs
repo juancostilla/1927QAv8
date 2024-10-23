@@ -33,15 +33,6 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadTextBox rtbSlug;
 
         /// <summary>
-        /// rtbEmail control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbEmail;
-
-        /// <summary>
         /// rtbPhoneNumber control.
         /// </summary>
         /// <remarks>
@@ -49,24 +40,6 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbPhoneNumber;
-
-        /// <summary>
-        /// rtbWebsite control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadAsyncUpload RadUpload;
-
-        /// <summary>
-        /// rtbSlug control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbSlug;
 
         /// <summary>
         /// hlCustomUrl control.
@@ -265,15 +238,6 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbEmail;
-
-        /// <summary>
-        /// rtbPhoneNumber control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbPhoneNumber;
 
         /// <summary>
         /// rtbWebsite control.
