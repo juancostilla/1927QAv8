@@ -2057,27 +2057,16 @@ namespace ems_app.modules.military
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
             // If there are no sort expressions, set LastName as the default sort column
-            if (rgStudents.MasterTableView.SortExpressions.Count == 0)
+            foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
             {
-                // Set default sorting to LastName if no sorting is applied
-                 var defaultSort = new RadGridFilterAndSortSqlBuilder.RadGridSort()
-                 {
-                     ColumnName = "LastName",                     
-                     SortDirection = "ASC"
-                 };
-                 defaultSort.ColumnPrefix = GetFilterSortColumnPrefix(defaultSort.ColumnName);
-                 filterAndSortBuilder.AddSort(defaultSort);
-            }
-            else
-            {
-                // Process current sort expressions
-                foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
+                var sort = new RadGridFilterAndSortSqlBuilder.RadGridSort()
                 {
-                    var sort = new RadGridFilterAndSortSqlBuilder.RadGridSort()
-                    {
-                        ColumnName = sortExpression.FieldName,
-                        SortDirection = sortExpression.SortOrderAsString()
-                    };
+                    ColumnName = sortExpression.FieldName,
+                    SortDirection = sortExpression.SortOrderAsString()
+                };
+                // if the sort direction is empty, it means the column should not be sorted on, so don't add it to the sort builder.
+                if (!string.IsNullOrEmpty(sort.SortDirection))
+                {
                     sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
                     filterAndSortBuilder.AddSort(sort);
                 }
