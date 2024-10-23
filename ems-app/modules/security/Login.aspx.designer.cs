@@ -213,15 +213,6 @@ namespace ems_app.modules.users
         protected global::System.Web.UI.WebControls.LinkButton btnCancel;
 
         /// <summary>
-        /// divNewUser control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divNewUser;
-
-        /// <summary>
         /// sqlColleges control.
         /// </summary>
         /// <remarks>
