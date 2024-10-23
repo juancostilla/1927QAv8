@@ -110,7 +110,7 @@ namespace ems_app.modules.users
                     SessionManager.InitializeUserSession(userData);
                 }
 
-                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(totpCode), DateTime.Now, 2);
+                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt(secretKey, TwoFactorAuthentication.EncryptionKey), DateTime.Now, 2);
                 Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
                 //GenerateBackupCodes(Session["UserName"].ToString());
                 if (Session["Regenerate"] != null)
