@@ -2053,7 +2053,7 @@ namespace ems_app.modules.military
         {
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
-
+            bool deleteDefaultFilter = false;
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
             // If there are no sort expressions, set LastName as the default sort column
@@ -2070,7 +2070,18 @@ namespace ems_app.modules.military
                     sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
                     filterAndSortBuilder.AddSort(sort);
                 }
+                else
+                    deleteDefaultFilter = true;                   
             }
+
+            if(deleteDefaultFilter)
+            {
+                if (rgStudents.MasterTableView.SortExpressions.Count > 0)
+                {
+                    rgStudents.MasterTableView.SortExpressions.Clear();
+                }
+            }
+
             string sqlSort = filterAndSortBuilder.BuildSort();
 
             // for calculated columns returned by fn_GetEligibleCredits, if the user wants to filter or sort on these, we need to return the entire resultset.
@@ -2096,7 +2107,7 @@ namespace ems_app.modules.military
                 pageSize = rgStudents.PageSize;
                 rgStudents.AllowCustomPaging = true;
                 // clear filter expression to prevent telerik from managing the filtering
-                rgStudents.MasterTableView.FilterExpression = "";
+                rgStudents.MasterTableView.FilterExpression = "";           
             }
 
             // configure the parameters to be passed into the stored procedure
