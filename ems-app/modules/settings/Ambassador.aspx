@@ -232,7 +232,7 @@
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact</label>
+                                    <label>CPL Counselor Contact</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
@@ -242,7 +242,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact Email</label>
+                                    <label>CPL Counselor Contact Email</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
