@@ -120,7 +120,7 @@ namespace ems_app.modules.security
                 {
                     pnlUserSubjects.Visible = true;
                 }
-                rbUpdate.Visible = true;
+                rbUpdate.Visible = true;                
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
@@ -131,7 +131,9 @@ namespace ems_app.modules.security
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
 
-                rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                bool superUser = (bool)Session["SuperUser"] == true ? false : true;
+                rbResetPassword.Visible = superUser;
+                rbResend.Visible = superUser;
                 rtPassword.Enabled = (bool)Session["SuperUser"];
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
@@ -142,6 +144,22 @@ namespace ems_app.modules.security
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
             updateUserData();
+        }
+
+        protected void rbResend_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                updateUserData();
+                sendCredentialsEmail("Resend credentials");
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Message: Password Email Sent Successfully";
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: " + ex.Message;
+            }
         }
 
         private void updateUserData()
@@ -285,6 +303,7 @@ namespace ems_app.modules.security
             rcbRoles.DataBind();
             rcbRoles.Focus();
             rbUpdate.Visible = false;
+            rbResend.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
