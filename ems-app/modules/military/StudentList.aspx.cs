@@ -2053,10 +2053,9 @@ namespace ems_app.modules.military
         {
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
-            bool deleteDefaultFilter = true;
+            bool deleteRadgridSort = true;
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
-            // If there are no sort expressions, set LastName as the default sort column
             foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
             {
                 var sort = new RadGridFilterAndSortSqlBuilder.RadGridSort()
@@ -2069,11 +2068,12 @@ namespace ems_app.modules.military
                 {
                     sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
                     filterAndSortBuilder.AddSort(sort);
-                    deleteDefaultFilter = false;
+                    deleteRadgridSort = false;
                 }
             }
 
-            if (deleteDefaultFilter)
+            // if there is no sort in the UI, radgrid may still have a sort expression listed.  Clear sort expressions so default sort expression in SP will apply.
+            if (deleteRadgridSort)
             {
                 if (rgStudents.MasterTableView.SortExpressions.Count > 0)
                 {
