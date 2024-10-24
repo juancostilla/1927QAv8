@@ -96,8 +96,8 @@ namespace ems_app.UserControls
                             HeaderFontColor = reader["HeaderFontColor"] as string ?? config.HeaderFontColor,
                             CompBackgroundColor = reader["CompBackgroundColor"] as string ?? config.CompBackgroundColor,
                             CompFontColor = reader["CompFontColor"] as string ?? config.CompFontColor,
-                            PanelBackgroundColor = reader["PanelBackgroundColor"] as string,
-                            PanelFontColor = reader["PanelFontColor"] as string,
+                            PanelBackgroundColor = reader["PanelBackgroundColor"] as string ?? config.PanelBackgroundColor,
+                            PanelFontColor = reader["PanelFontColor"] as string ?? config.PanelFontColor,
                             CompHoverFontColor = reader["CompHoverFontColor"] as string,
                             TableRowFontColor = reader["TableRowFontColor"] as string ?? config.TableRowFontColor,
                             TableRowBackgroundColor = reader["TableRowBackgroundColor"] as string ?? config.TableRowBackgroundColor,
@@ -193,6 +193,8 @@ namespace ems_app.UserControls
             rcpCompFontColor.SelectedColor = ParseColor(config.CompFontColor);
             rcpCompHoverFontColor.SelectedColor = ParseColor(config.CompHoverFontColor);
             rcpCompHoverBackgroundColor.SelectedColor = ParseColor(config.CompHoverBackgroundColor);
+            rcpPanelBackgroundColor.SelectedColor = ParseColor(config.PanelBackgroundColor);
+            rcpPanelFontColor.SelectedColor = ParseColor(config.PanelFontColor);
             inlineFramePreview.Attributes["src"] = $"{ConfigurationManager.AppSettings["CPLLandingPageURL"]}/not-found";
             if (!string.IsNullOrEmpty(config.Slug))
             {
