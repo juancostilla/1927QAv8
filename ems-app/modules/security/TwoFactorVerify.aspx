@@ -37,7 +37,7 @@
                     <div class="card-body">
                         <p class="text-center mb-4">Enter your two factor authenticator code</p>
                         <div class="mb-3">
-                            <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" TextMode="Password" AutoCompleteType="Disabled" MaxLength="6" Font-Size="Large" CssClass="form-control text-center" Width="100%" placeholder="Enter code"></telerik:RadTextBox>
+                            <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" AutoCompleteType="Disabled" MaxLength="6" Font-Size="Large" CssClass="form-control text-center" Width="100%" placeholder="Enter code"></telerik:RadTextBox>
                         </div>
                         <div class="text-center mt-3 mb-3">
                             <a href="#" onclick="openRecoveryWindow(); return false;">Lost your authenticator device?</a>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Web.Security;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ems_app.Common.infrastructure;
@@ -31,8 +32,8 @@ namespace ems_app.modules.users
                 var userData = Session["TempUserData"] as UserData;
                 if (userData != null)
                 {
-                    string secretKey = GlobalUtil.Decrypt2FAKey(userData.TwoFactorSecretKey);
-                    if (rtbVerifictionCode.Text == secretKey)
+                    string secretKey = GlobalUtil.Decrypt(userData.TwoFactorSecretKey, TwoFactorAuthentication.EncryptionKey);
+                    if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
                     {
                         CompleteLogin(userData);
                     }
@@ -110,7 +111,7 @@ namespace ems_app.modules.users
                     lblResult.Text = "Email not found in database.";
                     return false;
                 }
-                var decryptedAuthenticationCode = GlobalUtil.Decrypt2FAKey(authenticationCode);
+                var decryptedAuthenticationCode = GlobalUtil.Decrypt(authenticationCode, TwoFactorAuthentication.EncryptionKey);
                 var _subject = "Recover your Authentication Code";
                 var _body = $"Dear {userFullName},</br><p>Your authentication code is {decryptedAuthenticationCode}</p>" ;
                 var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");

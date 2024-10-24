@@ -1,11 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Web.UI;
 using System.Web.Security;
 using ems_app.Common.infrastructure;
-using Google.Authenticator;
 using ems_app.Controllers;
-using System.Linq;
+using System.Web.UI;
 using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
@@ -14,7 +11,7 @@ namespace ems_app.modules.users
     {
 
         NORCODataContext norco_db = new NORCODataContext();
-        String AuthenticationCode
+        protected string AuthenticationCode
         {
             get
             {
@@ -28,58 +25,58 @@ namespace ems_app.modules.users
             }
         }
 
-        String AuthenticationTitle
+        protected string AuthenticationTitle
         {
             get;
             set;
         }
+        
 
-
-        String AuthenticationBarCodeImage
+        protected string AuthenticatorApp
         {
-            get;
-            set;
-        }
-
-        String AuthenticationManualCode
-        {
-            get;
-            set;
-        }
-        protected void Page_Load(object sender, EventArgs e)
-        {
-            if (!Page.IsPostBack)
+            get
             {
-                if (!IsPostBack)
+                switch (Request.QueryString["app"])
                 {
-                    if (Session["UserName"] != null)
-                    {
-                        lblResult.Text = String.Empty;
-                        lblResult.Visible = false;
-                        AuthenticationTitle = Session["UserName"].ToString();
-                        GenerateTwoFactorAuthentication();
-                        imgQrCode.ImageUrl = AuthenticationBarCodeImage;
-                        lblManualSetupCode.Text = AuthenticationManualCode;
-                        lblAccountName.Text = AuthenticationTitle;
-                    }
-                    else
-                    {
-                        Response.Redirect("~/modules/security/Login.aspx");
-                    }
+                    case "1":
+                        return "Google Authenticator";
+                    case "2":
+                        return "Microsoft Authenticator";
+                    default:
+                        return "your preferred Authenticator App";
                 }
-
             }
         }
-        public Boolean ValidateTwoFactorPIN(String pin)
+
+        protected void Page_Load(object sender, EventArgs e)
         {
-            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
-            return tfa.ValidateTwoFactorPIN(AuthenticationCode, pin);
+            if (!IsPostBack)
+            {
+                if (Session["UserName"] != null)
+                {
+                    lblResult.Text = String.Empty;
+                    lblResult.Visible = false;
+                    AuthenticationTitle = Session["UserName"].ToString();
+                    string secretKey = TwoFactorAuthentication.GenerateSecretKey(); // Generate a new key for demonstration
+                    string qrCodeImageUrl = TwoFactorAuthentication.GenerateQrCode(AuthenticationTitle, secretKey);
+                    imgQrCode.ImageUrl = qrCodeImageUrl;
+                    ViewState["SecretKey"] = secretKey;
+                    lblManualSetupCode.Text = secretKey;
+                    lblAccountName.Text = AuthenticationTitle;
+                }
+                else
+                {
+                    Response.Redirect("~/modules/security/Login.aspx");
+                }
+            }
         }
-        protected void btnValidate_Click(object sender, EventArgs e)
+
+        protected void rbVerify_Click(object sender, EventArgs e)
         {
-            String pin = rtbVerifictionCode.Text.Trim();
-            Boolean status = ValidateTwoFactorPIN(pin);
-            if (status)
+            string totpCode = rtbVerifictionCode.Text;
+            string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
+
+            if (TwoFactorAuthentication.ValidateTotp(totpCode, secretKey))
             {
                 //User Information
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
@@ -89,7 +86,7 @@ namespace ems_app.modules.users
                     SessionManager.InitializeUserSession(userData);
                 }
 
-                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt2FAKey(pin), DateTime.Now, 1);
+                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt(secretKey, TwoFactorAuthentication.EncryptionKey), DateTime.Now, 2);
                 Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
                 //GenerateBackupCodes(Session["UserName"].ToString());
                 if (Session["Regenerate"] != null)
@@ -115,26 +112,10 @@ namespace ems_app.modules.users
                 ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
-        public Boolean GenerateTwoFactorAuthentication()
-        {
-            Guid guid = Guid.NewGuid();
-            String uniqueUserKey = Convert.ToString(guid).Replace("-", "").Substring(0, 10);
-            AuthenticationCode = uniqueUserKey;
-
-            Dictionary<String, String> result = new Dictionary<String, String>();
-            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
-            var setupInfo = tfa.GenerateSetupCode("MAP", AuthenticationTitle, AuthenticationCode, false, 10);
-            if (setupInfo != null)
-            {
-                AuthenticationBarCodeImage = setupInfo.QrCodeSetupImageUrl;
-                AuthenticationManualCode = setupInfo.ManualEntryKey;
-                return true;
-            }
-            return false;
-        }
 
         //private void GenerateBackupCodes(string username)
         //{
+
         //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
         //    string backupCodesString = string.Join(",", backupCodes);
 

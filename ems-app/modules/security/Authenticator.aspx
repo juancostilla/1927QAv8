@@ -26,53 +26,55 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
-            <div class="container">
-                <div class="card auth-card">
-                    <div class="card-header">
-                        <i class="fas fa-shield-alt auth-icon"></i>
-                        <h2 class="mb-0">Two-Factor Authentication Setup</h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h4>Step 1: Install Google Authenticator</h4>
-                                <p>Download and install Google Authenticator on your IPhone/IPad/Android device if not already installed.</p>
+            <telerik:RadCodeBlock ID="rcbPageContent" runat="server">
+                <div class="container">
+                    <div class="card auth-card">
+                        <div class="card-header">
+                            <i class="fas fa-shield-alt auth-icon"></i>
+                            <h2 class="mb-0">Two-Factor Authentication Setup</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4>Step 1: Install <%: AuthenticatorApp %></h4>
+                                    <p>Download and install <%: AuthenticatorApp %> on your IPhone/IPad/Android device if not already installed.</p>
 
-                                <h4 class="mt-4">Step 2: Link your device to your account</h4>
-                                <p>You have two options to link your device:</p>
-                                <ol>
-                                    <li><strong>Using QR Code:</strong> Select "Scan a barcode" in the app and scan the QR code on the right.</li>
-                                    <li><strong>Using Secret Key:</strong> Select "Enter provided key" in the app and enter the following details:</li>
-                                </ol>
-                                <div class="mb-3">
-                                    <strong>Account Name:</strong>
-                                    <asp:Label runat="server" ID="lblAccountName"></asp:Label>
-                                </div>
-                                <div class="mb-3">
-                                    <strong>Secret Key:</strong>
-                                    <asp:Label runat="server" ID="lblManualSetupCode"></asp:Label>
-                                </div>
-
-                                <h4 class="mt-4">Step 3: Verify Setup</h4>
-                                <div class="mb-3">
+                                    <h4 class="mt-4">Step 2: Link your device to your account</h4>
+                                    <p>You have two options to link your device:</p>
+                                    <ol>
+                                        <li><strong>Using QR Code:</strong> Select "Scan a barcode" in the app and scan the QR code on the right.</li>
+                                        <li><strong>Using Secret Key:</strong> Select "Enter provided key" in the app and enter the following details:</li>
+                                    </ol>
                                     <div class="mb-3">
-                                        <label for="txtTotp" class="form-label">Authenticator Code:</label>
-                                        <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" TextMode="Password" AutoCompleteType="Disabled" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
+                                        <strong>Account Name:</strong>
+                                        <asp:Label runat="server" ID="lblAccountName"></asp:Label>
                                     </div>
-                                    <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
-                                    <telerik:RadButton ID="rbVerify" runat="server" Text="Validate" OnClick="btnValidate_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>
-                                    <asp:Label ID="lblResult" runat="server" CssClass="alert alert-success mt-3 d-block" Visible="false" ClientIDMode="Static"></asp:Label>
+                                    <div class="mb-3">
+                                        <strong>Secret Key:</strong>
+                                        <asp:Label runat="server" ID="lblManualSetupCode"></asp:Label>
+                                    </div>
+
+                                    <h4 class="mt-4">Step 3: Verify Setup</h4>
+                                    <div class="mb-3">
+                                        <div class="mb-3">
+                                            <label for="txtTotp" class="form-label">Authenticator Code:</label>
+                                            <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" AutoCompleteType="Disabled" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
+                                        </div>
+                                        <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
+                                        <telerik:RadButton ID="rbVerify" runat="server" Text="Validate" OnClick="rbVerify_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>
+                                        <asp:Label ID="lblResult" runat="server" CssClass="alert alert-success mt-3 d-block" Visible="false" ClientIDMode="Static"></asp:Label>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="qr-code-container">
-                                    <asp:Image ID="imgQrCode" runat="server" CssClass="img-fluid" />
+                                <div class="col-md-6">
+                                    <div class="qr-code-container">
+                                        <asp:Image ID="imgQrCode" runat="server" CssClass="img-fluid" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </telerik:RadCodeBlock>
         </telerik:RadAjaxPanel>
     </form>
     <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>

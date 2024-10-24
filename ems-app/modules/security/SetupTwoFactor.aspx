@@ -46,6 +46,7 @@
                                 <Items>
                                     <telerik:ButtonListItem Text="Google Authenticator" Value="1" />
                                     <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
+                                    <telerik:ButtonListItem Text="Other Authenticator App" Value="3" />
                                 </Items>
                             </telerik:RadRadioButtonList>
                         </div>

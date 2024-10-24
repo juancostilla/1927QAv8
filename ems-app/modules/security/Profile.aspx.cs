@@ -1,14 +1,9 @@
 ﻿using ems_app.Common.infrastructure;
-using Google.Authenticator;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
-using System.Web;
-using System.Web.UI;
 using System.Web.UI.WebControls;
 using static ems_app.Controllers.User;
-
 
 namespace ems_app.modules.security
 {
@@ -51,7 +46,7 @@ namespace ems_app.modules.security
                     }
                     if (p.TwoFactorSecretKey != "")
                     {
-                        rlAuthenticationCode.Text = GlobalUtil.Decrypt2FAKey(p.TwoFactorSecretKey);
+                        rlAuthenticationCode.Text = GlobalUtil.Decrypt(p.TwoFactorSecretKey, TwoFactorAuthentication.EncryptionKey);
                     }
                      
                     // Show/Hide 2FA Management Section
@@ -187,7 +182,7 @@ namespace ems_app.modules.security
             {
                 backupCodes = result.BackupCodes;
             }
-            string backupCodesString = string.Join(",", GlobalUtil.Decrypt2FAKey(backupCodes));
+            string backupCodesString = string.Join(",", GlobalUtil.Decrypt(backupCodes, TwoFactorAuthentication.EncryptionKey));
             lblBackupCodes.Text = string.Join("<br />", backupCodesString);
             lblBackupCodes.Visible = true;
         }

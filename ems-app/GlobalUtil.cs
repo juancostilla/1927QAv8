@@ -917,57 +917,20 @@ namespace ems_app
             }
             return exists;
         }
+
         public static string Encrypt(string clearText)
         {
-            string EncryptionKey = "ITKV2SPPII99212";
+            string defaultEncryptionKey = "ITKV2SPPII99212";
+            return Encrypt(clearText, defaultEncryptionKey);
+        }
+
+        public static string Encrypt(string clearText, string encryptionKey)
+        {
+            if (string.IsNullOrEmpty(clearText))
+                return clearText;
+
             byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    clearText = Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return clearText;
-        }
-
-        public static string Decrypt(string cipherText)
-        {
-            string EncryptionKey = "ITKV2SPPII99212";
-            byte[] cipherBytes = Convert.FromBase64String(cipherText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateDecryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(cipherBytes, 0, cipherBytes.Length);
-                        cs.Close();
-                    }
-                    cipherText = Encoding.Unicode.GetString(ms.ToArray());
-                }
-            }
-            return cipherText;
-        }
-
-        public static string Encrypt2FAKey(string plainText)
-        {
-            if (string.IsNullOrEmpty(plainText))
-                return plainText;
-
-            string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
-            byte[] clearBytes = Encoding.Unicode.GetBytes(plainText);
+            string encodedCipherText;
             using (Aes encryptor = Aes.Create())
             {
                 Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(encryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
@@ -980,28 +943,34 @@ namespace ems_app
                         cs.Write(clearBytes, 0, clearBytes.Length);
                         cs.Close();
                     }
-                    plainText = Convert.ToBase64String(ms.ToArray());
+                    encodedCipherText = Convert.ToBase64String(ms.ToArray());
                 }
             }
-            return plainText;
+            return encodedCipherText;
         }
 
-        public static string Decrypt2FAKey(string cipherText)
+        public static string Decrypt(string cipherText)
+        {
+            string defaultEncryptionKey = "ITKV2SPPII99212";
+            return Decrypt(cipherText, defaultEncryptionKey);
+        }
+
+        public static string Decrypt(string cipherText, string encryptionKey)
         {
             if (string.IsNullOrEmpty(cipherText))
             {
-                Logger.LogException(null, "Decrypt2FAKey received empty cipherText", "", 2, 0, 0, null);
+                Logger.LogException(null, "Decrypt: cipherText not provided", "", 2, 0, 0, null);
                 return null;
             }
 
-            string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
             if (string.IsNullOrEmpty(encryptionKey))
             {
-                Logger.LogException(null, "2FAEncryptionKey is missing in AppSettings", "", 2, 0, 0, null);
+                Logger.LogException(null, "Decrypt: encryptionKey key not provided", "", 2, 0, 0, null);
                 return null;
             }
 
-            cipherText = cipherText.Replace(" ", "+");
+            // why is this necessary?
+            //cipherText = cipherText.Replace(" ", "+");
             byte[] cipherBytes;
 
             try
@@ -1010,7 +979,7 @@ namespace ems_app
             }
             catch (FormatException ex)
             {
-                Logger.LogException(ex, "Invalid Base64 string in Decrypt2FAKey", cipherText, 2, 0, 0, null);
+                Logger.LogException(ex, "Decrypt: Invalid Base64 string", cipherText, 2, 0, 0, null);
                 return null;
             }
 
@@ -1036,15 +1005,100 @@ namespace ems_app
             }
             catch (CryptographicException ex)
             {
-                Logger.LogException(ex, "Decryption failed in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
+                Logger.LogException(ex, "Decryption failed", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
                 return null;
             }
             catch (Exception ex)
             {
-                Logger.LogException(ex, "Unexpected error in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
+                Logger.LogException(ex, "Unexpected error in Decrypt", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
                 return null;
             }
         }
+
+        //public static string Encrypt2FAKey(string plainText)
+        //{
+        //    if (string.IsNullOrEmpty(plainText))
+        //        return plainText;
+
+        //    string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
+        //    byte[] clearBytes = Encoding.Unicode.GetBytes(plainText);
+        //    using (Aes encryptor = Aes.Create())
+        //    {
+        //        Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(encryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
+        //        encryptor.Key = pdb.GetBytes(32);
+        //        encryptor.IV = pdb.GetBytes(16);
+        //        using (MemoryStream ms = new MemoryStream())
+        //        {
+        //            using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
+        //            {
+        //                cs.Write(clearBytes, 0, clearBytes.Length);
+        //                cs.Close();
+        //            }
+        //            plainText = Convert.ToBase64String(ms.ToArray());
+        //        }
+        //    }
+        //    return plainText;
+        //}
+
+        //public static string Decrypt2FAKey(string cipherText)
+        //{
+        //    if (string.IsNullOrEmpty(cipherText))
+        //    {
+        //        Logger.LogException(null, "Decrypt2FAKey received empty cipherText", "", 2, 0, 0, null);
+        //        return null;
+        //    }
+
+        //    string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
+        //    if (string.IsNullOrEmpty(encryptionKey))
+        //    {
+        //        Logger.LogException(null, "2FAEncryptionKey is missing in AppSettings", "", 2, 0, 0, null);
+        //        return null;
+        //    }
+
+        //    cipherText = cipherText.Replace(" ", "+");
+        //    byte[] cipherBytes;
+
+        //    try
+        //    {
+        //        cipherBytes = Convert.FromBase64String(cipherText);
+        //    }
+        //    catch (FormatException ex)
+        //    {
+        //        Logger.LogException(ex, "Invalid Base64 string in Decrypt2FAKey", cipherText, 2, 0, 0, null);
+        //        return null;
+        //    }
+
+        //    try
+        //    {
+        //        using (Aes encryptor = Aes.Create())
+        //        {
+        //            Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(encryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
+        //            encryptor.Key = pdb.GetBytes(32);
+        //            encryptor.IV = pdb.GetBytes(16);
+        //            encryptor.Padding = PaddingMode.PKCS7;
+
+        //            using (MemoryStream ms = new MemoryStream())
+        //            {
+        //                using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateDecryptor(), CryptoStreamMode.Write))
+        //                {
+        //                    cs.Write(cipherBytes, 0, cipherBytes.Length);
+        //                    cs.FlushFinalBlock();
+        //                }
+        //                return Encoding.Unicode.GetString(ms.ToArray());
+        //            }
+        //        }
+        //    }
+        //    catch (CryptographicException ex)
+        //    {
+        //        Logger.LogException(ex, "Decryption failed in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
+        //        return null;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.LogException(ex, "Unexpected error in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
+        //        return null;
+        //    }
+        //}
 
         public static T GetSafeValue<T>(DataRow row, string columnName, T defaultValue = default(T))
         {
