@@ -519,6 +519,15 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadComboBox rcbStatus;
 
         /// <summary>
+        /// Control btnHideOnChange.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnHideOnChange;
+
+        /// <summary>
         /// Control RadLabel5.
         /// </summary>
         /// <remarks>
@@ -535,15 +544,6 @@ namespace ems_app.modules.cpl
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtUniformTitle;
-
-        /// <summary>
-        /// Control btnHideOnChange.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnHideOnChange;
 
         /// <summary>
         /// Control RadLabel10.
