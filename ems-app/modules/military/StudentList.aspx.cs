@@ -2053,7 +2053,7 @@ namespace ems_app.modules.military
         {
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
-            bool deleteDefaultFilter = false;
+            bool deleteDefaultFilter = true;
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
             // If there are no sort expressions, set LastName as the default sort column
@@ -2069,12 +2069,11 @@ namespace ems_app.modules.military
                 {
                     sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
                     filterAndSortBuilder.AddSort(sort);
+                    deleteDefaultFilter = false;
                 }
-                else
-                    deleteDefaultFilter = true;                   
             }
 
-            if(deleteDefaultFilter)
+            if (deleteDefaultFilter)
             {
                 if (rgStudents.MasterTableView.SortExpressions.Count > 0)
                 {
