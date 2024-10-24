@@ -1,4 +1,6 @@
 ﻿
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office.Word;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
@@ -117,6 +119,8 @@ namespace ems_app.modules.cpl
                     NewExhibit();
                 }
             }
+            ValidateGenerationExhibitID();
+
         }
 
         private void showReadOnly()
@@ -819,8 +823,23 @@ namespace ems_app.modules.cpl
             }
         }
 
+
+        private void ValidateGenerationExhibitID()
+        {
+            rbUpdate.Enabled = false;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
+            var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
+            var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
+
+            if (source != "" && type != "" && learning != "" && result != null)
+            {
+                rbUpdate.Enabled = true;
+            }
+        }
         private void GenerateExhibitID ()
         {
+            rbUpdate.Enabled = false;
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
@@ -849,6 +868,8 @@ namespace ems_app.modules.cpl
             rlExhibitID.Text = exhibitID;
             rtAceID.Text = exhibitID;
             ViewState["NewAceID"] = exhibitID;
+
+            ValidateGenerationExhibitID();
         }
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
