@@ -1579,8 +1579,8 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = null;
-            string link = null;
+            string transcript_code = " ";
+            string link = " ";
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
             string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
@@ -1598,8 +1598,8 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = null;
-            string link = null;
+            string transcript_code = " ";
+            string link = " ";
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
             string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
