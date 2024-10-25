@@ -120,7 +120,7 @@ namespace ems_app.modules.security
                 {
                     pnlUserSubjects.Visible = true;
                 }
-                rbUpdate.Visible = true;
+                rbUpdate.Visible = true;                
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
@@ -130,8 +130,9 @@ namespace ems_app.modules.security
                 sqlRoles.DataBind();
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
-
+                
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rbResend.Visible = (bool)Session["SuperUser"];
                 rtPassword.Enabled = (bool)Session["SuperUser"];
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
@@ -142,6 +143,22 @@ namespace ems_app.modules.security
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
             updateUserData();
+        }
+
+        protected void rbResend_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                updateUserData();
+                sendCredentialsEmail("MAP user credentials");
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Message: User credentials Sent Successfully";
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: " + ex.Message;
+            }
         }
 
         private void updateUserData()
@@ -285,6 +302,7 @@ namespace ems_app.modules.security
             rcbRoles.DataBind();
             rcbRoles.Focus();
             rbUpdate.Visible = false;
+            rbResend.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
