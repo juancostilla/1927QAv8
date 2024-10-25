@@ -130,10 +130,9 @@ namespace ems_app.modules.security
                 sqlRoles.DataBind();
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
-
-                bool superUser = (bool)Session["SuperUser"] == true ? false : true;
-                rbResetPassword.Visible = superUser;
-                rbResend.Visible = superUser;
+                
+                rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rbResend.Visible = (bool)Session["SuperUser"];
                 rtPassword.Enabled = (bool)Session["SuperUser"];
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
