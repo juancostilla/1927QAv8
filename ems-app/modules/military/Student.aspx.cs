@@ -2155,6 +2155,64 @@ namespace ems_app.modules.military
                                 // Set the HTML content of the RadToolTip
                                 exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
                             }
+
+                    // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
+                    List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int>;
+                    List<int> studentLearningModes = ViewState["VeteranLearningMode"] as List<int>;
+                    int exhibitID = 0;
+                    if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
+                    {
+                        // ensures converting an exhibit's cpl and learning mode are converted to respective ints
+                        // zero meaning the exhibit does not have a cpl type/learning mode
+                        int exhibitCplType = 0;
+                        if (!Int32.TryParse(dataBoundItem["CPLType"].Text, out exhibitCplType))
+                        {
+                            exhibitCplType = 0;
+                        }
+                        int exhibitLearningMode = 0;
+                        if (!Int32.TryParse(dataBoundItem["LearningMode"].Text, out exhibitLearningMode))
+                        {
+                            exhibitLearningMode = 0;
+                        }
+                        // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
+                        if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                        {
+                            HtmlControl divExhibitMismatch = (HtmlControl)dataBoundItem.FindControl("divExhibitMismatch");
+                            if (divExhibitMismatch != null)
+                                divExhibitMismatch.Style.Add("Display", "none");
+                        }
+                        else 
+                        {
+                            // get exhibit level exhibit mismatch tool tip element
+                            RadToolTip exhibitLevelExhibitMismatchTooltip = (RadToolTip)dataBoundItem.FindControl("exhibitLevelExhibitMismatchTooltip");
+                            if (exhibitLevelExhibitMismatchTooltip != null)
+                            {
+                                // Construct the HTML content
+                                var exhibitLevelExhibitMismatchTooltipContent = new StringBuilder();
+                                // when student does not have exhibit's cpl type AND learning mode
+                                if (!studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    // convert exhibit cpl type (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append("CPL Type: ");
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, exhibitCplType.ToString());
+                                    // convert exhibit learning mode (value) to text value
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" and Learning Mode: ");
+                                    convertExhibitTypeToText(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, exhibitLearningMode.ToString());
+                                    exhibitLevelExhibitMismatchTooltipContent.Append(" are not selected for the student.");
+                                }
+                                // when student does not have exhibit's cpl type ONLY
+                                else if (!studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, ddlCPLType, "CPL Type", exhibitCplType.ToString());
+                                }
+                                // when student does not have exhibit's learning mode type ONLY
+                                else if (studentCplTypes.Contains(exhibitCplType) && !studentLearningModes.Contains(exhibitLearningMode))
+                                {
+                                    appendExhibitInformation(exhibitLevelExhibitMismatchTooltipContent, rcbModelLearning, "Learning Mode", exhibitLearningMode.ToString());
+                                }
+                                // Set the HTML content of the RadToolTip
+                                exhibitLevelExhibitMismatchTooltip.Text = exhibitLevelExhibitMismatchTooltipContent.ToString();
+                            }
                         }
                     }
                     // default area credit
@@ -2195,6 +2253,10 @@ namespace ems_app.modules.military
             {
                 tooltipContent.Append("<b>" + exhibitTypeText.Text + "</b>");
             }
+            else
+            {
+                tooltipContent.Append("<b>N/A</b>");
+            }
         }
 
         protected void rgMilitaryCredits_OnPreRender(object sender, EventArgs e)
@@ -2211,8 +2273,16 @@ namespace ems_app.modules.military
                     // exhibit exists 
                     if (Int32.TryParse(item["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
                     {
-                        int exhibitCplType = Int32.Parse(item["CPLType"].Text);
-                        int exhibitLearningMode = Int32.Parse(item["LearningMode"].Text);
+                        int exhibitCplType = 0;
+                        if (!Int32.TryParse(item["CPLType"].Text, out exhibitCplType))
+                        {
+                            exhibitCplType = 0;
+                        }
+                        int exhibitLearningMode = 0;
+                        if (!Int32.TryParse(item["LearningMode"].Text, out exhibitLearningMode))
+                        {
+                            exhibitLearningMode = 0;
+                        }
                         studentCplTypes.Remove(exhibitCplType);
                         studentLearningModes.Remove(exhibitLearningMode);
                     }
