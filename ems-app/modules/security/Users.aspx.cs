@@ -150,9 +150,9 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("Resend credentials");
+                sendCredentialsEmail("MAP user credentials");
                 lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Message: Password Email Sent Successfully";
+                lblUserMessage.Text = "Message: User credentials Sent Successfully";
             }
             catch (Exception ex)
             {
