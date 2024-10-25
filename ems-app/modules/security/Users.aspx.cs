@@ -152,7 +152,7 @@ namespace ems_app.modules.security
                 var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
                                         ? 0
                                         : Convert.ToInt32(rblAutProvider.SelectedValue);
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
+                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
 
                 {

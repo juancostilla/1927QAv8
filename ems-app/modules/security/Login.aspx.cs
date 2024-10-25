@@ -52,27 +52,20 @@ namespace ems_app.modules.users
                 if (userData != null)
                 {
                     bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
-                    if (enable2FATestingMode)
+                    DateTime.TryParse(implementationDateString, out DateTime implementationDate);
+
+                    if ((enable2FATestingMode && userData.Enable2FAForTesting) || DateTime.Now >= implementationDate)
                     {
-                        if (userData.Enable2FAForTesting)
+                        if (!userData.TwoFactorAuthentication)
                         {
-                            if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
-                            {
-                                if (DateTime.Now >= implementationDate)
-                                {
-                                    if (!userData.TwoFactorAuthentication)
-                                    {
-                                        Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                                        return;
-                                    }
-                                    if (userData.TwoFactorAuthentication)
-                                    {
-                                        Session["TempUserData"] = userData;
-                                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                                        return;
-                                    }
-                                }
-                            }
+                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                            return;
+                        }
+                        if (userData.TwoFactorAuthentication)
+                        {
+                            Session["TempUserData"] = userData;
+                            Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                            return;
                         }
                     }
                     CompleteLogin(userData);

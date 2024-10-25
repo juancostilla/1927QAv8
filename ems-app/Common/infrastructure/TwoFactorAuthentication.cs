@@ -9,23 +9,15 @@ namespace ems_app.Common.infrastructure
 {
     public class TwoFactorAuthentication
     {
-        public static string EncryptionKey
+        private static string EncryptionKey
         {
             get { return ConfigurationManager.AppSettings["2FAEncryptionKey"]; }
         }
 
-        public static bool VerifyTwoFactorCode(string secretKey, string verificationCode)
+        public static bool VerifyTwoFactorCode(string secretKey, string totpCode)
         {
             var otp = new Totp(Base32Encoding.ToBytes(secretKey));
-            var result = otp.VerifyTotp(verificationCode, out _, new VerificationWindow(2, 2));
-            return result;
-        }
-
-        public static bool ValidateTotp(string totpCode, string secretKey)
-        {
-            byte[] secretBytes = Base32Encoding.ToBytes(secretKey);
-            Totp totp = new Totp(secretBytes);
-            var result = totp.VerifyTotp(totpCode, out long timeStepMatched, new VerificationWindow(2, 2));
+            var result = otp.VerifyTotp(totpCode, out _, new VerificationWindow(1, 1));
             return result;
         }
 
@@ -51,6 +43,16 @@ namespace ems_app.Common.infrastructure
                 byte[] byteImage = ms.ToArray();
                 return "data:image/png;base64," + Convert.ToBase64String(byteImage);
             }
+        }
+
+        public static string Encrypt(string valueToEncrypt)
+        {
+            return GlobalUtil.Encrypt(valueToEncrypt, EncryptionKey);
+        }
+
+        public static string Decrypt(string valueToDecrypt)
+        {
+            return GlobalUtil.Decrypt(valueToDecrypt, EncryptionKey);
         }
     }
 }

@@ -280,7 +280,7 @@ namespace ems_app.Controllers
 
         public static int UpdateUser(string userName, string password, string firstName, string lastName, string email,
                               int? roleID, int? userID, bool? automaticNotify, bool? welcome, bool? superUser,
-                              bool? districtAdministrator, bool? twoFactorAuthentication, int? authProvider, bool? Enable2FAForTesting)
+                              bool? districtAdministrator, bool? Enable2FAForTesting)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -300,8 +300,6 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add("@Welcome", SqlDbType.Bit).Value = welcome ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@SuperUser", SqlDbType.Bit).Value = superUser ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@DistrictAdministrator", SqlDbType.Bit).Value = districtAdministrator ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@TwoFactorAuthentication", SqlDbType.Bit).Value = twoFactorAuthentication ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@AuthProvider", SqlDbType.Int).Value = authProvider ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = Enable2FAForTesting ?? (object)DBNull.Value;
                     SqlParameter outputParameter = new SqlParameter("@ReturnValue", SqlDbType.Int);
                     outputParameter.Direction = ParameterDirection.ReturnValue;

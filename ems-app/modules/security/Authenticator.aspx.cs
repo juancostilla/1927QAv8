@@ -25,22 +25,35 @@ namespace ems_app.modules.users
             }
         }
 
-        protected string AuthenticationTitle
+        protected string UserName
         {
-            get;
-            set;
+            get
+            {
+                return Session["UserName"].ToString();
+            }
         }
         
+        protected int AuthenticatorAppId
+        {
+            get
+            {
+                if (int.TryParse(Request.QueryString["app"], out int appId))
+                {
+                    return appId;
+                }
+                return 0;
+            }
+        }
 
         protected string AuthenticatorApp
         {
             get
             {
-                switch (Request.QueryString["app"])
+                switch (AuthenticatorAppId)
                 {
-                    case "1":
+                    case 1:
                         return "Google Authenticator";
-                    case "2":
+                    case 2:
                         return "Microsoft Authenticator";
                     default:
                         return "your preferred Authenticator App";
@@ -56,13 +69,12 @@ namespace ems_app.modules.users
                 {
                     lblResult.Text = String.Empty;
                     lblResult.Visible = false;
-                    AuthenticationTitle = Session["UserName"].ToString();
                     string secretKey = TwoFactorAuthentication.GenerateSecretKey(); // Generate a new key for demonstration
-                    string qrCodeImageUrl = TwoFactorAuthentication.GenerateQrCode(AuthenticationTitle, secretKey);
+                    string qrCodeImageUrl = TwoFactorAuthentication.GenerateQrCode(UserName, secretKey);
                     imgQrCode.ImageUrl = qrCodeImageUrl;
                     ViewState["SecretKey"] = secretKey;
                     lblManualSetupCode.Text = secretKey;
-                    lblAccountName.Text = AuthenticationTitle;
+                    lblAccountName.Text = UserName;
                 }
                 else
                 {
@@ -76,33 +88,33 @@ namespace ems_app.modules.users
             string totpCode = rtbVerifictionCode.Text;
             string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
 
-            if (TwoFactorAuthentication.ValidateTotp(totpCode, secretKey))
+            if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, totpCode))
             {
                 //User Information
-                UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
                     Session["TempUserData"] = userData;
                     SessionManager.InitializeUserSession(userData);
                 }
 
-                Controllers.User.UpdateUserTwoFactorStatus(Session["UserName"].ToString(), true, GlobalUtil.Encrypt(secretKey, TwoFactorAuthentication.EncryptionKey), DateTime.Now, 2);
-                Logger.Log2FAActivity(Session["UserName"].ToString(), "2FA Setup", "Two-Factor Authentication set up successfully");
+                Controllers.User.UpdateUserTwoFactorStatus(UserName, true, TwoFactorAuthentication.Encrypt(secretKey), DateTime.Now, AuthenticatorAppId);
+                Logger.Log2FAActivity(UserName, "2FA Setup", "Two-Factor Authentication set up successfully");
                 //GenerateBackupCodes(Session["UserName"].ToString());
                 if (Session["Regenerate"] != null)
                 {
                     Response.Redirect("~/modules/security/Profile.aspx");
                 }
-                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
 
                 if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
                 {
-                    FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                    FormsAuthentication.SetAuthCookie(UserName, false);
                     Response.Redirect("~/modules/dashboard/SuperUser.aspx");
                 }
                 else
                 {
-                    FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                    FormsAuthentication.RedirectFromLoginPage(UserName, false);
                 }
             }
             else

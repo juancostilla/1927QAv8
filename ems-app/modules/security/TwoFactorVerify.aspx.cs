@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Configuration;
 using System.Web.Security;
-using DocumentFormat.OpenXml.Wordprocessing;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
-using Telerik.Windows.Documents.Fixed.Model.Objects;
 using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
@@ -32,7 +29,7 @@ namespace ems_app.modules.users
                 var userData = Session["TempUserData"] as UserData;
                 if (userData != null)
                 {
-                    string secretKey = GlobalUtil.Decrypt(userData.TwoFactorSecretKey, TwoFactorAuthentication.EncryptionKey);
+                    string secretKey = TwoFactorAuthentication.Decrypt(userData.TwoFactorSecretKey);
                     if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
                     {
                         CompleteLogin(userData);
@@ -50,11 +47,12 @@ namespace ems_app.modules.users
         {
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+            Session["TempUserData"] = null;
 
             if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
             {
                 FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {
@@ -111,7 +109,7 @@ namespace ems_app.modules.users
                     lblResult.Text = "Email not found in database.";
                     return false;
                 }
-                var decryptedAuthenticationCode = GlobalUtil.Decrypt(authenticationCode, TwoFactorAuthentication.EncryptionKey);
+                var decryptedAuthenticationCode = TwoFactorAuthentication.Decrypt(authenticationCode);
                 var _subject = "Recover your Authentication Code";
                 var _body = $"Dear {userFullName},</br><p>Your authentication code is {decryptedAuthenticationCode}</p>" ;
                 var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
