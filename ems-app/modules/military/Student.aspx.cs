@@ -2054,9 +2054,18 @@ namespace ems_app.modules.military
                     int exhibitID = 0;
                     if (Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
                     {
-                        int exhibitCplType = Int32.Parse(dataBoundItem["CPLType"].Text);
-                        int exhibitLearningMode = Int32.Parse(dataBoundItem["LearningMode"].Text);
-
+                        // ensures converting an exhibit's cpl and learning mode are converted to respective ints
+                        // zero meaning the exhibit does not have a cpl type/learning mode
+                        int exhibitCplType = 0;
+                        if (!Int32.TryParse(dataBoundItem["CPLType"].Text, out exhibitCplType))
+                        {
+                            exhibitCplType = 0;
+                        }
+                        int exhibitLearningMode = 0;
+                        if (!Int32.TryParse(dataBoundItem["LearningMode"].Text, out exhibitLearningMode))
+                        {
+                            exhibitLearningMode = 0;
+                        }
                         // the exhibit cpl type and learning mode matches the student's cpl type and learning mode
                         if (studentCplTypes.Contains(exhibitCplType) && studentLearningModes.Contains(exhibitLearningMode))
                         {
@@ -2128,6 +2137,10 @@ namespace ems_app.modules.military
             {
                 tooltipContent.Append("<b>" + exhibitTypeText.Text + "</b>");
             }
+            else
+            {
+                tooltipContent.Append("<b>N/A</b>");
+            }
         }
 
         protected void rgMilitaryCredits_OnPreRender(object sender, EventArgs e)
@@ -2144,8 +2157,16 @@ namespace ems_app.modules.military
                     // exhibit exists 
                     if (Int32.TryParse(item["AceExhibitID"].Text, out exhibitID) && exhibitID != 0)
                     {
-                        int exhibitCplType = Int32.Parse(item["CPLType"].Text);
-                        int exhibitLearningMode = Int32.Parse(item["LearningMode"].Text);
+                        int exhibitCplType = 0;
+                        if (!Int32.TryParse(item["CPLType"].Text, out exhibitCplType))
+                        {
+                            exhibitCplType = 0;
+                        }
+                        int exhibitLearningMode = 0;
+                        if (!Int32.TryParse(item["LearningMode"].Text, out exhibitLearningMode))
+                        {
+                            exhibitLearningMode = 0;
+                        }
                         studentCplTypes.Remove(exhibitCplType);
                         studentLearningModes.Remove(exhibitLearningMode);
                     }
