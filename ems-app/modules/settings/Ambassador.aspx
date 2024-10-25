@@ -879,7 +879,7 @@
                                                     </telerik:GridBoundColumn>
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
                                                     </telerik:GridBoundColumn>
-                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Waive Area E Requirement" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
+                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
                                                     </telerik:GridCheckBoxColumn>
                                                 </Columns>
                                             </MasterTableView>
@@ -894,7 +894,7 @@
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
                                                 DataKeyNames="ID" CommandItemDisplay="Top" CommandItemSettings-ShowRefreshButton="false">
                                                 <Columns>
-                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Area E Credit Waived" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
+                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Area E Credit Waived" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderTooltip="Our institution waives area E and does not award credit" >
                                                     </telerik:GridCheckBoxColumn>
                                                     <telerik:GridTemplateColumn DataField="Area" HeaderText="Area *" UniqueName="Area">
                                                         <ItemTemplate>
@@ -921,7 +921,7 @@
                                                             ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type" UniqueName="AreaCreditType">
+                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type *" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -935,7 +935,7 @@
                                                                 SelectedValue='<%# Eval("AreaCreditTypeID") %>'
                                                                 OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
                                                         </EditItemTemplate>
@@ -950,7 +950,7 @@
                                                                 DataTextField="Description"
                                                                 DataValueField="outline_id">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select College Course" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
                                                             <asp:RequiredFieldValidator ID="rfvCourses" runat="server" ControlToValidate="rcbCourses"
