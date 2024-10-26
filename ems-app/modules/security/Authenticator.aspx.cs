@@ -90,31 +90,13 @@ namespace ems_app.modules.users
 
             if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, totpCode))
             {
+                TwoFactorAuthentication.ActivateTwoFactor(UserName, secretKey, AuthenticatorAppId);
+
                 //User Information
                 UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
-                    Session["TempUserData"] = userData;
-                    SessionManager.InitializeUserSession(userData);
-                }
-
-                Controllers.User.UpdateUserTwoFactorStatus(UserName, true, TwoFactorAuthentication.Encrypt(secretKey), DateTime.Now, AuthenticatorAppId);
-                Logger.Log2FAActivity(UserName, "2FA Setup", "Two-Factor Authentication set up successfully");
-                //GenerateBackupCodes(Session["UserName"].ToString());
-                if (Session["Regenerate"] != null)
-                {
-                    Response.Redirect("~/modules/security/Profile.aspx");
-                }
-                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-                if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-                {
-                    FormsAuthentication.SetAuthCookie(UserName, false);
-                    Response.Redirect("~/modules/dashboard/SuperUser.aspx");
-                }
-                else
-                {
-                    FormsAuthentication.RedirectFromLoginPage(UserName, false);
+                    CompleteLogin(userData);
                 }
             }
             else
@@ -125,18 +107,21 @@ namespace ems_app.modules.users
             }
         }
 
-        //private void GenerateBackupCodes(string username)
-        //{
+        private void CompleteLogin(UserData userData)
+        {
+            SessionManager.InitializeUserSession(userData);
+            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+            Session["TempUserData"] = null;
 
-        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
-        //    string backupCodesString = string.Join(",", backupCodes);
-
-        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
-
-        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
-        //    lblBackupCodes.Visible = true;
-        //}
-
-
+            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+            {
+                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+            }
+            else
+            {
+                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+            }
+        }
     }
 }

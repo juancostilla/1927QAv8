@@ -457,36 +457,36 @@ namespace ems_app
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml, Attachment attachment)
         {
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(_from);
-            msg.To.Add(_to.Replace(';',','));
-            if (!string.IsNullOrWhiteSpace(_cc))
+            try
             {
-                msg.CC.Add(_cc);
-            }
-            msg.Subject = _subject;
-            msg.Body = _body;
-            msg.IsBodyHtml = _isBodyHtml;
-            if (attachment != null)
-            {
-                msg.Attachments.Add(attachment);
-            }
-
-            using (var smtpClient = new SmtpClient(ReadSetting("EmailHost")))
-            {
-                smtpClient.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
-                smtpClient.Credentials = new NetworkCredential(ReadSetting("NetworkCredentialUser"), ReadSetting("NetworkCredentialPassword"));
-                smtpClient.EnableSsl = false;
-                try
+                MailMessage msg = new MailMessage();
+                msg.From = new MailAddress(_from);
+                msg.To.Add(_to.Replace(';', ','));
+                if (!string.IsNullOrWhiteSpace(_cc))
                 {
+                    msg.CC.Add(_cc);
+                }
+                msg.Subject = _subject;
+                msg.Body = _body;
+                msg.IsBodyHtml = _isBodyHtml;
+                if (attachment != null)
+                {
+                    msg.Attachments.Add(attachment);
+                }
+
+                using (var smtpClient = new SmtpClient(ReadSetting("EmailHost")))
+                {
+                    smtpClient.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
+                    smtpClient.Credentials = new NetworkCredential(ReadSetting("NetworkCredentialUser"), ReadSetting("NetworkCredentialPassword"));
+                    smtpClient.EnableSsl = false;
                     smtpClient.Send(msg);
                     return true;
                 }
-                catch (Exception ex)
-                {
-                    Logger.LogException(ex, "Error sending email", $"To: {_to}, Subject: {_subject}", 1, 0, 0);
-                    return false;
-                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error sending email", $"To: {_to}, Subject: {_subject}", 1, 0, 0);
+                return false;
             }
         }
 

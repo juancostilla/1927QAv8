@@ -23,29 +23,39 @@ namespace ems_app.modules.users
 
         protected void btnVerify_Click(object sender, EventArgs e)
         {
-
-            if (Session["TempUserData"] != null)
+            try
             {
-                var userData = Session["TempUserData"] as UserData;
-                if (userData != null)
+                if (Session["TempUserData"] != null)
                 {
-                    string secretKey = TwoFactorAuthentication.Decrypt(userData.TwoFactorSecretKey);
-                    if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
+                    var userData = Session["TempUserData"] as UserData;
+                    if (userData != null)
                     {
-                        CompleteLogin(userData);
-                    }
-                    else
-                    {
-                        lblResult.Visible = true;
-                        lblResult.Text = "Invalid code. Please try again.";
+                        string secretKey = TwoFactorAuthentication.Decrypt(userData.TwoFactorSecretKey);
+                        if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
+                        {
+                            CompleteLogin(userData);
+                        }
+                        else
+                        {
+                            lblResult.Visible = true;
+                            lblResult.Text = "Invalid code. Please try again.";
+                        }
                     }
                 }
+                else
+                {
+                    lblResult.Visible = true;
+                    lblResult.Text = "We were unable to verify your account. Please return to the login page and log in again.";
+                }
             }
-            else
+            catch (Exception ex)
             {
+                var userMessage = "An error occurred while verifying the two-factor authentication code. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex, userMessage, null, 1, 0, 0);
                 lblResult.Visible = true;
-                lblResult.Text = "We were unable to verify your account. Please return to the login page and log in again.";
+                lblResult.Text = userMessage;
             }
+            
         }
 
         private void CompleteLogin(UserData userData)

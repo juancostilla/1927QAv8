@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Configuration;
 using System.Web.UI.WebControls;
 using static ems_app.Controllers.User;
@@ -29,7 +30,7 @@ namespace ems_app.modules.security
                 // 2FA Activation Date
                 if (p.TwoFactorActivationDate.HasValue)
                 {
-                    lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd hh:mm");
+                    lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd hh:mm tt");
                     // 2FA Status
                     isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
                     lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
@@ -89,7 +90,7 @@ namespace ems_app.modules.security
 
         protected void btnReset2FA_Click(object sender, EventArgs e)
         {
-            Session["Regenerate"] = true;
+            TwoFactorAuthentication.DeactivateTwoFactor(Session["UserName"].ToString());
             Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
         }
 
