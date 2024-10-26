@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.Controllers
 {
@@ -321,7 +322,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static bool UpdateUserTwoFactorStatus(string userName, bool enabled, string secretKey, DateTime? activationDate, int authProvider)
+        public static bool UpdateUserTwoFactorStatus(string userName, bool enabled, string secretKey, DateTime? activationDate, int? authProvider)
         {
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -330,9 +331,10 @@ namespace ems_app.Controllers
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@UserName", userName);
                     cmd.Parameters.AddWithValue("@Enabled", enabled);
-                    cmd.Parameters.AddWithValue("@SecretKey", secretKey);
-                    cmd.Parameters.AddWithValue("@ActivationDate", activationDate);
-                    cmd.Parameters.AddWithValue("@AuthProvider", authProvider);
+                    cmd.Parameters.AddWithValue("@SecretKey", secretKey ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@ActivationDate", activationDate ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@AuthProvider", authProvider ?? (object)DBNull.Value);
+                    
                     try
                     {
                         connection.Open();

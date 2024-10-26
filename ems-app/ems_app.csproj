@@ -4372,7 +4372,7 @@
     <Compile Include="Common\infrastructure\Parser.cs" />
     <Compile Include="Common\infrastructure\RadGridFilterAndSortSqlBuilder.cs" />
     <Compile Include="Common\infrastructure\TamperProofUrl.cs" />
-    <Compile Include="Common\infrastructure\TwoFactorAuthentication.cs" />
+    <Compile Include="Controllers\TwoFactorAuthentication.cs" />
     <Compile Include="Common\models\GenericLookup.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotification.cs" />
     <Compile Include="Common\models\SystemMaintenanceNotificationsDataAccess.cs" />

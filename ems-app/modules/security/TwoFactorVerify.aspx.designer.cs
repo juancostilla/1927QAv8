@@ -132,6 +132,15 @@ namespace ems_app.modules.users
         protected global::System.Web.UI.WebControls.RegularExpressionValidator RegularExpressionValidator1;
 
         /// <summary>
+        /// lblRecoveryResult control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecoveryResult;
+
+        /// <summary>
         /// rbSendRecoveryEmail control.
         /// </summary>
         /// <remarks>
@@ -141,12 +150,12 @@ namespace ems_app.modules.users
         protected global::Telerik.Web.UI.RadButton rbSendRecoveryEmail;
 
         /// <summary>
-        /// lblRecoveryResult control.
+        /// rbCloseWindow control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRecoveryResult;
+        protected global::Telerik.Web.UI.RadButton rbCloseWindow;
     }
 }

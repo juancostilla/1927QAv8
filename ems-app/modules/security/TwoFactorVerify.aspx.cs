@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Web.Security;
+using System.Web.UI;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using static ems_app.Controllers.User;
@@ -8,7 +9,6 @@ namespace ems_app.modules.users
 {
     public partial class TwoFactorVerify: System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -41,6 +41,11 @@ namespace ems_app.modules.users
                     }
                 }
             }
+            else
+            {
+                lblResult.Visible = true;
+                lblResult.Text = "We were unable to verify your account. Please return to the login page and log in again.";
+            }
         }
 
         private void CompleteLogin(UserData userData)
@@ -62,6 +67,7 @@ namespace ems_app.modules.users
 
         protected void rbSendRecoveryEmail_Click(object sender, EventArgs e)
         {
+            string userName = Session["UserName"].ToString();
             string email = rtbRecoveryEmail.Text.Trim();
             if (string.IsNullOrEmpty(email))
             {
@@ -70,58 +76,32 @@ namespace ems_app.modules.users
                 lblRecoveryResult.Visible = true;
                 return;
             }
-            bool emailSent = SendRecoveryEmail(email, Session["UserName"].ToString());
 
+            string userMessage;
+            bool emailSent = TwoFactorAuthentication.SendRecoveryEmail(email, userName, out userMessage);
+
+            lblRecoveryResult.Text = userMessage;
             if (emailSent)
             {
-                lblRecoveryResult.Text = "Recovery instructions have been sent to your email.";
+                // deactivate two-factor authentication so the user can enroll again
+                TwoFactorAuthentication.DeactivateTwoFactor(userName);
+                Session["TempUserData"] = null;
+                rbSendRecoveryEmail.Visible = false;
+                rbCloseWindow.Visible = true;
                 lblRecoveryResult.CssClass = "text-success";
             }
             else
             {
-                lblRecoveryResult.Text = "Failed to send recovery email. Please try again later.";
                 lblRecoveryResult.CssClass = "text-danger";
             }
             lblRecoveryResult.Visible = true;
+            RecoveryWindow.VisibleOnPageLoad = true;
         }
 
-        private bool SendRecoveryEmail(string email, string userName)
+        protected void rbCloseWindow_Click(object sender, EventArgs e)
         {
-            try
-            {
-                var userData = norco_db.GetUserDataByUserName(userName,1);
-                var authenticationCode = "";
-                var userEmail = "";
-                var userFullName = "";
-                foreach (GetUserDataByUserNameResult item in userData)
-                {
-                    userEmail = item.Email;
-                    authenticationCode = item.TwoFactorSecretKey;
-                    userFullName = $"{item.FirstName}";
-                }
-                if (authenticationCode == "")
-                {
-                    lblResult.Text = "Authentication code not found.";
-                    return false;
-                }
-                if (email != userEmail)
-                {
-                    lblResult.Text = "Email not found in database.";
-                    return false;
-                }
-                var decryptedAuthenticationCode = TwoFactorAuthentication.Decrypt(authenticationCode);
-                var _subject = "Recover your Authentication Code";
-                var _body = $"Dear {userFullName},</br><p>Your authentication code is {decryptedAuthenticationCode}</p>" ;
-                var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _to = userEmail;
-                var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _isBodyHtml = true;
-                return GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
-            }
-            catch (Exception ex)
-            {
-                return false;
-            }
+            RecoveryWindow.Visible = false;
+            Response.Redirect("~/modules/security/Login.aspx");
         }
     }
 }

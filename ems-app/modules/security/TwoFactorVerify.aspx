@@ -49,19 +49,20 @@
                 </div>
             </div>
         </telerik:RadAjaxPanel>
-        <telerik:RadWindow ID="RecoveryWindow" runat="server" VisibleOnPageLoad="false" Title="Recover Authentication Code" Width="400px" Height="400px">
+        <telerik:RadWindow ID="RecoveryWindow" runat="server" VisibleOnPageLoad="false" Title="Recover Authentication Code" Width="500px" Height="425px">
             <ContentTemplate>
                 <div class="p-3">
-                    <h4>Recover Authentication Code</h4>
+                    <h4>Reset Two-Factor Authentication</h4>
+                    <p class="mt-3">This will deactivate two-factor authentication and allow you to enroll again.</p>
                     <p>Enter your email address to receive recovery instructions:</p>
                     <telerik:RadTextBox ID="rtbRecoveryEmail" runat="server" Width="100%" ValidationGroup="Recovery" Label="Email:" CssClass="mb-3"></telerik:RadTextBox>
-                    <div class="d-flex justify-content-start">
-
+                    <div class="d-flex justify-content-start mt-3 mb-3">
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ValidationGroup="Recovery" CssClass="text-danger mb-3" ControlToValidate="rtbRecoveryEmail" Display="Dynamic" Text="Please enter an email address."></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" ControlToValidate="rtbRecoveryEmail" ErrorMessage="Please enter a valid email address." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="Recovery" CssClass="text-danger mb-3" Display="Dynamic" />
+                        <asp:Label ID="lblRecoveryResult" runat="server" CssClass="d-block mt-3" Visible="false"></asp:Label>
                     </div>
-                    <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ValidationGroup="Recovery" CssClass="text-danger d-block mb-3" ControlToValidate="rtbRecoveryEmail" Display="Static" Text="Please enter a email address."></asp:RequiredFieldValidator>
-                    <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" ControlToValidate="rtbRecoveryEmail" ErrorMessage="Please enter a valid email address." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="Recovery" CssClass="text-danger d-block mb-3" />
                     <telerik:RadButton ID="rbSendRecoveryEmail" runat="server" Text="Send Recovery Email" OnClick="rbSendRecoveryEmail_Click" ValidationGroup="Recovery" Primary="true" CssClass="w-100"></telerik:RadButton>
-                    <asp:Label ID="lblRecoveryResult" runat="server" CssClass="d-block mt-3" Visible="false"></asp:Label>
+                    <telerik:RadButton ID="rbCloseWindow" runat="server" Text="Close Window" OnClick="rbCloseWindow_Click" CausesValidation="false" Primary="true" CssClass="w-100" Visible="false"></telerik:RadButton>
                 </div>
             </ContentTemplate>
         </telerik:RadWindow>
@@ -73,7 +74,7 @@
         function openRecoveryWindow() {
             var window = $find("<%= RecoveryWindow.ClientID %>");
                     window.show();
-                }
+        }
     </script>
 </body>
 </html>
