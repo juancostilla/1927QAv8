@@ -82,7 +82,7 @@
                                     <asp:Button ID="btnReset2FA" runat="server" Text="Reset Two-Factor Authentication" OnClick="btnReset2FA_Click" CssClass="btn btn-secondary my-4"  />
                                 </asp:Panel>
                             </asp:Panel>
-                            <div class="form-group">
+                            <div class="form-group text-center">
                                 <asp:Label ID="lblUserMessage" runat="server" />
                             </div>
                         </div>

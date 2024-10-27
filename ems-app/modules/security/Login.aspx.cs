@@ -54,14 +54,19 @@ namespace ems_app.modules.users
                     bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
                     DateTime.TryParse(implementationDateString, out DateTime implementationDate);
 
-                    if ((enable2FATestingMode && userData.Enable2FAForTesting) || DateTime.Now >= implementationDate)
+                    if ((enable2FATestingMode && (userData.Enable2FAForTesting ?? false)) || DateTime.Now >= implementationDate)
                     {
+                        if ((userData.TwoFactorRememberThisDevice ?? false) && UserDeviceRecognized(userData))
+                        {
+                            CompleteLogin(userData);
+                            return;
+                        }
                         if (!userData.TwoFactorAuthentication)
                         {
                             Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
                             return;
                         }
-                        if (userData.TwoFactorAuthentication)
+                        else
                         {
                             Session["TempUserData"] = userData;
                             Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
@@ -156,7 +161,7 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            Session["TempUserData"] = userData;
+            Session["TempUserData"] = null;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                 $"The User {userData.UserName} has been logged into the System successfully.",
@@ -177,5 +182,23 @@ namespace ems_app.modules.users
             }
         }
 
+        private bool UserDeviceRecognized(UserData userData)
+        {
+            var cookie = Security.CookieHelper.GetCookie("TwoFactorRememberThisDeviceToken");
+
+            if (cookie != null)
+            {
+                var token = cookie.Value;
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
+                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
+                
+                if (tokenValidated)
+                {
+                    return true;
+                }
+                
+            }
+            return false;
+        }
     }
 }

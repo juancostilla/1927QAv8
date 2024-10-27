@@ -19,7 +19,7 @@ namespace ems_app.Controllers
             public string Email { get; set; }
             public DateTime? CreatedDate { get; set; }
             public DateTime? LastLoginDate { get; set; }
-            public int RoleID { get; set; }
+            public int? RoleID { get; set; }
             public int? CollegeID { get; set; }
             public int? StageID { get; set; }
             public string College { get; set; }
@@ -41,10 +41,8 @@ namespace ems_app.Controllers
             public int AuthProvider { get; set; }
             public DateTime? TwoFactorActivationDate { get; set; }
             public string TwoFactorSecretKey { get; set; }
-            public string BackupCodes { get; set; }
-            public string RecoveryToken { get; set; }
-            public DateTime? RecoveryTokenExpiration { get; set; }
-            public bool Enable2FAForTesting { get; set; }
+            public bool? Enable2FAForTesting { get; set; }
+            public bool? TwoFactorRememberThisDevice { get; set; }
             public bool IsTestCollege { get; set; }
         }
         public static int CheckPassword(string user_name, string pwd)
@@ -207,11 +205,9 @@ namespace ems_app.Controllers
                 AuthProvider = GetSafeValue<int>(reader, "AuthProvider"),
                 TwoFactorActivationDate = GetSafeValue<DateTime?>(reader, "TwoFactorActivationDate"),
                 TwoFactorSecretKey = GetSafeValue<string>(reader, "TwoFactorSecretKey"),
-                BackupCodes = GetSafeValue<string>(reader, "BackupCodes"),
-                RecoveryToken = GetSafeValue<string>(reader, "RecoveryToken"),
-                RecoveryTokenExpiration = GetSafeValue<DateTime?>(reader, "RecoveryTokenExpiration"),
                 Enable2FAForTesting = GetSafeValue<bool>(reader, "Enable2FAForTesting"),
-                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege")
+                TwoFactorRememberThisDevice = GetSafeValue<bool>(reader, "TwoFactorRememberThisDevice"),
+                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege"),
             };
         }
 
@@ -280,49 +276,51 @@ namespace ems_app.Controllers
         }
 
         public static int UpdateUser(string userName, string password, string firstName, string lastName, string email,
-                              int? roleID, int? userID, bool? automaticNotify, bool? welcome, bool? superUser,
+                              int? roleID, int userID, bool? automaticNotify, bool? welcome, bool? superUser,
                               bool? districtAdministrator, bool? Enable2FAForTesting)
         {
-            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            var userData = new UserData
             {
-                using (SqlCommand cmd = new SqlCommand("UpdateUser", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                UserName = userName,
+                Password = password,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                RoleID = roleID,
+                UserID = userID,
+                AutomaticNotify = automaticNotify ?? false,
+                Welcome = welcome ?? false,
+                SuperUser = superUser ?? false,
+                DistrictAdministrator = districtAdministrator ?? false,
+                Enable2FAForTesting = Enable2FAForTesting
+            };
 
-                    cmd.Parameters.Add("@UserName", SqlDbType.NVarChar, 50).Value = userName;
-                    cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 200).Value = password;
-                    cmd.Parameters.Add("@FirstName", SqlDbType.NVarChar, 50).Value = firstName;
-                    cmd.Parameters.Add("@LastName", SqlDbType.NVarChar, 50).Value = lastName;
-                    cmd.Parameters.Add("@Email", SqlDbType.VarChar, 150).Value = email;
-                    cmd.Parameters.Add("@RoleID", SqlDbType.Int).Value = roleID ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = userID ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@AutomaticNotify", SqlDbType.Bit).Value = automaticNotify ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@Welcome", SqlDbType.Bit).Value = welcome ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@SuperUser", SqlDbType.Bit).Value = superUser ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@DistrictAdministrator", SqlDbType.Bit).Value = districtAdministrator ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = Enable2FAForTesting ?? (object)DBNull.Value;
-                    SqlParameter outputParameter = new SqlParameter("@ReturnValue", SqlDbType.Int);
-                    outputParameter.Direction = ParameterDirection.ReturnValue;
-                    cmd.Parameters.Add(outputParameter);
-
-                    try
-                    {
-                        connection.Open();
-                        cmd.ExecuteNonQuery();
-                        return (int)outputParameter.Value;
-                    }
-                    catch (Exception ex)
-                    {
-                        // Log the exception
-                        Console.WriteLine($"Error in UpdateUser: {ex.Message}");
-                        throw;
-                    }
-                }
-            }
+            return UpdateUser(userData);
         }
 
-        
+        public static int UpdateUser(UserData userData)
+        {
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("@UserName", userData.UserName),
+                new SqlParameter("@Password", userData.Password),
+                new SqlParameter("@FirstName", userData.FirstName),
+                new SqlParameter("@LastName", userData.LastName),
+                new SqlParameter("@Email", userData.Email),
+                new SqlParameter("@RoleID", userData.RoleID),
+                new SqlParameter("@UserID", userData.UserID),
+                new SqlParameter("@AutomaticNotify", userData.AutomaticNotify),
+                new SqlParameter("@Welcome", userData.Welcome),
+                new SqlParameter("@SuperUser", userData.SuperUser),
+                new SqlParameter("@DistrictAdministrator", userData.DistrictAdministrator),
+                new SqlParameter("@Enable2FAForTesting", userData.Enable2FAForTesting),
+                new SqlParameter("@TwoFactorRememberThisDevice", userData.TwoFactorRememberThisDevice),
+                new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue }
+            };
 
+            Database.ExecuteStoredProcedure("UpdateUser", parameters);
+            var returnValue = Database.GetParameterValue(parameters, "@ReturnValue");
+            return (int)returnValue;
+        }
     }
 }

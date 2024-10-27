@@ -7,11 +7,17 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Text;
+using Telerik.Web.UI.ExportInfrastructure;
 
 namespace ems_app.Controllers
 {
     public class TwoFactorAuthentication
     {
+        public enum TwoFactorTokenPurpose
+        {
+            RememberThisDevice = 1
+        }
+
         private static string EncryptionKey
         {
             get { return ConfigurationManager.AppSettings["2FAEncryptionKey"]; }
@@ -50,12 +56,12 @@ namespace ems_app.Controllers
 
         public static string Encrypt(string valueToEncrypt)
         {
-            return GlobalUtil.Encrypt(valueToEncrypt, EncryptionKey);
+            return Security.Encrypt(valueToEncrypt, EncryptionKey);
         }
 
         public static string Decrypt(string valueToDecrypt)
         {
-            return GlobalUtil.Decrypt(valueToDecrypt, EncryptionKey);
+            return Security.Decrypt(valueToDecrypt, EncryptionKey);
         }
 
         public static void ActivateTwoFactor(string userName, string secretKey, int? authProvider)
@@ -141,6 +147,61 @@ namespace ems_app.Controllers
             catch (Exception ex)
             {
                 Logger.LogException(ex, "Unable to insert into 2FA Activity Log", $"User Name: {userName}, Activity: {activityType}, Details: {details}", 1, 0, 0);
+            }
+        }
+
+        public static string CreateUserTwoFactorToken(int userID, int? expirationNumberOfDays, TwoFactorTokenPurpose twoFactorTokenPurpose)
+        {
+            var token = Security.GenerateSecureToken();
+            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
+            var userAgent = Security.UserAgentHelper.GetUserAgent();
+
+            Database.ExecuteStoredProcedure("AddUserTwoFactorToken", new SqlParameter[]
+            {
+                new SqlParameter("UserID", userID),
+                new SqlParameter("Token", token),
+                new SqlParameter("ExpirationNumberOfDays", expirationNumberOfDays),
+                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
+                new SqlParameter("IPAddress", ipAddress),
+                new SqlParameter("UserAgent", userAgent.RawValue)
+            });
+            return token;
+        }
+
+        public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose, 
+            bool validateIPAddress, bool validateUserAgent, bool disableTokenAfterValidation = false)
+        {
+            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
+            var userAgent = Security.UserAgentHelper.GetUserAgent();
+
+            var result = Database.ExecuteStoredProcedure("ValidateUserTwoFactorToken", new SqlParameter[]
+            {
+                new SqlParameter("UserID", userID),
+                new SqlParameter("Token", token),
+                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
+                new SqlParameter("IPAddress", ipAddress),
+                new SqlParameter("UserAgent", userAgent.RawValue),
+                new SqlParameter("ValidateIPAddress", validateIPAddress),
+                new SqlParameter("ValidateUserAgent", validateUserAgent)
+            });
+
+            if (result.Rows.Count > 0)
+            {
+                return (bool)result.Rows[0]["Validated"];
+            }
+            return false;
+        }
+
+        public static string GetAuthenticatorAppDescription(int authProviderId)
+        {
+            switch (authProviderId)
+            {
+                case 1:
+                    return "Google Authenticator";
+                case 2:
+                    return "Microsoft Authenticator";
+                default:
+                    return "Other (Unspecified)";
             }
         }
 

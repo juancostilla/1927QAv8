@@ -42,14 +42,9 @@ namespace ems_app
     partial void InserttblProgramCourse(tblProgramCourse instance);
     partial void UpdatetblProgramCourse(tblProgramCourse instance);
     partial void DeletetblProgramCourse(tblProgramCourse instance);
-        #endregion
-        public NORCODataContext() :
-        base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
-        {
-            OnCreated();
-        }
-
-        public NORCODataContext(string connection) : 
+    #endregion
+		
+		public NORCODataContext(string connection) : 
 				base(connection, mappingSource)
 		{
 			OnCreated();
@@ -1056,13 +1051,6 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByID")]
-		public ISingleResult<GetUserDataByIDResult> GetUserDataByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userID);
-			return ((ISingleResult<GetUserDataByIDResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetLeadIDByCampaign", IsComposable=true)]
 		public System.Nullable<int> GetLeadIDByCampaign([global::System.Data.Linq.Mapping.ParameterAttribute(Name="VeteranId", DbType="Int")] System.Nullable<int> veteranId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CampaignID", DbType="Int")] System.Nullable<int> campaignID)
 		{
@@ -1130,13 +1118,6 @@ namespace ems_app
 			return ((ISingleResult<GetCommunicationTemplateResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.UpdateUser")]
-		public int UpdateUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> SuperUser, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> DistrictAdministrator, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> TwoFactorAuthentication, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> AuthProvider)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, userID, automaticNotify, welcome, SuperUser, DistrictAdministrator, TwoFactorAuthentication, AuthProvider);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetLeadInformation")]
 		public ISingleResult<GetLeadInformationResult> GetLeadInformation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="Id", DbType="Int")] System.Nullable<int> id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID)
 		{
@@ -1177,13 +1158,6 @@ namespace ems_app
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulations, college_id, selectedStages, district_initiators, iedrc_initiators, district_faculty, iedrc_faculty, district_articulation, iedrc_articulation, isDenial);
 			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.UpdateUserTwoFactorStatus")]
-		public int UpdateUserTwoFactorStatus([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Bit")] System.Nullable<bool> Enabled, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(100)")] string SecretKey, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="DateTime")] System.Nullable<System.DateTime> ActivationDate, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> AuthProvider)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, Enabled, SecretKey, ActivationDate, AuthProvider);
-			return ((int)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GenerateBackupCodes")]
@@ -1235,6 +1209,20 @@ namespace ems_app
 			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
 		}
 		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
+		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
+			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByID")]
+		public ISingleResult<GetUserDataByIDResult> GetUserDataByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userID);
+			return ((ISingleResult<GetUserDataByIDResult>)(result.ReturnValue));
+		}
+		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
 		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
 		{
@@ -1242,11 +1230,11 @@ namespace ems_app
 			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
-		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.UpdateUser")]
+		public int UpdateUser([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="NVarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="NVarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="NVarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RoleID", DbType="Int")] System.Nullable<int> roleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AutomaticNotify", DbType="Bit")] System.Nullable<bool> automaticNotify, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Welcome", DbType="Bit")] System.Nullable<bool> welcome, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SuperUser", DbType="Bit")] System.Nullable<bool> superUser, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="DistrictAdministrator", DbType="Bit")] System.Nullable<bool> districtAdministrator, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Enable2FAForTesting", DbType="Bit")] System.Nullable<bool> enable2FAForTesting, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="TwoFactorRememberThisDevice", DbType="Bit")] System.Nullable<bool> twoFactorRememberThisDevice)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
-			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, roleID, userID, automaticNotify, welcome, superUser, districtAdministrator, enable2FAForTesting, twoFactorRememberThisDevice);
+			return ((int)(result.ReturnValue));
 		}
 	}
 	
@@ -8622,446 +8610,6 @@ namespace ems_app
 		}
 	}
 	
-	public partial class GetUserDataByIDResult
-	{
-		
-		private System.Nullable<int> _CollegeID;
-		
-		private System.Nullable<System.DateTime> _CreatedDate;
-		
-		private string _Email;
-		
-		private string _FirstName;
-		
-		private System.Nullable<System.DateTime> _LastLoginDate;
-		
-		private string _LastName;
-		
-		private string _Password;
-		
-		private System.Nullable<int> _RoleID;
-		
-		private System.Nullable<int> _StageID;
-		
-		private int _UserID;
-		
-		private string _UserName;
-		
-		private bool _AutomaticNotify;
-		
-		private System.Nullable<bool> _isAdministrator;
-		
-		private System.Nullable<bool> _ReviewArticulations;
-		
-		private System.Nullable<bool> _SendArticulations;
-		
-		private System.Nullable<bool> _Welcome;
-		
-		private System.Nullable<bool> _SuperUser;
-		
-		private System.Nullable<bool> _DistrictAdministrator;
-		
-		private System.Nullable<bool> _TwoFactorAuthentication;
-		
-		private System.Nullable<int> _AuthProvider;
-		
-		private System.Nullable<System.DateTime> _TwoFactorActivationDate;
-		
-		private string _BackupCodes;
-		
-		private string _RecoveryToken;
-		
-		private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
-		
-		public GetUserDataByIDResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeID", DbType="Int")]
-		public System.Nullable<int> CollegeID
-		{
-			get
-			{
-				return this._CollegeID;
-			}
-			set
-			{
-				if ((this._CollegeID != value))
-				{
-					this._CollegeID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedDate", DbType="DateTime")]
-		public System.Nullable<System.DateTime> CreatedDate
-		{
-			get
-			{
-				return this._CreatedDate;
-			}
-			set
-			{
-				if ((this._CreatedDate != value))
-				{
-					this._CreatedDate = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Email", DbType="NVarChar(150)")]
-		public string Email
-		{
-			get
-			{
-				return this._Email;
-			}
-			set
-			{
-				if ((this._Email != value))
-				{
-					this._Email = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_FirstName", DbType="NVarChar(50)")]
-		public string FirstName
-		{
-			get
-			{
-				return this._FirstName;
-			}
-			set
-			{
-				if ((this._FirstName != value))
-				{
-					this._FirstName = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastLoginDate", DbType="DateTime")]
-		public System.Nullable<System.DateTime> LastLoginDate
-		{
-			get
-			{
-				return this._LastLoginDate;
-			}
-			set
-			{
-				if ((this._LastLoginDate != value))
-				{
-					this._LastLoginDate = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastName", DbType="NVarChar(50)")]
-		public string LastName
-		{
-			get
-			{
-				return this._LastName;
-			}
-			set
-			{
-				if ((this._LastName != value))
-				{
-					this._LastName = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Password", DbType="NVarChar(200) NOT NULL", CanBeNull=false)]
-		public string Password
-		{
-			get
-			{
-				return this._Password;
-			}
-			set
-			{
-				if ((this._Password != value))
-				{
-					this._Password = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RoleID", DbType="Int")]
-		public System.Nullable<int> RoleID
-		{
-			get
-			{
-				return this._RoleID;
-			}
-			set
-			{
-				if ((this._RoleID != value))
-				{
-					this._RoleID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StageID", DbType="Int")]
-		public System.Nullable<int> StageID
-		{
-			get
-			{
-				return this._StageID;
-			}
-			set
-			{
-				if ((this._StageID != value))
-				{
-					this._StageID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserID", DbType="Int NOT NULL")]
-		public int UserID
-		{
-			get
-			{
-				return this._UserID;
-			}
-			set
-			{
-				if ((this._UserID != value))
-				{
-					this._UserID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserName", DbType="NVarChar(50) NOT NULL", CanBeNull=false)]
-		public string UserName
-		{
-			get
-			{
-				return this._UserName;
-			}
-			set
-			{
-				if ((this._UserName != value))
-				{
-					this._UserName = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutomaticNotify", DbType="Bit NOT NULL")]
-		public bool AutomaticNotify
-		{
-			get
-			{
-				return this._AutomaticNotify;
-			}
-			set
-			{
-				if ((this._AutomaticNotify != value))
-				{
-					this._AutomaticNotify = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isAdministrator", DbType="Bit")]
-		public System.Nullable<bool> isAdministrator
-		{
-			get
-			{
-				return this._isAdministrator;
-			}
-			set
-			{
-				if ((this._isAdministrator != value))
-				{
-					this._isAdministrator = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ReviewArticulations", DbType="Bit")]
-		public System.Nullable<bool> ReviewArticulations
-		{
-			get
-			{
-				return this._ReviewArticulations;
-			}
-			set
-			{
-				if ((this._ReviewArticulations != value))
-				{
-					this._ReviewArticulations = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SendArticulations", DbType="Bit")]
-		public System.Nullable<bool> SendArticulations
-		{
-			get
-			{
-				return this._SendArticulations;
-			}
-			set
-			{
-				if ((this._SendArticulations != value))
-				{
-					this._SendArticulations = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Welcome", DbType="Bit")]
-		public System.Nullable<bool> Welcome
-		{
-			get
-			{
-				return this._Welcome;
-			}
-			set
-			{
-				if ((this._Welcome != value))
-				{
-					this._Welcome = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SuperUser", DbType="Bit")]
-		public System.Nullable<bool> SuperUser
-		{
-			get
-			{
-				return this._SuperUser;
-			}
-			set
-			{
-				if ((this._SuperUser != value))
-				{
-					this._SuperUser = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DistrictAdministrator", DbType="Bit")]
-		public System.Nullable<bool> DistrictAdministrator
-		{
-			get
-			{
-				return this._DistrictAdministrator;
-			}
-			set
-			{
-				if ((this._DistrictAdministrator != value))
-				{
-					this._DistrictAdministrator = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorAuthentication", DbType="Bit")]
-		public System.Nullable<bool> TwoFactorAuthentication
-		{
-			get
-			{
-				return this._TwoFactorAuthentication;
-			}
-			set
-			{
-				if ((this._TwoFactorAuthentication != value))
-				{
-					this._TwoFactorAuthentication = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AuthProvider", DbType="Int")]
-		public System.Nullable<int> AuthProvider
-		{
-			get
-			{
-				return this._AuthProvider;
-			}
-			set
-			{
-				if ((this._AuthProvider != value))
-				{
-					this._AuthProvider = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorActivationDate", DbType="DateTime")]
-		public System.Nullable<System.DateTime> TwoFactorActivationDate
-		{
-			get
-			{
-				return this._TwoFactorActivationDate;
-			}
-			set
-			{
-				if ((this._TwoFactorActivationDate != value))
-				{
-					this._TwoFactorActivationDate = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
-		public string BackupCodes
-		{
-			get
-			{
-				return this._BackupCodes;
-			}
-			set
-			{
-				if ((this._BackupCodes != value))
-				{
-					this._BackupCodes = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryToken", DbType="NVarChar(50)")]
-		public string RecoveryToken
-		{
-			get
-			{
-				return this._RecoveryToken;
-			}
-			set
-			{
-				if ((this._RecoveryToken != value))
-				{
-					this._RecoveryToken = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryTokenExpiration", DbType="DateTime")]
-		public System.Nullable<System.DateTime> RecoveryTokenExpiration
-		{
-			get
-			{
-				return this._RecoveryTokenExpiration;
-			}
-			set
-			{
-				if ((this._RecoveryTokenExpiration != value))
-				{
-					this._RecoveryTokenExpiration = value;
-				}
-			}
-		}
-	}
-	
 	public partial class ApprovalArticulationWorkflowResult
 	{
 		
@@ -10896,10 +10444,36 @@ namespace ems_app
 		}
 	}
 	
-	public partial class GetUserDataByUserNameResult
+	public partial class ValidateAndUseBackupCodeResult
 	{
 		
-		private System.Nullable<int> _UserID;
+		private System.Nullable<bool> _IsValidCode;
+		
+		public ValidateAndUseBackupCodeResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
+		public System.Nullable<bool> IsValidCode
+		{
+			get
+			{
+				return this._IsValidCode;
+			}
+			set
+			{
+				if ((this._IsValidCode != value))
+				{
+					this._IsValidCode = value;
+				}
+			}
+		}
+	}
+	
+	public partial class GetUserDataByIDResult
+	{
+		
+		private int _UserID;
 		
 		private string _UserName;
 		
@@ -10915,73 +10489,11 @@ namespace ems_app
 		
 		private System.Nullable<System.DateTime> _LastLoginDate;
 		
-		private int _RoleID;
+		private System.Nullable<int> _RoleID;
 		
 		private System.Nullable<int> _CollegeID;
 		
 		private System.Nullable<int> _StageID;
-		
-		private System.Nullable<int> _CollegeID1;
-		
-		private string _College;
-		
-		private string _CollegeAbbreviation;
-		
-		private string _CollegeLogo;
-		
-		private string _StyleSheet;
-		
-		private System.Nullable<bool> _PendingDataIntake;
-		
-		private System.Nullable<int> _DistrictID;
-		
-		private System.Nullable<bool> _CheckExistOtherColleges;
-		
-		private string _StateCode;
-		
-		private string _County;
-		
-		private string _City;
-		
-		private string _ZipCode;
-		
-		private System.Nullable<bool> _ExcludeDenniedArticulationsInProcess;
-		
-		private System.Nullable<bool> _ByPassOnDeny;
-		
-		private System.Nullable<int> _ByPassOnDenyToStage;
-		
-		private string _LogoUrl;
-		
-		private string _CollegeWebsite;
-		
-		private string _VeteranServices;
-		
-		private System.Nullable<bool> _ExcludeKMLFile;
-		
-		private string _Coordinates;
-		
-		private System.Nullable<int> _UpdatedBy;
-		
-		private System.Nullable<System.DateTime> _UpdatedOn;
-		
-		private System.Nullable<bool> _AutoApproveByMajority;
-		
-		private System.Nullable<bool> _AutoPublish;
-		
-		private System.Nullable<bool> _SharedCurriculum;
-		
-		private System.Nullable<bool> _AutoAdoptArticulations;
-		
-		private System.Nullable<bool> _AllowFacultyNotifications;
-		
-		private string _Initials;
-		
-		private System.Nullable<bool> _AllowEmailFacultyNotification;
-		
-		private System.Nullable<bool> _AllowEmailNotificationTrigger;
-		
-		private System.Nullable<bool> _TestCollege;
 		
 		private string _RoleName;
 		
@@ -10995,36 +10507,48 @@ namespace ems_app
 		
 		private bool _AdminUser;
 		
-		private System.Nullable<bool> _Welcome;
+		private bool _Welcome;
 		
-		private System.Nullable<bool> _SuperUser;
+		private bool _SuperUser;
 		
-		private System.Nullable<bool> _DistrictAdministrator;
+		private bool _DistrictAdministrator;
 		
-		private System.Nullable<bool> _ChangedPassword;
+		private System.Nullable<int> _Deleted;
 		
-		private System.Nullable<bool> _TwoFactorAuthentication;
+		private bool _ChangedPassword;
+		
+		private bool _TwoFactorAuthentication;
 		
 		private System.Nullable<int> _AuthProvider;
-		
-		private System.Nullable<bool> _isTestCollege;
 		
 		private System.Nullable<System.DateTime> _TwoFactorActivationDate;
 		
 		private string _TwoFactorSecretKey;
 		
-		private string _BackupCodes;
+		private bool _Enable2FAForTesting;
 		
-		private string _RecoveryToken;
+		private bool _TwoFactorRememberThisDevice;
 		
-		private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
+		private System.Nullable<bool> _SendArticulations;
 		
-		public GetUserDataByUserNameResult()
+		private System.Nullable<bool> _isTestCollege;
+		
+		private string _College;
+		
+		private string _CollegeAbbreviation;
+		
+		private string _CollegeLogo;
+		
+		private string _StyleSheet;
+		
+		private System.Nullable<bool> _PendingDataIntake;
+		
+		public GetUserDataByIDResult()
 		{
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserID", DbType="Int")]
-		public System.Nullable<int> UserID
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserID", DbType="Int NOT NULL")]
+		public int UserID
 		{
 			get
 			{
@@ -11039,7 +10563,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserName", DbType="NVarChar(50)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserName", DbType="NVarChar(50) NOT NULL", CanBeNull=false)]
 		public string UserName
 		{
 			get
@@ -11055,7 +10579,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Password", DbType="NVarChar(200)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Password", DbType="NVarChar(200) NOT NULL", CanBeNull=false)]
 		public string Password
 		{
 			get
@@ -11151,8 +10675,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RoleID", DbType="Int NOT NULL")]
-		public int RoleID
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RoleID", DbType="Int")]
+		public System.Nullable<int> RoleID
 		{
 			get
 			{
@@ -11195,502 +10719,6 @@ namespace ems_app
 				if ((this._StageID != value))
 				{
 					this._StageID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeID1", DbType="Int")]
-		public System.Nullable<int> CollegeID1
-		{
-			get
-			{
-				return this._CollegeID1;
-			}
-			set
-			{
-				if ((this._CollegeID1 != value))
-				{
-					this._CollegeID1 = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_College", DbType="VarChar(100)")]
-		public string College
-		{
-			get
-			{
-				return this._College;
-			}
-			set
-			{
-				if ((this._College != value))
-				{
-					this._College = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeAbbreviation", DbType="VarChar(8)")]
-		public string CollegeAbbreviation
-		{
-			get
-			{
-				return this._CollegeAbbreviation;
-			}
-			set
-			{
-				if ((this._CollegeAbbreviation != value))
-				{
-					this._CollegeAbbreviation = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeLogo", DbType="VarChar(50)")]
-		public string CollegeLogo
-		{
-			get
-			{
-				return this._CollegeLogo;
-			}
-			set
-			{
-				if ((this._CollegeLogo != value))
-				{
-					this._CollegeLogo = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StyleSheet", DbType="VarChar(50)")]
-		public string StyleSheet
-		{
-			get
-			{
-				return this._StyleSheet;
-			}
-			set
-			{
-				if ((this._StyleSheet != value))
-				{
-					this._StyleSheet = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PendingDataIntake", DbType="Bit")]
-		public System.Nullable<bool> PendingDataIntake
-		{
-			get
-			{
-				return this._PendingDataIntake;
-			}
-			set
-			{
-				if ((this._PendingDataIntake != value))
-				{
-					this._PendingDataIntake = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DistrictID", DbType="Int")]
-		public System.Nullable<int> DistrictID
-		{
-			get
-			{
-				return this._DistrictID;
-			}
-			set
-			{
-				if ((this._DistrictID != value))
-				{
-					this._DistrictID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CheckExistOtherColleges", DbType="Bit")]
-		public System.Nullable<bool> CheckExistOtherColleges
-		{
-			get
-			{
-				return this._CheckExistOtherColleges;
-			}
-			set
-			{
-				if ((this._CheckExistOtherColleges != value))
-				{
-					this._CheckExistOtherColleges = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StateCode", DbType="VarChar(10)")]
-		public string StateCode
-		{
-			get
-			{
-				return this._StateCode;
-			}
-			set
-			{
-				if ((this._StateCode != value))
-				{
-					this._StateCode = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_County", DbType="VarChar(50)")]
-		public string County
-		{
-			get
-			{
-				return this._County;
-			}
-			set
-			{
-				if ((this._County != value))
-				{
-					this._County = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_City", DbType="VarChar(50)")]
-		public string City
-		{
-			get
-			{
-				return this._City;
-			}
-			set
-			{
-				if ((this._City != value))
-				{
-					this._City = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ZipCode", DbType="VarChar(10)")]
-		public string ZipCode
-		{
-			get
-			{
-				return this._ZipCode;
-			}
-			set
-			{
-				if ((this._ZipCode != value))
-				{
-					this._ZipCode = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ExcludeDenniedArticulationsInProcess", DbType="Bit")]
-		public System.Nullable<bool> ExcludeDenniedArticulationsInProcess
-		{
-			get
-			{
-				return this._ExcludeDenniedArticulationsInProcess;
-			}
-			set
-			{
-				if ((this._ExcludeDenniedArticulationsInProcess != value))
-				{
-					this._ExcludeDenniedArticulationsInProcess = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ByPassOnDeny", DbType="Bit")]
-		public System.Nullable<bool> ByPassOnDeny
-		{
-			get
-			{
-				return this._ByPassOnDeny;
-			}
-			set
-			{
-				if ((this._ByPassOnDeny != value))
-				{
-					this._ByPassOnDeny = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ByPassOnDenyToStage", DbType="Int")]
-		public System.Nullable<int> ByPassOnDenyToStage
-		{
-			get
-			{
-				return this._ByPassOnDenyToStage;
-			}
-			set
-			{
-				if ((this._ByPassOnDenyToStage != value))
-				{
-					this._ByPassOnDenyToStage = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LogoUrl", DbType="VarChar(500)")]
-		public string LogoUrl
-		{
-			get
-			{
-				return this._LogoUrl;
-			}
-			set
-			{
-				if ((this._LogoUrl != value))
-				{
-					this._LogoUrl = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeWebsite", DbType="VarChar(500)")]
-		public string CollegeWebsite
-		{
-			get
-			{
-				return this._CollegeWebsite;
-			}
-			set
-			{
-				if ((this._CollegeWebsite != value))
-				{
-					this._CollegeWebsite = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_VeteranServices", DbType="VarChar(500)")]
-		public string VeteranServices
-		{
-			get
-			{
-				return this._VeteranServices;
-			}
-			set
-			{
-				if ((this._VeteranServices != value))
-				{
-					this._VeteranServices = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ExcludeKMLFile", DbType="Bit")]
-		public System.Nullable<bool> ExcludeKMLFile
-		{
-			get
-			{
-				return this._ExcludeKMLFile;
-			}
-			set
-			{
-				if ((this._ExcludeKMLFile != value))
-				{
-					this._ExcludeKMLFile = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Coordinates", DbType="VarChar(500)")]
-		public string Coordinates
-		{
-			get
-			{
-				return this._Coordinates;
-			}
-			set
-			{
-				if ((this._Coordinates != value))
-				{
-					this._Coordinates = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UpdatedBy", DbType="Int")]
-		public System.Nullable<int> UpdatedBy
-		{
-			get
-			{
-				return this._UpdatedBy;
-			}
-			set
-			{
-				if ((this._UpdatedBy != value))
-				{
-					this._UpdatedBy = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UpdatedOn", DbType="DateTime")]
-		public System.Nullable<System.DateTime> UpdatedOn
-		{
-			get
-			{
-				return this._UpdatedOn;
-			}
-			set
-			{
-				if ((this._UpdatedOn != value))
-				{
-					this._UpdatedOn = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutoApproveByMajority", DbType="Bit")]
-		public System.Nullable<bool> AutoApproveByMajority
-		{
-			get
-			{
-				return this._AutoApproveByMajority;
-			}
-			set
-			{
-				if ((this._AutoApproveByMajority != value))
-				{
-					this._AutoApproveByMajority = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutoPublish", DbType="Bit")]
-		public System.Nullable<bool> AutoPublish
-		{
-			get
-			{
-				return this._AutoPublish;
-			}
-			set
-			{
-				if ((this._AutoPublish != value))
-				{
-					this._AutoPublish = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SharedCurriculum", DbType="Bit")]
-		public System.Nullable<bool> SharedCurriculum
-		{
-			get
-			{
-				return this._SharedCurriculum;
-			}
-			set
-			{
-				if ((this._SharedCurriculum != value))
-				{
-					this._SharedCurriculum = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutoAdoptArticulations", DbType="Bit")]
-		public System.Nullable<bool> AutoAdoptArticulations
-		{
-			get
-			{
-				return this._AutoAdoptArticulations;
-			}
-			set
-			{
-				if ((this._AutoAdoptArticulations != value))
-				{
-					this._AutoAdoptArticulations = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AllowFacultyNotifications", DbType="Bit")]
-		public System.Nullable<bool> AllowFacultyNotifications
-		{
-			get
-			{
-				return this._AllowFacultyNotifications;
-			}
-			set
-			{
-				if ((this._AllowFacultyNotifications != value))
-				{
-					this._AllowFacultyNotifications = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Initials", DbType="Char(10)")]
-		public string Initials
-		{
-			get
-			{
-				return this._Initials;
-			}
-			set
-			{
-				if ((this._Initials != value))
-				{
-					this._Initials = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AllowEmailFacultyNotification", DbType="Bit")]
-		public System.Nullable<bool> AllowEmailFacultyNotification
-		{
-			get
-			{
-				return this._AllowEmailFacultyNotification;
-			}
-			set
-			{
-				if ((this._AllowEmailFacultyNotification != value))
-				{
-					this._AllowEmailFacultyNotification = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AllowEmailNotificationTrigger", DbType="Bit")]
-		public System.Nullable<bool> AllowEmailNotificationTrigger
-		{
-			get
-			{
-				return this._AllowEmailNotificationTrigger;
-			}
-			set
-			{
-				if ((this._AllowEmailNotificationTrigger != value))
-				{
-					this._AllowEmailNotificationTrigger = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TestCollege", DbType="Bit")]
-		public System.Nullable<bool> TestCollege
-		{
-			get
-			{
-				return this._TestCollege;
-			}
-			set
-			{
-				if ((this._TestCollege != value))
-				{
-					this._TestCollege = value;
 				}
 			}
 		}
@@ -11791,8 +10819,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Welcome", DbType="Bit")]
-		public System.Nullable<bool> Welcome
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Welcome", DbType="Bit NOT NULL")]
+		public bool Welcome
 		{
 			get
 			{
@@ -11807,8 +10835,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SuperUser", DbType="Bit")]
-		public System.Nullable<bool> SuperUser
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SuperUser", DbType="Bit NOT NULL")]
+		public bool SuperUser
 		{
 			get
 			{
@@ -11823,8 +10851,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DistrictAdministrator", DbType="Bit")]
-		public System.Nullable<bool> DistrictAdministrator
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DistrictAdministrator", DbType="Bit NOT NULL")]
+		public bool DistrictAdministrator
 		{
 			get
 			{
@@ -11839,8 +10867,24 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ChangedPassword", DbType="Bit")]
-		public System.Nullable<bool> ChangedPassword
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Deleted", DbType="Int")]
+		public System.Nullable<int> Deleted
+		{
+			get
+			{
+				return this._Deleted;
+			}
+			set
+			{
+				if ((this._Deleted != value))
+				{
+					this._Deleted = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ChangedPassword", DbType="Bit NOT NULL")]
+		public bool ChangedPassword
 		{
 			get
 			{
@@ -11855,8 +10899,8 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorAuthentication", DbType="Bit")]
-		public System.Nullable<bool> TwoFactorAuthentication
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorAuthentication", DbType="Bit NOT NULL")]
+		public bool TwoFactorAuthentication
 		{
 			get
 			{
@@ -11887,6 +10931,86 @@ namespace ems_app
 			}
 		}
 		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorActivationDate", DbType="DateTime")]
+		public System.Nullable<System.DateTime> TwoFactorActivationDate
+		{
+			get
+			{
+				return this._TwoFactorActivationDate;
+			}
+			set
+			{
+				if ((this._TwoFactorActivationDate != value))
+				{
+					this._TwoFactorActivationDate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorSecretKey", DbType="NVarChar(200)")]
+		public string TwoFactorSecretKey
+		{
+			get
+			{
+				return this._TwoFactorSecretKey;
+			}
+			set
+			{
+				if ((this._TwoFactorSecretKey != value))
+				{
+					this._TwoFactorSecretKey = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Enable2FAForTesting", DbType="Bit NOT NULL")]
+		public bool Enable2FAForTesting
+		{
+			get
+			{
+				return this._Enable2FAForTesting;
+			}
+			set
+			{
+				if ((this._Enable2FAForTesting != value))
+				{
+					this._Enable2FAForTesting = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorRememberThisDevice", DbType="Bit NOT NULL")]
+		public bool TwoFactorRememberThisDevice
+		{
+			get
+			{
+				return this._TwoFactorRememberThisDevice;
+			}
+			set
+			{
+				if ((this._TwoFactorRememberThisDevice != value))
+				{
+					this._TwoFactorRememberThisDevice = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SendArticulations", DbType="Bit")]
+		public System.Nullable<bool> SendArticulations
+		{
+			get
+			{
+				return this._SendArticulations;
+			}
+			set
+			{
+				if ((this._SendArticulations != value))
+				{
+					this._SendArticulations = value;
+				}
+			}
+		}
+		
 		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isTestCollege", DbType="Bit")]
 		public System.Nullable<bool> isTestCollege
 		{
@@ -11899,6 +11023,548 @@ namespace ems_app
 				if ((this._isTestCollege != value))
 				{
 					this._isTestCollege = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_College", DbType="VarChar(100)")]
+		public string College
+		{
+			get
+			{
+				return this._College;
+			}
+			set
+			{
+				if ((this._College != value))
+				{
+					this._College = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeAbbreviation", DbType="VarChar(8)")]
+		public string CollegeAbbreviation
+		{
+			get
+			{
+				return this._CollegeAbbreviation;
+			}
+			set
+			{
+				if ((this._CollegeAbbreviation != value))
+				{
+					this._CollegeAbbreviation = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeLogo", DbType="VarChar(50)")]
+		public string CollegeLogo
+		{
+			get
+			{
+				return this._CollegeLogo;
+			}
+			set
+			{
+				if ((this._CollegeLogo != value))
+				{
+					this._CollegeLogo = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StyleSheet", DbType="VarChar(50)")]
+		public string StyleSheet
+		{
+			get
+			{
+				return this._StyleSheet;
+			}
+			set
+			{
+				if ((this._StyleSheet != value))
+				{
+					this._StyleSheet = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PendingDataIntake", DbType="Bit")]
+		public System.Nullable<bool> PendingDataIntake
+		{
+			get
+			{
+				return this._PendingDataIntake;
+			}
+			set
+			{
+				if ((this._PendingDataIntake != value))
+				{
+					this._PendingDataIntake = value;
+				}
+			}
+		}
+	}
+	
+	public partial class GetUserDataByUserNameResult
+	{
+		
+		private int _UserID;
+		
+		private string _UserName;
+		
+		private string _Password;
+		
+		private string _FirstName;
+		
+		private string _LastName;
+		
+		private string _Email;
+		
+		private System.Nullable<System.DateTime> _CreatedDate;
+		
+		private System.Nullable<System.DateTime> _LastLoginDate;
+		
+		private System.Nullable<int> _RoleID;
+		
+		private System.Nullable<int> _CollegeID;
+		
+		private System.Nullable<int> _StageID;
+		
+		private string _RoleName;
+		
+		private bool _isAdministrator;
+		
+		private bool _reviewArticulations;
+		
+		private bool _isArticulationOfficer;
+		
+		private bool _AutomaticNotify;
+		
+		private bool _AdminUser;
+		
+		private bool _Welcome;
+		
+		private bool _SuperUser;
+		
+		private bool _DistrictAdministrator;
+		
+		private System.Nullable<int> _Deleted;
+		
+		private bool _ChangedPassword;
+		
+		private bool _TwoFactorAuthentication;
+		
+		private System.Nullable<int> _AuthProvider;
+		
+		private System.Nullable<System.DateTime> _TwoFactorActivationDate;
+		
+		private string _TwoFactorSecretKey;
+		
+		private bool _Enable2FAForTesting;
+		
+		private bool _TwoFactorRememberThisDevice;
+		
+		private System.Nullable<bool> _SendArticulations;
+		
+		private System.Nullable<bool> _isTestCollege;
+		
+		private string _College;
+		
+		private string _CollegeAbbreviation;
+		
+		private string _CollegeLogo;
+		
+		private string _StyleSheet;
+		
+		private System.Nullable<bool> _PendingDataIntake;
+		
+		public GetUserDataByUserNameResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserID", DbType="Int NOT NULL")]
+		public int UserID
+		{
+			get
+			{
+				return this._UserID;
+			}
+			set
+			{
+				if ((this._UserID != value))
+				{
+					this._UserID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UserName", DbType="NVarChar(50) NOT NULL", CanBeNull=false)]
+		public string UserName
+		{
+			get
+			{
+				return this._UserName;
+			}
+			set
+			{
+				if ((this._UserName != value))
+				{
+					this._UserName = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Password", DbType="NVarChar(200) NOT NULL", CanBeNull=false)]
+		public string Password
+		{
+			get
+			{
+				return this._Password;
+			}
+			set
+			{
+				if ((this._Password != value))
+				{
+					this._Password = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_FirstName", DbType="NVarChar(50)")]
+		public string FirstName
+		{
+			get
+			{
+				return this._FirstName;
+			}
+			set
+			{
+				if ((this._FirstName != value))
+				{
+					this._FirstName = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastName", DbType="NVarChar(50)")]
+		public string LastName
+		{
+			get
+			{
+				return this._LastName;
+			}
+			set
+			{
+				if ((this._LastName != value))
+				{
+					this._LastName = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Email", DbType="NVarChar(150)")]
+		public string Email
+		{
+			get
+			{
+				return this._Email;
+			}
+			set
+			{
+				if ((this._Email != value))
+				{
+					this._Email = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedDate", DbType="DateTime")]
+		public System.Nullable<System.DateTime> CreatedDate
+		{
+			get
+			{
+				return this._CreatedDate;
+			}
+			set
+			{
+				if ((this._CreatedDate != value))
+				{
+					this._CreatedDate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastLoginDate", DbType="DateTime")]
+		public System.Nullable<System.DateTime> LastLoginDate
+		{
+			get
+			{
+				return this._LastLoginDate;
+			}
+			set
+			{
+				if ((this._LastLoginDate != value))
+				{
+					this._LastLoginDate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RoleID", DbType="Int")]
+		public System.Nullable<int> RoleID
+		{
+			get
+			{
+				return this._RoleID;
+			}
+			set
+			{
+				if ((this._RoleID != value))
+				{
+					this._RoleID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeID", DbType="Int")]
+		public System.Nullable<int> CollegeID
+		{
+			get
+			{
+				return this._CollegeID;
+			}
+			set
+			{
+				if ((this._CollegeID != value))
+				{
+					this._CollegeID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StageID", DbType="Int")]
+		public System.Nullable<int> StageID
+		{
+			get
+			{
+				return this._StageID;
+			}
+			set
+			{
+				if ((this._StageID != value))
+				{
+					this._StageID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RoleName", DbType="NVarChar(50)")]
+		public string RoleName
+		{
+			get
+			{
+				return this._RoleName;
+			}
+			set
+			{
+				if ((this._RoleName != value))
+				{
+					this._RoleName = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isAdministrator", DbType="Bit NOT NULL")]
+		public bool isAdministrator
+		{
+			get
+			{
+				return this._isAdministrator;
+			}
+			set
+			{
+				if ((this._isAdministrator != value))
+				{
+					this._isAdministrator = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_reviewArticulations", DbType="Bit NOT NULL")]
+		public bool reviewArticulations
+		{
+			get
+			{
+				return this._reviewArticulations;
+			}
+			set
+			{
+				if ((this._reviewArticulations != value))
+				{
+					this._reviewArticulations = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isArticulationOfficer", DbType="Bit NOT NULL")]
+		public bool isArticulationOfficer
+		{
+			get
+			{
+				return this._isArticulationOfficer;
+			}
+			set
+			{
+				if ((this._isArticulationOfficer != value))
+				{
+					this._isArticulationOfficer = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutomaticNotify", DbType="Bit NOT NULL")]
+		public bool AutomaticNotify
+		{
+			get
+			{
+				return this._AutomaticNotify;
+			}
+			set
+			{
+				if ((this._AutomaticNotify != value))
+				{
+					this._AutomaticNotify = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AdminUser", DbType="Bit NOT NULL")]
+		public bool AdminUser
+		{
+			get
+			{
+				return this._AdminUser;
+			}
+			set
+			{
+				if ((this._AdminUser != value))
+				{
+					this._AdminUser = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Welcome", DbType="Bit NOT NULL")]
+		public bool Welcome
+		{
+			get
+			{
+				return this._Welcome;
+			}
+			set
+			{
+				if ((this._Welcome != value))
+				{
+					this._Welcome = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SuperUser", DbType="Bit NOT NULL")]
+		public bool SuperUser
+		{
+			get
+			{
+				return this._SuperUser;
+			}
+			set
+			{
+				if ((this._SuperUser != value))
+				{
+					this._SuperUser = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DistrictAdministrator", DbType="Bit NOT NULL")]
+		public bool DistrictAdministrator
+		{
+			get
+			{
+				return this._DistrictAdministrator;
+			}
+			set
+			{
+				if ((this._DistrictAdministrator != value))
+				{
+					this._DistrictAdministrator = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Deleted", DbType="Int")]
+		public System.Nullable<int> Deleted
+		{
+			get
+			{
+				return this._Deleted;
+			}
+			set
+			{
+				if ((this._Deleted != value))
+				{
+					this._Deleted = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ChangedPassword", DbType="Bit NOT NULL")]
+		public bool ChangedPassword
+		{
+			get
+			{
+				return this._ChangedPassword;
+			}
+			set
+			{
+				if ((this._ChangedPassword != value))
+				{
+					this._ChangedPassword = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorAuthentication", DbType="Bit NOT NULL")]
+		public bool TwoFactorAuthentication
+		{
+			get
+			{
+				return this._TwoFactorAuthentication;
+			}
+			set
+			{
+				if ((this._TwoFactorAuthentication != value))
+				{
+					this._TwoFactorAuthentication = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AuthProvider", DbType="Int")]
+		public System.Nullable<int> AuthProvider
+		{
+			get
+			{
+				return this._AuthProvider;
+			}
+			set
+			{
+				if ((this._AuthProvider != value))
+				{
+					this._AuthProvider = value;
 				}
 			}
 		}
@@ -11919,7 +11585,7 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorSecretKey", DbType="NVarChar(100)")]
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorSecretKey", DbType="NVarChar(200)")]
 		public string TwoFactorSecretKey
 		{
 			get
@@ -11935,76 +11601,146 @@ namespace ems_app
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
-		public string BackupCodes
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Enable2FAForTesting", DbType="Bit NOT NULL")]
+		public bool Enable2FAForTesting
 		{
 			get
 			{
-				return this._BackupCodes;
+				return this._Enable2FAForTesting;
 			}
 			set
 			{
-				if ((this._BackupCodes != value))
+				if ((this._Enable2FAForTesting != value))
 				{
-					this._BackupCodes = value;
+					this._Enable2FAForTesting = value;
 				}
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryToken", DbType="NVarChar(50)")]
-		public string RecoveryToken
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TwoFactorRememberThisDevice", DbType="Bit NOT NULL")]
+		public bool TwoFactorRememberThisDevice
 		{
 			get
 			{
-				return this._RecoveryToken;
+				return this._TwoFactorRememberThisDevice;
 			}
 			set
 			{
-				if ((this._RecoveryToken != value))
+				if ((this._TwoFactorRememberThisDevice != value))
 				{
-					this._RecoveryToken = value;
+					this._TwoFactorRememberThisDevice = value;
 				}
 			}
 		}
 		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RecoveryTokenExpiration", DbType="DateTime")]
-		public System.Nullable<System.DateTime> RecoveryTokenExpiration
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SendArticulations", DbType="Bit")]
+		public System.Nullable<bool> SendArticulations
 		{
 			get
 			{
-				return this._RecoveryTokenExpiration;
+				return this._SendArticulations;
 			}
 			set
 			{
-				if ((this._RecoveryTokenExpiration != value))
+				if ((this._SendArticulations != value))
 				{
-					this._RecoveryTokenExpiration = value;
+					this._SendArticulations = value;
 				}
 			}
 		}
-	}
-	
-	public partial class ValidateAndUseBackupCodeResult
-	{
 		
-		private System.Nullable<bool> _IsValidCode;
-		
-		public ValidateAndUseBackupCodeResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
-		public System.Nullable<bool> IsValidCode
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isTestCollege", DbType="Bit")]
+		public System.Nullable<bool> isTestCollege
 		{
 			get
 			{
-				return this._IsValidCode;
+				return this._isTestCollege;
 			}
 			set
 			{
-				if ((this._IsValidCode != value))
+				if ((this._isTestCollege != value))
 				{
-					this._IsValidCode = value;
+					this._isTestCollege = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_College", DbType="VarChar(100)")]
+		public string College
+		{
+			get
+			{
+				return this._College;
+			}
+			set
+			{
+				if ((this._College != value))
+				{
+					this._College = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeAbbreviation", DbType="VarChar(8)")]
+		public string CollegeAbbreviation
+		{
+			get
+			{
+				return this._CollegeAbbreviation;
+			}
+			set
+			{
+				if ((this._CollegeAbbreviation != value))
+				{
+					this._CollegeAbbreviation = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeLogo", DbType="VarChar(50)")]
+		public string CollegeLogo
+		{
+			get
+			{
+				return this._CollegeLogo;
+			}
+			set
+			{
+				if ((this._CollegeLogo != value))
+				{
+					this._CollegeLogo = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StyleSheet", DbType="VarChar(50)")]
+		public string StyleSheet
+		{
+			get
+			{
+				return this._StyleSheet;
+			}
+			set
+			{
+				if ((this._StyleSheet != value))
+				{
+					this._StyleSheet = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PendingDataIntake", DbType="Bit")]
+		public System.Nullable<bool> PendingDataIntake
+		{
+			get
+			{
+				return this._PendingDataIntake;
+			}
+			set
+			{
+				if ((this._PendingDataIntake != value))
+				{
+					this._PendingDataIntake = value;
 				}
 			}
 		}

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Web;
 using System.Web.Security;
 using System.Web.UI;
 using ems_app.Common.infrastructure;
@@ -33,6 +34,10 @@ namespace ems_app.modules.users
                         string secretKey = TwoFactorAuthentication.Decrypt(userData.TwoFactorSecretKey);
                         if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
                         {
+                            if (chkRememberThisDevice.Checked)
+                            {
+                                StoreUserTwoFactorCookie(userData);
+                            }
                             CompleteLogin(userData);
                         }
                         else
@@ -56,6 +61,25 @@ namespace ems_app.modules.users
                 lblResult.Text = userMessage;
             }
             
+        }
+
+        private void StoreUserTwoFactorCookie(UserData userData)
+        {
+            if (userData != null)
+            {
+                const int expirationNumberOfDays = 30;
+                // create a token and store it in the database
+                var token = TwoFactorAuthentication.CreateUserTwoFactorToken(userData.UserID, 
+                    expirationNumberOfDays, TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
+
+                // store the token in a cookie with recommended security settings
+                var expirationDate = DateTime.Now.AddDays(expirationNumberOfDays);
+                Security.CookieHelper.SetCookie("TwoFactorRememberThisDeviceToken", token, expirationDate, 
+                    httpOnly:true, secure:true, sameSite:Security.CookieHelper.SameSiteMode.Strict);
+
+                userData.TwoFactorRememberThisDevice = true;
+                Controllers.User.UpdateUser(userData);
+            }
         }
 
         private void CompleteLogin(UserData userData)

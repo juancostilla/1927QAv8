@@ -4371,6 +4371,7 @@
     <Compile Include="Common\infrastructure\Logger.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
     <Compile Include="Common\infrastructure\RadGridFilterAndSortSqlBuilder.cs" />
+    <Compile Include="Common\infrastructure\Security.cs" />
     <Compile Include="Common\infrastructure\TamperProofUrl.cs" />
     <Compile Include="Controllers\TwoFactorAuthentication.cs" />
     <Compile Include="Common\models\GenericLookup.cs" />
@@ -5364,6 +5365,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>NORCO.dbml</DependentUpon>
     </Compile>
+    <Compile Include="NORCODataContext.partial.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="modules\messages\Error.aspx.cs">
       <DependentUpon>Error.aspx</DependentUpon>

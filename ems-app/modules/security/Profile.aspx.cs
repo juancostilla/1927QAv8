@@ -8,7 +8,7 @@ namespace ems_app.modules.security
 {
     public partial class Profile : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -35,7 +35,7 @@ namespace ems_app.modules.security
                     isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
                     lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
                     lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
-                    lbl2FAAuthenticatorApp.Text = GetAuthenticatorAppDescription(p.AuthProvider);
+                    lbl2FAAuthenticatorApp.Text = TwoFactorAuthentication.GetAuthenticatorAppDescription(p.AuthProvider);
                 }
                 else
                 {
@@ -94,17 +94,6 @@ namespace ems_app.modules.security
             Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
         }
 
-        private string GetAuthenticatorAppDescription(int authProviderId)
-        {
-            switch(authProviderId)
-            {
-                case 1:
-                    return "Google Authenticator";
-                case 2:
-                    return "Microsoft Authenticator";
-                default:
-                    return "Other (Unspecified)";
-            }
-        }
+        
     }
 }

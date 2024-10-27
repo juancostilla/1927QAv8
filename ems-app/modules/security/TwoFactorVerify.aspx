@@ -39,6 +39,9 @@
                         <div class="mb-3">
                             <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" AutoCompleteType="Disabled" MaxLength="6" Font-Size="Large" CssClass="form-control text-center" Width="100%" placeholder="Enter code"></telerik:RadTextBox>
                         </div>
+                        <div class="mb-3">
+                            <p class="text-center fs-6"><asp:CheckBox ID="chkRememberThisDevice" runat="server"></asp:CheckBox> Remember this Device</p>
+                        </div>
                         <div class="text-center mt-3 mb-3">
                             <a href="#" onclick="openRecoveryWindow(); return false;">Lost your authenticator device?</a>
                         </div>
