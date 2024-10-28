@@ -1,4 +1,5 @@
-﻿using ems_app.Controllers;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 using System;
 using System.Configuration;
 using System.Web.UI.WebControls;
@@ -82,6 +83,7 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            
             var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], null);
             Session["OnBoarding"] = rchkWelcome.Checked;
             lblUserMessage.CssClass = "alert-success";
@@ -90,10 +92,8 @@ namespace ems_app.modules.security
 
         protected void btnReset2FA_Click(object sender, EventArgs e)
         {
-            TwoFactorAuthentication.DeactivateTwoFactor(Session["UserName"].ToString());
+            TwoFactorAuthentication.DeactivateTwoFactor((int)Session["UserID"]);
             Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
         }
-
-        
     }
 }

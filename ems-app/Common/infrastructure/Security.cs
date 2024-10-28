@@ -18,6 +18,9 @@ namespace ems_app.Common.infrastructure
         }
 
         // Generates a cryptographically secure token that can be used for various purposes.
+        // NOTE: the token is base64 encoded and may contain the characters '+', '/', and '=' which are not URL-safe.
+        // UrlEncode the token if it will be used in a URL or cookie, or HttpEncode the token if it will be used in a web page.
+        // The stored token should not be encoded. When the token is retrieved from the client, it should be automatically decoded.
         public static string GenerateSecureToken(int length = 32)
         {
             // Adjust the length as desired (32 bytes = 256 bits)
@@ -31,13 +34,6 @@ namespace ems_app.Common.infrastructure
 
             // Convert the byte array to a base64 string to make it URL-safe
             string token = Convert.ToBase64String(tokenData);
-
-            // TODO: determine whether to use this
-            // Replace any special characters to make it URL-safe, if needed
-            //token = token.Replace("+", "-").Replace("/", "_").Replace("=", "");
-
-            // NOTE: the token may contain the characters '+', '/', and '=' which are not URL-safe.
-            // UrlEncode the token if it will be used in a URL or cookie, or HttpEncode the token if it will be used in a web page.
 
             return token;
         }

@@ -7,7 +7,6 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Text;
-using Telerik.Web.UI.ExportInfrastructure;
 
 namespace ems_app.Controllers
 {
@@ -54,26 +53,26 @@ namespace ems_app.Controllers
             }
         }
 
-        public static string Encrypt(string valueToEncrypt)
+        public static string EncryptTwoFactorValue(string valueToEncrypt)
         {
             return Security.Encrypt(valueToEncrypt, EncryptionKey);
         }
 
-        public static string Decrypt(string valueToDecrypt)
+        public static string DecryptTwoFactorValue(string valueToDecrypt)
         {
             return Security.Decrypt(valueToDecrypt, EncryptionKey);
         }
 
-        public static void ActivateTwoFactor(string userName, string secretKey, int? authProvider)
+        public static void ActivateTwoFactor(int userID, string secretKey, int? authProvider)
         {
-            UpdateUserTwoFactorStatus(userName, true, Encrypt(secretKey), authProvider);
-            LogActivity(userName, "2FA Setup", "Two-Factor Authentication set up successfully");
+            UpdateUserTwoFactorStatus(userID, true, EncryptTwoFactorValue(secretKey), authProvider);
+            LogActivity(userID, "2FA Setup", "Two-Factor Authentication set up successfully");
         }
 
-        public static void DeactivateTwoFactor(string userName)
+        public static void DeactivateTwoFactor(int userID)
         {
-            UpdateUserTwoFactorStatus(userName, false, null, null);
-            LogActivity(userName, "2FA Deactivation", "Two-Factor Authentication deactivated successfully");
+            UpdateUserTwoFactorStatus(userID, false, null, null);
+            LogActivity(userID, "2FA Deactivation", "Two-Factor Authentication deactivated successfully");
         }
 
         public static bool SendRecoveryEmail(string email, string userName, out string userMessage)
@@ -119,34 +118,6 @@ namespace ems_app.Controllers
                 Logger.LogException(ex, userMessage, $"User Name: {userName}, Email: {email}", 1, 0, 0);
                 LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Exception: " + userMessage);
                 return false;
-            }
-        }
-
-        private static void UpdateUserTwoFactorStatus(string userName, bool enabled, string secretKey, int? authProvider)
-        {
-            Database.ExecuteStoredProcedure("UpdateUserTwoFactorStatus", new SqlParameter[]
-            {
-                new SqlParameter("UserName", userName),
-                new SqlParameter("Enabled", enabled),
-                new SqlParameter("SecretKey", secretKey),
-                new SqlParameter("AuthProvider", authProvider)
-            });
-        }
-
-        public static void LogActivity(string userName, string activityType, string details)
-        {
-            try
-            {
-                Database.ExecuteStoredProcedure("Insert2FAActivityLog", new SqlParameter[]
-            {
-                new SqlParameter("UserName", userName),
-                new SqlParameter("Activity", activityType),
-                new SqlParameter("Details", details),
-            });
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, "Unable to insert into 2FA Activity Log", $"User Name: {userName}, Activity: {activityType}, Details: {details}", 1, 0, 0);
             }
         }
 
@@ -202,6 +173,51 @@ namespace ems_app.Controllers
                     return "Microsoft Authenticator";
                 default:
                     return "Other (Unspecified)";
+            }
+        }
+
+        public static void LogActivity(string userName, string activityType, string details)
+        {
+            LogActivtyCommon(userName, null, activityType, details);
+        }
+
+        public static void LogActivity(int userID, string activityType, string details)
+        {
+            LogActivtyCommon(null, userID, activityType, details);
+        }
+
+        private static void UpdateUserTwoFactorStatus(int userID, bool enabled, string secretKey, int? authProvider)
+        {
+            Database.ExecuteStoredProcedure("UpdateUserTwoFactorStatus", new SqlParameter[]
+            {
+                new SqlParameter("UserID", userID),
+                new SqlParameter("Enabled", enabled),
+                new SqlParameter("SecretKey", secretKey),
+                new SqlParameter("AuthProvider", authProvider)
+            });
+        }
+
+        private static void LogActivtyCommon(string userName, int? userID, string activityType, string details)
+        {
+            if (string.IsNullOrEmpty(userName) && userID != null)
+            {
+                userName = null;
+            }
+
+            try
+            {
+                Database.ExecuteStoredProcedure("Insert2FAActivityLog", new SqlParameter[]
+                {
+                    new SqlParameter("UserName", userName),
+                    new SqlParameter("Activity", activityType),
+                    new SqlParameter("Details", details),
+                    new SqlParameter("UserID", userID),
+                });
+            }
+            catch (Exception ex)
+            {
+                // log errors and don't throw up the call stack; we don't want the user to see an error just because it can't be logged.
+                Logger.LogException(ex, "Unable to insert into 2FA Activity Log", $"User Name: {userName}, User ID: {userID}, Activity: {activityType}, Details: {details}", 1, 0, 0);
             }
         }
 

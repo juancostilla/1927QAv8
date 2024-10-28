@@ -90,12 +90,10 @@ namespace ems_app.modules.users
 
             if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, totpCode))
             {
-                TwoFactorAuthentication.ActivateTwoFactor(UserName, secretKey, AuthenticatorAppId);
-
-                //User Information
                 UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
+                    TwoFactorAuthentication.ActivateTwoFactor(userData.UserID, secretKey, AuthenticatorAppId);
                     CompleteLogin(userData);
                 }
             }

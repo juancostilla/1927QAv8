@@ -31,7 +31,7 @@ namespace ems_app.modules.users
                     var userData = Session["TempUserData"] as UserData;
                     if (userData != null)
                     {
-                        string secretKey = TwoFactorAuthentication.Decrypt(userData.TwoFactorSecretKey);
+                        string secretKey = TwoFactorAuthentication.DecryptTwoFactorValue(userData.TwoFactorSecretKey);
                         if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
                         {
                             if (chkRememberThisDevice.Checked)
@@ -60,7 +60,6 @@ namespace ems_app.modules.users
                 lblResult.Visible = true;
                 lblResult.Text = userMessage;
             }
-            
         }
 
         private void StoreUserTwoFactorCookie(UserData userData)
@@ -101,24 +100,33 @@ namespace ems_app.modules.users
 
         protected void rbSendRecoveryEmail_Click(object sender, EventArgs e)
         {
-            string userName = Session["UserName"].ToString();
+            lblRecoveryResult.Visible = true;
+            RecoveryWindow.VisibleOnPageLoad = true;
+
+            var userData = Session["TempUserData"] as UserData;
+            if (userData == null)
+            {
+                lblRecoveryResult.Text = "Your session has expired. Please log in again.";
+                lblRecoveryResult.CssClass = "text-danger";
+                return;
+            }
+
             string email = rtbRecoveryEmail.Text.Trim();
             if (string.IsNullOrEmpty(email))
             {
                 lblRecoveryResult.Text = "Please enter a valid email address.";
                 lblRecoveryResult.CssClass = "text-danger";
-                lblRecoveryResult.Visible = true;
                 return;
             }
 
             string userMessage;
-            bool emailSent = TwoFactorAuthentication.SendRecoveryEmail(email, userName, out userMessage);
+            bool emailSent = TwoFactorAuthentication.SendRecoveryEmail(email, userData.UserName, out userMessage);
 
             lblRecoveryResult.Text = userMessage;
             if (emailSent)
             {
                 // deactivate two-factor authentication so the user can enroll again
-                TwoFactorAuthentication.DeactivateTwoFactor(userName);
+                TwoFactorAuthentication.DeactivateTwoFactor(userData.UserID);
                 Session["TempUserData"] = null;
                 rbSendRecoveryEmail.Visible = false;
                 rbCloseWindow.Visible = true;
@@ -128,8 +136,6 @@ namespace ems_app.modules.users
             {
                 lblRecoveryResult.CssClass = "text-danger";
             }
-            lblRecoveryResult.Visible = true;
-            RecoveryWindow.VisibleOnPageLoad = true;
         }
 
         protected void rbCloseWindow_Click(object sender, EventArgs e)
