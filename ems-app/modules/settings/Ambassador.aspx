@@ -237,7 +237,7 @@
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCPLCouncelorContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Councelor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Counselor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
