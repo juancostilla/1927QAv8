@@ -44,6 +44,8 @@ namespace ems_app.modules.settings
                             rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
                             rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
                             rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                            rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+                            rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
                             rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
                             rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                             rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
