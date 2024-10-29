@@ -465,6 +465,42 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbCPLCouncelorContactEmail;
 
         /// <summary>
+        /// rtbCPLCoordinator control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCoordinator;
+
+        /// <summary>
+        /// iconCPLCoordinator control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label iconCPLCoordinator;
+
+        /// <summary>
+        /// RadToolTip4 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip RadToolTip4;
+
+        /// <summary>
+        /// rtbCPLCoordinatorEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtbCPLCoordinatorEmail;
+
+        /// <summary>
         /// rtbAcademicSenatePresident control.
         /// </summary>
         /// <remarks>
