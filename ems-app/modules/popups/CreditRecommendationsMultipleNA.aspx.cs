@@ -8,6 +8,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using System.Web.UI.HtmlControls;
 
 namespace ems_app.modules.popups
 {
@@ -19,8 +20,9 @@ namespace ems_app.modules.popups
             {
                 hfVeteranID.Value = Request["VeteranID"].ToString();
                 hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();
-                hfAceID.Value = Request["AceID"].ToString();
-                hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString();
+                hfAceID.Value = Request["AceID"].ToString().Trim() == "" ? " " : Request["AceID"].ToString().Trim();
+                hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString().Trim() == "" ? " " : Request["CreditRecommendation"].ToString().Trim();
+
             }
         }
 
@@ -54,26 +56,104 @@ namespace ems_app.modules.popups
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
 
-                if (hfVeteranCreditRecommendationID.Value != "")
+                if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value )
+                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim() )
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
-                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
+                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
                     {
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
                     }
                 }
-                else if (dataBoundItem["AceID"].Text == hfAceID.Value && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                else if (dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
                 {
                     CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                     checkBox.Checked = true;
                     dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                     dataBoundItem.Selected = true; 
+                }
+
+                if (dataBoundItem["CourseType"].Text.Contains("Default Area") && dataBoundItem["DNA"].Text == "True")
+                {
+
+                    HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
+                    HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
+                    HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
+                    HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+
+                    if (divImplementation != null)
+                        divImplementation.Style.Add("Display", "none");
+                    if (divOther != null)
+                        divOther.Style.Add("Display", "none");
+                    if (divNull != null)
+                        divNull.Style.Add("Display", "none");
+                }
+
+                if (dataBoundItem["DNA"].Text == "True")
+                {
+
+                    HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
+                    HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
+                    HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
+                    HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+
+                    if (divImplementation != null)
+                        divImplementation.Style.Add("Display", "none");
+                    if (divOther != null)
+                        divOther.Style.Add("Display", "none");
+                    if (divNull != null)
+                        divNull.Style.Add("Display", "none");
+                }
+                else
+                {
+
+                    HtmlControl divImplementation = (HtmlControl)dataBoundItem.FindControl("divImplementation");
+                    HtmlControl divOther = (HtmlControl)dataBoundItem.FindControl("divOther");
+                    HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
+                    HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
+
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text.Contains("Elective") || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                    {
+                            if (divOther != null)
+                                divOther.Style.Add("Display", "none");
+                            if (divNull != null)
+                                divNull.Style.Add("Display", "none");
+                            if (divNA != null)
+                                divNA.Style.Add("Display", "none");
+                        }
+                    else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
+                    {
+                        if (divImplementation != null)
+                            divImplementation.Style.Add("Display", "none");
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                    }
+                    else if (dataBoundItem["RoleName"].Text == "&nbsp;")
+                    {
+
+                        if (divImplementation != null)
+                            divImplementation.Style.Add("Display", "none");
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
+                    else
+                    {
+                        if (divImplementation != null)
+                            divImplementation.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                 }
             }
         }

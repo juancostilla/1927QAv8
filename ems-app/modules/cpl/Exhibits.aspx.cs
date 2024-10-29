@@ -1,4 +1,6 @@
 ﻿
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office.Word;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
@@ -8,6 +10,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Net.PeerToPeer;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -117,6 +120,8 @@ namespace ems_app.modules.cpl
                     NewExhibit();
                 }
             }
+            ValidateGenerationExhibitID();
+
         }
 
         private void showReadOnly()
@@ -663,7 +668,37 @@ namespace ems_app.modules.cpl
             {
                 if (AsyncUpload1.UploadedFiles.Count > 0)
                 {
-                    foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+
+                    List<UploadedFile> newFiles = new List<UploadedFile>();
+
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        conn.Open();
+                        foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+                        {
+                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM [CPLExhibitDocuments] WHERE FileName = @FileName and CPLExhibitID = @CPLExhibitID", conn);
+                            checkCmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                            checkCmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
+
+                            int fileCount = (int)checkCmd.ExecuteScalar();
+
+                            if (fileCount == 0)
+                            {
+                                newFiles.Add(uploadedFile);
+                            }
+                        }
+                        conn.Close();
+                    }
+
+                    if(newFiles.Count == 0)
+                    {
+                        rgCPLExhibitDocs.DataBind();
+                        RadWindowManager1.RadAlert("Some files had already been uploaded", 330, 180, "Upload document", null);
+                        return;
+                    }
+
+
+                    foreach (UploadedFile uploadedFile in newFiles)
                     {
                         using (Stream stream = uploadedFile.InputStream)
                         {
@@ -819,8 +854,23 @@ namespace ems_app.modules.cpl
             }
         }
 
+
+        private void ValidateGenerationExhibitID()
+        {
+            rbUpdate.Enabled = false;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
+            var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
+            var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
+
+            if (source != "" && type != "" && learning != "" && result != null)
+            {
+                rbUpdate.Enabled = true;
+            }
+        }
         private void GenerateExhibitID ()
         {
+            rbUpdate.Enabled = false;
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
@@ -849,6 +899,8 @@ namespace ems_app.modules.cpl
             rlExhibitID.Text = exhibitID;
             rtAceID.Text = exhibitID;
             ViewState["NewAceID"] = exhibitID;
+
+            ValidateGenerationExhibitID();
         }
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)

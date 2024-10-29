@@ -1084,6 +1084,7 @@
             <telerik:RadWizardStep Title="Custom College CPL Settings" ValidationGroup="CustomCollegeSettings" CausesValidation="false" CssClass="custom-college-settings">
                 <uc:CollegeCPLSettings runat="server" id="CollegeCPLSettings" />
             </telerik:RadWizardStep>
+            </telerik:RadWizardStep>
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
                 <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>

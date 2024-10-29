@@ -5421,6 +5421,13 @@
     <Compile Include="UserControls\ChangeUserRole.ascx.designer.cs">
       <DependentUpon>ChangeUserRole.ascx</DependentUpon>
     </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.designer.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
+    </Compile>
     <Compile Include="UserControls\CollegeArticulationStats.ascx.cs">
       <DependentUpon>CollegeArticulationStats.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
