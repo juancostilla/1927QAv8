@@ -73,7 +73,7 @@ namespace ems_app.modules.users
 
                 // store the token in a cookie with recommended security settings
                 var expirationDate = DateTime.Now.AddDays(expirationNumberOfDays);
-                Security.CookieHelper.SetCookie("TwoFactorRememberThisDeviceToken", token, expirationDate, 
+                Security.CookieHelper.SetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID), token, expirationDate, 
                     httpOnly:true, secure:true, sameSite:Security.CookieHelper.SameSiteMode.Strict);
 
                 userData.TwoFactorRememberThisDevice = true;

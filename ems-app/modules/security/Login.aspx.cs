@@ -184,7 +184,7 @@ namespace ems_app.modules.users
 
         private bool UserDeviceRecognized(UserData userData)
         {
-            var cookie = Security.CookieHelper.GetCookie("TwoFactorRememberThisDeviceToken");
+            var cookie = Security.CookieHelper.GetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID));
 
             if (cookie != null)
             {

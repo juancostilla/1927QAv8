@@ -151,6 +151,18 @@ namespace ems_app.Controllers
             return token;
         }
 
+        public static string GetRememberThisDeviceCookieName(int userID)
+        {
+            var cookieName = new StringBuilder();
+            cookieName.Append($"TwoFactorRememberThisDeviceToken-{userID}");
+            var testEnvironmentName = GlobalUtil.ReadSetting("TestEnvironmentDescription");
+            if (!string.IsNullOrEmpty(testEnvironmentName))
+            {
+                cookieName.Append($"-{testEnvironmentName}");
+            }
+            return cookieName.ToString();
+        }
+
         public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose, 
             bool validateIPAddress, bool validateUserAgent, bool disableTokenAfterValidation = false)
         {
