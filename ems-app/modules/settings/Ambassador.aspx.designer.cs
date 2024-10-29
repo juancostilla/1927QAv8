@@ -123,6 +123,15 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadTextBox rtbLeadManagerEmail;
 
         /// <summary>
+        /// lblEmailError control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblEmailError;
+
+        /// <summary>
         /// rtbLeadInitiator control.
         /// </summary>
         /// <remarks>
@@ -409,6 +418,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbPrimaryContactEmail;
+
+        /// <summary>
+        /// lblErrorPrimaryContactEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorPrimaryContactEmail;
 
         /// <summary>
         /// rtbCPLCouncelorContact control.
@@ -706,6 +724,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton RadButton1;
+
+        /// <summary>
+        /// RadGrid2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid RadGrid2;
 
         /// <summary>
         /// RadNotification1 control.
@@ -1048,6 +1075,15 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramRequirements;
+
+        /// <summary>
+        /// CollegeCPLSettings control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::ems_app.UserControls.CollegeCPLSettings CollegeCPLSettings;
 
         /// <summary>
         /// pnlMessage control.

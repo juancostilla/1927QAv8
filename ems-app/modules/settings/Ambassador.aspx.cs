@@ -33,45 +33,7 @@ namespace ems_app.modules.settings
                 rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
-                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
-                if (dtAdditionalInformation != null)
-                {
-                    if (dtAdditionalInformation.Rows.Count > 0)
-                    {
-                        foreach (DataRow row in dtAdditionalInformation.Rows)
-                        {
-                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
-                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
-                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
-                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
-                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
-                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
-                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
-                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
-                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
-                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
-                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
-                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
-                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
-                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
-                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
-                            rtbVPAA.Text = row["VPAA"].ToString();
-                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
-                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
-                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
-                            rtbCEO.Text = row["CEO"].ToString();
-                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
-                            rtbITContact.Text = row["IT_CONTACT"].ToString();
-                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
-                            rtbStatus.Text = row["STATUS"].ToString();
-                            rtbVeterans.Text = row["VETERANS"].ToString();
-                            rtbVPSS.Text = row["VPSS"].ToString();
-                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
-                        }
-                    }
-                }
-
+                GetContactLog();
 
                 rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
 
@@ -111,6 +73,51 @@ namespace ems_app.modules.settings
                     if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
+                RadGrid2.Rebind();
+                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+
+            }
+        }
+
+        private void GetContactLog()
+        {
+            DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+            if (dtAdditionalInformation != null)
+            {
+                if (dtAdditionalInformation.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtAdditionalInformation.Rows)
+                    {
+                        rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+                        rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                        rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+                        rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                        rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+                        rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+                        rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+                        rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+                        rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+                        rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+                        rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+                        rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+                        rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+                        rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+                        rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+                        rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+                        rtbVPAA.Text = row["VPAA"].ToString();
+                        rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+                        rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+                        rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+                        rtbCEO.Text = row["CEO"].ToString();
+                        rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+                        rtbITContact.Text = row["IT_CONTACT"].ToString();
+                        rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+                        rtbStatus.Text = row["STATUS"].ToString();
+                        rtbVeterans.Text = row["VETERANS"].ToString();
+                        rtbVPSS.Text = row["VPSS"].ToString();
+                        rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+                    }
+                }
             }
         }
 
@@ -139,8 +146,180 @@ namespace ems_app.modules.settings
             return myDataTable;
         }
 
+        protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            //string selectQuery = "SELECT m.MessageID, m.FromUserID, m.ToUserID, m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " ORDER BY MessageID DESC";
+            //string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', 
+concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r where r.RoleID = u2.UserID), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received  
+                    FROM [Messages] m
+                    JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID
+                    JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID
+                    JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id
+                    JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id
+                    JOIN tblSubjects s ON c.subject_id = s.subject_id
+                    WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(selectQuery, conn))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dataTable = new DataTable();
+                    adapter.Fill(dataTable);
 
+                    RadGrid2.DataSource = dataTable;
+                }
+            }
+        }
+        //protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        //{
+        //    string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        //    string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+        //    if (Session["CollegeID"] != null && int.TryParse(Session["CollegeID"].ToString(), out int collegeID))
+        //    {
+        //        using (SqlConnection conn = new SqlConnection(connectionString))
+        //        {
+        //            using (SqlCommand cmd = new SqlCommand("Resend_Notification_Email", conn))
+        //            {
+        //                cmd.CommandType = CommandType.StoredProcedure;
+
+        //                cmd.Parameters.AddWithValue("CollegeID", collegeID);
+        //                cmd.Parameters.AddWithValue("Domain", val_domain);
+
+        //                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+        //                {
+        //                    DataTable dataTable = new DataTable();
+        //                    adapter.Fill(dataTable);
+
+        //                    RadGrid2.DataSource = dataTable;
+        //                }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        RadGrid2.DataSource = null;
+        //    }
+        //}
+        //protected void RadGrid2_Init(object sender, System.EventArgs e)
+        //{
+        //    GridFilterMenu menu = RadGrid2.FilterMenu;
+        //    int i = 0;
+        //    while (i < menu.Items.Count)
+        //    {
+        //        if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+        //        {
+        //            i++;
+        //        }
+        //        else
+        //        {
+        //            menu.Items.RemoveAt(i);
+        //        }
+        //    }
+        //}
+        protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridFilterMenu menu = RadGrid2.FilterMenu;
+                int i = 0;
+                while (i < menu.Items.Count)
+                {
+                    if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+                    {
+                        i++;
+                    }
+                    else
+                    {
+                        menu.Items.RemoveAt(i);
+                    }
+                }
+                GridDataItem item = e.Item as GridDataItem;
+                if (item.DataItem != null)
+                {
+                    string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
+                    //string dateReceived = ((DataRowView)item.DataItem)["Received"].ToString();
+                    string dateReceived = Convert.ToDateTime(((DataRowView)item.DataItem)["Received"]).ToString("MM/dd/yyyy");
+                    Image imgStatus = (Image)item.FindControl("imgStatus");
+                    if (imgStatus != null) {
+                        if (isSentValue == "True")
+                        {
+                            //item.BackColor = System.Drawing.Color.LightGreen;
+                            imgStatus.ImageUrl = "~/Common/images/green_envelope.png";
+                            imgStatus.AlternateText = "Sent";
+                            imgStatus.ToolTip = "Successfully sent on " + dateReceived;
+                        }
+                        else if (isSentValue == "False")
+                        {
+                            //item.BackColor = System.Drawing.Color.IndianRed;
+                            imgStatus.ImageUrl = "~/Common/images/red_envelope.png";
+                            imgStatus.AlternateText = "Not Sent";
+                            imgStatus.ToolTip = "Failed to send on "+ dateReceived + ". Please resend email";
+                        }
+                    }
+                    string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
+                    Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
+                    
+                    if (lblViewDetail != null)
+                    {
+                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                    }
+                }
+            }
+        }
+        private string getViewDetailURL(int messageID) 
+        {  
+            string viewDetailUrl = string.Empty;
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
+                    command.Parameters.AddWithValue("Domain", val_domain);
+                    command.Parameters.AddWithValue("MessageIDToFind", messageID);
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
+                    {
+                        while (reader.Read())
+                        {
+                            viewDetailUrl= (string)reader["txtHtml_bodyTable"];
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+
+            string extractedUrl = "";
+            String extractedLink = "";
+            string strViewDetalias = viewDetailUrl;
+            string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
+            Match match = Regex.Match(strViewDetalias, pattern);
+
+            if (match.Success)
+            {
+                extractedLink = match.Value;
+                string pattern2 = @"<a\s+href='([^']*)'";
+                Match match2 = Regex.Match(extractedLink, pattern2);
+                if (match2.Success)
+                {
+                    extractedUrl = match.Groups[1].Value;
+                }
+            }
+            return extractedUrl;
+        }
         protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
         {
             var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
@@ -188,13 +367,31 @@ namespace ems_app.modules.settings
                     UpdateAdditionalInformationByField(tableField, newTexttoChange);
                     ViewState["ContactInfoSaved"] = true;
                 }
-                catch (Exception ex)
+                    catch (Exception ex)
                 {
                     HandleException(ex);
                 }
             }
         }
+        private bool ValidateEmail()
+        {
+            string email = rtbLeadManagerEmail.Text;
+            string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+            bool isValid = Regex.IsMatch(email, pattern);
 
+            if (!isValid)
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.Red;
+                lblEmailError.Text = "Please enter a valid email address.";
+                lblEmailError.Visible = true;
+            }
+            else
+            {
+                rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
+                lblEmailError.Visible = false;
+            }
+            return isValid;
+        }
 
         private string getFieldNameByTextBoxID(string ID)
         {
@@ -343,9 +540,15 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
+            //if (!ValidateEmail())
+            //{
+            //    RadWizard1.ActiveStepIndex = 0;
+            //    return;
+            //}
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
+                GetContactLog();
             }
             else if (!(bool)ViewState["ContactInfoSaved"])
             {
@@ -356,18 +559,74 @@ namespace ems_app.modules.settings
                 }
                 catch (Exception ex)
                 {
-                    HandleException(ex);
+                        HandleException(ex);
                 }
             }
             if (activeStepIndex == 3)
             {
+                CollegeCPLSettings.DataBind();
+            }
+            if (activeStepIndex == 4)
+            {
                 Response.Redirect(Request.RawUrl);
             }
             ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
-
         }
 
+        //protected void ToggleRowSelection(object sender, EventArgs e)
+        //{
+        //    ((sender as CheckBox).NamingContainer as GridItem).Selected = (sender as CheckBox).Checked;
+        //    bool checkHeader = true;
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        if (!(dataItem.FindControl("chkSelect") as CheckBox).Checked)
+        //        {
+        //            checkHeader = false;
+        //            break;
+        //        }
+        //    }
+        //    GridHeaderItem headerItem = RadGrid2.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+        //    (headerItem.FindControl("headerChkbox") as CheckBox).Checked = checkHeader;
+        //}
 
+        //protected void ToggleRowSelection(object sender, EventArgs e)
+        //{
+        //    ((sender as CheckBox).NamingContainer as GridItem).Selected = (sender as CheckBox).Checked;
+        //    bool checkHeader = true;
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        if (!(dataItem.FindControl("chkSelect") as CheckBox).Checked)
+        //        {
+        //            checkHeader = false;
+        //            break;
+        //        }
+        //    }
+        //    GridHeaderItem headerItem = RadGrid2.MasterTableView.GetItems(GridItemType.Header)[0] as GridHeaderItem;
+        //    (headerItem.FindControl("headerChkbox") as CheckBox).Checked = checkHeader;
+        //}
+
+        //protected void ToggleSelectedState(object sender, EventArgs e)
+        //{
+        //    CheckBox headerCheckBox = (sender as CheckBox);
+        //    foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+        //    {
+        //        (dataItem.FindControl("chkSelect") as CheckBox).Checked = headerCheckBox.Checked;
+        //        dataItem.Selected = headerCheckBox.Checked;
+        //    }
+        //}
+        protected void chkSelectAll_CheckedChanged(object sender, EventArgs e)
+        {
+            CheckBox chkSelectAll = (CheckBox)sender;
+
+            foreach (GridDataItem item in RadGrid2.Items)
+            {
+                CheckBox chkSelect = (CheckBox)item.FindControl("chkSelect");
+                if (chkSelect != null)
+                {
+                    chkSelect.Checked = chkSelectAll.Checked;
+                }
+            }
+        }
 
         protected void rbBack_Click(object sender, EventArgs e)
         {
@@ -385,23 +644,67 @@ namespace ems_app.modules.settings
         //Modified by Pedro B. /20/2023
         protected void rbSend_Noti_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+            List<int> selectedMessageIDs = new List<int>();
 
-            if (emails != -1)
+            foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
             {
+                CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
+                if (chkSelect != null && chkSelect.Checked)
+                {
+                    //int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    int messageID = Convert.ToInt32(dataItem.GetDataKeyValue("MessageID"));
+                    selectedMessageIDs.Add(messageID);
+                }
+            }
+            ProcessSelectedMessages(selectedMessageIDs);
+
+            RadGrid2.Rebind();
+
+            //int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+
+            //if (emails != -1)
+            //{
+            //    if (emails > 0)
+            //    {
+            //        ShowNotification("Success message!", "Your email message was sent successfully.");
+            //    }
+            //    else
+            //    {
+            //        ShowNotification("Info message!", "You don't have any pending messages to send.");
+            //    }
+            //}
+            //else
+            //{
+            //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            //}
+        }
+        private void ProcessSelectedMessages(List<int> messageIDs)
+        {
+            int emails = 0;
+            int emailsSentCount = 0; 
+            foreach (int id in messageIDs)
+            {
+                //emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                emails = EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
                 if (emails > 0)
                 {
-                    ShowNotification("Success message!", "Your email message was sent successfully.");
-                }
-                else
-                {
-                    ShowNotification("Info message!", "You don't have any pending messages to send.");
+                    emailsSentCount++;
                 }
             }
-            else
+
+            string notificationType = emailsSentCount == messageIDs.Count ? "Success message!"
+                    : emails == 0 ? "Info message!"
+                    : "Error message!";
+
+            string notificationMessage = emails > 0 ? "Your email messages was sent successfully."
+                                    : emails == 0 ? "You don't have any pending messages to send."
+                                    : "It was not possible to send the email message. Please contact the system administrator.";
+            if (messageIDs.Count == 0)
             {
-                ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+                notificationType = "Info message!";
+                notificationMessage = "You have not selected any messages from the list";
             }
+            ShowNotification(notificationType, notificationMessage);
         }
         protected void rgPrograms_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
         {
@@ -413,10 +716,11 @@ namespace ems_app.modules.settings
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
                     string programDescription = newValues["ProgramDescription"].ToString();
+                    string socCode = newValues["SocCode"].ToString();
 
                     try
                     {
-                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"]);
+                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"], socCode);
                     }
                     catch (Exception ex)
                     {
@@ -438,7 +742,7 @@ namespace ems_app.modules.settings
             conn.Close();
         }
 
-        public void UpdateProgram(int issuedFormId, string programDescription, int userID)
+        public void UpdateProgram(int issuedFormId, string programDescription, int userID, string socCode)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -447,6 +751,7 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("issuedformid", issuedFormId);
             cmd.Parameters.AddWithValue("ProgramDescription", programDescription);
             cmd.Parameters.AddWithValue("UserID", userID);
+            cmd.Parameters.AddWithValue("SocCode", socCode);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -817,7 +1122,8 @@ namespace ems_app.modules.settings
                         else
                         {
                             var description = cells[columns["Program Description"]];
-                            UpdateProgram(issuedFormId, description, (int)Session["UserID"]);
+                            var socCode = cells[columns["Soc Code"]];
+                            UpdateProgram(issuedFormId, description, (int)Session["UserID"], socCode);
                         }
                         i++;
                     }
@@ -901,7 +1207,7 @@ namespace ems_app.modules.settings
             {
                 return false;
             }
-            for(int i = 0; i < headerColumnNames.Length; i++)
+            for (int i = 0; i < headerColumnNames.Length; i++)
             {
                 if (headerCells[i].ToLower() != headerColumnNames[i].ToLower())
                 {
@@ -1010,7 +1316,7 @@ namespace ems_app.modules.settings
 
         }
 
-         protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
+        protected void chkSetAllowEmailNotiTrig_CheckedChanged(object sender, EventArgs e)
         {
             try
             {
@@ -1043,7 +1349,8 @@ namespace ems_app.modules.settings
                 if (chkSharedCurriculum.Checked)
                 {
                     sql = "UPDATE LookupColleges SET SharedCurriculum = @SharedCurriculum WHERE CollegeID = @CollegeId";
-                } else
+                }
+                else
                 {
                     sql = "UPDATE LookupColleges SET SharedCurriculum = 0, AllowFacultyNotifications = 0, AutoAdoptArticulations = 0, AutoApproveByMajority = 0 WHERE CollegeID = @CollegeId";
                 }
@@ -1087,7 +1394,7 @@ namespace ems_app.modules.settings
             }
         }
 
-  
+
 
         private void InitializeChkEmailNotifTrigger()
         {
@@ -1204,7 +1511,7 @@ namespace ems_app.modules.settings
             RadComboBox Combo = o as RadComboBox;
             RadComboBox coursesCombo = editedItem["CourseName"].FindControl("rcbCourses") as RadComboBox;
 
-            coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),e.Value);
+            coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), e.Value);
             coursesCombo.DataBind();
         }
         protected DataTable LoadCourses(string CollegeID, string AreaCreditTypeID)
@@ -1238,7 +1545,7 @@ namespace ems_app.modules.settings
                 {
                     RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
                     RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
-                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(),areaCombo.SelectedValue);
+                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
                     coursesCombo.DataBind();
                 }
                 else
@@ -1378,7 +1685,7 @@ namespace ems_app.modules.settings
                 string parte1 = partes[0];
                 string parte2 = partes[1];
                 string parte3 = partes[2];
-            return parte1 + "<b><a href='" + urlhr + "'>"+ parte2 + "</a></b>" + parte3;
+                return parte1 + "<b><a href='" + urlhr + "'>" + parte2 + "</a></b>" + parte3;
             }
 
             public static string GetArticulations(int collegeid, int message_id, string action_taken, string articulations, string username, string password, string subject, string db_connection, bool tookaction)
@@ -1511,7 +1818,8 @@ namespace ems_app.modules.settings
                             string style_gray = "#B2B2B2";
                             CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
                         }
-                        else {
+                        else
+                        {
                             string style_gray = "#76D7C4";
 
                             CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='{url}?Action=" + Security.Encrypt("Approve") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Approve</a><a style='background-color:#F5B7B1;{style_button}' href='{url}?Action=" + Security.Encrypt("Deny") + $"&Criteria={encryptedCriteria}" + $"{url_parameters}'>Deny</a></div></td>";

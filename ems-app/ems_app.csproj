@@ -357,12 +357,14 @@
     <Content Include="Common\images\asesor64x64.png" />
     <Content Include="Common\images\background-map.jpg" />
     <Content Include="Common\images\ChaffeyLogo.svg" />
+    <Content Include="Common\images\college-logos\mvc-logo.png" />
     <Content Include="Common\images\deny.png" />
     <Content Include="Common\images\favicon.ico" />
     <Content Include="Common\images\favorite-on-12px.png" />
     <Content Include="Common\images\filtroreloj64x64.png" />
     <Content Include="Common\images\Firefox-logo.png" />
     <Content Include="Common\images\gestionar64x64.png" />
+    <Content Include="Common\images\green_envelope.png" />
     <Content Include="Common\images\hb.gif" />
     <Content Include="Common\images\icons\account_tree-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -391,6 +393,7 @@
     <Content Include="Common\images\MAP-Logo-White-Transparent.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\images\red_envelope.png" />
     <Content Include="Common\images\support.jpg" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
@@ -4350,6 +4353,7 @@
     <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
+    <Content Include="UserControls\CollegeCPLSettings.ascx" />
     <Content Include="UserControls\ConfirmCreateArticulation.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UI\TopNavBarNotification.ascx">
@@ -5423,6 +5427,13 @@
     </Compile>
     <Compile Include="UserControls\CollegeArticulationStats.ascx.designer.cs">
       <DependentUpon>CollegeArticulationStats.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.designer.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\CollegeSummary.ascx.cs">
       <DependentUpon>CollegeSummary.ascx</DependentUpon>
