@@ -1412,23 +1412,9 @@
       <Column Name="IsCC" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>
   </Function>
-  <Function Name="dbo.GenerateBackupCodes" Method="GenerateBackupCodes">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" />
-    <Return Type="System.String" />
-  </Function>
   <Function Name="dbo.InitiateAccountRecovery" Method="InitiateAccountRecovery">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
     <Return Type="System.String" />
-  </Function>
-  <Function Name="dbo.ValidateRecoveryToken" Method="ValidateRecoveryToken">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" />
-    <Return Type="System.Boolean" />
-  </Function>
-  <Function Name="dbo.DisableTwoFactorAuthentication" Method="DisableTwoFactorAuthentication">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.Insert2FAActivityLog" Method="Insert2FAActivityLog">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
@@ -1488,19 +1474,6 @@
       <Column Name="course_number" Type="System.String" DbType="VarChar(15)" CanBeNull="true" />
       <Column Name="CIDNumber" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
       <Column Name="Criteria" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-    </ElementType>
-  </Function>
-  <Function Name="dbo.GetBackupCodes" Method="GetBackupCodes">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <ElementType Name="GetBackupCodesResult">
-      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
-    </ElementType>
-  </Function>
-  <Function Name="dbo.ValidateAndUseBackupCode" Method="ValidateAndUseBackupCode">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="BackupCode" Parameter="backupCode" Type="System.String" DbType="NVarChar(10)" />
-    <ElementType Name="ValidateAndUseBackupCodeResult">
-      <Column Name="IsValidCode" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
     </ElementType>
   </Function>
   <Function Name="dbo.GetUserDataByID" Method="GetUserDataByID">

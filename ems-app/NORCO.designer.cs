@@ -1160,32 +1160,11 @@ namespace ems_app
 			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GenerateBackupCodes")]
-		public string GenerateBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(500)")] string BackupCodes)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, BackupCodes);
-			return ((string)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.InitiateAccountRecovery")]
 		public string InitiateAccountRecovery([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName);
 			return ((string)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateRecoveryToken")]
-		public bool ValidateRecoveryToken([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string RecoveryToken)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName, RecoveryToken);
-			return ((bool)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.DisableTwoFactorAuthentication")]
-		public int DisableTwoFactorAuthentication([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="NVarChar(50)")] string UserName)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), UserName);
-			return ((int)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.Insert2FAActivityLog")]
@@ -1200,20 +1179,6 @@ namespace ems_app
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
 			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetBackupCodes")]
-		public ISingleResult<GetBackupCodesResult> GetBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName);
-			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
-		}
-		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
-		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
-			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByID")]
@@ -10413,58 +10378,6 @@ namespace ems_app
 				if ((this._Criteria != value))
 				{
 					this._Criteria = value;
-				}
-			}
-		}
-	}
-	
-	public partial class GetBackupCodesResult
-	{
-		
-		private string _BackupCodes;
-		
-		public GetBackupCodesResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
-		public string BackupCodes
-		{
-			get
-			{
-				return this._BackupCodes;
-			}
-			set
-			{
-				if ((this._BackupCodes != value))
-				{
-					this._BackupCodes = value;
-				}
-			}
-		}
-	}
-	
-	public partial class ValidateAndUseBackupCodeResult
-	{
-		
-		private System.Nullable<bool> _IsValidCode;
-		
-		public ValidateAndUseBackupCodeResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
-		public System.Nullable<bool> IsValidCode
-		{
-			get
-			{
-				return this._IsValidCode;
-			}
-			set
-			{
-				if ((this._IsValidCode != value))
-				{
-					this._IsValidCode = value;
 				}
 			}
 		}

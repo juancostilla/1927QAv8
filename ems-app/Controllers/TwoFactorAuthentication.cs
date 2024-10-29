@@ -12,6 +12,8 @@ namespace ems_app.Controllers
 {
     public class TwoFactorAuthentication
     {
+        private static string _encryptionKey;
+        
         public enum TwoFactorTokenPurpose
         {
             RememberThisDevice = 1
@@ -19,7 +21,14 @@ namespace ems_app.Controllers
 
         private static string EncryptionKey
         {
-            get { return ConfigurationManager.AppSettings["2FAEncryptionKey"]; }
+            get
+            {
+                if (string.IsNullOrEmpty(_encryptionKey))
+                {
+                    _encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
+                }
+                return _encryptionKey;
+            }
         }
 
         public static bool VerifyTwoFactorCode(string secretKey, string totpCode)
@@ -63,16 +72,16 @@ namespace ems_app.Controllers
             return Security.Decrypt(valueToDecrypt, EncryptionKey);
         }
 
-        public static void ActivateTwoFactor(int userID, string secretKey, int? authProvider)
+        public static void ActivateTwoFactor(int userID, string secretKey)
         {
-            UpdateUserTwoFactorStatus(userID, true, EncryptTwoFactorValue(secretKey), authProvider);
-            LogActivity(userID, "2FA Setup", "Two-Factor Authentication set up successfully");
+            UpdateUserTwoFactorStatus(userID, true, EncryptTwoFactorValue(secretKey));
+            LogActivity(userID, "2FA Activation", "Two-factor authentication activated");
         }
 
         public static void DeactivateTwoFactor(int userID)
         {
-            UpdateUserTwoFactorStatus(userID, false, null, null);
-            LogActivity(userID, "2FA Deactivation", "Two-Factor Authentication deactivated successfully");
+            UpdateUserTwoFactorStatus(userID, false, null);
+            LogActivity(userID, "2FA Deactivation", "Two-factor authentication reset");
         }
 
         public static bool SendRecoveryEmail(string email, string userName, out string userMessage)
@@ -102,13 +111,13 @@ namespace ems_app.Controllers
                 if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
                 {
                     userMessage = "Recovery instructions have been sent to your email.";
-                    LogActivity(userName, "2FA Recovery Email", "Recovery email sent successfully");
+                    LogActivity(userName, "2FA Recovery Email", $"Recovery email sent to {email}");
                     return true;
                 }
                 else
                 {
                     userMessage = "An error occurred while sending the email. Please try again or contact support.";
-                    LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Error occurred in GlobalUtil.SendEmail. Check application log for exception.");
+                    //LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Error occurred in GlobalUtil.SendEmail. Check application log for exception.");
                     return false;
                 }
             }
@@ -116,7 +125,7 @@ namespace ems_app.Controllers
             {
                 userMessage = "An error occurred while sending the email. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex, userMessage, $"User Name: {userName}, Email: {email}", 1, 0, 0);
-                LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Exception: " + userMessage);
+                //LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Exception: " + userMessage);
                 return false;
             }
         }
@@ -136,6 +145,9 @@ namespace ems_app.Controllers
                 new SqlParameter("IPAddress", ipAddress),
                 new SqlParameter("UserAgent", userAgent.RawValue)
             });
+
+            LogActivity(userID, "2FA Token Creation", $"Token created for {twoFactorTokenPurpose}");
+
             return token;
         }
 
@@ -156,24 +168,13 @@ namespace ems_app.Controllers
                 new SqlParameter("ValidateUserAgent", validateUserAgent)
             });
 
+            bool validated = false;
             if (result.Rows.Count > 0)
             {
-                return (bool)result.Rows[0]["Validated"];
+                validated = (bool)result.Rows[0]["Validated"];
             }
-            return false;
-        }
 
-        public static string GetAuthenticatorAppDescription(int authProviderId)
-        {
-            switch (authProviderId)
-            {
-                case 1:
-                    return "Google Authenticator";
-                case 2:
-                    return "Microsoft Authenticator";
-                default:
-                    return "Other (Unspecified)";
-            }
+            return validated;
         }
 
         public static void LogActivity(string userName, string activityType, string details)
@@ -186,14 +187,13 @@ namespace ems_app.Controllers
             LogActivtyCommon(null, userID, activityType, details);
         }
 
-        private static void UpdateUserTwoFactorStatus(int userID, bool enabled, string secretKey, int? authProvider)
+        private static void UpdateUserTwoFactorStatus(int userID, bool enabled, string secretKey)
         {
             Database.ExecuteStoredProcedure("UpdateUserTwoFactorStatus", new SqlParameter[]
             {
                 new SqlParameter("UserID", userID),
                 new SqlParameter("Enabled", enabled),
-                new SqlParameter("SecretKey", secretKey),
-                new SqlParameter("AuthProvider", authProvider)
+                new SqlParameter("SecretKey", secretKey)
             });
         }
 
@@ -220,153 +220,5 @@ namespace ems_app.Controllers
                 Logger.LogException(ex, "Unable to insert into 2FA Activity Log", $"User Name: {userName}, User ID: {userID}, Activity: {activityType}, Details: {details}", 1, 0, 0);
             }
         }
-
-        //public static string GenerateBackupCodes(string userName)
-        //{
-        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-        //    {
-        //        using (SqlCommand cmd = new SqlCommand("GenerateBackupCodes", connection))
-        //        {
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@UserName", userName);
-        //            SqlParameter outputParam = new SqlParameter("@BackupCodes", SqlDbType.VarChar, 500);
-        //            outputParam.Direction = ParameterDirection.Output;
-        //            cmd.Parameters.Add(outputParam);
-
-        //            try
-        //            {
-        //                connection.Open();
-        //                cmd.ExecuteNonQuery();
-        //                return outputParam.Value.ToString();
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                Console.WriteLine($"Error in GenerateBackupCodes: {ex.Message}");
-        //                throw;
-        //            }
-        //        }
-        //    }
-        //}
-
-        //private void GenerateBackupCodes(string username)
-        //{
-
-        //    var backupCodes = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid().ToString("N").Substring(0, 8)).ToList();
-        //    string backupCodesString = string.Join(",", backupCodes);
-
-        //    norco_db.GenerateBackupCodes(username, GlobalUtil.Encrypt2FAKey(backupCodesString));
-
-        //    lblBackupCodes.Text = string.Join("<br />", backupCodes);
-        //    lblBackupCodes.Visible = true;
-        //}
-
-        //public static bool ValidateAndUseBackupCode(int userId, string backupCode)
-        //{
-        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-        //    {
-        //        using (SqlCommand cmd = new SqlCommand("ValidateAndUseBackupCode", connection))
-        //        {
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@UserID", userId);
-        //            cmd.Parameters.AddWithValue("@BackupCode", backupCode);
-        //            SqlParameter outputParam = new SqlParameter("@IsValid", SqlDbType.Bit);
-        //            outputParam.Direction = ParameterDirection.Output;
-        //            cmd.Parameters.Add(outputParam);
-
-        //            try
-        //            {
-        //                connection.Open();
-        //                cmd.ExecuteNonQuery();
-        //                return (bool)outputParam.Value;
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                Console.WriteLine($"Error in ValidateAndUseBackupCode: {ex.Message}");
-        //                throw;
-        //            }
-        //        }
-        //    }
-        //}
-
-        //public static string InitiateAccountRecovery(int userId)
-        //{
-        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-        //    {
-        //        using (SqlCommand cmd = new SqlCommand("InitiateAccountRecovery", connection))
-        //        {
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@UserID", userId);
-        //            SqlParameter outputParam = new SqlParameter("@RecoveryToken", SqlDbType.VarChar, 100);
-        //            outputParam.Direction = ParameterDirection.Output;
-        //            cmd.Parameters.Add(outputParam);
-
-        //            try
-        //            {
-        //                connection.Open();
-        //                cmd.ExecuteNonQuery();
-        //                return outputParam.Value.ToString();
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                Console.WriteLine($"Error in InitiateAccountRecovery: {ex.Message}");
-        //                throw;
-        //            }
-        //        }
-        //    }
-        //}
-
-        //public static bool ValidateRecoveryToken(int userId, string recoveryToken)
-        //{
-        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-        //    {
-        //        using (SqlCommand cmd = new SqlCommand("ValidateRecoveryToken", connection))
-        //        {
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@UserID", userId);
-        //            cmd.Parameters.AddWithValue("@RecoveryToken", recoveryToken);
-        //            SqlParameter outputParam = new SqlParameter("@IsValid", SqlDbType.Bit);
-        //            outputParam.Direction = ParameterDirection.Output;
-        //            cmd.Parameters.Add(outputParam);
-
-        //            try
-        //            {
-        //                connection.Open();
-        //                cmd.ExecuteNonQuery();
-        //                return (bool)outputParam.Value;
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                Console.WriteLine($"Error in ValidateRecoveryToken: {ex.Message}");
-        //                throw;
-        //            }
-        //        }
-        //    }
-        //}
-
-        //public static bool DisableTwoFactorAuthentication(int userId)
-        //{
-        //    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-        //    {
-        //        using (SqlCommand cmd = new SqlCommand("DisableTwoFactorAuthentication", connection))
-        //        {
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@UserID", userId);
-
-        //            try
-        //            {
-        //                connection.Open();
-        //                int result = cmd.ExecuteNonQuery();
-        //                return result > 0;
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                Console.WriteLine($"Error in DisableTwoFactorAuthentication: {ex.Message}");
-        //                throw;
-        //            }
-        //        }
-        //    }
-        //}
-
-
     }
 }

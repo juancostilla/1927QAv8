@@ -32,34 +32,6 @@ namespace ems_app.modules.users
                 return Session["UserName"].ToString();
             }
         }
-        
-        protected int AuthenticatorAppId
-        {
-            get
-            {
-                if (int.TryParse(Request.QueryString["app"], out int appId))
-                {
-                    return appId;
-                }
-                return 0;
-            }
-        }
-
-        protected string AuthenticatorApp
-        {
-            get
-            {
-                switch (AuthenticatorAppId)
-                {
-                    case 1:
-                        return "Google Authenticator";
-                    case 2:
-                        return "Microsoft Authenticator";
-                    default:
-                        return "your preferred Authenticator App";
-                }
-            }
-        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -93,7 +65,7 @@ namespace ems_app.modules.users
                 UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
-                    TwoFactorAuthentication.ActivateTwoFactor(userData.UserID, secretKey, AuthenticatorAppId);
+                    TwoFactorAuthentication.ActivateTwoFactor(userData.UserID, secretKey);
                     CompleteLogin(userData);
                 }
             }

@@ -70,10 +70,6 @@
                                         <label>Activation Date:</label>
                                         <asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label>
                                     </div>
-                                    <div class="form-group">
-                                        <label>Authenticator App:</label>
-                                        <asp:Label ID="lbl2FAAuthenticatorApp" runat="server"></asp:Label>
-                                    </div>
                                 </div>
                             </div>
                             <asp:Panel ID="div2FAManagement" runat="server" Visible="false">

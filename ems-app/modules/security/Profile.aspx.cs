@@ -2,6 +2,7 @@
 using ems_app.Controllers;
 using System;
 using System.Configuration;
+using System.Web.Security;
 using System.Web.UI.WebControls;
 using static ems_app.Controllers.User;
 
@@ -36,7 +37,6 @@ namespace ems_app.modules.security
                     isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
                     lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
                     lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
-                    lbl2FAAuthenticatorApp.Text = TwoFactorAuthentication.GetAuthenticatorAppDescription(p.AuthProvider);
                 }
                 else
                 {
@@ -92,8 +92,13 @@ namespace ems_app.modules.security
 
         protected void btnReset2FA_Click(object sender, EventArgs e)
         {
-            TwoFactorAuthentication.DeactivateTwoFactor((int)Session["UserID"]);
-            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+            var userData = Controllers.User.GetUserDataById((int)Session["UserID"]);
+            TwoFactorAuthentication.DeactivateTwoFactor(userData.UserID);
+            FormsAuthentication.SignOut();
+            SessionManager.ClearUserSession();
+            Session["UserName"] = userData.UserName;
+            Session["TempUserData"] = userData;
+            Response.Redirect("~/modules/security/Authenticator.aspx");
         }
     }
 }

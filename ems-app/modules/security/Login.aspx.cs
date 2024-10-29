@@ -63,7 +63,7 @@ namespace ems_app.modules.users
                         }
                         if (!userData.TwoFactorAuthentication)
                         {
-                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                            Response.Redirect("~/modules/security/Authenticator.aspx");
                             return;
                         }
                         else

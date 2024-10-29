@@ -36,14 +36,14 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <h4>Step 1: Install <%: AuthenticatorApp %></h4>
-                                    <p>Download and install <%: AuthenticatorApp %> on your IPhone/IPad/Android device if not already installed.</p>
+                                    <h4>Step 1: Install an authenticator app</h4>
+                                    <p>Download and install an authenticator app (e.g., Google Authenticator, Microsoft Authenticator) on your mobile device if not already installed.</p>
 
                                     <h4 class="mt-4">Step 2: Link your device to your account</h4>
                                     <p>You have two options to link your device:</p>
                                     <ol>
-                                        <li><strong>Using QR Code:</strong> Select "Scan a barcode" in the app and scan the QR code on the right.</li>
-                                        <li><strong>Using Secret Key:</strong> Select "Enter provided key" in the app and enter the following details:</li>
+                                        <li><strong>Using QR Code:</strong> Select the option to scan a QR Code in the app and scan the QR code on the right.</li>
+                                        <li><strong>Using Secret Key:</strong> Select the option to enter a key or code manually in the app and enter the following details:</li>
                                     </ol>
                                     <div class="mb-3">
                                         <strong>Account Name:</strong>
@@ -54,7 +54,7 @@
                                         <asp:Label runat="server" ID="lblManualSetupCode"></asp:Label>
                                     </div>
 
-                                    <h4 class="mt-4">Step 3: Verify Setup</h4>
+                                    <h4 class="mt-4">Step 3: Verify setup</h4>
                                     <div class="mb-3">
                                         <div class="mb-3">
                                             <label for="txtTotp" class="form-label">Authenticator Code:</label>
@@ -62,7 +62,7 @@
                                         </div>
                                         <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
                                         <telerik:RadButton ID="rbVerify" runat="server" Text="Validate" OnClick="rbVerify_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>
-                                        <asp:Label ID="lblResult" runat="server" CssClass="alert alert-success mt-3 d-block" Visible="false" ClientIDMode="Static"></asp:Label>
+                                        <asp:Label ID="lblResult" runat="server" CssClass="alert alert-warning mt-3 d-block" Visible="false" ClientIDMode="Static"></asp:Label>
                                     </div>
                                 </div>
                                 <div class="col-md-6">

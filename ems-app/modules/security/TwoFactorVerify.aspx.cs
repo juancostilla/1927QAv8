@@ -127,7 +127,7 @@ namespace ems_app.modules.users
             {
                 // deactivate two-factor authentication so the user can enroll again
                 TwoFactorAuthentication.DeactivateTwoFactor(userData.UserID);
-                Session["TempUserData"] = null;
+                SessionManager.LogOut();
                 rbSendRecoveryEmail.Visible = false;
                 rbCloseWindow.Visible = true;
                 lblRecoveryResult.CssClass = "text-success";

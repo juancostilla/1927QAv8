@@ -38,7 +38,6 @@ namespace ems_app.Controllers
             public bool DistrictAdministrator { get; set; }
             public bool ChangedPassword { get; set; }
             public bool TwoFactorAuthentication { get; set; }
-            public int AuthProvider { get; set; }
             public DateTime? TwoFactorActivationDate { get; set; }
             public string TwoFactorSecretKey { get; set; }
             public bool? Enable2FAForTesting { get; set; }
@@ -202,7 +201,6 @@ namespace ems_app.Controllers
                 DistrictAdministrator = GetSafeValue<bool>(reader, "DistrictAdministrator"),
                 ChangedPassword = GetSafeValue<bool>(reader, "ChangedPassword"),
                 TwoFactorAuthentication = GetSafeValue<bool>(reader, "TwoFactorAuthentication"),
-                AuthProvider = GetSafeValue<int>(reader, "AuthProvider"),
                 TwoFactorActivationDate = GetSafeValue<DateTime?>(reader, "TwoFactorActivationDate"),
                 TwoFactorSecretKey = GetSafeValue<string>(reader, "TwoFactorSecretKey"),
                 Enable2FAForTesting = GetSafeValue<bool>(reader, "Enable2FAForTesting"),
@@ -231,7 +229,7 @@ namespace ems_app.Controllers
 
         public static int InsertUser(string userName, string password, string firstName, string lastName, string email,
               int? roleID, int? collegeID, bool? automaticNotify, bool? welcome, bool? superUser,
-              bool? districtAdministrator, bool? twoFactorAuthentication, int? authProvider, bool? Enable2FAForTesting)
+              bool? districtAdministrator, bool? enable2FAForTesting)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -251,9 +249,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add("@Welcome", SqlDbType.Bit).Value = welcome ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@SuperUser", SqlDbType.Bit).Value = superUser ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@DistrictAdministrator", SqlDbType.Bit).Value = districtAdministrator ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@TwoFactorAuthentication", SqlDbType.Bit).Value = twoFactorAuthentication ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@AuthProvider", SqlDbType.Int).Value = authProvider ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = Enable2FAForTesting ?? (object)DBNull.Value;
+                    cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = enable2FAForTesting ?? (object)DBNull.Value;
 
                     SqlParameter outputParameter = new SqlParameter("@ReturnValue", SqlDbType.Int);
                     outputParameter.Direction = ParameterDirection.ReturnValue;
