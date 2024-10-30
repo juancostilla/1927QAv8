@@ -4344,7 +4344,6 @@
     <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
-    <Content Include="UserControls\CollegeCPLSettings.ascx" />
     <Content Include="UserControls\ConfirmCreateArticulation.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UI\TopNavBarNotification.ascx">
