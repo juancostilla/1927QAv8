@@ -351,7 +351,6 @@
     <Content Include="Common\images\asesor64x64.png" />
     <Content Include="Common\images\background-map.jpg" />
     <Content Include="Common\images\ChaffeyLogo.svg" />
-    <Content Include="Common\images\college-logos\mvc-logo.png" />
     <Content Include="Common\images\deny.png" />
     <Content Include="Common\images\favicon.ico" />
     <Content Include="Common\images\favorite-on-12px.png" />
@@ -6894,6 +6893,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Common\images\college-logos\" />
     <Folder Include="UploadedFiles\" />
   </ItemGroup>
   <ItemGroup>
