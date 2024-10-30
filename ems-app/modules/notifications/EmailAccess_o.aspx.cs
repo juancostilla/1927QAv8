@@ -6,7 +6,6 @@ using System.Configuration;
 using System.Data;
 using System.IO;
 using System.Text;
-//using Telerik.Web.UI.com.hisoftware.api2;
 
 namespace ems_app.modules.notifications
 {
@@ -56,8 +55,8 @@ namespace ems_app.modules.notifications
                         Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
                         Session["SystemNotificationUpdate"] = true;
                         Session["SystemNotificationAlert"] = true;
@@ -73,8 +72,7 @@ namespace ems_app.modules.notifications
                     string href = "";
                     string url_parameters = "";
                     string Criteria2 = "";
-                    //string host = "http://localhost:49573";
-
+                    // string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);

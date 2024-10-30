@@ -110,9 +110,6 @@ namespace ems_app.modules.security
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                         sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                     }
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = (p?.AuthProvider != null) ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1"; 
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
                 rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;
@@ -166,10 +163,7 @@ namespace ems_app.modules.security
             try
             {
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-                var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                        ? 0
-                                        : Convert.ToInt32(rblAutProvider.SelectedValue);
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
+                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
 
                 {
@@ -258,10 +252,7 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0
-                                            : Convert.ToInt32(rblAutProvider.SelectedValue);
-                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
+                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
 
                     if (insertUser > 0)
                     {
@@ -309,8 +300,6 @@ namespace ems_app.modules.security
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
-            rchkTwoFactorAuthentication.Checked = false;
-            divTwoFactorAuthentication.Visible = false;
         }
 
         private string autoGeneratePassword()
@@ -514,12 +503,6 @@ namespace ems_app.modules.security
             {
                 rgUsers.Rebind();
             }
-        }
-
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
-        {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
         }
     }
 }

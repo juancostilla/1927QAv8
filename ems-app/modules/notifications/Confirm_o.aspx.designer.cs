@@ -303,24 +303,6 @@ namespace ems_app.modules.notifications
         protected global::Telerik.Web.UI.RadButton rbDeny;
 
         /// <summary>
-        /// Control RadButton1.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton RadButton1;
-
-        /// <summary>
-        /// Control RadButton2.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton RadButton2;
-
-        /// <summary>
         /// Control lblCourse.
         /// </summary>
         /// <remarks>

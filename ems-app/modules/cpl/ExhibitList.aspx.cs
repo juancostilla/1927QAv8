@@ -465,39 +465,5 @@ namespace ems_app.modules.cpl
             rgCPLExhibits.MasterTableView.ClearSelectedItems();
 
         }
-
-        protected void rgCPLExhibits_SortCommand(object sender, GridSortCommandEventArgs e)
-        {
-            GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "TeamRevd" || e.SortExpression == "EstimatedUnits" || e.SortExpression == "VersionNumber" || e.SortExpression == "Revision" || e.SortExpression == "Students" || e.SortExpression == "Articulations")
-            {
-                e.Canceled = true;
-                GridSortExpression expression = new GridSortExpression();
-                expression.FieldName = e.SortExpression;
-
-                GridSortExpression sortExpressionFound;
-                bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
-
-                if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.None)
-                {
-                    expression.SortOrder = GridSortOrder.Descending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Descending)
-                {
-                    expression.SortOrder = GridSortOrder.Ascending;
-                }
-                else if (tableView.SortExpressions.GetExpression(e.SortExpression).SortOrder == GridSortOrder.Ascending)
-                {
-                    expression.SortOrder = GridSortOrder.None;
-                }
-
-                tableView.SortExpressions.AddSortExpression(expression);
-                tableView.Rebind();
-            }
-        }
     }
 }

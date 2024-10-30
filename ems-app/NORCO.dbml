@@ -1217,35 +1217,6 @@
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
-  <Function Name="dbo.GetUserDataByID" Method="GetUserDataByID">
-    <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
-    <ElementType Name="GetUserDataByIDResult">
-      <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="CreatedDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="Email" Type="System.String" DbType="NVarChar(150)" CanBeNull="true" />
-      <Column Name="FirstName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
-      <Column Name="LastLoginDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="LastName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
-      <Column Name="Password" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
-      <Column Name="RoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="StageID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="UserID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="UserName" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
-      <Column Name="AutomaticNotify" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
-      <Column Name="isAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ReviewArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="SendArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Welcome" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="SuperUser" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
-      <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
-      <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-    </ElementType>
-  </Function>
   <Function Name="dbo.GetLeadIDByCampaign" Method="GetLeadIDByCampaign" IsComposable="true">
     <Parameter Name="VeteranId" Parameter="veteranId" Type="System.Int32" DbType="Int" />
     <Parameter Name="CampaignID" Parameter="campaignID" Type="System.Int32" DbType="Int" />
@@ -1341,22 +1312,6 @@
       <Column Name="TypeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
     </ElementType>
   </Function>
-  <Function Name="dbo.UpdateUser" Method="UpdateUser">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="NVarChar(200)" />
-    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
-    <Parameter Name="RoleID" Parameter="roleID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="AutomaticNotify" Parameter="automaticNotify" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="Welcome" Parameter="welcome" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="SuperUser" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="AuthProvider" Type="System.Int32" DbType="Int" />
-    <Return Type="System.Int32" />
-  </Function>
   <Function Name="dbo.GetLeadInformation" Method="GetLeadInformation">
     <Parameter Name="Id" Parameter="id" Type="System.Int32" DbType="Int" />
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
@@ -1444,31 +1399,9 @@
       <Column Name="IsCC" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
     </ElementType>
   </Function>
-  <Function Name="dbo.UpdateUserTwoFactorStatus" Method="UpdateUserTwoFactorStatus">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="Enabled" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="SecretKey" Type="System.String" DbType="NVarChar(100)" />
-    <Parameter Name="ActivationDate" Type="System.DateTime" DbType="DateTime" />
-    <Parameter Name="AuthProvider" Type="System.Int32" DbType="Int" />
-    <Return Type="System.Int32" />
-  </Function>
-  <Function Name="dbo.GenerateBackupCodes" Method="GenerateBackupCodes">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" />
-    <Return Type="System.String" />
-  </Function>
   <Function Name="dbo.InitiateAccountRecovery" Method="InitiateAccountRecovery">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
     <Return Type="System.String" />
-  </Function>
-  <Function Name="dbo.ValidateRecoveryToken" Method="ValidateRecoveryToken">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" />
-    <Return Type="System.Boolean" />
-  </Function>
-  <Function Name="dbo.DisableTwoFactorAuthentication" Method="DisableTwoFactorAuthentication">
-    <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
-    <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.Insert2FAActivityLog" Method="Insert2FAActivityLog">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
@@ -1476,19 +1409,6 @@
     <Parameter Name="Details" Type="System.String" DbType="NVarChar(MAX)" />
     <Parameter Name="Timestamp" Type="System.DateTime" DbType="DateTime" />
     <Return Type="System.Int32" />
-  </Function>
-  <Function Name="dbo.GetBackupCodes" Method="GetBackupCodes">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <ElementType Name="GetBackupCodesResult">
-      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
-    </ElementType>
-  </Function>
-  <Function Name="dbo.ValidateAndUseBackupCode" Method="ValidateAndUseBackupCode">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="BackupCode" Parameter="backupCode" Type="System.String" DbType="NVarChar(10)" />
-    <ElementType Name="ValidateAndUseBackupCodeResult">
-      <Column Name="IsValidCode" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-    </ElementType>
   </Function>
   <Function Name="dbo.GetArticulationByID" Method="GetArticulationByID">
     <Parameter Name="ArticulationID" Parameter="articulationID" Type="System.Int32" DbType="Int" />
@@ -1543,72 +1463,102 @@
       <Column Name="Criteria" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
     </ElementType>
   </Function>
-  <Function Name="dbo.GetUserDataByUserName" Method="GetUserDataByUserName">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
-    <Parameter Name="AppID" Parameter="appID" Type="System.Int32" DbType="Int" />
-    <ElementType Name="GetUserDataByUserNameResult">
-      <Column Name="UserID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="UserName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
-      <Column Name="Password" Type="System.String" DbType="NVarChar(200)" CanBeNull="true" />
+  <Function Name="dbo.GetUserDataByID" Method="GetUserDataByID">
+    <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
+    <ElementType Name="GetUserDataByIDResult">
+      <Column Name="UserID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserName" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Password" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
       <Column Name="FirstName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="LastName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="Email" Type="System.String" DbType="NVarChar(150)" CanBeNull="true" />
       <Column Name="CreatedDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
       <Column Name="LastLoginDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="RoleID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="RoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="StageID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="CollegeID1" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="College" Type="System.String" DbType="VarChar(100)" CanBeNull="true" />
-      <Column Name="CollegeAbbreviation" Type="System.String" DbType="VarChar(8)" CanBeNull="true" />
-      <Column Name="CollegeLogo" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="StyleSheet" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="PendingDataIntake" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="DistrictID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="CheckExistOtherColleges" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="StateCode" Type="System.String" DbType="VarChar(10)" CanBeNull="true" />
-      <Column Name="County" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="City" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="ZipCode" Type="System.String" DbType="VarChar(10)" CanBeNull="true" />
-      <Column Name="ExcludeDenniedArticulationsInProcess" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ByPassOnDeny" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ByPassOnDenyToStage" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="LogoUrl" Type="System.String" DbType="VarChar(500)" CanBeNull="true" />
-      <Column Name="CollegeWebsite" Type="System.String" DbType="VarChar(500)" CanBeNull="true" />
-      <Column Name="VeteranServices" Type="System.String" DbType="VarChar(500)" CanBeNull="true" />
-      <Column Name="ExcludeKMLFile" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Coordinates" Type="System.String" DbType="VarChar(500)" CanBeNull="true" />
-      <Column Name="UpdatedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="UpdatedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="AutoApproveByMajority" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AutoPublish" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="SharedCurriculum" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AutoAdoptArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AllowFacultyNotifications" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Initials" Type="System.String" DbType="Char(10)" CanBeNull="true" />
-      <Column Name="AllowEmailFacultyNotification" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AllowEmailNotificationTrigger" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="RoleName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="isAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="reviewArticulations" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="isArticulationOfficer" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="AutomaticNotify" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="AdminUser" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
-      <Column Name="Welcome" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="SuperUser" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ChangedPassword" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Welcome" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="SuperUser" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Deleted" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ChangedPassword" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="TwoFactorSecretKey" Type="System.String" DbType="NVarChar(100)" CanBeNull="true" />
-      <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
-      <Column Name="RecoveryToken" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
-      <Column Name="RecoveryTokenExpiration" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="TwoFactorSecretKey" Type="System.String" DbType="NVarChar(200)" CanBeNull="true" />
       <Column Name="Enable2FAForTesting" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="TwoFactorRememberThisDevice" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="SendArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="College" Type="System.String" DbType="VarChar(100)" CanBeNull="true" />
+      <Column Name="CollegeAbbreviation" Type="System.String" DbType="VarChar(8)" CanBeNull="true" />
+      <Column Name="CollegeLogo" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="StyleSheet" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="PendingDataIntake" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
     </ElementType>
+  </Function>
+  <Function Name="dbo.GetUserDataByUserName" Method="GetUserDataByUserName">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="AppID" Parameter="appID" Type="System.Int32" DbType="Int" />
+    <ElementType Name="GetUserDataByUserNameResult">
+      <Column Name="UserID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserName" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Password" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
+      <Column Name="FirstName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="LastName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="Email" Type="System.String" DbType="NVarChar(150)" CanBeNull="true" />
+      <Column Name="CreatedDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="LastLoginDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="RoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="StageID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="RoleName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Column Name="isAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="reviewArticulations" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="isArticulationOfficer" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="AutomaticNotify" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="AdminUser" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Welcome" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="SuperUser" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="DistrictAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Deleted" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ChangedPassword" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="TwoFactorAuthentication" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="TwoFactorActivationDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="TwoFactorSecretKey" Type="System.String" DbType="NVarChar(200)" CanBeNull="true" />
+      <Column Name="Enable2FAForTesting" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="TwoFactorRememberThisDevice" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="SendArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="College" Type="System.String" DbType="VarChar(100)" CanBeNull="true" />
+      <Column Name="CollegeAbbreviation" Type="System.String" DbType="VarChar(8)" CanBeNull="true" />
+      <Column Name="CollegeLogo" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="StyleSheet" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="PendingDataIntake" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+    </ElementType>
+  </Function>
+  <Function Name="dbo.UpdateUser" Method="UpdateUser">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="NVarChar(200)" />
+    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="NVarChar(50)" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
+    <Parameter Name="RoleID" Parameter="roleID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="AutomaticNotify" Parameter="automaticNotify" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="Welcome" Parameter="welcome" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="SuperUser" Parameter="superUser" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="DistrictAdministrator" Parameter="districtAdministrator" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="Enable2FAForTesting" Parameter="enable2FAForTesting" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="TwoFactorRememberThisDevice" Parameter="twoFactorRememberThisDevice" Type="System.Boolean" DbType="Bit" />
+    <Return Type="System.Int32" />
   </Function>
   <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
     <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />

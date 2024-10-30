@@ -71,18 +71,7 @@
             width: 90px;
             height: 40px;
         }
-        .my-radbutton-style {
-            background-color: #007acc; 
-            color: #fff;
-            border: 1px solid #007acc; 
-            padding: 6px 12px; 
-            border-radius: 3px; 
-            font-size: 14px; 
-            cursor: pointer; 
-            text-align: center; 
-            text-decoration: none; 
-            display: inline-block; 
-        }
+
         .Column_Header {
             background-color: white;
             border-top-style: solid;
@@ -95,59 +84,8 @@
         }
 
         @media print {
-
-            @-moz-document url-prefix() {
-                body * {
-                    font-size: 25pt !important;
-                }
-
-                .specific-class {
-                    /*font-size: 50pt !important;*/
-                    margin-top: -200px;
-                }
-
-                .print-container {
-                    position: absolute !important;
-                    top: 20px !important;
-                }
-
-                .section-to-print {
-                    position: absolute !important;
-                    top: 420px !important;
-                }
-
-                .section-to-print2 {
-                    position: absolute;
-                    left: 0;
-                    top: 1600px !important;
-                    width: 120% !important;
-                }
-
-                .section-to-print3 {
-                    position: absolute;
-                    left: 0px;
-                    top: 1060px !important;
-                    border-bottom: 0px solid black;
-                    width: 120%;
-                }
-
-            }
-            
-            
             body * {
                 visibility: hidden;
-                font-size: 14pt;
-                margin-top: 0px;
-            }
-            
-/*            .print-container {
-                position: absolute;
-                top: 100px;
-            }*/
-
-            .print-container {
-                position: absolute !important;
-                top: 500px !important;
             }
 
             .section-to-print-title, .section-to-print-title * {
@@ -166,12 +104,10 @@
             }
 
             .section-to-print {
-/*                position: absolute;
+                position: absolute;
                 left: 0;
                 top: 180px;
-                border-bottom: 1px solid black;*/
-                position: absolute;
-                top: 300px;
+                border-bottom: 1px solid black;
             }
 
             .section-to-print2, .section-to-print2 * {
@@ -183,13 +119,9 @@
                 left: 0;
                 top: 1100px;
                 border-bottom: 0px solid black;
-                width: 100%;
+                width: 40%;
             }
 
-/*            .section-to-print-central {
-                flex: 0 0 50% !important;
-                max-width: 50% !important;
-            }*/
 
             .section-to-print3, .section-to-print3 * {
                 visibility: visible;
@@ -198,9 +130,9 @@
             .section-to-print3 {
                 position: absolute;
                 left: 0px;
-                top: 660px;
+                top: 600px;
                 border-bottom: 0px solid black;
-                width: 120%;
+                width: 100%;
             }
 
             .section-to-print_matrix {
@@ -224,8 +156,6 @@
                     visibility: visible;
                     font-weight: bolder;
                 }
-            
-
         }
         /*.RadGrid_Material .rgRow > td, .RadGrid_Material .rgAltRow > td, .RadGrid_Material .rgEditRow > td {
             padding: 5px !important;
@@ -249,8 +179,6 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-
-<div id="mainContent" class="specific-class">
     <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" Height="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"></telerik:RadWindowManager>
@@ -282,49 +210,7 @@
         <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
 
 
-        <div class="row">
-            <div class="col-md-7">
-                <div class="row">
-                    <div class="col-md-6 d-flex align-items-center">
-                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">Articulate:</label>
-                        <textarea readonly="readonly" type="text" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:82%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    </div>
-                    <div class="col-md-6 d-flex align-items-center">
-                        <label style="font-weight: bolder; color: #203864; font-weight: bold; display: inline-block; margin-right: 10px;">with</label>
-                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; width:90%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-5">
-                <div class="row">
-                    <div class="col-md-4">
-                        <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
-                            <SelectParameters>
-                                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
-                            </SelectParameters>
-                        </asp:SqlDataSource>
-                        <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
-                            <ItemTemplate>
-                                <%# Eval("Matrix") %>
-                            </ItemTemplate>
-                        </asp:Repeater>
-                    </div>
-                    <div class="col-md-8">
-                        <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
-                        <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
-                        <telerik:RadButton ID="RadButton1" runat="server" Text="Print" AutoPostBack="false" Primary="false" OnClientClicked="printContent"></telerik:RadButton>
-                        <telerik:RadButton ID="RadButton2" runat="server" Text="Close" AutoPostBack="false" Primary="false" OnClientClicked="closeConfirm_o"></telerik:RadButton>
-                        <%--<button type="button" class="my-radbutton-style" onclick="window.print();">Print</button>--%>
-                        <button type="button" id="btnClose" onclick="window.open('', '_self', ''); window.close();" style="display:none;">Close</button>
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-
-<%--        <div class="row" style="margin-bottom: 30px; margin-top: -30px">
+        <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
                 <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
                     <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
@@ -349,8 +235,10 @@
                     <div class="section-to-print_matrix">
                         <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
                             <ItemTemplate>
+                                <%-- <div class="col-sm-4">--%>
                                 <p class="bold"></p>
                                 <%# Eval("Matrix") %>
+                                <%--</div>--%>
                             </ItemTemplate>
                         </asp:Repeater>
                     </div>
@@ -363,7 +251,7 @@
                 </div>
             </div>
 
-        </div>--%>
+        </div>
 
         <div class="row" style="margin-bottom: 50px; height: 50px">
             <div class="col-12">
@@ -388,7 +276,7 @@
                             <asp:ControlParameter Name="outline_id" ControlID="hfOutlineID" PropertyName="Value" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div class="section-to-print" style="margin-top: 7px">
+                    <div class="section-to-print" style="border: none; border-width: 0px; margin-top: 7px">
                         <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
                             <ItemTemplate>
                                 <div class="row" style="font-size: 12px; color: #203864; border: solid; border-color: #203864; border-width: thin; height: 40px; text-align: center; display: flex; align-content: center; align-items: center;">
@@ -501,7 +389,7 @@
 
                     <div class="section-to-print2">
                         <div class="row">
-                            <div class="col-12 col-sm-6 col-md-6">
+                            <div class="col-6">
                                 <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
@@ -576,7 +464,7 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" HeaderStyle-Width="55%" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
+                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
                                                 <ItemTemplate>
                                                     <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true" HeaderStyle-BorderColor="#203864" ForeColor="Blue"></asp:HyperLink>
                                                 </ItemTemplate>
@@ -781,8 +669,10 @@
 
                                     <div class="row" style="padding: 10px 0;">
 
-                                        <div class="col-sm-10">
+                                        <div class="col-sm-6">
                                             <h3 style="color: #203864">Articulation Documents :</h3>
+                                        </div>
+
                                         <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                                             SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationsID,','))">
                                             <SelectParameters>
@@ -812,10 +702,6 @@
                                             </MasterTableView>
                                         </telerik:RadGrid>
 
-                                        </div>
-
-
-
                                     </div>
 
 
@@ -828,14 +714,11 @@
                 </telerik:RadPane>
             </telerik:RadSplitter>
         </div>
-
-</div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
-
     <script type="text/javascript">
         ; (function ($, undefined) {
             var menu;
@@ -944,17 +827,6 @@
             }
         }
 
-        function printContent() {
-            window.print();
-        }
-
-        function closeConfirm_o() {
-            //window.open('', '_self', '');
-            //window.close();
-            var button1 = document.getElementById('btnClose');
-            button1.click();
-        }
-
         function getValueHiddenField() {
             var hiddenField = document.getElementById('<%= hiddenFieldTrue.ClientID %>');
             var valflag = hiddenField.value;
@@ -963,9 +835,9 @@
             }
         }
 
-
         Sys.Application.add_load(getValueHiddenField);
 
 
     </script>
 </asp:Content>
+

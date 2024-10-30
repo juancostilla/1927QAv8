@@ -52,27 +52,25 @@ namespace ems_app.modules.users
                 if (userData != null)
                 {
                     bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
-                    if (enable2FATestingMode)
+                    DateTime.TryParse(implementationDateString, out DateTime implementationDate);
+
+                    if ((enable2FATestingMode && (userData.Enable2FAForTesting ?? false)) || DateTime.Now >= implementationDate)
                     {
-                        if (userData.Enable2FAForTesting)
+                        if ((userData.TwoFactorRememberThisDevice ?? false) && UserDeviceRecognized(userData))
                         {
-                            if (DateTime.TryParse(implementationDateString, out DateTime implementationDate))
-                            {
-                                if (DateTime.Now >= implementationDate)
-                                {
-                                    if (!userData.TwoFactorAuthentication)
-                                    {
-                                        Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                                        return;
-                                    }
-                                    if (userData.TwoFactorAuthentication)
-                                    {
-                                        Session["TempUserData"] = userData;
-                                        Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                                        return;
-                                    }
-                                }
-                            }
+                            CompleteLogin(userData);
+                            return;
+                        }
+                        if (!userData.TwoFactorAuthentication)
+                        {
+                            Response.Redirect("~/modules/security/Authenticator.aspx");
+                            return;
+                        }
+                        else
+                        {
+                            Session["TempUserData"] = userData;
+                            Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                            return;
                         }
                     }
                     CompleteLogin(userData);
@@ -163,7 +161,7 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            Session["TempUserData"] = userData;
+            Session["TempUserData"] = null;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                 $"The User {userData.UserName} has been logged into the System successfully.",
@@ -184,5 +182,23 @@ namespace ems_app.modules.users
             }
         }
 
+        private bool UserDeviceRecognized(UserData userData)
+        {
+            var cookie = Security.CookieHelper.GetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID));
+
+            if (cookie != null)
+            {
+                var token = cookie.Value;
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
+                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
+                
+                if (tokenValidated)
+                {
+                    return true;
+                }
+                
+            }
+            return false;
+        }
     }
 }

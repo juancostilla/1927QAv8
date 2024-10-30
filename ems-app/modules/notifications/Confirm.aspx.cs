@@ -93,8 +93,8 @@ namespace ems_app.modules.notifications
                         Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
                     }
                 }
