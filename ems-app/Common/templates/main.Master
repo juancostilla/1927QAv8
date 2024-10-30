@@ -50,6 +50,12 @@
     <meta name="theme-color" content="#ffffff" />
     <asp:PlaceHolder runat="server" ID="phCollegeStyleSheet" />
     <style>
+        .btn-do-not-show-again {
+            color: black !important;
+            background-color: lightgrey !important;
+            font-weight: 100 !important;
+            border: none !important;
+        }
         .guider_description a, .guider_description a:visited {
             color: #1054AA;
         }
@@ -284,7 +290,14 @@
         function hideNotifications() {
             document.getElementById("divNotifications").style.visibility = "hidden";
         }
-
+        function openHistoryUpdateSystemNotificationWindow() {
+            var win = $find("<%=rwHistoryUpdateSystemNotifications.ClientID %>");
+            win.show();
+            return false;
+        }
+        function closeNotificationWindow() {
+            location.reload();
+        }
     </script>
     <link rel="stylesheet" href="<%= this.ResolveUrl("~/Common/js/Guiders-JS-master/guiders.css") %>" type="text/css" />
 </head>
@@ -297,61 +310,27 @@
                 <%--<asp:Panel runat="server" ID="pnlAlerts" class="alert alert-warning" HorizontalAlign="Center">
 
                 </asp:Panel>--%>
+        <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmNotificationBanners" runat="server">
+            <Windows>
+                <telerik:RadWindow RenderMode="Lightweight" ID="rwHistoryUpdateSystemNotifications" runat="server" Title="Updates" Height="500px" Width="750px" Modal="true" VisibleStatusbar="false" KeepInScreenBounds="true" NavigateUrl="../../modules/popups/HistoryUpdateSystemNotification.aspx" OnClientClose="closeNotificationWindow">
+                </telerik:RadWindow>
+            </Windows>
+        </telerik:RadWindowManager>
                 <asp:Panel runat="server" ID="pnlRgAlerts" CssClass="alert alert-info" HorizontalAlign="Center">
-                    <asp:LinkButton runat="server" OnClick="lbDismissAlert_Click" CssClass="dismiss-alert">X</asp:LinkButton>
                     <telerik:RadGrid ID="rgSystemAlerts" runat="server" DataSourceID="odsUpcomingUpdates" HorizontalAlign="Center" Width="90%" RenderMode="Lightweight" OnPreRender="rgSystemAlerts_PreRender" OnItemCommand="rgSystemAlerts_ItemCommand" OnItemDataBound="rgSystemAlerts_ItemDataBound">
                         <ItemStyle BackColor="Transparent" />
                         <MasterTableView DataSourceID="odsUpcomingUpdates" DataKeyNames="NotificationID, ChangeDetails" AutoGenerateColumns="false" ItemStyle-Font-Size="X-Large" ShowHeader="false" AllowMultiColumnSorting="false" EnableHeaderContextMenu="false">
                             <Columns>
                                 <telerik:GridBoundColumn DataField="AlertMessage" UniqueName="colAlertMessage" ItemStyle-VerticalAlign="Middle" ItemStyle-HorizontalAlign="Center" ></telerik:GridBoundColumn>
-                                <telerik:GridTemplateColumn UniqueName="InfoIcon" ItemStyle-VerticalAlign="Middle" ItemStyle-HorizontalAlign="Left" ItemStyle-Width="100px">
-                                    <ItemTemplate>
-                                        <i id="iIcon" class="fa fa-question-circle" aria-hidden="true"></i>
-                                    </ItemTemplate>
-                                </telerik:GridTemplateColumn>
-                                <telerik:GridButtonColumn ButtonType="LinkButton" UniqueName="colDismissButton" ButtonCssClass="btn btn-edit btn-primary" Text="Do Not Show Again" CommandName="DismissAlert" ItemStyle-Width="140px" ItemStyle-VerticalAlign="Middle"></telerik:GridButtonColumn>
+                                <telerik:GridButtonColumn ButtonType="PushButton" UniqueName="colDismissButton" ButtonCssClass="btn btn-secondary btn-do-not-show-again" Text="Do Not Show Again" CommandName="DismissAlert" ItemStyle-Width="140px" ItemStyle-VerticalAlign="Middle"></telerik:GridButtonColumn>
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
                 </asp:Panel>
                <asp:Panel runat="server" ID="pnlUpdates" class="alert alert-success" Visible="false" HorizontalAlign="Center" ScrollBars="None">
-                    <asp:LinkButton runat="server" ID="lbUpdates" CssClass="updates-pnl" Font-Bold="true" OnClick="lbUpdates_Click">Changes were recently made to the system. Click here to read about these changes.</asp:LinkButton>
-                    <asp:LinkButton runat="server" ID="lbDismissUpdate" Style="float: right; font-weight: bold" Text="X" OnClick="lbDismissUpdate_Click" CausesValidation="false"></asp:LinkButton>
+                    <asp:LinkButton runat="server" ID="lbUpdates" CssClass="updates-pnl" Font-Bold="true" OnClientClick="return openHistoryUpdateSystemNotificationWindow();">Changes were recently made to the system. Click here to read about these changes.</asp:LinkButton>
                 </asp:Panel>
-                <%-- display update history --%>
-         <asp:Panel runat="server" class="popUpWindowMaster" ID="pnlDisplayUpdates" HorizontalAlign="Center" Visible="false">
-            <div class="popUpHeader">
-                <div class="popUpHeaderX">
-                    <asp:LinkButton runat="server" ID="lnkXPopupContainer" Text="X" OnClick="lnkXPopupContainer_Click" CausesValidation="false"></asp:LinkButton>
-                </div>
-                <div id="divPopUpHeaderText" class="popUpHeaderText" runat="server">Update History</div>
-            </div>
 
-            <asp:Panel runat="server" ID="pnlRgUpdates" Style="background-color: white;">
-                <div>
-                    <div>
-                        <telerik:RadGrid ID="rgUpdates" runat="server" AllowFilteringByColumn="True" AllowPaging="true" AllowSorting="True" Culture="es-ES" DataSourceID="odsUpdates" Width="100%" OnItemCommand="rgUpdates_ItemCommand">
-                            <ClientSettings>
-                                <Scrolling AllowScroll="true" />
-                            </ClientSettings>
-                            <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="false" DataKeyNames="SystemMaintenanceID" DataSourceID="odsUpdates" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
-                                <Columns>
-                                    <telerik:GridBoundColumn DataField="MaintenanceEndDate" HeaderText="Date of Deployment" UniqueName="MaintenanceDeploymentDate" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="110px" ItemStyle-VerticalAlign="Middle">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="ChangeDetails" HeaderText="Change Details" UniqueName="ChangeDetails" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
-                                        <ItemStyle CssClass="changeDetail" />
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridButtonColumn ButtonType="LinkButton" ButtonCssClass="btn btn-link" Text="Do Not Show Again" UniqueName="colDismissUpdate" CommandName="DismissUpdate" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle" ItemStyle-Width="170px">
-                                    </telerik:GridButtonColumn>
-                                </Columns>
-                            </MasterTableView>
-                        </telerik:RadGrid>
-
-                    </div>
-                </div>
-            </asp:Panel>
-        </asp:Panel>
         <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmFeedback" runat="server" EnableShadow="true">
             <Windows>
                 <telerik:RadWindow RenderMode="Lightweight" ID="FeedbackDialog" runat="server" Title="Feedback" Height="500px" Width="500px" Modal="true" VisibleStatusbar="false">
@@ -436,14 +415,6 @@
                         <asp:Parameter Name="StoredProcedure" Type="String" DefaultValue="spSystemMaintenance_ListUpcomingForUser" />
                         <asp:Parameter Name="parameter1Name" Type="String" DefaultValue="@UserID" />
                         <asp:SessionParameter Name="parameter1Value" SessionField="UserID" Type="String" ></asp:SessionParameter>
-                    </SelectParameters>
-                </asp:ObjectDataSource>
-
-                <asp:ObjectDataSource ID="odsUpdates" runat="server" SelectMethod="GetList" TypeName="ems_app.Common.models.GenericLookup">
-                    <SelectParameters>
-                        <asp:Parameter Name="storedProcedure" Type="String" DefaultValue="spSystemMaintenance_ListPastForUser" />
-                        <asp:Parameter Name="parameter1Name" Type="String" DefaultValue="@UserID" />
-                        <asp:SessionParameter Name="parameter1Value" SessionField="UserID" Type="String" ></asp:SessionParameter >
                     </SelectParameters>
                 </asp:ObjectDataSource>
         </telerik:RadAjaxPanel>      
