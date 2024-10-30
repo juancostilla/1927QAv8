@@ -7,6 +7,8 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Text;
+using System.Web;
+using System.Web.Util;
 
 namespace ems_app.Controllers
 {
@@ -153,14 +155,16 @@ namespace ems_app.Controllers
 
         public static string GetRememberThisDeviceCookieName(int userID)
         {
-            var cookieName = new StringBuilder();
-            cookieName.Append($"TwoFactorRememberThisDeviceToken-{userID}");
+            var sbCookieName = new StringBuilder();
+            sbCookieName.Append($"TwoFactorRememberThisDeviceToken-{userID}");
             var testEnvironmentName = GlobalUtil.ReadSetting("TestEnvironmentDescription");
             if (!string.IsNullOrEmpty(testEnvironmentName))
             {
-                cookieName.Append($"-{testEnvironmentName}");
+                sbCookieName.Append($"-{testEnvironmentName}");
             }
-            return cookieName.ToString();
+            // url encode the cookie name so it can be stored in the browser
+            var cookieName = HttpUtility.UrlEncode(sbCookieName.ToString());
+            return cookieName;
         }
 
         public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose, 
