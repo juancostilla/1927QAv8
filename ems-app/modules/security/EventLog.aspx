@@ -60,13 +60,13 @@
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
                     <telerik:RadPageView ID="RadPageView2" runat="server" Style="overflow: hidden">
 
-                        <telerik:RadGrid ID="rgLogs" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlLogs" Width="100%" OnItemCommand="rgLogs_ItemCommand">
+                        <telerik:RadGrid ID="rgLogs" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlLogs" Width="100%">
                             <ClientSettings EnablePostBackOnRowClick="true">
                                 <Selecting AllowRowSelect="true" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" />
                                 <Scrolling AllowScroll="true" ScrollHeight="550px" />
                             </ClientSettings>
-                            <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
+                            <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitExpandOnly" FileName="ErrorTrackingEvents" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
                             <MasterTableView AutoGenerateColumns="False" DataKeyNames="ApplicationLogId" DataSourceID="sqlLogs" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
@@ -79,7 +79,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="TrakingID" FilterControlAltText="Filter Traking ID column" HeaderText="Traking ID" SortExpression="TrakingID" UniqueName="TrakingID" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="exception" FilterControlAltText="Filter Exception column" HeaderText="Exception" SortExpression="exception" UniqueName="exception" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" Display="false">
+                                    <telerik:GridBoundColumn DataField="exception" FilterControlAltText="Filter Exception column" HeaderText="Exception" SortExpression="exception" UniqueName="exception" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="70px" Display="true" FooterStyle-Width="70px" ItemStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Type" FilterControlAltText="Filter Type column" HeaderText="Type" SortExpression="Type" UniqueName="Type" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>

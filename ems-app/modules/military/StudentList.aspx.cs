@@ -2053,7 +2053,7 @@ namespace ems_app.modules.military
         {
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
-
+            bool deleteRadgridSort = true;
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
             foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
@@ -2063,9 +2063,24 @@ namespace ems_app.modules.military
                     ColumnName = sortExpression.FieldName,
                     SortDirection = sortExpression.SortOrderAsString()
                 };
-                sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
-                filterAndSortBuilder.AddSort(sort);
+                // if the sort direction is empty, it means the column should not be sorted on, so don't add it to the sort builder.
+                if (!string.IsNullOrEmpty(sort.SortDirection))
+                {
+                    sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
+                    filterAndSortBuilder.AddSort(sort);
+                    deleteRadgridSort = false;
+                }
             }
+
+            // if there is no sort in the UI, radgrid may still have a sort expression listed.  Clear sort expressions so default sort expression in SP will apply.
+            if (deleteRadgridSort)
+            {
+                if (rgStudents.MasterTableView.SortExpressions.Count > 0)
+                {
+                    rgStudents.MasterTableView.SortExpressions.Clear();
+                }
+            }
+
             string sqlSort = filterAndSortBuilder.BuildSort();
 
             // for calculated columns returned by fn_GetEligibleCredits, if the user wants to filter or sort on these, we need to return the entire resultset.
@@ -2091,7 +2106,7 @@ namespace ems_app.modules.military
                 pageSize = rgStudents.PageSize;
                 rgStudents.AllowCustomPaging = true;
                 // clear filter expression to prevent telerik from managing the filtering
-                rgStudents.MasterTableView.FilterExpression = "";
+                rgStudents.MasterTableView.FilterExpression = "";           
             }
 
             // configure the parameters to be passed into the stored procedure

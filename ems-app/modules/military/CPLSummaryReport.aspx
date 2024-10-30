@@ -88,7 +88,7 @@
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom: 40px;">
-        <h1 style="padding-bottom: 10px;">CPL Summary Report</h1>
+        <h1 style="padding-bottom: 10px;">CPL Summary</h1>
 
     </div>
     <div id="section-to-print">
@@ -251,11 +251,11 @@
             <h2 class="section-header p-2 text-center">Applied MAP Credits</h2>
             <br />
             <div class="d-flex justify-content-center">
-                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select  a.criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  a.CourseType end end course_type,  a.units, a.AceID, a.Course, a.TeamRevd, a.CourseNumber, a.CourseVersion, 'Applied' Level, ae.VersionNumber  from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id left outer join ACEExhibit ae on a.AceExhibitID = ae.ID where a.units > 0 and (s.IsElective = 1 OR a.JSTOrder = 99 OR a.StageOrder = 4) and isnull(a.DNA,0) <> 1"
-                    SelectCommandType="Text">
+                <asp:SqlDataSource ID="sqlSelected" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetCPLSummaryCredits" SelectCommandType="StoredProcedure">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         <asp:SessionParameter SessionField="CollegeID" Name="CollegeId" Type="Int32" />
+                        <asp:Parameter Name="Applied" DbType="Boolean" DefaultValue="true" />
                     </SelectParameters>
                 </asp:SqlDataSource>
                 <telerik:RadGrid ID="rgSelected" runat="server" CellSpacing="-1" DataSourceID="sqlSelected" Width="100%" AllowAutomaticUpdates="false" PageSize="50" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" ShowFooter="false" EnableLinqExpressions="false" AllowFilteringByColumn="false" AllowMultiRowSelection="false" ClientSettings-EnableAlternatingItems="false">
@@ -295,15 +295,15 @@
             <br />
             <br />
             <br />
-            <h2 class="section-header p-2 text-center">MAP Credits Not Applied</h2>
+            <h2 class="section-header p-2 text-center">Credit Recommendations Not Applied</h2>
             <p>Note: The credits below are currently not approved for transcription. If you believe that any of these CPL credits need to be applied, please contact the CPL Counselor at your institution: <telerik:RadLabel ID="rlCounselorEmail" runat="server" Text="" Font-Bold="true"></telerik:RadLabel></p>
             <br />
             <div class="d-flex justify-content-center">
-                <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select a.criteria, CASE WHEN s.isElective = 1 then 'Elective' else case when s.isAreaCredit = 1 then 'Area' else  'Course' end end course_type, a.DNA, a.units, a.AceID, a.Course, a.TeamRevd, a.CourseNumber, a.CourseVersion, case when a.RoleName = 'DO NOT ARTICULATE' then 'Not Applicable' else case when a.RoleName = '' then 'Needs Action' else 'In Process' end end Level, ae.VersionNumber   from [dbo].[fn_GetEligibleCredits](@VeteranId,@CollegeId) a left outer join Course_IssuedForm c on a.outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id left outer join ACEExhibit ae on a.AceExhibitID = ae.ID where (a.units = 0 OR a.DNA = 1)"
-                    SelectCommandType="Text">
+                <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetCPLSummaryCredits" SelectCommandType="StoredProcedure">
                     <SelectParameters>
                         <asp:SessionParameter SessionField="CollegeID" Name="CollegeId" Type="Int32" />
                         <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
+                        <asp:Parameter Name="Applied" DbType="Boolean" DefaultValue="false" />
                     </SelectParameters>
                 </asp:SqlDataSource>
                 <telerik:RadGrid ID="rgApprovedCredits" runat="server" CellSpacing="-1" DataSourceID="sqlApprovedCredits" Width="100%" AllowAutomaticUpdates="false" PageSize="50" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" ShowFooter="false" EnableLinqExpressions="false" AllowFilteringByColumn="false" AllowMultiRowSelection="false" ClientSettings-EnableAlternatingItems="false">

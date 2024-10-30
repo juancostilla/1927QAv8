@@ -189,8 +189,8 @@
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
-                    <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
-                    </telerik:RadButton>
+                        <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
+                        </telerik:RadButton>
                     &nbsp;
                     <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Height="35px" Text='PRINT' />&nbsp;
                     &nbsp;
@@ -280,11 +280,14 @@
                         </div>
                     </div>
                 </div>
+                 <div id="divHideBtnUniformTitle" hidden="hidden">
+                   <asp:Button ID="btnHideOnChange" runat="server" Text="" onclick="rtUniformTitle_TextChanged"/>
+                </div>
                 <div class="col-12 d-flex align-items-center">
                     <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="<i class='fa fa-times-circle' title='Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px"  runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true" CausesValidation="true" ValidationGroup="ExhibitValidation"></telerik:RadTextBox>
-                </div>
+                 </div>
                 <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
@@ -1006,22 +1009,38 @@
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
         function pageLoad() {
-        var comboBox = $find("<%= rcbCourses.ClientID %>");
-        if (comboBox) {
-            // Override the handleKeyPress function of RadComboBox
-            var originalKeyPress = comboBox._onKeyPress;
-            comboBox._onKeyPress = function (e) {
-                // Check if the pressed key is the spacebar
-                if (e.keyCode === 32 && comboBox.get_inputDomElement() === document.activeElement) {
-                    e.preventDefault(); // Prevent the default action
-                    e.stopPropagation(); // Stop the event from propagating further
-                    return false; // Stop the key event handling
-                }
-                // Call the original key press function for other keys
-                return originalKeyPress.apply(this, arguments);
-            };
+            let timeout
+            btnHiddenUT = document.getElementById("<%= btnHideOnChange.ClientID %>");
+            var brtUniformTitle = document.getElementById("<%= rtUniformTitle.ClientID %>");
+            brtUniformTitle.addEventListener("keypress", function (e) {
+                var btnSave = $find("<%= rbUpdate.ClientID %>");
+                btnSave.set_enabled(false);
+            });
+
+            brtUniformTitle.addEventListener("keydown", () => {
+                clearTimeout(timeout)
+                timeout = setTimeout(() => {
+                    btnHiddenUT.click();
+                    clearTimeout(timeout)
+                }, 2000)
+            })
+
+            var comboBox = $find("<%= rcbCourses.ClientID %>");
+            if (comboBox) {
+                // Override the handleKeyPress function of RadComboBox
+                var originalKeyPress = comboBox._onKeyPress;
+                comboBox._onKeyPress = function (e) {
+                    // Check if the pressed key is the spacebar
+                    if (e.keyCode === 32 && comboBox.get_inputDomElement() === document.activeElement) {
+                        e.preventDefault(); // Prevent the default action
+                        e.stopPropagation(); // Stop the event from propagating further
+                        return false; // Stop the key event handling
+                    }
+                    // Call the original key press function for other keys
+                    return originalKeyPress.apply(this, arguments);
+                };
+            }
         }
-    }
         function closeCurrentTab() {
             const currentWindow = window.open('', '_self');
             currentWindow.close();

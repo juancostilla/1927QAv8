@@ -44,6 +44,8 @@ namespace ems_app.modules.settings
                             rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
                             rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
                             rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                            rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+                            rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
                             rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
                             rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
                             rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
@@ -112,6 +114,50 @@ namespace ems_app.modules.settings
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
                 RadGrid2.Rebind();
+            }
+        }
+
+        private void GetContactLog()
+        {
+            DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+            if (dtAdditionalInformation != null)
+            {
+                if (dtAdditionalInformation.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtAdditionalInformation.Rows)
+                    {
+                        rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+                        rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                        rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+                        rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                        rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+                        rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
+                        rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+                        rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+                        rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+                        rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+                        rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+                        rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+                        rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+                        rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+                        rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+                        rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+                        rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+                        rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+                        rtbVPAA.Text = row["VPAA"].ToString();
+                        rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+                        rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+                        rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+                        rtbCEO.Text = row["CEO"].ToString();
+                        rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+                        rtbITContact.Text = row["IT_CONTACT"].ToString();
+                        rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+                        rtbStatus.Text = row["STATUS"].ToString();
+                        rtbVeterans.Text = row["VETERANS"].ToString();
+                        rtbVPSS.Text = row["VPSS"].ToString();
+                        rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+                    }
+                }
             }
         }
 
@@ -316,7 +362,12 @@ namespace ems_app.modules.settings
                 case "rtbCPLCouncelorContactEmail":
                     return "CPL_COUNCELOR_CONTACT_EMAIL";
                     break;
-
+                case "rtbCPLCoordinator":
+                    return "CPL_COORDINATOR";
+                    break;
+                case "rtbCPLCoordinatorEmail":
+                    return "CPL_COORDINATOR_EMAIL";
+                    break;
                 case "rtbAcademicSenatePresident":
                     return "ACADEMIC_SENATE_PRESIDENT";
                     break;
@@ -371,6 +422,8 @@ namespace ems_app.modules.settings
             cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
             cmd.Parameters.AddWithValue("CPLCounselorContact", rtbCPLCouncelorContact.Text);
             cmd.Parameters.AddWithValue("CPLCounselorContactEmail", rtbCPLCouncelorContactEmail.Text);
+            cmd.Parameters.AddWithValue("CPLCoordinator", rtbCPLCoordinator.Text);
+            cmd.Parameters.AddWithValue("CPLCoordinatorEmail", rtbCPLCoordinatorEmail.Text);
             cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
             cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
             cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
@@ -573,8 +626,8 @@ namespace ems_app.modules.settings
                     Hashtable newValues = command.NewValues;
                     Hashtable oldValues = command.OldValues;
                     int issuedFormId = (int)newValues["issuedformid"];
-                    string programDescription = newValues["ProgramDescription"].ToString();
-                    string socCode = newValues["SocCode"].ToString();
+                    string programDescription = newValues["ProgramDescription"]?.ToString() ?? string.Empty;
+                    string socCode = newValues["SocCode"]?.ToString() ?? string.Empty;
 
                     try
                     {

@@ -3,6 +3,14 @@
 <%@ Register Src="~/UserControls/students/MilitaryCredits.ascx" TagPrefix="uc1" TagName="MilitaryCredits" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style>
+        .scrollable-tooltip .rtContent {
+            max-height: 250px !important; /* Set the desired height */
+            max-width: 500px !important; /* Set the desired width */
+            overflow-x: auto !important; /* Enable horizontal scrolling */
+            overflow-y: auto !important; /* Enable vertical scrolling */
+            white-space: nowrap !important; /* Prevent text wrapping */
+        }
+
         .customRadWindow .rwContent {
             overflow: hidden !important;
         }
@@ -1039,13 +1047,24 @@
     <!-- UPLOAD DOCUMENTS NOTES AND NOTIFICATIONS -->
 
     <div class="row" style="margin-bottom: 10px !important;">
-        <div class="col-3 text-left">
+        <div class="col-1 text-left">
             <b>Opt Out</b>
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
+        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
+            <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
+                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                <b>CPL Type / Learning Mode Mismatch</b>
+            </asp:Label>
+            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
+                TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
+                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                HideEvent="LeaveTargetAndToolTip" CssClass="scrollable-tooltip">
+            </telerik:RadToolTip>
+        </div>
         <!-- SAVE STUDENT -->
-        <div class="col-9 text-right" style="text-align: right;">
+        <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
                 <telerik:RadButton ID="btnNewStudent" runat="server" Text="Save" CssClass="btn" Width="200px" OnClick="btnNewStudent_Click" ValidationGroup="StudentInformation" BackColor="#203864" ForeColor="White" BorderStyle="Solid" AutoPostBack="true" BorderColor="White" ClientIDMode="Static" />
                 <asp:Button ID="btnUpdateGrid" runat="server" Text="Save" CssClass="btnHiden" OnClick="btnUpdateGrid_Click" AutoPostBack="true" ClientIDMode="Static" />
         </div>
@@ -1163,7 +1182,7 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%"  >
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%" OnPreRender="rgMilitaryCredits_OnPreRender">
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
@@ -1277,6 +1296,16 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
+                            <div id="divExhibitMismatch" runat="server" style="color: red;">
+                                <asp:Label ID="lblExhibitLevelExhibitMismatch" runat="server">
+                                    <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                                </asp:Label>
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="exhibitLevelExhibitMismatchTooltip" runat="server" 
+                                    TargetControlID="lblExhibitLevelExhibitMismatch" RelativeTo="Element" 
+                                    Position="MiddleLeft" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                    HideEvent="LeaveTargetAndToolTip">
+                                </telerik:RadToolTip>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="DNA" DataField="DNA" SortExpression="DNA" Display="false">
@@ -1316,6 +1345,10 @@
                     <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="IsRepeat" UniqueName="IsRepeat" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="CPLType" UniqueName="CPLType" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="LearningMode" UniqueName="LearningMode" Display="false">
                     </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>

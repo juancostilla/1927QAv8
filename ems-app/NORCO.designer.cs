@@ -44,7 +44,7 @@ namespace ems_app
     partial void DeletetblProgramCourse(tblProgramCourse instance);
         #endregion
         public NORCODataContext() :
-				base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
+                base(global::System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString, mappingSource)
         {
             OnCreated();
         }
@@ -1214,13 +1214,6 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
-		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
-			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetBackupCodes")]
 		public ISingleResult<GetBackupCodesResult> GetBackupCodes([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName)
 		{
@@ -1228,18 +1221,25 @@ namespace ems_app
 			return ((ISingleResult<GetBackupCodesResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
-		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
-			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.ValidateAndUseBackupCode")]
 		public ISingleResult<ValidateAndUseBackupCodeResult> ValidateAndUseBackupCode([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="BackupCode", DbType="NVarChar(10)")] string backupCode)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, backupCode);
 			return ((ISingleResult<ValidateAndUseBackupCodeResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
+		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
+			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByUserName")]
+		public ISingleResult<GetUserDataByUserNameResult> GetUserDataByUserName([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="NVarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="AppID", DbType="Int")] System.Nullable<int> appID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, appID);
+			return ((ISingleResult<GetUserDataByUserNameResult>)(result.ReturnValue));
 		}
 		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
@@ -9998,6 +9998,58 @@ namespace ems_app
 		}
 	}
 	
+	public partial class GetBackupCodesResult
+	{
+		
+		private string _BackupCodes;
+		
+		public GetBackupCodesResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
+		public string BackupCodes
+		{
+			get
+			{
+				return this._BackupCodes;
+			}
+			set
+			{
+				if ((this._BackupCodes != value))
+				{
+					this._BackupCodes = value;
+				}
+			}
+		}
+	}
+	
+	public partial class ValidateAndUseBackupCodeResult
+	{
+		
+		private System.Nullable<bool> _IsValidCode;
+		
+		public ValidateAndUseBackupCodeResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
+		public System.Nullable<bool> IsValidCode
+		{
+			get
+			{
+				return this._IsValidCode;
+			}
+			set
+			{
+				if ((this._IsValidCode != value))
+				{
+					this._IsValidCode = value;
+				}
+			}
+		}
+	}
+	
 	public partial class GetArticulationByIDResult
 	{
 		
@@ -10870,32 +10922,6 @@ namespace ems_app
 		}
 	}
 	
-	public partial class GetBackupCodesResult
-	{
-		
-		private string _BackupCodes;
-		
-		public GetBackupCodesResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_BackupCodes", DbType="NVarChar(500)")]
-		public string BackupCodes
-		{
-			get
-			{
-				return this._BackupCodes;
-			}
-			set
-			{
-				if ((this._BackupCodes != value))
-				{
-					this._BackupCodes = value;
-				}
-			}
-		}
-	}
-	
 	public partial class GetUserDataByUserNameResult
 	{
 		
@@ -11018,6 +11044,8 @@ namespace ems_app
 		private string _RecoveryToken;
 		
 		private System.Nullable<System.DateTime> _RecoveryTokenExpiration;
+		
+		private bool _Enable2FAForTesting;
 		
 		public GetUserDataByUserNameResult()
 		{
@@ -11982,29 +12010,19 @@ namespace ems_app
 				}
 			}
 		}
-	}
-	
-	public partial class ValidateAndUseBackupCodeResult
-	{
 		
-		private System.Nullable<bool> _IsValidCode;
-		
-		public ValidateAndUseBackupCodeResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsValidCode", DbType="Bit")]
-		public System.Nullable<bool> IsValidCode
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Enable2FAForTesting", DbType="Bit NOT NULL")]
+		public bool Enable2FAForTesting
 		{
 			get
 			{
-				return this._IsValidCode;
+				return this._Enable2FAForTesting;
 			}
 			set
 			{
-				if ((this._IsValidCode != value))
+				if ((this._Enable2FAForTesting != value))
 				{
-					this._IsValidCode = value;
+					this._Enable2FAForTesting = value;
 				}
 			}
 		}

@@ -1,9 +1,18 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Wordprocessing;
+using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
+using System.Data.Linq;
 using System.Linq;
+using System.Net.PeerToPeer;
+using System.Reflection;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Threading.Tasks;
+using System.Threading;
+using DocumentFormat.OpenXml.Drawing.Charts;
 
 namespace ems_app.modules.popups
 {
@@ -20,13 +29,13 @@ namespace ems_app.modules.popups
             try
             {
                 NORCODataContext norco_db = new NORCODataContext();
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
                 lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                }
-                else if (rtbEmail.Text != rbtInstEmail.Text)
+                lblUserMessage.Style.Add("-webkit-text-stroke-width", "0.5px");
+                lblUserMessage.Style.Add("-webkit-text-stroke-color", "white");
+                lblUserMessage.Style.Add("font-weight", "900");
+                lblUserMessage.Style.Add("font-size", "24px");
+
+                if (rtbEmail.Text != rbtInstEmail.Text)
                 {
                     lblUserMessage.Text = "Email does not match";
                 }
@@ -37,8 +46,10 @@ namespace ems_app.modules.popups
                     int? collegeAffiliationId = string.IsNullOrEmpty(ddCollegeAffiliation.SelectedValue) ? (int?)null : int.Parse(ddCollegeAffiliation.SelectedValue);
 
                     norco_db.AddUserRequest("", "", rtFirstName.Text, rtLastName.Text, rtbEmail.Text, collegeId, false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")), collegeAffiliationId);
-                    lblUserMessage.Style.Add("color", "#2a6537");
+                    
                     lblUserMessage.Text = "Request sent successfully";
+                    lblUserMessage.Style.Add("color", "#195b20");                    
+
                     try
                     {
                         var _subject = "New User Request";
@@ -50,7 +61,7 @@ namespace ems_app.modules.popups
                     }
                     catch (Exception ex)
                     {
-                        lblUserMessage.Text = ex.ToString();
+                        lblUserMessage.Text = "An error occurred while processing the request";
                     }
                     rtFirstName.Text = "";
                     rtLastName.Text = "";
@@ -59,17 +70,17 @@ namespace ems_app.modules.popups
                     ddlCollege.SelectedValue = "";
                     ddCollegeAffiliation.SelectedValue = "";
                     chkFields.Checked = false;
-                    this.chkEnableTextboxes(sender, e);
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "CloseModal();", true);
+                    this.chkEnableTextboxes(sender, e);                    
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "CloseModalAfterRequest();", true);                    
                 }
                 lblUserMessage.Visible = true;
             }
             catch (Exception ex)
             {
-                lblUserMessage.Text = ex.ToString();
+                lblUserMessage.Text = "An error occurred while processing the request";
+                lblUserMessage.Visible = true;
             }
         }
-
         protected void chkEnableTextboxes(object sender, EventArgs e)
         {
             bool isEnabled = chkFields.Checked;
@@ -77,12 +88,10 @@ namespace ems_app.modules.popups
             rtLastName.Enabled = isEnabled;
             rtbEmail.Enabled = isEnabled;
             rbtInstEmail.Enabled = isEnabled;
-
             ddlCollege.Enabled = isEnabled;
             ddCollegeAffiliation.Enabled = isEnabled;
         }
-
-
+       
 
     }
 }
