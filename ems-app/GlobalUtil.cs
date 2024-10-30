@@ -14,6 +14,7 @@ using System.Text.RegularExpressions;
 using System.Net;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
+using System.Net.Http;
 
 namespace ems_app
 {
@@ -92,14 +93,14 @@ namespace ems_app
 
         public static bool HaveAccessUrl( string url, int roleID)
         {
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
             bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
             return haveAccess;
         }
 
         public static string GenerateTemplateHTML(int LeadId, int College, int TemplateType, string FullName)
         {
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
             Dictionary<string, string> leadInformation = new Dictionary<string, string>();
             var leadInfo = norco_db.GetLeadInformation(LeadId, College);
             string collegeName = "";
@@ -153,7 +154,7 @@ namespace ems_app
         public static string GenerateRecomendationsHTML(string AceID, string TeamRevd, int LeadID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
 
             var recommendations = norco_db.GetRecommendations(AceID, TeamRevd, LeadID);
 
@@ -237,7 +238,7 @@ namespace ems_app
         public static string GenerateExhibitList(int LeadID, int CollegeID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
 
             var exhibits = norco_db.GetVeteranLeadAceExhibits(LeadID,CollegeID);
             templateText += "<table class='tableExhibits'><tr style='font-weight:bold;'><td>Type</td><td>ACE ID</td><td>Team Revd</td><td>Title</td></tr>";
@@ -256,7 +257,7 @@ namespace ems_app
         public static string GenerateRecommendationList(int LeadID, int CollegeID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
 
             var exhibits = norco_db.GetVeteranLeadRecommendationCriteria(LeadID, CollegeID);
             templateText += "<table class='tableCriteria'>";
@@ -274,7 +275,7 @@ namespace ems_app
 
         public static string GenerateProgramCoursesHTML(int LeadId, int CollegeID)
         {
-            NORCODataContext norco_db = new NORCODataContext();
+            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
             string templateText = "";
             double totalUnits = 0;
             var courseList = norco_db.GetProgramCourses(LeadId, CollegeID).ToList();
@@ -451,69 +452,40 @@ namespace ems_app
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml)
         {
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(_from);
-            msg.To.Add(_to);
-            msg.CC.Add(_cc);
-            msg.Subject = _subject;
-            msg.Body = _body;
-            msg.IsBodyHtml = _isBodyHtml;
-            //SmtpClient client = new SmtpClient();
-            //client.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
-            //System.Net.NetworkCredential basicAuthenticationInfo = new System.Net.NetworkCredential(GlobalUtil.ReadSetting("NetworkCredentialUser"), GlobalUtil.Decrypt(GlobalUtil.ReadSetting("NetworkCredentialPassword")));
-            //client.Host = GlobalUtil.ReadSetting("EmailHost");
-            ////client.UseDefaultCredentials = true;
-            ////client.Credentials = basicAuthenticationInfo;
-            //client.EnableSsl = false;
-            var smtpClient = new SmtpClient("usm105.siteground.biz")
-            {
-                Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
-                EnableSsl = false,
-            };
-            
-            try
-            {
-                //client.Send(msg);
-                smtpClient.Send(msg);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                var mes = ex.ToString();
-                return false;
-            }
+            return SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml, null);
         }
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml, Attachment attachment)
         {
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(_from);
-            msg.To.Add(_to.Replace(';',','));
-            if (!String.IsNullOrWhiteSpace(_cc))
-            {
-                msg.CC.Add(_cc);
-            }
-            msg.Subject = _subject;
-            msg.Body = _body;
-            msg.IsBodyHtml = _isBodyHtml;
-            msg.Attachments.Add(attachment);
-            var smtpClient = new SmtpClient("usm105.siteground.biz")
-            {
-                Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
-                EnableSsl = false,
-            };
-
             try
             {
-                //client.Send(msg);
-                smtpClient.Send(msg);
-                return true;
+                MailMessage msg = new MailMessage();
+                msg.From = new MailAddress(_from);
+                msg.To.Add(_to.Replace(';', ','));
+                if (!string.IsNullOrWhiteSpace(_cc))
+                {
+                    msg.CC.Add(_cc);
+                }
+                msg.Subject = _subject;
+                msg.Body = _body;
+                msg.IsBodyHtml = _isBodyHtml;
+                if (attachment != null)
+                {
+                    msg.Attachments.Add(attachment);
+                }
+
+                using (var smtpClient = new SmtpClient(ReadSetting("EmailHost")))
+                {
+                    smtpClient.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
+                    smtpClient.Credentials = new NetworkCredential(ReadSetting("NetworkCredentialUser"), ReadSetting("NetworkCredentialPassword"));
+                    smtpClient.EnableSsl = false;
+                    smtpClient.Send(msg);
+                    return true;
+                }
             }
             catch (Exception ex)
             {
-                var mes = ex.ToString();
+                Logger.LogException(ex, "Error sending email", $"To: {_to}, Subject: {_subject}", 1, 0, 0);
                 return false;
             }
         }
@@ -917,133 +889,17 @@ namespace ems_app
             }
             return exists;
         }
+
         public static string Encrypt(string clearText)
         {
-            string EncryptionKey = "ITKV2SPPII99212";
-            byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    clearText = Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return clearText;
+            string encryptionKey = "ITKV2SPPII99212";
+            return Security.Encrypt(clearText, encryptionKey);
         }
 
         public static string Decrypt(string cipherText)
         {
-            string EncryptionKey = "ITKV2SPPII99212";
-            byte[] cipherBytes = Convert.FromBase64String(cipherText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateDecryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(cipherBytes, 0, cipherBytes.Length);
-                        cs.Close();
-                    }
-                    cipherText = Encoding.Unicode.GetString(ms.ToArray());
-                }
-            }
-            return cipherText;
-        }
-
-        public static string Encrypt2FAKey(string plainText)
-        {
-            if (string.IsNullOrEmpty(plainText))
-                return plainText;
-
-            string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
-            byte[] clearBytes = Encoding.Unicode.GetBytes(plainText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(encryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    plainText = Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return plainText;
-        }
-
-        public static string Decrypt2FAKey(string cipherText)
-        {
-            if (string.IsNullOrEmpty(cipherText))
-            {
-                Logger.LogException(null, "Decrypt2FAKey received empty cipherText", "", 2, 0, 0, null);
-                return null;
-            }
-
-            string encryptionKey = ConfigurationManager.AppSettings["2FAEncryptionKey"];
-            if (string.IsNullOrEmpty(encryptionKey))
-            {
-                Logger.LogException(null, "2FAEncryptionKey is missing in AppSettings", "", 2, 0, 0, null);
-                return null;
-            }
-
-            cipherText = cipherText.Replace(" ", "+");
-            byte[] cipherBytes;
-
-            try
-            {
-                cipherBytes = Convert.FromBase64String(cipherText);
-            }
-            catch (FormatException ex)
-            {
-                Logger.LogException(ex, "Invalid Base64 string in Decrypt2FAKey", cipherText, 2, 0, 0, null);
-                return null;
-            }
-
-            try
-            {
-                using (Aes encryptor = Aes.Create())
-                {
-                    Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(encryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                    encryptor.Key = pdb.GetBytes(32);
-                    encryptor.IV = pdb.GetBytes(16);
-                    encryptor.Padding = PaddingMode.PKCS7;
-
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateDecryptor(), CryptoStreamMode.Write))
-                        {
-                            cs.Write(cipherBytes, 0, cipherBytes.Length);
-                            cs.FlushFinalBlock();
-                        }
-                        return Encoding.Unicode.GetString(ms.ToArray());
-                    }
-                }
-            }
-            catch (CryptographicException ex)
-            {
-                Logger.LogException(ex, "Decryption failed in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
-                return null;
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, "Unexpected error in Decrypt2FAKey", $"CipherText: {cipherText}, Key Length: {encryptionKey.Length}", 2, 0, 0, null);
-                return null;
-            }
+            string defaultEncryptionKey = "ITKV2SPPII99212";
+            return Security.Decrypt(cipherText, defaultEncryptionKey);
         }
 
         public static T GetSafeValue<T>(DataRow row, string columnName, T defaultValue = default(T))

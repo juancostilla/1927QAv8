@@ -70,8 +70,8 @@ namespace ems_app.modules.security
                         Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         Session["SystemNotificationUpdate"] = true;
                         Session["SystemNotificationAlert"] = true;
                     }
