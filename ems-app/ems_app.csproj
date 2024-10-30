@@ -4902,13 +4902,6 @@
     <Compile Include="modules\popups\Notify.aspx.designer.cs">
       <DependentUpon>Notify.aspx</DependentUpon>
     </Compile>
-    <Compile Include="modules\popups\NotifyEmailNotif.aspx.cs">
-      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="modules\popups\NotifyEmailNotif.aspx.designer.cs">
-      <DependentUpon>NotifyEmailNotif.aspx</DependentUpon>
-    </Compile>
     <Compile Include="modules\popups\Onboarding.aspx.cs">
       <DependentUpon>Onboarding.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6932,7 +6925,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
