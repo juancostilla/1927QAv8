@@ -10,7 +10,7 @@ namespace ems_app.modules.security
 {
     public partial class Profile : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+        NORCODataContext norco_db = new NORCODataContext();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -28,25 +28,22 @@ namespace ems_app.modules.security
                 rchkWelcome.Checked = p.Welcome;
                 hfUserID.Value = p.UserID.ToString();
                 hfCryptPwd.Value = p.Password;
-                bool isTwoFactorEnabled = false;
-                // 2FA Activation Date
+
+                // two-factor authentication
+                lbl2FAStatus.Text = p.TwoFactorAuthentication ? "Enabled" : "Disabled";
+                lbl2FAStatus.CssClass = p.TwoFactorAuthentication ? "text-success" : "text-danger";
                 if (p.TwoFactorActivationDate.HasValue)
                 {
                     lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd hh:mm tt");
-                    // 2FA Status
-                    isTwoFactorEnabled = (bool)p.TwoFactorAuthentication;
-                    lbl2FAStatus.Text = isTwoFactorEnabled ? "Enabled" : "Disabled";
-                    lbl2FAStatus.CssClass = isTwoFactorEnabled ? "text-success" : "text-danger";
                 }
                 else
                 {
                     lbl2FAActivationDate.Text = "Not activated";
                 }
-                     
                 // Show/Hide 2FA Management Section
-                div2FAManagement.Visible = isTwoFactorEnabled;
+                div2FAManagement.Visible = p.TwoFactorAuthentication;
 
-                hfOnBoarding.Value = Session["OnBOarding"].ToString();
+                hfOnBoarding.Value = Session["OnBoarding"].ToString();
             }
         }
 
@@ -63,18 +60,18 @@ namespace ems_app.modules.security
                 }
                 if (checkUser == 1)
                 {
-                    lblMessage.CssClass = "alert-success";
+                    lblMessage.CssClass = "text-success";
                     lblMessage.Text = Resources.Messages.PasswordUpdated;
                 }
                 else
                 {
-                    lblMessage.CssClass = "alert-danger";
+                    lblMessage.CssClass = "text-danger";
                     lblMessage.Text = Resources.Messages.PasswordMismatch;
                 }
             }
             else
             {
-                lblMessage.CssClass = "alert-danger";
+                lblMessage.CssClass = "text-danger";
                 lblMessage.Text = Resources.Messages.PasswordEquals;
             }
 
@@ -86,7 +83,7 @@ namespace ems_app.modules.security
             
             var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], null);
             Session["OnBoarding"] = rchkWelcome.Checked;
-            lblUserMessage.CssClass = "alert-success";
+            lblUserMessage.CssClass = "text-success";
             lblUserMessage.Text = Resources.Messages.UserUpdated;
         }
 

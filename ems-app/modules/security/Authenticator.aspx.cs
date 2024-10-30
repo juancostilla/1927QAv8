@@ -10,7 +10,6 @@ namespace ems_app.modules.users
     public partial class Authenticator : System.Web.UI.Page
     {
 
-        NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
         protected string AuthenticationCode
         {
             get

@@ -1,26 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Security.Cryptography;
-using System.IO;
-using System.Text;
 using System.Data;
 using System.Configuration;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Net.Mail;
-using System.Text.RegularExpressions;
 using System.Net;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
-using System.Net.Http;
 
 namespace ems_app
 {
     public class GlobalUtil
     {
         private static string ConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
         public string Between(string Text, string FirstString, string LastString)
         {
             string STR = Text;
@@ -93,14 +88,14 @@ namespace ems_app
 
         public static bool HaveAccessUrl( string url, int roleID)
         {
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
             bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
             return haveAccess;
         }
 
         public static string GenerateTemplateHTML(int LeadId, int College, int TemplateType, string FullName)
         {
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
             Dictionary<string, string> leadInformation = new Dictionary<string, string>();
             var leadInfo = norco_db.GetLeadInformation(LeadId, College);
             string collegeName = "";
@@ -154,7 +149,7 @@ namespace ems_app
         public static string GenerateRecomendationsHTML(string AceID, string TeamRevd, int LeadID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
 
             var recommendations = norco_db.GetRecommendations(AceID, TeamRevd, LeadID);
 
@@ -238,7 +233,7 @@ namespace ems_app
         public static string GenerateExhibitList(int LeadID, int CollegeID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
 
             var exhibits = norco_db.GetVeteranLeadAceExhibits(LeadID,CollegeID);
             templateText += "<table class='tableExhibits'><tr style='font-weight:bold;'><td>Type</td><td>ACE ID</td><td>Team Revd</td><td>Title</td></tr>";
@@ -257,7 +252,7 @@ namespace ems_app
         public static string GenerateRecommendationList(int LeadID, int CollegeID)
         {
             var templateText = "";
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
 
             var exhibits = norco_db.GetVeteranLeadRecommendationCriteria(LeadID, CollegeID);
             templateText += "<table class='tableCriteria'>";
@@ -275,7 +270,7 @@ namespace ems_app
 
         public static string GenerateProgramCoursesHTML(int LeadId, int CollegeID)
         {
-            NORCODataContext norco_db = new NORCODataContext("NORCOConnectionString");
+            NORCODataContext norco_db = new NORCODataContext();
             string templateText = "";
             double totalUnits = 0;
             var courseList = norco_db.GetProgramCourses(LeadId, CollegeID).ToList();
@@ -902,13 +897,6 @@ namespace ems_app
             return Security.Decrypt(cipherText, defaultEncryptionKey);
         }
 
-        public static T GetSafeValue<T>(DataRow row, string columnName, T defaultValue = default(T))
-        {
-            if (row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value)
-            {
-                return (T)Convert.ChangeType(row[columnName], typeof(T));
-            }
-            return defaultValue;
-        }
+        
     }
 }
