@@ -1,24 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Mail;
 using System.Net;
-using System.Web;
 using ems_app.Controllers;
 using System.Data.SqlClient;
 using System.Text;
 using System.Data;
 using System.IO;
 using System.Security.Cryptography;
-using ems_app.modules.settings;
 using System.Configuration;
-using DocumentFormat.OpenXml.Vml.Spreadsheet;
-//using Telerik.Web.UI.com.hisoftware.api2;
-using ems_app.modules.popups;
-using System.Data.Common;
-using System.Windows.Controls.Primitives;
-using Telerik.Windows.Documents.Fixed.Model.Objects;
-using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
+using Telerik.Web.UI.PivotGrid.Core;
+using System.Web;
+
 namespace ems_app
 {
     public class EmailProgram
@@ -130,6 +123,7 @@ namespace ems_app
                                         }
                                         ms.Close();
                                     }
+
                                     try
                                     {
                                         smtpClient.Send(msg);
@@ -554,54 +548,65 @@ namespace ems_app
             }
             return CriteriaPackage;
         }
-    }
 
-    class Exhibit
-    {
-        public static string GetTopExhibits(string criteria, string db_connection)
+        private class Security
         {
-            string sb = "";
-            sb += $"<h1>{criteria}</h1>";
-            string sql = $"select top(3) ae.ExhibitDisplay from (select distinct AceID, TeamRevd, StartDate, EndDate, Criteria from ACEExhibitCriteria) aec join ACEExhibit ae on aec.AceID = ae.AceID and aec.TeamRevd = ae.TeamRevd and aec.StartDate = ae.StartDate and aec.EndDate = ae.EndDate where trim(aec.Criteria) = trim('{criteria}') order by aec.EndDate desc";
-            using (SqlConnection connection = new SqlConnection(db_connection))
+            public static string Encrypt(string clearText)
             {
-                connection.Open();
-                SqlCommand command = new SqlCommand(sql, connection);
-                SqlDataReader reader = command.ExecuteReader();
-                while (reader.Read())
-                {
-                    sb += $"{(string)reader["ExhibitDisplay"]}";
-                }
-                reader.Close();
+                string encryptionKey = "MAKV2SPBNI99212";
+                return Common.infrastructure.Security.Encrypt(clearText, encryptionKey);
             }
-            return sb;
         }
     }
 
-    class Security
-    {
-        public static string Encrypt(string clearText)
-        {
-            string EncryptionKey = "MAKV2SPBNI99212";
-            byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6E, 0x20, 0x4D, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    clearText = System.Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return clearText;
-        }
-    }
+    // LS - this does not appear to be used.  If it is needed, it should be moved to a separate file.
+    //class Exhibit
+    //{
+    //    public static string GetTopExhibits(string criteria, string db_connection)
+    //    {
+    //        string sb = "";
+    //        sb += $"<h1>{criteria}</h1>";
+    //        string sql = $"select top(3) ae.ExhibitDisplay from (select distinct AceID, TeamRevd, StartDate, EndDate, Criteria from ACEExhibitCriteria) aec join ACEExhibit ae on aec.AceID = ae.AceID and aec.TeamRevd = ae.TeamRevd and aec.StartDate = ae.StartDate and aec.EndDate = ae.EndDate where trim(aec.Criteria) = trim('{criteria}') order by aec.EndDate desc";
+    //        using (SqlConnection connection = new SqlConnection(db_connection))
+    //        {
+    //            connection.Open();
+    //            SqlCommand command = new SqlCommand(sql, connection);
+    //            SqlDataReader reader = command.ExecuteReader();
+    //            while (reader.Read())
+    //            {
+    //                sb += $"{(string)reader["ExhibitDisplay"]}";
+    //            }
+    //            reader.Close();
+    //        }
+    //        return sb;
+    //    }
+    //}
+
+    // LS - this was moved to a private class within EmailProgram and calls Security.Encrypt in infrastructure. Classes outside of the namespace of a class should reside in their own file.
+    //class Security
+    //{
+    //    public static string Encrypt(string clearText)
+    //    {
+    //        string EncryptionKey = "MAKV2SPBNI99212";
+    //        byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
+    //        using (Aes encryptor = Aes.Create())
+    //        {
+    //            Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6E, 0x20, 0x4D, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
+    //            encryptor.Key = pdb.GetBytes(32);
+    //            encryptor.IV = pdb.GetBytes(16);
+    //            using (MemoryStream ms = new MemoryStream())
+    //            {
+    //                using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
+    //                {
+    //                    cs.Write(clearBytes, 0, clearBytes.Length);
+    //                    cs.Close();
+    //                }
+    //                clearText = System.Convert.ToBase64String(ms.ToArray());
+    //            }
+    //        }
+    //        return clearText;
+    //    }
+    //}
 
 
 }

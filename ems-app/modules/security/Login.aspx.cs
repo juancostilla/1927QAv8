@@ -4,6 +4,8 @@ using System.Web.UI.WebControls;
 using System.Web.Security;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
+using System.Configuration;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
@@ -22,7 +24,7 @@ namespace ems_app.modules.users
             Session.Remove("_csrf");
 
             if (!IsPostBack)
-            {         
+            {
                 this.Page.Title = GlobalUtil.ReadSetting("AppName");
                 lblAppName.Text = GlobalUtil.ReadSetting("AppName");
                 lblBussinesName.Text = GlobalUtil.ReadSetting("BusinessName");
@@ -41,38 +43,42 @@ namespace ems_app.modules.users
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
+            string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
             var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
             if (authUser == 1)
             {
                 Session["UserName"] = Login1.UserName;
-                var userData = norco_db.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
+                UserData userData = Controllers.User.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+
+                if (userData != null)
                 {
-                    if (Convert.ToBoolean(p.TwoFactorAuthentication)) {
-                        if (p.AuthProvider == 1)
+                    bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
+                    DateTime.TryParse(implementationDateString, out DateTime implementationDate);
+
+                    if ((enable2FATestingMode && (userData.Enable2FAForTesting ?? false)) || DateTime.Now >= implementationDate)
+                    {
+                        if ((userData.TwoFactorRememberThisDevice ?? false) && UserDeviceRecognized(userData))
+                        {
+                            CompleteLogin(userData);
+                            return;
+                        }
+                        if (!userData.TwoFactorAuthentication)
                         {
                             Response.Redirect("~/modules/security/Authenticator.aspx");
-                        }
-                        if (p.AuthProvider == 2)
-                        {
-                            Response.Redirect("~/modules/security/MSAuthenticator.aspx");
-                        }
-                    } else
-                    {
-                        SessionManager.InitializeUserSession(p);
-
-                        Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", Login1.UserName), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-                        if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-                        {
-                            FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                            Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                            return;
                         }
                         else
                         {
-                            FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                            Session["TempUserData"] = userData;
+                            Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                            return;
                         }
                     }
+                    CompleteLogin(userData);
+                }
+                else
+                {
+                    Login1.FailureText = "User not found.";
                 }
             }
             else
@@ -80,11 +86,12 @@ namespace ems_app.modules.users
                 if (authUser == -1)
                 {
                     Login1.FailureText = Resources.Messages.InvalidCredentials;
-                } else {
+                }
+                else
+                {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
-                Logger.LogException(null, String.Format("The user {0} has tried to log in unsuccessfully", this.Login1.UserName.ToString()), "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
+                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -117,7 +124,8 @@ namespace ems_app.modules.users
                     {
                         lblRememberPassword.Text = string.Format("<p>Your password has been successfully sent to {0}</p>", rtbUsername.Text.ToString());
                         lblRememberPassword.Style.Add("color", "#000000");
-                    } else
+                    }
+                    else
                     {
                         lblRememberPassword.Text = "<p>There was a problem sending the email.</p>";
                         lblRememberPassword.Style.Add("color", "red");
@@ -209,5 +217,46 @@ namespace ems_app.modules.users
             }
         }
 
+        private void CompleteLogin(UserData userData)
+        {
+            Session["TempUserData"] = null;
+            SessionManager.InitializeUserSession(userData);
+            Logger.LogException(null,
+                $"The User {userData.UserName} has been logged into the System successfully.",
+                "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                2,
+                0,
+                userData.UserID,
+                null);
+
+            if (userData.SuperUser || userData.DistrictAdministrator)
+            {
+                FormsAuthentication.SetAuthCookie(userData.UserName, false);
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+            }
+            else
+            {
+                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
+            }
+        }
+
+        private bool UserDeviceRecognized(UserData userData)
+        {
+            var cookie = Security.CookieHelper.GetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID));
+
+            if (cookie != null)
+            {
+                var token = cookie.Value;
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token,
+                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
+
+                if (tokenValidated)
+                {
+                    return true;
+                }
+
+            }
+            return false;
+        }
     }
 }

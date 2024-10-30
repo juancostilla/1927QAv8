@@ -10,6 +10,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.security
 {
@@ -87,33 +88,30 @@ namespace ems_app.modules.security
                 sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
-                var userData = norco_db.GetUserDataByID(userID);
+                UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
-                foreach (GetUserDataByIDResult p in userData)
+
+                //tbUserID.Text = p.UserID.ToString();
+                rtFirstName.Text = p.FirstName;
+                rtLastName.Text = p.LastName;
+                rtUserName.Text = p.UserName;
+                rtbEmail.Text = p.Email;
+                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+                rcbRoles.SelectedValue = p.RoleID.ToString();
+                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                rchkWelcome.Checked = p.Welcome;
+                rchkSuperUser.Checked = p.SuperUser;
+                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                rchkActive.Visible = true;
+                rchkActive.Checked = GetActive(p.UserID);
+                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
                 {
-                    //tbUserID.Text = p.UserID.ToString();
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
-                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    rchkSuperUser.Checked = p.SuperUser;
-                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                    rchkActive.Visible = true;
-                    rchkActive.Checked = GetActive(p.UserID);
-                    if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
-                    {
-                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    }
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1"; 
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
+                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                 }
+                rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+
                 pnlUserSubjects.Visible = false;
                 if (isFaculty)
                 {
@@ -147,10 +145,8 @@ namespace ems_app.modules.security
         {
             try
             {
-                //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, Convert.ToInt32(rblAutProvider.SelectedValue));
+                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
 
                 {
@@ -239,11 +235,8 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    //Check for empty string or null values
-                    var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0  
-                                            : Convert.ToInt32(rblAutProvider.SelectedValue);
-                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue);
+                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
                     if (insertUser > 0)
                     {
                         sendCredentialsEmail("User Credentials");
@@ -289,8 +282,6 @@ namespace ems_app.modules.security
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
-            rchkTwoFactorAuthentication.Checked = false;
-            divTwoFactorAuthentication.Visible = false;
         }
 
         private string autoGeneratePassword()
@@ -494,12 +485,6 @@ namespace ems_app.modules.security
             {
                 rgUsers.Rebind();
             }
-        }
-
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
-        {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
         }
     }
 }

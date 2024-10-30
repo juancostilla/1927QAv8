@@ -10,7 +10,6 @@
 namespace ems_app.modules.security
 {
 
-
     public partial class Profile
     {
 
@@ -150,15 +149,6 @@ namespace ems_app.modules.security
         protected global::Telerik.Web.UI.RadCheckBox rchkWelcome;
 
         /// <summary>
-        /// rchkTwoFactorAuthentication control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkTwoFactorAuthentication;
-
-        /// <summary>
         /// divTwoFactorAuthentication control.
         /// </summary>
         /// <remarks>
@@ -168,13 +158,49 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divTwoFactorAuthentication;
 
         /// <summary>
-        /// rblAutProvider control.
+        /// lbl2FAStatus control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadRadioButtonList rblAutProvider;
+        protected global::System.Web.UI.WebControls.Label lbl2FAStatus;
+
+        /// <summary>
+        /// lbl2FAActivationDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lbl2FAActivationDate;
+
+        /// <summary>
+        /// div2FAManagement control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel div2FAManagement;
+
+        /// <summary>
+        /// pnlRegenerateKey control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlRegenerateKey;
+
+        /// <summary>
+        /// btnReset2FA control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnReset2FA;
 
         /// <summary>
         /// lblUserMessage control.

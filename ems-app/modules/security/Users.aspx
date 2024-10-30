@@ -300,18 +300,8 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" AutoPostBack="true" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
-                                        </div>
-                                        <div id="divTwoFactorAuthentication" runat="server">
-                                            <div class="col-sm-12">
-                                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
-                                                    <Items>
-                                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
-                                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
-                                                    </Items>
-                                                </telerik:RadRadioButtonList>
-                                            </div>
+                                        <div class="col-sm-6">
+                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
                                         </div>
                                     </div>
                                     <div class="row">

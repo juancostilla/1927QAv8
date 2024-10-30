@@ -1,17 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Web.UI;
 using System.Web.Security;
 using ems_app.Common.infrastructure;
-using Google.Authenticator;
 using ems_app.Controllers;
+using System.Web.UI;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
     public partial class Authenticator : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
-        String AuthenticationCode
+
+        protected string AuthenticationCode
         {
             get
             {
@@ -25,102 +24,73 @@ namespace ems_app.modules.users
             }
         }
 
-        String AuthenticationTitle
+        protected string UserName
         {
-            get;
-            set;
-        }
-
-
-        String AuthenticationBarCodeImage
-        {
-            get;
-            set;
-        }
-
-        String AuthenticationManualCode
-        {
-            get;
-            set;
-        }
-        protected void Page_Load(object sender, EventArgs e)
-        {
-            if (!Page.IsPostBack)
+            get
             {
-                if (!IsPostBack)
-                {
-                    if (Session["UserName"] != null)
-                    {
-                        lblResult.Text = String.Empty;
-                        lblResult.Visible = false;
-                        AuthenticationTitle = Session["UserName"].ToString();
-                        GenerateTwoFactorAuthentication();
-                        imgQrCode.ImageUrl = AuthenticationBarCodeImage;
-                        lblManualSetupCode.Text = AuthenticationManualCode;
-                        lblAccountName.Text = AuthenticationTitle;
-                    } else {
-                        Response.Redirect("~/modules/security/Login.aspx");
-                    }
-                }
-
+                return Session["UserName"].ToString();
             }
         }
-        public Boolean ValidateTwoFactorPIN(String pin)
+
+        protected void Page_Load(object sender, EventArgs e)
         {
-            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
-            return tfa.ValidateTwoFactorPIN(AuthenticationCode, pin);
-        }
-        protected void btnValidate_Click(object sender, EventArgs e)
-        {
-            String pin = txtSecurityCode.Text.Trim();
-            Boolean status = ValidateTwoFactorPIN(pin);
-            if (status)
+            if (!IsPostBack)
             {
-                //User Information
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                foreach (GetUserDataByUserNameResult p in userData)
+                if (Session["UserName"] != null)
                 {
-                    SessionManager.InitializeUserSession(p);
-                }
-
-
-
-                Logger.LogException(null, String.Format("The User {0} has been logged into the System succesfully. ", AuthenticationTitle), "Login succesfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-
-                if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
-                {
-                    FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                    Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                    lblResult.Text = String.Empty;
+                    lblResult.Visible = false;
+                    string secretKey = TwoFactorAuthentication.GenerateSecretKey(); // Generate a new key for demonstration
+                    string qrCodeImageUrl = TwoFactorAuthentication.GenerateQrCode(UserName, secretKey);
+                    imgQrCode.ImageUrl = qrCodeImageUrl;
+                    ViewState["SecretKey"] = secretKey;
+                    lblManualSetupCode.Text = secretKey;
+                    lblAccountName.Text = UserName;
                 }
                 else
                 {
-                    FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                    Response.Redirect("~/modules/security/Login.aspx");
+                }
+            }
+        }
+
+        protected void rbVerify_Click(object sender, EventArgs e)
+        {
+            string totpCode = rtbVerifictionCode.Text;
+            string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
+
+            if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, totpCode))
+            {
+                UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                if (userData != null)
+                {
+                    TwoFactorAuthentication.ActivateTwoFactor(userData.UserID, secretKey);
+                    CompleteLogin(userData);
                 }
             }
             else
             {
                 lblResult.Visible = true;
                 lblResult.Text = "Invalid Code.";
+                ScriptManager.RegisterStartupScript(this, GetType(), "fadeOut", "showAndFadeOutResultLabel();", true);
             }
         }
-        public Boolean GenerateTwoFactorAuthentication()
+
+        private void CompleteLogin(UserData userData)
         {
-            Guid guid = Guid.NewGuid();
-            String uniqueUserKey = Convert.ToString(guid).Replace("-", "").Substring(0, 10);
-            AuthenticationCode = uniqueUserKey;
+            SessionManager.InitializeUserSession(userData);
+            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+            Session["TempUserData"] = null;
 
-            Dictionary<String, String> result = new Dictionary<String, String>();
-            TwoFactorAuthenticator tfa = new TwoFactorAuthenticator();
-            var setupInfo = tfa.GenerateSetupCode("MAP", AuthenticationTitle, AuthenticationCode, false, 10);
-            if (setupInfo != null)
+            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
             {
-                AuthenticationBarCodeImage = setupInfo.QrCodeSetupImageUrl;
-                AuthenticationManualCode = setupInfo.ManualEntryKey;
-                return true;
+                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
-            return false;
+            else
+            {
+                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+            }
         }
-
-
     }
 }

@@ -19,5 +19,12 @@ namespace ems_app.Controllers
             }
             return settingValue;
         }
+
+        public static string GetLoginUrl()
+        {
+            var baseUrl = GetSetting("SiteName");
+            var loginUrl = $"{baseUrl}/modules/security/Login.aspx";
+            return loginUrl;
+        }
     }
 }
