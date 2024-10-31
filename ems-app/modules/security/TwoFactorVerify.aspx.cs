@@ -71,10 +71,13 @@ namespace ems_app.modules.users
                 var token = TwoFactorAuthentication.CreateUserTwoFactorToken(userData.UserID, 
                     expirationNumberOfDays, TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
 
+                // determine whether the cookie should be secure
+                bool isSecure = Request.IsSecureConnection;
+
                 // store the token in a cookie with recommended security settings
                 var expirationDate = DateTime.Now.AddDays(expirationNumberOfDays);
                 Security.CookieHelper.SetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID), token, expirationDate, 
-                    httpOnly:true, secure:true, sameSite:Security.CookieHelper.SameSiteMode.Strict);
+                    httpOnly:true, secure:isSecure, sameSite:Security.CookieHelper.SameSiteMode.Strict);
 
                 userData.TwoFactorRememberThisDevice = true;
                 Controllers.User.UpdateUser(userData);
