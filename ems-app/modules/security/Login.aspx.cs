@@ -247,14 +247,14 @@ namespace ems_app.modules.users
             if (cookie != null)
             {
                 var token = cookie.Value;
-                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token,
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
                     TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
-
+                
                 if (tokenValidated)
                 {
                     return true;
                 }
-
+                
             }
             return false;
         }

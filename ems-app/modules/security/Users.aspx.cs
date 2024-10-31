@@ -91,25 +91,25 @@ namespace ems_app.modules.security
                 UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
 
-                //tbUserID.Text = p.UserID.ToString();
-                rtFirstName.Text = p.FirstName;
-                rtLastName.Text = p.LastName;
-                rtUserName.Text = p.UserName;
-                rtbEmail.Text = p.Email;
-                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                rcbRoles.SelectedValue = p.RoleID.ToString();
-                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                rchkWelcome.Checked = p.Welcome;
-                rchkSuperUser.Checked = p.SuperUser;
-                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                rchkActive.Visible = true;
-                rchkActive.Checked = GetActive(p.UserID);
-                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
-                {
-                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                }
+                    //tbUserID.Text = p.UserID.ToString();
+                    rtFirstName.Text = p.FirstName;
+                    rtLastName.Text = p.LastName;
+                    rtUserName.Text = p.UserName;
+                    rtbEmail.Text = p.Email;
+                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+                    rcbRoles.SelectedValue = p.RoleID.ToString();
+                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                    rchkWelcome.Checked = p.Welcome;
+                    rchkSuperUser.Checked = p.SuperUser;
+                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                    rchkActive.Visible = true;
+                    rchkActive.Checked = GetActive(p.UserID);
+                    if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
+                    {
+                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    }
                 rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;

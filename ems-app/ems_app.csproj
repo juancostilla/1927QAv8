@@ -304,6 +304,7 @@
     <Content Include="Common\build\js\custom.min.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\css\Auth.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.min.css" />
     <Content Include="Common\css\bootstrap-5.3.0-dist\css\bootstrap-grid.rtl.css" />
@@ -388,6 +389,9 @@
     </Content>
     <Content Include="Common\images\red_envelope.png" />
     <Content Include="Common\images\support.jpg" />
+    <Content Include="Common\js\Auth.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
@@ -4344,6 +4348,7 @@
     <Content Include="under-maintenance.html" />
     <Content Include="UserControls\ArticulationAuditLog.ascx" />
     <Content Include="UserControls\ChangeAmbassadorRole.ascx" />
+    <Content Include="UserControls\CollegeCPLSettings.ascx" />
     <Content Include="UserControls\ConfirmCreateArticulation.ascx" />
     <Content Include="UserControls\ExhibitArticulations.ascx" />
     <Content Include="UserControls\UI\TopNavBarNotification.ascx">
@@ -6672,8 +6677,8 @@
     <Content Include="packages.config" />
     <Content Include="NORCO.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+      <LastGenOutput>NORCO.designer.cs</LastGenOutput>
     </Content>
     <Content Include="modules\settings\docs\Course.csv" />
     <Content Include="modules\settings\docs\PLO.csv" />
@@ -6762,7 +6767,6 @@
     <Content Include="Common\templates\mainNotification.Master">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Include=".editorconfig" />
     <Content Include="log4net.config" />
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\mappingarticulatedpathways - FTP.pubxml" />
