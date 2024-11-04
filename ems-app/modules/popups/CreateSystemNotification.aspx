@@ -95,7 +95,7 @@
             <telerik:RadTextBox ID="rtbUpdateDescription" runat="server" TextMode="MultiLine" Rows="5" Columns="100" Width="50%" CssClass="textbox-shadow"></telerik:RadTextBox>
             <telerik:RadRadioButtonList runat="server" ID="rrblMaintenanceDescription" Visible="false">
                 <Items>
-                    <telerik:ButtonListItem Text="There should be no impact to users during this time" Value="1" />
+                    <telerik:ButtonListItem Text="Maintenance is not expected to impact user experience" Value="1" />
                     <telerik:ButtonListItem Text="Users may experience slowness or intermittent connectivity during this time" Value="2" Selected="true"/>
                     <telerik:ButtonListItem Text="Services will be unavailable during this time" Value="3" />
                 </Items>
