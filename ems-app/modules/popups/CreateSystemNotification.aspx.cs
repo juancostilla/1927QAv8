@@ -16,7 +16,14 @@ public partial class CreateSystemNotification : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-
+        if (!IsPostBack)
+        {
+            rrblMaintenanceDescription.DataBind();
+            if (rrblMaintenanceDescription.Items.Count > 1)
+            {
+                rrblMaintenanceDescription.SelectedIndex = 1; // Select the second option
+            }
+        }
     }
 
     // changes the visibility of the text box (for update notification) and the radio button list (for maintenance notification)
