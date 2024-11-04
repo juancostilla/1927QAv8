@@ -24,6 +24,8 @@ public partial class EditSystemNotification : System.Web.UI.Page
             var notificationIdString = Request.QueryString["notificationId"];
             if (int.TryParse(notificationIdString, out int notificationId))
             {
+                // load maintenance options
+                rrblMaintenanceDescription.DataBind();
                 // get the notification data via its ID
                 var systemMaintenanceNotificationDataAccess = new SystemMaintenanceNotificationsDataAccess();
                 var systemNotificationData = systemMaintenanceNotificationDataAccess.GetNotificationById(notificationId);

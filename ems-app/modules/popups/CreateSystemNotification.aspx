@@ -93,12 +93,8 @@
         <div id="descriptionSection">
             <telerik:RadLabel ID="rlDescription" runat="server" Text="Description: "></telerik:RadLabel>
             <telerik:RadTextBox ID="rtbUpdateDescription" runat="server" TextMode="MultiLine" Rows="5" Columns="100" Width="50%" CssClass="textbox-shadow"></telerik:RadTextBox>
-            <telerik:RadRadioButtonList runat="server" ID="rrblMaintenanceDescription" Visible="false">
-                <Items>
-                    <telerik:ButtonListItem Text="Maintenance is not expected to impact user experience" Value="1" />
-                    <telerik:ButtonListItem Text="Users may experience slowness or intermittent connectivity during this time" Value="2" Selected="true"/>
-                    <telerik:ButtonListItem Text="Services will be unavailable during this time" Value="3" />
-                </Items>
+            <telerik:RadRadioButtonList runat="server" ID="rrblMaintenanceDescription" Visible="false" DataSourceID="sdsGetSystemMaintenanceNotificationOptions" AutoPostBack="true">
+                <DataBindings DataTextField="Message" DataValueField="SystemMaintenanceMessageID" />
             </telerik:RadRadioButtonList>
         </div>
         <!-- Active/Inactive Section -->
@@ -120,6 +116,11 @@
             <telerik:RadButton runat="server" ID="rbCancelNotification" Text="Cancel" OnClick="rbCancelNotification_OnClick" AutoPostBack="true"/>
         </div>
     </div>
+    <asp:SqlDataSource ID="sdsGetSystemMaintenanceNotificationOptions" runat="server" 
+        SelectCommand="GetSystemMaintenanceNotificationOptions"
+        SelectCommandType="StoredProcedure"
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>">
+    </asp:SqlDataSource>
     </form>
 </body>
 </html>
