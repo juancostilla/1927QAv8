@@ -2568,6 +2568,7 @@ namespace ems_app.modules.military
                             }
                             else
                             {
+                                radTextBoxNotes.Text = "";
                                 hfCriteria.Value = item["Criteria"].Text;
                                 hfCriteriaId.Value = item["CriteriaID"].Text;
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
@@ -2741,6 +2742,7 @@ namespace ems_app.modules.military
 
         private void modalRepeat()
         {
+            radTextBoxNotes.Text = "";
             rgDuplicateRecs.DataBind();
             rgDuplicateRecs.Rebind();
             rgDuplicateRecs.MasterTableView.DataBind();
@@ -3523,8 +3525,10 @@ namespace ems_app.modules.military
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
                         rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+                        radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                     }
+                    radTextBoxNotes.Text = "";
                     rgMilitaryCredits.DataBind();
                 }
             }
@@ -3533,6 +3537,7 @@ namespace ems_app.modules.military
                 // Handle the case where the numeric part could not be extracted or is not valid
                 rnElegibleCredits.Text = "Invalid credit recommendation format";
                 rnElegibleCredits.Show();
+                radTextBoxNotes.Text = "";
             }
         }
         #endregion
@@ -3606,6 +3611,7 @@ namespace ems_app.modules.military
 
         protected void btnCancelElectiveUnits_Click(object sender, EventArgs e)
         {
+            radTextBoxNotes.Text = "";
             string script = "function f(){ closeRadWindow(); Sys.Application.remove_load(f); }; Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
