@@ -1541,6 +1541,18 @@
       <Column Name="BackupCodes" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
     </ElementType>
   </Function>
+  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
+    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
+    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
   <Function Name="dbo.GetUserDataByUserName" Method="GetUserDataByUserName">
     <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="NVarChar(50)" />
     <Parameter Name="AppID" Parameter="appID" Type="System.Int32" DbType="Int" />
@@ -1586,7 +1598,7 @@
       <Column Name="Initials" Type="System.String" DbType="Char(10)" CanBeNull="true" />
       <Column Name="AllowEmailFacultyNotification" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="AllowEmailNotificationTrigger" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="TestCollege" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="TestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
       <Column Name="RoleName" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
       <Column Name="isAdministrator" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
       <Column Name="reviewArticulations" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
@@ -1601,17 +1613,5 @@
       <Column Name="AuthProvider" Type="System.Int32" DbType="Int" CanBeNull="true" />
       <Column Name="isTestCollege" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
     </ElementType>
-  </Function>
-  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
-    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
-    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
-    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
-    <Return Type="System.Int32" />
   </Function>
 </Database>
