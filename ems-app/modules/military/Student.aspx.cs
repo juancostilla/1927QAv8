@@ -20,6 +20,8 @@ using System.Diagnostics;
 using System.Xml;
 using System.Text;
 using System.Security.Cryptography;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Bibliography;
 
 namespace ems_app.modules.military
 {
@@ -2035,18 +2037,6 @@ namespace ems_app.modules.military
 
                     if (dataBoundItem["CourseType"].Text.Contains("Course credit"))
                     {
-                        if (CountCommaSeparatedItems(dataBoundItem["Criteria"].Text) > 1)
-                        {
-                            List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Articulate as Elective",
-                        "Not Applicable (NA)",
-                        "Add/Edit Notes"
-                    };
-                            FilterDropDownListItems(ddlAction, itemsToShow);
-                        }
-                        else
-                        {
                             List<string> itemsToShow = new List<string> {
                         "ACTION",
                         "View Details",
@@ -2056,8 +2046,6 @@ namespace ems_app.modules.military
                         "Add/Edit Notes"
                         };
                             FilterDropDownListItems(ddlAction, itemsToShow);
-                        }
-
                     }
 
                     if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
@@ -2470,47 +2458,34 @@ namespace ems_app.modules.military
                             }
                             else
                             {
-
                                 Session["outline_id"] = null;
                                 if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
-
                                 {
-                                    RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-
-
-
-
-
-
-
-
-
-                                    Session["SelectedCourse"] = "";
-                                    Session["SelectedCourseText"] = "";
-                                    if (rtbCreditRec.Visible)
+                                    Session["itemArticulate"] = item;
+                                    string CreditType = item["CourseType"].Text.Trim();
+    
+                                    if (CreditType.Contains("Course credit"))
                                     {
-                                        Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+                                        decimal potencialCreditsInt;
+                                        string potencialCredits = item["EligibleCredits"].Text == "" ? "0" : item["EligibleCredits"].Text;
+                                        Decimal.TryParse(potencialCredits, out potencialCreditsInt);
+                                        if (potencialCreditsInt > 0)
+                                        {
+                                            showArticulationPopup(item);
+                                        }
+                                        else
+                                        {
+                                            var scriptArticulate = "function f(){$find(\"" + modalConfirmArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                                        }
                                     }
-                                    Session["SelectedCriteria"] = item["Criteria"].Text;
-                                    Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                                    Session["SelectedAceID"] = item["AceID"].Text;
-                                    Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                    modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
-                                    script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-
-
-
-
-
+                                    else
+                                    {
+                                        showArticulationPopup(item);
+                                    }
                                 }
                                 else
                                 {
-
-
-
-
-
                                     rnElegibleCredits.Text = "Course Articulation is not available for credit recommendations not identified within the ACE Military Guide.";
                                     rnElegibleCredits.Show();
                                 }
@@ -2739,6 +2714,31 @@ namespace ems_app.modules.military
             }
         }
 
+        protected void btnConfirmArticulate_Click(object sender, EventArgs e)
+        {
+            GridDataItem item = (GridDataItem)Session["itemArticulate"];
+            showArticulationPopup(item);
+        }
+
+        private void showArticulationPopup(GridDataItem item)
+        {
+            RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+
+            Session["SelectedCourse"] = "";
+            Session["SelectedCourseText"] = "";
+            if (rtbCreditRec.Visible)
+            {
+                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+            }
+            Session["SelectedCriteria"] = item["Criteria"].Text;
+            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+            Session["SelectedAceID"] = item["AceID"].Text;
+            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+            var script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
+        }
         private void modalRepeat()
         {
             rgDuplicateRecs.DataBind();
