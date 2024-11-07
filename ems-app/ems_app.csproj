@@ -357,6 +357,7 @@
     <Content Include="Common\images\filtroreloj64x64.png" />
     <Content Include="Common\images\Firefox-logo.png" />
     <Content Include="Common\images\gestionar64x64.png" />
+    <Content Include="Common\images\green_envelope.png" />
     <Content Include="Common\images\hb.gif" />
     <Content Include="Common\images\icons\account_tree-white-18dp.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -385,12 +386,16 @@
     <Content Include="Common\images\MAP-Logo-White-Transparent.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Common\images\red_envelope.png" />
     <Content Include="Common\images\support.jpg" />
     <Content Include="Common\js\Auth.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
+    <Content Include="modules\popups\CreateSystemNotification.aspx" />
+    <Content Include="modules\popups\EditSystemNotification.aspx" />
+    <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
@@ -4791,6 +4796,13 @@
     <Compile Include="modules\popups\CreateArticulation.aspx.designer.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\CreateSystemNotification.aspx.cs">
+      <DependentUpon>CreateSystemNotification.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CreateSystemNotification.aspx.designer.cs">
+      <DependentUpon>CreateSystemNotification.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\CreditRecommendations.aspx.cs">
       <DependentUpon>CreditRecommendations.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4811,6 +4823,13 @@
     </Compile>
     <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.designer.cs">
       <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\EditSystemNotification.aspx.cs">
+      <DependentUpon>EditSystemNotification.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\EditSystemNotification.aspx.designer.cs">
+      <DependentUpon>EditSystemNotification.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\EmailVeteranLetter.aspx.cs">
       <DependentUpon>EmailVeteranLetter.aspx</DependentUpon>
@@ -4839,6 +4858,13 @@
     </Compile>
     <Compile Include="modules\popups\GroupInfo.aspx.designer.cs">
       <DependentUpon>GroupInfo.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\HistoryUpdateSystemNotification.aspx.cs">
+      <DependentUpon>HistoryUpdateSystemNotification.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\HistoryUpdateSystemNotification.aspx.designer.cs">
+      <DependentUpon>HistoryUpdateSystemNotification.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\ImplementedArticulations.aspx.cs">
       <DependentUpon>ImplementedArticulations.aspx</DependentUpon>
@@ -5433,6 +5459,13 @@
     </Compile>
     <Compile Include="UserControls\CollegeArticulationStats.ascx.designer.cs">
       <DependentUpon>CollegeArticulationStats.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="UserControls\CollegeCPLSettings.ascx.designer.cs">
+      <DependentUpon>CollegeCPLSettings.ascx</DependentUpon>
     </Compile>
     <Compile Include="UserControls\CollegeSummary.ascx.cs">
       <DependentUpon>CollegeSummary.ascx</DependentUpon>
@@ -6860,6 +6893,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Common\images\college-logos\" />
     <Folder Include="UploadedFiles\" />
   </ItemGroup>
   <ItemGroup>

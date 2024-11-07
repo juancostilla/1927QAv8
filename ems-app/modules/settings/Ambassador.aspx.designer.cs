@@ -1113,7 +1113,16 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbProgramRequirements;
 
         /// <summary>
-        /// pnlMessage control.
+        /// Control CollegeCPLSettings.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::ems_app.UserControls.CollegeCPLSettings CollegeCPLSettings;
+
+        /// <summary>
+        /// Control pnlMessage.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.

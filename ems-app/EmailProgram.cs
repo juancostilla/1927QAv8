@@ -10,7 +10,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Configuration;
 using Telerik.Web.UI.PivotGrid.Core;
-
+using System.Web;
 
 namespace ems_app
 {
@@ -98,6 +98,32 @@ namespace ems_app
                                     msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
+                                    //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
+
+                                    //MemoryStream ms = new MemoryStream(fileBytes);
+                                    //if (fileBytes != null)
+                                    //{
+                                    //    Attachment attachment = new Attachment(ms, "Document.pdf", "application/pdf");
+                                    //    attachment.ContentStream.Position = 0;
+                                    //    msg.Attachments.Add(attachment);
+                                    //}
+
+                                    var (fileBytes, fileName) = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                    
+                                    if (fileBytes != null)
+                                    {
+                                        string fileExtension = Path.GetExtension(fileName);
+                                        string mimeType = MimeMapping.GetMimeMapping(fileName);
+                                        MemoryStream ms = new MemoryStream(fileBytes);
+
+                                        if (fileBytes != null)
+                                        {
+                                            Attachment attachment = new Attachment(ms, fileName, mimeType);
+                                            msg.Attachments.Add(attachment);
+                                        }
+                                        ms.Close();
+                                    }
+
                                     try
                                     {
                                         smtpClient.Send(msg);
@@ -109,6 +135,7 @@ namespace ems_app
                                     {
                                         emails = -1;
                                     }
+
 
                                     msg.Body = "";
                                     msg.To.Clear();
@@ -140,6 +167,37 @@ namespace ems_app
                 }
             }
             return emails;
+        }
+
+        private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)        
+        {
+            byte[] fileBytes = null;
+            string fileName = null;
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlGetBinaryData = $@"
+            SELECT DISTINCT BinaryData, FileName 
+            FROM ArticulationDocuments 
+            WHERE ArticulationID IN (
+                SELECT CAST(value AS INT) AS articulation 
+                FROM STRING_SPLIT((SELECT articulations FROM Messages WHERE messageID = {messageID}), ',')
+            )";
+
+                conn.Open();
+                using (SqlCommand comm = new SqlCommand(sqlGetBinaryData, conn))
+                {
+                    using (SqlDataReader reader = comm.ExecuteReader())
+                    {
+                        if (reader.HasRows && reader.Read())
+                        {
+                            fileBytes = (byte[])reader["BinaryData"];
+                            fileName = reader["FileName"].ToString(); 
+                        }
+                    }
+                }
+            }
+            return (fileBytes, fileName);
         }
 
         public static int GetTotalColleges(int collegeID)
