@@ -151,6 +151,8 @@ div.RadListView {
                                     <div class="row ambassador-details">
                                         <!-- MAP WORKFLOW SECTION -->
                                         <div class="col">
+                                            <h2 id="headerMapWorkflow" style="font-size: 18px !important; padding: 10px 0; text-decoration-line: underline; text-decoration-thickness: 3px;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                                            <telerik:RadToolTip ManualClose="true" ID="rttHeaderMapWorkflow" TargetControlID="headerMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px" Position="MiddleRight"></telerik:RadToolTip>
                                             <div class="role-tooltip">
                                                 <label>MAP Ambassador</label>                                    
                                                 <asp:Label runat="server" ID="iconMAPAmbassador" Text="<i class='fa fa-question-circle'></i>" />
@@ -178,6 +180,8 @@ div.RadListView {
                                         </div>
                                         <!-- VETERANS RESOURCE SECTION -->
                                         <div class="col">
+                                            <h2 id="headerVeteranResource" style="font-size: 18px !important; padding: 10px 0; text-decoration-line: underline; text-decoration-thickness: 3px;" runat="server">Veterans Resource <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                                            <telerik:RadToolTip ManualClose="true" ID="rttHeaderVeteranResource" TargetControlID="headerVeteranResource" runat="server" Text="These representatives are the heart of military CPL at your campus. These contacts know the veteran student population and understand the skill sets they possess upon enrollment. Regarding articulation, these MAP team members are a vital resource in translating military learning to course credits." Width="500px" Position="MiddleRight"></telerik:RadToolTip>
                                             <div class="role-tooltip">
                                                 <label>VPAA</label>
                                                 <asp:Label runat="server" ID="iconVPAA" Text="<i class='fa fa-question-circle'></i>" />
@@ -199,6 +203,8 @@ div.RadListView {
                                         </div>
                                         <!-- INSTITUTION CONTACTS SECTION -->
                                         <div class="col">
+                                            <h2 id="headerInstitutionContacts" style="font-size: 18px !important; padding: 10px 0; text-decoration-line: underline; text-decoration-thickness: 3px;" runat="server">Institution Contacts <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
+                                            <telerik:RadToolTip ManualClose="true" ID="rttHeaderInstitutionContacts" TargetControlID="headerInstitutionContacts" runat="server" Text="Individuals who may not necessarily have an active role in using the MAP Application but are part of the MAP Team at their college to promote CPL for their institution. Some roles within the institution contacts may need view access only to keep track of the CPL credits being awarded at their institutions." Width="500px" Position="MiddleLeft"></telerik:RadToolTip>
                                             <div class="role-tooltip">
                                                 <label>Primary Contact</label>
                                                 <asp:Label runat="server" ID="iconPrimaryContact" Text="<i class='fa fa-question-circle'></i>" />
