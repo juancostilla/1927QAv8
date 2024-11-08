@@ -393,7 +393,7 @@
                         <HeaderTemplate>
                         </HeaderTemplate>
                         <ItemTemplate>
-                            <div class="row ambassador-details">
+                            <div class="row ambassador-details" style="height: 300px; overflow-y: auto;">
                                 <!-- MAP WORKFLOW SECTION -->
                                 <div class="col">
                                     <h2 id="headerMapWorkflow" style="font-size: 18px !important; padding: 10px 0; text-decoration-line: underline; text-decoration-thickness: 3px;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
