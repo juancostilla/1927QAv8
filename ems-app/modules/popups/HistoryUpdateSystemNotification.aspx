@@ -42,7 +42,7 @@
             <GroupingSettings CaseSensitive="false" />
             <MasterTableView AutoGenerateColumns="false" DataKeyNames="SystemMaintenanceID" DataSourceID="odsUpdates" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
                 <Columns>
-                    <telerik:GridBoundColumn DataField="MaintenanceEndDate" HeaderText="Date" UniqueName="MaintenanceDeploymentDate" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="110px" ItemStyle-VerticalAlign="Middle" DataFormatString="{0:MM/dd/yyyy}">
+                    <telerik:GridBoundColumn DataField="MaintenanceStartDate" HeaderText="Date" UniqueName="MaintenanceDeploymentDate" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="110px" ItemStyle-VerticalAlign="Middle" DataFormatString="{0:MM/dd/yyyy}">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="ChangeDetails" HeaderText="Description" UniqueName="ChangeDetails" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="50%" ItemStyle-Width="50%">
                         <ItemStyle CssClass="changeDetail" />
