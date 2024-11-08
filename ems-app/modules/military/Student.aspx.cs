@@ -87,25 +87,25 @@ namespace ems_app.modules.military
             lblModalNotesCharCount.Text = remainingCharacters + "/" + txtNotes2.MaxLength + " Characters Remain";
         }
 
-        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
+        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID)
         {
             int result = 0;
             bool res = false;
-                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
-                    SqlCommand cmd = connection.CreateCommand();
-                    connection.Open();
-                    try
-                    {
-                        cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
-                        result = ((int)cmd.ExecuteScalar());
+                    cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
+                    result = ((int)cmd.ExecuteScalar());
                 }
                 finally
-                    {
-                        connection.Close();
-                    }
+                {
+                    connection.Close();
                 }
-            if (result == Convert.ToInt32(collegeID) ) 
+            }
+            if (result == Convert.ToInt32(collegeID))
             {
                 res = true;
             }
@@ -662,7 +662,7 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true,false);
+                        SaveNotification("Student updated successfully<br><br>", false, true, false);
                     }
                     hfHasChanges.Value = "0";
                 }
@@ -1026,7 +1026,7 @@ namespace ems_app.modules.military
 
             if (allowPopups)
             {
-                SaveNotification("Student updated successfully<br><br>", exists, false,true);
+                SaveNotification("Student updated successfully<br><br>", exists, false, true);
             }
         }
         private void SaveNotification(string message, bool exists, bool manually_added, bool updated = true)
@@ -1473,7 +1473,7 @@ namespace ems_app.modules.military
                             byte[] fileByes = new byte[stream.Length];
                             stream.Read(fileByes, 0, fileByes.Length);
 
-                        
+
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1600,44 +1600,44 @@ namespace ems_app.modules.military
                         {
 
 
-                        //if (item.Credit == 0)
-                        //{
-                        //    credit_recommendation = "";
-                        //}
-                        //else 
-                        if (item.Credit == 1)
-                        {
-                            credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
-                        }
-                        else
-                        {
-                            credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
-                        }
-                        //check if credit recommendation exists
-                        var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                        if (veteran_cr_exists == 0)
-                        {
-
-                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //if (item.Credit == 0)
+                            //{
+                            //    credit_recommendation = "";
+                            //}
+                            //else 
+                            if (item.Credit == 1)
                             {
-                                SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
+                                credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
+                            }
+                            else
+                            {
+                                credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
+                            }
+                            //check if credit recommendation exists
+                            var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
+                            if (veteran_cr_exists == 0)
+                            {
 
-                                cmd.CommandType = CommandType.StoredProcedure;
+                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                {
+                                    SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
 
-                                conn.Open();
+                                    cmd.CommandType = CommandType.StoredProcedure;
 
-                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                                cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
-                                cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
-                                int count = cmd.ExecuteNonQuery();
+                                    conn.Open();
+
+                                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                    cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
+                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
+                                    int count = cmd.ExecuteNonQuery();
+                                }
                             }
                         }
                     }
-                }
 
                 }
             }
@@ -2315,23 +2315,16 @@ namespace ems_app.modules.military
 
                             break;
                         case "4": // Articulate as elective
-                            if (IsRepeat)
-                            {
-                                modalRepeat();
-                            }
-                            else
-                            {
-                                radTextBoxNotes.Text = "";
-                                hfCriteria.Value = item["Criteria"].Text;
-                                hfCriteriaId.Value = item["CriteriaID"].Text;
-                                hfExhibitID.Value = item["AceExhibitID"].Text;
-                                hfExhibitText.Value = item["AceExhibit"].Text;
-                                hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
-                                hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
-                                script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
+                            radTextBoxNotes.Text = "";
+                            hfCriteria.Value = item["Criteria"].Text;
+                            hfCriteriaId.Value = item["CriteriaID"].Text;
+                            hfExhibitID.Value = item["AceExhibitID"].Text;
+                            hfExhibitText.Value = item["AceExhibit"].Text;
+                            hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                            hfCourseType.Value = item["CourseType"].Text;
+                            rbcUnits.DataBind();
+                            script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
                         case "5": // Reverse elective
                             hfExhibitID.Value = item["AceExhibitID"].Text;
@@ -2491,17 +2484,6 @@ namespace ems_app.modules.military
             {
                 Logger.LogException_Popup(ex, "selecting type", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-        }
-
-        private void modalRepeat()
-        {
-            radTextBoxNotes.Text = "";
-            rgDuplicateRecs.DataBind();
-            rgDuplicateRecs.Rebind();
-            rgDuplicateRecs.MasterTableView.DataBind();
-
-            string script2 = "function f(){$find(\"" + modalRepeatRecords.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "Print", script2, true);
         }
 
         #region Action funtions
@@ -3036,7 +3018,7 @@ namespace ems_app.modules.military
                 }
                 reader.Close();
             }
-             
+
             return result;
         }
         private bool ExistsJST(string id)
@@ -3467,7 +3449,8 @@ namespace ems_app.modules.military
                         iconEye.Attributes["class"] = "fa fa-eye-slash";
                         btnDownload2.ToolTip = "Preview only availble for PDF files.";
                         iconEye.Style["color"] = "gray";
-                    } else
+                    }
+                    else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
