@@ -61,14 +61,15 @@ namespace ems_app.modules.users
                             CompleteLogin(userData);
                             return;
                         }
+
+                        Session["TempUserData"] = userData;
                         if (!userData.TwoFactorAuthentication)
                         {
-                            Response.Redirect("~/modules/security/Authenticator.aspx");
+                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
                             return;
                         }
                         else
                         {
-                            Session["TempUserData"] = userData;
                             Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
                             return;
                         }

@@ -31,8 +31,18 @@ namespace ems_app.modules.users
                     var userData = Session["TempUserData"] as UserData;
                     if (userData != null)
                     {
-                        string secretKey = TwoFactorAuthentication.DecryptTwoFactorValue(userData.TwoFactorSecretKey);
-                        if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, rtbVerifictionCode.Text))
+                        bool validated = false;
+                        if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AuthenticatorApp)
+                        {
+                            string secretKey = TwoFactorAuthentication.DecryptTwoFactorValue(userData.TwoFactorSecretKey);
+                            validated = TwoFactorAuthentication.VerifyTotpCode(secretKey, rtbVerifictionCode.Text);
+                        }
+                        else if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email)
+                        {
+                            validated = TwoFactorAuthentication.VerifyOneTimePasscode(userData.UserID, rtbVerifictionCode.Text);
+                        }
+
+                        if (validated)
                         {
                             if (chkRememberThisDevice.Checked)
                             {
@@ -68,8 +78,7 @@ namespace ems_app.modules.users
             {
                 const int expirationNumberOfDays = 30;
                 // create a token and store it in the database
-                var token = TwoFactorAuthentication.CreateUserTwoFactorToken(userData.UserID, 
-                    expirationNumberOfDays, TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
+                var token = TwoFactorAuthentication.CreateRememberThisDeviceToken(userData.UserID);
 
                 // determine whether the cookie should be secure
                 bool isSecure = Request.IsSecureConnection;
