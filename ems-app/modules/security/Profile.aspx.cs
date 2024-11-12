@@ -40,8 +40,23 @@ namespace ems_app.modules.security
                 {
                     lbl2FAActivationDate.Text = "Not activated";
                 }
+                if (p.TwoFactorAuthenticationMethodID != null)
+                {
+                    switch (p.TwoFactorAuthenticationMethodID)
+                    {
+                        case TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email:
+                            lbl2FAAuthenticationMethod.Text = "Email";
+                            break;
+                        case TwoFactorAuthentication.TwoFactorAuthenticationMethod.AuthenticatorApp:
+                            lbl2FAAuthenticationMethod.Text = "Authenticator App";
+                            break;
+                    }
+                }
                 // Show/Hide 2FA Management Section
-                div2FAManagement.Visible = p.TwoFactorAuthentication;
+                if (p.TwoFactorAuthentication)
+                {
+                    div2FAManagement.Visible = true;
+                }
 
                 hfOnBoarding.Value = Session["OnBoarding"].ToString();
             }
@@ -89,13 +104,16 @@ namespace ems_app.modules.security
 
         protected void btnReset2FA_Click(object sender, EventArgs e)
         {
-            var userData = Controllers.User.GetUserDataById((int)Session["UserID"]);
-            TwoFactorAuthentication.DeactivateTwoFactor(userData.UserID);
+            int userID = (int)Session["UserID"];
+            TwoFactorAuthentication.DeactivateTwoFactor(userID);
+            var userData = Controllers.User.GetUserDataById(userID);
+            // sign user out of MAP and set temp session variables required by the two factor verify page
             FormsAuthentication.SignOut();
             SessionManager.ClearUserSession();
             Session["UserName"] = userData.UserName;
             Session["TempUserData"] = userData;
-            Response.Redirect("~/modules/security/Authenticator.aspx");
+            // redirect to the two factor verify page with a flag set which will show the recovery email pop-up
+            Response.Redirect("~/modules/security/TwoFactorVerify.aspx?profilerecovery=1", false);
         }
 
     }

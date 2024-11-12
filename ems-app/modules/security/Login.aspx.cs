@@ -61,14 +61,15 @@ namespace ems_app.modules.users
                             CompleteLogin(userData);
                             return;
                         }
-                        if (!userData.TwoFactorAuthentication)
+
+                        Session["TempUserData"] = userData;
+                        if (!userData.TwoFactorAuthentication && userData.TwoFactorAuthenticationMethodID != TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
                         {
-                            Response.Redirect("~/modules/security/Authenticator.aspx");
+                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
                             return;
                         }
                         else
                         {
-                            Session["TempUserData"] = userData;
                             Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
                             return;
                         }
@@ -190,7 +191,7 @@ namespace ems_app.modules.users
             {
                 var token = cookie.Value;
                 var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
-                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
+                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
                 
                 if (tokenValidated)
                 {

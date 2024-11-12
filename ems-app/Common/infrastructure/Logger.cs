@@ -34,6 +34,7 @@ namespace ems_app.Common.infrastructure
             bool isTestCollegeUpload = false;
             int collegeID = 0;
             string collegeName = "";
+            additionalInfo = additionalInfo ?? "";
 
             var userData = HttpContext.Current.Session["TempUserData"] as UserData;
             if (userData != null)
