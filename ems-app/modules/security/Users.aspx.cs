@@ -62,6 +62,8 @@ namespace ems_app.modules.security
                     }
                 }
 
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
             }
         }
 

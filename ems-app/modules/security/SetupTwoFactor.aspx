@@ -33,20 +33,19 @@
                         <h2 class="mb-0">Set Up Two-Factor Authentication</h2>
                     </div>
                     <div class="card-body">
-                        <p>MAP provides the following options for two-factor authentication:</p>
+                        <p>Two-factor authentication allows us to keep your account secure even if someone knows your password. After turning on this security feature, when you log in from a new device we will ask your an additional verification code. This will help make sure only you have access to your account.</p>
+                        <p>MAP provides two options for two-factor authentication:</p>
                         <ul class="steps-list mb-4">
                             <li><b>Email</b> - We will send the two-factor authentication code to your email address.</li>
                             <li><b>Authenticator App</b> - The two-factor authentication code will be displayed in an authenticator app installed on your mobile device (e.g., Google Authenticator, Microsoft Authenticator, Authy).</li>
                         </ul>
                         
                         <div class="mb-4">
-                            <h5 class="mb-4">Please choose your two-factor authentication method:</h5>
-                            <telerik:RadRadioButtonList runat="server" ID="rblTwoFactorAuthenticationMethod" AutoPostBack="true" OnSelectedIndexChanged="rblTwoFactorAuthenticationMethod_SelectedIndexChanged">
-                                <Items>
-                                    <telerik:ButtonListItem Text="Email" Value="1" />
-                                    <telerik:ButtonListItem Text="Authenticator App" Value="2" />
-                                </Items>
-                            </telerik:RadRadioButtonList>
+                            <h5 class="mb-4">Which method would you like to use to secure your account?</h5>
+                            <div class="text-center">
+                                <telerik:RadButton ID="rbTwoFactorAuthenticationMethodEmail" runat="server" Text="Email" Primary="true" OnClick="rbTwoFactorAuthenticationMethodEmail_Click" />&nbsp;
+                                <telerik:RadButton ID="rbTwoFactorAuthenticationMethodApp" runat="server" Text="Authenticator App" Primary="true" OnClick="rbTwoFactorAuthenticationMethodApp_Click" />
+                            </div>
                         </div>
                     </div>
                 </div>

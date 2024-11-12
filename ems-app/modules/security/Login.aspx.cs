@@ -63,7 +63,7 @@ namespace ems_app.modules.users
                         }
 
                         Session["TempUserData"] = userData;
-                        if (!userData.TwoFactorAuthentication)
+                        if (!userData.TwoFactorAuthentication && userData.TwoFactorAuthenticationMethodID != TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
                         {
                             Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
                             return;
@@ -191,7 +191,7 @@ namespace ems_app.modules.users
             {
                 var token = cookie.Value;
                 var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
-                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice, validateIPAddress: false, validateUserAgent: true);
+                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
                 
                 if (tokenValidated)
                 {

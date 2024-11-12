@@ -57,7 +57,7 @@
                                     <h4 class="mt-4">Step 3: Verify setup</h4>
                                     <div class="mb-3">
                                         <div class="mb-3">
-                                            <label for="txtTotp" class="form-label">Authenticator Code:</label>
+                                            <label for="txtTotp" class="form-label">Enter the code displayed in the app:</label>
                                             <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" MaxLength="6" AutoCompleteType="Disabled" CssClass="form-control text-center" Font-Bold="true" Font-Size="Large" Width="100%" placeholder="Enter 6-digit code"></telerik:RadTextBox>
                                         </div>
                                         <asp:RequiredFieldValidator ID="VerificationRequired" runat="server" ValidationGroup="Verification" CssClass="text-danger d-block mb-3" ControlToValidate="rtbVerifictionCode" Display="Static" Text="Please enter a valid authentication code."></asp:RequiredFieldValidator>
