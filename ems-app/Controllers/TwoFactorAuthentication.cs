@@ -129,9 +129,9 @@ namespace ems_app.Controllers
             var _body = sbBody.ToString();
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = userData.Email;
-            var _cc = _from;
+            //var _cc = _from;
             var _isBodyHtml = true;
-            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
+            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, null, _isBodyHtml))
             {
                 //userMessage = "Recovery instructions have been sent to your email.";
                 LogActivity(userID, "2FA One-Time Passcode", $"One-time passcode sent to {userData.Email}");
@@ -158,7 +158,7 @@ namespace ems_app.Controllers
 
             var sbBody = new StringBuilder();
             sbBody.Append($"Dear {userData.FirstName},<br/><br/>");
-            sbBody.Append($"<p>Two-factor authentication has been deactivated on your account. You may remove existing authenticator accounts for MAP ({userData.UserName}) from your device.</p>");
+            sbBody.Append($"<p>Two-factor authentication has been deactivated on your account.</p>");
             sbBody.Append($"<p>Please return to the MAP website and enter the one-time passcode below. You will then be guided through re-enrolling in two-factor authentication.</p>");
             sbBody.Append("<p>This code expires in 10 minutes.</p>");
             sbBody.Append("<p>If you did not request this code, please contact support immediately.</p>");
@@ -168,9 +168,9 @@ namespace ems_app.Controllers
             var _body = sbBody.ToString();
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = userData.Email;
-            var _cc = _from;
+            //var _cc = _from;
             var _isBodyHtml = true;
-            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
+            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, null, _isBodyHtml))
             {
                 LogActivity(userData.UserName, "2FA Recovery Email", $"Recovery email sent to {userData.Email}");
                 return true;
