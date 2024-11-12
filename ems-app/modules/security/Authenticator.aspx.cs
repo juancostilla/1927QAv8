@@ -59,12 +59,12 @@ namespace ems_app.modules.users
             string totpCode = rtbVerifictionCode.Text;
             string secretKey = ViewState["SecretKey"] as string; // Retrieve the secret key from ViewState
 
-            if (TwoFactorAuthentication.VerifyTwoFactorCode(secretKey, totpCode))
+            if (TwoFactorAuthentication.VerifyTotpCode(secretKey, totpCode))
             {
                 UserData userData = Controllers.User.GetUserDataByUserName(UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 if (userData != null)
                 {
-                    TwoFactorAuthentication.ActivateTwoFactor(userData.UserID, secretKey);
+                    TwoFactorAuthentication.ActivateTwoFactorForMethodAuthenticatorApp(userData.UserID, secretKey);
                     CompleteLogin(userData);
                 }
             }

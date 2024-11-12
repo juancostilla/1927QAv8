@@ -396,6 +396,7 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\security\SetupTwoFactor.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
@@ -5087,6 +5088,13 @@
     <Compile Include="modules\reports\ViewProgram.aspx.designer.cs">
       <DependentUpon>ViewProgram.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
+      <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\security\TwoFactorVerify.aspx.cs">
       <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -6893,7 +6901,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

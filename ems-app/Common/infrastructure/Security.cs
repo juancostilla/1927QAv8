@@ -38,6 +38,24 @@ namespace ems_app.Common.infrastructure
             return token;
         }
 
+        // Generates a cryptographically random number of the specified length
+        public static string GenerateRandomNumber(int length = 6)
+        {
+            // Adjust the length as desired
+            byte[] numberData = new byte[length];
+
+            // Fill the byte array with cryptographically secure random bytes
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(numberData);
+            }
+
+            // Convert the byte array to a string of digits
+            string number = string.Concat(numberData.Select(b => b % 10));
+
+            return number;
+        }
+
         public static string Encrypt(string clearText, string encryptionKey)
         {
             if (string.IsNullOrEmpty(clearText))

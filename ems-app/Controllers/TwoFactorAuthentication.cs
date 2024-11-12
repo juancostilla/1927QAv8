@@ -3,6 +3,7 @@ using OtpNet;
 using QRCoder;
 using System;
 using System.Configuration;
+using System.Data.Linq;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
@@ -17,7 +18,16 @@ namespace ems_app.Controllers
         
         public enum TwoFactorTokenPurpose
         {
-            RememberThisDevice = 1
+            RememberThisDevice = 1,
+            OneTimePasscode = 2,
+            RecoveryOneTimePasscode = 3
+        }
+
+        public enum TwoFactorAuthenticationMethod
+        {
+            AuthenticatorApp = 1,
+            Email = 2,
+            AccountRecovery = 3
         }
 
         private static string EncryptionKey
@@ -32,10 +42,22 @@ namespace ems_app.Controllers
             }
         }
 
-        public static bool VerifyTwoFactorCode(string secretKey, string totpCode)
+        public static bool VerifyTotpCode(string secretKey, string totpCode)
         {
             var otp = new Totp(Base32Encoding.ToBytes(secretKey));
             var result = otp.VerifyTotp(totpCode, out _, new VerificationWindow(1, 1));
+            return result;
+        }
+
+        public static bool VerifyOneTimePasscode(int userID, string passcode)
+        {
+            var result = ValidateUserTwoFactorToken(userID, passcode, TwoFactorTokenPurpose.OneTimePasscode);
+            return result;
+        }
+
+        public static bool VerifyRecoveryOneTimePasscode(int userID, string passcode)
+        {
+            var result = ValidateUserTwoFactorToken(userID, passcode, TwoFactorTokenPurpose.RecoveryOneTimePasscode);
             return result;
         }
 
@@ -73,84 +95,107 @@ namespace ems_app.Controllers
             return Security.Decrypt(valueToDecrypt, EncryptionKey);
         }
 
-        public static void ActivateTwoFactor(int userID, string secretKey)
+        public static void ActivateTwoFactorForMethodAuthenticatorApp(int userID, string secretKey)
         {
-            UpdateUserTwoFactorStatus(userID, true, EncryptTwoFactorValue(secretKey));
-            LogActivity(userID, "2FA Activation", "Two-factor authentication activated");
+            UpdateUserTwoFactorStatus(userID, true, TwoFactorAuthenticationMethod.AuthenticatorApp, EncryptTwoFactorValue(secretKey));
+            LogActivity(userID, "2FA Activation", "Two-factor authentication activated for method Authenticator App");
+        }
+
+        public static void ActivateTwoFactorForMethodEmail(int userID)
+        {
+            UpdateUserTwoFactorStatus(userID, true, TwoFactorAuthenticationMethod.Email, null);
+            LogActivity(userID, "2FA Activation", "Two-factor authentication activated for method Email");
         }
 
         public static void DeactivateTwoFactor(int userID)
         {
-            UpdateUserTwoFactorStatus(userID, false, null);
+            UpdateUserTwoFactorStatus(userID, false, TwoFactorAuthenticationMethod.AccountRecovery, null);
             LogActivity(userID, "2FA Deactivation", "Two-factor authentication reset");
         }
 
-        public static bool SendRecoveryEmail(string email, string userName, out string userMessage)
+        public static bool SendOneTimePasscodeEmail(int userID, string passcode)
         {
-            try
+            var userData = User.GetUserDataById(userID);
+
+            var sbBody = new StringBuilder();
+            var loginUrl = Setting.GetLoginUrl();
+            sbBody.Append($"Dear {userData.FirstName},<br/><br/>");
+            sbBody.Append($"<p>Here is your one-time passcode for MAP. Please return to the MAP website and enter the code.</p>");
+            sbBody.Append("<p>This code expires in 10 minutes.</p>");
+            sbBody.Append("<p>If you did not request this code, please contact support immediately.</p>");
+            sbBody.Append($"<p>Your one-time passcode is: <strong>{passcode}</strong></p>");
+
+            var _subject = "Two-Factor Authentication One-Time Passcode";
+            var _body = sbBody.ToString();
+            var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _to = userData.Email;
+            var _cc = _from;
+            var _isBodyHtml = true;
+            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
             {
-                var user = User.GetUserDataByUserName(userName, 1);
-
-                if (email != user.Email)
-                {
-                    userMessage = "We're sorry, but we were unable to verify your email address. For security purposes, the email address entered must match the email address associated with your account.";
-                    return false;
-                }
-
-                var sbBody = new StringBuilder();
-                var loginUrl = Setting.GetLoginUrl();
-                sbBody.Append($"Dear {user.FirstName},<br/><br/>");
-                sbBody.Append($"<p>Two-factor authentication has been deactivated on your account. You may remove existing authenticator accounts for MAP ({userName}) from your device.</p>");
-                sbBody.Append($"<p>Please click <a href=\"{loginUrl}\">here</a> here to log into MAP. After logging in, you will be guided through re-enrolling in two-factor authentication.</p>");
-
-                var _subject = "Reset Two-Factor Authentication";
-                var _body = sbBody.ToString();
-                var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _to = user.Email;
-                var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _isBodyHtml = true;
-                if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
-                {
-                    userMessage = "Recovery instructions have been sent to your email.";
-                    LogActivity(userName, "2FA Recovery Email", $"Recovery email sent to {email}");
-                    return true;
-                }
-                else
-                {
-                    userMessage = "An error occurred while sending the email. Please try again or contact support.";
-                    //LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Error occurred in GlobalUtil.SendEmail. Check application log for exception.");
-                    return false;
-                }
+                //userMessage = "Recovery instructions have been sent to your email.";
+                LogActivity(userID, "2FA One-Time Passcode", $"One-time passcode sent to {userData.Email}");
+                return true;
             }
-            catch (Exception ex)
+            else
             {
-                userMessage = "An error occurred while sending the email. " + Logger.GetStandardErrorMessageEnding();
-                Logger.LogException(ex, userMessage, $"User Name: {userName}, Email: {email}", 1, 0, 0);
-                //LogActivity(userName, "2FA Recovery Email", "Unable to send recovery email. Exception: " + userMessage);
+                //userMessage = "An error occurred while sending the email. Please try again or contact support.";
                 return false;
             }
         }
 
-        public static string CreateUserTwoFactorToken(int userID, int? expirationNumberOfDays, TwoFactorTokenPurpose twoFactorTokenPurpose)
+        public static bool SendRecoveryEmail(int userID)
+        {
+            var userData = User.GetUserDataById(userID);
+            
+            if (string.IsNullOrEmpty(userData.Email))
+            {
+                throw new InvalidOperationException("User's email is blank. Cannot send recovery email.");
+            }
+
+            var passcode = Security.GenerateRandomNumber(6);
+            StoreUserTwoFactorToken(userID, null, 10, TwoFactorTokenPurpose.RecoveryOneTimePasscode, passcode);
+
+            var sbBody = new StringBuilder();
+            sbBody.Append($"Dear {userData.FirstName},<br/><br/>");
+            sbBody.Append($"<p>Two-factor authentication has been deactivated on your account. You may remove existing authenticator accounts for MAP ({userData.UserName}) from your device.</p>");
+            sbBody.Append($"<p>Please return to the MAP website and enter the one-time passcode below. You will then be guided through re-enrolling in two-factor authentication.</p>");
+            sbBody.Append("<p>This code expires in 10 minutes.</p>");
+            sbBody.Append("<p>If you did not request this code, please contact support immediately.</p>");
+            sbBody.Append($"<p>Your one-time passcode is: <strong>{passcode}</strong></p>");
+            
+            var _subject = "Two-Factor Account Recovery";
+            var _body = sbBody.ToString();
+            var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _to = userData.Email;
+            var _cc = _from;
+            var _isBodyHtml = true;
+            if (GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml))
+            {
+                LogActivity(userData.UserName, "2FA Recovery Email", $"Recovery email sent to {userData.Email}");
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        public static string CreateRememberThisDeviceToken(int userID)
         {
             var token = Security.GenerateSecureToken();
-            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
-            var userAgent = Security.UserAgentHelper.GetUserAgent();
-
-            Database.ExecuteStoredProcedure("AddUserTwoFactorToken", new SqlParameter[]
-            {
-                new SqlParameter("UserID", userID),
-                new SqlParameter("Token", token),
-                new SqlParameter("ExpirationNumberOfDays", expirationNumberOfDays),
-                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
-                new SqlParameter("IPAddress", ipAddress),
-                new SqlParameter("UserAgent", userAgent.RawValue)
-            });
-
-            LogActivity(userID, "2FA Token Creation", $"Token created for {twoFactorTokenPurpose}");
-
+            StoreUserTwoFactorToken(userID, 30, null, TwoFactorTokenPurpose.RememberThisDevice, token);
             return token;
         }
+
+        public static string CreateOneTimePasscode(int userID)
+        {
+            var passcode = Security.GenerateRandomNumber(6);
+            StoreUserTwoFactorToken(userID, null, 10, TwoFactorTokenPurpose.OneTimePasscode, passcode);
+            return passcode;
+        }
+
+        
 
         public static string GetRememberThisDeviceCookieName(int userID)
         {
@@ -166,8 +211,7 @@ namespace ems_app.Controllers
             return cookieName;
         }
 
-        public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose, 
-            bool validateIPAddress, bool validateUserAgent, bool disableTokenAfterValidation = false)
+        public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose)
         {
             var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
             var userAgent = Security.UserAgentHelper.GetUserAgent();
@@ -179,8 +223,6 @@ namespace ems_app.Controllers
                 new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
                 new SqlParameter("IPAddress", ipAddress),
                 new SqlParameter("UserAgent", userAgent.RawValue),
-                new SqlParameter("ValidateIPAddress", validateIPAddress),
-                new SqlParameter("ValidateUserAgent", validateUserAgent)
             });
 
             bool validated = false;
@@ -190,6 +232,17 @@ namespace ems_app.Controllers
             }
 
             return validated;
+        }
+
+        public static string GetPartiallyObscuredEmailAddress(string emailAddress)
+        {
+            string obscuredEmailAddress = $"{emailAddress.Substring(0, 1)}***";
+            var domainStartIndex = emailAddress.IndexOf('@');
+            if (domainStartIndex > 0)
+            {
+                obscuredEmailAddress += emailAddress.Substring(domainStartIndex);
+            }
+            return obscuredEmailAddress;
         }
 
         public static void LogActivity(string userName, string activityType, string details)
@@ -202,14 +255,38 @@ namespace ems_app.Controllers
             LogActivtyCommon(null, userID, activityType, details);
         }
 
-        private static void UpdateUserTwoFactorStatus(int userID, bool enabled, string secretKey)
+        private static void UpdateUserTwoFactorStatus(int userID, bool enabled, TwoFactorAuthenticationMethod? twoFactorAuthenticationMethod, string secretKey)
         {
             Database.ExecuteStoredProcedure("UpdateUserTwoFactorStatus", new SqlParameter[]
             {
                 new SqlParameter("UserID", userID),
                 new SqlParameter("Enabled", enabled),
+                new SqlParameter("TwoFactorAuthenticationMethodID", (int?)twoFactorAuthenticationMethod),
                 new SqlParameter("SecretKey", secretKey)
             });
+        }
+
+        private static void StoreUserTwoFactorToken(int userID, int? expirationNumberOfDays, int? expirationNumberOfMinutes, TwoFactorTokenPurpose twoFactorTokenPurpose, string token)
+        {
+            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
+            var userAgent = Security.UserAgentHelper.GetUserAgent();
+
+            if (expirationNumberOfDays != null || expirationNumberOfMinutes != null)
+            {
+                expirationNumberOfMinutes = (expirationNumberOfMinutes ?? 0) + ((expirationNumberOfDays ?? 0) * 1440);
+            }
+
+            Database.ExecuteStoredProcedure("AddUserTwoFactorToken", new SqlParameter[]
+            {
+                new SqlParameter("UserID", userID),
+                new SqlParameter("Token", token),
+                new SqlParameter("ExpirationNumberOfMinutes", expirationNumberOfMinutes),
+                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
+                new SqlParameter("IPAddress", ipAddress),
+                new SqlParameter("UserAgent", userAgent.RawValue)
+            });
+
+            LogActivity(userID, "2FA Token Creation", $"Token created for {twoFactorTokenPurpose}");
         }
 
         private static void LogActivtyCommon(string userName, int? userID, string activityType, string details)

@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Web;
 using ems_app.Common.infrastructure;
+using static ems_app.Controllers.User.UserData;
 
 namespace ems_app.Controllers
 {
@@ -42,6 +43,7 @@ namespace ems_app.Controllers
             public string TwoFactorSecretKey { get; set; }
             public bool? Enable2FAForTesting { get; set; }
             public bool? TwoFactorRememberThisDevice { get; set; }
+            public TwoFactorAuthentication.TwoFactorAuthenticationMethod? TwoFactorAuthenticationMethodID { get; set; }
             public bool IsTestCollege { get; set; }
         }
         public static int CheckPassword(string user_name, string pwd)
@@ -205,7 +207,8 @@ namespace ems_app.Controllers
                 TwoFactorSecretKey = GetSafeValue<string>(reader, "TwoFactorSecretKey"),
                 Enable2FAForTesting = GetSafeValue<bool>(reader, "Enable2FAForTesting"),
                 TwoFactorRememberThisDevice = GetSafeValue<bool>(reader, "TwoFactorRememberThisDevice"),
-                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege"),
+                TwoFactorAuthenticationMethodID = (TwoFactorAuthentication.TwoFactorAuthenticationMethod?)GetSafeValue<int>(reader, "TwoFactorAuthenticationMethodID"),
+                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege")
             };
         }
 
