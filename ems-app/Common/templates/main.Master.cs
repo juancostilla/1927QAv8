@@ -240,7 +240,7 @@ namespace ems_app.Common.templates
 
         protected void rgSystemAlerts_PreRender(object sender, EventArgs e)
         {
-            if (rgSystemAlerts.Items.Count > 0 && (bool)Session["SystemNotificationAlert"])
+            if (rgSystemAlerts.Items.Count > 0 && Session["SystemNotificationAlert"] != null && (bool)Session["SystemNotificationAlert"])
             {
                 pnlRgAlerts.Visible = true;
             }
