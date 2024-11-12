@@ -59,7 +59,7 @@
             <ContentTemplate>
                 <div class="p-3">
                     <h4>Send Recovery Email</h4>
-                    <p class="mt-3">A recovery email with a one-time passcode will be sent to <asp:label ID="lblPartiallyObscuredEmailAddress" runat="server"></asp:label>. After logging in and entering the one-time passcode, you can re-enroll in two-factor authentication.</p>
+                    <p class="mt-3">A recovery email with a one-time passcode will be sent to <asp:label ID="lblPartiallyObscuredEmailAddress" runat="server"></asp:label>. After entering the one-time passcode, you can re-enroll in two-factor authentication.</p>
                     <div class="d-flex justify-content-start mt-3 mb-3">
                         <asp:Label ID="lblRecoveryResult" runat="server" CssClass="d-block mt-3" Visible="false"></asp:Label>
                     </div>
