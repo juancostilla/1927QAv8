@@ -190,8 +190,8 @@ namespace ems_app.modules.users
 
                 if (emailSent)
                 {
-                    // log the user out and return to login page
-                    //SessionManager.LogOut();
+                    // reload the page to show the recovery code input
+                    Session["TempUserData"] = Controllers.User.GetUserDataById(userData.UserID);
                     Response.Redirect("TwoFactorVerify.aspx", false);
                 }
                 else
