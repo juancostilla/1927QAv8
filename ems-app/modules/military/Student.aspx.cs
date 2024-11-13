@@ -2562,23 +2562,16 @@ namespace ems_app.modules.military
 
                             break;
                         case "4": // Articulate as elective
-                            if (IsRepeat)
-                            {
-                                modalRepeat();
-                            }
-                            else
-                            {
-                                radTextBoxNotes.Text = "";
-                                hfCriteria.Value = item["Criteria"].Text;
-                                hfCriteriaId.Value = item["CriteriaID"].Text;
-                                hfExhibitID.Value = item["AceExhibitID"].Text;
-                                hfExhibitText.Value = item["AceExhibit"].Text;
-                                hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
-                                hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
-                                script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
+                            radTextBoxNotes.Text = "";
+                            hfCriteria.Value = item["Criteria"].Text;
+                            hfCriteriaId.Value = item["CriteriaID"].Text;
+                            hfExhibitID.Value = item["AceExhibitID"].Text;
+                            hfExhibitText.Value = item["AceExhibit"].Text;
+                            hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                            hfCourseType.Value = item["CourseType"].Text;
+                            rbcUnits.DataBind();
+                            script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
                         case "5": // Reverse elective
                             hfExhibitID.Value = item["AceExhibitID"].Text;
@@ -2738,17 +2731,6 @@ namespace ems_app.modules.military
             {
                 Logger.LogException_Popup(ex, "selecting type", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-        }
-
-        private void modalRepeat()
-        {
-            radTextBoxNotes.Text = "";
-            rgDuplicateRecs.DataBind();
-            rgDuplicateRecs.Rebind();
-            rgDuplicateRecs.MasterTableView.DataBind();
-
-            string script2 = "function f(){$find(\"" + modalRepeatRecords.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "Print", script2, true);
         }
 
         #region Action funtions
