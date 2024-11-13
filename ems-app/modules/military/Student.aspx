@@ -569,7 +569,7 @@
                       <div class="row">
                           <div class="col" style="text-align: center">
                               <p>
-                                  <h5>The units listed for this credit recommendation are already articulated. Are you sure you would like to add a course to this articulation?.</h5>
+                                  <h5>The units listed for this credit recommendation are already articulated. Are you sure you would like to add a course to this articulation?</h5>
                               </p>
                           </div>
                       </div>
