@@ -311,6 +311,11 @@
                                             <telerik:RadButton ID="rbUpdate" CssClass="btn btn-default" runat="server" OnClick="rbUpdate_Click" Text="Update User Information" ValidationGroup="UserData"></telerik:RadButton>
                                         </div>
                                     </div>
+                                    <div class="row">
+                                        <div class="col-sm-12" style="text-align: center">
+                                            <telerik:RadButton ID="rbResend" CssClass="btn btn-default" runat="server" OnClick="rbResend_Click" Text="Resend Credentials" ValidationGroup="UserData"></telerik:RadButton>
+                                        </div>
+                                    </div>
                                     <br />
                                 </div>
                                 <%--<div class="form-group">
