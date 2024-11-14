@@ -1411,6 +1411,24 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add review later notification popup for next pageload
+            Session["ShowNoActionMessage"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
+        }
+
+        // for override popup
+        protected void btnCancelOverride_Click(object sender, EventArgs e)
+        {
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
+        }
+
+        // for ambassador to initiator switch popup
+        protected void btnCancelConfirm_Click(object sender, EventArgs e)
+        {
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void modalConfirm_PreRender(object sender, EventArgs e)

@@ -131,7 +131,7 @@
                     </div>
                     <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
                         <telerik:RadButton ID="btnConfirm" runat="server"  Primary="true" OnClick="btnConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
-                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelChangeRole" AutoPostBack="false"></telerik:RadButton>
+                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                     </div>                    
                 </ContentTemplate>
             </telerik:RadWindow>
@@ -512,7 +512,7 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmOverride" runat="server" ValidationGroup="OverrideValidation" OnClick="btnOverride_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClientClicked="CancelOverride" AutoPostBack="false"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClick="btnCancelOverride_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
