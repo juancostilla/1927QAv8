@@ -1381,6 +1381,10 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add review later notification popup for next pageload
+            Session["ShowNoActionMessage"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void btnOverride_Click(object sender, EventArgs e)
