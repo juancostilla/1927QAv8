@@ -127,7 +127,7 @@
                     </asp:SqlDataSource>
                     <p>First, select or adjust your college course that best matches the course being adopted. If associated with C-ID, your course will already be selected. Next, choose the workflow member to receive/review this adoption, if not the default member is initiator. Finally, select Adopt!
                     </p>
-                    <telerik:RadGrid ID="rgArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulations" AllowFilteringByColumn="false" AllowPaging="False" GroupingSettings-CaseSensitive="false" RenderMode="Lightweight" AllowMultiRowSelection="true" Width="100%" OnPreRender="rgArticulations_PreRender" OnItemDataBound="rgArticulations_ItemDataBound" OnItemCreated="rgArticulations_ItemCreated" GroupHeaderItemStyle-Font-Bold="true" Height="460px">
+                    <telerik:RadGrid ID="rgArticulations" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulations" AllowFilteringByColumn="false" AllowPaging="False" GroupingSettings-CaseSensitive="false" RenderMode="Lightweight" AllowMultiRowSelection="true" Width="1050px" OnPreRender="rgArticulations_PreRender" OnItemDataBound="rgArticulations_ItemDataBound" OnItemCreated="rgArticulations_ItemCreated" GroupHeaderItemStyle-Font-Bold="true" Height="460px">
                         <ClientSettings AllowRowsDragDrop="false"  EnableRowHoverStyle="false" EnableAlternatingItems="false">
                             <Scrolling AllowScroll="true" UseStaticHeaders="true"  />
                             <Selecting AllowRowSelect="True"  />

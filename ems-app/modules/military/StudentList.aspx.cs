@@ -107,10 +107,10 @@ namespace ems_app.modules.military
                 ClearGridFilters();
                 ResetFilters();
             }
-			if (e.CommandName == "Refresh")
+            if (e.CommandName == "Refresh")
             {
                 rgStudents.Rebind();
-            }						   
+            }
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -1515,6 +1515,7 @@ namespace ems_app.modules.military
         {
             rgStudents.Rebind();
             RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+
         }
 
         protected void rbUpload_Click(object sender, EventArgs e)
@@ -1851,7 +1852,6 @@ namespace ems_app.modules.military
 
         public void ResetFilters()
         {
-
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
