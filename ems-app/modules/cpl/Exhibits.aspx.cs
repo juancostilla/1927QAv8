@@ -110,6 +110,15 @@ namespace ems_app.modules.cpl
                         _readOnlyOverride = true;
                         ShowSuperUser();
                     }
+                    // handle CR add no action workflow (to "disable" Confirm Form Resubmission)
+                    if (Session["ShowNoActionMessage"] != null && !string.IsNullOrEmpty(Session["ShowNoActionMessage"].ToString()))
+                    {
+                        // show message
+                        rnLiteral.Text = Session["ShowNoActionMessage"].ToString();
+                        rnMessage.Show();
+                        // reset so wont show up on another refresh
+                        Session["ShowNoActionMessage"] = null;
+                    }
                 }
                 else
                 {
@@ -1120,6 +1129,10 @@ namespace ems_app.modules.cpl
                         rnLiteral.Text = AddCourses(3);
                         rgCoursesArticulated.DataBind();
                         rnMessage.Show();
+                        // save course add review later notification popup for next pageload
+                        Session["ShowNoActionMessage"] = rnLiteral.Text;
+                        // full refresh to "remove" Confirm Form Resubmission popup
+                        Response.Redirect(Request.RawUrl);
                         break;
                     default:
                         // Optional: Handle any unexpected command arguments
