@@ -461,7 +461,7 @@
                                             <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" >
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false" >
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -495,7 +495,7 @@
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false">
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
