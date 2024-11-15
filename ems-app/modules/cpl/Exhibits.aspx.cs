@@ -111,13 +111,13 @@ namespace ems_app.modules.cpl
                         ShowSuperUser();
                     }
                     // handle CR add no action workflow (to "disable" Confirm Form Resubmission)
-                    if (Session["ShowNoActionMessage"] != null && !string.IsNullOrEmpty(Session["ShowNoActionMessage"].ToString()))
+                    if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
                     {
                         // show message
-                        rnLiteral.Text = Session["ShowNoActionMessage"].ToString();
-                        rnMessage.Show();
+                        rnLiteral.Text = Session["ArticulationWorkflowContent"].ToString();
+                        rnMessage.Show();   
                         // reset so wont show up on another refresh
-                        Session["ShowNoActionMessage"] = null;
+                        Session["ArticulationWorkflowContent"] = null;
                     }
                 }
                 else
@@ -1130,7 +1130,7 @@ namespace ems_app.modules.cpl
                         rgCoursesArticulated.DataBind();
                         rnMessage.Show();
                         // save course add review later notification popup for next pageload
-                        Session["ShowNoActionMessage"] = rnLiteral.Text;
+                        Session["ArticulationWorkflowContent"] = rnLiteral.Text;
                         // full refresh to "remove" Confirm Form Resubmission popup
                         Response.Redirect(Request.RawUrl);
                         break;
@@ -1382,7 +1382,7 @@ namespace ems_app.modules.cpl
             rnMessage.Show();
             UpdateRoleName();
             // save course add review later notification popup for next pageload
-            Session["ShowNoActionMessage"] = rnLiteral.Text;
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
             // full refresh to "remove" Confirm Form Resubmission popup
             Response.Redirect(Request.RawUrl);
         }
@@ -1416,14 +1416,7 @@ namespace ems_app.modules.cpl
             rnMessage.Show();
             UpdateRoleName();
             // save course add review later notification popup for next pageload
-            Session["ShowNoActionMessage"] = rnLiteral.Text;
-            // full refresh to "remove" Confirm Form Resubmission popup
-            Response.Redirect(Request.RawUrl);
-        }
-
-        // for override popup
-        protected void btnCancelOverride_Click(object sender, EventArgs e)
-        {
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
             // full refresh to "remove" Confirm Form Resubmission popup
             Response.Redirect(Request.RawUrl);
         }

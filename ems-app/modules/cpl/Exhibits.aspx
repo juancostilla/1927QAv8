@@ -512,7 +512,7 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmOverride" runat="server" ValidationGroup="OverrideValidation" OnClick="btnOverride_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClick="btnCancelOverride_Click"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
