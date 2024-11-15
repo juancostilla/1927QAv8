@@ -110,7 +110,7 @@ namespace ems_app.modules.cpl
                         _readOnlyOverride = true;
                         ShowSuperUser();
                     }
-                    // handle CR add no action workflow (to "disable" Confirm Form Resubmission)
+                    // handle CR add workflow (to "disable" Confirm Form Resubmission)
                     if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
                     {
                         // show message
@@ -1381,7 +1381,7 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
-            // save course add review later notification popup for next pageload
+            // save course add request articulation notification popup for next pageload
             Session["ArticulationWorkflowContent"] = rnLiteral.Text;
             // full refresh to "remove" Confirm Form Resubmission popup
             Response.Redirect(Request.RawUrl);
@@ -1415,7 +1415,7 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
-            // save course add review later notification popup for next pageload
+            // save course add override notification popup for next pageload
             Session["ArticulationWorkflowContent"] = rnLiteral.Text;
             // full refresh to "remove" Confirm Form Resubmission popup
             Response.Redirect(Request.RawUrl);
