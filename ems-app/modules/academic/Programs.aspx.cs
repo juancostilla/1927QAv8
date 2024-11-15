@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -10,9 +11,16 @@ namespace ems_app.modules.academic
 {
     public partial class Programs : System.Web.UI.Page
     {
+        static int _MenuID = 35;
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            Logger.LogException(null,
+                        "Access detected",
+                        "",
+                        4,
+                        _MenuID,
+                        Int32.Parse(Session["UserID"].ToString()),
+                        null);
         }
 
         private void DisplayMessage(bool isError, string text)

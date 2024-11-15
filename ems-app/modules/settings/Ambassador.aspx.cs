@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualBasic.FileIO;
+﻿using ems_app.Common.infrastructure;
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ namespace ems_app.modules.settings
     {
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
-
+        static int _MenuID = 63;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["RoleName"].ToString() != "Ambassador")
@@ -76,6 +77,13 @@ namespace ems_app.modules.settings
                 RadGrid2.Rebind();
                 CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
 
+                Logger.LogException(null,
+                      "Access detected",
+                      "",
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
             }
         }
 

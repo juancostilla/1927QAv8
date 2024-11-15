@@ -1,4 +1,5 @@
-﻿using ems_app.Utility;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Utility;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -19,6 +20,7 @@ namespace ems_app.modules.security
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
         public static string userPasswordDots;
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -64,6 +66,14 @@ namespace ems_app.modules.security
 
                 // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
                 rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
             }
         }
 
