@@ -20,6 +20,7 @@ namespace ems_app.modules.cpl
 {
     public partial class ExhibitList : System.Web.UI.Page
     {
+        static int _MenuID = 67;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -35,6 +36,14 @@ namespace ems_app.modules.cpl
                     rcbColleges.SelectedValue = "";
                 }
                 BindExhibits(true);
+
+                Logger.LogException(null,
+                          "Access detected",
+                          "",
+                          4,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
             }
         }
         private void BindColleges(string selectedValue)

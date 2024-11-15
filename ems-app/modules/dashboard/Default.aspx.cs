@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using ems_app.modules.military;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -20,7 +22,7 @@ namespace ems_app
 
         private Hashtable _ordersExpandedState;
         private Hashtable _selectedState;
-
+        static int _MenuID = 1;
         protected void Page_Load(object sender, EventArgs e)
         {
             MyMessages.UserName = Session["UserName"].ToString();
@@ -169,6 +171,14 @@ namespace ems_app
 
 
                 }
+
+                Logger.LogException(null,
+                  "Access detected",
+                  "",
+                  4,
+                  _MenuID,
+                  Int32.Parse(Session["UserID"].ToString()),
+                  null);
             }
         }
 
