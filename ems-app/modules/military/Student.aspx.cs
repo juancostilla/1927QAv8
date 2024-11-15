@@ -69,6 +69,14 @@ namespace ems_app.modules.military
                         Context.ApplicationInstance.CompleteRequest();
 
                     }
+
+                    Logger.LogException(null,
+                             "Access detected",
+                             "Student ID:" + hfVeteranID.Value,
+                             4,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
                 }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
