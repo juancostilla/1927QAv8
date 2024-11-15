@@ -110,6 +110,15 @@ namespace ems_app.modules.cpl
                         _readOnlyOverride = true;
                         ShowSuperUser();
                     }
+                    // handle CR add workflow (to "disable" Confirm Form Resubmission)
+                    if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
+                    {
+                        // show message
+                        rnLiteral.Text = Session["ArticulationWorkflowContent"].ToString();
+                        rnMessage.Show();   
+                        // reset so wont show up on another refresh
+                        Session["ArticulationWorkflowContent"] = null;
+                    }
                 }
                 else
                 {
@@ -1120,6 +1129,10 @@ namespace ems_app.modules.cpl
                         rnLiteral.Text = AddCourses(3);
                         rgCoursesArticulated.DataBind();
                         rnMessage.Show();
+                        // save course add review later notification popup for next pageload
+                        Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+                        // full refresh to "remove" Confirm Form Resubmission popup
+                        Response.Redirect(Request.RawUrl);
                         break;
                     default:
                         // Optional: Handle any unexpected command arguments
@@ -1368,6 +1381,10 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add request articulation notification popup for next pageload
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void btnOverride_Click(object sender, EventArgs e)
@@ -1398,6 +1415,17 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add override notification popup for next pageload
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
+        }
+
+        // for ambassador to initiator switch popup
+        protected void btnCancelConfirm_Click(object sender, EventArgs e)
+        {
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void modalConfirm_PreRender(object sender, EventArgs e)
