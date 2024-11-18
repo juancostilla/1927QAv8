@@ -330,6 +330,15 @@ namespace ems_app.UserControls
         protected global::Telerik.Web.UI.RadGrid rgCPLLinks;
 
         /// <summary>
+        /// rlMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlMessage;
+
+        /// <summary>
         /// hfFilePath control.
         /// </summary>
         /// <remarks>

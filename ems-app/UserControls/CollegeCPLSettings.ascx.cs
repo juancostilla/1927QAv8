@@ -119,6 +119,21 @@ namespace ems_app.UserControls
                 return config;
             }
 
+            public bool IsSlugUnique(string slug, int collegeID)
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT COUNT(*) FROM CollegeUIConfig WHERE Slug = @Slug AND CollegeID != @CollegeID";
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@Slug", slug);
+                    command.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                    connection.Open();
+                    int count = (int)command.ExecuteScalar();
+                    return count == 0;
+                }
+            }
+
             public bool UpsertUIConfig(UIConfig config)
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
@@ -264,6 +279,17 @@ namespace ems_app.UserControls
                 LinkColor = ColorToString(rcpLinkColor.SelectedColor),
                 LinkHoverColor = ColorToString(rcpLinkHoverColor.SelectedColor)
             };
+
+            DatabaseHandler dbHandler = new DatabaseHandler();
+
+            rlMessage.Visible = false;
+            if (!dbHandler.IsSlugUnique(config.Slug, config.CollegeID))
+            {
+                rlMessage.Text = "The custom URL name (Slug) already exists. Please choose a different one.";
+                rlMessage.CssClass = "alert alert-danger";
+                rlMessage.Visible = true;
+                return;
+            }
 
             bool isSaved = new DatabaseHandler().UpsertUIConfig(config);
             if (isSaved)
