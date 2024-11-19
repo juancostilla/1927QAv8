@@ -62,7 +62,8 @@ namespace ems_app
                     storproc = "Send_Notification_Email";
                 }
             }
-            else {
+            else
+            {
                 storproc = "Resend_Notification_Email";
             }
 
@@ -109,19 +110,20 @@ namespace ems_app
                                     //}
 
                                     var (fileBytes, fileName) = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                    
+                                    MemoryStream ms = null;
+
                                     if (fileBytes != null)
                                     {
                                         string fileExtension = Path.GetExtension(fileName);
                                         string mimeType = MimeMapping.GetMimeMapping(fileName);
-                                        MemoryStream ms = new MemoryStream(fileBytes);
+                                        ms = new MemoryStream(fileBytes);
+                                        ms.Position = 0;
 
                                         if (fileBytes != null)
                                         {
                                             Attachment attachment = new Attachment(ms, fileName, mimeType);
                                             msg.Attachments.Add(attachment);
                                         }
-                                        ms.Close();
                                     }
 
                                     try
@@ -139,8 +141,13 @@ namespace ems_app
 
                                     msg.Body = "";
                                     msg.To.Clear();
+                                    msg.Attachments.Clear();
 
-
+                                    if (ms != null)
+                                    {
+                                        ms.Close();
+                                        ms.Dispose();
+                                    }
 
                                 }
                                 else
@@ -169,7 +176,7 @@ namespace ems_app
             return emails;
         }
 
-        private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)        
+        private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)
         {
             byte[] fileBytes = null;
             string fileName = null;
@@ -192,7 +199,7 @@ namespace ems_app
                         if (reader.HasRows && reader.Read())
                         {
                             fileBytes = (byte[])reader["BinaryData"];
-                            fileName = reader["FileName"].ToString(); 
+                            fileName = reader["FileName"].ToString();
                         }
                     }
                 }
