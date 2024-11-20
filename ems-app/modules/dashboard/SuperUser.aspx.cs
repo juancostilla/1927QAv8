@@ -56,33 +56,6 @@ namespace ems_app.modules.dashboard
                 return string.Empty;
             }
         }
-        protected string FormatContactInfo(object name, object email)
-        {
-            string nameStr = name as string;
-            string emailStr = email as string;
-
-            // both name and email exists
-            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
-            {
-                return $"{nameStr} | <a href=\"mailto:{emailStr}\">{emailStr}</a>";
-            }
-            // only name exists
-            else if (!string.IsNullOrEmpty(nameStr))
-            {
-                return nameStr;
-            }
-            // only email exists
-            else if (!string.IsNullOrEmpty(emailStr))
-            {
-                return $"<a href=\"mailto:{emailStr}\">{emailStr}</a>";
-            }
-            // name and email does not exist
-            else
-            {
-                return string.Empty;
-            }
-        }
-
         protected void lbtnGoToCollege_Click(object sender, EventArgs e)
         {
             var lbtn = sender as LinkButton;
