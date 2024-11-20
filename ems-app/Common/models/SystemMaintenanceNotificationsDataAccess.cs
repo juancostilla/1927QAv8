@@ -37,10 +37,11 @@ namespace ems_app.Common.models
                 new SqlParameter("@College", sysMaintenance.College),
                 new SqlParameter("@StartDate", sysMaintenance.StartDate),
                 new SqlParameter("@EndDate", sysMaintenance.EndDate),
-                new SqlParameter("@HoursPrior", sysMaintenance.HoursPrior),
                 new SqlParameter("@Impact", sysMaintenance.Impact),
                 new SqlParameter("@ChangeDetails", sysMaintenance.ChangeDetails),
-                new SqlParameter("@CreatedBy", sysMaintenance.CreatedBy)
+                new SqlParameter("@CreatedBy", sysMaintenance.CreatedBy),
+                new SqlParameter("@DisabledFlag", sysMaintenance.DisabledFlag),
+                new SqlParameter("@NotificationType", sysMaintenance.NotificationType)
             };
 
             return Database.ExecuteStoredProcedure("spSystemMaintenance_Insert", Parameters);
@@ -58,10 +59,11 @@ namespace ems_app.Common.models
                 new SqlParameter("@NotificationID", sysMaintenance.NotificationID),
                 new SqlParameter("@StartDate", sysMaintenance.StartDate),
                 new SqlParameter("@EndDate", sysMaintenance.EndDate),
-                new SqlParameter("@HourPrior", sysMaintenance.HoursPrior),
                 new SqlParameter("@Impact", sysMaintenance.Impact),
                 new SqlParameter("@ChangeDetails", sysMaintenance.ChangeDetails),
-                new SqlParameter("@ModifiedBy", sysMaintenance.ModifiedBy)
+                new SqlParameter("@ModifiedBy", sysMaintenance.ModifiedBy),
+                new SqlParameter("@DisabledFlag", sysMaintenance.DisabledFlag),
+                new SqlParameter("@NotificationType", sysMaintenance.NotificationType)
             };
 
             Database.ExecuteStoredProcedure("spSystemMaintenance_UpdateNotification", Parameters);
