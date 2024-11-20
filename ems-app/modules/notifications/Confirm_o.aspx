@@ -194,6 +194,7 @@
         <asp:HiddenField runat="server" ID="hfMessageID" />
         <asp:HiddenField runat="server" ID="hfActionTaken" />
         <asp:HiddenField runat="server" ID="hfArticulations" />
+        <asp:HiddenField runat="server" ID="hfArticulationIDs" />
         <asp:HiddenField runat="server" ID="hfArticulationsID" />
         <asp:HiddenField ID="hvUserName" runat="server" />
         <asp:HiddenField ID="hvUserID" runat="server" ClientIDMode="Static" />
@@ -229,8 +230,8 @@
                     </SelectParameters>
                 </asp:SqlDataSource>
             </div>
-
-            <div class="col-5">
+            
+            <div class="col-5">                
                 <div style="border: none; border-width: 0px; margin-top: 0px; margin-right: 5px;margin-left: 5px; width: 180px; display: flex;position:relative;">
                     <div class="section-to-print_matrix">
                         <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
@@ -248,8 +249,14 @@
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                     <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
+                    <div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
+                        <strong>
+                            Denied
+                        </strong>
+                    </div>
                 </div>
             </div>
+
 
         </div>
 
@@ -674,9 +681,12 @@
                                         </div>
 
                                         <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                                            SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationsID,','))">
+                                            SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationIDs,','))">
                                             <SelectParameters>
                                                 <asp:ControlParameter Name="ArticulationsID" ControlID="hfArticulationsID" Type="String" PropertyName="Value" DefaultValue="" />
+                                            </SelectParameters>
+                                            <SelectParameters>
+                                                <asp:ControlParameter Name="ArticulationIDs" ControlID="hfArticulationIDs" Type="String" PropertyName="Value" DefaultValue="" />
                                             </SelectParameters>
                                         </asp:SqlDataSource>
                                         <telerik:RadGrid ID="rgArticulationDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" AllowAutomaticInserts="false" AllowAutomaticUpdates="false" AllowAutomaticDeletes="false" EditItemStyle-BackColor="#ffff66" Skin="Metro" OnItemCommand="rgArticulationDocs_ItemCommand" BorderStyle="None" HeaderStyle-Font-Bold="true" HeaderStyle-ForeColor="#203864">
