@@ -60,13 +60,13 @@
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
                     <telerik:RadPageView ID="RadPageView2" runat="server" Style="overflow: hidden">
 
-                        <telerik:RadGrid ID="rgLogs" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlLogs" Width="100%" OnItemCommand="rgLogs_ItemCommand">
+                        <telerik:RadGrid ID="rgLogs" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlLogs" Width="100%">
                             <ClientSettings EnablePostBackOnRowClick="true">
                                 <Selecting AllowRowSelect="true" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" />
                                 <Scrolling AllowScroll="true" ScrollHeight="550px" />
                             </ClientSettings>
-                            <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
+                            <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitExpandOnly" FileName="ErrorTrackingEvents" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
                             <MasterTableView AutoGenerateColumns="False" DataKeyNames="ApplicationLogId" DataSourceID="sqlLogs" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
@@ -79,21 +79,19 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="TrakingID" FilterControlAltText="Filter Traking ID column" HeaderText="Traking ID" SortExpression="TrakingID" UniqueName="TrakingID" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="exception" FilterControlAltText="Filter Exception column" HeaderText="Exception" SortExpression="exception" UniqueName="exception" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" Display="false">
+                                    <telerik:GridBoundColumn DataField="exception" FilterControlAltText="Filter Exception column" HeaderText="Exception" SortExpression="exception" UniqueName="exception" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="70px" Display="true" FooterStyle-Width="70px" ItemStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridTemplateColumn HeaderText="Exception" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Left" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                                        <ItemTemplate>
-                                            <asp:LinkButton runat="server" ID="btnViewErrorDetails" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;text-align:Center"></i>' />
-                                            <telerik:RadToolTip ManualClose="true" ID="rttMAPErrorDetail" TargetControlID="btnViewErrorDetails" runat="server" Width="800px" Title="Error Details" Text='<%# DataBinder.Eval(Container, "DataItem.exception") %>'></telerik:RadToolTip>
-
-                                        </ItemTemplate>
-                                    </telerik:GridTemplateColumn>
                                     <telerik:GridBoundColumn DataField="Type" FilterControlAltText="Filter Type column" HeaderText="Type" SortExpression="Type" UniqueName="Type" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Menu" FilterControlAltText="Filter Menu column" HeaderText="Menu" SortExpression="Menu" UniqueName="Menu" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="UserEmail" FilterControlAltText="Filter User Email column" HeaderText="User Email" SortExpression="UserEmail" UniqueName="UserEmail" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College where happened the event" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
+
                                 </Columns>
                             </MasterTableView>
                         </telerik:RadGrid>
