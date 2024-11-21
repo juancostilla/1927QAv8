@@ -650,6 +650,25 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
+                                                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
+
+                                                        Logger.LogException(null,
+                                                                           $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                                                                           collegeIDfromJST,
+                                                                           3,
+                                                                           _MenuID,
+                                                                           Int32.Parse(Session["UserID"].ToString()),
+                                                                           null);
+                                                    }
+                                                    else
+                                                    {
+                                                        Logger.LogException(null,
+                                                                            $"The file {fileUploaded} has been uploaded into the System but it was unsuccessfully saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                            collegeIDfromJST,
+                                                                            3,
+                                                                            _MenuID,
+                                                                           Int32.Parse(Session["UserID"].ToString()),
+                                                                            null);
                                                     }
                                                 }
                                             }

@@ -30,8 +30,11 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;
+            log4net.LogicalThreadContext.Properties["UserName"] = userName;
+            log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
+            log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
-            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, additionalInfo);
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
         }
 
