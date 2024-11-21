@@ -109,23 +109,6 @@ namespace ems_app
                                     //    msg.Attachments.Add(attachment);
                                     //}
 
-                                    var (fileBytes, fileName) = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                    MemoryStream ms = null;
-
-                                    if (fileBytes != null)
-                                    {
-                                        string fileExtension = Path.GetExtension(fileName);
-                                        string mimeType = MimeMapping.GetMimeMapping(fileName);
-                                        ms = new MemoryStream(fileBytes);
-                                        ms.Position = 0;
-
-                                        if (fileBytes != null)
-                                        {
-                                            Attachment attachment = new Attachment(ms, fileName, mimeType);
-                                            msg.Attachments.Add(attachment);
-                                        }
-                                    }
-
                                     try
                                     {
                                         smtpClient.Send(msg);
@@ -142,12 +125,6 @@ namespace ems_app
                                     msg.Body = "";
                                     msg.To.Clear();
                                     msg.Attachments.Clear();
-
-                                    if (ms != null)
-                                    {
-                                        ms.Close();
-                                        ms.Dispose();
-                                    }
 
                                 }
                                 else
