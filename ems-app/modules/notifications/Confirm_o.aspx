@@ -249,11 +249,11 @@
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                     <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
-                    <div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
+                    <!--<div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
                         <strong>
                             Denied
                         </strong>
-                    </div>
+                    </div>-->
                 </div>
             </div>
 
