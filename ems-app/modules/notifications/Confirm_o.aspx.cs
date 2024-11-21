@@ -442,6 +442,7 @@ namespace ems_app.modules.notifications
             {
                 ArticulationsID = ArticulationsID + item["ArticulationID"].Text + ",";
                 ArticulationIDs = ArticulationIDs + item["id"].Text + ",";
+                break;
             }
 
             hfArticulationsID.Value = ArticulationsID == "" ? "" : ArticulationsID.Substring(0, ArticulationsID.Length - 1);
