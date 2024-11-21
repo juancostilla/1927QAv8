@@ -249,11 +249,11 @@
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                     <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
-                    <div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
+                    <!--<div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
                         <strong>
                             Denied
                         </strong>
-                    </div>
+                    </div>-->
                 </div>
             </div>
 
@@ -681,7 +681,7 @@
                                         </div>
 
                                         <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                                            SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationIDs,','))">
+                                            SelectCommand="SELECT distinct ad.filename, ad.id,  ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationIDs,','))">
                                             <SelectParameters>
                                                 <asp:ControlParameter Name="ArticulationsID" ControlID="hfArticulationsID" Type="String" PropertyName="Value" DefaultValue="" />
                                             </SelectParameters>

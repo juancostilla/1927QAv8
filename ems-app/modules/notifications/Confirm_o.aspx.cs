@@ -231,7 +231,7 @@ namespace ems_app.modules.notifications
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
                 rbDeny.Visible = false;
-                msgDeny.Visible = false;
+                //msgDeny.Visible = false;
                 //rtbNotes.Visible = false;
 
                 //if (Decrypt(Request["Action"]) != "View")
@@ -286,7 +286,7 @@ namespace ems_app.modules.notifications
                 rbAction.Visible = false;
                 rbDeny.Visible = false;
                 lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved";
-                msgDeny.Visible = true;
+                //msgDeny.Visible = true;
             }
             else
             {
@@ -341,7 +341,7 @@ namespace ems_app.modules.notifications
                         //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                         rbAction.Visible = false;
                         rbDeny.Visible = false;
-                        msgDeny.Visible = true;
+                        //msgDeny.Visible = true;
                     }
                 }
             }
@@ -442,6 +442,7 @@ namespace ems_app.modules.notifications
             {
                 ArticulationsID = ArticulationsID + item["ArticulationID"].Text + ",";
                 ArticulationIDs = ArticulationIDs + item["id"].Text + ",";
+                break;
             }
 
             hfArticulationsID.Value = ArticulationsID == "" ? "" : ArticulationsID.Substring(0, ArticulationsID.Length - 1);
@@ -449,6 +450,7 @@ namespace ems_app.modules.notifications
 
             rgArticulationDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
             rgArticulationDocs.DataBind();
+
 
         }
         protected void rgFacultyReviewArticulations_GridCreated(object sender, EventArgs e)
