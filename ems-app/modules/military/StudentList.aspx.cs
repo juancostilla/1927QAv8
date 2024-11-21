@@ -650,7 +650,8 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
-                                                   
+                                                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
+
                                                         Logger.LogException(null,
                                                                            $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
                                                                            collegeIDfromJST,
