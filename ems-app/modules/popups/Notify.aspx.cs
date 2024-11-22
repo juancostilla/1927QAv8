@@ -30,6 +30,7 @@ namespace ems_app.modules.popups
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
                     var articulationStageID = 0;
+                    var isAreaCredit = false;
                     foreach (var p in articulations)
                     {
                         var id = Convert.ToInt32(p.Key);
@@ -47,6 +48,7 @@ namespace ems_app.modules.popups
                             var type = articulation_type == 1 ? "Course" : "Occupation";
                             // ls - use the articulation stage to calculate the next and previous stage; using the user's stage was not working properly if the user was acting as an ambassador. This assumes all articulations in a package will be in the same stage.
                             articulationStageID = item.ArticulationStage ?? 0;
+                            isAreaCredit = item.IsAreaCredit ?? false;
                             foreach (GetCourseInformationResult course in course_info)
                             {
                                 subject = course.subject;
@@ -69,7 +71,7 @@ namespace ems_app.modules.popups
                     var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
                     var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                     var firstStage = norco_db.GetMinimumStageId(college_id);
-                    if (articulationStageID == 0 || Request["CreatePackage"] != null)
+                    if ((articulationStageID == 0 || Request["CreatePackage"] != null) && !isAreaCredit)
                     {
                         articulationStageID = firstStage ?? 0;
                     }
@@ -82,7 +84,17 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, user_stage_id, 1));
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
-                    var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
+                    var nextStageID = 0;
+                    // for area credits, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
+                    if (isAreaCredit)
+                    {
+                        nextStageID = articulationStageID;
+                    }
+                    else
+                    {
+                        nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
+                    }
+                    
                     var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
