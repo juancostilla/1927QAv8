@@ -1,4 +1,5 @@
-﻿using ems_app.Utility;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Utility;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -19,6 +20,7 @@ namespace ems_app.modules.security
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
         public static string userPasswordDots;
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -62,6 +64,43 @@ namespace ems_app.modules.security
                     }
                 }
 
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
+            }
+        }
+
+        protected string FormatContactInfo(object name, object email)
+        {
+            string nameStr = name as string;
+            string emailStr = email as string;
+
+            // both name and email exists
+            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
+            {
+                return $"{nameStr} | <a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // only name exists
+            else if (!string.IsNullOrEmpty(nameStr))
+            {
+                return nameStr;
+            }
+            // only email exists
+            else if (!string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // name and email does not exist
+            else
+            {
+                return string.Empty;
             }
         }
 

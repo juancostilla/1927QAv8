@@ -10,6 +10,7 @@
 namespace ems_app.modules.security
 {
 
+
     public partial class Profile
     {
 
@@ -176,6 +177,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.Label lbl2FAActivationDate;
 
         /// <summary>
+        /// lbl2FAAuthenticationMethod control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lbl2FAAuthenticationMethod;
+
+        /// <summary>
         /// div2FAManagement control.
         /// </summary>
         /// <remarks>
@@ -183,15 +193,6 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel div2FAManagement;
-
-        /// <summary>
-        /// pnlRegenerateKey control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlRegenerateKey;
 
         /// <summary>
         /// btnReset2FA control.

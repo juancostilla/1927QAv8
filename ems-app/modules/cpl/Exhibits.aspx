@@ -131,7 +131,7 @@
                     </div>
                     <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
                         <telerik:RadButton ID="btnConfirm" runat="server"  Primary="true" OnClick="btnConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
-                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelChangeRole" AutoPostBack="false"></telerik:RadButton>
+                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                     </div>                    
                 </ContentTemplate>
             </telerik:RadWindow>
@@ -461,7 +461,7 @@
                                             <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" >
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false" >
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -491,11 +491,11 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmArticulate" runat="server" ValidationGroup="RequestArticulateValidation" OnClick="btnArticulate_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton3" runat="server" Text="Cancel" OnClientClicked="CancelRequestArticulate" AutoPostBack="false"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton3" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false">
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -512,7 +512,7 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmOverride" runat="server" ValidationGroup="OverrideValidation" OnClick="btnOverride_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClientClicked="CancelOverride" AutoPostBack="false"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>

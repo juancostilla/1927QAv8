@@ -58,8 +58,8 @@
                         <div class="form-group">
                             <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self Guided Training tool" ToolTip="When this option is checked, MAP will automatically show Self Guided Training tool"></telerik:RadCheckBox>
                         </div>
-                        <h3 class="my-3">Two-Factor Authentication</h3>
-                        <div id="divTwoFactorAuthentication" runat="server">
+                        <div id="divTwoFactorAuthentication" runat="server" class="border mt-2">
+                            <h3 class="my-1">Two-Factor Authentication</h3>
                             <div class="row">
                                 <div class="col-4">
                                     <div class="form-group">
@@ -68,19 +68,25 @@
                                     </div>
                                     <div class="form-group">
                                         <label>Activation Date:</label>
-                                        <asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label>
+                                        <b><asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label></b>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Authentication Method:</label>
+                                        <b><asp:Label ID="lbl2FAAuthenticationMethod" runat="server"></asp:Label></b>
                                     </div>
                                 </div>
                             </div>
-                            <asp:Panel ID="div2FAManagement" runat="server" Visible="false">
-                                <asp:Panel ID="pnlRegenerateKey" runat="server" CssClass="mt-4">
-                                    <p>If you've lost access to your authenticator device or need to set up a new one, you can reset two-factor authentication.</p>
-                                    <asp:Button ID="btnReset2FA" runat="server" Text="Reset Two-Factor Authentication" OnClick="btnReset2FA_Click" CssClass="btn btn-secondary my-4"  />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <div class="form-group text-center">
-                                <asp:Label ID="lblUserMessage" runat="server" />
+                            <div class="row">
+                                <div class="col-12">
+                                    <asp:Panel ID="div2FAManagement" runat="server" Visible="false">
+                                        <p>If you've lost access to your authenticator device or want to change your method of authentication, we can reset two-factor authentication and send you a recovery email. Clicking the button below will walk you through the recovery process.</p>
+                                        <asp:Button ID="btnReset2FA" runat="server" Text="Reset Two-Factor Authentication" OnClick="btnReset2FA_Click" CssClass="btn btn-secondary mt-4 mb-5" />
+                                    </asp:Panel>
+                                </div>
                             </div>
+                        </div>
+                        <div class="form-group text-center mt-2">
+                            <asp:Label ID="lblUserMessage" runat="server" />
                         </div>
                         <div id="update_anchor" class="row text-center d-block d-flex justify-content-center" style="padding-top:15px !important;">
                             <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" Width="150px" Primary="true" runat="server" Text="Update"></telerik:RadButton>

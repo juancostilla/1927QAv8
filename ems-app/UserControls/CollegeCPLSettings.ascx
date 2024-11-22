@@ -455,8 +455,9 @@
                 </telerik:RadMultiPage>
             </div>
             <div class="row d-flex justify-content-center">
+                <telerik:RadLabel ID="rlMessage" runat="server" Text="" Visible="false" CssClass="p-4 mb-4" />
                 <asp:HiddenField ID="hfFilePath" runat="server" />
-                <telerik:RadButton ID="rbSaveChanges" runat="server" Width="200px" Primary="true" Text="Save Changes" OnClick="btnSave_Click"></telerik:RadButton>
+                <telerik:RadButton ID="rbSaveChanges" runat="server" Width="200px" Primary="true" Text="Save Changes" OnClick="btnSave_Click" CssClass="mt-4"></telerik:RadButton>
             </div>
         </div>
     </div>

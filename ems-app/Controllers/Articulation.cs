@@ -10,7 +10,7 @@ namespace ems_app.Controllers
 {
     public class Articulation
     {
-        public static int AddArticulation(int outline_id,string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id )
+        public static int AddArticulation(int outline_id, string ace_id, DateTime team_revd, string title, string notes, string justification, string articulation_officer_notes, string recommendation, int articulation_type, int user_id, int college_id, bool have_additional_criteria, int source_id, bool implemented, int exhibit_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -104,7 +104,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                     cmd.Parameters.Add(new SqlParameter("FileName", file_name));
                     cmd.Parameters.Add(new SqlParameter("FileDescription", file_description));
-                    cmd.Parameters.Add(new SqlParameter("BinaryData", binary_data ));
+                    cmd.Parameters.Add(new SqlParameter("BinaryData", binary_data));
                     cmd.Parameters.Add(new SqlParameter("RoleID", role_id));
                     cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.Parameters.AddWithValue("@CombinedCourse", combinedcourse);
@@ -165,7 +165,7 @@ namespace ems_app.Controllers
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add(new SqlParameter("@Id", id));
-                   cmd.ExecuteReader();
+                    cmd.ExecuteReader();
                 }
             }
         }
@@ -244,7 +244,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static void ApprovalArticulationWorkflow(int articulation_id, int direction, int user_id,  string info, int role_id, bool deniedMoveForward)
+        public static void ApprovalArticulationWorkflow(int articulation_id, int direction, int user_id, string info, int role_id, bool deniedMoveForward)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -377,7 +377,7 @@ namespace ems_app.Controllers
                 if (articulationExists == 0)
                 {
                     package_id = Criteria.AddCriteriaPackage(outline_id.ToString(), criteria, user_id);
-                    criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id,criteria, 1, user_id);
+                    criteria_package_id = Criteria.AddCriteriaPackagereditRecommendation(package_id, criteria, 1, user_id);
                     articulation_id = sp_CreateArticulation(package_id, outline_id, ace_id, team_revd, title, evaluator_notes, faculty_notes, ao_notes, "", ace_type, user_id, college_id, false, source_id, false, exhibit_id, criteria_id, criteria, stage_id, user_id, false, 0);
                     Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, user_id, criteria_package_id);
                 }
