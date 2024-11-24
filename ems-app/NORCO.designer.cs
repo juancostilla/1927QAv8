@@ -1167,13 +1167,6 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
-		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
-			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetUserDataByID")]
 		public ISingleResult<GetUserDataByIDResult> GetUserDataByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID)
 		{
@@ -1200,6 +1193,13 @@ namespace ems_app
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
 			return ((int)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
+		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
+			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
 		}
 	}
 	
@@ -9511,878 +9511,6 @@ namespace ems_app
 		}
 	}
 	
-	public partial class GetArticulationByIDResult
-	{
-		
-		private int _id;
-		
-		private int _ArticulationID;
-		
-		private int _outline_id;
-		
-		private string _AceID;
-		
-		private string _Title;
-		
-		private System.Nullable<System.DateTime> _TeamRevd;
-		
-		private string _Notes;
-		
-		private System.Nullable<int> _CreatedBy;
-		
-		private System.Nullable<System.DateTime> _CreatedOn;
-		
-		private System.Nullable<int> _ModifiedBy;
-		
-		private System.Nullable<System.DateTime> _ModifiedOn;
-		
-		private System.Nullable<int> _CollegeID;
-		
-		private System.Nullable<int> _ArticulationType;
-		
-		private string _Recommendation;
-		
-		private System.Nullable<int> _ArticulationStatus;
-		
-		private System.Nullable<int> _ArticulationStage;
-		
-		private string _Rejection;
-		
-		private System.Nullable<int> _RequestType;
-		
-		private System.Nullable<int> _PublishedBy;
-		
-		private System.Nullable<System.DateTime> _PublishedOn;
-		
-		private string _Justification;
-		
-		private System.Nullable<bool> _Articulate;
-		
-		private System.Nullable<bool> _ForAssociateOnly;
-		
-		private System.Nullable<bool> _ForTransfer;
-		
-		private string _ArticulationOfficerNotes;
-		
-		private System.Nullable<bool> _haveAdditionalCriteria;
-		
-		private System.Nullable<bool> _Notified;
-		
-		private System.Nullable<int> _LastSubmittedBy;
-		
-		private System.Nullable<System.DateTime> _LastSubmittedOn;
-		
-		private System.Nullable<bool> _PendingApproval;
-		
-		private System.Nullable<int> _SourceID;
-		
-		private System.Nullable<bool> _AmbassadorDataLoad;
-		
-		private int _ExhibitID;
-		
-		private System.Nullable<int> _CriteriaID;
-		
-		private System.Nullable<bool> _Originator;
-		
-		private System.Nullable<bool> _AutoCreated;
-		
-		private System.Nullable<bool> _AutomaticApproval;
-		
-		private System.Nullable<bool> _Active;
-		
-		private System.Nullable<int> _Action;
-		
-		private System.Nullable<int> _Combined;
-		
-		private string _Signature;
-		
-		private System.Nullable<int> _CombinedCourse;
-		
-		private System.Nullable<int> _Order;
-		
-		private string _Occupation;
-		
-		private string _subject;
-		
-		private string _course_number;
-		
-		private string _CIDNumber;
-		
-		private string _Criteria;
-		
-		public GetArticulationByIDResult()
-		{
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_id", DbType="Int NOT NULL")]
-		public int id
-		{
-			get
-			{
-				return this._id;
-			}
-			set
-			{
-				if ((this._id != value))
-				{
-					this._id = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationID", DbType="Int NOT NULL")]
-		public int ArticulationID
-		{
-			get
-			{
-				return this._ArticulationID;
-			}
-			set
-			{
-				if ((this._ArticulationID != value))
-				{
-					this._ArticulationID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_outline_id", DbType="Int NOT NULL")]
-		public int outline_id
-		{
-			get
-			{
-				return this._outline_id;
-			}
-			set
-			{
-				if ((this._outline_id != value))
-				{
-					this._outline_id = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30) NOT NULL", CanBeNull=false)]
-		public string AceID
-		{
-			get
-			{
-				return this._AceID;
-			}
-			set
-			{
-				if ((this._AceID != value))
-				{
-					this._AceID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Title", DbType="VarChar(300) NOT NULL", CanBeNull=false)]
-		public string Title
-		{
-			get
-			{
-				return this._Title;
-			}
-			set
-			{
-				if ((this._Title != value))
-				{
-					this._Title = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TeamRevd", DbType="DateTime")]
-		public System.Nullable<System.DateTime> TeamRevd
-		{
-			get
-			{
-				return this._TeamRevd;
-			}
-			set
-			{
-				if ((this._TeamRevd != value))
-				{
-					this._TeamRevd = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Notes", DbType="VarChar(MAX)")]
-		public string Notes
-		{
-			get
-			{
-				return this._Notes;
-			}
-			set
-			{
-				if ((this._Notes != value))
-				{
-					this._Notes = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedBy", DbType="Int")]
-		public System.Nullable<int> CreatedBy
-		{
-			get
-			{
-				return this._CreatedBy;
-			}
-			set
-			{
-				if ((this._CreatedBy != value))
-				{
-					this._CreatedBy = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedOn", DbType="DateTime")]
-		public System.Nullable<System.DateTime> CreatedOn
-		{
-			get
-			{
-				return this._CreatedOn;
-			}
-			set
-			{
-				if ((this._CreatedOn != value))
-				{
-					this._CreatedOn = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ModifiedBy", DbType="Int")]
-		public System.Nullable<int> ModifiedBy
-		{
-			get
-			{
-				return this._ModifiedBy;
-			}
-			set
-			{
-				if ((this._ModifiedBy != value))
-				{
-					this._ModifiedBy = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ModifiedOn", DbType="DateTime")]
-		public System.Nullable<System.DateTime> ModifiedOn
-		{
-			get
-			{
-				return this._ModifiedOn;
-			}
-			set
-			{
-				if ((this._ModifiedOn != value))
-				{
-					this._ModifiedOn = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeID", DbType="Int")]
-		public System.Nullable<int> CollegeID
-		{
-			get
-			{
-				return this._CollegeID;
-			}
-			set
-			{
-				if ((this._CollegeID != value))
-				{
-					this._CollegeID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationType", DbType="Int")]
-		public System.Nullable<int> ArticulationType
-		{
-			get
-			{
-				return this._ArticulationType;
-			}
-			set
-			{
-				if ((this._ArticulationType != value))
-				{
-					this._ArticulationType = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Recommendation", DbType="VarChar(400)")]
-		public string Recommendation
-		{
-			get
-			{
-				return this._Recommendation;
-			}
-			set
-			{
-				if ((this._Recommendation != value))
-				{
-					this._Recommendation = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationStatus", DbType="Int")]
-		public System.Nullable<int> ArticulationStatus
-		{
-			get
-			{
-				return this._ArticulationStatus;
-			}
-			set
-			{
-				if ((this._ArticulationStatus != value))
-				{
-					this._ArticulationStatus = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationStage", DbType="Int")]
-		public System.Nullable<int> ArticulationStage
-		{
-			get
-			{
-				return this._ArticulationStage;
-			}
-			set
-			{
-				if ((this._ArticulationStage != value))
-				{
-					this._ArticulationStage = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Rejection", DbType="VarChar(2000)")]
-		public string Rejection
-		{
-			get
-			{
-				return this._Rejection;
-			}
-			set
-			{
-				if ((this._Rejection != value))
-				{
-					this._Rejection = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RequestType", DbType="Int")]
-		public System.Nullable<int> RequestType
-		{
-			get
-			{
-				return this._RequestType;
-			}
-			set
-			{
-				if ((this._RequestType != value))
-				{
-					this._RequestType = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedBy", DbType="Int")]
-		public System.Nullable<int> PublishedBy
-		{
-			get
-			{
-				return this._PublishedBy;
-			}
-			set
-			{
-				if ((this._PublishedBy != value))
-				{
-					this._PublishedBy = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedOn", DbType="DateTime")]
-		public System.Nullable<System.DateTime> PublishedOn
-		{
-			get
-			{
-				return this._PublishedOn;
-			}
-			set
-			{
-				if ((this._PublishedOn != value))
-				{
-					this._PublishedOn = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Justification", DbType="VarChar(MAX)")]
-		public string Justification
-		{
-			get
-			{
-				return this._Justification;
-			}
-			set
-			{
-				if ((this._Justification != value))
-				{
-					this._Justification = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Articulate", DbType="Bit")]
-		public System.Nullable<bool> Articulate
-		{
-			get
-			{
-				return this._Articulate;
-			}
-			set
-			{
-				if ((this._Articulate != value))
-				{
-					this._Articulate = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ForAssociateOnly", DbType="Bit")]
-		public System.Nullable<bool> ForAssociateOnly
-		{
-			get
-			{
-				return this._ForAssociateOnly;
-			}
-			set
-			{
-				if ((this._ForAssociateOnly != value))
-				{
-					this._ForAssociateOnly = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ForTransfer", DbType="Bit")]
-		public System.Nullable<bool> ForTransfer
-		{
-			get
-			{
-				return this._ForTransfer;
-			}
-			set
-			{
-				if ((this._ForTransfer != value))
-				{
-					this._ForTransfer = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationOfficerNotes", DbType="VarChar(MAX)")]
-		public string ArticulationOfficerNotes
-		{
-			get
-			{
-				return this._ArticulationOfficerNotes;
-			}
-			set
-			{
-				if ((this._ArticulationOfficerNotes != value))
-				{
-					this._ArticulationOfficerNotes = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_haveAdditionalCriteria", DbType="Bit")]
-		public System.Nullable<bool> haveAdditionalCriteria
-		{
-			get
-			{
-				return this._haveAdditionalCriteria;
-			}
-			set
-			{
-				if ((this._haveAdditionalCriteria != value))
-				{
-					this._haveAdditionalCriteria = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Notified", DbType="Bit")]
-		public System.Nullable<bool> Notified
-		{
-			get
-			{
-				return this._Notified;
-			}
-			set
-			{
-				if ((this._Notified != value))
-				{
-					this._Notified = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastSubmittedBy", DbType="Int")]
-		public System.Nullable<int> LastSubmittedBy
-		{
-			get
-			{
-				return this._LastSubmittedBy;
-			}
-			set
-			{
-				if ((this._LastSubmittedBy != value))
-				{
-					this._LastSubmittedBy = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastSubmittedOn", DbType="DateTime")]
-		public System.Nullable<System.DateTime> LastSubmittedOn
-		{
-			get
-			{
-				return this._LastSubmittedOn;
-			}
-			set
-			{
-				if ((this._LastSubmittedOn != value))
-				{
-					this._LastSubmittedOn = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PendingApproval", DbType="Bit")]
-		public System.Nullable<bool> PendingApproval
-		{
-			get
-			{
-				return this._PendingApproval;
-			}
-			set
-			{
-				if ((this._PendingApproval != value))
-				{
-					this._PendingApproval = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SourceID", DbType="Int")]
-		public System.Nullable<int> SourceID
-		{
-			get
-			{
-				return this._SourceID;
-			}
-			set
-			{
-				if ((this._SourceID != value))
-				{
-					this._SourceID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AmbassadorDataLoad", DbType="Bit")]
-		public System.Nullable<bool> AmbassadorDataLoad
-		{
-			get
-			{
-				return this._AmbassadorDataLoad;
-			}
-			set
-			{
-				if ((this._AmbassadorDataLoad != value))
-				{
-					this._AmbassadorDataLoad = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ExhibitID", DbType="Int NOT NULL")]
-		public int ExhibitID
-		{
-			get
-			{
-				return this._ExhibitID;
-			}
-			set
-			{
-				if ((this._ExhibitID != value))
-				{
-					this._ExhibitID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CriteriaID", DbType="Int")]
-		public System.Nullable<int> CriteriaID
-		{
-			get
-			{
-				return this._CriteriaID;
-			}
-			set
-			{
-				if ((this._CriteriaID != value))
-				{
-					this._CriteriaID = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Originator", DbType="Bit")]
-		public System.Nullable<bool> Originator
-		{
-			get
-			{
-				return this._Originator;
-			}
-			set
-			{
-				if ((this._Originator != value))
-				{
-					this._Originator = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutoCreated", DbType="Bit")]
-		public System.Nullable<bool> AutoCreated
-		{
-			get
-			{
-				return this._AutoCreated;
-			}
-			set
-			{
-				if ((this._AutoCreated != value))
-				{
-					this._AutoCreated = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutomaticApproval", DbType="Bit")]
-		public System.Nullable<bool> AutomaticApproval
-		{
-			get
-			{
-				return this._AutomaticApproval;
-			}
-			set
-			{
-				if ((this._AutomaticApproval != value))
-				{
-					this._AutomaticApproval = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Active", DbType="Bit")]
-		public System.Nullable<bool> Active
-		{
-			get
-			{
-				return this._Active;
-			}
-			set
-			{
-				if ((this._Active != value))
-				{
-					this._Active = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Action", DbType="Int")]
-		public System.Nullable<int> Action
-		{
-			get
-			{
-				return this._Action;
-			}
-			set
-			{
-				if ((this._Action != value))
-				{
-					this._Action = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Combined", DbType="Int")]
-		public System.Nullable<int> Combined
-		{
-			get
-			{
-				return this._Combined;
-			}
-			set
-			{
-				if ((this._Combined != value))
-				{
-					this._Combined = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Signature", DbType="VarChar(50)")]
-		public string Signature
-		{
-			get
-			{
-				return this._Signature;
-			}
-			set
-			{
-				if ((this._Signature != value))
-				{
-					this._Signature = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CombinedCourse", DbType="Int")]
-		public System.Nullable<int> CombinedCourse
-		{
-			get
-			{
-				return this._CombinedCourse;
-			}
-			set
-			{
-				if ((this._CombinedCourse != value))
-				{
-					this._CombinedCourse = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Name="[Order]", Storage="_Order", DbType="Int")]
-		public System.Nullable<int> Order
-		{
-			get
-			{
-				return this._Order;
-			}
-			set
-			{
-				if ((this._Order != value))
-				{
-					this._Order = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Occupation", DbType="Char(10)")]
-		public string Occupation
-		{
-			get
-			{
-				return this._Occupation;
-			}
-			set
-			{
-				if ((this._Occupation != value))
-				{
-					this._Occupation = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_subject", DbType="VarChar(50)")]
-		public string subject
-		{
-			get
-			{
-				return this._subject;
-			}
-			set
-			{
-				if ((this._subject != value))
-				{
-					this._subject = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_course_number", DbType="VarChar(15)")]
-		public string course_number
-		{
-			get
-			{
-				return this._course_number;
-			}
-			set
-			{
-				if ((this._course_number != value))
-				{
-					this._course_number = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CIDNumber", DbType="VarChar(MAX)")]
-		public string CIDNumber
-		{
-			get
-			{
-				return this._CIDNumber;
-			}
-			set
-			{
-				if ((this._CIDNumber != value))
-				{
-					this._CIDNumber = value;
-				}
-			}
-		}
-		
-		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Criteria", DbType="VarChar(MAX)")]
-		public string Criteria
-		{
-			get
-			{
-				return this._Criteria;
-			}
-			set
-			{
-				if ((this._Criteria != value))
-				{
-					this._Criteria = value;
-				}
-			}
-		}
-	}
-	
 	public partial class GetUserDataByIDResult
 	{
 		
@@ -11654,6 +10782,914 @@ namespace ems_app
 				if ((this._PendingDataIntake != value))
 				{
 					this._PendingDataIntake = value;
+				}
+			}
+		}
+	}
+	
+	public partial class GetArticulationByIDResult
+	{
+		
+		private int _id;
+		
+		private int _ArticulationID;
+		
+		private int _outline_id;
+		
+		private string _AceID;
+		
+		private string _Title;
+		
+		private System.Nullable<System.DateTime> _TeamRevd;
+		
+		private string _Notes;
+		
+		private System.Nullable<int> _CreatedBy;
+		
+		private System.Nullable<System.DateTime> _CreatedOn;
+		
+		private System.Nullable<int> _ModifiedBy;
+		
+		private System.Nullable<System.DateTime> _ModifiedOn;
+		
+		private System.Nullable<int> _CollegeID;
+		
+		private System.Nullable<int> _ArticulationType;
+		
+		private string _Recommendation;
+		
+		private System.Nullable<int> _ArticulationStatus;
+		
+		private System.Nullable<int> _ArticulationStage;
+		
+		private string _Rejection;
+		
+		private System.Nullable<int> _RequestType;
+		
+		private System.Nullable<int> _PublishedBy;
+		
+		private System.Nullable<System.DateTime> _PublishedOn;
+		
+		private string _Justification;
+		
+		private System.Nullable<bool> _Articulate;
+		
+		private System.Nullable<bool> _ForAssociateOnly;
+		
+		private System.Nullable<bool> _ForTransfer;
+		
+		private string _ArticulationOfficerNotes;
+		
+		private System.Nullable<bool> _haveAdditionalCriteria;
+		
+		private System.Nullable<bool> _Notified;
+		
+		private System.Nullable<int> _LastSubmittedBy;
+		
+		private System.Nullable<System.DateTime> _LastSubmittedOn;
+		
+		private System.Nullable<bool> _PendingApproval;
+		
+		private System.Nullable<int> _SourceID;
+		
+		private System.Nullable<bool> _AmbassadorDataLoad;
+		
+		private int _ExhibitID;
+		
+		private System.Nullable<int> _CriteriaID;
+		
+		private System.Nullable<bool> _Originator;
+		
+		private System.Nullable<bool> _AutoCreated;
+		
+		private System.Nullable<bool> _AutomaticApproval;
+		
+		private System.Nullable<bool> _Active;
+		
+		private System.Nullable<int> _Action;
+		
+		private System.Nullable<int> _Combined;
+		
+		private string _Signature;
+		
+		private System.Nullable<int> _CombinedCourse;
+		
+		private System.Nullable<System.Guid> _ArticulationLinkID;
+		
+		private System.Nullable<int> _Order;
+		
+		private string _Occupation;
+		
+		private string _subject;
+		
+		private string _course_number;
+		
+		private string _CIDNumber;
+		
+		private string _Criteria;
+		
+		private System.Nullable<bool> _IsAreaCredit;
+		
+		public GetArticulationByIDResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_id", DbType="Int NOT NULL")]
+		public int id
+		{
+			get
+			{
+				return this._id;
+			}
+			set
+			{
+				if ((this._id != value))
+				{
+					this._id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationID", DbType="Int NOT NULL")]
+		public int ArticulationID
+		{
+			get
+			{
+				return this._ArticulationID;
+			}
+			set
+			{
+				if ((this._ArticulationID != value))
+				{
+					this._ArticulationID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_outline_id", DbType="Int NOT NULL")]
+		public int outline_id
+		{
+			get
+			{
+				return this._outline_id;
+			}
+			set
+			{
+				if ((this._outline_id != value))
+				{
+					this._outline_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AceID", DbType="VarChar(30) NOT NULL", CanBeNull=false)]
+		public string AceID
+		{
+			get
+			{
+				return this._AceID;
+			}
+			set
+			{
+				if ((this._AceID != value))
+				{
+					this._AceID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Title", DbType="VarChar(300) NOT NULL", CanBeNull=false)]
+		public string Title
+		{
+			get
+			{
+				return this._Title;
+			}
+			set
+			{
+				if ((this._Title != value))
+				{
+					this._Title = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TeamRevd", DbType="DateTime")]
+		public System.Nullable<System.DateTime> TeamRevd
+		{
+			get
+			{
+				return this._TeamRevd;
+			}
+			set
+			{
+				if ((this._TeamRevd != value))
+				{
+					this._TeamRevd = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Notes", DbType="VarChar(MAX)")]
+		public string Notes
+		{
+			get
+			{
+				return this._Notes;
+			}
+			set
+			{
+				if ((this._Notes != value))
+				{
+					this._Notes = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedBy", DbType="Int")]
+		public System.Nullable<int> CreatedBy
+		{
+			get
+			{
+				return this._CreatedBy;
+			}
+			set
+			{
+				if ((this._CreatedBy != value))
+				{
+					this._CreatedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CreatedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> CreatedOn
+		{
+			get
+			{
+				return this._CreatedOn;
+			}
+			set
+			{
+				if ((this._CreatedOn != value))
+				{
+					this._CreatedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ModifiedBy", DbType="Int")]
+		public System.Nullable<int> ModifiedBy
+		{
+			get
+			{
+				return this._ModifiedBy;
+			}
+			set
+			{
+				if ((this._ModifiedBy != value))
+				{
+					this._ModifiedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ModifiedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> ModifiedOn
+		{
+			get
+			{
+				return this._ModifiedOn;
+			}
+			set
+			{
+				if ((this._ModifiedOn != value))
+				{
+					this._ModifiedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CollegeID", DbType="Int")]
+		public System.Nullable<int> CollegeID
+		{
+			get
+			{
+				return this._CollegeID;
+			}
+			set
+			{
+				if ((this._CollegeID != value))
+				{
+					this._CollegeID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationType", DbType="Int")]
+		public System.Nullable<int> ArticulationType
+		{
+			get
+			{
+				return this._ArticulationType;
+			}
+			set
+			{
+				if ((this._ArticulationType != value))
+				{
+					this._ArticulationType = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Recommendation", DbType="VarChar(400)")]
+		public string Recommendation
+		{
+			get
+			{
+				return this._Recommendation;
+			}
+			set
+			{
+				if ((this._Recommendation != value))
+				{
+					this._Recommendation = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationStatus", DbType="Int")]
+		public System.Nullable<int> ArticulationStatus
+		{
+			get
+			{
+				return this._ArticulationStatus;
+			}
+			set
+			{
+				if ((this._ArticulationStatus != value))
+				{
+					this._ArticulationStatus = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationStage", DbType="Int")]
+		public System.Nullable<int> ArticulationStage
+		{
+			get
+			{
+				return this._ArticulationStage;
+			}
+			set
+			{
+				if ((this._ArticulationStage != value))
+				{
+					this._ArticulationStage = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Rejection", DbType="VarChar(2000)")]
+		public string Rejection
+		{
+			get
+			{
+				return this._Rejection;
+			}
+			set
+			{
+				if ((this._Rejection != value))
+				{
+					this._Rejection = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RequestType", DbType="Int")]
+		public System.Nullable<int> RequestType
+		{
+			get
+			{
+				return this._RequestType;
+			}
+			set
+			{
+				if ((this._RequestType != value))
+				{
+					this._RequestType = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedBy", DbType="Int")]
+		public System.Nullable<int> PublishedBy
+		{
+			get
+			{
+				return this._PublishedBy;
+			}
+			set
+			{
+				if ((this._PublishedBy != value))
+				{
+					this._PublishedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> PublishedOn
+		{
+			get
+			{
+				return this._PublishedOn;
+			}
+			set
+			{
+				if ((this._PublishedOn != value))
+				{
+					this._PublishedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Justification", DbType="VarChar(MAX)")]
+		public string Justification
+		{
+			get
+			{
+				return this._Justification;
+			}
+			set
+			{
+				if ((this._Justification != value))
+				{
+					this._Justification = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Articulate", DbType="Bit")]
+		public System.Nullable<bool> Articulate
+		{
+			get
+			{
+				return this._Articulate;
+			}
+			set
+			{
+				if ((this._Articulate != value))
+				{
+					this._Articulate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ForAssociateOnly", DbType="Bit")]
+		public System.Nullable<bool> ForAssociateOnly
+		{
+			get
+			{
+				return this._ForAssociateOnly;
+			}
+			set
+			{
+				if ((this._ForAssociateOnly != value))
+				{
+					this._ForAssociateOnly = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ForTransfer", DbType="Bit")]
+		public System.Nullable<bool> ForTransfer
+		{
+			get
+			{
+				return this._ForTransfer;
+			}
+			set
+			{
+				if ((this._ForTransfer != value))
+				{
+					this._ForTransfer = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationOfficerNotes", DbType="VarChar(MAX)")]
+		public string ArticulationOfficerNotes
+		{
+			get
+			{
+				return this._ArticulationOfficerNotes;
+			}
+			set
+			{
+				if ((this._ArticulationOfficerNotes != value))
+				{
+					this._ArticulationOfficerNotes = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_haveAdditionalCriteria", DbType="Bit")]
+		public System.Nullable<bool> haveAdditionalCriteria
+		{
+			get
+			{
+				return this._haveAdditionalCriteria;
+			}
+			set
+			{
+				if ((this._haveAdditionalCriteria != value))
+				{
+					this._haveAdditionalCriteria = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Notified", DbType="Bit")]
+		public System.Nullable<bool> Notified
+		{
+			get
+			{
+				return this._Notified;
+			}
+			set
+			{
+				if ((this._Notified != value))
+				{
+					this._Notified = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastSubmittedBy", DbType="Int")]
+		public System.Nullable<int> LastSubmittedBy
+		{
+			get
+			{
+				return this._LastSubmittedBy;
+			}
+			set
+			{
+				if ((this._LastSubmittedBy != value))
+				{
+					this._LastSubmittedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastSubmittedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> LastSubmittedOn
+		{
+			get
+			{
+				return this._LastSubmittedOn;
+			}
+			set
+			{
+				if ((this._LastSubmittedOn != value))
+				{
+					this._LastSubmittedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PendingApproval", DbType="Bit")]
+		public System.Nullable<bool> PendingApproval
+		{
+			get
+			{
+				return this._PendingApproval;
+			}
+			set
+			{
+				if ((this._PendingApproval != value))
+				{
+					this._PendingApproval = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_SourceID", DbType="Int")]
+		public System.Nullable<int> SourceID
+		{
+			get
+			{
+				return this._SourceID;
+			}
+			set
+			{
+				if ((this._SourceID != value))
+				{
+					this._SourceID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AmbassadorDataLoad", DbType="Bit")]
+		public System.Nullable<bool> AmbassadorDataLoad
+		{
+			get
+			{
+				return this._AmbassadorDataLoad;
+			}
+			set
+			{
+				if ((this._AmbassadorDataLoad != value))
+				{
+					this._AmbassadorDataLoad = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ExhibitID", DbType="Int NOT NULL")]
+		public int ExhibitID
+		{
+			get
+			{
+				return this._ExhibitID;
+			}
+			set
+			{
+				if ((this._ExhibitID != value))
+				{
+					this._ExhibitID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CriteriaID", DbType="Int")]
+		public System.Nullable<int> CriteriaID
+		{
+			get
+			{
+				return this._CriteriaID;
+			}
+			set
+			{
+				if ((this._CriteriaID != value))
+				{
+					this._CriteriaID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Originator", DbType="Bit")]
+		public System.Nullable<bool> Originator
+		{
+			get
+			{
+				return this._Originator;
+			}
+			set
+			{
+				if ((this._Originator != value))
+				{
+					this._Originator = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutoCreated", DbType="Bit")]
+		public System.Nullable<bool> AutoCreated
+		{
+			get
+			{
+				return this._AutoCreated;
+			}
+			set
+			{
+				if ((this._AutoCreated != value))
+				{
+					this._AutoCreated = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_AutomaticApproval", DbType="Bit")]
+		public System.Nullable<bool> AutomaticApproval
+		{
+			get
+			{
+				return this._AutomaticApproval;
+			}
+			set
+			{
+				if ((this._AutomaticApproval != value))
+				{
+					this._AutomaticApproval = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Active", DbType="Bit")]
+		public System.Nullable<bool> Active
+		{
+			get
+			{
+				return this._Active;
+			}
+			set
+			{
+				if ((this._Active != value))
+				{
+					this._Active = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Action", DbType="Int")]
+		public System.Nullable<int> Action
+		{
+			get
+			{
+				return this._Action;
+			}
+			set
+			{
+				if ((this._Action != value))
+				{
+					this._Action = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Combined", DbType="Int")]
+		public System.Nullable<int> Combined
+		{
+			get
+			{
+				return this._Combined;
+			}
+			set
+			{
+				if ((this._Combined != value))
+				{
+					this._Combined = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Signature", DbType="VarChar(50)")]
+		public string Signature
+		{
+			get
+			{
+				return this._Signature;
+			}
+			set
+			{
+				if ((this._Signature != value))
+				{
+					this._Signature = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CombinedCourse", DbType="Int")]
+		public System.Nullable<int> CombinedCourse
+		{
+			get
+			{
+				return this._CombinedCourse;
+			}
+			set
+			{
+				if ((this._CombinedCourse != value))
+				{
+					this._CombinedCourse = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationLinkID", DbType="UniqueIdentifier")]
+		public System.Nullable<System.Guid> ArticulationLinkID
+		{
+			get
+			{
+				return this._ArticulationLinkID;
+			}
+			set
+			{
+				if ((this._ArticulationLinkID != value))
+				{
+					this._ArticulationLinkID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Name="[Order]", Storage="_Order", DbType="Int")]
+		public System.Nullable<int> Order
+		{
+			get
+			{
+				return this._Order;
+			}
+			set
+			{
+				if ((this._Order != value))
+				{
+					this._Order = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Occupation", DbType="Char(10)")]
+		public string Occupation
+		{
+			get
+			{
+				return this._Occupation;
+			}
+			set
+			{
+				if ((this._Occupation != value))
+				{
+					this._Occupation = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_subject", DbType="VarChar(50)")]
+		public string subject
+		{
+			get
+			{
+				return this._subject;
+			}
+			set
+			{
+				if ((this._subject != value))
+				{
+					this._subject = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_course_number", DbType="VarChar(15)")]
+		public string course_number
+		{
+			get
+			{
+				return this._course_number;
+			}
+			set
+			{
+				if ((this._course_number != value))
+				{
+					this._course_number = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CIDNumber", DbType="VarChar(MAX)")]
+		public string CIDNumber
+		{
+			get
+			{
+				return this._CIDNumber;
+			}
+			set
+			{
+				if ((this._CIDNumber != value))
+				{
+					this._CIDNumber = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Criteria", DbType="VarChar(MAX)")]
+		public string Criteria
+		{
+			get
+			{
+				return this._Criteria;
+			}
+			set
+			{
+				if ((this._Criteria != value))
+				{
+					this._Criteria = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IsAreaCredit", DbType="Bit")]
+		public System.Nullable<bool> IsAreaCredit
+		{
+			get
+			{
+				return this._IsAreaCredit;
+			}
+			set
+			{
+				if ((this._IsAreaCredit != value))
+				{
+					this._IsAreaCredit = value;
 				}
 			}
 		}
