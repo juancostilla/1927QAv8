@@ -86,7 +86,7 @@ namespace ems_app.modules.popups
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
                     var nextStageID = 0;
                     // for area credits, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
-                    if (isAreaCredit)
+                    if (isAreaCredit && Request["CreatePackage"] != null)
                     {
                         nextStageID = articulationStageID;
                     }
