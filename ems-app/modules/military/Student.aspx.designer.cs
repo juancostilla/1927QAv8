@@ -276,20 +276,20 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadWindowManager RadWindowManager1;
 
         /// <summary>
-        /// modalViewFile control.
+        /// Control modalViewFile.
         /// </summary>
         /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadWindow modalViewFile;
 
         /// <summary>
-        /// modalUpload control.
+        /// Control modalUpload.
         /// </summary>
         /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadWindow modalUpload;
 
@@ -384,20 +384,20 @@ namespace ems_app.modules.military
 		protected global::Telerik.Web.UI.RadTextBox txtNotes2;
 
         /// <summary>
-        /// lblModalNotesCharCount control.
+        /// Control lblModalNotesCharCount.
         /// </summary>
         /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblModalNotesCharCount;
 
         /// <summary>
-        /// btnInsertNotes control.
+        /// Control btnInsertNotes.
         /// </summary>
         /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnInsertNotes;
 
@@ -967,15 +967,41 @@ namespace ems_app.modules.military
 		/// To modify move field declaration from designer file to code-behind file.
 		/// </remarks>
 		protected global::Telerik.Web.UI.RadButton RadButton4;
+        /// <summary>
+        /// Control modalConfirmArticulate.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalConfirmArticulate;
 
-		/// <summary>
-		/// rnStudent control.
-		/// </summary>
-		/// <remarks>
-		/// Auto-generated field.
-		/// To modify move field declaration from designer file to code-behind file.
-		/// </remarks>
-		protected global::Telerik.Web.UI.RadNotification rnStudent;
+        /// <summary>
+        /// Control btnConfirmArticulate.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnConfirmArticulate;
+
+        /// <summary>
+        /// Control btnCancelConfirmArticulate.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnCancelConfirmArticulate;
+
+        /// <summary>
+        /// rnStudent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadNotification rnStudent;
 
 		/// <summary>
 		/// rnNotifications control.
@@ -1750,6 +1776,7 @@ namespace ems_app.modules.military
 		/// To modify move field declaration from designer file to code-behind file.
 		/// </remarks>
 		protected global::Telerik.Web.UI.RadButton btnNewStudent;
+       
 
 		/// <summary>
 		/// btnUpdateGrid control.

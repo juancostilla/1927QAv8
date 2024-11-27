@@ -563,7 +563,26 @@
                         </div>
                     </div>
                 </ContentTemplate>
-            </telerik:RadWindow>            
+            </telerik:RadWindow>
+               <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmArticulate" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                  <ContentTemplate>
+                      <div class="row">
+                          <div class="col" style="text-align: center">
+                              <p>
+                                  <h5>The units listed for this credit recommendation are already articulated. Are you sure you would like to add a course to this articulation?</h5>
+                              </p>
+                          </div>
+                      </div>
+                      <div class="row">
+                          <div class="col" style="text-align: right">
+                              <telerik:RadButton ID="btnConfirmArticulate" runat="server" Text="OK" OnClick="btnConfirmArticulate_Click"></telerik:RadButton>
+                          </div>
+                          <div class="col" style="text-align: left">
+                              <telerik:RadButton ID="btnCancelConfirmArticulate" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirm" AutoPostBack="false"></telerik:RadButton>
+                          </div>
+                      </div>
+                  </ContentTemplate>
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
