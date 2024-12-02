@@ -978,7 +978,7 @@
 
     
     <!-- UPLOAD DOCUMENTS NOTES AND NOTIFICATIONS -->
-    <asp:Panel ID="pnlStudentDocuments" runat="server">
+    <asp:Panel ID="pnlStudentDocuments" runat="server"> 
         <div class="row">
             <div class="col-4">
                 <h3><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
