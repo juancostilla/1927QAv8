@@ -265,7 +265,7 @@
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
                                                 INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND AE.CollegeId not in(63,120)
+                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND AE.CollegeId not in(120)
                                                 ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
                             </asp:SqlDataSource>
