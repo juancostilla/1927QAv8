@@ -3462,7 +3462,24 @@ namespace ems_app.modules.military
                 // simulate cpl doc status being clicked to grey when no more student documents
                 if (documentCount <= 0)
                 {
+                    // set CPLDoc to 0 since no documents for the veteran exist
                     UpdateStudentStatus(1, 0);
+                    // set IsValidPdfFormat to 0 since no documents for the veteran exist
+                    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        SqlCommand cmd = connection.CreateCommand();
+                        connection.Open();
+                        try
+                        {
+                            cmd.CommandText = "UPDATE [dbo].[Veteran] SET [IsValidPdfFormat] = 0 WHERE [id] = @veteranid";
+                            cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
+                            cmd.ExecuteNonQuery();
+                        }
+                        finally
+                        {
+                            connection.Close();
+                        }
+                    }
                     hfCPLDoc.Value = "0";
                     divCPLDoc.Style.Remove("color");
                     if (hfNeedsFurtherReview.Value == "True")
