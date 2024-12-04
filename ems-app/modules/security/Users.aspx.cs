@@ -1,4 +1,5 @@
 ﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 using ems_app.Utility;
 using System;
 using System.Collections.Generic;
@@ -40,7 +41,7 @@ namespace ems_app.modules.security
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-
+                
                 if (Session["CollegeID"].ToString() != "1")
                 {
                     rchkSuperUser.Visible = false;
