@@ -3459,6 +3459,29 @@ namespace ems_app.modules.military
                         connection.Close();
                     }
                 }
+                // grab current amount of JST (document type 1) from student after deletion
+                int jstDocumentCount = 0;
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = connection.CreateCommand();
+                    cmd.CommandText = "SELECT id FROM VeteranDocuments WHERE VeteranID = @veteranid AND DocumentTypeID = 1";
+                    cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
+                    connection.Open();
+                    try
+                    {
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                jstDocumentCount++;
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        connection.Close();
+                    }
+                }
                 // simulate cpl doc status being clicked to grey when no more student documents
                 if (documentCount <= 0)
                 {
@@ -3498,6 +3521,29 @@ namespace ems_app.modules.military
                         {
 
                             CPLIcon.Attributes.Add("title", "CPL documents not verified");
+                        }
+                    }
+                }
+                // check if jst exists for the IsValidPdfFormat flag
+                else
+                {
+                    // no existing jst's for the veteran so set the veteran's IsValidPdfFormat to null
+                    if (jstDocumentCount <= 0)
+                    {
+                        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            SqlCommand cmd = connection.CreateCommand();
+                            connection.Open();
+                            try
+                            {
+                                cmd.CommandText = "UPDATE [dbo].[Veteran] SET [IsValidPdfFormat] = NULL WHERE [id] = @veteranid";
+                                cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
+                                cmd.ExecuteNonQuery();
+                            }
+                            finally
+                            {
+                                connection.Close();
+                            }
                         }
                     }
                 }
