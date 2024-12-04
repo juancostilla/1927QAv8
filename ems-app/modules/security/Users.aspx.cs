@@ -42,11 +42,6 @@ namespace ems_app.modules.security
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
                 
-                if ( GetTestCollegeValue( Convert.ToInt32(Session["CollegeID"].ToString()) ) ) 
-                {
-                    rchkAutomaticNotification.Visible = false;
-                }
-
                 if (Session["CollegeID"].ToString() != "1")
                 {
                     rchkSuperUser.Visible = false;
@@ -549,25 +544,5 @@ namespace ems_app.modules.security
                 rgUsers.Rebind();
             }
         }
-        public static bool GetTestCollegeValue(int collegeID)
-        {
-            bool exists = false;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = $"SELECT TestCollege FROM lookupcolleges WHERE CollegeID = {collegeID};";
-                    exists = ((bool)cmd.ExecuteScalar());
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return exists;
-        }
-
     }
 }
