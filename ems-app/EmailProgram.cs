@@ -11,6 +11,7 @@ using System.Security.Cryptography;
 using System.Configuration;
 using Telerik.Web.UI.PivotGrid.Core;
 using System.Web;
+using ems_app.Common.infrastructure;
 
 namespace ems_app
 {
@@ -119,6 +120,7 @@ namespace ems_app
                                     }
                                     catch (SmtpException ex)
                                     {
+                                        Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
                                         emails = -1;
                                     }
 
