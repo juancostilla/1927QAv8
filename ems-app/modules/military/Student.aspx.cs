@@ -3471,7 +3471,7 @@ namespace ems_app.modules.military
                         connection.Open();
                         try
                         {
-                            cmd.CommandText = "UPDATE [dbo].[Veteran] SET [IsValidPdfFormat] = 0 WHERE [id] = @veteranid";
+                            cmd.CommandText = "UPDATE [dbo].[Veteran] SET [IsValidPdfFormat] = NULL WHERE [id] = @veteranid";
                             cmd.Parameters.AddWithValue("@veteranid", hfVeteranID.Value);
                             cmd.ExecuteNonQuery();
                         }
