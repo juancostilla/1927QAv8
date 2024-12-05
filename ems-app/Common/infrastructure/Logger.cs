@@ -36,14 +36,15 @@ namespace ems_app.Common.infrastructure
             string collegeName = "";
             additionalInfo = additionalInfo ?? "";
 
-            var userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData != null)
-            {
-                userName = userData.UserName;
-                userEmail = userData.Email;
-                isTestCollege = userData.IsTestCollege;
+            UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            if (userData == null) { 
+                userData = Controllers.User.GetUserDataById(UserId);
             }
 
+            userName = userData.UserName;
+            userEmail = userData.Email;
+            isTestCollege = userData.IsTestCollege;
+         
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
             if (Type == 3)
