@@ -20,7 +20,7 @@ namespace ems_app.modules.popups
     {
         NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {
+        {           
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
@@ -392,7 +392,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
 
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
@@ -586,7 +586,7 @@ namespace ems_app.modules.popups
                 }
             }
             return total;
-        }
+        }       
         protected void rptCourseDetails_ItemDataBound(object sender, RepeaterItemEventArgs e)
 
         {
