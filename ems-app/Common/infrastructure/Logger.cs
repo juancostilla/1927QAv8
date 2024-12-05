@@ -30,17 +30,36 @@ namespace ems_app.Common.infrastructure
         {
             string userName = "";
             string userEmail = "";
+            bool isTestCollege = false;
+            bool isTestCollegeUpload = false;
             int collegeID = 0;
+            string collegeName = "";
+            additionalInfo = additionalInfo ?? "";
 
-            var userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData != null)
-            {
-                userName = userData.UserName;
-                userEmail = userData.Email;
+            UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            if (userData == null) { 
+                userData = Controllers.User.GetUserDataById(UserId);
             }
-            if (HttpContext.Current.Session["TempUserData"] is null == false)
+
+            userName = userData.UserName;
+            userEmail = userData.Email;
+            isTestCollege = userData.IsTestCollege;
+         
+            collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
+
+            if (Type == 3)
             {
-                collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
+                isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
+
+                if (isTestCollegeUpload || isTestCollege)
+                {
+                    return;
+                }
+
+                if (HttpContext.Current.Session["College"] is null == false)
+                {
+                    collegeName = HttpContext.Current.Session["College"].ToString();
+                }
             }
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
@@ -49,7 +68,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
-            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, additionalInfo);
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
         }
 
