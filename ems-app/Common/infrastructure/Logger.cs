@@ -27,6 +27,39 @@ namespace ems_app.Common.infrastructure
 
         public static void LogException(Exception exception, string userMessage, string additionalInfo, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
         {
+            string userName = "";
+            string userEmail = "";
+            bool isTestCollege = false;
+            bool isTestCollegeUpload = false;
+            int collegeID = 0;
+            string collegeName = "";
+            additionalInfo = additionalInfo ?? "";
+
+            UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            if (userData == null) { 
+                userData = Controllers.User.GetUserDataById(UserId);
+            }
+
+            userName = userData.UserName;
+            userEmail = userData.Email;
+            isTestCollege = userData.IsTestCollege;
+         
+            collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
+
+            if (Type == 3)
+            {
+                isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
+
+                if (isTestCollegeUpload || isTestCollege)
+                {
+                    return;
+                }
+
+                if (HttpContext.Current.Session["College"] is null == false)
+                {
+                    collegeName = HttpContext.Current.Session["College"].ToString();
+                }
+            }
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;
