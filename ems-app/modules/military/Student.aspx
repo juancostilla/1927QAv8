@@ -225,7 +225,8 @@
                                 SelectCommand="GetStudentAddAceCreditRecommendationList" 
                                 SelectCommandType="StoredProcedure">
                                 <SelectParameters>
-                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
+                                    <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
+                                    <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranID" Type="Int32" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
@@ -234,12 +235,24 @@
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupationsACE" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
-                        SelectCommand="SELECT EX.ID AS Id, 
-	                            EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber + ' - ' + EXC.Criteria AS Title, 
-	                            EXC.CriteriaID as CriteriaID FROM VeteranACECourse VC 
-	                            JOIN ACEExhibit EX ON VC.ExhibitID = EX.ID
-	                            JOIN ACEExhibitCriteria EXC ON VC.CriteriaID = EXC.CriteriaID
-	                            WHERE VC.ManuallyAdded = 1 AND VC.VeteranId = @VeteranId">																												   
+                        SelectCommand="SELECT ae.ID AS Id, REPLACE(
+                                        CONCAT( ae.AceID, ' - ', 
+				                            CASE WHEN ISNULL(aec.VersionNum, '') = '' THEN '' 
+					                            ELSE CONCAT('V: ', aec.VersionNum, ' MCN: ', ISNULL(aec.CourseNumber, 'N/A')) END, 
+				                            CASE WHEN ISNULL(aec.SkillLevel, '') = '' THEN '' 
+					                            ELSE CONCAT('SK: ', aec.SkillLevel) 
+				                            END,
+				                            CASE WHEN ISNULL(aec.[Level], '') = '' THEN ''
+					                            ELSE CONCAT(' LEV:', aec.[Level])
+				                            END,
+				                            ' - ', ae.Title, ' - ', aec.Criteria),
+                                        ' -  - ', ' - ') AS Title,
+	                                aec.CriteriaID as CriteriaID 
+                                FROM VeteranACECourse vac 
+                                INNER JOIN VeteranCreditRecommendations vcr ON vac.ID = vcr.VeteranACECourseID
+	                            INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
+	                            INNER JOIN ACEExhibitCriteria aec ON vcr.CriteriaID = aec.CriteriaID
+	                            WHERE vac.ManuallyAdded = 1 AND vac.VeteranId = @VeteranId">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
