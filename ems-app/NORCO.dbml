@@ -1410,59 +1410,6 @@
     <Parameter Name="Timestamp" Type="System.DateTime" DbType="DateTime" />
     <Return Type="System.Int32" />
   </Function>
-  <Function Name="dbo.GetArticulationByID" Method="GetArticulationByID">
-    <Parameter Name="ArticulationID" Parameter="articulationID" Type="System.Int32" DbType="Int" />
-    <ElementType Name="GetArticulationByIDResult">
-      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="ArticulationID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="outline_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="AceID" Type="System.String" DbType="VarChar(30) NOT NULL" CanBeNull="false" />
-      <Column Name="Title" Type="System.String" DbType="VarChar(300) NOT NULL" CanBeNull="false" />
-      <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="Notes" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-      <Column Name="CreatedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="CreatedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="ModifiedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="ModifiedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="ArticulationType" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Recommendation" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
-      <Column Name="ArticulationStatus" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="ArticulationStage" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Rejection" Type="System.String" DbType="VarChar(2000)" CanBeNull="true" />
-      <Column Name="RequestType" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="PublishedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="PublishedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="Justification" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-      <Column Name="Articulate" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ForAssociateOnly" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ForTransfer" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ArticulationOfficerNotes" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-      <Column Name="haveAdditionalCriteria" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Notified" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="LastSubmittedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="LastSubmittedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
-      <Column Name="PendingApproval" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="SourceID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="AmbassadorDataLoad" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="ExhibitID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
-      <Column Name="CriteriaID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Originator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AutoCreated" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="AutomaticApproval" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Active" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
-      <Column Name="Action" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Combined" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Signature" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="CombinedCourse" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="[Order]" Member="Order" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="Occupation" Type="System.String" DbType="Char(10)" CanBeNull="true" />
-      <Column Name="subject" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
-      <Column Name="course_number" Type="System.String" DbType="VarChar(15)" CanBeNull="true" />
-      <Column Name="CIDNumber" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-      <Column Name="Criteria" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
-    </ElementType>
-  </Function>
   <Function Name="dbo.GetUserDataByID" Method="GetUserDataByID">
     <Parameter Name="UserID" Parameter="userID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetUserDataByIDResult">
@@ -1571,5 +1518,60 @@
     <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
     <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.GetArticulationByID" Method="GetArticulationByID">
+    <Parameter Name="ArticulationID" Parameter="articulationID" Type="System.Int32" DbType="Int" />
+    <ElementType Name="GetArticulationByIDResult">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ArticulationID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="outline_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="AceID" Type="System.String" DbType="VarChar(30) NOT NULL" CanBeNull="false" />
+      <Column Name="Title" Type="System.String" DbType="VarChar(300) NOT NULL" CanBeNull="false" />
+      <Column Name="TeamRevd" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="Notes" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="CreatedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="CreatedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="ModifiedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ModifiedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="CollegeID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ArticulationType" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Recommendation" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
+      <Column Name="ArticulationStatus" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ArticulationStage" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Rejection" Type="System.String" DbType="VarChar(2000)" CanBeNull="true" />
+      <Column Name="RequestType" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="PublishedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="PublishedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="Justification" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="Articulate" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ForAssociateOnly" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ForTransfer" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ArticulationOfficerNotes" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="haveAdditionalCriteria" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Notified" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="LastSubmittedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="LastSubmittedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="PendingApproval" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="SourceID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="AmbassadorDataLoad" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ExhibitID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="CriteriaID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Originator" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="AutoCreated" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="AutomaticApproval" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Active" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Action" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Combined" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Signature" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="CombinedCourse" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ArticulationLinkID" Type="System.Guid" DbType="UniqueIdentifier" CanBeNull="true" />
+      <Column Name="[Order]" Member="Order" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Occupation" Type="System.String" DbType="Char(10)" CanBeNull="true" />
+      <Column Name="subject" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="course_number" Type="System.String" DbType="VarChar(15)" CanBeNull="true" />
+      <Column Name="CIDNumber" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="Criteria" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="IsAreaCredit" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+    </ElementType>
   </Function>
 </Database>
