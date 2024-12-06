@@ -2550,6 +2550,7 @@ namespace ems_app.modules.military
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
                                 modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                                // Código en el servidor (C#)
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }

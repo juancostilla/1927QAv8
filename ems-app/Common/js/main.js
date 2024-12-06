@@ -173,7 +173,27 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     exhibitDetailsDiv.style.display = 'block';
                     defaultMessageDiv.style.display = 'none';
 
-                    exhibitDetailsDiv.innerHTML = data; 
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = data;
+
+                    const h2Element = tempDiv.querySelector("#exhibitInfh2");
+                    const hrElement = tempDiv.querySelector("#exhibitInfhr");                    
+
+                    if (h2Element) {
+                        h2Element.style.display = "none";
+                    }
+
+                    if (hrElement) {
+                        hrElement.style.display = "none";
+                    }
+
+                    const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
+                    
+                    if (sourceContent && exhibitDetailsDiv) {
+                        exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
+                    } else {
+                        console.error("El elemento con ID 'OccupationInformationControl' no se encontró.");
+                    }
 
                 })
                 .catch(error => {
@@ -530,10 +550,19 @@ function HeaderFilteringMenu(sender, eventArgs) {
 
  */
 function OnClientShowHandler(sender, args) {
+        console.log("OnClientShowHandler: ", sender, args);    
+        const modalName = sender._name;
+        const navigateUrl = sender._navigateUrl;
+
+        console.log(modalName, navigateUrl);
+
         var viewportWidth = window.innerWidth;
         var viewportHeight = window.innerHeight;
         var desiredWidth = viewportWidth * 0.8;
         var desiredHeight = viewportHeight * 0.8;
+        if (modalName == "modalPopup" && navigateUrl.includes("CreditRecommendations.aspx")) {
+            var desiredWidth = viewportWidth * 0.95;
+        }
         var minWidth = 1100; 
         var minHeight = 720; 
         sender.set_width(Math.max(minWidth, desiredWidth));
