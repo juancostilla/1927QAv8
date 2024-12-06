@@ -27,7 +27,7 @@
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM LookupColleges lc INNER JOIN MAPCohort mc ON lc.College = mc.COLLEGE_NAME WHERE lc.CollegeID not in(63,120) AND lc.CollegeId <> @CollegeID ORDER BY lc.College">
+<asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM LookupColleges lc INNER JOIN MAPCohort mc ON lc.College = mc.COLLEGE_NAME WHERE lc.CollegeID not in (120) AND lc.CollegeId <> @CollegeID ORDER BY lc.College">
     <SelectParameters>
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>

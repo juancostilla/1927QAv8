@@ -1993,19 +1993,7 @@ namespace ems_app.modules.military
 
                     if (dataBoundItem["CourseType"].Text.Contains("Course credit"))
                     {
-                        if (CountCommaSeparatedItems(dataBoundItem["Criteria"].Text) > 1)
-                        {
-                            List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Articulate as Elective",
-                        "Not Applicable (NA)",
-                        "Add/Edit Notes"
-                    };
-                            FilterDropDownListItems(ddlAction, itemsToShow);
-                        }
-                        else
-                        {
-                            List<string> itemsToShow = new List<string> {
+                        List<string> itemsToShow = new List<string> {
                         "ACTION",
                         "View Details",
                         "Articulate as Course",
@@ -2013,10 +2001,8 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
                         };
-                            FilterDropDownListItems(ddlAction, itemsToShow);
-                        }
-
-                    }
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                     }
 
                     if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
                     {
@@ -2253,6 +2239,38 @@ namespace ems_app.modules.military
                             Session["outline_id"] = null;
                             if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
                             {
+                                Session["itemArticulate"] = item;
+                                string CreditType = item["CourseType"].Text.Trim();
+
+                                if (CreditType.Contains("Course credit"))
+                                {
+                                    decimal potencialCreditsInt;
+                                    decimal courseUnitsInt;
+                                    string potencialCredits = item["CriteriaList"].Text;
+                                    string courseUnits = item["Course"].Text;
+
+                                    potencialCredits = potencialCredits.Substring(0, potencialCredits.ToLower().IndexOf("hour") - 1);
+                                    Decimal.TryParse(potencialCredits, out potencialCreditsInt);
+
+                                    courseUnits = courseUnits.Substring(courseUnits.IndexOf("(") + 1, courseUnits.IndexOf(")") - courseUnits.IndexOf("(") - 1);
+                                    Decimal.TryParse(courseUnits, out courseUnitsInt);
+
+                                    decimal remaningCredits = potencialCreditsInt - courseUnitsInt;
+
+                                    if (remaningCredits > 0)
+                                    {
+                                        showArticulationPopup(item);
+                                    }
+                                    else
+                                    {
+                                        var scriptArticulate = "function f(){$find(\"" + modalConfirmArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                                    }
+                                }
+                                else
+                                {
+                                    showArticulationPopup(item);
+                                }
                                 RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
 
                                 Session["SelectedCourse"] = "";
@@ -2315,6 +2333,7 @@ namespace ems_app.modules.military
 
                             break;
                         case "4": // Articulate as elective
+                            radTextBoxNotes.Text = "";
                             hfCriteria.Value = item["Criteria"].Text;
                             hfCriteriaId.Value = item["CriteriaID"].Text;
                             hfExhibitID.Value = item["AceExhibitID"].Text;
@@ -2483,6 +2502,32 @@ namespace ems_app.modules.military
             {
                 Logger.LogException_Popup(ex, "selecting type", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+        }
+
+        protected void btnConfirmArticulate_Click(object sender, EventArgs e)
+        {
+                GridDataItem item = (GridDataItem)Session["itemArticulate"];
+                showArticulationPopup(item);
+        }
+
+        private void showArticulationPopup(GridDataItem item)
+        {
+            RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+
+            Session["SelectedCourse"] = "";
+            Session["SelectedCourseText"] = "";
+            if (rtbCreditRec.Visible)
+            {
+                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+            }
+            Session["SelectedCriteria"] = item["Criteria"].Text;
+            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+            Session["SelectedAceID"] = item["AceID"].Text;
+            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+            var script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
         }
 
         #region Action funtions
@@ -3259,8 +3304,10 @@ namespace ems_app.modules.military
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
                         rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+                        radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                     }
+                    radTextBoxNotes.Text = "";
                     rgMilitaryCredits.DataBind();
                 }
             }
@@ -3269,6 +3316,7 @@ namespace ems_app.modules.military
                 // Handle the case where the numeric part could not be extracted or is not valid
                 rnElegibleCredits.Text = "Invalid credit recommendation format";
                 rnElegibleCredits.Show();
+                radTextBoxNotes.Text = "";
             }
         }
         #endregion
@@ -3342,6 +3390,7 @@ namespace ems_app.modules.military
 
         protected void btnCancelElectiveUnits_Click(object sender, EventArgs e)
         {
+            radTextBoxNotes.Text = "";
             string script = "function f(){ closeRadWindow(); Sys.Application.remove_load(f); }; Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
