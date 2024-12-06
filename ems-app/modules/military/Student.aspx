@@ -31,6 +31,7 @@
             font-size: 13px !important; 
             font-weight: normal !important;
             COLOR: inherit !important;
+            width: 100px;
         }
 
         .btn-link {

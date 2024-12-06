@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" EnableEventValidation="false" EnableViewState="true" ViewStateMode="Enabled" CodeBehind="CreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.CreditRecommendations" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CreditRecommendations.aspx.cs" Inherits="ems_app.modules.popups.CreditRecommendations" %>
 
 <%@ Register Src="~/UserControls/ChangeAmbassadorRole.ascx" TagPrefix="uc1" TagName="ChangeAmbassadorRole" %>
 <%@ Register Src="~/UserControls/ConfirmCreateArticulation.ascx" TagPrefix="uc1" TagName="ConfirmCreateArticulation" %>
@@ -101,7 +101,12 @@
         #rgCreditRecommendations_ctl00__0 .myClass {
             font-size: 16px !important;
         }        
-
+        .scrollable-div {
+            height: 750px;
+            overflow: auto;
+            display: none;
+            border: 1px solid #ccc;
+        }
 
     </style>
     <script type="text/javascript">
@@ -370,13 +375,13 @@
                             </div>
                         </div>
                         <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server" CssClass="hidden-label"></telerik:RadLabel>
-                        <div class="text-center p-2" style="background: #F1F1F1; color: #455A64; font-size: 18px; border: 1px solid #CFD8DC;">
+                        <div class="text-center p-2" style="background: #F1F1F1; color: #455A64; font-size: 18px; border: 1px solid #CFD8DC; z-index: 9999;">
                             Exhibit Information
                         </div>
                         <div class="text-center mt-2" id="defaultMessage">
                             Click an exhibit title to view this information
                         </div>                        
-                        <div class="text-center mt-2" id="exhibitDetails" style="display: none">
+                        <div class="text-center scrollable-div" id="exhibitDetails">
                             show info exhibit
                         </div>
                     </div>
