@@ -12,6 +12,8 @@ using System.Data;
 using System.Web.UI.HtmlControls;
 using GridColumn = Telerik.Web.UI.GridColumn;
 using ems_app.Common.infrastructure;
+using System.Collections;
+using Newtonsoft.Json;
 
 namespace ems_app.modules.military
 {
@@ -188,8 +190,8 @@ namespace ems_app.modules.military
                 }
 
                 rgStudents.Rebind();
-
             }
+
             if (e.CommandName == "Delete")
             {
                 var itemDetail = (GridDataItem)e.Item;
@@ -1153,6 +1155,11 @@ namespace ems_app.modules.military
                 {
                     ddlLM.SelectedValue = hfLearningMode.Value;
                 }
+                DropDownList ddlCY = filteringItem.FindControl("RadComboBoxCatalogYear") as DropDownList;
+                if (ddlCY != null)
+                {
+                    ddlCY.SelectedValue = hfCatalogYear.Value;
+                }
             }
             if (e.Item is GridDataItem)
             {
@@ -1311,6 +1318,7 @@ namespace ems_app.modules.military
             }
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
+            hfCatalogYear.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
             rgStudents.Rebind();
             rgCreditRecs.SelectedIndexes.Clear();
@@ -1576,6 +1584,21 @@ namespace ems_app.modules.military
             rgStudents.Rebind();
         }
 
+        protected void ddlCatalogYear_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RadComboBox ddl = (RadComboBox)sender;
+            string selectedValue = ddl.SelectedValue;
+
+            if (selectedValue == "All") // If "All" is selected
+            {
+                hfCatalogYear.Value = string.Empty;
+            }
+            else
+            {
+                hfCatalogYear.Value = selectedValue;
+            }
+            rgStudents.Rebind();
+        }
         protected void rsChange_CheckedChanged(object sender, EventArgs e)
         {
             RadSwitch changedSwitch = (RadSwitch)sender;
@@ -2133,6 +2156,7 @@ namespace ems_app.modules.military
                 new SqlParameter("_CreditRecommendation", GetVarcharParameterValue(Session["SelectedCreditRecommendation"]?.ToString())),
                 new SqlParameter("_CPLType", GetVarcharParameterValue(hfCPLType.Value)),
                 new SqlParameter("_LearningMode", GetVarcharParameterValue(hfLearningMode.Value)),
+                new SqlParameter("_CatalogYear", GetVarcharParameterValue(hfCatalogYear.Value)),
                 new SqlParameter("_Uploaded", GetBitParameterValue(_Uploaded.Value)),
                 new SqlParameter("_EdPlan", GetBitParameterValue(_EdPlan.Value)),
                 new SqlParameter("_Analysis", GetBitParameterValue(_Analysis.Value)),
@@ -2206,6 +2230,18 @@ namespace ems_app.modules.military
                 columnPrefix = "k";
             }
             return columnPrefix;
+        }
+
+        protected void rgStudents_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
+        {
+            var batchEditingCommands = (List<GridBatchEditingCommand>)e.Commands;
+
+            // Update CatalogYear value
+            foreach (GridBatchEditingCommand batchCommand in batchEditingCommands)
+            {
+                Hashtable editCommandValues = batchCommand.NewValues;
+                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "9", editCommandValues["ID"].ToString(), editCommandValues["id"].ToString());
+            }
         }
     }
 }
