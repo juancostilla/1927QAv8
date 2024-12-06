@@ -18,6 +18,9 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Windows.Controls.Primitives;
 using System.Diagnostics;
 using System.Xml;
+using System.Text;
+using System.Security.Cryptography;
+using ems_app.modules.messages;
 
 namespace ems_app.modules.military
 {
@@ -3338,27 +3341,38 @@ namespace ems_app.modules.military
                         note = radTextBoxNotes.Text;
                     }
 
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, Convert.ToInt32(hfCriteriaId.Value));
-
-                    if (result == -1)
+                    // #1454 - ace data updates - do not allow articulation as elective if the criteria id is missing; the criteria id is required to display the articulation.
+                    _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
+                    if (criteriaId == 0)
                     {
-                        rnElegibleCredits.Text = "Eligible credits already exist";
+                        var userMessage = "The credit recommendation cannot be set to elective credit because it is missing the criteria ID. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(null, userMessage, $"VeteranID: {hfVeteranID.Value}, ExhibitID: {hfExhibitID.Value}, outline_id: {outline_id}, CreditRecommendation: {creditRecommendation}, unit_id: {unit_id}, note: {note}", 1, _MenuID, (int)Session["UserID"]);
+                        rnElegibleCredits.Text = userMessage;
                         rnElegibleCredits.Show();
                     }
                     else
                     {
-                        var course_description = "";
-                        var course_data = norco_db.GetCourseInformation(outline_id);
-                        foreach (var course in course_data)
+                        var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                        if (result == -1)
                         {
-                            course_description = $"{course.subject}-{course.course_number} {course.course_title}";
+                            rnElegibleCredits.Text = "Eligible credits already exist";
+                            rnElegibleCredits.Show();
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
-                        radTextBoxNotes.Text = "";
-                        rnElegibleCredits.Show();
+                        else
+                        {
+                            var course_description = "";
+                            var course_data = norco_db.GetCourseInformation(outline_id);
+                            foreach (var course in course_data)
+                            {
+                                course_description = $"{course.subject}-{course.course_number} {course.course_title}";
+                            }
+                            rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+                            radTextBoxNotes.Text = "";
+                            rnElegibleCredits.Show();
+                            rgMilitaryCredits.DataBind();
+                        }
                     }
                     radTextBoxNotes.Text = "";
-                    rgMilitaryCredits.DataBind();
                 }
             }
             else
