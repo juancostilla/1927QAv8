@@ -191,7 +191,7 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     if (sourceContent && exhibitDetailsDiv) {
                         exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
                     } else {
-                        exhibitDetailsDiv.innerHTML = "<p>El elemento con ID 'OccupationInformationControl' no se encontró.</p>";
+                        exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
                     }
 
                 })
