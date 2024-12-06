@@ -176,6 +176,7 @@
                     <table class="table">
                         <thead class="thead-light">
                             <tr>
+                                <th scope="col">Catalog Year</th>
                                 <th scope="col">Transfer Destination</th>
                                 <th scope="col">Uploaded Documents</th>
                                 <th scope="col">Notes Concerning Student Plan</th>
@@ -183,6 +184,9 @@
                         </thead>
                         <tbody>
                             <tr>
+                                <td>
+                                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Text=""></telerik:RadLabel>
+                                </td>
                                 <td>
                                     <telerik:RadLabel ID="rlTransferDestination" runat="server" Text=""></telerik:RadLabel>
                                 </td>
