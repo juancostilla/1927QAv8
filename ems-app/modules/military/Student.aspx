@@ -800,8 +800,17 @@
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
                 </div>
-                <div class="col-3">
+
+                <%--Catalog Year--%>
+                <div class="col-1 d-flex justify-content-end align-items-center">
+                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Font-Bold="true" Text="Catalog Year:"></telerik:RadLabel>
                 </div>
+                <div class="col-2">
+                    <asp:SqlDataSource ID="sqlCatalogYear" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupCatalogYear]"></asp:SqlDataSource>
+                    <telerik:RadDropDownList ID="ddlCatalogYear" DataSourceID="sqlCatalogYear" DataTextField="CatalogYear" DataValueField="ID" runat="server" Width="100%" DefaultMessage="Select Year" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true"> 
+                    </telerik:RadDropDownList>
+                </div>
+
                 <div class="col-1 d-flex justify-content-end align-items-center">
                     <telerik:RadLabel ID="rlBranch" runat="server" Font-Bold="true" Text="Branch:"></telerik:RadLabel>
                 </div>
