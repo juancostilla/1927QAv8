@@ -160,7 +160,6 @@ function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStar
 }
 
 function showExhibitInfo(id, valCriteria, noshow) {
-    console.log("entra en la funcion", id, valCriteria, noshow);
     if (noshow && valCriteria != "") {
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
@@ -192,13 +191,12 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     if (sourceContent && exhibitDetailsDiv) {
                         exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
                     } else {
-                        console.error("El elemento con ID 'OccupationInformationControl' no se encontró.");
+                        exhibitDetailsDiv.innerHTML = "<p>El elemento con ID 'OccupationInformationControl' no se encontró.</p>";
                     }
 
                 })
                 .catch(error => {
                     exhibitDetailsDiv.innerHTML = "<p>Error show Exhibit Details</p>";
-                    console.error("Error:", error);
                 });
         }
         return;
@@ -550,11 +548,8 @@ function HeaderFilteringMenu(sender, eventArgs) {
 
  */
 function OnClientShowHandler(sender, args) {
-        console.log("OnClientShowHandler: ", sender, args);    
         const modalName = sender._name;
         const navigateUrl = sender._navigateUrl;
-
-        console.log(modalName, navigateUrl);
 
         var viewportWidth = window.innerWidth;
         var viewportHeight = window.innerHeight;
