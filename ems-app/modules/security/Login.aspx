@@ -229,9 +229,9 @@
                             <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
-                                    <p>The MAP Initiative is made possible by:<br />
+                                    <p>MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
                                         California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
-                                        <a href="https://a58.asmdc.org/" target="_blank">Assemblymember Sabrina Cervantes</a>, District 58, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
+                                        <a href="https://sd31.senate.ca.gov/" target="_blank">and funding sponsored by Senator Sabrina Cervantes</a>, District 31, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
                                         U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
                                         Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
                                         Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
