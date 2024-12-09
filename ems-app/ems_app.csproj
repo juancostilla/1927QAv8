@@ -399,6 +399,7 @@
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
+    <Content Include="modules\popups\RequestAccount.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
@@ -4944,6 +4945,13 @@
     <Compile Include="modules\popups\Quiz.aspx.designer.cs">
       <DependentUpon>Quiz.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\RequestAccount.aspx.designer.cs">
+      <DependentUpon>RequestAccount.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\Requirements.aspx.cs">
       <DependentUpon>Requirements.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6925,7 +6933,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

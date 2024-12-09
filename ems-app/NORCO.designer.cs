@@ -1188,18 +1188,18 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
-		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
 		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
 		{
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulationID);
 			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
+		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
+		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeAffiliationId", DbType="Int")] System.Nullable<int> collegeAffiliationId)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
+			return ((int)(result.ReturnValue));
 		}
 	}
 	

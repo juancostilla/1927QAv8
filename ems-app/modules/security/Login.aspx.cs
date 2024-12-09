@@ -6,6 +6,7 @@ using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Configuration;
 using static ems_app.Controllers.User;
+using Telerik.Web.UI;
 
 namespace ems_app.modules.users
 {
@@ -37,7 +38,6 @@ namespace ems_app.modules.users
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
                 }
                 divForgotPassword.Visible = false;
-                divNewUser.Visible = false;
             }
         }
 
@@ -152,70 +152,14 @@ namespace ems_app.modules.users
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
             divForgotPassword.Visible = true;
-            divNewUser.Visible = false;
             rtbUsername.Text = "";
             rtbUsername.Focus();
         }
 
         protected void btnNewUser_Click(object sender, EventArgs e)
         {
-            divNewUser.Visible = true;
-            divForgotPassword.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnCancelUser_Click(object sender, EventArgs e)
-        {
-            divNewUser.Visible = false;
-            lblUserMessage.Text = "";
-        }
-
-        protected void btnRequestUser_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                int exist = Convert.ToInt32(norco_db.CheckUserRequestByEmail(rtbEmail.Text));
-                lblUserMessage.Style.Add("color", "#ff0000");
-                if (exist == 1)
-                {
-                    lblUserMessage.Text = "Email already registered";
-                }
-                else
-                {
-                    norco_db.AddUserRequest("", GlobalUtil.Encrypt(rtPassword.Text), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(ddlCollege.SelectedValue), false, "", Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                    lblUserMessage.Style.Add("color", "#00ff00");
-                    lblUserMessage.Text = "User request success";
-                    try
-                    {
-                        var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
-                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
-                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
-                        var _isBodyHtml = true;
-                        //var adminUsers = norco_db.GetAdminUsers(Convert.ToInt32(ddlCollege.SelectedValue));
-                        //foreach (GetAdminUsersResult item in adminUsers)
-                        //{
-                        //    GlobalUtil.SendEmail(_subject, _body, _from, item.Email, _cc, _isBodyHtml);
-                        //}
-                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
-                    }
-                    catch (Exception ex)
-                    {
-                        lblUserMessage.Text = ex.ToString();
-                    }
-                    rtFirstName.Text = "";
-                    rtLastName.Text = "";
-                    rtPassword.Text = "";
-                    rtConfirmPassword.Text = "";
-                    rtbEmail.Text = "";
-                    ddlCollege.SelectedValue = "";
-                }
-                lblUserMessage.Visible = true;
-            }
-            catch (Exception ex)
-            {
-                lblUserMessage.Text = ex.ToString();
-            }
+            var url = ResolveUrl("~/modules/popups/RequestAccount.aspx");
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 700, 750));
         }
 
         private void CompleteLogin(UserData userData)
@@ -248,14 +192,14 @@ namespace ems_app.modules.users
             if (cookie != null)
             {
                 var token = cookie.Value;
-                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token,
                     TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
-                
+
                 if (tokenValidated)
                 {
                     return true;
                 }
-                
+
             }
             return false;
         }
