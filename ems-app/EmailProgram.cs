@@ -109,21 +109,6 @@ namespace ems_app
                                     //    msg.Attachments.Add(attachment);
                                     //}
 
-                                    var (fileBytes, fileName) = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                    
-                                    if (fileBytes != null)
-                                    {
-                                        string fileExtension = Path.GetExtension(fileName);
-                                        string mimeType = MimeMapping.GetMimeMapping(fileName);
-                                        MemoryStream ms = new MemoryStream(fileBytes);
-
-                                        if (fileBytes != null)
-                                        {
-                                            Attachment attachment = new Attachment(ms, fileName, mimeType);
-                                            msg.Attachments.Add(attachment);
-                                        }
-                                        ms.Close();
-                                    }
 
                                     try
                                     {
