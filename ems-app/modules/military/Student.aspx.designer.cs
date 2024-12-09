@@ -1635,33 +1635,6 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfEmail;
 
         /// <summary>
-        /// rlCatalogYear control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel rlCatalogYear;
-
-        /// <summary>
-        /// sqlCatalogYear control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlCatalogYear;
-
-        /// <summary>
-        /// ddlCatalogYear control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadDropDownList ddlCatalogYear;
-
-        /// <summary>
         /// rlBranch control.
         /// </summary>
         /// <remarks>
