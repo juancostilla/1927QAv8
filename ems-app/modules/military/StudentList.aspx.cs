@@ -12,6 +12,7 @@ using System.Data;
 using System.Web.UI.HtmlControls;
 using GridColumn = Telerik.Web.UI.GridColumn;
 using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace ems_app.modules.military
 {
@@ -196,6 +197,15 @@ namespace ems_app.modules.military
                 var veteranId = itemDetail["id"].Text;
                 sqlVeteran.DeleteParameters["id"].DefaultValue = veteranId;
                 sqlVeteran.Delete();
+
+                Logger.LogException(null,
+                "Student Deleted",
+                          "Veteran ID= " + veteranId,
+                          6,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
+
             }
 
             if (e.CommandName == "Filter")

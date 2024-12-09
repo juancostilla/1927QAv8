@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualBasic.FileIO;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using ems_app.Common.infrastructure;
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +14,7 @@ namespace ems_app.UserControls
 {
     public partial class UploadStudents : System.Web.UI.UserControl
     {
-
+        static int _MenuID = 64;
         protected void Page_Load(object sender, EventArgs e)
         {
             pnlError.Visible = false;
@@ -261,6 +263,14 @@ namespace ems_app.UserControls
 
 
                                         }
+
+                                        Logger.LogException(null,
+                                        "Batch Student Added",
+                                        "VeteranID= " + veteran_id.ToString().Trim() + ", Full Name= " + first_name.Trim() + " " + last_name.Trim(),
+                                        6,
+                                        _MenuID,
+                                        Int32.Parse(Session["UserID"].ToString()),
+                                        null);
                                     }
                                     else
                                     {
@@ -295,7 +305,13 @@ namespace ems_app.UserControls
                                             exhibit_not_found++;
                                         }
 
-
+                                      Logger.LogException(null,
+                                      "Batch Student Updated",
+                                      "VeteranID= " + veteran_id.ToString().Trim() + ", Full Name= " + first_name.Trim() + " " + last_name.Trim(),
+                                      6,
+                                      _MenuID,
+                                      Int32.Parse(Session["UserID"].ToString()),
+                                      null);
 
 
 

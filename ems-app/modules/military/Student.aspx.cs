@@ -674,11 +674,32 @@ namespace ems_app.modules.military
                     if (updated)
                     {
                         Update();
+
+
+                        Logger.LogException(null,
+                          "Student Updated",
+                          "VeteranID= " + hfVeteranID.Value,
+                          6,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
+
                     }
                     else
                     {
                         Save();
                         SaveNotification("Student updated successfully<br><br>", false, true,false);
+
+
+                        Logger.LogException(null,
+                           "Manually add Student",
+                           "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
+                           6,
+                           _MenuID,
+                           Int32.Parse(Session["UserID"].ToString()),
+                           null);
+
+
                     }
                     hfHasChanges.Value = "0";
                 }
