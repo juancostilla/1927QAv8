@@ -11,7 +11,7 @@ namespace ems_app.modules.users
 {
 
 
-    public partial class MSAuthenticator
+    public partial class SetupTwoFactor
     {
 
         /// <summary>
@@ -60,57 +60,21 @@ namespace ems_app.modules.users
         protected global::Telerik.Web.UI.RadAjaxPanel RadAjaxPanel1;
 
         /// <summary>
-        /// lblAccountName control.
+        /// rbTwoFactorAuthenticationMethodEmail control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblAccountName;
+        protected global::Telerik.Web.UI.RadButton rbTwoFactorAuthenticationMethodEmail;
 
         /// <summary>
-        /// lblManualSetupCode control.
+        /// rbTwoFactorAuthenticationMethodApp control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblManualSetupCode;
-
-        /// <summary>
-        /// imgQrCode control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Image imgQrCode;
-
-        /// <summary>
-        /// txtTotp control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtTotp;
-
-        /// <summary>
-        /// btnLogin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnLogin;
-
-        /// <summary>
-        /// lblResult control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblResult;
+        protected global::Telerik.Web.UI.RadButton rbTwoFactorAuthenticationMethodApp;
     }
 }
