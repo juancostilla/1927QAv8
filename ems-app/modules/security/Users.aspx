@@ -92,11 +92,12 @@
             <asp:Parameter Name="HideImplementation" Type="Boolean" DefaultValue="false" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlAdditionalRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) AND r.IsAdditionalRole = 1 ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlAdditionalRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) AND (r.IsAdditionalRole = 1 OR (r.IsAdditionalRole = 0 AND (R.RoleID NOT IN (SELECT RoleID FROM TBLUSERS WHERE UserID = @UserID) AND R.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = @UserID)))) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:Parameter Name="HideImplementation" Type="Boolean" DefaultValue="false" />
+            <asp:ControlParameter Name="UserID" ControlID="hfUserID" PropertyName="Value" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from tblSubjects where college_id = @CollegeID order by subject">
@@ -308,18 +309,8 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" AutoPostBack="true" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
-                                        </div>
-                                        <div id="divTwoFactorAuthentication" runat="server">
-                                            <div class="col-sm-12">
-                                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
-                                                    <Items>
-                                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
-                                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
-                                                    </Items>
-                                                </telerik:RadRadioButtonList>
-                                            </div>
+                                        <div class="col-sm-6">
+                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
                                         </div>
                                     </div>
                                     <div class="row">

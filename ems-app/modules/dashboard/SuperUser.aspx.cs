@@ -72,6 +72,7 @@ namespace ems_app.modules.dashboard
                 Session["rcCollegeID"] = (int)item.GetDataKeyValue("CollegeID");
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
+                Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else

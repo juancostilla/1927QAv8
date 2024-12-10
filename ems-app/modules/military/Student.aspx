@@ -265,9 +265,12 @@
                                                  FROM dbo.AceExhibit AE 
                                                 INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
                                                 INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND AE.CollegeId not in(120)
+                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND C.TestCollege = 0 AND AE.CollegeId not in(63)))
                                                 ORDER BY AE.AceID" 
                                 SelectCommandType="Text">
+                                <SelectParameters>
+                                    <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
+                                </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
                         <div class="col-2">
