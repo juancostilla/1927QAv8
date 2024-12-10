@@ -40,13 +40,40 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadScriptManager RadScriptManager1;
 
     /// <summary>
-    /// rlPresubmissionValidation control.
+    /// rlAttentionHeader control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlPresubmissionValidation;
+    protected global::Telerik.Web.UI.RadLabel rlAttentionHeader;
+
+    /// <summary>
+    /// rlAttentionText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAttentionText;
+
+    /// <summary>
+    /// rgFacultyUsers control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadGrid rgFacultyUsers;
+
+    /// <summary>
+    /// sdsGetCollegeFacultyUsers control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sdsGetCollegeFacultyUsers;
 
     /// <summary>
     /// rbAddFacultyUser control.
