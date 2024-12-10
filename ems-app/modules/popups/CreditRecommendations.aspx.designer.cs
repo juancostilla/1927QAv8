@@ -186,6 +186,15 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.WebControls.HiddenField hfCourseType;
 
         /// <summary>
+        /// btnOpenRadWindow control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnOpenRadWindow;
+
+        /// <summary>
         /// pnlCriteriaPackage control.
         /// </summary>
         /// <remarks>
@@ -481,6 +490,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::ems_app.UserControls.ConfirmCreateArticulation ucConfirmCreateArticulation;
+
+        /// <summary>
+        /// rwArticulationPresubmission control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwArticulationPresubmission;
 
         /// <summary>
         /// RadWindowManager2 control.

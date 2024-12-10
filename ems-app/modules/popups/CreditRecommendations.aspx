@@ -134,7 +134,7 @@
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
-
+                <telerik:RadButton ID="btnOpenRadWindow" runat="server" Text="Open Articulation Presubmission" AutoPostBack="false" OnClientClicked="openArticulationPresubmissionRadWindow"></telerik:RadButton>
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
                         <div class="col-12">
@@ -382,6 +382,7 @@
                             <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                         </ContentTemplate>
                     </telerik:RadWindow>
+                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" NavigateUrl="ArticulationPresubmission.aspx" Modal="true" Width="800px" Height="600px" Behaviors="Close, Move, Resize" OnClientClose="closeArticulationPresubmissionRadwindow" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
@@ -397,7 +398,13 @@
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script>
-
+        function openArticulationPresubmissionRadWindow() {
+            var oWnd = $find("<%= rwArticulationPresubmission.ClientID %>");
+            oWnd.show();
+        }
+        function closeArticulationPresubmissionRadwindow() {
+            location.reload();
+        }
 
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "ChildGridCriteria" || args.get_tableView().get_name() == "Master") {

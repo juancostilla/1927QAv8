@@ -34,11 +34,9 @@
         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers">
             <MasterTableView>
                 <Columns>
-                    <telerik:GridBoundColumn DataField="FirstName" HeaderText="First Name" UniqueName="FirstName" />
-                    <telerik:GridBoundColumn DataField="LastName" HeaderText="Last Name" UniqueName="LastName" />
+                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
                     <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                    <telerik:GridBoundColumn DataField="RoleName" HeaderText="Role" UniqueName="RoleName" />
-                    <telerik:GridBoundColumn DataField="CollegeID" HeaderText="College ID" UniqueName="CollegeID" />
+                    <telerik:GridBoundColumn DataField="Subject" HeaderText="Subject" UniqueName="Subject" />
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>
@@ -48,6 +46,7 @@
             SelectCommandType="StoredProcedure">
             <SelectParameters>
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourse" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
         <div class="button-stack">
