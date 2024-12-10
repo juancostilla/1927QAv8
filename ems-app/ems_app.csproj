@@ -393,6 +393,7 @@
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
+    <Content Include="modules\popups\ArticulationPresubmission.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
@@ -4720,6 +4721,13 @@
     <Compile Include="modules\popups\ArticulationDocuments.aspx.designer.cs">
       <DependentUpon>ArticulationDocuments.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\ArticulationPresubmission.aspx.cs">
+      <DependentUpon>ArticulationPresubmission.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ArticulationPresubmission.aspx.designer.cs">
+      <DependentUpon>ArticulationPresubmission.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\AssignOccupationArticulation.aspx.cs">
       <DependentUpon>AssignOccupationArticulation.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6933,7 +6941,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

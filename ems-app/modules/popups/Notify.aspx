@@ -50,6 +50,7 @@
                     <div class="row">
                         <div class="col-sm-3">
                             <h3 id="headerAction" runat="server"></h3>
+                            <telerik:RadButton ID="btnOpenRadWindow" runat="server" Text="Open Articulation Presubmission" AutoPostBack="false" OnClientClicked="openArticulationPresubmissionRadWindow"></telerik:RadButton>
                             <h3 class="bold">The following recipients will be notified : </h3>  
                             <div style="display:none !important">
                                 <asp:Panel ID="pnlRecipients" runat="server">
@@ -199,11 +200,14 @@
                                     </telerik:GridBoundColumn>
                                 </Columns>
                             </MasterTableView>
-                        </telerik:RadGrid>
+                        </telerik:RadGrid> 
                     </div>
                </div>
             </div>
-            <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+            <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmNotify" runat="server">
+                <Windows>
+                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" NavigateUrl="ArticulationPresubmission.aspx" Modal="true" Width="800px" Height="600px" Behaviors="Close, Move, Resize" OnClientClose="closeArticulationPresubmissionRadwindow" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
+                </Windows>
             </telerik:RadWindowManager>            
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -238,6 +242,13 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <!-- Place this before your closing </body> tag, assuming jQuery is loaded earlier in the page -->
     <script>
+        function openArticulationPresubmissionRadWindow() {
+            var oWnd = $find("<%= rwArticulationPresubmission.ClientID %>");
+            oWnd.show();
+        }
+        function closeArticulationPresubmissionRadwindow() {
+            location.reload();
+        }
         window.addEventListener('load',
             function () {
                 GetRadWindow().center();

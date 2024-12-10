@@ -141,6 +141,15 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl headerAction;
 
         /// <summary>
+        /// btnOpenRadWindow control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnOpenRadWindow;
+
+        /// <summary>
         /// pnlRecipients control.
         /// </summary>
         /// <remarks>
@@ -402,13 +411,22 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadGrid rgArticulations;
 
         /// <summary>
-        /// RadWindowManager1 control.
+        /// rwmNotify control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager1;
+        protected global::Telerik.Web.UI.RadWindowManager rwmNotify;
+
+        /// <summary>
+        /// rwArticulationPresubmission control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwArticulationPresubmission;
 
         /// <summary>
         /// RadAjaxLoadingPanel1 control.
