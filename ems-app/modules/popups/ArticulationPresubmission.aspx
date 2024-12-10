@@ -26,7 +26,7 @@
         </Scripts>
     </telerik:RadScriptManager>
     <div>
-        <div class="attention-box">
+        <div id="attentionBox" runat="server" class="attention-box">
             <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
             <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
