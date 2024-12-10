@@ -883,7 +883,7 @@
 
                 <%--Catalog Year--%>
                 <div class="col-1 d-flex justify-content-end align-items-center">
-                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Font-Bold="true" Text="Catalog Year:"></telerik:RadLabel>
+                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Font-Bold="true" Text="CPL Plan Year:"></telerik:RadLabel>
                 </div>
                 <div class="col-2">
                     <asp:SqlDataSource ID="sqlCatalogYear" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupCatalogYear]"></asp:SqlDataSource>
