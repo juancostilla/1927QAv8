@@ -39,6 +39,7 @@
             font-size: 13px !important; 
             font-weight: normal !important;
             COLOR: inherit !important;
+            width: 100px;
         }
 
         .btn-link {
@@ -208,7 +209,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="1250px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler" OnClientShow="OnClientShowHandler" CenterIfModal="true" KeepInScreenBounds="true">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalPopup" runat="server" Title="Search Articulations" Width="500px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=8" OnClientClose="OnClientCloseHandler" OnClientShow="OnClientShowHandler" CenterIfModal="true" KeepInScreenBounds="true">
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExclude" runat="server" Title="Exclude Articulated Courses" Width="1000px" Height="620px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ExcludeArticulationCourses.aspx" OnClientClose="OnClientCloseExclude" >
             </telerik:RadWindow>
