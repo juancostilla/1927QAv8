@@ -20,24 +20,9 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             // handles logic for updating the subject name for the no faculty user for subject alert
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
-            CheckFacultyUsers();
+            // handles logic to make the alert visible and hide the grid if there are no faculty users for the selected course's subject
+            CheckFacultyUsersForSubject();
             CheckGridItems();
-        }
-    }
-
-    // handles logic to toggle the facultly user alert
-    private void CheckFacultyUsers()
-    {
-        rgFacultyUsers.DataBind();
-        if (rgFacultyUsers.Items.Count > 0)
-        {
-            rgFacultyUsers.Visible = true;
-            attentionBox.Visible = false;
-        }
-        else
-        {
-            rgFacultyUsers.Visible = false;
-            attentionBox.Visible = true;
         }
     }
 
@@ -67,6 +52,21 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     // Handle exception
                 }
             }
+        }
+    }
+
+    private void CheckFacultyUsersForSubject()
+    {
+        rgFacultyUsers.DataBind();
+        if (rgFacultyUsers.Items.Count > 0)
+        {
+            rgFacultyUsers.Visible = true;
+            attentionBox.Visible = false;
+        }
+        else
+        {
+            rgFacultyUsers.Visible = false;
+            attentionBox.Visible = true;
         }
     }
 
