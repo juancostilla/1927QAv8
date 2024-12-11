@@ -17,7 +17,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            GetSubjectName(Convert.ToInt32(Session["SelectedCourse"]));
+            GetSubjectName(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             CheckFacultyUsers();
         }
     }

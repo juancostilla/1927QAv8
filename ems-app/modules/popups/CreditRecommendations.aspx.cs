@@ -21,6 +21,10 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                if (Session["SelectedCourse"].ToString() != "")
+                {
+                    Session["SelectedCourseAsOutlineID"] = Session["SelectedCourse"].ToString();
+                }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
@@ -476,7 +480,7 @@ namespace ems_app.modules.popups
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
-
+            Session["SelectedCourseAsOutlineID"] = rcbCourses.SelectedValue;
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

@@ -46,7 +46,7 @@
             SelectCommandType="StoredProcedure">
             <SelectParameters>
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourse" Type="Int32" />
+                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
         <div class="button-stack">
