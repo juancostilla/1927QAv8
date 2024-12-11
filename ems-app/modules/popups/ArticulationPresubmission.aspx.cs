@@ -18,7 +18,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            GetSubjectName(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
+            // handles logic for updating the subject name for the no faculty user for subject alert
+            UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             CheckFacultyUsers();
             CheckGridItems();
         }
@@ -40,8 +41,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    // handles logic for getting the subject name for the faculty user alert
-    private void GetSubjectName(int selectedCourseId)
+    private void UpdateNoFacultyUsersForSubjectLabel(int selectedCourseId)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
