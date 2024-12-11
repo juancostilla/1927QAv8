@@ -28,12 +28,12 @@
         }
     </style>
     <script type="text/javascript">
-        function closeRadWindow() {
-            var oWindow = GetRadWindow();
+        function closeArticulationPresubmissionWindow() {
+            var oWindow = GetArticulationPresubmissionRadWindow();
             oWindow.close();
         }
 
-        function GetRadWindow() {
+        function GetArticulationPresubmissionRadWindow() {
             var oWindow = null;
             if (window.radWindow) oWindow = window.radWindow;
             else if (window.frameElement.radWindow) oWindow = window.frameElement.radWindow;
@@ -79,7 +79,7 @@
         <div class="button-stack">
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
-            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeRadWindow"></telerik:RadButton>
+            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow"></telerik:RadButton>
         </div>
     </div>
     <script type="text/javascript">
