@@ -18,6 +18,19 @@
             gap: 10px; /* Space between buttons */
         }
     </style>
+    <script type="text/javascript">
+        function closeRadWindow() {
+            var oWindow = GetRadWindow();
+            oWindow.close();
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow) oWindow = window.radWindow;
+            else if (window.frameElement.radWindow) oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+    </script>
 </head>
 <body>
     <form id="form1" runat="server">
@@ -67,7 +80,7 @@
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" ValidationGroup="AssignUserGroup"></telerik:RadButton>
             <asp:CustomValidator ID="cvFacultyUserSelection" runat="server" ControlToValidate="rddlFacultyUsersWithNonspecifiedSubject" ErrorMessage="Please select a faculty user to proceed." OnServerValidate="cvFacultyUserSelection_ServerValidate" Display="Dynamic" ValidationGroup="AssignUserGroup"></asp:CustomValidator>
-            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit"></telerik:RadButton>
+            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeRadWindow"></telerik:RadButton>
         </div>
     </div>
     </form>

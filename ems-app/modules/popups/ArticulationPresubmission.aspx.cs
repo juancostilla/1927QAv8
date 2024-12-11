@@ -20,6 +20,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             GetSubjectName(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             CheckFacultyUsers();
+            CheckGridItems();
         }
     }
 
@@ -113,6 +114,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     Debug.WriteLine("Error executing stored procedure: " + ex.Message);
                 }
             }
+        }
+    }
+
+    private void CheckGridItems()
+    {
+        if (rgFacultyUsers.Items.Count == 0)
+        {
+            rbSubmit.Enabled = false;
+        }
+        else
+        {
+            rbSubmit.Enabled = true;
         }
     }
 }
