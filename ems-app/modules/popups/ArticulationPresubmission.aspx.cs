@@ -22,6 +22,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             // handles logic to make the alert visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
+            // handles disabling/enabling the Assign Existing User button based on if there are faculty users for that dont have the subject
+            ToggleAssignExistingUserButtonBasedOnFacultyUsersForNonsubject();
             // handles disabling/enabling the submit button based on if there are faculty users for the subject or not
             ToggleSubmitButtonBasedOnFacultyUsersForSubject();
         }
@@ -68,6 +70,41 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             rgFacultyUsers.Visible = false;
             attentionBox.Visible = true;
+        }
+    }
+
+    private void ToggleAssignExistingUserButtonBasedOnFacultyUsersForNonsubject()
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("GetFacultyUsersWithNonspecifiedSubject", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+                command.Parameters.AddWithValue("@OutlineID", Session["SelectedCourseAsOutlineID"]);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.HasRows)
+                        {
+                            rbAssignExistingUser.Enabled = true;
+                        }
+                        else
+                        {
+                            rbAssignExistingUser.Enabled = false;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine("Error executing stored procedure: " + ex.Message);
+                }
+            }
         }
     }
 
