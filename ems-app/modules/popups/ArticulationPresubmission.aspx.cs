@@ -10,6 +10,7 @@ using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
+using System.Diagnostics;
 
 public partial class ArticulationPresubmission : System.Web.UI.Page 
 {
@@ -63,6 +64,53 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 catch (Exception ex)
                 {
                     // Handle exception
+                }
+            }
+        }
+    }
+
+    protected void cvFacultyUserSelection_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        args.IsValid = !string.IsNullOrEmpty(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue);
+    }
+
+    protected void rbAssignExistingUser_Click(object sender, EventArgs e)
+    {
+        if (Page.IsValid)
+        {
+            if (int.TryParse(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue, out int selectedUserId))
+            {
+                int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
+                UpdateFacultyUserWithSpecifiedSubject(selectedUserId, outlineId);
+                Response.Redirect(Request.RawUrl);
+            }
+            else
+            {
+                Debug.WriteLine("Failed to convert selected user ID to an integer.");
+            }
+        }
+    }
+
+    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int outlineId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("UpdateFacultyUserWithSpecifiedSubject", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@UserID", userId);
+                command.Parameters.AddWithValue("@OutlineID", outlineId);
+
+                try
+                {
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Error executing stored procedure: " + ex.Message);
                 }
             }
         }
