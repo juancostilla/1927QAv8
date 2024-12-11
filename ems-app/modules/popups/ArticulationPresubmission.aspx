@@ -17,6 +17,15 @@
             flex-direction: column;
             gap: 10px; /* Space between buttons */
         }
+        .custom-radwindow .rwTitleBar {
+            background-color: #203864 !important; /* Custom blue color */
+        }
+        .custom-radwindow .rwTitleBar .rwTitle {
+            color: #FFFFFF !important; /* White text color */
+        }
+        .custom-radwindow .rwContent {
+            background-color: #FFFFFF !important; /* White background for content */
+        }
     </style>
     <script type="text/javascript">
         function closeRadWindow() {
@@ -38,6 +47,11 @@
         <Scripts>
         </Scripts>
     </telerik:RadScriptManager>
+    <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
+        <Windows>
+            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+        </Windows>
+    </telerik:RadWindowManager>
     <div>
         <div id="attentionBox" runat="server" class="attention-box">
             <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
@@ -62,27 +76,21 @@
                 <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <asp:SqlDataSource ID="sdsGetFacultyUsersWithNonspecifiedSubject" runat="server" 
-            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetFacultyUsersWithNonspecifiedSubject" 
-            SelectCommandType="StoredProcedure">
-            <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
-            </SelectParameters>
-        </asp:SqlDataSource>
-        <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true">
-             <Items>
-                <telerik:DropDownListItem Text="Select a faculty user" Value="" />
-            </Items>
-        </telerik:RadDropDownList>
         <div class="button-stack">
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
-            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" ValidationGroup="AssignUserGroup"></telerik:RadButton>
-            <asp:CustomValidator ID="cvFacultyUserSelection" runat="server" ControlToValidate="rddlFacultyUsersWithNonspecifiedSubject" ErrorMessage="Please select a faculty user to proceed." OnServerValidate="cvFacultyUserSelection_ServerValidate" Display="Dynamic" ValidationGroup="AssignUserGroup"></asp:CustomValidator>
+            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
             <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeRadWindow"></telerik:RadButton>
         </div>
     </div>
+    <script type="text/javascript">
+        function openUpdateFacultyUserWithSubjectRadWindow() {
+            var oWnd = $find("<%= rwUpdateFacultyUserWithSubject.ClientID %>");
+            oWnd.show();
+        }
+        function closeUpdateFacultyUserWithSubjectRadWindow() {
+            location.reload();
+        }
+    </script>
     </form>
 </body>
 </html>

@@ -400,6 +400,7 @@
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
+    <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
@@ -5029,6 +5030,13 @@
     <Compile Include="modules\popups\TESReport.aspx.designer.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\UpdateFacultyUserWithSubject.aspx.cs">
+      <DependentUpon>UpdateFacultyUserWithSubject.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\UpdateFacultyUserWithSubject.aspx.designer.cs">
+      <DependentUpon>UpdateFacultyUserWithSubject.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\UploadVeterans.aspx.cs">
       <DependentUpon>UploadVeterans.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6941,7 +6949,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
