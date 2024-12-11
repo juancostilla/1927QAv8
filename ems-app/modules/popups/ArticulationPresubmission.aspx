@@ -49,6 +49,17 @@
                 <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
+        <asp:SqlDataSource ID="sdsGetFacultyUsersWithNonspecifiedSubject" runat="server" 
+            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+            SelectCommand="GetFacultyUsersWithNonspecifiedSubject" 
+            SelectCommandType="StoredProcedure">
+            <SelectParameters>
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
+            </SelectParameters>
+        </asp:SqlDataSource>
+        <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID">
+         </telerik:RadDropDownList>
         <div class="button-stack">
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
