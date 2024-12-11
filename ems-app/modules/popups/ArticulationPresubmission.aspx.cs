@@ -22,7 +22,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             // handles logic to make the alert visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
-            CheckGridItems();
+            // handles disabling/enabling the submit button based on if there are faculty users for the subject or not
+            ToggleSubmitButtonBasedOnFacultyUsersForSubject();
         }
     }
 
@@ -70,7 +71,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private void CheckGridItems()
+    private void ToggleSubmitButtonBasedOnFacultyUsersForSubject()
     {
         if (rgFacultyUsers.Items.Count == 0)
         {
