@@ -176,7 +176,7 @@
                     <table class="table">
                         <thead class="thead-light">
                             <tr>
-                                <th scope="col">Catalog Year</th>
+                                <th scope="col">CPL Plan Year</th>
                                 <th scope="col">Transfer Destination</th>
                                 <th scope="col">Uploaded Documents</th>
                                 <th scope="col">Notes Concerning Student Plan</th>

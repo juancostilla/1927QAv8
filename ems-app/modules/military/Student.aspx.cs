@@ -51,6 +51,24 @@ namespace ems_app.modules.military
                             hfVeteranID.Value = "";
                             btnNewStudent.Text = "Save to Proceed";
                             btnNewStudent.ToolTip = "Must fill required student information to move forward.";
+
+                            int result = 0;
+                            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            {
+                                SqlCommand cmd = connection.CreateCommand();
+                                connection.Open();
+                                try
+                                {
+                                    cmd.CommandText = $"SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate";
+                                    result = ((int)cmd.ExecuteScalar());
+                                }
+                                finally
+                                {
+                                    connection.Close();
+                                }
+                            }
+
+                            ddlCatalogYear.SelectedValue = result.ToString();
                             student_status_section.Visible = false;
                         }
                         else
@@ -2197,8 +2215,8 @@ namespace ems_app.modules.military
         protected void rgMilitaryCredits_OnPreRender(object sender, EventArgs e)
         {
             // get student's collection of CPL Types and Learning Modes
-            List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
-            List<int> studentLearningModes = ViewState["VeteranLearningMode"] as List<int> ?? new List<int>();
+            List<int> studentCplTypes = ViewState["VeteranCplTypes"] != null && !ViewState["VeteranCplTypes"].Equals("-1") ? new List<int>(ViewState["VeteranCplTypes"] as List<int>) : new List<int>();
+            List<int> studentLearningModes = ViewState["VeteranLearningMode"] != null && !ViewState["VeteranLearningMode"].Equals("-1") ? new List<int>(ViewState["VeteranLearningMode"] as List<int>) : new List<int>();
             RadGrid rgMilitaryCredits = sender as RadGrid;
             if (rgMilitaryCredits != null && rgMilitaryCredits.Items.Count > 0)
             {
