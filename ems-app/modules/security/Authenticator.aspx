@@ -25,7 +25,7 @@
         <div class="content-wrapper">
             <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
             <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-             <div class="logo d-flex justify-content-center mb-5">
+             <div class="logo">
                 <a href="https://map.rccd.edu/" target="_blank">
                     <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
                 </a>
