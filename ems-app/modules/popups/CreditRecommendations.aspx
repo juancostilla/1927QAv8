@@ -134,7 +134,6 @@
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
-                <telerik:RadButton ID="btnOpenRadWindow" runat="server" Text="Open Articulation Presubmission" AutoPostBack="false" OnClientClicked="openArticulationPresubmissionRadWindow"></telerik:RadButton>
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
                     <div class="row">
                         <div class="col-12">
@@ -453,6 +452,7 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
 
