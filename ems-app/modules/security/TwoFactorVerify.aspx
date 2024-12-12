@@ -20,14 +20,47 @@
         .card-body a {
             color:#203864 !important;
         }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            /* Remove the flex display from body */
+        }
+
+        .content-wrapper {
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;          /* Move the flex display to wrapper */
+            flex-direction: column; /* Stack children vertically */
+            align-items: center;    /* Center children horizontally */
+        }
+
+        /* Add this to ensure proper spacing between elements */
+        .logo {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.auth-card {
+    max-width: 400px;
+    width: 100%;  /* Add this to ensure the card takes full width up to max-width */
+}
     </style>
 </head>
-<body class="login d-flex justify-content-center align-items-center">
+<body class="login">
     <form id="form1" runat="server">
+        <div class="content-wrapper">
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-         <div class="logo d-flex justify-content-center mb-5" style="margin-top:-150px">
+         <div class="logo d-flex justify-content-center mb-5">
             <a href="https://map.rccd.edu/">
                 <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
             </a>
@@ -74,36 +107,37 @@
             </ContentTemplate>
         </telerik:RadWindow>
         <div style="width: 400px; margin: 0 auto;">
-                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbEmailVerification" CssClass="fitContent">
-                    <Items>
-                        <telerik:RadPanelItem Text="Important: Email Verification Notice”" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
-                            <HeaderTemplate>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="col-11 text-center" style="font-weight: bold;">
-                                        Important: Email Verification Notice
-                                    </div>
-                                    <div class="col-1">
-                                        <a class="rpExpandable">
-                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
-                                        </a>
-                                    </div>
+            <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbEmailVerification" CssClass="fitContent">
+                <Items>
+                    <telerik:RadPanelItem Text="Important: Email Verification Notice”" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                        <HeaderTemplate>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="col-11 text-center" style="font-weight: bold;">
+                                    Important: Email Verification Notice
                                 </div>
-                            </HeaderTemplate>
-                            <ContentTemplate>
-                                <div style="padding: 10px;">
-                                    <p style="text-align: left;">Having trouble getting your verification email? It might be in your spam folder or blocked.</p> 
-                                    <p style="text-align: left;">To fix this: </p>
-
-                                    <p style="text-align: left;">Add mapadmin@mappingarticulatedpathways.org to your Outlook safe senders list or whitelist and try the verification process again </p>
-
-                                    <p style="text-align: left;">If you still don't receive the email, please check with your IT Email Administrator to ensure our address is approved in your email system.</p>
-                                    <p style="text-align: left;">Need help? MAP support is here to assist you; use the chat feature or contact your Customer Success Manager.</p>
+                                <div class="col-1">
+                                    <a class="rpExpandable">
+                                        <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                    </a>
                                 </div>
-                            </ContentTemplate>
-                        </telerik:RadPanelItem>
-                    </Items>
-                </telerik:RadPanelBar>
+                            </div>
+                        </HeaderTemplate>
+                        <ContentTemplate>
+                            <div style="padding: 10px;">
+                                <p style="text-align: left;">Having trouble getting your verification email? It might be in your spam folder or blocked.</p> 
+                                <p style="text-align: left;">To fix this: </p>
+
+                                <p style="text-align: left;">Add mapadmin@mappingarticulatedpathways.org to your Outlook safe senders list or whitelist and try the verification process again </p>
+
+                                <p style="text-align: left;">If you still don't receive the email, please check with your IT Email Administrator to ensure our address is approved in your email system.</p>
+                                <p style="text-align: left;">Need help? MAP support is here to assist you; use the chat feature or contact your Customer Success Manager.</p>
+                            </div>
+                        </ContentTemplate>
+                    </telerik:RadPanelItem>
+                </Items>
+            </telerik:RadPanelBar>
             </div>
+        </div>
     </form>
     <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
     <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
