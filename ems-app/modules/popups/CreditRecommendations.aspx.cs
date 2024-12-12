@@ -20,7 +20,9 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
+                Session["SelectedCourseAsOutlineID"] = null;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                // for the case where user creating articulation from homepage (course is already selected)
                 if (Session["SelectedCourse"].ToString() != "")
                 {
                     Session["SelectedCourseAsOutlineID"] = Session["SelectedCourse"].ToString();
@@ -480,6 +482,7 @@ namespace ems_app.modules.popups
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
+            // for the case where user creating articulation from student (course is manually selected)
             Session["SelectedCourseAsOutlineID"] = rcbCourses.SelectedValue;
         }
 
