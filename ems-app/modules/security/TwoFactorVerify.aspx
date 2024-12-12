@@ -27,6 +27,11 @@
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+         <div class="logo d-flex justify-content-center mb-5" style="margin-top:-150px">
+            <a href="https://map.rccd.edu/">
+                <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
+            </a>
+        </div>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="container">
                 <div class="card auth-card">
@@ -52,8 +57,8 @@
                         <telerik:RadButton ID="rbVerify" runat="server" Text="Verify" OnClick="btnVerify_Click" ValidationGroup="Verification" Primary="true" CssClass="w-100 btn btn-primary"></telerik:RadButton>
                         <asp:Label ID="lblResult" runat="server" CssClass="alert alert-warning mt-3 d-block" Visible="false"></asp:Label>
                     </div>
-                </div>
-            </div>
+                </div>             
+            </div>         
         </telerik:RadAjaxPanel>
         <telerik:RadWindow ID="RecoveryWindow" runat="server" VisibleOnPageLoad="false" Title="Two-Factor Account Recovery" Width="500px" Height="400px">
             <ContentTemplate>
@@ -68,6 +73,37 @@
                 </div>
             </ContentTemplate>
         </telerik:RadWindow>
+        <div style="width: 400px; margin: 0 auto;">
+                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbEmailVerification" CssClass="fitContent">
+                    <Items>
+                        <telerik:RadPanelItem Text="Important: Email Verification Notice”" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                            <HeaderTemplate>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                        Important: Email Verification Notice
+                                    </div>
+                                    <div class="col-1">
+                                        <a class="rpExpandable">
+                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </HeaderTemplate>
+                            <ContentTemplate>
+                                <div style="padding: 10px;">
+                                    <p style="text-align: left;">Having trouble getting your verification email? It might be in your spam folder or blocked.</p> 
+                                    <p style="text-align: left;">To fix this: </p>
+
+                                    <p style="text-align: left;">Add mapadmin@mappingarticulatedpathways.org to your Outlook safe senders list or whitelist and try the verification process again </p>
+
+                                    <p style="text-align: left;">If you still don't receive the email, please check with your IT Email Administrator to ensure our address is approved in your email system.</p>
+                                    <p style="text-align: left;">Need help? MAP support is here to assist you; use the chat feature or contact your Customer Success Manager.</p>
+                                </div>
+                            </ContentTemplate>
+                        </telerik:RadPanelItem>
+                    </Items>
+                </telerik:RadPanelBar>
+            </div>
     </form>
     <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
     <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
@@ -80,19 +116,21 @@
     </script>
          <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
     <script>
-            function initFreshChat() {
-                window.fcWidget.init({
-                    token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
-                    host: "https://theinfotechpartners.freshchat.com",
-                    widgetUuid: "95c35c09-13f3-4dca-8e61-f74b24eb2275"
-                });
-  }
-            function initialize(i,t){var e;i.getElementById(t)?
-            initFreshChat():((e=i.createElement("script")).id=t,e.async=!0,
-  e.src="https://theinfotechpartners.freshchat.com/js/widget.js",e.onload=initFreshChat,i.head.appendChild(e))}
-            function initiateCall(){initialize(document, "Freshchat-js-sdk")}
-            window.addEventListener?window.addEventListener("load",initiateCall,!1):
-            window.attachEvent("load",initiateCall,!1);
+        function initFreshChat() {
+            window.fcWidget.init({
+                token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
+                host: "https://theinfotechpartners.freshchat.com",
+                widgetUuid: "95c35c09-13f3-4dca-8e61-f74b24eb2275"
+            });
+        }
+        function initialize(i, t) {
+            var e; i.getElementById(t) ?
+                initFreshChat() : ((e = i.createElement("script")).id = t, e.async = !0,
+                    e.src = "https://theinfotechpartners.freshchat.com/js/widget.js", e.onload = initFreshChat, i.head.appendChild(e))
+        }
+        function initiateCall() { initialize(document, "Freshchat-js-sdk") }
+        window.addEventListener ? window.addEventListener("load", initiateCall, !1) :
+            window.attachEvent("load", initiateCall, !1);
 
         document.onreadystatechange = function () {
             var state = document.readyState;
