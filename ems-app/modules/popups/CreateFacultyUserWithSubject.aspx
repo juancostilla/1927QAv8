@@ -6,6 +6,20 @@
 <head runat="server">
     <title></title>
     <telerik:RadStyleSheetManager id="RadStyleSheetManager1" runat="server" />
+    <script type="text/javascript">
+        function refreshParentAndClose() {
+            var oWindow = GetRadWindow();
+            oWindow.BrowserWindow.location.reload(); // Refresh the parent window
+            oWindow.close(); // Close the RadWindow
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow) oWindow = window.radWindow;
+            else if (window.frameElement.radWindow) oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+    </script>
 </head>
 <body>
     <form id="form1" runat="server">
@@ -14,7 +28,7 @@
         </Scripts>
     </telerik:RadScriptManager>
     <div>
-        <h1>Add Faculty User</h1>
+        <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click"></telerik:RadButton>
     </div>
     </form>
 </body>

@@ -9,11 +9,28 @@ using System.Web.Security;
 using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
+using System.Diagnostics;
 
 public partial class CreateFacultyUserWithSubject : System.Web.UI.Page 
 {
     protected void Page_Load(object sender, EventArgs e)
     {
 
+    }
+
+    protected void rbAddFacultyUser_Click(object sender, EventArgs e)
+    {
+        if (Page.IsValid)
+        {
+            if (true)
+            {
+                // register faculty user with subject
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
+            }
+            else
+            {
+                Debug.WriteLine("Failed.");
+            }
+        }
     }
 }
