@@ -40,7 +40,12 @@ namespace ems_app.Controllers
                     try
                     {
                         cmd.CommandText = $"select top 1 [CollegeID] from LookupColleges where college like '%{college}%';";
-                        result = ((Int32)cmd.ExecuteScalar());
+                        var collegeID = cmd.ExecuteScalar();
+                        if (!(collegeID=="" || collegeID is null))
+                        {
+                            result = (Int32)collegeID;
+                        }
+                      
                     }
                     finally
                     {
