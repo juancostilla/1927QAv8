@@ -49,6 +49,7 @@
     </telerik:RadScriptManager>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
         <Windows>
+            <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" NavigateUrl="CreateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
         </Windows>
     </telerik:RadWindowManager>
@@ -77,17 +78,24 @@
             </SelectParameters>
         </asp:SqlDataSource>
         <div class="button-stack">
-            <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9"></telerik:RadButton>
+            <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
             <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow"></telerik:RadButton>
         </div>
     </div>
     <script type="text/javascript">
+        function openCreateFacultyUserWithSubjectRadWindow() {
+            var oWnd = $find("<%= rwCreateFacultyUserWithSubject.ClientID %>");
+            oWnd.show();
+        }
         function openUpdateFacultyUserWithSubjectRadWindow() {
             var oWnd = $find("<%= rwUpdateFacultyUserWithSubject.ClientID %>");
             oWnd.show();
         }
         function closeUpdateFacultyUserWithSubjectRadWindow() {
+            location.reload();
+        }
+        function closeCreateFacultyUserWithSubjectRadWindow() {
             location.reload();
         }
     </script>

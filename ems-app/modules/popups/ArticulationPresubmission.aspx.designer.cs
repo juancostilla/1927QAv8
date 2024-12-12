@@ -49,6 +49,15 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadWindowManager RadWindowManager1;
 
     /// <summary>
+    /// rwCreateFacultyUserWithSubject control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadWindow rwCreateFacultyUserWithSubject;
+
+    /// <summary>
     /// rwUpdateFacultyUserWithSubject control.
     /// </summary>
     /// <remarks>
