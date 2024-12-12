@@ -12,7 +12,7 @@
     <link href="/Common/vendors/fontawesome/css/all.css" rel="stylesheet">
     <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet">
     <link href="/Common/build/css/custom.css" rel="stylesheet">
-    <link href="/Common/css/Auth.css?v=2024-12-12" rel="stylesheet">
+    <link href="/Common/css/Auth.css?v=2024-12-12-11" rel="stylesheet">
     <style type="text/css">
         .auth-card {
             max-width: 600px;
@@ -25,7 +25,7 @@
         <div class="content-wrapper">
             <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
             <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-             <div class="logo d-flex justify-content-center mb-5">
+             <div class="logo d-flex justify-content-center mb-6">
                 <a href="https://map.rccd.edu/" target="_blank">
                     <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
                 </a>
