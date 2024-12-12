@@ -72,12 +72,11 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
             }
             // user already exists 
-            // TODO: handle user already exists
             else
             {
-                //lblUserMessage.CssClass = "alert alert-warning";
-                //lblUserMessage.Text = Resources.Messages.UserExist;
-                Debug.WriteLine("user already exists.");
+                string userExistMessage = Resources.Messages.UserExist;
+                cvUserExist.IsValid = false;
+                cvUserExist.ErrorMessage = userExistMessage;
             }
         }
     }

@@ -55,6 +55,7 @@
         </div>
         <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click"></telerik:RadButton>
         <asp:ValidationSummary ID="vsSummary" runat="server" HeaderText="Please correct the following errors:" ForeColor="Red" DisplayMode="BulletList" />
+        <asp:CustomValidator ID="cvUserExist" runat="server" Display="None" />
     </div>
     </form>
 </body>
