@@ -12,7 +12,7 @@
     <link href="/Common/vendors/fontawesome/css/all.css" rel="stylesheet">
     <link href="/Common/vendors/fontawesome/css/v4-shims.css" rel="stylesheet">
     <link href="/Common/build/css/custom.css" rel="stylesheet">
-        <link href="/Common/css/Auth.css" rel="stylesheet">
+    <link href="/Common/css/Auth.css?v=2024-12-12" rel="stylesheet">
     <style type="text/css">
         .auth-card {
             max-width: 600px;
@@ -20,43 +20,43 @@
     </style>
 </head>
 
-<body class="login d-flex justify-content-center align-items-center">
+<body class="login">
     <form id="form1" runat="server">
-        <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
-        <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
-        <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-         <div class="logo d-flex justify-content-center mb-5" style="margin-top:-150px">
-            <a href="https://map.rccd.edu/">
-                <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
-            </a>
-        </div>
-        <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
-           <div class="container">
-                <div class="card auth-card">
-                    <div class="card-header">
-                        <i class="fas fa-lock auth-icon"></i>
-                        <h2 class="mb-0">Set Up Two-Factor Authentication</h2>
-                    </div>
-                    <div class="card-body">
-                        <p>Two-factor authentication allows us to keep your account secure even if someone knows your password. After turning on this security feature, when you log in from a new device we will ask your an additional verification code. This will help make sure only you have access to your account.</p>
-                        <p>MAP provides two options for two-factor authentication:</p>
-                        <ul class="steps-list mb-4">
-                            <li><b>Email</b> - We will send the two-factor authentication code to your email address.</li>
-                            <li><b>Authenticator App</b> - The two-factor authentication code will be displayed in an authenticator app installed on your mobile device (e.g., Google Authenticator, Microsoft Authenticator, Authy).</li>
-                        </ul>
+        <div class="content-wrapper">
+            <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
+            <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+             <div class="logo d-flex justify-content-center mb-5">
+                <a href="https://map.rccd.edu/" target="_blank">
+                    <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
+                </a>
+            </div>
+            <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
+                <div class="container">
+                    <div class="card auth-card">
+                        <div class="card-header">
+                            <i class="fas fa-lock auth-icon"></i>
+                            <h2 class="mb-0">Set Up Two-Factor Authentication</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>Two-factor authentication allows us to keep your account secure even if someone knows your password. After turning on this security feature, when you log in from a new device we will ask your an additional verification code. This will help make sure only you have access to your account.</p>
+                            <p>MAP provides two options for two-factor authentication:</p>
+                            <ul class="steps-list mb-4">
+                                <li><b>Email</b> - We will send the two-factor authentication code to your email address.</li>
+                                <li><b>Authenticator App</b> - The two-factor authentication code will be displayed in an authenticator app installed on your mobile device (e.g., Google Authenticator, Microsoft Authenticator, Authy).</li>
+                            </ul>
                         
-                        <div class="mb-4">
-                            <h5 class="mb-4">Which method would you like to use to secure your account?</h5>
-                            <div class="text-center">
-                                <telerik:RadButton ID="rbTwoFactorAuthenticationMethodEmail" runat="server" Text="Email" Primary="true" OnClick="rbTwoFactorAuthenticationMethodEmail_Click" />&nbsp;
-                                <telerik:RadButton ID="rbTwoFactorAuthenticationMethodApp" runat="server" Text="Authenticator App" Primary="true" OnClick="rbTwoFactorAuthenticationMethodApp_Click" />
+                            <div class="mb-4">
+                                <h5 class="mb-4">Which method would you like to use to secure your account?</h5>
+                                <div class="text-center">
+                                    <telerik:RadButton ID="rbTwoFactorAuthenticationMethodEmail" runat="server" Text="Email" Primary="true" OnClick="rbTwoFactorAuthenticationMethodEmail_Click" />&nbsp;
+                                    <telerik:RadButton ID="rbTwoFactorAuthenticationMethodApp" runat="server" Text="Authenticator App" Primary="true" OnClick="rbTwoFactorAuthenticationMethodApp_Click" />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </telerik:RadAjaxPanel>
-               <div style="width: 600px; margin: 0 auto;">
+            </telerik:RadAjaxPanel>
+            <div style="width: 600px; margin: 0 auto;">
                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbEmailVerification" CssClass="fitContent">
                    <Items>
                        <telerik:RadPanelItem Text="Important: Email Verification Notice”" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
@@ -87,13 +87,14 @@
                    </Items>
                </telerik:RadPanelBar>
            </div>
+        </div>
     </form>
     <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
     <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
     <script src="/Common/js/Auth.js"></script>
     <script type="text/javascript">
     </script>
-         <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
+    <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
     <script>
         function initFreshChat() {
             window.fcWidget.init({

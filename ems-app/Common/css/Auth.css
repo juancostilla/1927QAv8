@@ -1,4 +1,10 @@
-﻿.auth-card {
+﻿body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.auth-card {
     width: 100%;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     border: none;
@@ -13,6 +19,10 @@
 
 .auth-card .card-body {
     padding: 2rem;
+}
+
+.card-body a {
+    color: #203864 !important;
 }
 
 .auth-icon {
@@ -34,10 +44,22 @@
     margin-bottom: 1rem;
 }
 
-.backup-codes {
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 0.25rem;
-    padding: 1rem;
-    margin-top: 1rem;
+.content-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
 }
