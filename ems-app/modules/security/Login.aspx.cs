@@ -6,6 +6,7 @@ using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Configuration;
 using static ems_app.Controllers.User;
+using Telerik.Web.UI;
 
 namespace ems_app.modules.users
 {
@@ -190,14 +191,14 @@ namespace ems_app.modules.users
             if (cookie != null)
             {
                 var token = cookie.Value;
-                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token, 
+                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token,
                     TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
-                
+
                 if (tokenValidated)
                 {
                     return true;
                 }
-                
+
             }
             return false;
         }

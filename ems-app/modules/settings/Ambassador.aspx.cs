@@ -14,6 +14,7 @@ using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using static ems_app.modules.settings.Ambassador;
 
 namespace ems_app.modules.settings
 {
