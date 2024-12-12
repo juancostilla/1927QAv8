@@ -28,6 +28,27 @@
         </Scripts>
     </telerik:RadScriptManager>
     <div>
+        <div>
+            <div id="primaryRoleLabel">
+                <telerik:RadLabel ID="rlPrimaryRole" runat="server" Font-Bold="true"></telerik:RadLabel>
+            </div>
+            <div id="firstNameField">
+                <telerik:RadLabel ID="rlFirstName" runat="server" Text="First Name" Font-Bold="true"></telerik:RadLabel>
+                <telerik:RadTextBox ID="rtbFirstName" runat="server"></telerik:RadTextBox>
+            </div>
+            <div id="lastNameField">
+                <telerik:RadLabel ID="rlLastName" runat="server" Text="Last Name" Font-Bold="true"></telerik:RadLabel>
+                <telerik:RadTextBox ID="rtbLastName" runat="server"></telerik:RadTextBox>
+            </div>
+            <div id="emailField">
+                <telerik:RadLabel ID="rlEmail" runat="server" Text="Email" Font-Bold="true"></telerik:RadLabel>
+                <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server"></telerik:RadTextBox>
+            </div>
+            <div id="userNameField">
+                <telerik:RadLabel ID="rlUserName" runat="server" Text="User Name" Font-Bold="true"></telerik:RadLabel>
+                <telerik:RadTextBox ID="rtbUserName" runat="server"></telerik:RadTextBox>
+            </div>
+        </div>
         <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click"></telerik:RadButton>
     </div>
     </form>
