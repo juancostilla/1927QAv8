@@ -27,6 +27,11 @@
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+         <div class="logo d-flex justify-content-center mb-5" style="margin-top:-150px">
+            <a href="https://map.rccd.edu/">
+                <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="Return to MAP website" width="250" />
+            </a>
+        </div>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <div class="container">
                 <div class="card auth-card">
@@ -53,6 +58,7 @@
                         <asp:Label ID="lblResult" runat="server" CssClass="alert alert-warning mt-3 d-block" Visible="false"></asp:Label>
                     </div>
                 </div>
+                
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadWindow ID="RecoveryWindow" runat="server" VisibleOnPageLoad="false" Title="Two-Factor Account Recovery" Width="500px" Height="400px">
