@@ -67,6 +67,15 @@ public partial class CreateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadTextBox rtbFirstName;
 
     /// <summary>
+    /// rfvFirstName control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFirstName;
+
+    /// <summary>
     /// rlLastName control.
     /// </summary>
     /// <remarks>
@@ -83,6 +92,15 @@ public partial class CreateFacultyUserWithSubject
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadTextBox rtbLastName;
+
+    /// <summary>
+    /// rfvLastName control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLastName;
 
     /// <summary>
     /// rlEmail control.
@@ -103,6 +121,15 @@ public partial class CreateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadTextBox rtbEmail;
 
     /// <summary>
+    /// rfvEmail control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEmail;
+
+    /// <summary>
     /// rlUserName control.
     /// </summary>
     /// <remarks>
@@ -121,6 +148,15 @@ public partial class CreateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadTextBox rtbUserName;
 
     /// <summary>
+    /// rfvUserName control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvUserName;
+
+    /// <summary>
     /// rbAddFacultyUser control.
     /// </summary>
     /// <remarks>
@@ -128,4 +164,13 @@ public partial class CreateFacultyUserWithSubject
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadButton rbAddFacultyUser;
+
+    /// <summary>
+    /// vsSummary control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.ValidationSummary vsSummary;
 }

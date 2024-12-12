@@ -35,21 +35,26 @@
             <div id="firstNameField">
                 <telerik:RadLabel ID="rlFirstName" runat="server" Text="First Name" Font-Bold="true"></telerik:RadLabel>
                 <telerik:RadTextBox ID="rtbFirstName" runat="server"></telerik:RadTextBox>
+                <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" ControlToValidate="rtbFirstName" ErrorMessage="First Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
             <div id="lastNameField">
                 <telerik:RadLabel ID="rlLastName" runat="server" Text="Last Name" Font-Bold="true"></telerik:RadLabel>
                 <telerik:RadTextBox ID="rtbLastName" runat="server"></telerik:RadTextBox>
+                <asp:RequiredFieldValidator ID="rfvLastName" runat="server" ControlToValidate="rtbLastName" ErrorMessage="Last Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
             <div id="emailField">
                 <telerik:RadLabel ID="rlEmail" runat="server" Text="Email" Font-Bold="true"></telerik:RadLabel>
                 <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server"></telerik:RadTextBox>
+                <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="rtbEmail" ErrorMessage="Email is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
             <div id="userNameField">
                 <telerik:RadLabel ID="rlUserName" runat="server" Text="User Name" Font-Bold="true"></telerik:RadLabel>
                 <telerik:RadTextBox ID="rtbUserName" runat="server"></telerik:RadTextBox>
+                <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtbUserName" ErrorMessage="User Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
         </div>
         <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click"></telerik:RadButton>
+        <asp:ValidationSummary ID="vsSummary" runat="server" HeaderText="Please correct the following errors:" ForeColor="Red" DisplayMode="BulletList" />
     </div>
     </form>
 </body>
