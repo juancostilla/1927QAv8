@@ -65,8 +65,9 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
             {
                 // send email to faculty user with credentials
                 sendCredentialsEmail("User Credentials", newFacultyUserGeneratedPassword);
-                // TODO: assign subject to faculty user
-
+                // assign subject to faculty user
+                int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
+                UpdateFacultyUserWithSpecifiedSubject(GetUserIDFromUserName(rtbUserName.Text), outlineId);
                 // return to parent page
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
             }
@@ -145,4 +146,59 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
 
         return null;
     }
+
+    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int outlineId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("UpdateFacultyUserWithSpecifiedSubject", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@UserID", userId);
+                command.Parameters.AddWithValue("@OutlineID", outlineId);
+
+                try
+                {
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Error executing stored procedure: " + ex.Message);
+                }
+            }
+        }
+    }
+
+    private int GetUserIDFromUserName(string userName)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = "SELECT UserID FROM TBLUSERS WHERE UserName = @UserName";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@UserName", userName);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        return Convert.ToInt32(result);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Error: " + ex.Message);
+                }
+            }
+        }
+        return 0;
+    }
+
 }
