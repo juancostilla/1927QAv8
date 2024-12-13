@@ -85,15 +85,6 @@ public partial class UpdateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadDropDownList rddlFacultyUsersWithNonspecifiedSubject;
 
     /// <summary>
-    /// cvFacultyUserSelection control.
-    /// </summary>
-    /// <remarks>
-    /// Auto-generated field.
-    /// To modify move field declaration from designer file to code-behind file.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.CustomValidator cvFacultyUserSelection;
-
-    /// <summary>
     /// rbAssignExistingUser control.
     /// </summary>
     /// <remarks>
@@ -101,4 +92,13 @@ public partial class UpdateFacultyUserWithSubject
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadButton rbAssignExistingUser;
+
+    /// <summary>
+    /// cvFacultyUserSelection control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.CustomValidator cvFacultyUserSelection;
 }

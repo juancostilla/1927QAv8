@@ -13,6 +13,18 @@
             background-color: #FCF9C2;
             margin-bottom: 1rem;
         }
+        .field-stack {
+            display: flex;
+            flex-direction: column;
+        }
+        .error-box {
+            border-left: 5px solid #E40000;
+            padding: 10px;
+            background-color: #F9C2C2;
+            margin-top: 1rem;
+            color: #B10000;
+            font-family: "Roboto","Noto",sans-serif;
+        }
     </style>
     <script type="text/javascript">
         function refreshParentAndClose() {
@@ -35,7 +47,7 @@
         <Scripts>
         </Scripts>
     </telerik:RadScriptManager>
-    <div>
+    <div style="padding:1rem;">
         <asp:SqlDataSource ID="sdsGetFacultyUsersWithNonspecifiedSubject" runat="server" 
             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
             SelectCommand="GetFacultyUsersWithNonspecifiedSubject" 
@@ -50,14 +62,15 @@
             <br />
             <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
         </div>
-
-        <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true">
-             <Items>
-                <telerik:DropDownListItem Text="Select a faculty user" Value="" />
-            </Items>
-        </telerik:RadDropDownList>
-        <asp:CustomValidator ID="cvFacultyUserSelection" runat="server" ControlToValidate="rddlFacultyUsersWithNonspecifiedSubject" ErrorMessage="Please select a faculty user to proceed." OnServerValidate="cvFacultyUserSelection_ServerValidate" Display="Dynamic" ValidationGroup="AssignUserGroup"></asp:CustomValidator>
-        <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" ValidationGroup="AssignUserGroup"></telerik:RadButton>
+        <div class="field-stack">
+            <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1rem;">
+                 <Items>
+                    <telerik:DropDownListItem Text="Select a faculty user" Value="" />
+                </Items>
+            </telerik:RadDropDownList>
+            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" ValidationGroup="AssignUserGroup"></telerik:RadButton>
+            <asp:CustomValidator ID="cvFacultyUserSelection" runat="server" ControlToValidate="rddlFacultyUsersWithNonspecifiedSubject" ErrorMessage="Please select a faculty user to proceed." OnServerValidate="cvFacultyUserSelection_ServerValidate" Display="Dynamic" ValidationGroup="AssignUserGroup" CssClass="error-box"></asp:CustomValidator>
+        </div>
     </div>
     </form>
 </body>
