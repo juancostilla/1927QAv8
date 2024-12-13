@@ -265,11 +265,11 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add("@Email", SqlDbType.VarChar, 150).Value = email;
                     cmd.Parameters.Add("@RoleID", SqlDbType.Int).Value = roleID ?? (object)DBNull.Value;
                     cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@AutomaticNotify", SqlDbType.Bit).Value = automaticNotify ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@Welcome", SqlDbType.Bit).Value = welcome ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@SuperUser", SqlDbType.Bit).Value = superUser ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@DistrictAdministrator", SqlDbType.Bit).Value = districtAdministrator ?? (object)DBNull.Value;
-                    cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = enable2FAForTesting ?? (object)DBNull.Value;
+                    cmd.Parameters.Add("@AutomaticNotify", SqlDbType.Bit).Value = automaticNotify ?? false;
+                    cmd.Parameters.Add("@Welcome", SqlDbType.Bit).Value = welcome ?? false;
+                    cmd.Parameters.Add("@SuperUser", SqlDbType.Bit).Value = superUser ?? false;
+                    cmd.Parameters.Add("@DistrictAdministrator", SqlDbType.Bit).Value = districtAdministrator ?? false;
+                    cmd.Parameters.Add("@Enable2FAForTesting", SqlDbType.Bit).Value = enable2FAForTesting ?? false;
 
                     SqlParameter outputParameter = new SqlParameter("@ReturnValue", SqlDbType.Int);
                     outputParameter.Direction = ParameterDirection.ReturnValue;
