@@ -16,7 +16,40 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        if (!IsPostBack)
+        {
+            // handles logic for updating the subject name for the no faculty user for subject alert
+            UpdateAutoAssignSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
+        }
+    }
 
+    private void UpdateAutoAssignSubjectLabel(int selectedCourseId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@OutlineID", selectedCourseId);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        string subject = result.ToString();
+                        rlAutoAssignSubject.Text = $"{subject}";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                }
+            }
+        }
     }
 
     protected void cvFacultyUserSelection_ServerValidate(object source, ServerValidateEventArgs args)

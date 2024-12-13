@@ -51,7 +51,7 @@
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
         <Windows>
             <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" NavigateUrl="CreateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">

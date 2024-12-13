@@ -49,6 +49,33 @@ public partial class UpdateFacultyUserWithSubject
     protected global::System.Web.UI.WebControls.SqlDataSource sdsGetFacultyUsersWithNonspecifiedSubject;
 
     /// <summary>
+    /// attentionBox control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl attentionBox;
+
+    /// <summary>
+    /// rlAutoAssignSubjectPrompt control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubjectPrompt;
+
+    /// <summary>
+    /// rlAutoAssignSubject control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubject;
+
+    /// <summary>
     /// rddlFacultyUsersWithNonspecifiedSubject control.
     /// </summary>
     /// <remarks>

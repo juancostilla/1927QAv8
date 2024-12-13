@@ -6,6 +6,14 @@
 <head runat="server">
     <title></title>
     <telerik:RadStyleSheetManager id="RadStyleSheetManager1" runat="server" />
+    <style>
+        .attention-box {
+            border-left: 5px solid #E4B100;
+            padding: 10px;
+            background-color: #FCF9C2;
+            margin-bottom: 1rem;
+        }
+    </style>
     <script type="text/javascript">
         function refreshParentAndClose() {
             var oWindow = GetRadWindow();
@@ -37,6 +45,12 @@
                 <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
+        <div id="attentionBox" runat="server" class="attention-box">
+            <telerik:RadLabel ID="rlAutoAssignSubjectPrompt" runat="server" Text="The following subject will be automatically assigned to the selected faculty user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+            <br />
+            <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+        </div>
+
         <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true">
              <Items>
                 <telerik:DropDownListItem Text="Select a faculty user" Value="" />
