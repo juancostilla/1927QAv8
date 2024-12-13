@@ -11,6 +11,7 @@
             border-left: 5px solid #E4B100;
             padding: 10px;
             background-color: #FCF9C2;
+            margin-bottom: 1rem;
         }
         .button-stack {
             display: flex;
@@ -53,13 +54,13 @@
             <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="600px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
         </Windows>
     </telerik:RadWindowManager>
-    <div>
+    <div style="padding: 1rem;">
         <div id="attentionBox" runat="server" class="attention-box">
             <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
             <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
         </div>
-        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers">
+        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
             <MasterTableView>
                 <Columns>
                     <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
@@ -79,7 +80,7 @@
         </asp:SqlDataSource>
         <div class="button-stack">
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
-            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false"></telerik:RadButton>
+            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem;"></telerik:RadButton>
             <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow"></telerik:RadButton>
         </div>
     </div>
