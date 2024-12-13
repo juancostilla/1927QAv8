@@ -902,7 +902,7 @@ namespace ems_app.modules.notifications
                 {
                     while (reader.Read())
                     {
-                        result = reader["TotalColleges"].ToString();
+                        result = reader["department"].ToString();
                     }
                 }
                 reader.Close();
