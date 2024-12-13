@@ -40,13 +40,40 @@ public partial class CreateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadScriptManager RadScriptManager1;
 
     /// <summary>
-    /// rlPrimaryRole control.
+    /// attentionBox control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlPrimaryRole;
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl attentionBox;
+
+    /// <summary>
+    /// rlAutoAssignRoleAndSubjectPrompt control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAutoAssignRoleAndSubjectPrompt;
+
+    /// <summary>
+    /// rlAutoAssignRole control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAutoAssignRole;
+
+    /// <summary>
+    /// rlAutoAssignSubject control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubject;
 
     /// <summary>
     /// rlFirstName control.

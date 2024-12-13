@@ -28,6 +28,8 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         {
             // handles logic to load primary role label text (faculty user primary role) for new user
             LoadPrimaryRole();
+            // handles logic to load subject label text for new user
+            LoadSubject(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
         }
     }
 
@@ -36,7 +38,36 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         CollegeFacultyRole role = GetCollegeFacultyRoleIdAndName();
         if (role != null)
         {
-            rlPrimaryRole.Text = "Primary Role: " + role.RoleName;
+            rlAutoAssignRole.Text = "Primary Role: " + role.RoleName;
+        }
+    }
+
+    private void LoadSubject(int selectedCourseId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@OutlineID", selectedCourseId);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        string subject = result.ToString();
+                        rlAutoAssignSubject.Text = $"Subject: {subject}";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                }
+            }
         }
     }
 
