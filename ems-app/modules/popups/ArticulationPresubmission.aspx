@@ -60,7 +60,7 @@
             <br />
             <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
         </div>
-        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;" EnableEmbeddedSkins="false">
+        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
             <MasterTableView>
                 <Columns>
                     <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
