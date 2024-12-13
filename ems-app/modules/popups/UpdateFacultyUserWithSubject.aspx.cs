@@ -100,4 +100,12 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
             }
         }
     }
+
+    protected void rddlFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged(object sender, Telerik.Web.UI.DropDownListEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue))
+        {
+            cvFacultyUserSelection.IsValid = true;
+        }
+    }
 }

@@ -63,7 +63,7 @@
             <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <div class="field-stack">
-            <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1rem;">
+            <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1rem;" OnSelectedIndexChanged="rddlFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged" AutoPostBack="true">
                  <Items>
                     <telerik:DropDownListItem Text="Select a faculty user" Value="" />
                 </Items>
