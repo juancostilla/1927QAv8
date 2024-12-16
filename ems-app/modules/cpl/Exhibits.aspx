@@ -299,7 +299,7 @@
                     <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
+                    <telerik:RadNumericTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ></telerik:RadNumericTextBox>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
