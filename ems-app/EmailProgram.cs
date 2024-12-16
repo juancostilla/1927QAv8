@@ -94,13 +94,20 @@ namespace ems_app
                                 if (result == 1)
                                 {
                                     msg.Body = (string)reader["txtHtml_bodyTable"];
-                                    msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    GetOrderStage((string)reader["useremail"]);
+                                    if (GetOrderStage((string)reader["useremail"]) == 1)
+                                    {
+                                        msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    }
+                                    else {
+                                        msg.Subject = "Action Required: Articulations Pending Your Review";
+                                    }
+                                    
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
                                     msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
                                     //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
-
                                     //MemoryStream ms = new MemoryStream(fileBytes);
                                     //if (fileBytes != null)
                                     //{
@@ -265,12 +272,12 @@ namespace ems_app
             conn.Close();
         }
 
-        private static int GetOrderStage(int stageIDstageToUserID)
+        private static int GetOrderStage(string userEmail)
         {
             int result = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
+                string sqlUserInStage = $"SELECT [order] FROM TBLUSERS u INNER JOIN Stages s ON u.RoleID = s.RoleId \r\nwhere Email = '{userEmail}'";
                 SqlCommand command = new SqlCommand(sqlUserInStage, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
