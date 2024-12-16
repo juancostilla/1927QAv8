@@ -299,7 +299,7 @@
                     <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
+                    <telerik:RadTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ClientEvents-OnLoad="attachEstimatedHoursFloatConverter"></telerik:RadTextBox>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
@@ -1008,6 +1008,16 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+        function attachEstimatedHoursFloatConverter(sender, args) {
+            var textBox = sender.get_element();
+            textBox.onchange = function () {
+                var value = textBox.value;
+                // if inputted value is not able to convert to float, clear the value
+                if (isNaN(parseFloat(value))) {
+                    textBox.value = '';
+                }
+            };
+        }
         function pageLoad() {
             let timeout
             btnHiddenUT = document.getElementById("<%= btnHideOnChange.ClientID %>");
