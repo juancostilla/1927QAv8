@@ -63,13 +63,9 @@
             <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <div class="field-stack">
-            <telerik:RadDropDownList ID="rddlFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1rem;" OnSelectedIndexChanged="rddlFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged" AutoPostBack="true">
-                 <Items>
-                    <telerik:DropDownListItem Text="Select a faculty user" Value="" />
-                </Items>
-            </telerik:RadDropDownList>
-            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" ValidationGroup="AssignUserGroup"></telerik:RadButton>
-            <asp:CustomValidator ID="cvFacultyUserSelection" runat="server" ControlToValidate="rddlFacultyUsersWithNonspecifiedSubject" ErrorMessage="Please select a faculty user to proceed." OnServerValidate="cvFacultyUserSelection_ServerValidate" Display="Dynamic" ValidationGroup="AssignUserGroup" CssClass="error-box"></asp:CustomValidator>
+            <telerik:RadComboBox ID="rcbFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1.5rem;" OnSelectedIndexChanged="rcbFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select a user" MaxHeight="125px"></telerik:RadComboBox>
+            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" style="margin-bottom:0.10rem;"></telerik:RadButton>
+            <telerik:RadLabel ID="rlErrorValidationMessage" runat="server" Text="Please select a user." Font-Bold="True" ForeColor="#B10000" CssClass="error-box" Visible="false"></telerik:RadLabel>
         </div>
     </div>
     </form>

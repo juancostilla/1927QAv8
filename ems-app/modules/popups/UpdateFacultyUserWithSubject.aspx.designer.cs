@@ -76,13 +76,13 @@ public partial class UpdateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubject;
 
     /// <summary>
-    /// rddlFacultyUsersWithNonspecifiedSubject control.
+    /// rcbFacultyUsersWithNonspecifiedSubject control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadDropDownList rddlFacultyUsersWithNonspecifiedSubject;
+    protected global::Telerik.Web.UI.RadComboBox rcbFacultyUsersWithNonspecifiedSubject;
 
     /// <summary>
     /// rbAssignExistingUser control.
@@ -94,11 +94,11 @@ public partial class UpdateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadButton rbAssignExistingUser;
 
     /// <summary>
-    /// cvFacultyUserSelection control.
+    /// rlErrorValidationMessage control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::System.Web.UI.WebControls.CustomValidator cvFacultyUserSelection;
+    protected global::Telerik.Web.UI.RadLabel rlErrorValidationMessage;
 }

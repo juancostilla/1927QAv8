@@ -52,26 +52,18 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
         }
     }
 
-    protected void cvFacultyUserSelection_ServerValidate(object source, ServerValidateEventArgs args)
-    {
-        args.IsValid = !string.IsNullOrEmpty(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue);
-    }
-
     protected void rbAssignExistingUser_Click(object sender, EventArgs e)
     {
-        if (Page.IsValid)
+        if (int.TryParse(rcbFacultyUsersWithNonspecifiedSubject.SelectedValue, out int selectedUserId))
         {
-            if (int.TryParse(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue, out int selectedUserId))
-            {
-                int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
-                UpdateFacultyUserWithSpecifiedSubject(selectedUserId, outlineId);
-                // Register the script to refresh the parent window and close the RadWindow
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
-            }
-            else
-            {
-                Debug.WriteLine("Failed to convert selected user ID to an integer.");
-            }
+            int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
+            UpdateFacultyUserWithSpecifiedSubject(selectedUserId, outlineId);
+            // Register the script to refresh the parent window and close the RadWindow
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
+        }
+        else
+        {
+            rlErrorValidationMessage.Visible = true;
         }
     }
 
@@ -101,11 +93,8 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
         }
     }
 
-    protected void rddlFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged(object sender, Telerik.Web.UI.DropDownListEventArgs e)
+    protected void rcbFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(rddlFacultyUsersWithNonspecifiedSubject.SelectedValue))
-        {
-            cvFacultyUserSelection.IsValid = true;
-        }
+        rlErrorValidationMessage.Visible = false;
     }
 }
