@@ -370,6 +370,7 @@
                             <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                         </ContentTemplate>
                     </telerik:RadWindow>
+                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" NavigateUrl="ArticulationPresubmission.aspx" Modal="true" Width="800px" Height="600px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
@@ -439,6 +440,7 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
         

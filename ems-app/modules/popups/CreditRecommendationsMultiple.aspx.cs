@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -19,6 +20,7 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
+                Session["SelectedCourseAsOutlineID"] = null;
                 var selectedcreditremmendation = Session["SelectedCriteriaText"];
                 Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
@@ -557,6 +559,8 @@ namespace ems_app.modules.popups
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
+            // for the case where user creating articulation from student (course is manually selected)
+            Session["SelectedCourseAsOutlineID"] = rcbCourses.SelectedValue;
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
