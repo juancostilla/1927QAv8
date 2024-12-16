@@ -34,15 +34,17 @@ namespace ems_app.Common.infrastructure
             bool isTestCollegeUpload = false;
             int collegeID = 0;
             string collegeName = "";
+            additionalInfo = additionalInfo ?? "";
 
-            var userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData != null)
-            {
-                userName = userData.UserName;
-                userEmail = userData.Email;
-                isTestCollege = userData.IsTestCollege;
+            UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            if (userData == null) { 
+                userData = Controllers.User.GetUserDataById(UserId);
             }
 
+            userName = userData.UserName;
+            userEmail = userData.Email;
+            isTestCollege = userData.IsTestCollege;
+         
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
             if (Type == 3)
@@ -64,9 +66,9 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;
             log4net.LogicalThreadContext.Properties["UserName"] = userName;
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
-            log4net.LogicalThreadContext.Properties["CollegeID"] = Type == 3 ? Int32.Parse(additionalInfo) == 0 ? collegeID : Int32.Parse(additionalInfo) : collegeID;
+            log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
-            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage + (Type == 3 & additionalInfo.Trim() == "0" ? " TranscriptCollegeName not found." : ""), (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
         }
 
@@ -97,22 +99,5 @@ namespace ems_app.Common.infrastructure
             var message = "Please contact MAP Customer Support for assistance and provide the following tracking ID: " + trackingId.ToString();
             return message;
         }
-
-        public static void Log2FAActivity(string userName, string activity, string details)
-        {
-            try
-            {
-                using (NORCODataContext db = new NORCODataContext())
-                {
-                    Controllers.User.Insert2FAActivityLog(userName, activity, details, DateTime.Now);
-                }
-            }
-            catch (Exception ex)
-            {
-                // Handle any logging errors
-                LogException(ex, "Error logging 2FA activity", "2FA Activity Logging Error", 1, 0, 0, null);
-            }
-        }
-
     }
 }

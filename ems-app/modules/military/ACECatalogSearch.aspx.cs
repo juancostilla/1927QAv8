@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -14,6 +15,7 @@ namespace ems_app.modules.military
 {
     public partial class ACECatalogSearch : System.Web.UI.Page
     {
+        static int _MenuID = 60;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -24,7 +26,14 @@ namespace ems_app.modules.military
                 var collegeId = Session["CollegeID"].ToString();
                 var districtId = GetCollegeDistrictID(collegeId);
                 hfDistrictID.Value = districtId.ToString();
-
+               
+                Logger.LogException(null,
+                                    "Access detected",
+                                    "",
+                                    4,
+                                    _MenuID,
+                                    Int32.Parse(Session["UserID"].ToString()),
+                                    null);
             }
         }
 

@@ -12,6 +12,9 @@ using System.Data;
 using System.Web.UI.HtmlControls;
 using GridColumn = Telerik.Web.UI.GridColumn;
 using ems_app.Common.infrastructure;
+using System.Collections;
+using Newtonsoft.Json;
+using System.Web;
 
 namespace ems_app.modules.military
 {
@@ -32,6 +35,10 @@ namespace ems_app.modules.military
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+
             try
             {
                 if (!IsPostBack)
@@ -60,6 +67,14 @@ namespace ems_app.modules.military
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits"  };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+
+                    Logger.LogException(null,
+                             "Access detected",
+                             "",
+                             4,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
                 }
     
             }
@@ -107,10 +122,10 @@ namespace ems_app.modules.military
                 ClearGridFilters();
                 ResetFilters();
             }
-			if (e.CommandName == "Refresh")
+            if (e.CommandName == "Refresh")
             {
                 rgStudents.Rebind();
-            }						   
+            }
             if (e.CommandName == "btnEditStudent")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -180,14 +195,22 @@ namespace ems_app.modules.military
                 }
 
                 rgStudents.Rebind();
-
             }
+
             if (e.CommandName == "Delete")
             {
                 var itemDetail = (GridDataItem)e.Item;
                 var veteranId = itemDetail["id"].Text;
                 sqlVeteran.DeleteParameters["id"].DefaultValue = veteranId;
                 sqlVeteran.Delete();
+
+                Logger.LogException(null,
+                 "Student Deleted",
+                           "Veteran ID= " + veteranId,
+                           6,
+                           _MenuID,
+                           Int32.Parse(Session["UserID"].ToString()),
+                           null);
             }
 
             if (e.CommandName == "Filter")
@@ -642,7 +665,8 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
-                                                   
+                                                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
+
                                                         Logger.LogException(null,
                                                                            $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
                                                                            collegeIDfromJST,
@@ -654,7 +678,7 @@ namespace ems_app.modules.military
                                                     else
                                                     {
                                                         Logger.LogException(null,
-                                                                            $"The file {fileUploaded} has been uploaded into the System but it was unsuccessfully saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                            $"The file {fileUploaded} uploaded is unredactable and not saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
                                                                             collegeIDfromJST,
                                                                             3,
                                                                             _MenuID,
@@ -667,6 +691,14 @@ namespace ems_app.modules.military
                                             {
                                                 JstErrorCount += 1;
                                                 veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
+                                              
+                                                Logger.LogException(null,
+                                                                    $"JST uploaded had errors being processed and was not saved.",
+                                                                    "",
+                                                                    3,
+                                                                    _MenuID,
+                                                                    Int32.Parse(Session["UserID"].ToString()),
+                                                                    null);
                                             }
 
                                             vetIndex++;
@@ -678,6 +710,14 @@ namespace ems_app.modules.military
                                     JstErrorCount += 1;
                                     //2022-08-24 DISPLAY ERROR MESSAGE IF UPLOAD DID NOT WORK SUCCESSFULLY
                                     //DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
+                                    Logger.LogException(null,
+                                                    $"JST uploaded had errors being processed and was not saved.",
+                                                    "",
+                                                    3,
+                                                    _MenuID,
+                                                    Int32.Parse(Session["UserID"].ToString()),
+                                                    null);
+
                                 }
                             }
                         }
@@ -1144,6 +1184,11 @@ namespace ems_app.modules.military
                 {
                     ddlLM.SelectedValue = hfLearningMode.Value;
                 }
+                DropDownList ddlCY = filteringItem.FindControl("RadComboBoxCatalogYear") as DropDownList;
+                if (ddlCY != null)
+                {
+                    ddlCY.SelectedValue = hfCatalogYear.Value;
+                }
             }
             if (e.Item is GridDataItem)
             {
@@ -1302,6 +1347,7 @@ namespace ems_app.modules.military
             }
             hfCPLType.Value = "";
             hfLearningMode.Value = "";
+            hfCatalogYear.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
             rgStudents.Rebind();
             rgCreditRecs.SelectedIndexes.Clear();
@@ -1515,6 +1561,7 @@ namespace ems_app.modules.military
         {
             rgStudents.Rebind();
             RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
+
         }
 
         protected void rbUpload_Click(object sender, EventArgs e)
@@ -1566,6 +1613,21 @@ namespace ems_app.modules.military
             rgStudents.Rebind();
         }
 
+        protected void ddlCatalogYear_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RadComboBox ddl = (RadComboBox)sender;
+            string selectedValue = ddl.SelectedValue;
+
+            if (selectedValue == "All") // If "All" is selected
+            {
+                hfCatalogYear.Value = string.Empty;
+            }
+            else
+            {
+                hfCatalogYear.Value = selectedValue;
+            }
+            rgStudents.Rebind();
+        }
         protected void rsChange_CheckedChanged(object sender, EventArgs e)
         {
             RadSwitch changedSwitch = (RadSwitch)sender;
@@ -1851,7 +1913,6 @@ namespace ems_app.modules.military
 
         public void ResetFilters()
         {
-
             _TransferDestination.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
@@ -2124,6 +2185,7 @@ namespace ems_app.modules.military
                 new SqlParameter("_CreditRecommendation", GetVarcharParameterValue(Session["SelectedCreditRecommendation"]?.ToString())),
                 new SqlParameter("_CPLType", GetVarcharParameterValue(hfCPLType.Value)),
                 new SqlParameter("_LearningMode", GetVarcharParameterValue(hfLearningMode.Value)),
+                new SqlParameter("_CatalogYear", GetVarcharParameterValue(hfCatalogYear.Value)),
                 new SqlParameter("_Uploaded", GetBitParameterValue(_Uploaded.Value)),
                 new SqlParameter("_EdPlan", GetBitParameterValue(_EdPlan.Value)),
                 new SqlParameter("_Analysis", GetBitParameterValue(_Analysis.Value)),
@@ -2197,6 +2259,18 @@ namespace ems_app.modules.military
                 columnPrefix = "k";
             }
             return columnPrefix;
+        }
+
+        protected void rgStudents_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
+        {
+            var batchEditingCommands = (List<GridBatchEditingCommand>)e.Commands;
+
+            // Update CatalogYear value
+            foreach (GridBatchEditingCommand batchCommand in batchEditingCommands)
+            {
+                Hashtable editCommandValues = batchCommand.NewValues;
+                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "9", editCommandValues["ID"].ToString(), editCommandValues["id"].ToString());
+            }
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using ems_app.Utility;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
+using ems_app.Utility;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -19,6 +21,7 @@ namespace ems_app.modules.security
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
         public static string userPasswordDots;
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -38,7 +41,7 @@ namespace ems_app.modules.security
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-
+                
                 if (Session["CollegeID"].ToString() != "1")
                 {
                     rchkSuperUser.Visible = false;
@@ -62,6 +65,43 @@ namespace ems_app.modules.security
                     }
                 }
 
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
+            }
+        }
+
+        protected string FormatContactInfo(object name, object email)
+        {
+            string nameStr = name as string;
+            string emailStr = email as string;
+
+            // both name and email exists
+            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
+            {
+                return $"{nameStr} | <a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // only name exists
+            else if (!string.IsNullOrEmpty(nameStr))
+            {
+                return nameStr;
+            }
+            // only email exists
+            else if (!string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // name and email does not exist
+            else
+            {
+                return string.Empty;
             }
         }
 
@@ -110,9 +150,6 @@ namespace ems_app.modules.security
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                         sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                     }
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = (p?.AuthProvider != null) ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1"; 
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
                 rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;
@@ -166,10 +203,7 @@ namespace ems_app.modules.security
             try
             {
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-                var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                        ? 0
-                                        : Convert.ToInt32(rblAutProvider.SelectedValue);
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
+                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
 
                 {
@@ -227,23 +261,30 @@ namespace ems_app.modules.security
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
-
         private string GetEmailBody_Password()
         {
-            var _body = "";
+            var firstName = rtFirstName.Text.Trim();
+            var lastName = rtLastName.Text.Trim(); 
             var userName = rtUserName.Text.Trim();
-            var decryptedPwd = userPasswordValue;
-            var siteName = HttpContext.Current.Request.Url.Host;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
-            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
+            var siteName = HttpContext.Current.Request.Url.Host;
+
+            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+            var _body = "";
+            _body += $"<p>Dear {firstName + " " + lastName},</p>";
+            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+            _body += $"<p>College: {college}</p>";
+            _body += $"<p>Role: {roleName}</p>";
+            _body += $"<p>Username: {userName}</p>";
+            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/modules/security/Login.aspx'>MAP Platform link</a></p>";
+            _body += "<p>If you need any assistance, our support team is here to help:</p>";
+            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
+            
             return _body;
         }
-
         protected void rbSave_Click(object sender, EventArgs e)
         {
-
             try
             {
                 if (Session["CollegeID"] == null)
@@ -258,10 +299,7 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0
-                                            : Convert.ToInt32(rblAutProvider.SelectedValue);
-                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue, rchkEnable2FAForTesting.Checked);
+                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
 
                     if (insertUser > 0)
                     {
@@ -309,8 +347,6 @@ namespace ems_app.modules.security
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
-            rchkTwoFactorAuthentication.Checked = false;
-            divTwoFactorAuthentication.Visible = false;
         }
 
         private string autoGeneratePassword()
@@ -514,12 +550,6 @@ namespace ems_app.modules.security
             {
                 rgUsers.Rebind();
             }
-        }
-
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
-        {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
         }
     }
 }

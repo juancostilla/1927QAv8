@@ -159,10 +159,51 @@ function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStar
     oWindow.set_visibleStatusbar(false);
 }
 
-function showExhibitInfo(id, valCriteria) {
+function showExhibitInfo(id, valCriteria, noshow) {
+    if (noshow && valCriteria != "") {
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        if (!prm.get_isInAsyncPostBack()) {
+            fetch("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null)
+                .then(response => response.text())
+                .then(data => {
+                    var exhibitDetailsDiv = document.getElementById('exhibitDetails');
+                    var defaultMessageDiv = document.getElementById('defaultMessage');
+                    exhibitDetailsDiv.style.display = 'block';
+                    defaultMessageDiv.style.display = 'none';
+
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = data;
+
+                    const h2Element = tempDiv.querySelector("#exhibitInfh2");
+                    const hrElement = tempDiv.querySelector("#exhibitInfhr");                    
+
+                    if (h2Element) {
+                        h2Element.style.display = "none";
+                    }
+
+                    if (hrElement) {
+                        hrElement.style.display = "none";
+                    }
+
+                    const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
+                    
+                    if (sourceContent && exhibitDetailsDiv) {
+                        exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
+                    } else {
+                        exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
+                    }
+
+                })
+                .catch(error => {
+                    exhibitDetailsDiv.innerHTML = "<p>Error show Exhibit Details</p>";
+                });
+        }
+        return;
+    }
     if (valCriteria != "") {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null);
-        } else {
+    } else {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id, null);
     }
     var viewportWidth = window.innerWidth;
@@ -507,10 +548,16 @@ function HeaderFilteringMenu(sender, eventArgs) {
 
  */
 function OnClientShowHandler(sender, args) {
+        const modalName = sender._name;
+        const navigateUrl = sender._navigateUrl;
+
         var viewportWidth = window.innerWidth;
         var viewportHeight = window.innerHeight;
         var desiredWidth = viewportWidth * 0.8;
         var desiredHeight = viewportHeight * 0.8;
+        if (modalName == "modalPopup" && navigateUrl.includes("CreditRecommendations.aspx")) {
+            var desiredWidth = viewportWidth * 0.95;
+        }
         var minWidth = 1100; 
         var minHeight = 720; 
         sender.set_width(Math.max(minWidth, desiredWidth));

@@ -162,8 +162,8 @@ namespace ems_app.modules.notifications
                         Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
                     }
                 }
@@ -231,6 +231,7 @@ namespace ems_app.modules.notifications
                 lConfirmText.Visible = false;
                 rbAction.Visible = false;
                 rbDeny.Visible = false;
+                //msgDeny.Visible = false;
                 //rtbNotes.Visible = false;
 
                 //if (Decrypt(Request["Action"]) != "View")
@@ -285,6 +286,7 @@ namespace ems_app.modules.notifications
                 rbAction.Visible = false;
                 rbDeny.Visible = false;
                 lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved";
+                //msgDeny.Visible = true;
             }
             else
             {
@@ -339,7 +341,7 @@ namespace ems_app.modules.notifications
                         //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                         rbAction.Visible = false;
                         rbDeny.Visible = false;
-
+                        //msgDeny.Visible = true;
                     }
                 }
             }
@@ -435,15 +437,20 @@ namespace ems_app.modules.notifications
             rgNotes.DataBind();
 
             string ArticulationsID = "";
+            string ArticulationIDs = "";
             foreach (GridDataItem item in rgFacultyReviewArticulations.Items)
             {
                 ArticulationsID = ArticulationsID + item["ArticulationID"].Text + ",";
+                ArticulationIDs = ArticulationIDs + item["id"].Text + ",";
+                break;
             }
 
             hfArticulationsID.Value = ArticulationsID == "" ? "" : ArticulationsID.Substring(0, ArticulationsID.Length - 1);
+            hfArticulationIDs.Value = ArticulationIDs == "" ? "" : ArticulationIDs.Substring(0, ArticulationIDs.Length - 1);
 
             rgArticulationDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
             rgArticulationDocs.DataBind();
+
 
         }
         protected void rgFacultyReviewArticulations_GridCreated(object sender, EventArgs e)
@@ -895,7 +902,7 @@ namespace ems_app.modules.notifications
                 {
                     while (reader.Read())
                     {
-                        result = reader["TotalColleges"].ToString();
+                        result = reader["department"].ToString();
                     }
                 }
                 reader.Close();

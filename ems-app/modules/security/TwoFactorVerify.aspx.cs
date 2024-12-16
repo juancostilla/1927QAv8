@@ -1,16 +1,13 @@
 ﻿using System;
 using System.Web.Security;
-using DocumentFormat.OpenXml.Wordprocessing;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
-using Telerik.Windows.Documents.Fixed.Model.Objects;
 using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
     public partial class TwoFactorVerify: System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -20,28 +17,138 @@ namespace ems_app.modules.users
                     Response.Redirect("~/modules/security/Login.aspx");
                     return;
                 }
+
+                var userData = (UserData)Session["TempUserData"];
+
+                try
+                {
+                    lblPartiallyObscuredEmailAddress.Text = TwoFactorAuthentication.GetPartiallyObscuredEmailAddress(userData.Email);
+
+                    if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
+                    {
+                        pnlRememberThisDevice.Visible = false;
+                        pnlLostAuthenticatorDevice.Visible = false;
+                    }
+
+                    if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email)
+                    {
+                        pnlLostAuthenticatorDevice.Visible = false;
+                        var passcode = TwoFactorAuthentication.CreateOneTimePasscode(userData.UserID);
+                        var success = TwoFactorAuthentication.SendOneTimePasscodeEmail(userData.UserID, passcode);
+                        if (!success)
+                        {
+                            lblError.Text = "We were unable to send the authentication email. Please try again or contact support.";
+                            lblError.Visible = true;
+                            return;
+                        }
+
+                        lblInstructions.Text = $"We've sent a code to {TwoFactorAuthentication.GetPartiallyObscuredEmailAddress(userData.Email)}. Please enter the one-time passcode.";
+                    }
+                    else if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
+                    {
+                        lblInstructions.Text = $"Enter the one-time passcode from your recovery email.";
+                        lbResendRecoveryEmail.Visible = true;
+                    }
+                    else
+                    {
+                        lblInstructions.Text = "Enter the code from your authenticator app.";
+                    }
+
+                    if (Request.QueryString["profilerecovery"] == "1")
+                    {
+                        RecoveryWindow.VisibleOnPageLoad = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var userMessage = "An error occurred loading the page. " + Logger.GetStandardErrorMessageEnding();
+                    Logger.LogException(ex, userMessage, null, 1, 0, userData.UserID);
+                    lblError.Text = userMessage;
+                    lblError.Visible = true;
+                }
             }
         }
 
         protected void btnVerify_Click(object sender, EventArgs e)
         {
-
-            if (Session["TempUserData"] != null)
+            try
             {
-                var userData = Session["TempUserData"] as UserData;
-                if (userData != null)
+                if (Session["TempUserData"] != null)
                 {
-                    string secretKey = GlobalUtil.Decrypt2FAKey(userData.TwoFactorSecretKey);
-                    if (rtbVerifictionCode.Text == secretKey)
+                    var userData = Session["TempUserData"] as UserData;
+                    if (userData != null)
                     {
-                        CompleteLogin(userData);
-                    }
-                    else
-                    {
-                        lblResult.Visible = true;
-                        lblResult.Text = "Invalid code. Please try again.";
+                        bool validated = false;
+                        if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AuthenticatorApp)
+                        {
+                            string secretKey = TwoFactorAuthentication.DecryptTwoFactorValue(userData.TwoFactorSecretKey);
+                            validated = TwoFactorAuthentication.VerifyTotpCode(secretKey, rtbVerifictionCode.Text);
+                        }
+                        else if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email)
+                        {
+                            validated = TwoFactorAuthentication.VerifyOneTimePasscode(userData.UserID, rtbVerifictionCode.Text);
+                        }
+                        else if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
+                        {
+                            validated = TwoFactorAuthentication.VerifyRecoveryOneTimePasscode(userData.UserID, rtbVerifictionCode.Text);
+                        }
+
+                        if (validated)
+                        {
+                            if (chkRememberThisDevice.Checked)
+                            {
+                                StoreUserTwoFactorCookie(userData);
+                            }
+
+                            if (userData.TwoFactorAuthenticationMethodID == TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
+                            {
+                                Response.Redirect("~/modules/security/SetupTwoFactor.aspx", false);
+                            }
+                            else
+                            {
+                                CompleteLogin(userData);
+                            }
+                        }
+                        else
+                        {
+                            lblResult.Visible = true;
+                            lblResult.Text = "Invalid code. Please try again.";
+                        }
                     }
                 }
+                else
+                {
+                    lblResult.Visible = true;
+                    lblResult.Text = "We were unable to verify your account. Please return to the login page and log in again.";
+                }
+            }
+            catch (Exception ex)
+            {
+                var userMessage = "An error occurred while verifying the two-factor authentication code. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex, userMessage, null, 1, 0, 0);
+                lblResult.Visible = true;
+                lblResult.Text = userMessage;
+            }
+        }
+
+        private void StoreUserTwoFactorCookie(UserData userData)
+        {
+            if (userData != null)
+            {
+                const int expirationNumberOfDays = 30;
+                // create a token and store it in the database
+                var token = TwoFactorAuthentication.CreateRememberThisDeviceToken(userData.UserID);
+
+                // determine whether the cookie should be secure
+                bool isSecure = Request.IsSecureConnection;
+
+                // store the token in a cookie with recommended security settings
+                var expirationDate = DateTime.Now.AddDays(expirationNumberOfDays);
+                Security.CookieHelper.SetCookie(TwoFactorAuthentication.GetRememberThisDeviceCookieName(userData.UserID), token, expirationDate, 
+                    httpOnly:true, secure:isSecure, sameSite:Security.CookieHelper.SameSiteMode.Strict);
+
+                userData.TwoFactorRememberThisDevice = true;
+                Controllers.User.UpdateUser(userData);
             }
         }
 
@@ -50,11 +157,12 @@ namespace ems_app.modules.users
             Session["TempUserData"] = userData;
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+            Session["TempUserData"] = null;
 
             if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
             {
                 FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {
@@ -64,66 +172,53 @@ namespace ems_app.modules.users
 
         protected void rbSendRecoveryEmail_Click(object sender, EventArgs e)
         {
-            string email = rtbRecoveryEmail.Text.Trim();
-            if (string.IsNullOrEmpty(email))
+            var userData = Session["TempUserData"] as UserData;
+            if (userData == null)
             {
-                lblRecoveryResult.Text = "Please enter a valid email address.";
+                lblRecoveryResult.Text = "Your session has timed out. Please log in again.";
                 lblRecoveryResult.CssClass = "text-danger";
-                lblRecoveryResult.Visible = true;
                 return;
             }
-            bool emailSent = SendRecoveryEmail(email, Session["UserName"].ToString());
 
-            if (emailSent)
-            {
-                lblRecoveryResult.Text = "Recovery instructions have been sent to your email.";
-                lblRecoveryResult.CssClass = "text-success";
-            }
-            else
-            {
-                lblRecoveryResult.Text = "Failed to send recovery email. Please try again later.";
-                lblRecoveryResult.CssClass = "text-danger";
-            }
-            lblRecoveryResult.Visible = true;
-        }
-
-        private bool SendRecoveryEmail(string email, string userName)
-        {
             try
             {
-                var userData = norco_db.GetUserDataByUserName(userName,1);
-                var authenticationCode = "";
-                var userEmail = "";
-                var userFullName = "";
-                foreach (GetUserDataByUserNameResult item in userData)
+                // deactivate two-factor authentication so the user can enroll again
+                TwoFactorAuthentication.DeactivateTwoFactor(userData.UserID);
+
+                // send the recovery email
+                bool emailSent = TwoFactorAuthentication.SendRecoveryEmail(userData.UserID);
+
+                if (emailSent)
                 {
-                    userEmail = item.Email;
-                    authenticationCode = item.TwoFactorSecretKey;
-                    userFullName = $"{item.FirstName}";
+                    // reload the page to show the recovery code input
+                    Session["TempUserData"] = Controllers.User.GetUserDataById(userData.UserID);
+                    Response.Redirect("TwoFactorVerify.aspx", false);
                 }
-                if (authenticationCode == "")
+                else
                 {
-                    lblResult.Text = "Authentication code not found.";
-                    return false;
+                    lblRecoveryResult.Text = "An error occurred while sending the recovery email. Please try again or contact support.";
+                    lblRecoveryResult.CssClass = "text-danger";
+                    lblRecoveryResult.Visible = true;
+                    RecoveryWindow.VisibleOnPageLoad = true;
                 }
-                if (email != userEmail)
-                {
-                    lblResult.Text = "Email not found in database.";
-                    return false;
-                }
-                var decryptedAuthenticationCode = GlobalUtil.Decrypt2FAKey(authenticationCode);
-                var _subject = "Recover your Authentication Code";
-                var _body = $"Dear {userFullName},</br><p>Your authentication code is {decryptedAuthenticationCode}</p>" ;
-                var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _to = userEmail;
-                var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                var _isBodyHtml = true;
-                return GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
             }
             catch (Exception ex)
             {
-                return false;
+                var userMessage = "An error occurred while sending the recovery email. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex, userMessage, $"User email: {userData.Email}", 1, 0, userData.UserID);
+                lblRecoveryResult.Text = userMessage;
+                lblRecoveryResult.CssClass = "text-danger";
+                lblRecoveryResult.Visible = true;
+                RecoveryWindow.VisibleOnPageLoad = true;
             }
         }
+
+        protected void rbCloseWindow_Click(object sender, EventArgs e)
+        {
+            RecoveryWindow.Visible = false;
+            Response.Redirect("~/modules/security/Login.aspx", false);
+        }
+
+        
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 
@@ -15,7 +16,6 @@ namespace ems_app.Common.models
 
 		public DateTime EndDate { get; set; }
 
-		public int HoursPrior { get; set; }
 
 		public int Impact { get; set; }
 
@@ -28,5 +28,8 @@ namespace ems_app.Common.models
 		public int ModifiedBy { get; set; }
 
 		public DateTime ModifiedDate { get; set; }
-	}
+        public int DisabledFlag { get; set; }
+
+		public int NotificationType { get; set; }
+    }
 }

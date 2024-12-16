@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualBasic.FileIO;
+﻿using ems_app.Common.infrastructure;
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using static ems_app.modules.settings.Ambassador;
 
 namespace ems_app.modules.settings
 {
@@ -20,7 +22,7 @@ namespace ems_app.modules.settings
     {
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
-
+        static int _MenuID = 63;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["RoleName"].ToString() != "Ambassador")
@@ -33,47 +35,7 @@ namespace ems_app.modules.settings
                 rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
-                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
-                if (dtAdditionalInformation != null)
-                {
-                    if (dtAdditionalInformation.Rows.Count > 0)
-                    {
-                        foreach (DataRow row in dtAdditionalInformation.Rows)
-                        {
-                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
-                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
-                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
-                            rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
-                            rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
-                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
-                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
-                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
-                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
-                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
-                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
-                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
-                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
-                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
-                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
-                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
-                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
-                            rtbVPAA.Text = row["VPAA"].ToString();
-                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
-                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
-                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
-                            rtbCEO.Text = row["CEO"].ToString();
-                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
-                            rtbITContact.Text = row["IT_CONTACT"].ToString();
-                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
-                            rtbStatus.Text = row["STATUS"].ToString();
-                            rtbVeterans.Text = row["VETERANS"].ToString();
-                            rtbVPSS.Text = row["VPSS"].ToString();
-                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
-                        }
-                    }
-                }
-
+                GetContactLog();
 
                 rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
 
@@ -114,6 +76,15 @@ namespace ems_app.modules.settings
                         lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
                 }
                 RadGrid2.Rebind();
+                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+
+                Logger.LogException(null,
+                      "Access detected",
+                      "",
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
             }
         }
 
@@ -190,8 +161,16 @@ namespace ems_app.modules.settings
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             //string selectQuery = "SELECT m.MessageID, m.FromUserID, m.ToUserID, m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " ORDER BY MessageID DESC";
-
-            string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+            //string selectQuery = "SELECT MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " and M.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND cast(m.Received as date) >= cast(dbo.ReturnPSTDate(GETDATE() - 30) as date) ORDER BY MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', 
+concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r where r.RoleID = u2.UserID), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received  
+                    FROM [Messages] m
+                    JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID
+                    JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID
+                    JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id
+                    JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id
+                    JOIN tblSubjects s ON c.subject_id = s.subject_id
+                    WHERE u1.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -205,31 +184,153 @@ namespace ems_app.modules.settings
                 }
             }
         }
+        //protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
+        //{
+        //    string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        //    string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+        //    if (Session["CollegeID"] != null && int.TryParse(Session["CollegeID"].ToString(), out int collegeID))
+        //    {
+        //        using (SqlConnection conn = new SqlConnection(connectionString))
+        //        {
+        //            using (SqlCommand cmd = new SqlCommand("Resend_Notification_Email", conn))
+        //            {
+        //                cmd.CommandType = CommandType.StoredProcedure;
+
+        //                cmd.Parameters.AddWithValue("CollegeID", collegeID);
+        //                cmd.Parameters.AddWithValue("Domain", val_domain);
+
+        //                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+        //                {
+        //                    DataTable dataTable = new DataTable();
+        //                    adapter.Fill(dataTable);
+
+        //                    RadGrid2.DataSource = dataTable;
+        //                }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        RadGrid2.DataSource = null;
+        //    }
+        //}
+        //protected void RadGrid2_Init(object sender, System.EventArgs e)
+        //{
+        //    GridFilterMenu menu = RadGrid2.FilterMenu;
+        //    int i = 0;
+        //    while (i < menu.Items.Count)
+        //    {
+        //        if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+        //        {
+        //            i++;
+        //        }
+        //        else
+        //        {
+        //            menu.Items.RemoveAt(i);
+        //        }
+        //    }
+        //}
         protected void RadGrid2_ItemCreated(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
             {
+                GridFilterMenu menu = RadGrid2.FilterMenu;
+                int i = 0;
+                while (i < menu.Items.Count)
+                {
+                    if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "EqualTo" || menu.Items[i].Text == "GreaterThan" || menu.Items[i].Text == "LessThan")
+                    {
+                        i++;
+                    }
+                    else
+                    {
+                        menu.Items.RemoveAt(i);
+                    }
+                }
                 GridDataItem item = e.Item as GridDataItem;
                 if (item.DataItem != null)
                 {
                     string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
+                    //string dateReceived = ((DataRowView)item.DataItem)["Received"].ToString();
+                    string dateReceived = Convert.ToDateTime(((DataRowView)item.DataItem)["Received"]).ToString("MM/dd/yyyy");
                     Image imgStatus = (Image)item.FindControl("imgStatus");
-                    if (isSentValue == "True")
-                    {
-                        //item.BackColor = System.Drawing.Color.LightGreen;
-                        imgStatus.ImageUrl = "~/Common/images/approve.png";
-                        imgStatus.AlternateText = "Sent"; 
+                    if (imgStatus != null) {
+                        if (isSentValue == "True")
+                        {
+                            //item.BackColor = System.Drawing.Color.LightGreen;
+                            imgStatus.ImageUrl = "~/Common/images/green_envelope.png";
+                            imgStatus.AlternateText = "Sent";
+                            imgStatus.ToolTip = "Successfully sent on " + dateReceived;
+                        }
+                        else if (isSentValue == "False")
+                        {
+                            //item.BackColor = System.Drawing.Color.IndianRed;
+                            imgStatus.ImageUrl = "~/Common/images/red_envelope.png";
+                            imgStatus.AlternateText = "Not Sent";
+                            imgStatus.ToolTip = "Failed to send on "+ dateReceived + ". Please resend email";
+                        }
                     }
-                    else if (isSentValue == "False")
+                    string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
+                    Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
+                    
+                    if (lblViewDetail != null)
                     {
-                        //item.BackColor = System.Drawing.Color.IndianRed;
-                        imgStatus.ImageUrl = "~/Common/images/deny.png"; 
-                        imgStatus.AlternateText = "Not Sent"; 
+                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
+        private string getViewDetailURL(int messageID) 
+        {  
+            string viewDetailUrl = string.Empty;
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
 
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
+                    command.Parameters.AddWithValue("Domain", val_domain);
+                    command.Parameters.AddWithValue("MessageIDToFind", messageID);
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
+                    {
+                        while (reader.Read())
+                        {
+                            viewDetailUrl= (string)reader["txtHtml_bodyTable"];
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+
+            string extractedUrl = "";
+            String extractedLink = "";
+            string strViewDetalias = viewDetailUrl;
+            string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
+            Match match = Regex.Match(strViewDetalias, pattern);
+
+            if (match.Success)
+            {
+                extractedLink = match.Value;
+                string pattern2 = @"<a\s+href='([^']*)'";
+                Match match2 = Regex.Match(extractedLink, pattern2);
+                if (match2.Success)
+                {
+                    extractedUrl = match.Groups[1].Value;
+                }
+            }
+            return extractedUrl;
+        }
         protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
         {
             var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
@@ -465,6 +566,7 @@ namespace ems_app.modules.settings
             if (activeStepIndex == 0)
             {
                 ViewState["ContactInfoSaved"] = false;
+                GetContactLog();
             }
             else if (!(bool)ViewState["ContactInfoSaved"])
             {
@@ -479,6 +581,10 @@ namespace ems_app.modules.settings
                 }
             }
             if (activeStepIndex == 3)
+            {
+                CollegeCPLSettings.DataBind();
+            }
+            if (activeStepIndex == 4)
             {
                 Response.Redirect(Request.RawUrl);
             }
@@ -563,7 +669,8 @@ namespace ems_app.modules.settings
                 CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
                 if (chkSelect != null && chkSelect.Checked)
                 {
-                    int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    //int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                    int messageID = Convert.ToInt32(dataItem.GetDataKeyValue("MessageID"));
                     selectedMessageIDs.Add(messageID);
                 }
             }
@@ -1481,10 +1588,10 @@ namespace ems_app.modules.settings
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
-            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string transcript_code = " ";
+            string link = " ";
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
             string query = $"Update DefaultAreaEGlobalCredit SET Area='{area}', Title='{title}', AreaCreditTypeID={area_credit}, Outline_id={outline_id}, Min_Unit_id = {min_unit}, Max_Unit_id = {max_unit}, TranscriptCode = '{transcript_code}', Link = '{link}', Notes = '{notes}', CPLUnitLimit = {cpl_units}, WaiveAreaERequirement = '{waive_area}' Where ID={ID}";
 
@@ -1500,10 +1607,10 @@ namespace ems_app.modules.settings
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
             string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = (editedItem["TranscriptCode"].Controls[0] as TextBox).Text;
-            string link = (editedItem["Link"].Controls[0] as TextBox).Text;
+            string transcript_code = " ";
+            string link = " ";
             string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = string.IsNullOrEmpty((editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text) ? "0" : (editedItem["CPLUnitLimit"].Controls[0] as TextBox).Text;
+            string cpl_units = "0";
             bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
             string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
 

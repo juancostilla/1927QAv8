@@ -1,47 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Web.UI;
-using System.Web.Security;
-using ems_app.Common.infrastructure;
-using Google.Authenticator;
-using ems_app.Controllers;
-using System.Data.SqlClient;
-using System.Linq;
-using QRCoder;
-using System.Drawing;
-using System.IO;
+﻿using ems_app.Controllers;
+using System;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.users
 {
     public partial class SetupTwoFactor : System.Web.UI.Page
     {
-
-        NORCODataContext norco_db = new NORCODataContext();
-        protected string SecretKey { get; set; }
-        protected string QrCodeUrl { get; set; }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 if (Session["UserName"] == null)
                 {
-                    Response.Redirect("~/modules/security/Login.aspx");
+                    Response.Redirect("~/modules/security/Login.aspx", false);
                     return;
                 }
             }
         }
 
-        protected void rblAutProvider_SelectedIndexChanged(object sender, EventArgs e)
+        protected void rbTwoFactorAuthenticationMethodEmail_Click(object sender, EventArgs e)
         {
-            if (rblAutProvider.SelectedValue == "1")
+            try
             {
-                Response.Redirect("~/modules/security/Authenticator.aspx");
+                var userData = (UserData)Session["TempUserData"];
+                TwoFactorAuthentication.ActivateTwoFactorForMethodEmail(userData.UserID);
+                // retrieve user data again after activating two-factor
+                Session["TempUserData"] = Controllers.User.GetUserDataById(userData.UserID);
+                Response.Redirect("~/modules/security/TwoFactorVerify.aspx", false);
             }
-            else if (rblAutProvider.SelectedValue == "2")
+            catch (Exception ex)
             {
-                Response.Redirect("~/modules/security/MSAuthenticator.aspx");
+                // TODO: log and display message
+                throw;
             }
+        }
+
+        protected void rbTwoFactorAuthenticationMethodApp_Click(object sender, EventArgs e)
+        {
+            Response.Redirect("~/modules/security/Authenticator.aspx", false);
         }
     }
 }

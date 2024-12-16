@@ -24,15 +24,6 @@ namespace ems_app.modules.users
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
 
         /// <summary>
-        /// swShowDialog control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField swShowDialog;
-
-        /// <summary>
         /// RadScriptManager1 control.
         /// </summary>
         /// <remarks>
@@ -60,6 +51,33 @@ namespace ems_app.modules.users
         protected global::Telerik.Web.UI.RadAjaxPanel RadAjaxPanel1;
 
         /// <summary>
+        /// lblError control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblError;
+
+        /// <summary>
+        /// lblInstructions control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblInstructions;
+
+        /// <summary>
+        /// lbResendRecoveryEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lbResendRecoveryEmail;
+
+        /// <summary>
         /// rtbVerifictionCode control.
         /// </summary>
         /// <remarks>
@@ -67,6 +85,33 @@ namespace ems_app.modules.users
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadTextBox rtbVerifictionCode;
+
+        /// <summary>
+        /// pnlRememberThisDevice control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlRememberThisDevice;
+
+        /// <summary>
+        /// chkRememberThisDevice control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkRememberThisDevice;
+
+        /// <summary>
+        /// pnlLostAuthenticatorDevice control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlLostAuthenticatorDevice;
 
         /// <summary>
         /// VerificationRequired control.
@@ -105,31 +150,22 @@ namespace ems_app.modules.users
         protected global::Telerik.Web.UI.RadWindow RecoveryWindow;
 
         /// <summary>
-        /// rtbRecoveryEmail control.
+        /// lblPartiallyObscuredEmailAddress control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtbRecoveryEmail;
+        protected global::System.Web.UI.WebControls.Label lblPartiallyObscuredEmailAddress;
 
         /// <summary>
-        /// RequiredFieldValidator1 control.
+        /// lblRecoveryResult control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator RequiredFieldValidator1;
-
-        /// <summary>
-        /// RegularExpressionValidator1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator RegularExpressionValidator1;
+        protected global::System.Web.UI.WebControls.Label lblRecoveryResult;
 
         /// <summary>
         /// rbSendRecoveryEmail control.
@@ -141,12 +177,21 @@ namespace ems_app.modules.users
         protected global::Telerik.Web.UI.RadButton rbSendRecoveryEmail;
 
         /// <summary>
-        /// lblRecoveryResult control.
+        /// rbCloseWindow control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRecoveryResult;
+        protected global::Telerik.Web.UI.RadButton rbCloseWindow;
+
+        /// <summary>
+        /// rpbEmailVerification control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPanelBar rpbEmailVerification;
     }
 }

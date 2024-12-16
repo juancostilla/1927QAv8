@@ -140,6 +140,7 @@
         <br />
         <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SearchCPLExhibits" SelectCommandType="StoredProcedure" DeleteCommand="DELETE FROM [CPLExhibit] WHERE ID = @ID" DeleteCommandType="Text" CancelSelectOnNullParameter="false" OnSelecting="sqlExhibits_Selecting">
             <SelectParameters>
+                <asp:SessionParameter Name="UserCollegeID" SessionField="CollegeID" Type="Int32" />
                 <asp:ControlParameter ControlID="rcbColleges" PropertyName="selectedValue" Name="CollegeID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter ControlID="rtbKeyword" PropertyName="Text" Name="Keyword" Type="String" ConvertEmptyStringToNull="true" />
                 <asp:ControlParameter Name="Collaborative" ControlID="hvCollaborative" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />

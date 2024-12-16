@@ -93,7 +93,7 @@
                         </div>
                         <div class="col-sm-12">
                             <label class="d-flex justify-content-start mt-2">*College</label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
+                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120) order by college "></asp:SqlDataSource>
                             <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true" Enabled="false">
                                 <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
                             </asp:DropDownList>

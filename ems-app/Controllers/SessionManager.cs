@@ -1,4 +1,7 @@
-﻿using System.Web;
+﻿using System;
+using System.Web;
+using System.Web.Configuration;
+using System.Web.Security;
 using static ems_app.Controllers.User;
 
 namespace ems_app.Controllers
@@ -36,7 +39,6 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["isTestCollege"] = userData.IsTestCollege;
             // New 2FA-related session variables.k
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
-            HttpContext.Current.Session["AuthProvider"] = userData.AuthProvider;
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
         }
@@ -44,6 +46,21 @@ namespace ems_app.Controllers
         public static void ClearUserSession()
         {
             HttpContext.Current.Session.Clear();
+        }
+
+        public static void LogOut()
+        {
+            FormsAuthentication.SignOut();
+            HttpContext.Current.Session.Abandon();
+
+            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
+            cookie1.Expires = DateTime.Now.AddYears(-1);
+            HttpContext.Current.Response.Cookies.Add(cookie1);
+
+            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
+            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
+            cookie2.Expires = DateTime.Now.AddYears(-1);
+            HttpContext.Current.Response.Cookies.Add(cookie2);
         }
     }
 }

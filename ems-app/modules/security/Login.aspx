@@ -181,9 +181,9 @@
                             <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
-                                    <p>The MAP Initiative is made possible by:<br />
+                                    <p>MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
                                         California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
-                                        <a href="https://a58.asmdc.org/" target="_blank">Assemblymember Sabrina Cervantes</a>, District 58, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
+                                        <a href="https://sd31.senate.ca.gov/" target="_blank">and funding sponsored by Senator Sabrina Cervantes</a>, District 31, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
                                         U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
                                         Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
                                         Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
@@ -302,6 +302,36 @@
         }
 
     </script>
+     <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
+    <script>
+        function initFreshChat() {
+            window.fcWidget.init({
+                token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
+                host: "https://theinfotechpartners.freshchat.com",
+                widgetUuid: "95c35c09-13f3-4dca-8e61-f74b24eb2275"
+            });
+        }
+        function initialize(i, t) {
+            var e; i.getElementById(t) ?
+                initFreshChat() : ((e = i.createElement("script")).id = t, e.async = !0,
+                    e.src = "https://theinfotechpartners.freshchat.com/js/widget.js", e.onload = initFreshChat, i.head.appendChild(e))
+        }
+        function initiateCall() { initialize(document, "Freshchat-js-sdk") }
+        window.addEventListener ? window.addEventListener("load", initiateCall, !1) :
+            window.attachEvent("load", initiateCall, !1);
 
+        document.onreadystatechange = function () {
+            var state = document.readyState;
+            console.log('Execuite onreadystatechange');
+            if (state == 'complete') {
+                setTimeout(function () {
+                    document.getElementById('interactive');
+                    document.getElementById('load').style.visibility = "hidden";
+                    console.log('Finished onreadystatechange');
+                }, 1000);
+            }
+        }
+    </script>
+    <!-- End of FreshDesk code -->
 </body>
 </html>

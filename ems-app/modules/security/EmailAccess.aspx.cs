@@ -54,8 +54,8 @@ namespace ems_app.modules.users
                         Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
                         Session["SystemNotificationUpdate"] = true;
                         Session["SystemNotificationAlert"] = true;
