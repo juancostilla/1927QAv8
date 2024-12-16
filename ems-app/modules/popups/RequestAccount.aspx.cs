@@ -65,7 +65,7 @@ namespace ems_app.modules.popups
                                                     <p>Best regards, MAP Initiative Support Team</p>", rtFirstName.Text + " " + rtLastName.Text);
 
                         var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                        var _to = "pedro.bernal@theinfotechpartners.com";
+                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
                         var _isBodyHtml = true;
                         GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
                     }
