@@ -312,7 +312,7 @@
                                     </telerik:GridTemplateColumn>                                          
                                     <telerik:GridBoundColumn DataField="CriteriaDescription" HeaderText="Credit Recommendation" SortExpression="CriteriaDescription" UniqueName="CriteriaDescription" HeaderStyle-Font-Bold="true" Display="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Criteria" FilterControlAltText="Filter Criteria column" HeaderText="Credit Recommendation" SortExpression="Criteria" UniqueName="Criteria" HeaderStyle-Font-Bold="true" ReadOnly="true" ItemStyle-Font-Bold="true" ItemStyle-CssClass="myClass" HeaderStyle-Font-Size="20" HeaderStyle-CssClass="myClass" >
+                                    <telerik:GridBoundColumn DataField="Criteria" FilterControlAltText="Filter Criteria column" HeaderText="Credit Recommendation" SortExpression="Criteria" UniqueName="Criteria" HeaderStyle-Font-Bold="true" ReadOnly="true" ItemStyle-Font-Bold="true" ItemStyle-CssClass="myClass" HeaderStyle-Font-Size="20" HeaderStyle-CssClass="myClass">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Occurances" HeaderText="Occurences" SortExpression="Occurances" UniqueName="Occurances" HeaderStyle-Font-Bold="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="80px" ItemStyle-HorizontalAlign="Center" Display="false">
                                     </telerik:GridBoundColumn>
@@ -510,6 +510,44 @@
     // Ensure tooltips are updated whenever the page or partial postback is loaded
     Sys.Application.add_load(function () {
         updateExpandCollapseTooltips();
+    });
+
+    function setHighlightCR(element) {
+        element.addEventListener("click", function () {
+                const clickedText = element.textContent.trim().toLowerCase();
+                const creditReco = document.querySelectorAll("div.credit-rec");
+
+                creditReco.forEach((td, index) => {
+                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
+                    if (value === clickedText) {
+                        if (td.style.backgroundColor === "yellow") {
+                            td.style.backgroundColor = "";
+                            td.style.fontWeight = "";                            
+                        } else {
+                            td.style.backgroundColor = "yellow";
+                            td.style.fontWeight = "bold";
+                        }
+                    }
+                });
+        });
+        element.style.cursor = "pointer";
+    }
+
+    function setValues(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
+
+        tdElements.forEach((td, index) => {
+            setHighlightCR(td);
+        });
+    }
+
+    document.body.addEventListener("click", function (event) {
+
+        const enlace = event.target;
+
+        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
+            setValues(event);
+        }
     });
 </script>
 </body>
