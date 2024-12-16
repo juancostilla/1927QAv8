@@ -156,10 +156,10 @@ namespace ems_app.modules.security
                 sqlRoles.DataBind();
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
-                
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
                 rbResend.Visible = (bool)Session["SuperUser"];
                 rtPassword.Enabled = (bool)Session["SuperUser"];
+                rgUserSubjects.DataBind();
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
@@ -531,6 +531,25 @@ namespace ems_app.modules.security
             if (e.Exception == null)
             {
                 rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserSubjects_PreRender(object sender, EventArgs e)
+        {
+            GridTableView masterTable = (sender as RadGrid).MasterTableView;
+            GridTemplateColumnEditor categoryEditor = masterTable.GetBatchColumnEditor("SubjectID") as GridTemplateColumnEditor;
+
+            if (categoryEditor != null)
+            {
+                RadDropDownList ddlCategory = categoryEditor.ContainerControl.FindControl("SubjectIDDropDown") as RadDropDownList;
+
+                if (ddlCategory != null)
+                {
+                    ddlCategory.DataSourceID = sqlSubjects.ID;
+                    ddlCategory.DataTextField = "subject";
+                    ddlCategory.DataValueField = "subject_id";
+                    ddlCategory.DataBind();
+                }
             }
         }
     }
