@@ -21,6 +21,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             // pre-load all data needed
             rgFacultyUsers.DataBind();
             rgArticulationOfficers.DataBind();
+            // update text on bypass assignment
+            UpdateBypassAssignmentText();
             // update text in the no faculty for subject alert
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
@@ -29,6 +31,29 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             CheckArticulationOfficers();
             // handles disabling/enabling the submit button based on if there are faculty users for the subject or not and if there are articulation officers or not
             ToggleSubmitButton();
+        }
+    }
+
+    private void UpdateBypassAssignmentText()
+    {
+        if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0)
+        {
+            rcbBypassAssignment.Visible = false;
+        }
+        else if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count == 0)
+        {
+            rcbBypassAssignment.Visible = true;
+            rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+        }
+        else if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count > 0)
+        {
+            rcbBypassAssignment.Visible = true;
+            rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+        }
+        else
+        {
+            rcbBypassAssignment.Visible = true;
+            rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
         }
     }
 

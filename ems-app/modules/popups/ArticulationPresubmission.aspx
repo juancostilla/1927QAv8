@@ -57,6 +57,7 @@
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">
+        <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" AutoPostBack="false" OnClientClicked="toggleSubmitButton" Visible="false"/>
         <telerik:RadWizard ID="rwArticulationWizard" runat="server" Width="100%" DisplayNavigationButtons="false">
             <WizardSteps>
                 <telerik:RadWizardStep ID="rwsFacultyUsersWithSubject" runat="server" Title="Faculty">
@@ -126,10 +127,7 @@
                     </div>
                 </telerik:RadWizardStep>
                 <telerik:RadWizardStep ID="rwsFinalizeUsersForArticulation" runat="server" Title="Finalize">
-                    <div>
-                        <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" Text="I understand to proceed without assigning faculty user(s) and/or articulation officers for this articulation." AutoPostBack="false" OnClientClicked="toggleSubmitButton"/>
-                        <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
-                    </div>
+                    <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
                 </telerik:RadWizardStep>
             </WizardSteps>
         </telerik:RadWizard>
