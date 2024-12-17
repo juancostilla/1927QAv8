@@ -69,6 +69,14 @@
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>
+        <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
+            <MasterTableView>
+                <Columns>
+                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
+                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
+                </Columns>
+            </MasterTableView>
+        </telerik:RadGrid>
         <asp:SqlDataSource ID="sdsGetCollegeFacultyUsers" runat="server" 
             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
             SelectCommand="GetCollegeFacultyUsers" 
@@ -76,6 +84,14 @@
             <SelectParameters>
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                 <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
+            </SelectParameters>
+        </asp:SqlDataSource>
+        <asp:SqlDataSource ID="sdsGetCollegeArticulationOfficers" runat="server" 
+            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+            SelectCommand="GetCollegeArticulationOfficers" 
+            SelectCommandType="StoredProcedure">
+            <SelectParameters>
+                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
         <div class="button-stack">
