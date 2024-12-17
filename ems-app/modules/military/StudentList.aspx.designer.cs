@@ -24,6 +24,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.SqlDataSource sqlServices;
 
         /// <summary>
+        /// sqlCatalogYear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCatalogYear;
+
+        /// <summary>
         /// SqlOrigin control.
         /// </summary>
         /// <remarks>
@@ -139,6 +148,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfLearningMode;
+
+        /// <summary>
+        /// hfCatalogYear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfCatalogYear;
 
         /// <summary>
         /// hfCampaignID control.
@@ -427,6 +445,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.SqlDataSource sqlLearningMode;
+
+        /// <summary>
+        /// sqlCatalogYearFilter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCatalogYearFilter;
 
         /// <summary>
         /// _Uploaded control.

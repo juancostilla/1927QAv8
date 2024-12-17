@@ -35,7 +35,7 @@
     <p class="h2">Users</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <asp:SqlDataSource ID="sqlUserSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [UserSubjects] WHERE [Id] = @Id" InsertCommand="INSERT INTO [UserSubjects] ( [UserID], [SubjectID]) VALUES ( @UserID, @SubjectID)" SelectCommand="SELECT * FROM [UserSubjects] WHERE ([UserID] = @UserID)" UpdateCommand="UPDATE [UserSubjects] SET [UserID] = @UserID, [SubjectID] = @SubjectID WHERE [Id] = @Id">
+    <asp:SqlDataSource ID="sqlUserSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [UserSubjects] WHERE [Id] = @Id" InsertCommand="IF NOT EXISTS (SELECT 1 FROM [UserSubjects] WHERE [UserID] = @UserID AND [SubjectID] = @SubjectID) BEGIN INSERT INTO [UserSubjects] ([UserID], [SubjectID]) VALUES (@UserID, @SubjectID) END"  SelectCommand="SELECT US.*, S.subject FROM [UserSubjects] US JOIN tblSubjects S ON US.SubjectID = S.subject_id WHERE (US.[UserID] = @UserID)" UpdateCommand="UPDATE [UserSubjects] SET [UserID] = @UserID, [SubjectID] = @SubjectID WHERE [Id] = @Id">
         <DeleteParameters>
             <asp:Parameter Name="Id" Type="Int32" />
         </DeleteParameters>
@@ -358,7 +358,7 @@
                                 </asp:Panel>
                                 <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
                                     <h3 style="text-align: center">Assigned subjects for faculty users</h3>
-                                    <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted">
+                                    <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender">
                                         <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
                                             <BatchEditingSettings EditType="Row" />
                                             <Columns>
@@ -366,8 +366,15 @@
                                                 </telerik:GridBoundColumn>
                                                 <telerik:GridBoundColumn DataField="UserID" FilterControlAltText="Filter UserID column" HeaderText="UserID" SortExpression="UserID" UniqueName="UserID" DataType="System.Int32" ReadOnly="True" Display="false">
                                                 </telerik:GridBoundColumn>
-                                                <telerik:GridDropDownColumn DataField="SubjectID" DataSourceID="sqlSubjects" FilterControlAltText="Filter SubjectID column" HeaderText="Subject" UniqueName="SubjectID" ListTextField="subject" ListValueField="subject_id" HeaderStyle-Font-Bold="true">
-                                                </telerik:GridDropDownColumn>
+                                                <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="SubjectID" DataField="SubjectID">
+                                                    <ItemTemplate>
+                                                        <%# Eval("subject") %>
+                                                    </ItemTemplate>
+                                                    <EditItemTemplate>
+                                                        <telerik:RadDropDownList RenderMode="Lightweight" ID="SubjectIDDropDown" runat="server" DataTextField="subject" DataValueField="subject_id">
+                                                        </telerik:RadDropDownList>
+                                                    </EditItemTemplate>
+                                                </telerik:GridTemplateColumn>
                                                 <telerik:GridButtonColumn CommandName="Delete" Text="Delete" ConfirmDialogType="RadWindow" ConfirmText="Are you sure want to delete this Subject ?" HeaderStyle-Width="50px" UniqueName="DeleteColumn"></telerik:GridButtonColumn>
                                             </Columns>
                                         </MasterTableView>

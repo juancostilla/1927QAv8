@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Wordprocessing;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -185,7 +186,7 @@ namespace ems_app.modules.military
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 //SqlCommand command = new SqlCommand("SELECT [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID] FROM [dbo].[Veteran] WHERE [id] = '" + id + "'", connection);
-                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', (SELECT STRING_AGG(LM.CPLModeofLearningDescription, ', ') FROM VeteranLearningMode VLM JOIN CPLModeofLearning LM ON VLM.LearningMode = LM.ID WHERE VeteranID = V.id AND VLM.Value = 1) as 'LearningMode', LS.Description as 'branch', (SELECT STUFF((SELECT ',' + PIF.program FROM VeteranProgramStudy VPS JOIN Program_IssuedForm PIF ON VPS.ProgramStudy = PIF.program_id WHERE VPS.VeteranID = v.id FOR XML PATH('')) ,1,1,'')) AS program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', STUFF((CASE WHEN VPG.LocalAAAS = 1 THEN ', LocalAAAS' ELSE '' END + CASE WHEN VPG.ADT = 1 THEN ', ADT' ELSE '' END + CASE WHEN VPG.CSU = 1 THEN ', CSU' ELSE '' END + CASE WHEN VPG.UC = 1 THEN ', UC' ELSE '' END + CASE WHEN VPG.Certificate = 1 THEN ', Certificate' ELSE '' END + CASE WHEN VPG.CareerAdvancement = 1 THEN ', Career Advancement' ELSE '' END + CASE WHEN VPG.Other = 1 THEN ', Other' ELSE '' END), 1, 1, '') AS programgoals, CS.Description AS cplstatus, ( SELECT CASE statusid WHEN 1 THEN 'CPL Docs' WHEN 2 THEN 'Ed Plan' WHEN 4 THEN 'Analysis' WHEN 6 THEN 'Counselor' WHEN 7 THEN 'Student' WHEN 8 THEN 'Transcribed' ELSE '' END AS CPLStatus FROM (SELECT MAX(statusid) AS statusid FROM [dbo].[VeteranStatusLog] WHERE veteranid = V.id) AS a ) as CPLStatusTracker, (SELECT STRING_AGG(dt.documenttypeDescription, ', ') from VeteranDocuments vd left outer join DocumentTypes dt on vd.DocumentTypeID = dt.documenttypeid where vd.VeteranID = V.id ) as 'Documents', v.StudentPlanNotes FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE  V.id = '" + id + "'", connection);
+                SqlCommand command = new SqlCommand("SELECT V.id, [FirstName],[MiddleName],[LastName],[StudentID],[MobilePhone],[Email],[ServiceID], V.EducationalBenefits, EB.Description as 'educational benefits', (SELECT STRING_AGG(C.CPLTypeDescription, ', ') FROM VeteranCPLType VCT JOIN CPLType C ON VCT.CPLType = C.ID WHERE VeteranID = V.id AND VCT.Value = 1) as 'cpltype', (SELECT STRING_AGG(LM.CPLModeofLearningDescription, ', ') FROM VeteranLearningMode VLM JOIN CPLModeofLearning LM ON VLM.LearningMode = LM.ID WHERE VeteranID = V.id AND VLM.Value = 1) as 'LearningMode', LS.Description as 'branch', (SELECT STUFF((SELECT ',' + PIF.program FROM VeteranProgramStudy VPS JOIN Program_IssuedForm PIF ON VPS.ProgramStudy = PIF.program_id WHERE VPS.VeteranID = v.id FOR XML PATH('')) ,1,1,'')) AS program, ISNULL(V.TransferDestination,'') AS TransferDestination, V.MobilePhone, V.OriginID, VO.Description as 'origin', STUFF((CASE WHEN VPG.LocalAAAS = 1 THEN ', LocalAAAS' ELSE '' END + CASE WHEN VPG.ADT = 1 THEN ', ADT' ELSE '' END + CASE WHEN VPG.CSU = 1 THEN ', CSU' ELSE '' END + CASE WHEN VPG.UC = 1 THEN ', UC' ELSE '' END + CASE WHEN VPG.Certificate = 1 THEN ', Certificate' ELSE '' END + CASE WHEN VPG.CareerAdvancement = 1 THEN ', Career Advancement' ELSE '' END + CASE WHEN VPG.Other = 1 THEN ', Other' ELSE '' END), 1, 1, '') AS programgoals, CS.Description AS cplstatus, ( SELECT CASE statusid WHEN 1 THEN 'CPL Docs' WHEN 2 THEN 'Ed Plan' WHEN 4 THEN 'Analysis' WHEN 6 THEN 'Counselor' WHEN 7 THEN 'Student' WHEN 8 THEN 'Transcribed' ELSE '' END AS CPLStatus FROM (SELECT MAX(statusid) AS statusid FROM [dbo].[VeteranStatusLog] WHERE veteranid = V.id) AS a ) as CPLStatusTracker, (SELECT STRING_AGG(dt.documenttypeDescription, ', ') from VeteranDocuments vd left outer join DocumentTypes dt on vd.DocumentTypeID = dt.documenttypeid where vd.VeteranID = V.id ) as 'Documents', v.StudentPlanNotes, (SELECT CatalogYear FROM LookupCatalogYear AS cy WHERE cy.ID = V.CatalogYear) FROM Veteran AS V LEFT JOIN EducationalBenefits EB ON V.EducationalBenefits = EB.ID LEFT JOIN LookupService LS ON V.ServiceID = LS.id LEFT JOIN VeteranOrigin VO ON V.OriginID = VO.ID LEFT JOIN VeteranProgramGoals VPG ON VPG.VeteranID = V.id LEFT JOIN CPLStatus CS ON V.CPLStatusID = CS.ID WHERE  V.id = '" + id + "'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -209,6 +210,7 @@ namespace ems_app.modules.military
                     rlUploadedDocs.Text += dt.Rows[0].ItemArray[21].ToString().Trim();
                     rlCPLStatus.Text += dt.Rows[0].ItemArray[20].ToString().Trim();
                     rlNotes.Text += dt.Rows[0].ItemArray[22].ToString().Trim();
+                    rlCatalogYear.Text += dt.Rows[0].ItemArray[23].ToString().Trim();
                 }
             }
         }
@@ -339,7 +341,17 @@ namespace ems_app.modules.military
                 string fileAttachedName = rlname.Text + "_" + rlLastName.Text + "_CPLReport.pdf";
 
                 Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), fileAttachedName);
-                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
+
+                // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including student name and a new text.
+                string studentName = $"{rlname.Text} {rlLastName.Text}";
+
+                bool boolSenhdMsgBody = GlobalUtil.SendEmail("Credit for Prior Learning Report", @"<p>Greetings,</p>
+                   <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
+                   <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p>
+                   <p>Best regards,<br/>MAP Initiative Support Team</p>", 
+                "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att);
+
+                if (boolSenhdMsgBody)
                 {
                     rnMessages.Text = "Email sent successfully";
                     rnMessages.Show();

@@ -156,10 +156,10 @@ namespace ems_app.modules.security
                 sqlRoles.DataBind();
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
-                
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
                 rbResend.Visible = (bool)Session["SuperUser"];
                 rtPassword.Enabled = (bool)Session["SuperUser"];
+                rgUserSubjects.DataBind();
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
@@ -250,23 +250,30 @@ namespace ems_app.modules.security
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
-
         private string GetEmailBody_Password()
         {
-            var _body = "";
+            var firstName = rtFirstName.Text.Trim();
+            var lastName = rtLastName.Text.Trim(); 
             var userName = rtUserName.Text.Trim();
-            var decryptedPwd = userPasswordValue;
-            var siteName = HttpContext.Current.Request.Url.Host;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
-            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
+            var siteName = HttpContext.Current.Request.Url.Host;
+
+            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+            var _body = "";
+            _body += $"<p>Dear {firstName + " " + lastName},</p>";
+            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+            _body += $"<p>College: {college}</p>";
+            _body += $"<p>Role: {roleName}</p>";
+            _body += $"<p>Username: {userName}</p>";
+            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/modules/security/Login.aspx'>MAP Platform link</a></p>";
+            _body += "<p>If you need any assistance, our support team is here to help:</p>";
+            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
+            
             return _body;
         }
-
         protected void rbSave_Click(object sender, EventArgs e)
         {
-
             try
             {
                 if (Session["CollegeID"] == null)
@@ -531,6 +538,25 @@ namespace ems_app.modules.security
             if (e.Exception == null)
             {
                 rgUsers.Rebind();
+            }
+        }
+
+        protected void rgUserSubjects_PreRender(object sender, EventArgs e)
+        {
+            GridTableView masterTable = (sender as RadGrid).MasterTableView;
+            GridTemplateColumnEditor categoryEditor = masterTable.GetBatchColumnEditor("SubjectID") as GridTemplateColumnEditor;
+
+            if (categoryEditor != null)
+            {
+                RadDropDownList ddlCategory = categoryEditor.ContainerControl.FindControl("SubjectIDDropDown") as RadDropDownList;
+
+                if (ddlCategory != null)
+                {
+                    ddlCategory.DataSourceID = sqlSubjects.ID;
+                    ddlCategory.DataTextField = "subject";
+                    ddlCategory.DataValueField = "subject_id";
+                    ddlCategory.DataBind();
+                }
             }
         }
     }
