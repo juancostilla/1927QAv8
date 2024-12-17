@@ -4811,7 +4811,6 @@
     </Compile>
     <Compile Include="modules\popups\CreateArticulationOfficer.aspx.cs">
       <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="modules\popups\CreateArticulationOfficer.aspx.designer.cs">
       <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
