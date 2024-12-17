@@ -27,6 +27,15 @@
         .custom-radwindow .rwContent {
             background-color: #FFFFFF !important; /* White background for content */
         }
+        .custom-radwindow-warning .rwTitleBar {
+            background-color: #DE3131 !important;
+        }
+        .custom-radwindow-warning .rwTitleBar .rwTitle {
+            color: #FFFFFF !important;
+        }
+        .custom-radwindow-warning .rwContent {
+            background-color: #FFFFFF !important; /* White background for content */
+        }
     </style>
     <script type="text/javascript">
         function closeArticulationPresubmissionWindow() {
@@ -54,6 +63,14 @@
             <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing Faculty User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="325px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
+                <ContentTemplate>
+                    <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
+                        <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="#DE3131"></telerik:RadLabel>
+                        <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#000000" ForeColor="#F9F9F9" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">
@@ -164,6 +181,15 @@
         function toggleSubmitButton(sender, args) {
             var submitButton = $find("<%= rbSubmit.ClientID %>");
             submitButton.set_enabled(sender.get_checked());
+
+            if (sender.get_checked()) {
+                var warningWindow = $find("<%= rwBypassAssignmentWarning.ClientID %>");
+                warningWindow.show();
+            }
+        }
+        function closeBypassAssignmentWarningWindow() {
+            var warningWindow = $find("<%= rwBypassAssignmentWarning.ClientID %>");
+            warningWindow.close();
         }
     </script>
     </form>

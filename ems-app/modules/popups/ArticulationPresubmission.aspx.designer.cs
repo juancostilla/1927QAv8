@@ -85,6 +85,33 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadWindow rwUpdateUserWithArticulationOfficer;
 
     /// <summary>
+    /// rwBypassAssignmentWarning control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadWindow rwBypassAssignmentWarning;
+
+    /// <summary>
+    /// rlWarningText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlWarningText;
+
+    /// <summary>
+    /// rbAgreeWarning control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbAgreeWarning;
+
+    /// <summary>
     /// rcbBypassAssignment control.
     /// </summary>
     /// <remarks>
