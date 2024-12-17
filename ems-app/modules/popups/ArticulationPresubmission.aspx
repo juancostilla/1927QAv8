@@ -56,52 +56,70 @@
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">
-        <div id="attentionBox" runat="server" class="attention-box">
-            <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
-            <br />
-            <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
-        </div>
-        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
-            <MasterTableView>
-                <Columns>
-                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
-                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                    <telerik:GridBoundColumn DataField="Subject" HeaderText="Subject" UniqueName="Subject" />
-                </Columns>
-            </MasterTableView>
-        </telerik:RadGrid>
-        <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
-            <MasterTableView>
-                <Columns>
-                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
-                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                </Columns>
-            </MasterTableView>
-        </telerik:RadGrid>
-        <asp:SqlDataSource ID="sdsGetCollegeFacultyUsers" runat="server" 
-            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetCollegeFacultyUsers" 
-            SelectCommandType="StoredProcedure">
-            <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
-            </SelectParameters>
-        </asp:SqlDataSource>
-        <asp:SqlDataSource ID="sdsGetCollegeArticulationOfficers" runat="server" 
-            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetCollegeArticulationOfficers" 
-            SelectCommandType="StoredProcedure">
-            <SelectParameters>
-                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-            </SelectParameters>
-        </asp:SqlDataSource>
-        <div class="button-stack">
-            <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing Faculty User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
-            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
-            <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" Text="I understand to proceed without assigning faculty user(s) for this articulation." AutoPostBack="false" OnClientClicked="toggleSubmitButton"/>
-            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
-        </div>
+        <telerik:RadWizard ID="rwArticulationWizard" runat="server" Width="100%">
+            <WizardSteps>
+                <telerik:RadWizardStep ID="rwsFacultyUsersWithSubject" runat="server" Title="Faculty">
+                    <div>
+                        <asp:SqlDataSource ID="sdsGetCollegeFacultyUsers" runat="server" 
+                            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="GetCollegeFacultyUsers" 
+                            SelectCommandType="StoredProcedure">
+                            <SelectParameters>
+                                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <div id="attentionBox" runat="server" class="attention-box">
+                            <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                            <br />
+                            <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
+                        </div>
+                        <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
+                            <MasterTableView>
+                                <Columns>
+                                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
+                                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
+                                    <telerik:GridBoundColumn DataField="Subject" HeaderText="Subject" UniqueName="Subject" />
+                                </Columns>
+                            </MasterTableView>
+                        </telerik:RadGrid>
+                        <div class="button-stack">
+                            <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing Faculty User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                        </div>
+                    </div>
+                </telerik:RadWizardStep>
+                <telerik:RadWizardStep ID="rwsArticulationOfficers" runat="server" Title="Articulation Officer">
+                    <div>
+                        <asp:SqlDataSource ID="sdsGetCollegeArticulationOfficers" runat="server" 
+                            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="GetCollegeArticulationOfficers" 
+                            SelectCommandType="StoredProcedure">
+                            <SelectParameters>
+                                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
+                            <MasterTableView>
+                                <Columns>
+                                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
+                                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
+                                </Columns>
+                            </MasterTableView>
+                        </telerik:RadGrid>
+                        <div class="button-stack">
+                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                        </div>
+                    </div>
+                </telerik:RadWizardStep>
+                <telerik:RadWizardStep ID="rwsFinalizeUsersForArticulation" runat="server" Title="Finalize">
+                    <div>
+                        <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" Text="I understand to proceed without assigning faculty user(s) and/or articulation officers for this articulation." AutoPostBack="false" OnClientClicked="toggleSubmitButton"/>
+                        <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
+                    </div>
+                </telerik:RadWizardStep>
+            </WizardSteps>
+        </telerik:RadWizard>
     </div>
     <script type="text/javascript">
         function openCreateFacultyUserWithSubjectRadWindow() {
