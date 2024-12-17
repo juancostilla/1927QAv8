@@ -616,9 +616,7 @@ SA:  Standarized Assessment	">
                             </telerik:RadComboBox>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <telerik:RadLabel runat="server" ToolTip="Please select &quot;Save Changes&quot; to update" style="text-align: center">
-                                <%# DataBinder.Eval(Container.DataItem, "CatalogYear") %>
-                            </telerik:RadLabel>
+                            <p style="text-align: center; margin: auto;" title="Please select &quot;Save Changes&quot; to update"><%# DataBinder.Eval(Container.DataItem, "CatalogYear") %></p>
                         </ItemTemplate>
                         <EditItemTemplate>
                             <telerik:RadDropDownList RenderingMode="LightWeight" DropDownWidth="80px" style="scrollbar-gutter: stable;" runat="server" ID="rddlCatalogYear" DataSourceID="sqlCatalogYear" DataTextField="CatalogYearShort" DataValueField="ID" ToolTip="Please select &quot;Save Changes&quot; to update">
