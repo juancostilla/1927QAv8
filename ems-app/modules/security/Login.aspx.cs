@@ -114,8 +114,9 @@ namespace ems_app.modules.users
                 }
                 else
                 {
+                    // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
-                    var _subject = "Recover your password";
+                    var _subject = "MAP Account Recovery Information";
                     var _body = Controllers.User.GetUser(rtbUsername.Text);
                     var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _to = rtbUsername.Text;
