@@ -56,7 +56,7 @@
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">
-        <telerik:RadWizard ID="rwArticulationWizard" runat="server" Width="100%">
+        <telerik:RadWizard ID="rwArticulationWizard" runat="server" Width="100%" DisplayNavigationButtons="false">
             <WizardSteps>
                 <telerik:RadWizardStep ID="rwsFacultyUsersWithSubject" runat="server" Title="Faculty">
                     <div>
@@ -76,7 +76,7 @@
                         </div>
                         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
                             <ClientSettings>
-                              <Scrolling AllowScroll="true" ScrollHeight="200px"/>
+                              <Scrolling AllowScroll="true" ScrollHeight="250px"/>
                             </ClientSettings>
                             <MasterTableView>
                                 <Columns>
@@ -104,7 +104,7 @@
                         </asp:SqlDataSource>
                         <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
                             <ClientSettings>
-                                <Scrolling AllowScroll="true" ScrollHeight="200px"/>
+                                <Scrolling AllowScroll="true" ScrollHeight="250px"/>
                             </ClientSettings>
                             <MasterTableView>
                                 <Columns>
@@ -114,7 +114,8 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                         <div class="button-stack">
-                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With Articulation Officer Role" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>

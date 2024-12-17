@@ -184,6 +184,15 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadGrid rgArticulationOfficers;
 
     /// <summary>
+    /// rbAddArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbAddArticulationOfficer;
+
+    /// <summary>
     /// rbAssignExistingUserArticulationOfficer control.
     /// </summary>
     /// <remarks>
