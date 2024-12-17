@@ -185,6 +185,12 @@
             if (sender.get_checked()) {
                 var warningWindow = $find("<%= rwBypassAssignmentWarning.ClientID %>");
                 warningWindow.show();
+                var RadWizardProject = $find("<%= rwArticulationWizard.ClientID%>");
+                RadWizardProject.get_wizardSteps().getWizardStep(2).set_active(true);
+            }
+            else {
+                var RadWizardProject = $find("<%= rwArticulationWizard.ClientID%>");
+                RadWizardProject.get_wizardSteps().getWizardStep(0).set_active(true);
             }
         }
         function closeBypassAssignmentWarningWindow() {
