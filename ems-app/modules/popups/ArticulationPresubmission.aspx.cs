@@ -20,7 +20,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             // handles logic for updating the subject name for the no faculty user for subject alert
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
-            // handles logic to make the alert visible and hide the grid if there are no faculty users for the selected course's subject
+            // handles logic to make the alert, bypass checkbox, and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
             // handles disabling/enabling the Assign Existing User button based on if there are faculty users for that dont have the subject
             ToggleAssignExistingUserButtonBasedOnFacultyUsersForNonsubject();
@@ -65,11 +65,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             rgFacultyUsers.Visible = true;
             attentionBox.Visible = false;
+            rcbBypassAssignment.Visible = false;
         }
         else
         {
             rgFacultyUsers.Visible = false;
             attentionBox.Visible = true;
+            rcbBypassAssignment.Visible = true;
         }
     }
 

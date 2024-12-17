@@ -81,6 +81,7 @@
         <div class="button-stack">
             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+            <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" Text="I understand to proceed without assigning faculty user(s) for this articulation." AutoPostBack="false" OnClientClicked="toggleSubmitButton"/>
             <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
         </div>
     </div>
@@ -98,6 +99,10 @@
         }
         function closeCreateFacultyUserWithSubjectRadWindow() {
             location.reload();
+        }
+        function toggleSubmitButton(sender, args) {
+            var submitButton = $find("<%= rbSubmit.ClientID %>");
+            submitButton.set_enabled(sender.get_checked());
         }
     </script>
     </form>
