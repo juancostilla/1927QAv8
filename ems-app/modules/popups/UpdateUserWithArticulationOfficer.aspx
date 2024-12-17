@@ -6,6 +6,14 @@
 <head runat="server">
     <title></title>
     <telerik:RadStyleSheetManager id="RadStyleSheetManager1" runat="server" />
+    <style>
+        .attention-box {
+            border-left: 5px solid #E4B100;
+            padding: 10px;
+            background-color: #FCF9C2;
+            margin-bottom: 1rem;
+        }
+    </style>
 </head>
 <body>
     <form id="form1" runat="server">
@@ -13,8 +21,12 @@
         <Scripts>
         </Scripts>
     </telerik:RadScriptManager>
-    <div>
-        <h1>AO</h1>
+    <div style="padding:1rem;">
+        <div id="attentionBox" runat="server" class="attention-box">
+            <telerik:RadLabel ID="rlAutoAssignArticulationOfficerPrompt" runat="server" Text="The following role will be automatically assigned to the selected user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+            <br />
+            <telerik:RadLabel ID="rlAutoAssignArticulationOfficer" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+        </div>
     </div>
     </form>
 </body>
