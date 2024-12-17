@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -341,18 +340,7 @@ namespace ems_app.modules.military
                 string fileAttachedName = rlname.Text + "_" + rlLastName.Text + "_CPLReport.pdf";
 
                 Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), fileAttachedName);
-
-                // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including student name and a new text.
-                string studentName = $"{rlname.Text} {rlLastName.Text}";
-
-                bool boolSenhdMsgBody = GlobalUtil.SendEmail("Credit for Prior Learning Report", @"<p>Greetings,</p>
-                   <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
-                   <p>[attach report]</p>
-                   <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p>
-                   <p>Best regards,<br/>MAP Initiative Support Team</p>", 
-                "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att);
-
-                if (boolSenhdMsgBody)
+                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";
                     rnMessages.Show();
