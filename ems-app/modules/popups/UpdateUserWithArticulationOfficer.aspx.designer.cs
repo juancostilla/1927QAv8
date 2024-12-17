@@ -40,6 +40,15 @@ public partial class UpdateUserWithArticulationOfficer
     protected global::Telerik.Web.UI.RadScriptManager RadScriptManager1;
 
     /// <summary>
+    /// sdsGetUsersWithoutArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sdsGetUsersWithoutArticulationOfficer;
+
+    /// <summary>
     /// attentionBox control.
     /// </summary>
     /// <remarks>
@@ -65,4 +74,31 @@ public partial class UpdateUserWithArticulationOfficer
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadLabel rlAutoAssignArticulationOfficer;
+
+    /// <summary>
+    /// rcbUsersWithoutArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadComboBox rcbUsersWithoutArticulationOfficer;
+
+    /// <summary>
+    /// rbAssignExistingUserArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbAssignExistingUserArticulationOfficer;
+
+    /// <summary>
+    /// rlErrorValidationMessage control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlErrorValidationMessage;
 }

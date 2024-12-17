@@ -10,6 +10,7 @@ using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
+using System.Diagnostics;
 
 public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page 
 {
@@ -49,5 +50,24 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
                 }
             }
         }
+    }
+
+    protected void rbAssignExistingUserArticulationOfficer_Click(object sender, EventArgs e)
+    {
+        if (int.TryParse(rcbUsersWithoutArticulationOfficer.SelectedValue, out int selectedUserId))
+        {
+            Debug.WriteLine("Selected User ID: " + selectedUserId);
+            // Register the script to refresh the parent window and close the RadWindow
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
+        }
+        else
+        {
+            rlErrorValidationMessage.Visible = true;
+        }
+    }
+
+    protected void rcbUsersWithoutArticulationOfficer_OnSelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+    {
+        rlErrorValidationMessage.Visible = false;
     }
 }
