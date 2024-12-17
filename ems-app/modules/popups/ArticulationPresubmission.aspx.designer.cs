@@ -103,31 +103,31 @@ public partial class ArticulationPresubmission
     protected global::System.Web.UI.WebControls.SqlDataSource sdsGetCollegeFacultyUsers;
 
     /// <summary>
-    /// attentionBox control.
+    /// noFacultyUserForSubjectAlert control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::System.Web.UI.HtmlControls.HtmlGenericControl attentionBox;
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl noFacultyUserForSubjectAlert;
 
     /// <summary>
-    /// rlAttentionHeader control.
+    /// rlNoFacultyUserForSubjectAlertHeader control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlAttentionHeader;
+    protected global::Telerik.Web.UI.RadLabel rlNoFacultyUserForSubjectAlertHeader;
 
     /// <summary>
-    /// rlAttentionText control.
+    /// rlNoFacultyUserForSubjectAlertText control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlAttentionText;
+    protected global::Telerik.Web.UI.RadLabel rlNoFacultyUserForSubjectAlertText;
 
     /// <summary>
     /// rgFacultyUsers control.
@@ -173,6 +173,33 @@ public partial class ArticulationPresubmission
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::System.Web.UI.WebControls.SqlDataSource sdsGetCollegeArticulationOfficers;
+
+    /// <summary>
+    /// noArticulationOfficersAlert control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl noArticulationOfficersAlert;
+
+    /// <summary>
+    /// rlNoArticulationOfficersAlertHeader control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlNoArticulationOfficersAlertHeader;
+
+    /// <summary>
+    /// rlNoArticulationOfficersAlertText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlNoArticulationOfficersAlertText;
 
     /// <summary>
     /// rgArticulationOfficers control.

@@ -69,10 +69,10 @@
                                 <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                        <div id="attentionBox" runat="server" class="attention-box">
-                            <telerik:RadLabel ID="rlAttentionHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                        <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box">
+                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                             <br />
-                            <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
                         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
                             <ClientSettings>
@@ -102,6 +102,11 @@
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
+                        <div id="noArticulationOfficersAlert" runat="server" class="attention-box">
+                            <telerik:RadLabel ID="rlNoArticulationOfficersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                            <br />
+                            <telerik:RadLabel ID="rlNoArticulationOfficersAlertText" runat="server" Text="No articulation officers is assigned" ForeColor="#B18430"></telerik:RadLabel>
+                        </div>
                         <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
                             <ClientSettings>
                                 <Scrolling AllowScroll="true" ScrollHeight="250px"/>

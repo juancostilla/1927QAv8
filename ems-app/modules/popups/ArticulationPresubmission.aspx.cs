@@ -18,14 +18,19 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // handles logic for updating the subject name for the no faculty user for subject alert
+            // pre-load all data needed
+            rgFacultyUsers.DataBind();
+            rgArticulationOfficers.DataBind();
+            // update text in the no faculty for subject alert
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
-            // handles logic to make the alert, bypass checkbox, and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
+            // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
+            // handles logic to make the alert and radgrid visible and hide the grid if there are no articulation officers
+            CheckArticulationOfficers();
             // handles disabling/enabling the Assign Existing User button based on if there are faculty users for that dont have the subject
             ToggleAssignExistingUserButtonBasedOnFacultyUsersForNonsubject();
-            // handles disabling/enabling the submit button based on if there are faculty users for the subject or not
-            ToggleSubmitButtonBasedOnFacultyUsersForSubject();
+            // handles disabling/enabling the submit button based on if there are faculty users for the subject or not and if there are articulation officers or not
+            ToggleSubmitButton();
         }
     }
 
@@ -47,7 +52,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     if (result != null)
                     {
                         string subject = result.ToString();
-                        rlAttentionText.Text = $"No faculty user is assigned to the subject area: {subject}";
+                        rlNoFacultyUserForSubjectAlertText.Text = $"No faculty user is assigned to the subject area: {subject}";
                     }
                 }
                 catch (Exception ex)
@@ -60,18 +65,29 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
 
     private void CheckFacultyUsersForSubject()
     {
-        rgFacultyUsers.DataBind();
         if (rgFacultyUsers.Items.Count > 0)
         {
             rgFacultyUsers.Visible = true;
-            attentionBox.Visible = false;
-            rcbBypassAssignment.Visible = false;
+            noFacultyUserForSubjectAlert.Visible = false;
         }
         else
         {
             rgFacultyUsers.Visible = false;
-            attentionBox.Visible = true;
-            rcbBypassAssignment.Visible = true;
+            noFacultyUserForSubjectAlert.Visible = true;
+        }
+    }
+
+    private void CheckArticulationOfficers()
+    {
+        if (rgArticulationOfficers.Items.Count > 0)
+        {
+            rgArticulationOfficers.Visible = true;
+            noArticulationOfficersAlert.Visible = false;
+        }
+        else
+        {
+            rgArticulationOfficers.Visible = false;
+            noArticulationOfficersAlert.Visible = true;
         }
     }
 
@@ -110,15 +126,15 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private void ToggleSubmitButtonBasedOnFacultyUsersForSubject()
+    private void ToggleSubmitButton()
     {
-        if (rgFacultyUsers.Items.Count == 0)
+        if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0 )
         {
-            rbSubmit.Enabled = false;
+            rbSubmit.Enabled = true;
         }
         else
         {
-            rbSubmit.Enabled = true;
+            rbSubmit.Enabled = false;
         }
     }
 }
