@@ -394,6 +394,7 @@
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
@@ -4807,6 +4808,13 @@
     </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.designer.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreateArticulationOfficer.aspx.cs">
+      <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CreateArticulationOfficer.aspx.designer.cs">
+      <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CreateFacultyUserWithSubject.aspx.cs">
       <DependentUpon>CreateFacultyUserWithSubject.aspx</DependentUpon>

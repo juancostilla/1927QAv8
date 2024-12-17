@@ -52,6 +52,7 @@
         <Windows>
             <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" NavigateUrl="CreateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing Faculty User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
         </Windows>
     </telerik:RadWindowManager>
@@ -119,7 +120,7 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                         <div class="button-stack">
-                            <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
                             <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With Articulation Officer Role" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
@@ -146,6 +147,10 @@
             var oWnd = $find("<%= rwUpdateUserWithArticulationOfficer.ClientID %>");
             oWnd.show();
         }
+        function openCreateUserWithArticulationOfficerRadWindow() {
+            var oWnd = $find("<%= rwCreateUserWithArticulationOfficer.ClientID %>");
+            oWnd.show();
+        }
         function closeUpdateUserWithArticulationOfficerRadWindow() {
             location.reload();
         }
@@ -153,6 +158,9 @@
             location.reload();
         }
         function closeCreateFacultyUserWithSubjectRadWindow() {
+            location.reload();
+        }
+        function closeCreateUserWithArticulationOfficerRadWindow() {
             location.reload();
         }
         function toggleSubmitButton(sender, args) {
