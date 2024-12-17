@@ -75,6 +75,9 @@
                             <telerik:RadLabel ID="rlAttentionText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
                         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
+                            <ClientSettings>
+                              <Scrolling AllowScroll="true" ScrollHeight="200px"/>
+                            </ClientSettings>
                             <MasterTableView>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
@@ -100,6 +103,9 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
+                            <ClientSettings>
+                                <Scrolling AllowScroll="true" ScrollHeight="200px"/>
+                            </ClientSettings>
                             <MasterTableView>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
