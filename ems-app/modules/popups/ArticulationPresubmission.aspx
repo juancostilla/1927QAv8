@@ -63,7 +63,7 @@
             <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing Faculty User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="325px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
+            <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
                 <ContentTemplate>
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
                         <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="#DE3131"></telerik:RadLabel>
@@ -74,7 +74,9 @@
         </Windows>
     </telerik:RadWindowManager>
     <div style="padding: 1rem;">
-        <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" AutoPostBack="false" OnClientClicked="toggleSubmitButton" Visible="false"/>
+        <div style="text-align:center;">
+            <telerik:RadCheckBox ID="rcbBypassAssignment" runat="server" AutoPostBack="false" OnClientClicked="toggleSubmitButton" Visible="false"/>
+        </div>
         <telerik:RadWizard ID="rwArticulationWizard" runat="server" Width="100%" DisplayNavigationButtons="false">
             <WizardSteps>
                 <telerik:RadWizardStep ID="rwsFacultyUsersWithSubject" runat="server" Title="Faculty">

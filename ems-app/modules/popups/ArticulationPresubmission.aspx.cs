@@ -44,16 +44,19 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             rcbBypassAssignment.Visible = true;
             rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+            rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
         }
         else if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count > 0)
         {
             rcbBypassAssignment.Visible = true;
             rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+            rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
         }
         else
         {
             rcbBypassAssignment.Visible = true;
             rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
+            rlWarningText.Text = "By proceeding without assigning faculty user(s) and articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
         }
     }
 
