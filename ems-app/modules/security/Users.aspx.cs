@@ -263,24 +263,14 @@ namespace ems_app.modules.security
         }
         private string GetEmailBody_Password()
         {
-            var firstName = rtFirstName.Text.Trim();
-            var lastName = rtLastName.Text.Trim(); 
+            var _body = "";
             var userName = rtUserName.Text.Trim();
+            var decryptedPwd = userPasswordValue;
+            var siteName = HttpContext.Current.Request.Url.Host;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            var siteName = HttpContext.Current.Request.Url.Host;
-
-            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
-            var _body = "";
-            _body += $"<p>Dear {firstName + " " + lastName},</p>";
-            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
-            _body += $"<p>College: {college}</p>";
-            _body += $"<p>Role: {roleName}</p>";
-            _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/modules/security/Login.aspx'>MAP Platform link</a></p>";
-            _body += "<p>If you need any assistance, our support team is here to help:</p>";
-            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
-            
+            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
+            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
             return _body;
         }
         protected void rbSave_Click(object sender, EventArgs e)
