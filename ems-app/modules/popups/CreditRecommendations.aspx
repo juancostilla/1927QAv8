@@ -558,7 +558,7 @@
         const clickedText = element.textContent.trim().toLowerCase();
         const creditReco = document.querySelectorAll("div.credit-rec");
 
-        setTimeout(() => {            
+        setTimeout(() => {
             if (!firstOpening) {
                 setHighlightCR(element, !firstOpening);
                 return;
@@ -584,7 +584,7 @@
                         }
                     }
                 }
-            });   
+            });
         }, 50);
     }
 
