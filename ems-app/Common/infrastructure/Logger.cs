@@ -39,7 +39,7 @@ namespace ems_app.Common.infrastructure
             UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
             if(userData == null) { 
                 userData = Controllers.User.GetUserDataById(UserId);
-                isTestCollege = (bool)HttpContext.Current.Session["IsTestCollege"];
+                isTestCollege = bool.Parse(HttpContext.Current.Session["IsTestCollege"].ToString());
             }
             else
             {
