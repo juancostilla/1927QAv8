@@ -487,6 +487,7 @@
 
     
 <script type="text/javascript">
+    var idcr = null;
     // Function to update tooltips for the expand/collapse icons
     function updateExpandCollapseTooltips() {
         
@@ -513,24 +514,28 @@
     });
 
     function setHighlightCR(element) {
-        element.addEventListener("click", function () {
-                const clickedText = element.textContent.trim().toLowerCase();
-                const creditReco = document.querySelectorAll("div.credit-rec");
+        const clickedText = element.textContent.trim().toLowerCase();
+        const creditReco = document.querySelectorAll("div.credit-rec");
 
-                creditReco.forEach((td, index) => {
+        setTimeout(() => {       
+            var change = false;
+            creditReco.forEach((td, index) => {
+                if (!change) {
                     const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
                     if (value === clickedText) {
                         if (td.style.backgroundColor === "yellow") {
                             td.style.backgroundColor = "";
-                            td.style.fontWeight = "";                            
+                            td.style.fontWeight = "";
+                            change = false;
                         } else {
                             td.style.backgroundColor = "yellow";
                             td.style.fontWeight = "bold";
+                            change = true;
                         }
                     }
-                });
-        });
-        element.style.cursor = "pointer";
+                }
+            });   
+        }, 50);
     }
 
     function setValues(event) {
@@ -546,7 +551,21 @@
         const enlace = event.target;
 
         if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            setValues(event);
+            const hrefValue = enlace.getAttribute('href');            
+            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
+
+            const match = hrefValue.match(regex);
+
+            if (match) {
+                const [_, id, description, flag] = match;
+                
+                if (id === idcr) {
+                    event.preventDefault();
+                }
+
+                idcr = id;
+                setValues(event);
+            }
         }
     });
 </script>
