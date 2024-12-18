@@ -37,30 +37,35 @@ namespace ems_app.Common.infrastructure
             additionalInfo = additionalInfo ?? "";
 
             UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData == null) { 
+            if(userData == null) { 
                 userData = Controllers.User.GetUserDataById(UserId);
+                isTestCollege = (bool)HttpContext.Current.Session["IsTestCollege"];
+            }
+            else
+            {
+                isTestCollege = userData.IsTestCollege;
             }
 
             userName = userData.UserName;
             userEmail = userData.Email;
-            isTestCollege = userData.IsTestCollege;
+         
          
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
-            //if (Type == 3)
-            //{
-            //    isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
+            if (Type == 3)
+            {
+                isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
 
-            //    if (isTestCollegeUpload || isTestCollege)
-            //    {
-            //        return;
-            //    }
+                if (isTestCollegeUpload || isTestCollege)
+                {
+                    return;
+                }
 
-            //    if (HttpContext.Current.Session["College"] is null == false)
-            //    {
-            //        collegeName = HttpContext.Current.Session["College"].ToString();
-            //    }
-            //}
+                if (HttpContext.Current.Session["College"] is null == false)
+                {
+                    collegeName = HttpContext.Current.Session["College"].ToString();
+                }
+            }
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;
