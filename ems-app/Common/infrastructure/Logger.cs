@@ -36,13 +36,18 @@ namespace ems_app.Common.infrastructure
             additionalInfo = additionalInfo ?? "";
 
             UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if (userData == null) { 
+            if(userData == null) { 
                 userData = Controllers.User.GetUserDataById(UserId);
+                isTestCollege = (bool)HttpContext.Current.Session["IsTestCollege"];
+            }
+            else
+            {
+                isTestCollege = userData.IsTestCollege;
             }
 
             userName = userData.UserName;
             userEmail = userData.Email;
-            isTestCollege = userData.IsTestCollege;
+         
          
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
