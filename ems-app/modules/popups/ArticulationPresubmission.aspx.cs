@@ -29,8 +29,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             CheckFacultyUsersForSubject();
             // handles logic to make the alert and radgrid visible and hide the grid if there are no articulation officers
             CheckArticulationOfficers();
-            // handles disabling/enabling the submit button based on if there are faculty users for the subject or not and if there are articulation officers or not
-            ToggleSubmitButton();
+            // handles bypass stages
+            ToggleBasedOnBypassStages();
         }
     }
 
@@ -117,15 +117,113 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private void ToggleSubmitButton()
+    private void ToggleBasedOnBypassStages()
     {
-        if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0 )
+        // Deactivate or activate RadWizard steps based on bypass stages
+        RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
+        RadWizardStep stepArticulationOfficers = rwArticulationWizard.FindControl("rwsArticulationOfficers") as RadWizardStep;
+
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string storedProcedure = "GetCollegeBypassStageStatus";
+        int collegeId = Convert.ToInt32(Session["CollegeID"]);
+        // Check for Faculty
+        bool isFacultyBypassActive = ExecuteBypassStageStatus(connectionString, storedProcedure, collegeId, "Faculty");
+        // Check for Articulation Officer
+        bool isArticulationOfficerBypassActive = ExecuteBypassStageStatus(connectionString, storedProcedure, collegeId, "Articulation Officer");
+
+        // enable/disable based on bypass activation
+        if (stepFacultyUsers != null)
+        {
+            stepFacultyUsers.Enabled = !isFacultyBypassActive;
+        }
+
+        if (stepArticulationOfficers != null)
+        {
+            stepArticulationOfficers.Enabled = !isArticulationOfficerBypassActive;
+        }
+        
+        // move user to first active step
+        foreach (RadWizardStep step in rwArticulationWizard.WizardSteps)
+        {
+            if (step.Enabled)
+            {
+                rwArticulationWizard.ActiveStepIndex = rwArticulationWizard.WizardSteps.IndexOf(step);
+                break;
+            }
+        }
+
+        // if faculty and articulation bypassed, enable the submit button
+        if (isFacultyBypassActive && isArticulationOfficerBypassActive)
         {
             rbSubmit.Enabled = true;
         }
+        // if faculty bypassed but articulation officer is not, base it on the articulation officer count
+        else if (isFacultyBypassActive && !isArticulationOfficerBypassActive)
+        {
+            if (rgArticulationOfficers.Items.Count > 0)
+            {
+                rbSubmit.Enabled = true;
+            }
+            else
+            {
+                rbSubmit.Enabled = false;
+            }
+        }
+        // if articulation officer bypassed but faculty is not, base it on the faculty count
+        else if (!isFacultyBypassActive && isArticulationOfficerBypassActive)
+        {
+            if (rgFacultyUsers.Items.Count > 0)
+            {
+                rbSubmit.Enabled = true;
+            }
+            else
+            {
+                rbSubmit.Enabled = false;
+            }
+        }
+        // when there are no bypasses
         else
         {
-            rbSubmit.Enabled = false;
+            if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0)
+            {
+                rbSubmit.Enabled = true;
+            }
+            else
+            {
+                rbSubmit.Enabled = false;
+            }
         }
     }
+
+    private bool ExecuteBypassStageStatus(string connectionString, string storedProcedure, int collegeId, string roleName)
+    {
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(storedProcedure, connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", collegeId);
+                command.Parameters.AddWithValue("@RoleName", roleName);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return Convert.ToBoolean(reader["BypassStage"]);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for {roleName}: {ex.Message}");
+                }
+            }
+        }
+        return false;
+    }
+
 }
