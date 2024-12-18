@@ -21,8 +21,6 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             // pre-load all data needed
             rgFacultyUsers.DataBind();
             rgArticulationOfficers.DataBind();
-            // update text on bypass assignment
-            UpdateBypassAssignmentText();
             // update text in the no faculty for subject alert
             UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
             // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
@@ -31,32 +29,6 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             CheckArticulationOfficers();
             // handles bypass stages
             ToggleBasedOnBypassStages();
-        }
-    }
-
-    private void UpdateBypassAssignmentText()
-    {
-        if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0)
-        {
-            rcbBypassAssignment.Visible = false;
-        }
-        else if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count == 0)
-        {
-            rcbBypassAssignment.Visible = true;
-            rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
-            rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
-        }
-        else if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count > 0)
-        {
-            rcbBypassAssignment.Visible = true;
-            rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
-            rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
-        }
-        else
-        {
-            rcbBypassAssignment.Visible = true;
-            rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
-            rlWarningText.Text = "By proceeding without assigning faculty user(s) and articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
         }
     }
 
@@ -152,9 +124,10 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             }
         }
 
-        // if faculty and articulation bypassed, enable the submit button
+        // if faculty and articulation bypassed, enable the submit button and hide the bypass assignment
         if (isFacultyBypassActive && isArticulationOfficerBypassActive)
         {
+            rcbBypassAssignment.Visible = false;
             rbSubmit.Enabled = true;
         }
         // if faculty bypassed but articulation officer is not, base it on the articulation officer count
@@ -162,10 +135,14 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             if (rgArticulationOfficers.Items.Count > 0)
             {
+                rcbBypassAssignment.Visible = false;
                 rbSubmit.Enabled = true;
             }
             else
             {
+                rcbBypassAssignment.Visible = true;
+                rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+                rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 rbSubmit.Enabled = false;
             }
         }
@@ -174,10 +151,14 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             if (rgFacultyUsers.Items.Count > 0)
             {
+                rcbBypassAssignment.Visible = false;
                 rbSubmit.Enabled = true;
             }
             else
             {
+                rcbBypassAssignment.Visible = true;
+                rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+                rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 rbSubmit.Enabled = false;
             }
         }
@@ -186,11 +167,28 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0)
             {
+                rcbBypassAssignment.Visible = false;
                 rbSubmit.Enabled = true;
             }
             else
             {
+                rcbBypassAssignment.Visible = true;
                 rbSubmit.Enabled = false;
+                if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count == 0)
+                {
+                    rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
+                    rlWarningText.Text = "By proceeding without assigning faculty user(s) and articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
+                }
+                else if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count == 0)
+                {
+                    rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+                    rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
+                }
+                else if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count > 0)
+                {
+                    rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+                    rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
+                }
             }
         }
     }

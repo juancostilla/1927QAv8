@@ -192,7 +192,14 @@
             }
             else {
                 var RadWizardProject = $find("<%= rwArticulationWizard.ClientID%>");
-                RadWizardProject.get_wizardSteps().getWizardStep(0).set_active(true);
+                var wizardSteps = RadWizardProject.get_wizardSteps();
+                for (var i = 0; i < wizardSteps.get_count(); i++) {
+                    var step = wizardSteps.getWizardStep(i);
+                    if (step.get_enabled()) {
+                        step.set_active(true);
+                        break;
+                    }
+                }
             }
         }
         function closeBypassAssignmentWarningWindow() {
