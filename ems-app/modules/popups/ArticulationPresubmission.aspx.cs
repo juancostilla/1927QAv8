@@ -191,6 +191,29 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 }
             }
         }
+
+        if (isFacultyBypassActive && isArticulationOfficerBypassActive)
+        {
+            bypassStagesAlert.Visible = true;
+            rlBypassStagesAlertHeader.Text = "The following stages in the articulation process have been bypassed:";
+            rlBypassStagesAlertText.Text = "Faculty and Articulation Officer";
+        }
+        else if (!isFacultyBypassActive && isArticulationOfficerBypassActive)
+        {
+            bypassStagesAlert.Visible = true;
+            rlBypassStagesAlertHeader.Text = "The following stage in the articulation process have been bypassed:";
+            rlBypassStagesAlertText.Text = "Articulation Officer";
+        }
+        else if (isFacultyBypassActive && !isArticulationOfficerBypassActive)
+        {
+            bypassStagesAlert.Visible = true;
+            rlBypassStagesAlertHeader.Text = "The following stage in the articulation process have been bypassed:";
+            rlBypassStagesAlertText.Text = "Faculty";
+        }
+        else
+        {
+            bypassStagesAlert.Visible = false;
+        }
     }
 
     private bool ExecuteBypassStageStatus(string connectionString, string storedProcedure, int collegeId, string roleName)

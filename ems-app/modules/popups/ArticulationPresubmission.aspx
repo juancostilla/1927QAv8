@@ -146,6 +146,11 @@
                     </div>
                 </telerik:RadWizardStep>
                 <telerik:RadWizardStep ID="rwsFinalizeUsersForArticulation" runat="server" Title="Finalize">
+                    <div id="bypassStagesAlert" runat="server" class="attention-box" visible="false">
+                        <telerik:RadLabel ID="rlBypassStagesAlertHeader" runat="server" Text="" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                        <br />
+                        <telerik:RadLabel ID="rlBypassStagesAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+                    </div>
                     <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
                 </telerik:RadWizardStep>
             </WizardSteps>
