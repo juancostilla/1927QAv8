@@ -12,6 +12,7 @@ using Telerik.Web.UI;
 using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -26,6 +27,8 @@ namespace ems_app.modules.popups
             {
                 try
                 {
+                    // gather list of subjects selected
+                    List<int> subjectIdList = new List<int>();
                     Dictionary<int, int> articulations = (Dictionary<int, int>)Session["articulationList"];
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
@@ -43,6 +46,13 @@ namespace ems_app.modules.popups
                         foreach (GetArticulationByIDResult item in articulation)
                         {
                             outline_id = item.outline_id;
+                            // get subject id from course outline id 
+                            int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                            // if not already in subject id list, add
+                            if (!subjectIdList.Contains(subject_id))
+                            {
+                                subjectIdList.Add(subject_id);
+                            } 
                             articulation_type = Convert.ToInt32(item.ArticulationType);
                             var course_info = norco_db.GetCourseInformation(item.outline_id);
                             var type = articulation_type == 1 ? "Course" : "Occupation";
@@ -455,6 +465,15 @@ namespace ems_app.modules.popups
                     //}
 
                     hvSubjectCC.Value = $"The Articulation Package associated with course {courseListString} is now in the {rlStage.Text} stage";
+
+                    // TODO: create condition to show articulation presubmission
+                    if (Session["RoleName"].ToString() == "Initiator")
+                    {
+                        foreach (int id in subjectIdList)
+                        {
+                            Debug.WriteLine(id);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1522,6 +1541,30 @@ namespace ems_app.modules.popups
                 reader.Close();
             }
             return result;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }
