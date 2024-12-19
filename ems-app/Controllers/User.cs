@@ -84,49 +84,32 @@ namespace ems_app.Controllers
             }
             return exists;
         }
-        // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including user details and a clear password recovery process.
         public static string GetUser(string email)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand(string.Format(@"
-            SELECT U.[UserName], U.[Password], C.College, R.RoleName, CONCAT(U.FirstName, ' ', U.LastName) as userFullName
-            FROM [dbo].[TBLUSERS] U 
-            LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID 
-            LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID 
-            WHERE U.[Email] = '{0}'", email), connection);
-
+                SqlCommand command = new SqlCommand(string.Format("SELECT U.[UserName],U.[Password],C.College,R.RoleName FROM [dbo].[TBLUSERS] U LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID WHERE U.[Email] = '{0}'", email), connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
-
-                var _body = string.Empty;
-                var decryptedPwd = string.Empty;
-                var siteName = HttpContext.Current.Request.Url.Host;
-
+                var _body = "";
+                var decryptedPwd = String.Empty;
+                var siteName = String.Empty;
                 DataTable dt = new DataTable();
                 adapter.Fill(dt);
-
                 if (dt.Rows.Count > 0)
                 {
-                    DataRow row = dt.Rows[0];
-                    decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
-
-                    _body += $"<p>Dear {row["userFullName"].ToString().Trim()},</p>";
-                    _body += "<p>We received your request for account recovery. Here's the information you'll need to reset your password:</p>";
-                    _body += $"<p>College: {row["College"].ToString().Trim()}</p>";
-                    _body += $"<p>Role(s): {row["RoleName"].ToString().Trim()}</p>";
-                    _body += $"<p>Username: {row["UserName"].ToString().Trim()}</p>";
-                    _body += $"<p>Password: {decryptedPwd}</p>";
-                    _body += "<p>To reset your password, please log in, click on the menu in the top-left corner and go to your Settings, then profile:</p>";
-                    _body += $"<p><a href='https://{siteName}/modules/security/Login.aspx'>MAP Platform link</a></p>";
-                    _body += "<p>If you need any assistance, our support team is here to help:</p>";
-                    _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
+                        siteName = HttpContext.Current.Request.Url.Host;
+                        _body += $"<p>College : {row["College"].ToString().Trim()}</p><p>Role : {row["RoleName"].ToString().Trim()}</p><p>Username : {row["UserName"].ToString().Trim()}</p><p>Password : {decryptedPwd}</p>";
+                    }
                 }
+                _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
                 return _body;
             }
         }
-
 
         public static  UserData GetUserDataByUserName(string userName, int appId)
         {
