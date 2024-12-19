@@ -20,7 +20,6 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                Session["SelectedCourseAsOutlineID"] = null;
                 var selectedcreditremmendation = Session["SelectedCriteriaText"];
                 Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
@@ -560,7 +559,7 @@ namespace ems_app.modules.popups
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
-            Session["SelectedCourseAsOutlineID"] = rcbCourses.SelectedValue;
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?outlineID={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

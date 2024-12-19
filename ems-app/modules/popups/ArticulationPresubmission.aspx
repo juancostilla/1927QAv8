@@ -59,8 +59,8 @@
     </telerik:RadScriptManager>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" NavigateUrl="CreateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" NavigateUrl="UpdateFacultyUserWithSubject.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing Faculty User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing Faculty User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
@@ -87,7 +87,6 @@
                             SelectCommandType="StoredProcedure">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                                <asp:SessionParameter Name="OutlineID" SessionField="SelectedCourseAsOutlineID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box">
@@ -151,7 +150,7 @@
                         <br />
                         <telerik:RadLabel ID="rlBypassStagesAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
                     </div>
-                    <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
+                    <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
                 </telerik:RadWizardStep>
             </WizardSteps>
         </telerik:RadWizard>

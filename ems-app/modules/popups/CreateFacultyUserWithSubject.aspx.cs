@@ -26,10 +26,12 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
+            // retrieve the selected course as outline ID via url
+            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
             // handles logic to load primary role label text (faculty user primary role) for new user
             LoadPrimaryRole();
             // handles logic to load subject label text for new user
-            LoadSubject(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
+            LoadSubject(selectedCourseAsOutlineID);
         }
     }
 
@@ -97,8 +99,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                 // send email to faculty user with credentials
                 sendCredentialsEmail("User Credentials", newFacultyUserGeneratedPassword);
                 // assign subject to faculty user
-                int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
-                UpdateFacultyUserWithSpecifiedSubject(GetUserIDFromUserName(rtbUserName.Text), outlineId);
+                UpdateFacultyUserWithSpecifiedSubject(GetUserIDFromUserName(rtbUserName.Text), Convert.ToInt32(Request.QueryString["outlineID"]));
                 // return to parent page
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
             }

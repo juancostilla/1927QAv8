@@ -18,8 +18,14 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
+            // retrieve the selected course as outline ID via url
+            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
+            // pass in the selected course as outline ID to the stored procedure to properly databind rcbFacultyUsersWithNonspecifiedSubject
+            sdsGetFacultyUsersWithNonspecifiedSubject.SelectParameters.Add("OutlineID", DbType.Int32, Request.QueryString["outlineID"]);
+            // preload faculty users with no specified subject dropdown
+            rcbFacultyUsersWithNonspecifiedSubject.DataBind();
             // handles logic for updating the subject name for the no faculty user for subject alert
-            UpdateAutoAssignSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
+            UpdateAutoAssignSubjectLabel(selectedCourseAsOutlineID);
         }
     }
 
@@ -56,8 +62,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (int.TryParse(rcbFacultyUsersWithNonspecifiedSubject.SelectedValue, out int selectedUserId))
         {
-            int outlineId = Convert.ToInt32(Session["SelectedCourseAsOutlineID"]);
-            UpdateFacultyUserWithSpecifiedSubject(selectedUserId, outlineId);
+            UpdateFacultyUserWithSpecifiedSubject(selectedUserId, Convert.ToInt32(Request.QueryString["outlineID"]));
             // Register the script to refresh the parent window and close the RadWindow
             ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
         }

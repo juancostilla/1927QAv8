@@ -20,12 +20,11 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                Session["SelectedCourseAsOutlineID"] = null;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
                 // for the case where user creating articulation from homepage (course is already selected)
                 if (Session["SelectedCourse"].ToString() != "")
                 {
-                    Session["SelectedCourseAsOutlineID"] = Session["SelectedCourse"].ToString();
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?outlineID={Session["SelectedCourse"].ToString()}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
@@ -483,7 +482,7 @@ namespace ems_app.modules.popups
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
-            Session["SelectedCourseAsOutlineID"] = rcbCourses.SelectedValue;
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?outlineID={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

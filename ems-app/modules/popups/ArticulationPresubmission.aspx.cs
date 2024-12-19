@@ -18,11 +18,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
+            // retrieve the selected course as outline ID via url
+            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
+            // pass in the selected course as outline ID to the stored procedure to properly databind rgFacultyUsers
+            sdsGetCollegeFacultyUsers.SelectParameters.Add("OutlineID", DbType.Int32, Request.QueryString["outlineID"]);
+            // update the navigate url for the create and update faculty user with subject to pass in the selected course as outline ID as those popups use it too
+            rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?outlineID={selectedCourseAsOutlineID}";
+            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?outlineID={selectedCourseAsOutlineID}";
             // pre-load all data needed
             rgFacultyUsers.DataBind();
             rgArticulationOfficers.DataBind();
             // update text in the no faculty for subject alert
-            UpdateNoFacultyUsersForSubjectLabel(Convert.ToInt32(Session["SelectedCourseAsOutlineID"]));
+            UpdateNoFacultyUsersForSubjectLabel(selectedCourseAsOutlineID);
             // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
             // handles logic to make the alert and radgrid visible and hide the grid if there are no articulation officers
