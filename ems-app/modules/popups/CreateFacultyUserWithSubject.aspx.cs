@@ -26,12 +26,12 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // retrieve the selected course as outline ID via url
-            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
+            // retrieve the selected subject as subject ID via url
+            int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
             // handles logic to load primary role label text (faculty user primary role) for new user
             LoadPrimaryRole();
             // handles logic to load subject label text for new user
-            LoadSubject(selectedCourseAsOutlineID);
+            LoadSubject(subject_id);
         }
     }
 
@@ -44,16 +44,16 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         }
     }
 
-    private void LoadSubject(int selectedCourseId)
+    private void LoadSubject(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
+        string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
             using (SqlCommand command = new SqlCommand(query, connection))
             {
-                command.Parameters.AddWithValue("@OutlineID", selectedCourseId);
+                command.Parameters.AddWithValue("@SubjectID", subject_id);
 
                 try
                 {
@@ -99,7 +99,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                 // send email to faculty user with credentials
                 sendCredentialsEmail("User Credentials", newFacultyUserGeneratedPassword);
                 // assign subject to faculty user
-                UpdateFacultyUserWithSpecifiedSubject(GetUserIDFromUserName(rtbUserName.Text), Convert.ToInt32(Request.QueryString["outlineID"]));
+                UpdateFacultyUserWithSpecifiedSubject(GetUserIDFromUserName(rtbUserName.Text), Convert.ToInt32(Request.QueryString["subjectID"]));
                 // return to parent page
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
             }
@@ -178,7 +178,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         return null;
     }
 
-    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int outlineId)
+    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
@@ -188,7 +188,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
             {
                 command.CommandType = CommandType.StoredProcedure;
                 command.Parameters.AddWithValue("@UserID", userId);
-                command.Parameters.AddWithValue("@OutlineID", outlineId);
+                command.Parameters.AddWithValue("@SubjectID", subject_id);
 
                 try
                 {

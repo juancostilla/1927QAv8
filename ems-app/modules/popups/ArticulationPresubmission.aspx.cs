@@ -18,18 +18,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // retrieve the selected course as outline ID via url
-            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
-            // pass in the selected course as outline ID to the stored procedure to properly databind rgFacultyUsers
-            sdsGetCollegeFacultyUsers.SelectParameters.Add("OutlineID", DbType.Int32, Request.QueryString["outlineID"]);
-            // update the navigate url for the create and update faculty user with subject to pass in the selected course as outline ID as those popups use it too
-            rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?outlineID={selectedCourseAsOutlineID}";
-            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?outlineID={selectedCourseAsOutlineID}";
+            // retrieve the selected subject via url
+            int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
+            // pass in the subject as subject ID to the stored procedure to properly databind rgFacultyUsers
+            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, Request.QueryString["subjectID"]);
+            // update the navigate url for the create and update faculty user with subject to pass in the selected subject as subject ID as those popups use it too
+            rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectID={subject_id}";
+            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectID={subject_id}";
             // pre-load all data needed
             rgFacultyUsers.DataBind();
             rgArticulationOfficers.DataBind();
             // update text in the no faculty for subject alert
-            UpdateNoFacultyUsersForSubjectLabel(selectedCourseAsOutlineID);
+            UpdateNoFacultyUsersForSubjectLabel(subject_id);
             // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
             CheckFacultyUsersForSubject();
             // handles logic to make the alert and radgrid visible and hide the grid if there are no articulation officers
@@ -39,16 +39,16 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private void UpdateNoFacultyUsersForSubjectLabel(int selectedCourseId)
+    private void UpdateNoFacultyUsersForSubjectLabel(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
+        string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
             using (SqlCommand command = new SqlCommand(query, connection))
             {
-                command.Parameters.AddWithValue("@OutlineID", selectedCourseId);
+                command.Parameters.AddWithValue("@SubjectID", subject_id);
 
                 try
                 {

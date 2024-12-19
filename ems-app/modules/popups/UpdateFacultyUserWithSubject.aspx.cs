@@ -18,27 +18,27 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // retrieve the selected course as outline ID via url
-            int selectedCourseAsOutlineID = Convert.ToInt32(Request.QueryString["outlineID"]);
-            // pass in the selected course as outline ID to the stored procedure to properly databind rcbFacultyUsersWithNonspecifiedSubject
-            sdsGetFacultyUsersWithNonspecifiedSubject.SelectParameters.Add("OutlineID", DbType.Int32, Request.QueryString["outlineID"]);
+            // retrieve the selected subject as subject ID via url
+            int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
+            // pass in the selected subject as subject ID to the stored procedure to properly databind rcbFacultyUsersWithNonspecifiedSubject
+            sdsGetFacultyUsersWithNonspecifiedSubject.SelectParameters.Add("SubjectID", DbType.Int32, Request.QueryString["subjectID"]);
             // preload faculty users with no specified subject dropdown
             rcbFacultyUsersWithNonspecifiedSubject.DataBind();
             // handles logic for updating the subject name for the no faculty user for subject alert
-            UpdateAutoAssignSubjectLabel(selectedCourseAsOutlineID);
+            UpdateAutoAssignSubjectLabel(subject_id);
         }
     }
 
-    private void UpdateAutoAssignSubjectLabel(int selectedCourseId)
+    private void UpdateAutoAssignSubjectLabel(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string query = "SELECT ts.subject FROM Course_IssuedForm cif JOIN tblSubjects ts ON ts.subject_id = cif.subject_id WHERE outline_id = @OutlineID";
+        string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
             using (SqlCommand command = new SqlCommand(query, connection))
             {
-                command.Parameters.AddWithValue("@OutlineID", selectedCourseId);
+                command.Parameters.AddWithValue("@SubjectID", subject_id);
 
                 try
                 {
@@ -62,7 +62,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
     {
         if (int.TryParse(rcbFacultyUsersWithNonspecifiedSubject.SelectedValue, out int selectedUserId))
         {
-            UpdateFacultyUserWithSpecifiedSubject(selectedUserId, Convert.ToInt32(Request.QueryString["outlineID"]));
+            UpdateFacultyUserWithSpecifiedSubject(selectedUserId, Convert.ToInt32(Request.QueryString["subjectID"]));
             // Register the script to refresh the parent window and close the RadWindow
             ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
         }
@@ -73,7 +73,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
     }
 
 
-    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int outlineId)
+    private void UpdateFacultyUserWithSpecifiedSubject(int userId, int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
@@ -83,7 +83,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
             {
                 command.CommandType = CommandType.StoredProcedure;
                 command.Parameters.AddWithValue("@UserID", userId);
-                command.Parameters.AddWithValue("@OutlineID", outlineId);
+                command.Parameters.AddWithValue("@SubjectID", subject_id);
 
                 try
                 {

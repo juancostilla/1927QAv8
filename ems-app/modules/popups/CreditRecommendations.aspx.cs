@@ -24,7 +24,9 @@ namespace ems_app.modules.popups
                 // for the case where user creating articulation from homepage (course is already selected)
                 if (Session["SelectedCourse"].ToString() != "")
                 {
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?outlineID={Session["SelectedCourse"].ToString()}";
+                    // get subject id from course outline id to be passed in
+                    int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
@@ -482,7 +484,9 @@ namespace ems_app.modules.popups
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?outlineID={rcbCourses.SelectedValue}";
+            // get subject id from course outline id to be passed in
+            int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -601,6 +605,30 @@ namespace ems_app.modules.popups
         protected void rbcUnits_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             hfUnitsID.Value = e.Value;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }
