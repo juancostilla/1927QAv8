@@ -234,6 +234,9 @@
                 top.location.href = "../../Down.htm";
             }, 0);
         }
+        function CloseModalNoRefresh() {
+            GetRadWindow().close();
+        }
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <!-- Place this before your closing </body> tag, assuming jQuery is loaded earlier in the page -->
