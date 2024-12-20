@@ -202,6 +202,15 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadButton rbAssignExistingUser;
 
     /// <summary>
+    /// rbNextFromFacultyUser control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbNextFromFacultyUser;
+
+    /// <summary>
     /// rwsArticulationOfficers control.
     /// </summary>
     /// <remarks>
@@ -274,6 +283,24 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadButton rbAssignExistingUserArticulationOfficer;
 
     /// <summary>
+    /// rbPreviousFromArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbPreviousFromArticulationOfficer;
+
+    /// <summary>
+    /// rbNextFromArticulationOfficer control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbNextFromArticulationOfficer;
+
+    /// <summary>
     /// rwsFinalizeUsersForArticulation control.
     /// </summary>
     /// <remarks>
@@ -308,6 +335,15 @@ public partial class ArticulationPresubmission
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadLabel rlBypassStagesAlertText;
+
+    /// <summary>
+    /// rbPreviousFromFinalize control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbPreviousFromFinalize;
 
     /// <summary>
     /// rbSubmit control.

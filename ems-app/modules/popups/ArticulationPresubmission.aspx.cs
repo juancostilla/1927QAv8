@@ -191,6 +191,16 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             bypassStagesAlert.Visible = false;
         }
+
+        // handles visibility of previous button in articulation officer step if faculty is bypassed
+        if (isFacultyBypassActive)
+        {
+            rbPreviousFromArticulationOfficer.Visible = false;
+        }
+        if (isFacultyBypassActive && isArticulationOfficerBypassActive)
+        {
+            rbPreviousFromFinalize.Visible = false;
+        }
     }
 
     private bool GetBypassStageStatus(string roleName)
