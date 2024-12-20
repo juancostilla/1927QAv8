@@ -59,7 +59,7 @@
         <div id="attentionBox" runat="server" class="attention-box">
             <telerik:RadLabel ID="rlAutoAssignArticulationOfficerPrompt" runat="server" Text="The following role will be automatically assigned to the selected user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
-            <telerik:RadLabel ID="rlAutoAssignArticulationOfficer" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+            <telerik:RadLabel ID="rlAutoAssignArticulationOfficer" runat="server" Text="Articulation Officer" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <div class="field-stack">
             <telerik:RadComboBox ID="rcbUsersWithoutArticulationOfficer" runat="server" DataSourceID="sdsGetUsersWithoutArticulationOfficer" DataTextField="FullNameWithUserName" DataValueField="UserID" OnSelectedIndexChanged="rcbUsersWithoutArticulationOfficer_OnSelectedIndexChanged" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1.5rem;" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select a user" MaxHeight="125px"></telerik:RadComboBox>

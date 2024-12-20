@@ -18,37 +18,7 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // handles logic for updating the role name for the no ao user alert
-            UpdateAutoAssignArticulationOfficerLabel(Convert.ToInt32(Session["CollegeID"]));
-        }
-    }
 
-    private void UpdateAutoAssignArticulationOfficerLabel(int collegeID)
-    {
-        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string query = "SELECT TOP 1 r.RoleName FROM [ROLES] r LEFT OUTER JOIN Stages S ON r.RoleID = S.RoleId WHERE r.[CollegeID] = @CollegeID AND r.RoleName = 'Articulation Officer' ORDER BY r.RoleID";
-
-        using (SqlConnection connection = new SqlConnection(connectionString))
-        {
-            using (SqlCommand command = new SqlCommand(query, connection))
-            {
-                command.Parameters.AddWithValue("@CollegeID", collegeID);
-
-                try
-                {
-                    connection.Open();
-                    object result = command.ExecuteScalar();
-                    if (result != null)
-                    {
-                        string subject = result.ToString();
-                        rlAutoAssignArticulationOfficer.Text = $"{subject}";
-                    }
-                }
-                catch (Exception ex)
-                {
-                    // Handle exception
-                }
-            }
         }
     }
 
@@ -68,7 +38,6 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
 
     private void UpdateUserWithArticulationOfficerRole(int userId, int roleId)
     {
-        Debug.WriteLine($"Updating user with ID {userId} to role with ID {roleId}");
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
         using (SqlConnection connection = new SqlConnection(connectionString))

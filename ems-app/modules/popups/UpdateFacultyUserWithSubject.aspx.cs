@@ -25,11 +25,11 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
             // preload faculty users with no specified subject dropdown
             rcbFacultyUsersWithNonspecifiedSubject.DataBind();
             // handles logic for updating the subject name for the no faculty user for subject alert
-            UpdateAutoAssignSubjectLabel(subject_id);
+            rlAutoAssignSubject.Text = $"{GetSubjectName(subject_id)}";
         }
     }
 
-    private void UpdateAutoAssignSubjectLabel(int subject_id)
+    private string GetSubjectName(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
@@ -47,7 +47,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     if (result != null)
                     {
                         string subject = result.ToString();
-                        rlAutoAssignSubject.Text = $"{subject}";
+                        return subject;
                     }
                 }
                 catch (Exception ex)
@@ -56,6 +56,8 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                 }
             }
         }
+
+        return "";
     }
 
     protected void rbAssignExistingUser_Click(object sender, EventArgs e)

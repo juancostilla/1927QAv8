@@ -39,7 +39,7 @@
         <div id="attentionBox" runat="server" class="attention-box">
             <telerik:RadLabel ID="rlAutoAssignRoleHeader" runat="server" Text="The following role will be automatically assigned to the created user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
-            <telerik:RadLabel ID="rlAutoAssignRoleText" runat="server" Text="Articulation Officer" ForeColor="#B18430"></telerik:RadLabel>
+            <telerik:RadLabel ID="rlAutoAssignRoleText" runat="server" Text="Primary Role: Articulation Officer" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <div>
             <div id="firstNameField" style="margin-bottom: 0.5rem;white-space:nowrap">

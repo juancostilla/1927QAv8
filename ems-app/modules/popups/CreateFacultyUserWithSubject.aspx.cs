@@ -28,23 +28,12 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         {
             // retrieve the selected subject as subject ID via url
             int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
-            // handles logic to load primary role label text (faculty user primary role) for new user
-            LoadPrimaryRole();
-            // handles logic to load subject label text for new user
-            LoadSubject(subject_id);
+            // updates label text for subject that will be assigned to new faculty user
+            rlAutoAssignSubject.Text = $"Subject: {GetSubjectName(subject_id)}";
         }
     }
 
-    private void LoadPrimaryRole()
-    {
-        CollegeFacultyRole role = GetCollegeFacultyRoleIdAndName();
-        if (role != null)
-        {
-            rlAutoAssignRole.Text = "Primary Role: " + role.RoleName;
-        }
-    }
-
-    private void LoadSubject(int subject_id)
+    private string GetSubjectName(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
@@ -62,7 +51,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                     if (result != null)
                     {
                         string subject = result.ToString();
-                        rlAutoAssignSubject.Text = $"Subject: {subject}";
+                        return subject;
                     }
                 }
                 catch (Exception ex)
@@ -71,6 +60,8 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                 }
             }
         }
+
+        return "";
     }
 
     protected void rbAddFacultyUser_Click(object sender, EventArgs e)
@@ -229,7 +220,7 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
                 }
             }
         }
-        return 0;
+        return -1;
     }
 
 }

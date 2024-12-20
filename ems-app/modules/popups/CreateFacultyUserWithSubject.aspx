@@ -41,7 +41,7 @@
                 <telerik:RadLabel ID="rlAutoAssignRoleAndSubjectPrompt" runat="server" Text="The following will be automatically assigned to the created user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                 <br />
                 <div style="display:flex;flex-direction:column;">
-                    <telerik:RadLabel ID="rlAutoAssignRole" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+                    <telerik:RadLabel ID="rlAutoAssignRole" runat="server" Text="Primary Role: Faculty" ForeColor="#B18430"></telerik:RadLabel>
                     <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
                 </div>
             </div>
