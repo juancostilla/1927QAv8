@@ -20,26 +20,24 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             // retrieve the selected subject via url
             int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
-            // pass in the subject as subject ID to the stored procedure to properly databind rgFacultyUsers
-            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, Request.QueryString["subjectID"]);
             // update the navigate url for the create and update faculty user with subject to pass in the selected subject as subject ID as those popups use it too
             rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectID={subject_id}";
             rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectID={subject_id}";
             // pre-load all data needed
+            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, Request.QueryString["subjectID"]);
             rgFacultyUsers.DataBind();
             rgArticulationOfficers.DataBind();
-            // update text in the no faculty for subject alert
-            UpdateNoFacultyUsersForSubjectLabel(subject_id);
-            // handles logic to make the alert and radgrid visible and hide the grid if there are no faculty users for the selected course's subject
+            // update text in the no faculty for subject alert to have subject name
+            rlNoFacultyUserForSubjectAlertText.Text = $"No faculty user is assigned to the subject area: {GetSubjectName(subject_id)}";
+            // handles logic to make the respective alert and radgrid for faculty and AO visible/hide based on each radgrid's item count
             CheckFacultyUsersForSubject();
-            // handles logic to make the alert and radgrid visible and hide the grid if there are no articulation officers
             CheckArticulationOfficers();
             // handles bypass stages
             ToggleBasedOnBypassStages();
         }
     }
 
-    private void UpdateNoFacultyUsersForSubjectLabel(int subject_id)
+    private string GetSubjectName(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         string query = "SELECT subject FROM tblSubjects WHERE subject_id = @SubjectID";
@@ -57,7 +55,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     if (result != null)
                     {
                         string subject = result.ToString();
-                        rlNoFacultyUserForSubjectAlertText.Text = $"No faculty user is assigned to the subject area: {subject}";
+                        return subject;
                     }
                 }
                 catch (Exception ex)
@@ -66,62 +64,45 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 }
             }
         }
+        return "";
     }
 
     private void CheckFacultyUsersForSubject()
     {
-        if (rgFacultyUsers.Items.Count > 0)
-        {
-            rgFacultyUsers.Visible = true;
-            noFacultyUserForSubjectAlert.Visible = false;
-        }
-        else
-        {
-            rgFacultyUsers.Visible = false;
-            noFacultyUserForSubjectAlert.Visible = true;
-        }
+        ToggleVisibility(rgFacultyUsers, noFacultyUserForSubjectAlert);
     }
 
     private void CheckArticulationOfficers()
     {
-        if (rgArticulationOfficers.Items.Count > 0)
+        ToggleVisibility(rgArticulationOfficers, noArticulationOfficersAlert);
+    }
+
+    private void ToggleVisibility(RadGrid grid, Control alert)
+    {
+        if (grid.Items.Count > 0)
         {
-            rgArticulationOfficers.Visible = true;
-            noArticulationOfficersAlert.Visible = false;
+            grid.Visible = true;
+            alert.Visible = false;
         }
         else
         {
-            rgArticulationOfficers.Visible = false;
-            noArticulationOfficersAlert.Visible = true;
+            grid.Visible = false;
+            alert.Visible = true;
         }
     }
 
     private void ToggleBasedOnBypassStages()
     {
+        // get college's bypass stage status on faculty and articulation officer
+        bool isFacultyBypassActive = GetBypassStageStatus("Faculty");
+        bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer");
+
         // Deactivate or activate RadWizard steps based on bypass stages
         RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
         RadWizardStep stepArticulationOfficers = rwArticulationWizard.FindControl("rwsArticulationOfficers") as RadWizardStep;
-
-        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string storedProcedure = "GetCollegeBypassStageStatus";
-        int collegeId = Convert.ToInt32(Session["CollegeID"]);
-        // Check for Faculty
-        bool isFacultyBypassActive = ExecuteBypassStageStatus(connectionString, storedProcedure, collegeId, "Faculty");
-        // Check for Articulation Officer
-        bool isArticulationOfficerBypassActive = ExecuteBypassStageStatus(connectionString, storedProcedure, collegeId, "Articulation Officer");
-
-        // enable/disable based on bypass activation
-        if (stepFacultyUsers != null)
-        {
-            stepFacultyUsers.Enabled = !isFacultyBypassActive;
-        }
-
-        if (stepArticulationOfficers != null)
-        {
-            stepArticulationOfficers.Enabled = !isArticulationOfficerBypassActive;
-        }
-        
-        // move user to first active step
+        ToggleWizardStep(stepFacultyUsers, isFacultyBypassActive);
+        ToggleWizardStep(stepArticulationOfficers, isArticulationOfficerBypassActive);
+        // move user to first active radwizard step based on bypass stages
         foreach (RadWizardStep step in rwArticulationWizard.WizardSteps)
         {
             if (step.Enabled)
@@ -199,23 +180,12 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             }
         }
 
-        if (isFacultyBypassActive && isArticulationOfficerBypassActive)
+        // handles bypass alert in the finalize stage to tell the user that stage(s) have been bypassed
+        if (isFacultyBypassActive || isArticulationOfficerBypassActive)
         {
             bypassStagesAlert.Visible = true;
-            rlBypassStagesAlertHeader.Text = "The following stages in the articulation process have been bypassed:";
-            rlBypassStagesAlertText.Text = "Faculty and Articulation Officer";
-        }
-        else if (!isFacultyBypassActive && isArticulationOfficerBypassActive)
-        {
-            bypassStagesAlert.Visible = true;
-            rlBypassStagesAlertHeader.Text = "The following stage in the articulation process have been bypassed:";
-            rlBypassStagesAlertText.Text = "Articulation Officer";
-        }
-        else if (isFacultyBypassActive && !isArticulationOfficerBypassActive)
-        {
-            bypassStagesAlert.Visible = true;
-            rlBypassStagesAlertHeader.Text = "The following stage in the articulation process have been bypassed:";
-            rlBypassStagesAlertText.Text = "Faculty";
+            rlBypassStagesAlertHeader.Text = "The following stage" + (isFacultyBypassActive && isArticulationOfficerBypassActive ? "s" : "") + " in the articulation process have been bypassed:";
+            rlBypassStagesAlertText.Text = (isFacultyBypassActive ? "Faculty" : "") + (isFacultyBypassActive && isArticulationOfficerBypassActive ? " and " : "") + (isArticulationOfficerBypassActive ? "Articulation Officer" : "");
         }
         else
         {
@@ -223,14 +193,15 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private bool ExecuteBypassStageStatus(string connectionString, string storedProcedure, int collegeId, string roleName)
+    private bool GetBypassStageStatus(string roleName)
     {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
-            using (SqlCommand command = new SqlCommand(storedProcedure, connection))
+            using (SqlCommand command = new SqlCommand("GetCollegeBypassStageStatus", connection))
             {
                 command.CommandType = CommandType.StoredProcedure;
-                command.Parameters.AddWithValue("@CollegeID", collegeId);
+                command.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"]));
                 command.Parameters.AddWithValue("@RoleName", roleName);
 
                 try
@@ -252,6 +223,14 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             }
         }
         return false;
+    }
+
+    private void ToggleWizardStep(RadWizardStep step, bool isBypassActive)
+    {
+        if (step != null)
+        {
+            step.Enabled = !isBypassActive;
+        }
     }
 
 }

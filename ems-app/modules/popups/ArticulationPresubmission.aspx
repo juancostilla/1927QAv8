@@ -92,7 +92,7 @@
                         <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box">
                             <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                             <br />
-                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="No faculty user is assigned to the subject area:" ForeColor="#B18430"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
                         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
                             <ClientSettings>

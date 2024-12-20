@@ -397,11 +397,6 @@
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script>
-        function openArticulationPresubmissionRadWindow() {
-            var oWnd = $find("<%= rwArticulationPresubmission.ClientID %>");
-            oWnd.show();
-        }
-
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "ChildGridCriteria" || args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
