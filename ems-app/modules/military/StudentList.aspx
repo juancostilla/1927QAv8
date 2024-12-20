@@ -597,6 +597,7 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="IsValidPDFFormat" UniqueName="IsValidPDFFormat" ConvertEmptyStringToNull="true" Display="false" Exportable="false">
                     </telerik:GridBoundColumn>
+
                     <telerik:GridTemplateColumn HeaderStyle-Width="65px" DataField="ID" HeaderText="CPL Plan Year" UniqueName="CatalogYearColumn" FilterControlAltText="Filter CatalogYear column" FilterControlWidth="45px" Visible="true" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div style="text-align: center;">
@@ -614,15 +615,14 @@ SA:  Standarized Assessment	">
                             </telerik:RadComboBox>
                         </FilterTemplate>
                         <ItemTemplate>
-                            <telerik:RadLabel runat="server" ToolTip="Please select &quot;Save Changes&quot; to update" style="text-align: center">
-                                <%# DataBinder.Eval(Container.DataItem, "CatalogYear") %>
-                            </telerik:RadLabel>
+                            <p style="text-align: center; margin: auto;" title="Please select &quot;Save Changes&quot; to update"><%# DataBinder.Eval(Container.DataItem, "CatalogYear") %></p>
                         </ItemTemplate>
                         <EditItemTemplate>
                             <telerik:RadDropDownList RenderingMode="LightWeight" DropDownWidth="80px" style="scrollbar-gutter: stable;" runat="server" ID="rddlCatalogYear" DataSourceID="sqlCatalogYear" DataTextField="CatalogYearShort" DataValueField="ID" ToolTip="Please select &quot;Save Changes&quot; to update">
                             </telerik:RadDropDownList>
                         </EditItemTemplate>
                     </telerik:GridTemplateColumn>
+
                     <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <HeaderTemplate>
                             <div style="text-align: center;">
