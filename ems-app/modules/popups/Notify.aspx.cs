@@ -390,6 +390,32 @@ namespace ems_app.modules.popups
                             //    rtbSubject.Text = string.Format("Approve articulation(s) {0}", String.Join(" - ", course_list.Distinct()));
                             //}
                             rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
+                            // when approving in initiator stage
+                            if (Session["RoleName"].ToString() == "Initiator")
+                            {
+                                int windowIndex = 1;
+                                foreach (int subject_id in subjectIdList)
+                                {
+                                    // Create a new RadWindow
+                                    RadWindow rwArticulationPresubmission = new RadWindow
+                                    {
+                                        ID = "rwArticulationPresubmission" + windowIndex,
+                                        Width = Unit.Pixel(800),
+                                        Height = Unit.Pixel(600),
+                                        Modal = true,
+                                        // auto popup when page is loaded
+                                        VisibleOnPageLoad = true,
+                                        NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}",
+                                        VisibleStatusbar = false,
+                                        Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
+                                        KeepInScreenBounds = true,
+                                        Title = "Pre-submission Validation"
+                                    };
+                                    // Add the RadWindow to the RadWindowManager
+                                    rwmNotify.Windows.Add(rwArticulationPresubmission);
+                                    windowIndex++;
+                                }
+                            }
                             break;
                         case "Adopt":
                             headerAction.InnerText = "Thank you for adopting these articulations.";
