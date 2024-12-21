@@ -266,7 +266,6 @@
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-
                                 <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
 
                             </ClientSettings>
@@ -279,11 +278,9 @@
                                             <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
                                         </ParentTableRelation>
                                         <Columns>
-                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false">
+                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" HeaderStyle-Width="80px">
+                                            </telerik:GridBoundColumn>                                           
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
@@ -628,6 +625,62 @@
         });
     }
 
+
+    function setHighlightCR(element) {
+        const clickedText = element.textContent.trim().toLowerCase();
+        const creditReco = document.querySelectorAll("div.credit-rec");
+
+        setTimeout(() => {       
+            var change = false;
+            creditReco.forEach((td, index) => {
+                if (!change) {
+                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
+                    if (value === clickedText) {
+                        if (td.style.backgroundColor === "yellow") {
+                            td.style.backgroundColor = "";
+                            td.style.fontWeight = "";
+                            change = false;
+                        } else {
+                            td.style.backgroundColor = "yellow";
+                            td.style.fontWeight = "bold";
+                            change = true;
+                        }
+                    }
+                }
+            });   
+        }, 50);
+    }
+
+    function setValues(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
+
+        tdElements.forEach((td, index) => {
+            setHighlightCR(td);
+        });
+    }
+
+    document.body.addEventListener("click", function (event) {
+
+        const enlace = event.target;
+
+        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
+            const hrefValue = enlace.getAttribute('href');            
+            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
+
+            const match = hrefValue.match(regex);
+
+            if (match) {
+                const [_, id, description, flag] = match;
+                
+                if (id === idcr) {
+                    event.preventDefault();
+                }
+
+                idcr = id;
+                setValues(event);
+            }
+        }
+    });
 </script>
 
 </body>
