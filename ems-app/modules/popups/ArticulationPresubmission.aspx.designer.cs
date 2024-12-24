@@ -310,6 +310,33 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadWizardStep rwsFinalizeUsersForArticulation;
 
     /// <summary>
+    /// finalizeUsersAlert control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl finalizeUsersAlert;
+
+    /// <summary>
+    /// rlFinalizeUsersAlertHeader control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlFinalizeUsersAlertHeader;
+
+    /// <summary>
+    /// rlFinalizeUsersAlertText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlFinalizeUsersAlertText;
+
+    /// <summary>
     /// bypassStagesAlert control.
     /// </summary>
     /// <remarks>

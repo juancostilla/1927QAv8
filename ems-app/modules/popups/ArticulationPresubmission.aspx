@@ -89,14 +89,14 @@
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                        <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box">
+                        <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box" style="margin-bottom: 160px;">
                             <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                             <br />
                             <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
                         <telerik:RadGrid ID="rgFacultyUsers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeFacultyUsers" style="margin-bottom: 1rem;">
                             <ClientSettings>
-                              <Scrolling AllowScroll="true" ScrollHeight="250px"/>
+                              <Scrolling AllowScroll="true" ScrollHeight="240px"/>
                             </ClientSettings>
                             <MasterTableView>
                                 <Columns>
@@ -111,7 +111,7 @@
                             <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing Faculty User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                         <div style="text-align: right;">
-                            <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="navigateNextFromFacultyUser" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
@@ -125,14 +125,14 @@
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                        <div id="noArticulationOfficersAlert" runat="server" class="attention-box">
+                        <div id="noArticulationOfficersAlert" runat="server" class="attention-box" style="margin-bottom: 160px;">
                             <telerik:RadLabel ID="rlNoArticulationOfficersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                             <br />
                             <telerik:RadLabel ID="rlNoArticulationOfficersAlertText" runat="server" Text="No articulation officers is assigned" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
                         <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers" style="margin-bottom: 1rem;">
                             <ClientSettings>
-                                <Scrolling AllowScroll="true" ScrollHeight="250px"/>
+                                <Scrolling AllowScroll="true" ScrollHeight="240px"/>
                             </ClientSettings>
                             <MasterTableView>
                                 <Columns>
@@ -146,58 +146,59 @@
                             <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With Articulation Officer Role" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                         <div style="text-align: right;">
-                            <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="navigatePreviousFromArticulationOfficer" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbNextFromArticulationOfficer" runat="server" Text="Next" OnClientClicked="navigateNextFromArticulationOfficer" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbNextFromArticulationOfficer" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
                 <telerik:RadWizardStep ID="rwsFinalizeUsersForArticulation" runat="server" Title="Finalize">
-                    <div id="bypassStagesAlert" runat="server" class="attention-box" visible="false">
-                        <telerik:RadLabel ID="rlBypassStagesAlertHeader" runat="server" Text="" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
-                        <br />
-                        <telerik:RadLabel ID="rlBypassStagesAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+                    <div id="alertSection">
+                        <div id="finalizeUsersAlert" runat="server" class="attention-box">
+                            <telerik:RadLabel ID="rlFinalizeUsersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                            <br />
+                            <telerik:RadLabel ID="rlFinalizeUsersAlertText" runat="server" Text="By submitting, your selection of faculty users and articulation officers will be involved in this articulation's process." ForeColor="#B18430"></telerik:RadLabel>
+                        </div>
+                        <div id="bypassStagesAlert" runat="server" class="attention-box" visible="false">
+                            <telerik:RadLabel ID="rlBypassStagesAlertHeader" runat="server" Text="" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                            <br />
+                            <telerik:RadLabel ID="rlBypassStagesAlertText" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+                        </div>
                     </div>
                     <div style="text-align: right;">
-                        <telerik:RadButton ID="rbPreviousFromFinalize" runat="server" Text="Previous" OnClientClicked="navigatePreviousFromFinalize" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                        <telerik:RadButton ID="rbPreviousFromFinalize" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
                         <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
-                    </div>
+                        </div>
                 </telerik:RadWizardStep>
             </WizardSteps>
         </telerik:RadWizard>
     </div>
     <script type="text/javascript">
-        function navigateNextFromFacultyUser() {
+        function nextActiveStep() {
             var radWizardController = $find("<%= rwArticulationWizard.ClientID%>");
-            // if articulation officer step is active, that will be the next step from faculty users
-            if (radWizardController.get_wizardSteps().getWizardStep(1).get_enabled()) {
-                radWizardController.get_wizardSteps().getWizardStep(1).set_active(true);
-            }
-            // if articulation officer step is bypassed, finalize step will be the next step from faculty users
-            else {
-                radWizardController.get_wizardSteps().getWizardStep(2).set_active(true);
-            }
-        }
-        function navigateNextFromArticulationOfficer() {
-            var radWizardController = $find("<%= rwArticulationWizard.ClientID%>");
-            // finalize step will always be active after articulation officer step
-            radWizardController.get_wizardSteps().getWizardStep(2).set_active(true);
-        }
-        function navigatePreviousFromArticulationOfficer() {
-            var radWizardController = $find("<%= rwArticulationWizard.ClientID%>");
-            // if faculty user step is active, that will be the previous step from articulation officer
-            if (radWizardController.get_wizardSteps().getWizardStep(0).get_enabled()) {
-                radWizardController.get_wizardSteps().getWizardStep(0).set_active(true);
+            // get current step user is on
+            var currentStepIndex = radWizardController.get_activeIndex();
+            // loop through steps after current step to find the next enabled step
+            for (var i = currentStepIndex + 1; i < radWizardController.get_wizardSteps().get_count(); i++) {
+                var step = radWizardController.get_wizardSteps().getWizardStep(i);
+                // if step is enabled, move user to that step and stop since we found the next active step
+                if (step.get_enabled()) {
+                    step.set_active(true);
+                    break;
+                }
             }
         }
-        function navigatePreviousFromFinalize() {
+        function previousActiveStep() {
             var radWizardController = $find("<%= rwArticulationWizard.ClientID%>");
-            // if articulation officer is active, that will be the previous step from finalize
-            if (radWizardController.get_wizardSteps().getWizardStep(1).get_enabled()) {
-                radWizardController.get_wizardSteps().getWizardStep(1).set_active(true);
-            }
-            // if faculty user is active, that will be the previous step from finalize
-            else if (radWizardController.get_wizardSteps().getWizardStep(0).get_enabled()) {
-                radWizardController.get_wizardSteps().getWizardStep(0).set_active(true);
+            // get current step user is on
+            var currentStepIndex = radWizardController.get_activeIndex();
+            // loop through steps before current step to find the previous enabled step
+            for (var i = currentStepIndex - 1; i >= 0; i--) {
+                var step = radWizardController.get_wizardSteps().getWizardStep(i);
+                // if step is enabled, move user to that step and stop since we found the previous active step
+                if (step.get_enabled()) {
+                    step.set_active(true);
+                    break;
+                }
             }
         }
 
