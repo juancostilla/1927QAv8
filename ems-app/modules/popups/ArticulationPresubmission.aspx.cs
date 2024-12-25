@@ -45,18 +45,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         foreach (int subjectId in subjectIds)
         {
             // Create a new SqlDataSource for the specific subject radgrid
-            SqlDataSource sdsGetCollegeFacultyUsers = new SqlDataSource();
-            sdsGetCollegeFacultyUsers.ID = $"sdsGetCollegeFacultyUsers_{subjectId}";
-            sdsGetCollegeFacultyUsers.ConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            sdsGetCollegeFacultyUsers.SelectCommand = "GetCollegeFacultyUsers";
-            sdsGetCollegeFacultyUsers.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
-            sdsGetCollegeFacultyUsers.SelectParameters.Add("CollegeID", DbType.Int32, Session["CollegeID"].ToString());
-            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, subjectId.ToString());
-            this.Page.Controls.Add(sdsGetCollegeFacultyUsers);
+            SqlDataSource sdsGetCollegeFacultyUsersWithSubject = new SqlDataSource();
+            sdsGetCollegeFacultyUsersWithSubject.ID = $"sdsGetCollegeFacultyUsersWithSubject_{subjectId}";
+            sdsGetCollegeFacultyUsersWithSubject.ConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            sdsGetCollegeFacultyUsersWithSubject.SelectCommand = "GetCollegeFacultyUsersWithSubject";
+            sdsGetCollegeFacultyUsersWithSubject.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
+            sdsGetCollegeFacultyUsersWithSubject.SelectParameters.Add("CollegeID", DbType.Int32, Session["CollegeID"].ToString());
+            sdsGetCollegeFacultyUsersWithSubject.SelectParameters.Add("SubjectID", DbType.Int32, subjectId.ToString());
+            this.Page.Controls.Add(sdsGetCollegeFacultyUsersWithSubject);
             // Create a new subject RadGrid attached to the corresponding SqlDataSource
             RadGrid rgFacultyUsers = new RadGrid();
             rgFacultyUsers.ID = $"rgFacultyUsers_{subjectId}";
-            rgFacultyUsers.DataSourceID = sdsGetCollegeFacultyUsers.ID;
+            rgFacultyUsers.DataSourceID = sdsGetCollegeFacultyUsersWithSubject.ID;
             rgFacultyUsers.AutoGenerateColumns = false;
             rgFacultyUsers.MasterTableView.Columns.Add(new GridBoundColumn
             {
