@@ -11,7 +11,13 @@
             border-left: 5px solid #E4B100;
             padding: 10px;
             background-color: #FCF9C2;
-            margin-bottom: 1rem;
+        }
+        .error-box {
+            border-left: 5px solid #FF0000;
+            padding: 10px;
+            background-color: #F8D7DA;
+            color: #721C24;
+            font-family: "Roboto","Noto",sans-serif; /* Same font as Telerik */
         }
     </style>
     <script type="text/javascript">
@@ -35,48 +41,47 @@
         <Scripts>
         </Scripts>
     </telerik:RadScriptManager>
-    <div style="padding:1rem;">
-        <div>
-            <div id="attentionBox" runat="server" class="attention-box">
-                <telerik:RadLabel ID="rlAutoAssignRoleAndSubjectPrompt" runat="server" Text="The following will be automatically assigned to the created user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
-                <br />
-                <div style="display:flex;flex-direction:column;">
-                    <telerik:RadLabel ID="rlAutoAssignRole" runat="server" Text="Primary Role: Faculty" ForeColor="#B18430"></telerik:RadLabel>
-                    <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
-                </div>
+    <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
+        <div id="attentionBox" runat="server" class="attention-box">
+            <telerik:RadLabel ID="rlAutoAssignRoleAndSubjectPrompt" runat="server" Text="The following will be automatically assigned to the created user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+            <br />
+            <div style="display:flex;flex-direction:column;">
+                <telerik:RadLabel ID="rlAutoAssignRole" runat="server" Text="Primary Role: Faculty" ForeColor="#B18430"></telerik:RadLabel>
+                <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430" Visible="false"></telerik:RadLabel>
             </div>
-            <div id="firstNameField" style="margin-bottom: 0.5rem;white-space:nowrap">
+        </div>
+        <asp:CustomValidator ID="cvAllFields" runat="server" ErrorMessage="Please fill in all required fields." Display="Dynamic" ForeColor="Red" OnServerValidate="ValidateAllFields" CssClass="error-box"></asp:CustomValidator>
+        <div id="inputFields" style="display:flex;flex-direction:column;gap:0.5rem;">
+            <div id="firstNameField" style="white-space:nowrap">
                 <div style="display: flex;">
                     <telerik:RadLabel ID="rlFirstName" runat="server" Text="First Name: " Font-Bold="true"></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtbFirstName" runat="server" Width="100%"></telerik:RadTextBox>
                 </div>
-                <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" ControlToValidate="rtbFirstName" ErrorMessage="First Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
-            <div id="lastNameField" style="margin-bottom: 0.5rem;white-space:nowrap"">
+            <div id="lastNameField" style="white-space:nowrap">
                 <div style="display: flex;">
                     <telerik:RadLabel ID="rlLastName" runat="server" Text="Last Name: " Font-Bold="true"></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtbLastName" runat="server" Width="100%"></telerik:RadTextBox>
                 </div>
-                <asp:RequiredFieldValidator ID="rfvLastName" runat="server" ControlToValidate="rtbLastName" ErrorMessage="Last Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
-            <div id="emailField" style="margin-bottom: 0.5rem;white-space:nowrap"">
+            <div id="emailField" style="white-space:nowrap">
                 <div style="display: flex;">
                     <telerik:RadLabel ID="rlEmail" runat="server" Text="Email: " Font-Bold="true"></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
                 </div>
-                <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="rtbEmail" ErrorMessage="Email is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
             </div>
-            <div id="userNameField" style="margin-bottom: 0.5rem;white-space:nowrap"">
+            <div id="userNameField" style="white-space:nowrap">
                 <div style="display: flex;">
                     <telerik:RadLabel ID="rlUserName" runat="server" Text="Username: " Font-Bold="true"></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtbUserName" runat="server" Width="100%"></telerik:RadTextBox>
                 </div>
-                <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtbUserName" ErrorMessage="User Name is required." Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+            </div>
+            <div id="facultySubjectsField">
+                <telerik:RadLabel ID="rlFacultySubjects" runat="server" Text="Assign Subject(s): " Font-Bold="true"></telerik:RadLabel>
+                <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput"></telerik:RadComboBox>
             </div>
         </div>
         <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click" Width="100%"></telerik:RadButton>
-        <asp:ValidationSummary ID="vsSummary" runat="server" HeaderText="Please correct the following errors:" ForeColor="Red" DisplayMode="BulletList" />
-        <asp:CustomValidator ID="cvUserExist" runat="server" Display="None" />
     </div>
     </form>
 </body>
