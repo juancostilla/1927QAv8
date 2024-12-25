@@ -393,28 +393,25 @@ namespace ems_app.modules.popups
                             // when approving in initiator stage
                             if (Session["RoleName"].ToString() == "Initiator")
                             {
-                                int windowIndex = 1;
-                                foreach (int subject_id in subjectIdList)
+                                // Collect all subject IDs into a single comma-separated string
+                                string subjectIds = string.Join("-", subjectIdList);
+                                // Create a new RadWindow
+                                RadWindow rwArticulationPresubmission = new RadWindow
                                 {
-                                    // Create a new RadWindow
-                                    RadWindow rwArticulationPresubmission = new RadWindow
-                                    {
-                                        ID = "rwArticulationPresubmission" + windowIndex,
-                                        Width = Unit.Pixel(800),
-                                        Height = Unit.Pixel(600),
-                                        Modal = true,
-                                        // auto popup when page is loaded
-                                        VisibleOnPageLoad = true,
-                                        NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}",
-                                        VisibleStatusbar = false,
-                                        Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
-                                        KeepInScreenBounds = true,
-                                        Title = "Pre-submission Validation"
-                                    };
-                                    // Add the RadWindow to the RadWindowManager
-                                    rwmNotify.Windows.Add(rwArticulationPresubmission);
-                                    windowIndex++;
-                                }
+                                    ID = "rwArticulationPresubmission",
+                                    Width = Unit.Pixel(800),
+                                    Height = Unit.Pixel(600),
+                                    Modal = true,
+                                    // auto popup when page is loaded
+                                    VisibleOnPageLoad = true,
+                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}",
+                                    VisibleStatusbar = false,
+                                    Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
+                                    KeepInScreenBounds = true,
+                                    Title = "Pre-submission Validation"
+                                };
+                                // Add the RadWindow to the RadWindowManager
+                                rwmNotify.Windows.Add(rwArticulationPresubmission);
                             }
                             break;
                         case "Adopt":

@@ -26,7 +26,7 @@ namespace ems_app.modules.popups
                 {
                     // get subject id from course outline id to be passed in
                     int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}";
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
@@ -486,7 +486,7 @@ namespace ems_app.modules.popups
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectID={subject_id}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

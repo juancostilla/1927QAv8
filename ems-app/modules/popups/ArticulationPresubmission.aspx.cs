@@ -11,6 +11,8 @@ using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Collections.Generic;
+using System.Linq;
 
 public partial class ArticulationPresubmission : System.Web.UI.Page 
 {
@@ -18,22 +20,89 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
-            // retrieve the selected subject via url
-            int subject_id = Convert.ToInt32(Request.QueryString["subjectID"]);
+            // Retrieve the subject IDs from the URL
+            string subjectIdsParam = Request.QueryString["subjectIDs"];
+            // Split the comma-separated string into an array of strings
+            string[] subjectIdsArray = subjectIdsParam.Split('-');
+            // Convert the array of strings to a list of integers
+            List<int> subjectIds = subjectIdsArray.Select(int.Parse).ToList();
             // update the navigate url for the create and update faculty user with subject to pass in the selected subject as subject ID as those popups use it too
-            rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectID={subject_id}";
-            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectID={subject_id}";
+            rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectID={Request.QueryString["subjectIDs"]}";
+            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectID={Request.QueryString["subjectIDs"]}";
             // pre-load all data needed
-            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, Request.QueryString["subjectID"]);
-            rgFacultyUsers.DataBind();
-            rgArticulationOfficers.DataBind();
-            // update text in the no faculty for subject alert to have subject name
-            rlNoFacultyUserForSubjectAlertText.Text = $"No faculty user is assigned to the subject area: {GetSubjectName(subject_id)}";
-            // handles logic to make the respective alert and radgrid for faculty and AO visible/hide based on each radgrid's item count
-            CheckFacultyUsersForSubject();
-            CheckArticulationOfficers();
+            LoadFacultyUsersWithSubjectRadGridsAndAlert(subjectIds);
+            LoadArticulationOfficersRadGridAndAlert();
             // handles bypass stages
-            ToggleBasedOnBypassStages();
+            ToggleElementsBasedOnBypassStages();
+        }
+    }
+
+    private void LoadFacultyUsersWithSubjectRadGridsAndAlert(List<int> subjectIds)
+    {
+        // Initialize a StringBuilder to collect subject names
+        var subjectNames = new System.Text.StringBuilder();
+        // Loop through each subject ID and create a RadGrid for each
+        foreach (int subjectId in subjectIds)
+        {
+            // Create a new SqlDataSource for the specific subject radgrid
+            SqlDataSource sdsGetCollegeFacultyUsers = new SqlDataSource();
+            sdsGetCollegeFacultyUsers.ID = $"sdsGetCollegeFacultyUsers_{subjectId}";
+            sdsGetCollegeFacultyUsers.ConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            sdsGetCollegeFacultyUsers.SelectCommand = "GetCollegeFacultyUsers";
+            sdsGetCollegeFacultyUsers.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
+            sdsGetCollegeFacultyUsers.SelectParameters.Add("CollegeID", DbType.Int32, Session["CollegeID"].ToString());
+            sdsGetCollegeFacultyUsers.SelectParameters.Add("SubjectID", DbType.Int32, subjectId.ToString());
+            this.Page.Controls.Add(sdsGetCollegeFacultyUsers);
+            // Create a new subject RadGrid attached to the corresponding SqlDataSource
+            RadGrid rgFacultyUsers = new RadGrid();
+            rgFacultyUsers.ID = $"rgFacultyUsers_{subjectId}";
+            rgFacultyUsers.DataSourceID = sdsGetCollegeFacultyUsers.ID;
+            rgFacultyUsers.AutoGenerateColumns = false;
+            rgFacultyUsers.MasterTableView.Columns.Add(new GridBoundColumn
+            {
+                DataField = "FullName",
+                HeaderText = "Full Name"
+            });
+            rgFacultyUsers.MasterTableView.Columns.Add(new GridBoundColumn
+            {
+                DataField = "Email",
+                HeaderText = "Email"
+            });
+            rgFacultyUsers.MasterTableView.Columns.Add(new GridBoundColumn
+            {
+                DataField = "Subject",
+                HeaderText = "Subject"
+            });
+            // Add the RadGrid to the faculty user with subject container
+            facultyUserWithSubjectRadGrids.Controls.Add(rgFacultyUsers);
+            rgFacultyUsers.DataBind();
+            // hide radgrid of specific subject and add to no faculty user of subject text for that subject
+            if (rgFacultyUsers.Items.Count == 0)
+            {
+                rgFacultyUsers.Visible = false;
+                subjectNames.Append(GetSubjectName(subjectId) + ", ");
+            }
+        }
+        // Remove the last comma and space and unhide alert since there are at least one subject that needs faculty user
+        if (subjectNames.Length > 0)
+        {
+            rlNoFacultyUserForSubjectAlertText.Text = "No faculty user is assigned to the following subject area(s): " + subjectNames.ToString().TrimEnd(',', ' ');
+            noFacultyUserForSubjectAlert.Visible = true;
+        }
+    }
+
+    private void LoadArticulationOfficersRadGridAndAlert()
+    {
+        rgArticulationOfficers.DataBind();
+        if (rgArticulationOfficers.Items.Count > 0)
+        {
+            rgArticulationOfficers.Visible = true;
+            noArticulationOfficersAlert.Visible = false;
+        }
+        else
+        {
+            rgArticulationOfficers.Visible = false;
+            noArticulationOfficersAlert.Visible = true;
         }
     }
 
@@ -67,31 +136,39 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return "";
     }
 
-    private void CheckFacultyUsersForSubject()
+    private bool GetBypassStageStatus(string roleName)
     {
-        ToggleVisibility(rgFacultyUsers, noFacultyUserForSubjectAlert);
-    }
-
-    private void CheckArticulationOfficers()
-    {
-        ToggleVisibility(rgArticulationOfficers, noArticulationOfficersAlert);
-    }
-
-    private void ToggleVisibility(RadGrid grid, Control alert)
-    {
-        if (grid.Items.Count > 0)
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
         {
-            grid.Visible = true;
-            alert.Visible = false;
+            using (SqlCommand command = new SqlCommand("GetCollegeBypassStageStatus", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"]));
+                command.Parameters.AddWithValue("@RoleName", roleName);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return Convert.ToBoolean(reader["BypassStage"]);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for {roleName}: {ex.Message}");
+                }
+            }
         }
-        else
-        {
-            grid.Visible = false;
-            alert.Visible = true;
-        }
+        return false;
     }
 
-    private void ToggleBasedOnBypassStages()
+    private void ToggleElementsBasedOnBypassStages()
     {
         // get college's bypass stage status on faculty and articulation officer
         bool isFacultyBypassActive = GetBypassStageStatus("Faculty");
@@ -130,14 +207,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             {
                 rcbBypassAssignment.Visible = true;
                 rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
-                rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 rbSubmit.Enabled = false;
             }
         }
         // if articulation officer bypassed but faculty is not, base it on the faculty count
         else if (!isFacultyBypassActive && isArticulationOfficerBypassActive)
         {
-            if (rgFacultyUsers.Items.Count > 0)
+            if (CheckAllSubjectsHaveFacultyUsers())
             {
                 rcbBypassAssignment.Visible = false;
                 rbSubmit.Enabled = true;
@@ -146,14 +222,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             {
                 rcbBypassAssignment.Visible = true;
                 rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
-                rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 rbSubmit.Enabled = false;
             }
         }
         // when there are no bypasses
         else
         {
-            if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count > 0)
+            if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
             {
                 rcbBypassAssignment.Visible = false;
                 rbSubmit.Enabled = true;
@@ -162,20 +237,17 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             {
                 rcbBypassAssignment.Visible = true;
                 rbSubmit.Enabled = false;
-                if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count == 0)
+                if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
                 {
                     rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
-                    rlWarningText.Text = "By proceeding without assigning faculty user(s) and articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 }
-                else if (rgFacultyUsers.Items.Count > 0 && rgArticulationOfficers.Items.Count == 0)
+                else if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
                 {
                     rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
-                    rlWarningText.Text = "By proceeding without assigning articulation officer(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 }
-                else if (rgFacultyUsers.Items.Count == 0 && rgArticulationOfficers.Items.Count > 0)
+                else if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
                 {
                     rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
-                    rlWarningText.Text = "By proceeding without assigning faculty user(s), this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process.";
                 }
             }
         }
@@ -203,38 +275,6 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
-    private bool GetBypassStageStatus(string roleName)
-    {
-        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        using (SqlConnection connection = new SqlConnection(connectionString))
-        {
-            using (SqlCommand command = new SqlCommand("GetCollegeBypassStageStatus", connection))
-            {
-                command.CommandType = CommandType.StoredProcedure;
-                command.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"]));
-                command.Parameters.AddWithValue("@RoleName", roleName);
-
-                try
-                {
-                    connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            return Convert.ToBoolean(reader["BypassStage"]);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    // Handle exception
-                    Debug.WriteLine($"Error executing stored procedure for {roleName}: {ex.Message}");
-                }
-            }
-        }
-        return false;
-    }
-
     private void ToggleWizardStep(RadWizardStep step, bool isBypassActive)
     {
         if (step != null)
@@ -243,4 +283,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
+    private bool CheckAllSubjectsHaveFacultyUsers()
+    {
+        foreach (Control control in facultyUserWithSubjectRadGrids.Controls)
+        {
+            if (control is RadGrid radGrid)
+            {
+                if (radGrid.Items.Count == 0)
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 }

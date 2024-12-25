@@ -139,15 +139,6 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadWizardStep rwsFacultyUsersWithSubject;
 
     /// <summary>
-    /// sdsGetCollegeFacultyUsers control.
-    /// </summary>
-    /// <remarks>
-    /// Auto-generated field.
-    /// To modify move field declaration from designer file to code-behind file.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.SqlDataSource sdsGetCollegeFacultyUsers;
-
-    /// <summary>
     /// noFacultyUserForSubjectAlert control.
     /// </summary>
     /// <remarks>
@@ -175,13 +166,13 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadLabel rlNoFacultyUserForSubjectAlertText;
 
     /// <summary>
-    /// rgFacultyUsers control.
+    /// facultyUserWithSubjectRadGrids control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadGrid rgFacultyUsers;
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl facultyUserWithSubjectRadGrids;
 
     /// <summary>
     /// rbAddFacultyUser control.
