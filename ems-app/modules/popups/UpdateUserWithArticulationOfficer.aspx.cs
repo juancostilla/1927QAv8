@@ -42,7 +42,7 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
 
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
-            using (SqlCommand command = new SqlCommand("UpdateUserWithArticulationOfficer", connection))
+            using (SqlCommand command = new SqlCommand("UpdateUserWithSpecifiedRole", connection))
             {
                 command.CommandType = CommandType.StoredProcedure;
                 command.Parameters.AddWithValue("@UserID", userId);

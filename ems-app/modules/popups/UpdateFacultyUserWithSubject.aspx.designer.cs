@@ -40,49 +40,58 @@ public partial class UpdateFacultyUserWithSubject
     protected global::Telerik.Web.UI.RadScriptManager RadScriptManager1;
 
     /// <summary>
-    /// sdsGetFacultyUsersWithNonspecifiedSubject control.
+    /// sdsGetCollegeUsers control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::System.Web.UI.WebControls.SqlDataSource sdsGetFacultyUsersWithNonspecifiedSubject;
+    protected global::System.Web.UI.WebControls.SqlDataSource sdsGetCollegeUsers;
 
     /// <summary>
-    /// attentionBox control.
+    /// attentionNeededBox control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::System.Web.UI.HtmlControls.HtmlGenericControl attentionBox;
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl attentionNeededBox;
 
     /// <summary>
-    /// rlAutoAssignSubjectPrompt control.
+    /// rlNoFacultyUserForSubjectAlertHeader control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubjectPrompt;
+    protected global::Telerik.Web.UI.RadLabel rlNoFacultyUserForSubjectAlertHeader;
 
     /// <summary>
-    /// rlAutoAssignSubject control.
+    /// rlNoFacultyUserForSubjectAlertText control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlAutoAssignSubject;
+    protected global::Telerik.Web.UI.RadLabel rlNoFacultyUserForSubjectAlertText;
 
     /// <summary>
-    /// rcbFacultyUsersWithNonspecifiedSubject control.
+    /// rcbCollegeUsers control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadComboBox rcbFacultyUsersWithNonspecifiedSubject;
+    protected global::Telerik.Web.UI.RadComboBox rcbCollegeUsers;
+
+    /// <summary>
+    /// rcbSubjectIds control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadComboBox rcbSubjectIds;
 
     /// <summary>
     /// rbAssignExistingUser control.
@@ -92,13 +101,4 @@ public partial class UpdateFacultyUserWithSubject
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadButton rbAssignExistingUser;
-
-    /// <summary>
-    /// rlErrorValidationMessage control.
-    /// </summary>
-    /// <remarks>
-    /// Auto-generated field.
-    /// To modify move field declaration from designer file to code-behind file.
-    /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlErrorValidationMessage;
 }

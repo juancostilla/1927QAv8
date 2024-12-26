@@ -28,7 +28,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             List<int> subjectIds = subjectIdsArray.Select(int.Parse).ToList();
             // update the navigate url for the create and update faculty user with subject to pass in the selected subject as subject ID as those popups use it too
             rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectIDs={Request.QueryString["subjectIDs"]}";
-            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectID={Request.QueryString["subjectIDs"]}";
+            rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectIDs={Request.QueryString["subjectIDs"]}";
             // pre-load all data needed
             LoadFacultyUsersWithSubjectRadGridsAndAlert(subjectIds);
             LoadArticulationOfficersRadGridAndAlert();

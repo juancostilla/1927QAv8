@@ -11,7 +11,6 @@
             border-left: 5px solid #E4B100;
             padding: 10px;
             background-color: #FCF9C2;
-            margin-bottom: 1rem;
         }
         .field-stack {
             display: flex;
@@ -47,25 +46,23 @@
         <Scripts>
         </Scripts>
     </telerik:RadScriptManager>
-    <div style="padding:1rem;">
-        <asp:SqlDataSource ID="sdsGetFacultyUsersWithNonspecifiedSubject" runat="server" 
+    <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
+        <asp:SqlDataSource ID="sdsGetCollegeUsers" runat="server" 
             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            SelectCommand="GetFacultyUsersWithNonspecifiedSubject" 
+            SelectCommand="GetCollegeUsers" 
             SelectCommandType="StoredProcedure">
             <SelectParameters>
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <div id="attentionBox" runat="server" class="attention-box">
-            <telerik:RadLabel ID="rlAutoAssignSubjectPrompt" runat="server" Text="The following subject will be automatically assigned to the selected faculty user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+        <div id="attentionNeededBox" runat="server" class="attention-box">
+            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
-            <telerik:RadLabel ID="rlAutoAssignSubject" runat="server" Text="" ForeColor="#B18430"></telerik:RadLabel>
+            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="Please select an existing user to continue subject assignment" ForeColor="#B18430"></telerik:RadLabel>
         </div>
-        <div class="field-stack">
-            <telerik:RadComboBox ID="rcbFacultyUsersWithNonspecifiedSubject" runat="server" DataSourceID="sdsGetFacultyUsersWithNonspecifiedSubject" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" style="margin-bottom:1.5rem;" OnSelectedIndexChanged="rcbFacultyUsersWithNonspecifiedSubject_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select a faculty user" MaxHeight="125px"></telerik:RadComboBox>
-            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing Faculty User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" style="margin-bottom:0.10rem;"></telerik:RadButton>
-            <telerik:RadLabel ID="rlErrorValidationMessage" runat="server" Text="Please select a user." Font-Bold="True" ForeColor="#B10000" CssClass="error-box" Visible="false"></telerik:RadLabel>
-        </div>
+        <telerik:RadComboBox ID="rcbCollegeUsers" runat="server" DataSourceID="sdsGetCollegeUsers" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" OnSelectedIndexChanged="rcbCollegeUsers_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select a faculty user" MaxHeight="125px"></telerik:RadComboBox>
+        <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false"></telerik:RadComboBox>
+        <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" Enabled="false"></telerik:RadButton>
     </div>
     </form>
 </body>
