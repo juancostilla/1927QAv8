@@ -13,6 +13,8 @@ using ems_app;
 using ems_app.Utility;
 using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Collections.Generic;
+using System.Linq;
 public class CollegeArticulationRole
 {
     public int RoleID { get; set; }
@@ -94,6 +96,7 @@ public partial class CreateArticulationOfficer : System.Web.UI.Page
 
     protected void rbAddArticulationOfficer_Click(object sender, EventArgs e)
     {
+        Page.Validate();
         if (Page.IsValid)
         {
             // generate password (in background)
@@ -124,9 +127,56 @@ public partial class CreateArticulationOfficer : System.Web.UI.Page
             else
             {
                 string userExistMessage = Resources.Messages.UserExist;
-                cvUserExist.IsValid = false;
-                cvUserExist.ErrorMessage = userExistMessage;
+                cvAllFields.IsValid = false;
+                cvAllFields.ErrorMessage = userExistMessage;
             }
+        }
+    }
+
+    protected void ValidateAllFields(object source, ServerValidateEventArgs args)
+    {
+        bool isValid = true;
+        List<string> errorFields = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(rtbFirstName.Text))
+        {
+            isValid = false;
+            errorFields.Add("First Name");
+        }
+
+        if (string.IsNullOrWhiteSpace(rtbLastName.Text))
+        {
+            isValid = false;
+            errorFields.Add("Last Name");
+        }
+
+        if (string.IsNullOrWhiteSpace(rtbEmail.Text))
+        {
+            isValid = false;
+            errorFields.Add("Email");
+        }
+
+        if (string.IsNullOrWhiteSpace(rtbUserName.Text))
+        {
+            isValid = false;
+            errorFields.Add("User Name");
+        }
+
+        args.IsValid = isValid;
+
+        if (!isValid)
+        {
+            string errorMessage;
+            if (errorFields.Count == 1)
+            {
+                errorMessage = errorFields[0] + " is required.";
+            }
+            else
+            {
+                errorMessage = string.Join(", ", errorFields.Take(errorFields.Count - 1));
+                errorMessage += " and " + errorFields.Last() + " is required.";
+            }
+            cvAllFields.ErrorMessage = errorMessage;
         }
     }
 }
