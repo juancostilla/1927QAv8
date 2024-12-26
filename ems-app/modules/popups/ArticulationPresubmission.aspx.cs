@@ -58,6 +58,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             rgFacultyUsers.ID = $"rgFacultyUsers_{subjectId}";
             rgFacultyUsers.DataSourceID = sdsGetCollegeFacultyUsersWithSubject.ID;
             rgFacultyUsers.AutoGenerateColumns = false;
+            rgFacultyUsers.ClientSettings.Scrolling.AllowScroll = true;
+            rgFacultyUsers.ClientSettings.Scrolling.ScrollHeight = Unit.Pixel(200);
             rgFacultyUsers.MasterTableView.Columns.Add(new GridBoundColumn
             {
                 DataField = "FullName",

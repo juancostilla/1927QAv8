@@ -139,6 +139,11 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                 {
                     rcbSubjectIds.Enabled = false;
                     rbAssignExistingUser.Enabled = false;
+                    attentionNeededBox.Attributes["class"] = "error-box";
+                    rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
+                    rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B10000");
+                    rlNoFacultyUserForSubjectAlertText.Text = "The selected faculty user already has all available subjects assigned to them. Please select another user.";
+                    rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B10000");
                 }
                 // Automatically select the only subject if there is just one item
                 else if (rcbSubjectIds.Items.Count == 1)
@@ -146,12 +151,22 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     rcbSubjectIds.Items[0].Checked = true;
                     rcbSubjectIds.Enabled = false; // Disable the combobox to prevent deselection
                     rbAssignExistingUser.Enabled = true;
+                    attentionNeededBox.Attributes["class"] = "attention-box";
+                    rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
+                    rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected faculty user has only one available subject to assign to them. {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} will be automatically assigned.";
+                    rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
                 // multiple subjects available to choose
                 else
                 {
                     rcbSubjectIds.Enabled = true;
-                    rbAssignExistingUser.Enabled = true;
+                    rbAssignExistingUser.Enabled = false;
+                    attentionNeededBox.Attributes["class"] = "attention-box";
+                    rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
+                    rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected faculty user has multiple available subjects to assign to them. Please select at least one subject to assign to them to continue.";
+                    rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
             }
             else
@@ -182,15 +197,31 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     rcbSubjectIds.Items[0].Checked = true;
                     rcbSubjectIds.Enabled = false; // Disable the combobox to prevent deselection
                     rbAssignExistingUser.Enabled = true;
+                    attentionNeededBox.Attributes["class"] = "attention-box";
+                    rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
+                    rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected user does not have Faculty as a role and has only one available subject to assign to them. The Faculty role and {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} subject will be automatically assigned.";
+                    rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
                 // multiple subjects available to choose
                 else
                 {
                     rcbSubjectIds.Enabled = true;
-                    rbAssignExistingUser.Enabled = true;
+                    rbAssignExistingUser.Enabled = false;
+                    attentionNeededBox.Attributes["class"] = "attention-box";
+                    rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
+                    rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected user does not have Faculty as a role and has multiple available subjects to assign to them. The Faculty role will be automatically assigned and please select at least one subject to assign to them to continue.";
+                    rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
             }
         }
+    }
+
+    protected void rcbSubjectIds_OnSelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+    {
+        // Enable the assign exister user button if at least one subject is selected
+        rbAssignExistingUser.Enabled = rcbSubjectIds.CheckedItems.Count > 0;
     }
 
     private bool UserHasFacultyRole(int userId)

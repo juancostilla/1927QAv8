@@ -12,15 +12,10 @@
             padding: 10px;
             background-color: #FCF9C2;
         }
-        .field-stack {
-            display: flex;
-            flex-direction: column;
-        }
         .error-box {
             border-left: 5px solid #E40000;
             padding: 10px;
             background-color: #F9C2C2;
-            margin-top: 1rem;
             color: #B10000;
             font-family: "Roboto","Noto",sans-serif;
         }
@@ -60,8 +55,8 @@
             <br />
             <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="Please select an existing user to continue subject assignment" ForeColor="#B18430"></telerik:RadLabel>
         </div>
-        <telerik:RadComboBox ID="rcbCollegeUsers" runat="server" DataSourceID="sdsGetCollegeUsers" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" OnSelectedIndexChanged="rcbCollegeUsers_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select a faculty user" MaxHeight="125px"></telerik:RadComboBox>
-        <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false"></telerik:RadComboBox>
+        <telerik:RadComboBox ID="rcbCollegeUsers" runat="server" DataSourceID="sdsGetCollegeUsers" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" OnSelectedIndexChanged="rcbCollegeUsers_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select an existing user" MaxHeight="125px"></telerik:RadComboBox>
+        <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged"></telerik:RadComboBox>
         <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" Enabled="false"></telerik:RadButton>
     </div>
     </form>
