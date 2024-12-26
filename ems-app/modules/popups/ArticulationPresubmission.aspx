@@ -54,9 +54,9 @@
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
         <Windows>
             <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="575px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="450px" Height="400px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
                 <ContentTemplate>
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
@@ -83,7 +83,7 @@
                         <div runat="server" id="facultyUserWithSubjectRadGrids" style="display:flex;flex-direction:column;gap:1rem;"></div>
                         <div style="display:flex;flex-direction:column;gap:1rem;">
                             <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                         <div style="text-align: right;">
                             <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
@@ -118,7 +118,7 @@
                         </telerik:RadGrid>
                         <div style="display:flex;flex-direction:column;gap:1rem;">
                             <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With Articulation Officer Role" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
                         </div>
                         <div style="text-align: right;">
                             <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
