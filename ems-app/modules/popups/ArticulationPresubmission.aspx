@@ -75,15 +75,17 @@
             <WizardSteps>
                 <telerik:RadWizardStep ID="rwsFacultyUsersWithSubject" runat="server" Title="Faculty">
                     <div style="display:flex;flex-direction:column;gap:1rem;">
-                        <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box" Visible="false">
-                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
-                            <br />
-                            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" ForeColor="#B18430"></telerik:RadLabel>
-                        </div>
-                        <div runat="server" id="facultyUserWithSubjectRadGrids" style="display:flex;flex-direction:column;gap:1rem;"></div>
-                        <div style="display:flex;flex-direction:column;gap:1rem;">
-                            <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                        <div style="display:flex;flex-direction:column;gap:1rem;min-height:325px;">
+                            <div id="noFacultyUserForSubjectAlert" runat="server" class="attention-box" Visible="false">
+                                <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                                <br />
+                                <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" ForeColor="#B18430"></telerik:RadLabel>
+                            </div>
+                            <div runat="server" id="facultyUserWithSubjectRadGrids" style="display:flex;flex-direction:column;gap:1rem;"></div>
+                            <div style="display:flex;flex-direction:column;gap:1rem;">
+                                <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                            </div>
                         </div>
                         <div style="text-align: right;">
                             <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
@@ -100,25 +102,27 @@
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                        <div id="noArticulationOfficersAlert" runat="server" class="attention-box" Visible="false">
-                            <telerik:RadLabel ID="rlNoArticulationOfficersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
-                            <br />
-                            <telerik:RadLabel ID="rlNoArticulationOfficersAlertText" runat="server" Text="No articulation officers is assigned" ForeColor="#B18430"></telerik:RadLabel>
-                        </div>
-                        <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers">
-                            <ClientSettings>
-                                <Scrolling AllowScroll="true" ScrollHeight="240px"/>
-                            </ClientSettings>
-                            <MasterTableView>
-                                <Columns>
-                                    <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
-                                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                                </Columns>
-                            </MasterTableView>
-                        </telerik:RadGrid>
-                        <div style="display:flex;flex-direction:column;gap:1rem;">
-                            <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="margin-bottom: 1rem; border-radius: 6px;"></telerik:RadButton>
+                        <div style="display:flex;flex-direction:column;gap:1rem;min-height:325px;">
+                            <div id="noArticulationOfficersAlert" runat="server" class="attention-box" Visible="false">
+                                <telerik:RadLabel ID="rlNoArticulationOfficersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                                <br />
+                                <telerik:RadLabel ID="rlNoArticulationOfficersAlertText" runat="server" Text="No articulation officers is assigned" ForeColor="#B18430"></telerik:RadLabel>
+                            </div>
+                            <telerik:RadGrid ID="rgArticulationOfficers" runat="server" AutoGenerateColumns="false" DataSourceID="sdsGetCollegeArticulationOfficers">
+                                <ClientSettings>
+                                    <Scrolling AllowScroll="true" ScrollHeight="200px"/>
+                                </ClientSettings>
+                                <MasterTableView>
+                                    <Columns>
+                                        <telerik:GridBoundColumn DataField="FullName" HeaderText="Full Name" UniqueName="FullName" />
+                                        <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
+                                    </Columns>
+                                </MasterTableView>
+                            </telerik:RadGrid>
+                            <div style="display:flex;flex-direction:column;gap:1rem;">
+                                <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                            </div>
                         </div>
                         <div style="text-align: right;">
                             <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
@@ -128,7 +132,7 @@
                 </telerik:RadWizardStep>
                 <telerik:RadWizardStep ID="rwsFinalizeUsersForArticulation" runat="server" Title="Finalize">
                     <div style="display:flex;flex-direction:column;gap:1rem;">
-                        <div id="alertSection" style="display:flex;flex-direction:column;gap:1rem;">
+                        <div id="alertSection" style="display:flex;flex-direction:column;gap:1rem;min-height:325px;">
                             <div id="finalizeUsersAlert" runat="server" class="attention-box">
                                 <telerik:RadLabel ID="rlFinalizeUsersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                                 <br />
