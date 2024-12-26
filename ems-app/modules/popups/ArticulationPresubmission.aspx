@@ -53,10 +53,10 @@
     </telerik:RadScriptManager>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
         <Windows>
-            <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="575px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeCreateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With Subject" OnClientClose="closeUpdateFacultyUserWithSubjectRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeCreateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
-            <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeUpdateUserWithArticulationOfficerRadWindow" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwCreateFacultyUserWithSubject" runat="server" Modal="true" Width="450px" Height="575px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Faculty User" OnClientClose="closeAdditionalPopup" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateFacultyUserWithSubject" runat="server" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With Subject" OnClientClose="closeAdditionalPopup" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwCreateUserWithArticulationOfficer" runat="server" NavigateUrl="CreateArticulationOfficer.aspx" Modal="true" Width="450px" Height="510px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Add Articulation Officer" OnClientClose="closeAdditionalPopup" CssClass="custom-radwindow" />
+            <telerik:RadWindow ID="rwUpdateUserWithArticulationOfficer" runat="server" NavigateUrl="UpdateUserWithArticulationOfficer.aspx" Modal="true" Width="600px" Height="450px" Behaviors="Close, Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Assign Existing User With AO" OnClientClose="closeAdditionalPopup" CssClass="custom-radwindow" />
             <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
                 <ContentTemplate>
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
@@ -199,16 +199,7 @@
             var oWnd = $find("<%= rwCreateUserWithArticulationOfficer.ClientID %>");
             oWnd.show();
         }
-        function closeUpdateUserWithArticulationOfficerRadWindow() {
-            location.reload();
-        }
-        function closeUpdateFacultyUserWithSubjectRadWindow() {
-            location.reload();
-        }
-        function closeCreateFacultyUserWithSubjectRadWindow() {
-            location.reload();
-        }
-        function closeCreateUserWithArticulationOfficerRadWindow() {
+        function closeAdditionalPopup() {
             location.reload();
         }
         function toggleSubmitButton(sender, args) {
