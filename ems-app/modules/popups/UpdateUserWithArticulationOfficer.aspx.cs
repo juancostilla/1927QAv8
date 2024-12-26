@@ -30,10 +30,6 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
             // Register the script to refresh the parent window and close the RadWindow
             ScriptManager.RegisterStartupScript(this, this.GetType(), "refreshParentAndClose", "refreshParentAndClose();", true);
         }
-        else
-        {
-            rlErrorValidationMessage.Visible = true;
-        }
     }
 
     private void UpdateUserWithArticulationOfficerRole(int userId, int roleId)
@@ -63,7 +59,17 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
 
     protected void rcbUsersWithoutArticulationOfficer_OnSelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
     {
-        rlErrorValidationMessage.Visible = false;
+        // Check if a user is selected
+        if (!string.IsNullOrEmpty(e.Value))
+        {
+            // Enable the button
+            rbAssignExistingUserArticulationOfficer.Enabled = true;
+        }
+        else
+        {
+            // Disable the button if no user is selected
+            rbAssignExistingUserArticulationOfficer.Enabled = false;
+        }
     }
 
     private int GetCollegeArticulationOfficerRoleID(int collegeID)
