@@ -834,7 +834,7 @@
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadComboBox ID="ddlProgram" DataSourceID="sqlPrograms" DataTextField="program" DataValueField="program_id" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="8">
+                    <telerik:RadComboBox ID="ddlProgram" DataSourceID="sqlPrograms" DataTextField="program" DataValueField="program_id" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="8" Filter="Contains">
                     </telerik:RadComboBox>
                 </div>
             </div>
