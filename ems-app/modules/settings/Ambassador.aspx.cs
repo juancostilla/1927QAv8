@@ -78,6 +78,11 @@ namespace ems_app.modules.settings
                 RadGrid2.Rebind();
                 CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
 
+                if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
+                {
+                    rbProcessMajorityRulesAndNotify.Visible = true;
+                }
+
                 Logger.LogException(null,
                       "Access detected",
                       "",
@@ -1968,5 +1973,26 @@ namespace ems_app.modules.settings
 
         }
 
+        protected void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
+        {
+            //int emails = EmailProgram.ProcessMajorityRulesAndNotify();
+            int emails = -1;
+            if (emails != -1)
+            {
+                if (emails > 0)
+                {
+                    ShowNotification("Success message!", "Email messages were sent successfully.");
+                    RadGrid2.DataBind();
+                }
+                else
+                {
+                    ShowNotification("Info message!", "You don't have any pending messages to send.");
+                }
+            }
+            else
+            {
+                ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            }
+        }
     }
 }
