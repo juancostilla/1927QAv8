@@ -1975,8 +1975,7 @@ namespace ems_app.modules.settings
 
         protected void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
-            //int emails = EmailProgram.ProcessMajorityRulesAndNotify();
-            int emails = -1;
+            int emails = EmailProgram.ProcessMajorityRulesAndNotify();
             if (emails != -1)
             {
                 if (emails > 0)
