@@ -11,6 +11,8 @@ using System.Security.Cryptography;
 using System.Configuration;
 using Telerik.Web.UI.PivotGrid.Core;
 using System.Web;
+using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace ems_app
 {
@@ -94,13 +96,20 @@ namespace ems_app
                                 if (result == 1)
                                 {
                                     msg.Body = (string)reader["txtHtml_bodyTable"];
-                                    msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    GetOrderStage((string)reader["useremail"]);
+                                    if (GetOrderStage((string)reader["useremail"]) == 1)
+                                    {
+                                        msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    }
+                                    else {
+                                        msg.Subject = "Action Required: Articulations Pending Your Review";
+                                    }
+                                    
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
                                     msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
                                     //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
-
                                     //MemoryStream ms = new MemoryStream(fileBytes);
                                     //if (fileBytes != null)
                                     //{
@@ -119,6 +128,7 @@ namespace ems_app
                                     }
                                     catch (SmtpException ex)
                                     {
+                                        Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
                                         emails = -1;
                                     }
 
@@ -265,12 +275,12 @@ namespace ems_app
             conn.Close();
         }
 
-        private static int GetOrderStage(int stageIDstageToUserID)
+        private static int GetOrderStage(string userEmail)
         {
             int result = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
+                string sqlUserInStage = $"SELECT [order] FROM TBLUSERS u INNER JOIN Stages s ON u.RoleID = s.RoleId \r\nwhere Email = '{userEmail}'";
                 SqlCommand command = new SqlCommand(sqlUserInStage, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
@@ -299,6 +309,55 @@ namespace ems_app
                     cmd.ExecuteNonQuery();
                 }
             }
+        }
+
+        private static void ApproveMajorityRule()
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("ApproveMajorityRule", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private static void DenyMajorityRule()
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DenyMajorityRule", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static int ProcessMajorityRulesAndNotify()
+        {
+            ApproveMajorityRule();
+            DenyMajorityRule();
+            int totalSentEmails = 0;
+            using (SqlConnection conn = new SqlConnection(dbConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID\r\nFROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int collegeID = reader.GetInt32(0);
+                            totalSentEmails += Send_Email_Notif(collegeID);
+                        }
+                    }
+                }
+            }
+            return totalSentEmails;
         }
 
     }
@@ -544,6 +603,7 @@ namespace ems_app
                 return Common.infrastructure.Security.Encrypt(clearText, encryptionKey);
             }
         }
+
     }
 
     // LS - this does not appear to be used.  If it is needed, it should be moved to a separate file.
