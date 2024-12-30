@@ -142,7 +142,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     attentionNeededBox.Attributes["class"] = "error-box";
                     rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
                     rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B10000");
-                    rlNoFacultyUserForSubjectAlertText.Text = "The selected faculty user already has all available subjects assigned to them. Please select another user.";
+                    rlNoFacultyUserForSubjectAlertText.Text = "This faculty user is already assigned the necessary discipline(s).";
                     rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B10000");
                 }
                 // Automatically select the only subject if there is just one item
@@ -154,7 +154,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     attentionNeededBox.Attributes["class"] = "attention-box";
                     rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
                     rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
-                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected faculty user has only one available subject to assign to them. {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} will be automatically assigned.";
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected user has faculty assigned as a role. {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} will be automatically assigned.";
                     rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
                 // multiple subjects available to choose
@@ -200,7 +200,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
                     attentionNeededBox.Attributes["class"] = "attention-box";
                     rlNoFacultyUserForSubjectAlertHeader.Text = "Attention needed";
                     rlNoFacultyUserForSubjectAlertHeader.ForeColor = System.Drawing.ColorTranslator.FromHtml("#9B6205");
-                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected user does not have Faculty as a role and has only one available subject to assign to them. The Faculty role and {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} subject will be automatically assigned.";
+                    rlNoFacultyUserForSubjectAlertText.Text = $"The selected user does not have Faculty as a role. The Faculty role and {GetSubjectName(Convert.ToInt32(rcbSubjectIds.Items[0].Value))} subject will be automatically assigned.";
                     rlNoFacultyUserForSubjectAlertText.ForeColor = System.Drawing.ColorTranslator.FromHtml("#B18430");
                 }
                 // multiple subjects available to choose

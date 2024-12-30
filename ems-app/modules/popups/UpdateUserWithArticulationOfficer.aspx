@@ -44,7 +44,7 @@
             </SelectParameters>
         </asp:SqlDataSource>
         <div id="attentionBox" runat="server" class="attention-box">
-            <telerik:RadLabel ID="rlAutoAssignArticulationOfficerPrompt" runat="server" Text="Please select an existing user to continue. The following role will be automatically assigned to the selected user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+            <telerik:RadLabel ID="rlAutoAssignArticulationOfficerPrompt" runat="server" Text="The following role will be automatically assigned to the selected user:" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
             <telerik:RadLabel ID="rlAutoAssignArticulationOfficer" runat="server" Text="Articulation Officer" ForeColor="#B18430"></telerik:RadLabel>
         </div>

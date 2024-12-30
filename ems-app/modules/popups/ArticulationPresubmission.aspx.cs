@@ -88,7 +88,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         // Remove the last comma and space and unhide alert since there are at least one subject that needs faculty user
         if (subjectNames.Length > 0)
         {
-            rlNoFacultyUserForSubjectAlertText.Text = "No faculty user is assigned to the following subject area(s): " + subjectNames.ToString().TrimEnd(',', ' ');
+            rlNoFacultyUserForSubjectAlertText.Text = "No faculty user is assigned to the following discipline(s): " + subjectNames.ToString().TrimEnd(',', ' ');
             noFacultyUserForSubjectAlert.Visible = true;
         }
     }
@@ -258,7 +258,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         if (isFacultyBypassActive || isArticulationOfficerBypassActive)
         {
             bypassStagesAlert.Visible = true;
-            rlBypassStagesAlertHeader.Text = "The following stage" + (isFacultyBypassActive && isArticulationOfficerBypassActive ? "s" : "") + " in the articulation process have been bypassed:";
+            rlBypassStagesAlertHeader.Text = "The following stage(s) in the articulation process will be bypassed due to Ambassador settings:";
             rlBypassStagesAlertText.Text = (isFacultyBypassActive ? "Faculty" : "") + (isFacultyBypassActive && isArticulationOfficerBypassActive ? " and " : "") + (isArticulationOfficerBypassActive ? "Articulation Officer" : "");
         }
         else

@@ -56,8 +56,8 @@
             <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="Please select an existing user to continue subject assignment" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <telerik:RadComboBox ID="rcbCollegeUsers" runat="server" DataSourceID="sdsGetCollegeUsers" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" OnSelectedIndexChanged="rcbCollegeUsers_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select an existing user" MaxHeight="125px"></telerik:RadComboBox>
-        <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged"></telerik:RadComboBox>
-        <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Assign Existing User With Subject" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" Enabled="false"></telerik:RadButton>
+        <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select discipline(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged"></telerik:RadComboBox>
+        <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Update Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUser_Click" Enabled="false"></telerik:RadButton>
     </div>
     </form>
 </body>
