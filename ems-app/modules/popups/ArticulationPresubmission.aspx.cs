@@ -13,6 +13,7 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Win32;
 
 public partial class ArticulationPresubmission : System.Web.UI.Page 
 {
@@ -34,6 +35,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             LoadArticulationOfficersRadGridAndAlert();
             // handles bypass stages
             ToggleElementsBasedOnBypassStages();
+            // handle area subject case
+            ToggleElementsBasedOnAreaSubject(subjectIds);
         }
     }
 
@@ -277,6 +280,63 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
     }
 
+    private void ToggleElementsBasedOnAreaSubject(List<int> subjectIds)
+    {
+        // case when articulating one course
+        if (subjectIds.Count == 1)
+        {
+            // extract subject id
+            int subjectId = subjectIds[0];
+            // if subject is an area subject, hide the faculty user step
+            if (CheckIfSubjectIsAreaSubject(subjectId))
+            {
+                // disable the faculty user step
+                RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
+                ToggleWizardStep(stepFacultyUsers, true);
+                // move user to next active radwizard step
+                foreach (RadWizardStep step in rwArticulationWizard.WizardSteps)
+                {
+                    if (step.Enabled)
+                    {
+                        rwArticulationWizard.ActiveStepIndex = rwArticulationWizard.WizardSteps.IndexOf(step);
+                        break;
+                    }
+                }
+                // enable/disable submit button and bypass checkbox
+                if (rgArticulationOfficers.Items.Count == 0)
+                {
+                    if (GetBypassStageStatus("Articulation Officer"))
+                    {
+                        rbSubmit.Enabled = true;
+                        rcbBypassAssignment.Visible = false;
+                        rbPreviousFromFinalize.Visible = false;
+                    }
+                    else
+                    {
+                        rbSubmit.Enabled = false;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
+                        rbPreviousFromArticulationOfficer.Visible = false;
+                    }
+                }
+                else
+                {
+                    if (GetBypassStageStatus("Articulation Officer"))
+                    {
+                        rbSubmit.Enabled = true;
+                        rcbBypassAssignment.Visible = false;
+                        rbPreviousFromFinalize.Visible = false;
+                    }
+                    else
+                    {
+                        rbSubmit.Enabled = true;
+                        rcbBypassAssignment.Visible = false;
+                        rbPreviousFromArticulationOfficer.Visible = false;
+                    }
+                }
+            }
+        }
+    }
+
     private void ToggleWizardStep(RadWizardStep step, bool isBypassActive)
     {
         if (step != null)
@@ -299,4 +359,35 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
         return true;
     }
+
+    private bool CheckIfSubjectIsAreaSubject(int subjectId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = "SELECT IsAreaCredit FROM tblSubjects WHERE subject_id = @subjectId";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@subjectId", subjectId);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        return Convert.ToBoolean(result);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error checking if subject is area subject: {ex.Message}");
+                }
+            }
+        }
+        return false;
+    }
 }
+
