@@ -113,6 +113,7 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
         int selectedUserId;
         if (int.TryParse(e.Value, out selectedUserId))
         {
+            attentionNeededBox.Visible = true;
             if (UserHasFacultyRole(selectedUserId))
             {
                 // User has the 'Faculty' role

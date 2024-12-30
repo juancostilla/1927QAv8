@@ -50,10 +50,10 @@
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <div id="attentionNeededBox" runat="server" class="attention-box">
-            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+        <div id="attentionNeededBox" runat="server" class="attention-box" visible="false">
+            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertHeader" runat="server" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
             <br />
-            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" Text="Please select an existing user to continue subject assignment" ForeColor="#B18430"></telerik:RadLabel>
+            <telerik:RadLabel ID="rlNoFacultyUserForSubjectAlertText" runat="server" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <telerik:RadComboBox ID="rcbCollegeUsers" runat="server" DataSourceID="sdsGetCollegeUsers" DataTextField="FullNameWithUserName" DataValueField="UserID" AppendDataBoundItems="true" Width="100%" OnSelectedIndexChanged="rcbCollegeUsers_OnSelectedIndexChanged" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select an existing user" MaxHeight="125px"></telerik:RadComboBox>
         <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" EmptyMessage="Select discipline(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput" Enabled="false" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged"></telerik:RadComboBox>
