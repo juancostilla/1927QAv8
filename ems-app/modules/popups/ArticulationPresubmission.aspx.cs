@@ -208,7 +208,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             else
             {
                 rcbBypassAssignment.Visible = true;
-                rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+                rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
                 rbSubmit.Enabled = false;
             }
         }
@@ -223,7 +223,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             else
             {
                 rcbBypassAssignment.Visible = true;
-                rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+                rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
                 rbSubmit.Enabled = false;
             }
         }
@@ -241,15 +241,15 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 rbSubmit.Enabled = false;
                 if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
                 {
-                    rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users and articulation officers.";
+                    rcbBypassAssignment.Text = "I agree to proceed without designating faculty or articulation officer users in the approval workflow.";
                 }
                 else if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
                 {
-                    rcbBypassAssignment.Text = "I understand to proceed without assigning articulation officers.";
+                    rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
                 }
                 else if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
                 {
-                    rcbBypassAssignment.Text = "I understand to proceed without assigning faculty users.";
+                    rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
                 }
             }
         }
