@@ -284,26 +284,104 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         // when there are no bypasses
         else
         {
-            if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
+            // case for only only subject being articulated
+            if (subjectIds.Count == 1)
             {
-                rcbBypassAssignment.Visible = false;
-                rbSubmit.Enabled = true;
+                // case for non-area subject
+                if (!CheckIfSubjectIsAreaSubject(subjectIds[0]))
+                {
+                    // if there are faculty users and articulation officer, enable submit button
+                    if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    // case when no faculty user for non-area subject but articulation officer is present
+                    else if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                    // case when faculty user for non-area subject but no articulation officer
+                    else if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                    // case when no faculty user for non-area subject and no articulation officer
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty or articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                }
+                // case for area subject (no faculty users needed, instead check articulation officers)
+                else
+                {
+                    if (rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                }
             }
+            // case for multiple subjects being articulated
             else
             {
-                rcbBypassAssignment.Visible = true;
-                rbSubmit.Enabled = false;
-                if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
+                // if all subjects are area subjects, essentially bypass faculty and check articulation officers
+                if (AreAllSubjectsAreaSubjects(subjectIds))
                 {
-                    rcbBypassAssignment.Text = "I agree to proceed without designating faculty or articulation officer users in the approval workflow.";
+                    if (rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
                 }
-                else if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
+                // case when there is at least one non-area subject
+                else
                 {
-                    rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
-                }
-                else if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
-                {
-                    rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
+                    // if there are faculty users and articulation officer, enable submit button
+                    if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    // case when no faculty user for non-area subject but articulation officer is present
+                    else if (!CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count > 0)
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                    // case when faculty user for non-area subject but no articulation officer
+                    else if (CheckAllSubjectsHaveFacultyUsers() && rgArticulationOfficers.Items.Count == 0)
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                    // case when no faculty user for non-area subject and no articulation officer
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty or articulation officer users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
                 }
             }
         }
