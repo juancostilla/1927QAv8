@@ -2183,6 +2183,14 @@ namespace ems_app.modules.military
                         if (divExhibitMismatch != null)
                             divExhibitMismatch.Style.Add("Display", "none");
                     }
+
+                    // #1562 - icon for no CriteriaID - hide icon if it's a default area credit or criteria id is present
+                    if (exhibitID == 0 || (int.TryParse(dataBoundItem["CriteriaID"].Text, out int criteriaID) && criteriaID > 0))
+                    {
+                        HtmlControl divNoCriteriaID = (HtmlControl)dataBoundItem.FindControl("divNoCriteriaID");
+                        if (divNoCriteriaID != null)
+                            divNoCriteriaID.Style.Add("Display", "none");
+                    }
                 }
             }
             catch (Exception ex)
