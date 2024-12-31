@@ -232,11 +232,11 @@
                                     </telerik:GridBoundColumn>
                                 </Columns>
                             </MasterTableView>
-                        </telerik:RadGrid>
+                        </telerik:RadGrid> 
                     </div>
                </div>
             </div>
-            <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+            <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmNotify" runat="server">
             </telerik:RadWindowManager>            
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
