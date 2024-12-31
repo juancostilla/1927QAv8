@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?><Database Name="NORCO" Class="NORCODataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+﻿<?xml version="1.0" encoding="utf-8"?><Database Name="NORCO_Dev" Class="NORCODataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
   <Table Name="dbo.AceCourseCatalog" Member="AceCourseCatalog">
     <Type Name="AceCourseCatalog">
       <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
@@ -1344,19 +1344,6 @@
       <Column Name="ID" Type="System.Int32" DbType="Int" CanBeNull="true" />
     </ElementType>
   </Function>
-  <Function Name="dbo.SendMessage" Method="SendMessage">
-    <Parameter Name="Body" Parameter="body" Type="System.String" DbType="NVarChar(MAX)" />
-    <Parameter Name="FromUserID" Parameter="fromUserID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="From" Parameter="from" Type="System.String" DbType="NVarChar(256)" />
-    <Parameter Name="ToUserID" Parameter="toUserID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="NVarChar(256)" />
-    <Parameter Name="Subject" Parameter="subject" Type="System.String" DbType="NVarChar(MAX)" />
-    <Parameter Name="Articulations" Parameter="articulations" Type="System.String" DbType="VarChar(200)" />
-    <Parameter Name="Action" Parameter="action" Type="System.String" DbType="VarChar(20)" />
-    <Parameter Name="CriteriaPackageID" Parameter="criteriaPackageID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="CriteriaPackageCourses" Parameter="criteriaPackageCourses" Type="System.String" DbType="VarChar(MAX)" />
-    <Return Type="System.Int32" />
-  </Function>
   <Function Name="dbo.CloneOtherCollegeArticulation" Method="CloneOtherCollegeArticulation">
     <Parameter Name="ID" Parameter="iD" Type="System.Int32" DbType="Int" />
     <Parameter Name="OtherCollegeId" Parameter="otherCollegeId" Type="System.Int32" DbType="Int" />
@@ -1507,6 +1494,19 @@
     <Parameter Name="TwoFactorRememberThisDevice" Parameter="twoFactorRememberThisDevice" Type="System.Boolean" DbType="Bit" />
     <Return Type="System.Int32" />
   </Function>
+  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
+    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
+    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
+    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="CollegeAffiliationId" Parameter="collegeAffiliationId" Type="System.Int32" DbType="Int" />
+    <Return Type="System.Int32" />
+  </Function>
   <Function Name="dbo.GetArticulationByID" Method="GetArticulationByID">
     <Parameter Name="ArticulationID" Parameter="articulationID" Type="System.Int32" DbType="Int" />
     <ElementType Name="GetArticulationByIDResult">
@@ -1562,17 +1562,22 @@
       <Column Name="IsAreaCredit" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
     </ElementType>
   </Function>
-  <Function Name="dbo.AddUserRequest" Method="AddUserRequest">
-    <Parameter Name="UserName" Parameter="userName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Password" Parameter="password" Type="System.String" DbType="VarChar(200)" />
-    <Parameter Name="FirstName" Parameter="firstName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="LastName" Parameter="lastName" Type="System.String" DbType="VarChar(50)" />
-    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="VarChar(150)" />
-    <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="IsInstructor" Parameter="isInstructor" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="RequestedCourses" Parameter="requestedCourses" Type="System.String" DbType="VarChar(MAX)" />
-    <Parameter Name="ApplicationID" Parameter="applicationID" Type="System.Int32" DbType="Int" />
-    <Parameter Name="CollegeAffiliationId" Parameter="collegeAffiliationId" Type="System.Int32" DbType="Int" />
+  <Function Name="dbo.SendMessage" Method="SendMessage">
+    <Parameter Name="Body" Parameter="body" Type="System.String" DbType="NVarChar(MAX)" />
+    <Parameter Name="FromUserID" Parameter="fromUserID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="From" Parameter="from" Type="System.String" DbType="NVarChar(256)" />
+    <Parameter Name="ToUserID" Parameter="toUserID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Email" Parameter="email" Type="System.String" DbType="NVarChar(256)" />
+    <Parameter Name="Subject" Parameter="subject" Type="System.String" DbType="NVarChar(MAX)" />
+    <Parameter Name="Articulations" Parameter="articulations" Type="System.String" DbType="VarChar(200)" />
+    <Parameter Name="Action" Parameter="action" Type="System.String" DbType="VarChar(20)" />
+    <Parameter Name="CriteriaPackageID" Parameter="criteriaPackageID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="CriteriaPackageCourses" Parameter="criteriaPackageCourses" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="ProposedCR" Parameter="proposedCR" Type="System.String" DbType="VarChar(500)" />
+    <Parameter Name="FromRoleID" Parameter="fromRoleID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="ToRoleID" Parameter="toRoleID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="IsCC" Parameter="isCC" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="ID" Parameter="iD" Type="System.Int32" DbType="Int" Direction="InOut" />
     <Return Type="System.Int32" />
   </Function>
 </Database>
