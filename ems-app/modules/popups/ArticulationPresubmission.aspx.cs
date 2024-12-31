@@ -34,9 +34,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             LoadFacultyUsersWithSubjectRadGridsAndAlert(subjectIds);
             LoadArticulationOfficersRadGridAndAlert();
             // handles bypass stages
-            ToggleElementsBasedOnBypassStages();
-            // handle area subject case
-            ToggleElementsBasedOnAreaSubject(subjectIds);
+            ToggleElementsBasedOnBypassStages(subjectIds);
         }
     }
 
@@ -85,7 +83,11 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             if (rgFacultyUsers.Items.Count == 0)
             {
                 rgFacultyUsers.Visible = false;
-                subjectNames.Append(GetSubjectName(subjectId) + ", ");
+                // if subject is not an area subject, add to the alert
+                if (!CheckIfSubjectIsAreaSubject(subjectId))
+                {
+                    subjectNames.Append(GetSubjectName(subjectId) + ", ");
+                }
             }
         }
         // Remove the last comma and space and unhide alert since there are at least one subject that needs faculty user
@@ -173,7 +175,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return false;
     }
 
-    private void ToggleElementsBasedOnBypassStages()
+    private void ToggleElementsBasedOnBypassStages(List<int> subjectIds)
     {
         // get college's bypass stage status on faculty and articulation officer
         bool isFacultyBypassActive = GetBypassStageStatus("Faculty");
@@ -184,6 +186,11 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         RadWizardStep stepArticulationOfficers = rwArticulationWizard.FindControl("rwsArticulationOfficers") as RadWizardStep;
         ToggleWizardStep(stepFacultyUsers, isFacultyBypassActive);
         ToggleWizardStep(stepArticulationOfficers, isArticulationOfficerBypassActive);
+        // go through each subject and if all are area subjects, basically bypass faculty
+        if (AreAllSubjectsAreaSubjects(subjectIds))
+        {
+            ToggleWizardStep(stepFacultyUsers, true);
+        }
         // move user to first active radwizard step based on bypass stages
         foreach (RadWizardStep step in rwArticulationWizard.WizardSteps)
         {
@@ -218,16 +225,60 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         // if articulation officer bypassed but faculty is not, base it on the faculty count
         else if (!isFacultyBypassActive && isArticulationOfficerBypassActive)
         {
-            if (CheckAllSubjectsHaveFacultyUsers())
+            // case for only only subject being articulated
+            if (subjectIds.Count == 1)
             {
-                rcbBypassAssignment.Visible = false;
-                rbSubmit.Enabled = true;
+                // case for non-area subject
+                if (!CheckIfSubjectIsAreaSubject(subjectIds[0])) 
+                {
+                    // if there are faculty users, enable submit button
+                    if (CheckAllSubjectsHaveFacultyUsers())
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    // if there are no faculty users, disable submit button and show bypass assignment
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                }
+                // case for area subject (no faculty users needed)
+                else
+                {
+                    rcbBypassAssignment.Visible = false;
+                    rbSubmit.Enabled = true;
+                }
             }
+
+            // case for multiple subjects being articulated
             else
             {
-                rcbBypassAssignment.Visible = true;
-                rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
-                rbSubmit.Enabled = false;
+                // if all subjects are area subjects, enable submit button
+                if (AreAllSubjectsAreaSubjects(subjectIds))
+                {
+                    rcbBypassAssignment.Visible = false;
+                    rbSubmit.Enabled = true;
+                }
+                // case when there is at least one non-area subject
+                else
+                {
+                    // if there are faculty users, enable submit button
+                    if (CheckAllSubjectsHaveFacultyUsers())
+                    {
+                        rcbBypassAssignment.Visible = false;
+                        rbSubmit.Enabled = true;
+                    }
+                    // if there are no faculty users, disable submit button and show bypass assignment
+                    else
+                    {
+                        rcbBypassAssignment.Visible = true;
+                        rcbBypassAssignment.Text = "I agree to proceed without designating faculty users in the approval workflow.";
+                        rbSubmit.Enabled = false;
+                    }
+                }
             }
         }
         // when there are no bypasses
@@ -270,70 +321,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
 
         // handles visibility of previous button in articulation officer step if faculty is bypassed
-        if (isFacultyBypassActive)
+        if (isFacultyBypassActive || AreAllSubjectsAreaSubjects(subjectIds))
         {
             rbPreviousFromArticulationOfficer.Visible = false;
         }
-        if (isFacultyBypassActive && isArticulationOfficerBypassActive)
+        if ((isFacultyBypassActive || AreAllSubjectsAreaSubjects(subjectIds)) && isArticulationOfficerBypassActive)
         {
             rbPreviousFromFinalize.Visible = false;
-        }
-    }
-
-    private void ToggleElementsBasedOnAreaSubject(List<int> subjectIds)
-    {
-        // case when articulating one course
-        if (subjectIds.Count == 1)
-        {
-            // extract subject id
-            int subjectId = subjectIds[0];
-            // if subject is an area subject, hide the faculty user step
-            if (CheckIfSubjectIsAreaSubject(subjectId))
-            {
-                // disable the faculty user step
-                RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
-                ToggleWizardStep(stepFacultyUsers, true);
-                // move user to next active radwizard step
-                foreach (RadWizardStep step in rwArticulationWizard.WizardSteps)
-                {
-                    if (step.Enabled)
-                    {
-                        rwArticulationWizard.ActiveStepIndex = rwArticulationWizard.WizardSteps.IndexOf(step);
-                        break;
-                    }
-                }
-                // enable/disable submit button and bypass checkbox
-                if (rgArticulationOfficers.Items.Count == 0)
-                {
-                    if (GetBypassStageStatus("Articulation Officer"))
-                    {
-                        rbSubmit.Enabled = true;
-                        rcbBypassAssignment.Visible = false;
-                        rbPreviousFromFinalize.Visible = false;
-                    }
-                    else
-                    {
-                        rbSubmit.Enabled = false;
-                        rcbBypassAssignment.Text = "I agree to proceed without designating articulation officer users in the approval workflow.";
-                        rbPreviousFromArticulationOfficer.Visible = false;
-                    }
-                }
-                else
-                {
-                    if (GetBypassStageStatus("Articulation Officer"))
-                    {
-                        rbSubmit.Enabled = true;
-                        rcbBypassAssignment.Visible = false;
-                        rbPreviousFromFinalize.Visible = false;
-                    }
-                    else
-                    {
-                        rbSubmit.Enabled = true;
-                        rcbBypassAssignment.Visible = false;
-                        rbPreviousFromArticulationOfficer.Visible = false;
-                    }
-                }
-            }
         }
     }
 
@@ -351,6 +345,18 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         {
             if (control is RadGrid radGrid)
             {
+                // Extract the subject ID from the RadGrid's ID
+                string[] idParts = radGrid.ID.Split('_');
+                if (idParts.Length > 1 && int.TryParse(idParts[1], out int subjectId))
+                {
+                    // Check if the subject is an area credit
+                    if (CheckIfSubjectIsAreaSubject(subjectId))
+                    {
+                        // Skip checking this RadGrid
+                        continue;
+                    }
+                }
+
                 if (radGrid.Items.Count == 0)
                 {
                     return false;
@@ -389,5 +395,17 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
         return false;
     }
+    private bool AreAllSubjectsAreaSubjects(List<int> subjectIds)
+    {
+        foreach (int subjectId in subjectIds)
+        {
+            if (!CheckIfSubjectIsAreaSubject(subjectId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
 }
 
