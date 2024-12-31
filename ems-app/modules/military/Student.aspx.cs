@@ -2077,6 +2077,16 @@ namespace ems_app.modules.military
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                     }
 
+                    int exhibitID = 0;
+                    Int32.TryParse(dataBoundItem["AceExhibitID"].Text, out exhibitID);
+
+                    // #1562 - icon for no CriteriaID - hide icon if it's a default area credit or criteria id is present
+                    if (exhibitID == 0 || (int.TryParse(dataBoundItem["CriteriaID"].Text, out int criteriaID) && criteriaID > 0))
+                    {
+                        HtmlControl divNoCriteriaID = (HtmlControl)dataBoundItem.FindControl("divNoCriteriaID");
+                        if (divNoCriteriaID != null)
+                            divNoCriteriaID.Style.Add("Display", "none");
+                    }
                 }
             }
             catch (Exception ex)

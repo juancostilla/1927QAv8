@@ -1248,6 +1248,17 @@
                             <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable">
                                 <span><strong>NA</strong></span>
                             </div>
+                            <div id="divNoCriteriaID" runat="server" style="color: orange;">
+                                <asp:Label ID="lblNoCriteriaID" runat="server">
+                                    <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
+                                </asp:Label>
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttNoCriteriaID" runat="server" 
+                                    TargetControlID="lblNoCriteriaID" RelativeTo="Element" 
+                                    Position="MiddleLeft" RenderInPageRoot="true" ShowEvent="OnMouseOver"
+                                    HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" 
+                                    Text="The JST credit recommendation does not match the ACE credit recommendation. To articulate please manually add the ACE ID and credit recommendation or contact support.">
+                                </telerik:RadToolTip>
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="DNA" DataField="DNA" SortExpression="DNA" Display="false">

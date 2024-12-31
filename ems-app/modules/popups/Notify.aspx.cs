@@ -145,7 +145,7 @@ namespace ems_app.modules.popups
                         // #1562 - do not allow denied articulations to move forward
                         if (action == "MoveForward" && totalApproved == 0 && totalDenied > 0)
                         {
-                            RadWindowManager1.RadAlert("Denied articulations cannot be moved forward. Please create a new articulation for the same credit recommendation.", 330, 180, "Denied Articulation", "CloseModalNoRefresh");
+                            rwmNotify.RadAlert("Denied articulations cannot be moved forward. Please create a new articulation for the same credit recommendation.", 330, 180, "Denied Articulation", "CloseModalNoRefresh");
                             return;
                         }
 
