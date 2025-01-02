@@ -399,7 +399,7 @@ namespace ems_app.modules.popups
                                 {
                                     rlStage.Text = "Initiator";
                                 }
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package: (this note will only display on the articulation package, not in the email)";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -414,7 +414,7 @@ namespace ems_app.modules.popups
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
 
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package: (this note will only display on the articulation package, not in the email)";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
