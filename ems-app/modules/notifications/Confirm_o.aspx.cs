@@ -93,7 +93,7 @@ namespace ems_app.modules.notifications
                select
                 CASE 
 	                WHEN CHARINDEX(CONCAT(sub.subject, ' ', CIF.course_number + '–'), CIF.course_title) > 0 THEN REPLACE(CIF.course_title, sub.subject + ' '+ CIF.course_number + '–' , '')
-	                ELSE CONCAT(sub.subject, ' ', trim(CIF.course_number),  ' – ', CIF.course_title)
+	                ELSE  CIF.course_title
                 END AS course_title
                 FROM Course_IssuedForm CIF 
                 INNER JOIN tblSubjects sub
