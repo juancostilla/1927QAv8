@@ -249,7 +249,7 @@
                     </HeaderTemplate>
                     <ContentTemplate>
                         <div class="row">
-                            <div class="col-3">
+                            <div class="col-5">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterCreditRecommendation" onkeyup="filterRadGrid('rgCreditRecs','txtFilterCreditRecommendation')" placeholder="Search by Credit Recommendation..." class="input-filter" />
                                 </div>
@@ -272,6 +272,19 @@
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
+                                                <telerik:GridTemplateColumn HeaderText="Actions">
+                                                    <HeaderStyle Width="250px" />
+                                                    <ItemStyle Width="250px" />
+                                                    <ItemTemplate>
+                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged">
+                                                            <Items>
+                                                                <telerik:DropDownListItem Text="Articulate" Value="" />
+                                                                <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
+                                                                <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
+                                                            </Items>
+                                                        </telerik:RadDropDownList>
+                                                    </ItemTemplate>
+                                                </telerik:GridTemplateColumn>
                                             </Columns>
                                         </MasterTableView>
                                     </telerik:RadGrid>
@@ -313,7 +326,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-3">
+                            <div class="col-2">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterProgramGoals" onkeyup="filterRadGrid('rgProgramGoals','txtFilterProgramGoals')" placeholder="Search by Program Goals..." class="input-filter" />
                                 </div>
@@ -345,7 +358,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-3">
+                            <div class="col-2">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterTransferDestinations" onkeyup="filterRadGrid('rgTransferDestinations','txtFilterTransferDestinations')" placeholder="Search by Transfer Destination..." class="input-filter" />
                                 </div>

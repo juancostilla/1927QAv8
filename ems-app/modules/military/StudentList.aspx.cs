@@ -15,6 +15,7 @@ using ems_app.Common.infrastructure;
 using System.Collections;
 using Newtonsoft.Json;
 using System.Web;
+using System.Diagnostics;
 
 namespace ems_app.modules.military
 {
@@ -2271,6 +2272,18 @@ namespace ems_app.modules.military
                 Hashtable editCommandValues = batchCommand.NewValues;
                 UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "9", editCommandValues["ID"].ToString(), editCommandValues["id"].ToString());
             }
+        }
+
+        protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Get the reference to the RadDropDownList
+            var ddl = (RadDropDownList)sender;
+            // Get the GridDataItem (row) that contains the RadDropDownList
+            var dataItem = (GridDataItem)ddl.NamingContainer;
+            // Get the value of the CreditRecommendation data field
+            var creditRecommendation = dataItem["CreditRecommendation"].Text;
+            // Print out the CreditRecommendation value
+            System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
     }
 }
