@@ -1820,6 +1820,18 @@ namespace ems_app.modules.military
                 }
             }
         }
+
+        private void RemoveDropDownListItems(RadDropDownList dropdown, List<string> itemsToRemove)
+        {
+            for (int i = dropdown.Items.Count - 1; i >= 0; i--)
+            {
+                if (itemsToRemove.Contains(dropdown.Items[i].Text))
+                {
+                    dropdown.Items.RemoveAt(i);
+                }
+            }
+        }
+
         public int CountCommaSeparatedItems(string input)
         {
             if (string.IsNullOrEmpty(input) || !input.Contains(','))
@@ -2029,26 +2041,28 @@ namespace ems_app.modules.military
                         if (divAceExhibit != null)
                             divAceExhibit.Style.Remove("Display");
                     }
+
                     if (dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
                         if (dataBoundItem["DNA"].Text == "True")
                         {
                             List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Undo NA - Default Credit"
-                    };
+                                "ACTION",
+                                "Undo NA - Default Credit"
+                            };
                             FilterDropDownListItems(ddlAction, itemsToShow);
                             ReplaceDropDownListItemText(ddlAction, "Undo NA - Default Credit", "Undo NA");
                         }
                         else
                         {
                             List<string> itemsToShow = new List<string> {
-                        "ACTION",
-                        "Default Credit Not Applicable (NA)"
-                    };
+                                "ACTION",
+                                "Default Credit Not Applicable (NA)"
+                            };
                             FilterDropDownListItems(ddlAction, itemsToShow);
                         }
                     }
+                    
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
                     {
                         List<string> itemsToShow = new List<string> {
@@ -2059,7 +2073,7 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Combine CRs",
                         "Add/Edit Notes"
-                    };
+                        };
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
                     if (dataBoundItem["CourseType"].Text == "Elective credit")
@@ -2068,7 +2082,7 @@ namespace ems_app.modules.military
                         "ACTION",
                         "Undo Elective",
                         "Add/Edit Notes"
-                    };
+                        };
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
                     if (dataBoundItem["CourseType"].Text == "Area credit")
@@ -2080,7 +2094,7 @@ namespace ems_app.modules.military
                         "Articulate as Elective",
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
-                    };
+                        };
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
@@ -2112,9 +2126,21 @@ namespace ems_app.modules.military
                         "ACTION",
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
-                    };
-                    FilterDropDownListItems(ddlAction, itemsToShow);
-                    ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                        };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                        ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                    }
+
+                    // #1562 - remove articulation-related actions if no criteria id
+                    if (!int.TryParse(dataBoundItem["CriteriaID"].Text, out _))
+                    {
+                        List<string> itemsToRemove = new List<string> {
+                            "Articulate as Course",
+                            "Articulate as Area",
+                            "Articulate as Elective",
+                            "Combine CRs"
+                        };
+                        RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
@@ -3578,37 +3604,26 @@ namespace ems_app.modules.military
                         unit_id = rbcUnits.SelectedValue;
                         note = radTextBoxNotes.Text;
                     }
-
-                    // #1454 - ace data updates - do not allow articulation as elective if the criteria id is missing; the criteria id is required to display the articulation.
+                    
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
-                    if (criteriaId == 0)
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                    if (result == -1)
                     {
-                        var userMessage = "The credit recommendation cannot be set to elective credit because it is missing the criteria ID. " + Logger.GetStandardErrorMessageEnding();
-                        Logger.LogException(null, userMessage, $"VeteranID: {hfVeteranID.Value}, ExhibitID: {hfExhibitID.Value}, outline_id: {outline_id}, CreditRecommendation: {creditRecommendation}, unit_id: {unit_id}, note: {note}", 1, _MenuID, (int)Session["UserID"]);
-                        rnElegibleCredits.Text = userMessage;
+                        rnElegibleCredits.Text = "Eligible credits already exist";
                         rnElegibleCredits.Show();
                     }
                     else
                     {
-                        var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
-                        if (result == -1)
+                        var course_description = "";
+                        var course_data = norco_db.GetCourseInformation(outline_id);
+                        foreach (var course in course_data)
                         {
-                            rnElegibleCredits.Text = "Eligible credits already exist";
-                            rnElegibleCredits.Show();
+                            course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        else
-                        {
-                            var course_description = "";
-                            var course_data = norco_db.GetCourseInformation(outline_id);
-                            foreach (var course in course_data)
-                            {
-                                course_description = $"{course.subject}-{course.course_number} {course.course_title}";
-                            }
-                            rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
-                            radTextBoxNotes.Text = "";
-                            rnElegibleCredits.Show();
-                            rgMilitaryCredits.DataBind();
-                        }
+                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+                        radTextBoxNotes.Text = "";
+                        rnElegibleCredits.Show();
+                        rgMilitaryCredits.DataBind();
                     }
                     radTextBoxNotes.Text = "";
                 }
