@@ -85,7 +85,7 @@
                             <br />
                             <telerik:RadTextBox ID="rtbSubject" runat="server" Width="100%" TextMode="MultiLine" Rows="3" Label="Subject"></telerik:RadTextBox><br />
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator1" ControlToValidate="rtbSubject" runat="server" ErrorMessage="Please enter a subject" CssClass="alert alert-warning" ValidationGroup="notification-form"></asp:RequiredFieldValidator><br />
-                            <telerik:RadLabel ID="rlNotes" runat="server" Text="Message to Recipient : "></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlNotes" runat="server" Text="Message to Recipient: (this note will only display in the email)"></telerik:RadLabel>
                             <telerik:RadEditor runat="server" ID="reComments" ContentAreaMode="Div" NewLineMode="Br" EditModes="Design" Height="60px" Width="100%" RenderMode="Lightweight" ToolTip="Message" ContentFilters="ConvertToXhtml" BackColor="LightYellow">
                                 <Tools>
                                     <telerik:EditorToolGroup Tag="Formatting">
