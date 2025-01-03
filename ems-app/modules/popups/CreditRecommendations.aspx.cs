@@ -374,7 +374,7 @@ namespace ems_app.modules.popups
 
         protected void rgCreditRecommendations_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            if (Session["SelectedAceID"] != null || Session["SelectedAceExhibitID"] != null)
+            if (Session["SelectedAceID"] != null || Session["SelectedCriteriaID"] != null)
             {
                 List<string> aceIDs = new List<string>(Session["SelectedAceID"].ToString().Split(','));
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
@@ -385,50 +385,48 @@ namespace ems_app.modules.popups
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-                    if (Session["SelectedAceExhibitID"] != null)
+                    
+                    if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
-                        if (Session["SelectedAceExhibitID"].ToString() != String.Empty)
+                        if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
                         {
-                            if (item["ExhibitID"].Text == Session["SelectedAceExhibitID"].ToString() && aceIDs.Count == 1)
-                            {
-                                item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                return;
-                            }
+                            item.BackColor = System.Drawing.Color.LightSkyBlue;
+                            return;
                         }
-                        else
+                    }
+                    else
+                    {
+                        // the selected ace id session variable can contain either the aceID (student) or a list of exhibitIDs (homepage)
+                        if (Session["SelectedAceID"] != null && Session["SelectedAceID"].ToString() != string.Empty)
                         {
-                            if (Session["SelectedAceID"] != null)
+                            foreach (var aceID in aceIDs)
                             {
-                                foreach (var aceID in aceIDs)
+                                if (Request["AreaCredit"] != null)
                                 {
-                                    if (Request["AreaCredit"] != null)
+                                    if (item["AceID"].Text == aceID || item["ExhibitID"].Text == aceID)
                                     {
-                                        if (item["AceID"].Text == aceID)
-                                        {
-                                            item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                        }
-                                        else
-                                        {
-                                            item.Display = false;
-                                        }
+                                        item.BackColor = System.Drawing.Color.LightSkyBlue;
                                     }
                                     else
                                     {
-                                        if (item["AceID"].Text == aceID)
-                                        {
-                                            item.BackColor = System.Drawing.Color.LightSkyBlue;
-                                        }
+                                        item.Display = false;
                                     }
-
                                 }
+                                else
+                                {
+                                    if (item["AceID"].Text == aceID || item["ExhibitID"].Text == aceID)
+                                    {
+                                        item.BackColor = System.Drawing.Color.LightSkyBlue;
+                                    }
+                                }
+
                             }
                         }
                     }
-
                 }
             }
-
         }
+
         public void EditCreditRecommendationPopup(string outline_id, string criteria, int width, int height)
         {
             string url = String.Format("/modules/popups/CriteriaPackage.aspx?outline_id={0}&criteria={1}", outline_id, criteria);

@@ -115,6 +115,7 @@ namespace ems_app.UserControls
                     Session["SelectedCriteria"] = string.Join("|", criteria);
                     Session["SelectedCriteriaText"] = string.Join("|", criteriaBadges);
                     Session["SelectedAceID"] = string.Join(",", aceIDs);
+                    Session["SelectedCriteriaID"] = null;
                     Session["SelectedConditionText"] = rcbCondition.SelectedItem.Text;
                     if (racbCriteria.Entries.Count > 1)
                     {
