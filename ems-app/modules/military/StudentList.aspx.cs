@@ -2306,7 +2306,8 @@ namespace ems_app.modules.military
                     }
                     else
                     {
-                        distinctCollegesImplementCreditRecommendationToolTip.Text = "Articulated by:\r\n" + string.Join(", ", distinctCollegesImplementCreditRecommendation.Values);
+                        List<string> sortedColleges = distinctCollegesImplementCreditRecommendation.Values.OrderBy(college => college).ToList();
+                        distinctCollegesImplementCreditRecommendationToolTip.Text = "Articulated by:\r\n" + string.Join(", ", sortedColleges);
                     }
                 }
             }
