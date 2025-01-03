@@ -14,6 +14,10 @@ namespace ems_app.UserControls.UI
             if (!IsPostBack)
             {
                 lblAppName.Text = GlobalUtil.ReadSetting("AppName");
+                if (HttpContext.Current.Session["SuperUser"].ToString() == "False")
+                {
+                    dvEventLog.Visible = false;
+                }
             }
         }
     }

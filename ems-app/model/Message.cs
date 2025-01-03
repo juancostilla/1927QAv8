@@ -7,7 +7,6 @@ using System.Linq;
 using System.Web;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.Office2010.Excel;
-using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 namespace ems_app.Model
 {
@@ -84,7 +83,7 @@ namespace ems_app.Model
         //    return true;
         //}
         
-        public static void SendMessage(string body, int from_user_id, string from, int to_user_id, string email, string subject, string articulations, string action, int criteriaPackageID, string criteriaPackageCourses, string proposed_cr, int fromRoleID, int toRoleID, bool isCC)
+        public static int SendMessage(string body, int from_user_id, string from, int to_user_id, string email, string subject, string articulations, string action, int criteriaPackageID, string criteriaPackageCourses, string proposed_cr, int fromRoleID, int toRoleID, bool isCC)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -117,7 +116,11 @@ namespace ems_app.Model
                     cmd.Parameters.AddWithValue("@FromRoleID", fromRoleID);
                     cmd.Parameters.AddWithValue("@ToRoleID", toRoleID);
                     cmd.Parameters.AddWithValue("@IsCC", isCC);
-                    cmd.ExecuteNonQuery();
+                    cmd.Parameters.Add("@ID", SqlDbType.Int);
+                    cmd.Parameters["@ID"].Direction = ParameterDirection.Output;
+                    cmd.ExecuteReader();
+                    int id = Convert.ToInt32(cmd.Parameters["@ID"].Value);
+                    return id;
                 }
             }
         }

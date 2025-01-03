@@ -64,7 +64,7 @@
                             <ClientSettings EnablePostBackOnRowClick="true">
                                 <Selecting AllowRowSelect="true" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" />
-                                <Scrolling AllowScroll="true" ScrollHeight="550px" />
+                                <Scrolling AllowScroll="true" ScrollHeight="850px"/>
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitExpandOnly" FileName="ErrorTrackingEvents" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>

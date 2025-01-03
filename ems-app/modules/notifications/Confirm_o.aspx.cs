@@ -89,7 +89,18 @@ namespace ems_app.modules.notifications
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"select CIF.course_title FROM Course_IssuedForm CIF WHERE CIF.outline_id = {outline_id}", connection);
+                SqlCommand command = new SqlCommand(@"
+               select
+                CASE 
+	                WHEN CHARINDEX(CONCAT(sub.subject, ' ', CIF.course_number + '–'), CIF.course_title) > 0 THEN REPLACE(CIF.course_title, sub.subject + ' '+ CIF.course_number + '–' , '')
+	                ELSE  CIF.course_title
+                END AS course_title
+                FROM Course_IssuedForm CIF 
+                INNER JOIN tblSubjects sub
+                ON CIF.subject_id = SUB.subject_id
+                 WHERE CIF.outline_id = @OutlineId
+            ", connection);
+                command.Parameters.AddWithValue("@OutlineId", outline_id);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
@@ -205,7 +216,7 @@ namespace ems_app.modules.notifications
                             string course0 = subject + " " + course_number;
 
                             lblCourse.InnerText = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
-                            txtATitle.Value = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
+                            txtATitle.Value = course0 + " - " +  GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
 
 
                         }
