@@ -259,7 +259,7 @@
                                     </SelectParameters>
                                 </asp:SqlDataSource>
                                 <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
+                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true" OnItemDataBound="rgCreditRecs_OnItemDataBound">
                                         <ClientSettings>
                                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                                         </ClientSettings>
@@ -269,6 +269,13 @@
                                                 <telerik:GridTemplateColumn UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" DataField="CreditRecommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation">
                                                     <ItemTemplate>
                                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' CommandName="FilterArticulations" CommandArgument="CreditRecommendation" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' />
+                                                        <telerik:RadLabel ID="rlDivider" runat="server" Text=" | "></telerik:RadLabel>
+                                                        <telerik:RadLabel ID="rlDistinctCollegesImplementCreditRecommendation" runat="server"></telerik:RadLabel>
+                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttDistinctCollegesImplementCreditRecommendation" runat="server" 
+                                                            TargetControlID="rlDistinctCollegesImplementCreditRecommendation" RelativeTo="Element" 
+                                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0">
+                                                        </telerik:RadToolTip>
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>

@@ -2285,5 +2285,59 @@ namespace ems_app.modules.military
             // Print out the CreditRecommendation value
             System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
+
+        protected void rgCreditRecs_OnItemDataBound(object sender, Telerik.Web.UI.GridItemEventArgs e)
+        {
+            if (e.Item is Telerik.Web.UI.GridDataItem)
+            {
+                Telerik.Web.UI.GridDataItem dataItem = (Telerik.Web.UI.GridDataItem)e.Item;
+                Telerik.Web.UI.RadLabel rlDistinctCollegesImplementCreditRecommendation = (Telerik.Web.UI.RadLabel)dataItem.FindControl("rlDistinctCollegesImplementCreditRecommendation");
+                // get distinct colleges that have implemented the specific cr
+                Dictionary<int, string> distinctCollegesImplementCreditRecommendation = GetDistinctCollegesImplementedCreditRecommendation((int)Session["CollegeID"], dataItem["CreditRecommendation"].Text);
+                // reflects other college articulate CR number count
+                rlDistinctCollegesImplementCreditRecommendation.Text = distinctCollegesImplementCreditRecommendation.Count.ToString();
+                // reflects other college articulate CR college names
+                RadToolTip distinctCollegesImplementCreditRecommendationToolTip = (RadToolTip)dataItem.FindControl("rttDistinctCollegesImplementCreditRecommendation");
+                if (distinctCollegesImplementCreditRecommendationToolTip != null)
+                {
+                    if (distinctCollegesImplementCreditRecommendation.Count == 0)
+                    {
+                        distinctCollegesImplementCreditRecommendationToolTip.Text = "No other colleges have implemented this credit recommendation.";
+                    }
+                    else
+                    {
+                        distinctCollegesImplementCreditRecommendationToolTip.Text = "Articulated by:\r\n" + string.Join(", ", distinctCollegesImplementCreditRecommendation.Values);
+                    }
+                }
+            }
+        }
+
+        private Dictionary<int, string> GetDistinctCollegesImplementedCreditRecommendation(int collegeID, string creditRecommendation)
+        {
+            Dictionary<int, string> colleges = new Dictionary<int, string>();
+
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetDistinctCollegesImplementedCreditRecommendation", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@CollegeID", collegeID);
+                    command.Parameters.AddWithValue("@CreditRecommendation", creditRecommendation);
+
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int id = reader.GetInt32(reader.GetOrdinal("CollegeID"));
+                            string name = reader.GetString(reader.GetOrdinal("College"));
+                            colleges.Add(id, name);
+                        }
+                    }
+                }
+            }
+
+            return colleges;
+        }
     }
 }
