@@ -107,6 +107,9 @@
             display: none;
             border: 1px solid #ccc;
         }
+        .highlight {
+            background-color: yellow;
+        }
 
     </style>
     <script type="text/javascript">
@@ -522,6 +525,101 @@
         }
         
     </script>
+
+    
+<script type="text/javascript">
+    var idcr = null;
+    // Function to update tooltips for the expand/collapse icons
+    function updateExpandCollapseTooltips() {
+        
+        var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
+
+        
+        expandCollapseButtons.forEach(function (button) {
+            if (button.classList.contains('rgExpand')) {
+                button.title = "Associated Exhibits";  
+            } else if (button.classList.contains('rgCollapse')) {
+                button.title = "Associated Exhibits";  
+            }
+        });
+    }
+
+    // Execute the function after the grid has been created
+    function GridCreated(sender, args) {
+        updateExpandCollapseTooltips();
+    }
+
+    // Ensure tooltips are updated whenever the page or partial postback is loaded
+    Sys.Application.add_load(function () {
+        updateExpandCollapseTooltips();
+    });
+
+    function setHighlightCR(element, firstOpening) {
+        const clickedText = element.textContent.trim().toLowerCase();
+        const creditReco = document.querySelectorAll("div.credit-rec");
+
+        setTimeout(() => {            
+            if (!firstOpening) {
+                setHighlightCR(element, !firstOpening);
+                return;
+            }
+            var change = false;
+            creditReco.forEach((td, index) => {
+                if (!change) {
+                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
+                    if (value === clickedText) {
+                        if (td.style.fontWeight === "bold") {
+                            td.style.fontWeight = "";
+                            td.innerHTML = "• " + clickedText;
+                            change = false;
+                        } else {
+                            td.style.fontWeight = "bold";
+
+                            const highlightedText = value.replace(
+                                new RegExp(`(${clickedText})`, 'gi'),
+                                '<span class="highlight">$1</span>'
+                            );
+                            td.innerHTML = "• " + highlightedText;
+                            change = true;
+                        }
+                    }
+                }
+            });   
+        }, 50);
+    }
+
+    function setValues(event, firstOpening) {
+        const tdElements = document.querySelectorAll("td.myClass");
+
+        tdElements.forEach((td) => {
+            setHighlightCR(td, firstOpening);
+        });
+    }
+
+    document.body.addEventListener("click", function (event) {
+
+        const enlace = event.target;
+
+        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
+            const hrefValue = enlace.getAttribute('href');            
+            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
+
+            const match = hrefValue.match(regex);
+
+            if (match) {
+                const [_, id, description, flag] = match;
+                
+                if (id === idcr) {
+                    event.preventDefault();
+                }
+
+                idcr = id;
+                setValues(event, id != idcr);
+            }
+        }
+    });
+</script>
+
 </body>
 </html>
 

@@ -185,6 +185,17 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     if (hrElement) {
                         hrElement.style.display = "none";
                     }
+                    
+                    const ulElements = tempDiv.querySelectorAll('ul');                    
+                    ulElements.forEach(ul => {
+                        ul.style.listStylePosition = 'inside';
+                    });
+
+                    const listItems = tempDiv.querySelectorAll('ul li');               
+                    listItems.forEach(li => {
+                        let text = li.textContent.trim();
+                        li.textContent = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                    });
 
                     const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
                     
