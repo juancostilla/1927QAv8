@@ -292,7 +292,10 @@
                                                 <ItemTemplate>
                                                     <asp:HyperLink runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                                 </ItemTemplate>
-                                            </telerik:GridTemplateColumn>                                               
+                                            </telerik:GridTemplateColumn>   
+                                            <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                         </Columns>
                                     </telerik:GridTableView>
                                 </DetailTables>
@@ -335,6 +338,7 @@
                                 <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
                                 <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
                                 <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
+                                <asp:SessionParameter Name="SelectedCriteriaID" SessionField="SelectedCriteriaID" Type="Int32" ConvertEmptyStringToNull="true"  />
                                 <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
                             </SelectParameters>
                         </asp:SqlDataSource>
