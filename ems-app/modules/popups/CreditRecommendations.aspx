@@ -109,6 +109,7 @@
         }
         .highlight {
             background-color: yellow;
+            font-weight: bold;
         }
 
     </style>
@@ -559,70 +560,50 @@
         updateExpandCollapseTooltips();
     });
 
-    function setHighlightCR(element, firstOpening) {
+    function getNormalizedText(element) {
+        return Array.from(element.childNodes)
+            .map(node => node.textContent.trim()) // Get text without removing HTML elements
+            .join(" ") // Joining the complete text without losing structure
+            .replace(/\s+/g, " ") // Normalize spaces
+            .trim();
+    }
+
+    function setHighlight(element) {
         const clickedText = element.textContent.trim().toLowerCase();
         const creditReco = document.querySelectorAll("div.credit-rec");
 
-        setTimeout(() => {
-            if (!firstOpening) {
-                setHighlightCR(element, !firstOpening);
-                return;
-            }
-            var change = false;
-            creditReco.forEach((td, index) => {
-                if (!change) {
-                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
-                    if (value === clickedText) {
-                        if (td.style.fontWeight === "bold") {
-                            td.style.fontWeight = "";
-                            td.innerHTML = "• " + clickedText;
-                            change = false;
-                        } else {
-                            td.style.fontWeight = "bold";
+        creditReco.forEach(td => {
+            const value = getNormalizedText(td);
+            const valueToLowerCase = getNormalizedText(td).toLowerCase();
 
-                            const highlightedText = value.replace(
-                                new RegExp(`(${clickedText})`, 'gi'),
-                                '<span class="highlight">$1</span>'
-                            );
-                            td.innerHTML = "• " + highlightedText;
-                            change = true;
-                        }
-                    }
+            if (valueToLowerCase.endsWith(clickedText)) {
+                const isHighlighted = td.classList.toggle("highlighted");
+
+                if (isHighlighted) {
+                    // Highlight only the exact text within the div
+                    const highlightedText = value.replace(
+                        new RegExp(`(${clickedText})`, "gi"),
+                        '<span class="highlight">$1</span>'
+                    );
+                    td.innerHTML = highlightedText;
+
+                    td.innerHTML = highlightedText;
+                } else {
+                    td.style.fontWeight = "";
+                    td.textContent = "• " + clickedText;
                 }
-            });
-        }, 50);
-    }
-
-    function setValues(event, firstOpening) {
-        const tdElements = document.querySelectorAll("td.myClass");
-
-        tdElements.forEach((td) => {
-            setHighlightCR(td, firstOpening);
+            }
         });
     }
 
-    document.body.addEventListener("click", function (event) {
+    function setHighlightCR(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
 
-        const enlace = event.target;
+        tdElements.forEach((td) => {
+            setHighlight(td);
+        });
+    }
 
-        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            const hrefValue = enlace.getAttribute('href');            
-            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
-
-            const match = hrefValue.match(regex);
-
-            if (match) {
-                const [_, id, description, flag] = match;
-                
-                if (id === idcr) {
-                    event.preventDefault();
-                }
-
-                idcr = id;
-                setValues(event, id != idcr);
-            }
-        }
-    });
 </script>
 
 </body>

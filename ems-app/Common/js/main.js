@@ -203,6 +203,14 @@ function showExhibitInfo(id, valCriteria, noshow) {
                         exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
                     } else {
                         exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
+                    }                    
+
+                    // Save the event that triggered showExhibitInfo
+                    const event = window.lastClickEvent || null;
+
+                    // Also check if setHighlightCR exists for execution after radopen - CreditRecommendations.aspx
+                    if (typeof window.setHighlightCR === "function") {
+                        setHighlightCR(event);
                     }
 
                 })
