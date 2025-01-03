@@ -2400,9 +2400,13 @@ namespace ems_app.modules.military
                             Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
 
 
-                            Session["AceExhibitID"] = item["AceExhibitID"].Text;
-                            Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
-                            Session["VeteranID"] = hfVeteranID.Value;
+
+
+
+                                Session["AceExhibitID"] = item["AceExhibitID"].Text;
+                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
+                                Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
+                                Session["VeteranID"] = hfVeteranID.Value;
 
                             Session["SelectedCourse"] = "";
                             Session["SelectedCourseText"] = "";

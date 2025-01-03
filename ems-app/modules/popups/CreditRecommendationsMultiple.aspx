@@ -263,39 +263,42 @@
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px">
                                             </telerik:GridClientSelectColumn>
-                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
+                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false">
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false">
+                                            <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
+                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" Display="true">
+                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" Display="true" HeaderStyle-Width="250px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false">
+                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="110px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
                                                 HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
                                             </telerik:GridDateTimeColumn>
-                                            <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" />
-                                            <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" />
+                                            <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
+                                            <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}"  HeaderStyle-Width="80px" />
                                             <telerik:GridDateTimeColumn DataField="VersionNumber" UniqueName="VersionNumber" HeaderText="Version" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                             <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true">
+                                            <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true" HeaderStyle-Width="250px">
                                             </telerik:GridBoundColumn>
                                             <%--<telerik:GridBoundColumn DataField="ExhibitDisplay" HeaderText="Exhibit Display" SortExpression="ExhibitDisplay" UniqueName="ExhibitDisplay" HeaderStyle-Font-Bold="true" Display="false">
                                             </telerik:GridBoundColumn>--%>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" >
+                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" HeaderStyle-Width="250px">
                                                 <ItemTemplate>
                                                     <asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                                 </ItemTemplate>
-                                            </telerik:GridTemplateColumn>                                               
+                                            </telerik:GridTemplateColumn>  
+                                            <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                         </Columns>
                                     </telerik:GridTableView>
                                 </DetailTables>
