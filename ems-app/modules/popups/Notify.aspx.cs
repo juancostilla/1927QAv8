@@ -81,10 +81,7 @@ namespace ems_app.modules.popups
                     var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
                     var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                     var firstStage = norco_db.GetMinimumStageId(college_id);
-                    if ((articulationStageID == 0 || Request["CreatePackage"] != null) && !isAreaCredit)
-                    {
-                        articulationStageID = firstStage ?? 0;
-                    }
+
                     //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                     var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, articulationStageID, -1));
                     if (previousStageID == 0)
@@ -95,8 +92,9 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
                     var nextStageID = 0;
-                    // for area credits, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
-                    if (isAreaCredit && Request["CreatePackage"] != null)
+                    var initiatorStage = norco_db.GetStageIDByOrder(college_id, 1);
+                    // 1497 for area credits and bypassed new articulations, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
+                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageID > initiatorStage)) //
                     {
                         nextStageID = articulationStageID;
                     }
@@ -181,8 +179,8 @@ namespace ems_app.modules.popups
                             if ((totalApproved + totalDenied) < totalCourses)
                             {
                                 // we need to stay on the same stage until majority rule automatically approves, or if all colleges approve manually
-                                nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
-                                ViewState["NextStageID"] = nextStageID;
+                                //nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
+                                //ViewState["NextStageID"] = nextStageID;
                                 if (action == "CriteriaPackage" && totalApproved > 1)
                                 {
                                     // when the package is first created, we need to send the first notification; after that, we need to wait
@@ -437,7 +435,8 @@ namespace ems_app.modules.popups
                                 rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
                                 if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
                                 {
-                                    rlStage.Text = "Initiator";
+                                    //rlStage.Text = "Initiator";
+                                    rlStage.Text = norco_db.GetRoleNameByStageId(articulationStageID);
                                 }
                                 labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
