@@ -107,6 +107,9 @@
             display: none;
             border: 1px solid #ccc;
         }
+        .highlight {
+            background-color: yellow;
+        }
 
     </style>
     <script type="text/javascript">
@@ -512,23 +515,32 @@
         updateExpandCollapseTooltips();
     });
 
-    function setHighlightCR(element) {
+    function setHighlightCR(element, firstOpening) {
         const clickedText = element.textContent.trim().toLowerCase();
         const creditReco = document.querySelectorAll("div.credit-rec");
 
-        setTimeout(() => {       
+        setTimeout(() => {            
+            if (!firstOpening) {
+                setHighlightCR(element, !firstOpening);
+                return;
+            }
             var change = false;
             creditReco.forEach((td, index) => {
                 if (!change) {
                     const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
                     if (value === clickedText) {
-                        if (td.style.backgroundColor === "yellow") {
-                            td.style.backgroundColor = "";
+                        if (td.style.fontWeight === "bold") {
                             td.style.fontWeight = "";
+                            td.innerHTML = "• " + clickedText;
                             change = false;
                         } else {
-                            td.style.backgroundColor = "yellow";
                             td.style.fontWeight = "bold";
+
+                            const highlightedText = value.replace(
+                                new RegExp(`(${clickedText})`, 'gi'),
+                                '<span class="highlight">$1</span>'
+                            );
+                            td.innerHTML = "• " + highlightedText;
                             change = true;
                         }
                     }
@@ -537,11 +549,11 @@
         }, 50);
     }
 
-    function setValues(event) {
+    function setValues(event, firstOpening) {
         const tdElements = document.querySelectorAll("td.myClass");
 
-        tdElements.forEach((td, index) => {
-            setHighlightCR(td);
+        tdElements.forEach((td) => {
+            setHighlightCR(td, firstOpening);
         });
     }
 
@@ -563,7 +575,7 @@
                 }
 
                 idcr = id;
-                setValues(event);
+                setValues(event, id != idcr);
             }
         }
     });
