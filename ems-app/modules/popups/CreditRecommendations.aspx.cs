@@ -121,7 +121,6 @@ namespace ems_app.modules.popups
                     var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, value, Convert.ToInt32(Session["CollegeID"]));
                     if (criteriaHasArticulations > 0)
                     {
-                        Random rnd = new Random();
                         HtmlGenericControl divAlert = new HtmlGenericControl("div");
                         divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
                         divAlert.Attributes["role"] = "alert";
