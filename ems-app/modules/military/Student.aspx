@@ -1297,6 +1297,14 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="IsRepeat" UniqueName="IsRepeat" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="CPLType" UniqueName="CPLType" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="LearningMode" UniqueName="LearningMode" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="InvalidCriteriaID" UniqueName="InvalidCriteriaID" Display="false">
+                    </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>

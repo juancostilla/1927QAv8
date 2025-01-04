@@ -2069,16 +2069,17 @@ namespace ems_app.modules.military
                         "Add/Edit Notes"
                         };
                         FilterDropDownListItems(ddlAction, itemsToShow);
-                     }
-
-                    if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
-                    {
-                        var item = ddlAction.FindItemByText("Exclude Articulated Courses");
-                        if (item != null)
-                        {
-                            ddlAction.Items.Remove(item);
-                        }
                     }
+
+                    // this code is no longer used - marked for deletion - ls 1/4/2025
+                    //if (CountArticulatedCourses(dataBoundItem["VeteranCreditRecommendationID"].Text) <= 1 && dataBoundItem["VeteranCreditRecommendationID"].Text != "0")
+                    //{
+                    //    var item = ddlAction.FindItemByText("Exclude Articulated Courses");
+                    //    if (item != null)
+                    //    {
+                    //        ddlAction.Items.Remove(item);
+                    //    }
+                    //}
 
                     if (dataBoundItem["DNA"].Text == "True" && dataBoundItem["CourseType"].Text != "Default Area E Credit")
                     {
@@ -2089,6 +2090,18 @@ namespace ems_app.modules.military
                         };
                         FilterDropDownListItems(ddlAction, itemsToShow);
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
+                    }
+
+                    // #1562 - remove articulation-related actions if no criteria id or no updated criteria id
+                    if (dataBoundItem["InvalidCriteriaID"].Text == "1")
+                    {
+                        List<string> itemsToRemove = new List<string> {
+                            "Articulate as Course",
+                            "Articulate as Area",
+                            "Articulate as Elective",
+                            "Combine CRs"
+                        };
+                        RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
                     // #1562 - remove articulation-related actions if no criteria id
@@ -2527,20 +2540,21 @@ namespace ems_app.modules.military
                             script = "function f(){$find(\"" + modalAdjustCredit.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
-                        case "11": // Exclude Articulted Courses
-                            if (CountArticulatedCourses(item["VeteranCreditRecommendationID"].Text) > 1 && item["VeteranCreditRecommendationID"].Text != "0")
-                            {
-                                var url = $"~/modules/popups/ExcludeArticulationCourses.aspx?VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&CreditRecommendation={item["Criteria"].Text}";
-                                modalExclude.NavigateUrl = url;
-                                script = "function f(){$find(\"" + modalExclude.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
-                            else
-                            {
-                                rnElegibleCredits.Text = "Not avalible";
-                                rnElegibleCredits.Show();
-                            }
-                            break;
+                        // this code is no longer used - marked for deletion - ls 1/4/2025
+                        //case "11": // Exclude Articulted Courses
+                        //    if (CountArticulatedCourses(item["VeteranCreditRecommendationID"].Text) > 1 && item["VeteranCreditRecommendationID"].Text != "0")
+                        //    {
+                        //        var url = $"~/modules/popups/ExcludeArticulationCourses.aspx?VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&CreditRecommendation={item["Criteria"].Text}";
+                        //        modalExclude.NavigateUrl = url;
+                        //        script = "function f(){$find(\"" + modalExclude.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                        //        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        //    }
+                        //    else
+                        //    {
+                        //        rnElegibleCredits.Text = "Not avalible";
+                        //        rnElegibleCredits.Show();
+                        //    }
+                        //    break;
                         case "12": // Combine CR
                             Session["outline_id"] = null;
                             if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
@@ -2569,7 +2583,7 @@ namespace ems_app.modules.military
                                 rnElegibleCredits.Show();
                             }
                             break;
-                        case "13": // Combine NA
+                        case "13": // NA
                             modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["Criteria"].Text}";
                             script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -3463,27 +3477,28 @@ namespace ems_app.modules.military
         {
             rgMilitaryCredits.DataBind();
         }
-        public static int CountArticulatedCourses(string veteran_credit_recommendation_id)
-        {
-            int result = 0;
-            {
-                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    SqlCommand cmd = connection.CreateCommand();
-                    connection.Open();
-                    try
-                    {
-                        cmd.CommandText = $"select [dbo].[CountArticultedCourses] ({veteran_credit_recommendation_id});";
-                        result = ((int)cmd.ExecuteScalar());
-                    }
-                    finally
-                    {
-                        connection.Close();
-                    }
-                }
-                return result;
-            }
-        }
+        // this code is no longer used - marked for deletion - ls 1/4/2025
+        //public static int CountArticulatedCourses(string veteran_credit_recommendation_id)
+        //{
+        //    int result = 0;
+        //    {
+        //        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        //        {
+        //            SqlCommand cmd = connection.CreateCommand();
+        //            connection.Open();
+        //            try
+        //            {
+        //                cmd.CommandText = $"select [dbo].[CountArticultedCourses] ({veteran_credit_recommendation_id});";
+        //                result = ((int)cmd.ExecuteScalar());
+        //            }
+        //            finally
+        //            {
+        //                connection.Close();
+        //            }
+        //        }
+        //        return result;
+        //    }
+        //}
 
         protected void btnCancelElectiveUnits_Click(object sender, EventArgs e)
         {
