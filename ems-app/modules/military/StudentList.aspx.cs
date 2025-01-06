@@ -66,7 +66,7 @@ namespace ems_app.modules.military
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
-                    var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits"  };
+                    var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
 
                     Logger.LogException(null,
@@ -77,7 +77,7 @@ namespace ems_app.modules.military
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
                 }
-    
+
             }
             catch (Exception ex)
             {
@@ -237,7 +237,7 @@ namespace ems_app.modules.military
                 filterAndSortBuilder.AddFilter(filter);
             }
         }
-        
+
         protected void btnDownloadJst_OnClick(object sender, EventArgs e)
         {
             // Get the selected items from the grid
@@ -286,7 +286,7 @@ namespace ems_app.modules.military
         protected void rgStudents_SortCommand(object sender, GridSortCommandEventArgs e)
         {
             GridTableView tableView = e.Item.OwnerTableView;
-            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "DocUpload" || e.SortExpression == "EdPlan" || e.SortExpression == "Analysis" || e.SortExpression == "Counselor" || e.SortExpression == "Student" || e.SortExpression == "Transcribed" || e.SortExpression == "CreatedOn"  )
+            if (e.SortExpression == "EligibleCredits" || e.SortExpression == "CreditsInReview" || e.SortExpression == "AppliedCredits" || e.SortExpression == "TranscribedCredits" || e.SortExpression == "DocUpload" || e.SortExpression == "EdPlan" || e.SortExpression == "Analysis" || e.SortExpression == "Counselor" || e.SortExpression == "Student" || e.SortExpression == "Transcribed" || e.SortExpression == "CreatedOn")
             {
                 e.Canceled = true;
                 GridSortExpression expression = new GridSortExpression();
@@ -524,8 +524,8 @@ namespace ems_app.modules.military
                                                     if (jstLooksGood)   // save JST
                                                     {
 
-                                                       string TranscriptCollegeName= veteran.TranscriptCollegeName;
-                                                       collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+                                                        string TranscriptCollegeName = veteran.TranscriptCollegeName;
+                                                        collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
 
                                                         using (Stream stream = uploadedFile.InputStream)
                                                         {
@@ -563,7 +563,7 @@ namespace ems_app.modules.military
                                                             {
                                                                 fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
                                                             }
-                                                            
+
                                                             outStream.Position = 0;
                                                             outStream.Read(fileByes, 0, fileByes.Length);
                                                             // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
@@ -610,7 +610,7 @@ namespace ems_app.modules.military
                                                             }
                                                         }
                                                         //save Education pages
-                                                        if(veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
                                                         {
                                                             using (Stream stream = uploadedFile.InputStream)
                                                             {
@@ -619,7 +619,7 @@ namespace ems_app.modules.military
 
                                                                 pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
                                                                 outStream = pdf.OutputStream;
-                                                            fileByes = new byte[outStream.Length];
+                                                                fileByes = new byte[outStream.Length];
 
                                                                 string fileName;
                                                                 fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
@@ -692,7 +692,7 @@ namespace ems_app.modules.military
                                             {
                                                 JstErrorCount += 1;
                                                 veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
-                                              
+
                                                 Logger.LogException(null,
                                                                     $"JST uploaded had errors being processed and was not saved.",
                                                                     "",
@@ -747,7 +747,7 @@ namespace ems_app.modules.military
                             rnStudentIntake.Text += $"<br/><br/>  <strong> {JstNoticeCount.ToString()} JST files had an alert.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithNotices)}";
                         }
-                            
+
                     }
 
                     if (JstErrorCount > 0)
@@ -851,7 +851,7 @@ namespace ems_app.modules.military
             }
         }
 
-    
+
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
         {
             var credit_recommendation = "";
@@ -2168,7 +2168,7 @@ namespace ems_app.modules.military
                 pageSize = rgStudents.PageSize;
                 rgStudents.AllowCustomPaging = true;
                 // clear filter expression to prevent telerik from managing the filtering
-                rgStudents.MasterTableView.FilterExpression = "";           
+                rgStudents.MasterTableView.FilterExpression = "";
             }
 
             // configure the parameters to be passed into the stored procedure
@@ -2246,7 +2246,7 @@ namespace ems_app.modules.military
                 return null;
             }
             else
-            { 
+            {
                 throw new InvalidOperationException("The value " + value + " does not contain a boolean value");
             }
         }
@@ -2285,4 +2285,5 @@ namespace ems_app.modules.military
             // Print out the CreditRecommendation value
             System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
+    }
 }
