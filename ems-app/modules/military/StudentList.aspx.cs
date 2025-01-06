@@ -2285,33 +2285,4 @@ namespace ems_app.modules.military
             // Print out the CreditRecommendation value
             System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
-
-        private Dictionary<int, string> GetDistinctCollegesImplementedCreditRecommendation(int collegeID, string creditRecommendation)
-        {
-            Dictionary<int, string> colleges = new Dictionary<int, string>();
-
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                using (SqlCommand command = new SqlCommand("GetDistinctCollegesImplementedCreditRecommendation", connection))
-                {
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@CollegeID", collegeID);
-                    command.Parameters.AddWithValue("@CreditRecommendation", creditRecommendation);
-
-                    connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            int id = reader.GetInt32(reader.GetOrdinal("CollegeID"));
-                            string name = reader.GetString(reader.GetOrdinal("College"));
-                            colleges.Add(id, name);
-                        }
-                    }
-                }
-            }
-
-            return colleges;
-        }
-    }
 }
