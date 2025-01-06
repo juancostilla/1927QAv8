@@ -34,6 +34,8 @@ namespace ems_app.modules.popups
                     List<string> course_list = new List<string>();
                     var articulationStageID = 0;
                     var isAreaCredit = false;
+                    var articulationStageOrder = 0;
+
                     foreach (var p in articulations)
                     {
                         var id = Convert.ToInt32(p.Key);
@@ -58,6 +60,7 @@ namespace ems_app.modules.popups
                             var type = articulation_type == 1 ? "Course" : "Occupation";
                             // ls - use the articulation stage to calculate the next and previous stage; using the user's stage was not working properly if the user was acting as an ambassador. This assumes all articulations in a package will be in the same stage.
                             articulationStageID = item.ArticulationStage ?? 0;
+                            articulationStageOrder = item.Order ?? 1;
                             isAreaCredit = item.IsAreaCredit ?? false;
                             foreach (GetCourseInformationResult course in course_info)
                             {
@@ -92,9 +95,9 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
                     var nextStageID = 0;
-                    var initiatorStage = norco_db.GetStageIDByOrder(college_id, 1);
+
                     // 1497 for area credits and bypassed new articulations, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
-                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageID > initiatorStage)) //
+                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageOrder != 1)) //
                     {
                         nextStageID = articulationStageID;
                     }
