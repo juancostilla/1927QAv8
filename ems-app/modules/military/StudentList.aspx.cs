@@ -2286,33 +2286,6 @@ namespace ems_app.modules.military
             System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
 
-        protected void rgCreditRecs_OnItemDataBound(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is Telerik.Web.UI.GridDataItem)
-            {
-                Telerik.Web.UI.GridDataItem dataItem = (Telerik.Web.UI.GridDataItem)e.Item;
-                Telerik.Web.UI.RadLabel rlDistinctCollegesImplementCreditRecommendation = (Telerik.Web.UI.RadLabel)dataItem.FindControl("rlDistinctCollegesImplementCreditRecommendation");
-                // get distinct colleges that have implemented the specific cr
-                Dictionary<int, string> distinctCollegesImplementCreditRecommendation = GetDistinctCollegesImplementedCreditRecommendation((int)Session["CollegeID"], dataItem["CreditRecommendation"].Text);
-                // reflects other college articulate CR number count
-                rlDistinctCollegesImplementCreditRecommendation.Text = distinctCollegesImplementCreditRecommendation.Count.ToString();
-                // reflects other college articulate CR college names
-                RadToolTip distinctCollegesImplementCreditRecommendationToolTip = (RadToolTip)dataItem.FindControl("rttDistinctCollegesImplementCreditRecommendation");
-                if (distinctCollegesImplementCreditRecommendationToolTip != null)
-                {
-                    if (distinctCollegesImplementCreditRecommendation.Count == 0)
-                    {
-                        distinctCollegesImplementCreditRecommendationToolTip.Text = "No other colleges have implemented this credit recommendation.";
-                    }
-                    else
-                    {
-                        List<string> sortedColleges = distinctCollegesImplementCreditRecommendation.Values.OrderBy(college => college).ToList();
-                        distinctCollegesImplementCreditRecommendationToolTip.Text = "Articulated by:\r\n" + string.Join(", ", sortedColleges);
-                    }
-                }
-            }
-        }
-
         private Dictionary<int, string> GetDistinctCollegesImplementedCreditRecommendation(int collegeID, string creditRecommendation)
         {
             Dictionary<int, string> colleges = new Dictionary<int, string>();

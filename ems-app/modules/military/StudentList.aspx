@@ -259,7 +259,7 @@
                                     </SelectParameters>
                                 </asp:SqlDataSource>
                                 <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true" OnItemDataBound="rgCreditRecs_OnItemDataBound">
+                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
                                         <ClientSettings>
                                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                                         </ClientSettings>
@@ -269,19 +269,21 @@
                                                 <telerik:GridTemplateColumn UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" DataField="CreditRecommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation">
                                                     <ItemTemplate>
                                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' CommandName="FilterArticulations" CommandArgument="CreditRecommendation" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' />
-                                                        <telerik:RadLabel ID="rlDivider" runat="server" Text=" | "></telerik:RadLabel>
-                                                        <telerik:RadLabel ID="rlDistinctCollegesImplementCreditRecommendation" runat="server"></telerik:RadLabel>
-                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttDistinctCollegesImplementCreditRecommendation" runat="server" 
-                                                            TargetControlID="rlDistinctCollegesImplementCreditRecommendation" RelativeTo="Element" 
+                                                    </ItemTemplate>
+                                                </telerik:GridTemplateColumn>
+                                                <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="125px">
+                                                    <ItemTemplate>
+                                                        <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
+                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
+                                                            TargetControlID="rlCollegeRecordCount" RelativeTo="Element" 
                                                             Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0">
+                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCountString") %>'>
                                                         </telerik:RadToolTip>
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
-                                                <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
+                                                <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
                                                 <telerik:GridTemplateColumn HeaderText="Actions">
-                                                    <HeaderStyle Width="250px" />
-                                                    <ItemStyle Width="250px" />
+                                                    <HeaderStyle Width="200px" HorizontalAlign="Center"/>
                                                     <ItemTemplate>
                                                         <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged">
                                                             <Items>
