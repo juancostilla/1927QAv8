@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Web.Security;
+using System.Web.UI.WebControls;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using static ems_app.Controllers.User;
@@ -113,6 +114,13 @@ namespace ems_app.modules.users
                         {
                             lblResult.Visible = true;
                             lblResult.Text = "Invalid code. Please try again.";
+                            Logger.LogException(null,
+                                                $"The user {Session["UserName"].ToString()} entered a Invalid code.",
+                                                null,
+                                                1,
+                                                0,
+                                                0,
+                                                null);
                         }
                     }
                 }
@@ -120,11 +128,19 @@ namespace ems_app.modules.users
                 {
                     lblResult.Visible = true;
                     lblResult.Text = "We were unable to verify your account. Please return to the login page and log in again.";
+
+                    Logger.LogException(null,
+                                             $"We were unable to verify the account of the user {Session["UserName"].ToString()}.",
+                                             null,
+                                             1,
+                                             0,
+                                             0,
+                                             null);
                 }
             }
             catch (Exception ex)
             {
-                var userMessage = "An error occurred while verifying the two-factor authentication code. " + Logger.GetStandardErrorMessageEnding();
+                var userMessage = $"An error occurred while verifying the two-factor authentication code for the user {Session["UserName"].ToString()}. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex, userMessage, null, 1, 0, 0);
                 lblResult.Visible = true;
                 lblResult.Text = userMessage;

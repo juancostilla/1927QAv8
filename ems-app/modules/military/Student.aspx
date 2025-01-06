@@ -1405,6 +1405,8 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="LearningMode" UniqueName="LearningMode" Display="false">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="InvalidCriteriaID" UniqueName="InvalidCriteriaID" Display="false">
+                    </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>

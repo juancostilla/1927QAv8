@@ -24,6 +24,13 @@ namespace ems_app.modules.notifications
     {
         Dictionary<int, int> articulations = new Dictionary<int, int>();
         NORCODataContext norco_db = new NORCODataContext();
+        public static string hvTrd = "";
+
+        public static string valAceID = "";
+        public static int ExhibitID = 0;
+        public static int CriteriaID = 0;
+
+
         public static DataTable GetMessage(int message_id)
         {
             DataTable myDataTable = new DataTable();
@@ -126,6 +133,7 @@ namespace ems_app.modules.notifications
 
             var subject = "";
             var course_number = "";
+            
 
             if (!IsPostBack)
             {
@@ -305,6 +313,20 @@ namespace ems_app.modules.notifications
             }
 
             populateNotesAndDocuments(subject, course_number, Criteria);
+            LoadArticulationByMessageID(Convert.ToInt32(MessageID));
+
+
+            string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
+            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, Convert.ToDateTime(formattedDate));
+            if (existNotes)
+            {
+                OtherCollegesNotes.Subject = subject;
+                OtherCollegesNotes.CourseNumber = course_number;
+                OtherCollegesNotes.ExhibitID = ExhibitID.ToString();
+                OtherCollegesNotes.CriteriaID = CriteriaID.ToString();
+                OtherCollegesNotes.CollegeID = Convert.ToInt32(hvCollegeID.Value);
+                pnlOtherCollegesNotes.Visible = true;
+            }
 
 
             if (Session["actionTaken"] != null)
@@ -353,6 +375,31 @@ namespace ems_app.modules.notifications
                         rbAction.Visible = false;
                         rbDeny.Visible = false;
                         //msgDeny.Visible = true;
+                    }
+                }
+            }
+        }
+
+
+        private void LoadArticulationByMessageID(int messageId)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetArticulationByMessageID", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@MessageID", messageId);
+
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            valAceID = reader["AceID"] as string;
+                            ExhibitID = Convert.ToInt32(reader["ExhibitID"]);
+                            CriteriaID = Convert.ToInt32(reader["CriteriaID"]);
+                        }
                     }
                 }
             }
@@ -439,6 +486,7 @@ namespace ems_app.modules.notifications
             if (rgFacultyReviewArticulations.Items.Count > 0)
             {
                 string dtTeamRevd = rgFacultyReviewArticulations.Items[0]["TeamRevd"].Text;
+                hvTrd = dtTeamRevd;
 
                 txtAInitiatorNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Notes"].Text;
                 txtAFacultyNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Justification"].Text;

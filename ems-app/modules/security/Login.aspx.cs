@@ -92,7 +92,7 @@ namespace ems_app.modules.users
                 {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
-                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 

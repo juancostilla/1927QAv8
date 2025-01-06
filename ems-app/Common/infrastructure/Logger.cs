@@ -65,7 +65,14 @@ namespace ems_app.Common.infrastructure
                 {
                     collegeName = HttpContext.Current.Session["College"].ToString();
                 }
+
+                if (additionalInfo.Trim() != collegeID.ToString().Trim())
+                {
+                    Type = 1;
+                }
             }
+          
+
             log4net.LogicalThreadContext.Properties["Type"] = Type;
             log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
             log4net.LogicalThreadContext.Properties["UserID"] = UserId;

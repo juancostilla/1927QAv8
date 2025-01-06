@@ -646,7 +646,15 @@
 
                                         </div>
                                     </div>
-                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0;">
+
+                <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false" CssClass="hidePanel">
+                    <br />
+                    <h3>District Colleges Notes :</h3>
+                    <br />
+                    <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
+                </asp:Panel>
+
+                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0; display: none;">
                                         <div class="col-sm-6">
                                             <h3 style="color: #203864">District Colleges Notes :</h3>
                                         </div>
