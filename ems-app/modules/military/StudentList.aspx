@@ -283,15 +283,20 @@
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
                                                 <telerik:GridTemplateColumn HeaderText="Actions">
-                                                    <HeaderStyle Width="200px" HorizontalAlign="Center"/>
+                                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                                     <ItemTemplate>
-                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged">
-                                                            <Items>
-                                                                <telerik:DropDownListItem Text="Articulate" Value="" />
-                                                                <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
-                                                                <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
-                                                            </Items>
-                                                        </telerik:RadDropDownList>
+                                                        <div style="display:flex;align-items:center;">
+                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
+                                                                <i class="fa fa-check-circle" aria-hidden="true"></i>
+                                                            </telerik:RadLabel>
+                                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
+                                                                <Items>
+                                                                    <telerik:DropDownListItem Text="Action" Value="" />
+                                                                    <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
+                                                                    <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
+                                                                </Items>
+                                                            </telerik:RadDropDownList>
+                                                        </div>
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
                                             </Columns>
