@@ -34,8 +34,6 @@ namespace ems_app.modules.popups
                     List<string> course_list = new List<string>();
                     var articulationStageID = 0;
                     var isAreaCredit = false;
-                    var articulationStageOrder = 0;
-
                     foreach (var p in articulations)
                     {
                         var id = Convert.ToInt32(p.Key);
@@ -60,7 +58,6 @@ namespace ems_app.modules.popups
                             var type = articulation_type == 1 ? "Course" : "Occupation";
                             // ls - use the articulation stage to calculate the next and previous stage; using the user's stage was not working properly if the user was acting as an ambassador. This assumes all articulations in a package will be in the same stage.
                             articulationStageID = item.ArticulationStage ?? 0;
-                            articulationStageOrder = item.Order ?? 1;
                             isAreaCredit = item.IsAreaCredit ?? false;
                             foreach (GetCourseInformationResult course in course_info)
                             {
@@ -95,9 +92,9 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
                     var nextStageID = 0;
-
+                    var initiatorStage = norco_db.GetStageIDByOrder(college_id, 1);
                     // 1497 for area credits and bypassed new articulations, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
-                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageOrder != 1)) //
+                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageID > initiatorStage)) //
                     {
                         nextStageID = articulationStageID;
                     }
@@ -853,7 +850,15 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        stage_notify = nextStageID;
+                        if (firstStage == 1 && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        {
+                            stage_notify = firstStage ?? 0;
+                        }
+                        else
+                        {
+                            stage_notify = nextStageID;
+                        }
+
                         if (Request["CreatePackage"] == null)
                         {
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
@@ -1124,10 +1129,15 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
+
+                        //if (isSistricColleg() == true && isOriginator() == true) { 
+                        //    stage_notify = 1;
+                        //}
+
                         reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
                     }
                 }
-
+                //int count = reviewEmails != null ? reviewEmails.Count() : 0;
 
                 if (reviewEmails != null)
                 {
@@ -1217,6 +1227,28 @@ namespace ems_app.modules.popups
                 //DisplayMessage(true, ex.ToString());
                 ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
             }
+        }
+
+        public static int GetTotalColleges(int collegeID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                //string sqlUserInStage = $"select DistrictID, COUNT(DistrictID) as 'TotalColleges' from tblDistrictCollege where DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by DistrictID";
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
         }
 
         private void SetTookAction(int selectedRoleID, int? message_id, string articulationList)
