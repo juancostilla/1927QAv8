@@ -333,6 +333,7 @@ namespace ems_app
                 using (SqlCommand cmd = new SqlCommand("DenyMajorityRule", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 12000;
                     cmd.ExecuteNonQuery();
                 }
             }
