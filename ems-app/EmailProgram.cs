@@ -319,6 +319,7 @@ namespace ems_app
                 using (SqlCommand cmd = new SqlCommand("ApproveMajorityRule", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 12000;
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -340,7 +341,6 @@ namespace ems_app
         public static int ProcessMajorityRulesAndNotify()
         {
             ApproveMajorityRule();
-            DenyMajorityRule();
             int totalSentEmails = 0;
             using (SqlConnection conn = new SqlConnection(dbConnectionString))
             {

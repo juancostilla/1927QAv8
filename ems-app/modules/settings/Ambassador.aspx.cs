@@ -11,6 +11,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -271,49 +272,43 @@ namespace ems_app.modules.settings
                     
                     if (lblViewDetail != null)
                     {
-                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                        lblViewDetail.Text = "<a href='" + GetViewDetailURLAsync(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
-        private string getViewDetailURL(int messageID) 
-        {  
+        private async Task<string> GetViewDetailURLAsync(int messageID)
+        {
             string viewDetailUrl = string.Empty;
-            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-
+            string valDomain = GlobalUtil.GetDatabaseSetting("SiteName");
+            string extractedUrl = string.Empty;
+            // Using block ensures proper resource disposal
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
+                await connection.OpenAsync();
+                using (SqlCommand command = new SqlCommand("Resend_Notification_Email", connection))
                 {
-                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
-                    command.Parameters.AddWithValue("Domain", val_domain);
+                    command.CommandTimeout = 720; // Timeout in seconds
+                                                  // Add parameters
+                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"]?.ToString() ?? string.Empty);
+                    command.Parameters.AddWithValue("Domain", valDomain);
                     command.Parameters.AddWithValue("MessageIDToFind", messageID);
-                    SqlDataReader reader = command.ExecuteReader();
-
-                    if (reader.HasRows)
+                    // Execute reader asynchronously
+                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        if (await reader.ReadAsync())
                         {
-                            viewDetailUrl= (string)reader["txtHtml_bodyTable"];
+                            viewDetailUrl = reader["txtHtml_bodyTable"]?.ToString() ?? string.Empty;
                         }
                     }
                 }
-                finally
-                {
-                    connection.Close();
-                }
             }
-
-            string extractedUrl = "";
+            //string extractedUrl = "";
             String extractedLink = "";
             string strViewDetalias = viewDetailUrl;
             string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
             Match match = Regex.Match(strViewDetalias, pattern);
-
             if (match.Success)
             {
                 extractedLink = match.Value;
