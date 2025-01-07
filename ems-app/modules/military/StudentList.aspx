@@ -289,6 +289,11 @@
                                                             <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
                                                                 <i class="fa fa-check-circle" aria-hidden="true"></i>
                                                             </telerik:RadLabel>
+                                                            <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
+                                                                TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
+                                                                Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                                                HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
+                                                            </telerik:RadToolTip>
                                                             <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                                 <Items>
                                                                     <telerik:DropDownListItem Text="Action" Value="" />
