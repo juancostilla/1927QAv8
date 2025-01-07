@@ -802,7 +802,15 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        stage_notify = nextStageID;
+                        if (firstStage == 1 && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        {
+                            stage_notify = firstStage ?? 0;
+                        }
+                        else
+                        {
+                            stage_notify = nextStageID;
+                        }
+
                         if (Request["CreatePackage"] == null)
                         {
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
@@ -1168,6 +1176,27 @@ namespace ems_app.modules.popups
             }
         }
 
+        public static int GetTotalColleges(int collegeID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                //string sqlUserInStage = $"select DistrictID, COUNT(DistrictID) as 'TotalColleges' from tblDistrictCollege where DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by DistrictID";
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         private void SetTookAction(int selectedRoleID, int? message_id, string articulationList)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))

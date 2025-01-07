@@ -136,7 +136,7 @@ namespace ems_app
                                     msg.Body = "";
                                     msg.To.Clear();
                                     msg.Attachments.Clear();
-
+                                    resend = false;
 
 
                                 }
