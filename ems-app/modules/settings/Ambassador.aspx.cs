@@ -247,7 +247,7 @@ concat(u2.FirstName, ' ', u2.LastName, ' (', (select r.rolename from roles r whe
                 using (SqlCommand command = new SqlCommand("Resend_Notification_Email", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.CommandTimeout = 240; // Timeout in seconds
+                    command.CommandTimeout = 720; // Timeout in seconds
 
                     // Add parameters
                     command.Parameters.AddWithValue("CollegeID", Session["CollegeID"]?.ToString() ?? string.Empty);
