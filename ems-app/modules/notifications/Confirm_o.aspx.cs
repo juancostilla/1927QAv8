@@ -316,8 +316,8 @@ namespace ems_app.modules.notifications
             LoadArticulationByMessageID(Convert.ToInt32(MessageID));
 
 
-            string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
-            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, Convert.ToDateTime(formattedDate));
+            //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
+            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, Convert.ToDateTime(hvTrd));
             if (existNotes)
             {
                 OtherCollegesNotes.Subject = subject;
