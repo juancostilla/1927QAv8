@@ -238,7 +238,7 @@
                         </ItemTemplate>
                     </asp:Repeater>
                 </div>
-                <div style="display:flex; justify-content:end; align-items:center;">
+                <div style="display:flex; justify-content:end; align-items:center; gap:5px;">
                     <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
