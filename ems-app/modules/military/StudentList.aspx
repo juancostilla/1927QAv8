@@ -87,6 +87,9 @@
         .rddlItem {
             text-align: center;
         }
+        .green-icon i {
+            color: green;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -286,7 +289,7 @@
                                                     <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                                     <ItemTemplate>
                                                         <div style="display:flex;align-items:center;">
-                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
+                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# ((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString") != "Articulated: Course (0), Area (0)") ? "green-icon" : "" %>'>
                                                                 <i class="fa fa-check-circle" aria-hidden="true"></i>
                                                             </telerik:RadLabel>
                                                             <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
