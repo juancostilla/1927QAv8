@@ -262,7 +262,7 @@
                                     </SelectParameters>
                                 </asp:SqlDataSource>
                                 <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
+                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true" OnPreRender="rgCreditRecs_OnPreRender">
                                         <ClientSettings>
                                             <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
                                         </ClientSettings>
@@ -285,7 +285,7 @@
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn HeaderText="Actions">
+                                                <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions">
                                                     <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                                     <ItemTemplate>
                                                         <div style="display:flex;align-items:center;">

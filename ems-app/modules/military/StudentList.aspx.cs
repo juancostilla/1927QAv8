@@ -2285,5 +2285,32 @@ namespace ems_app.modules.military
             // Print out the CreditRecommendation value
             System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
         }
+
+        protected void rgCreditRecs_OnPreRender(object sender, EventArgs e)
+        {
+            // if user does not have initiator role, hide the action column in the most common cr table
+            if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
+            {
+                rgCreditRecs.MasterTableView.GetColumn("ArticulateActions").Visible = false;
+            }
+        }
+
+        private bool CheckUserHasInitiatorRole(int userID)
+        {
+            bool hasInitiatorRole = false;
+
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand("CheckUserHasInitiatorRole", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                int result = (int)cmd.ExecuteScalar();
+                hasInitiatorRole = (result == 1);
+            }
+
+            return hasInitiatorRole;
+        }
     }
 }
