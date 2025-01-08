@@ -133,7 +133,7 @@ namespace ems_app.modules.notifications
 
             var subject = "";
             var course_number = "";
-            
+
 
             if (!IsPostBack)
             {
@@ -315,8 +315,9 @@ namespace ems_app.modules.notifications
             populateNotesAndDocuments(subject, course_number, Criteria);
             LoadArticulationByMessageID(Convert.ToInt32(MessageID));
 
-
-            string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
+            //2/1/1974 12:00:00
+            //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-MM-dd HH:mm:ss");
+            string formattedDate = DateTime.Parse(hvTrd).ToString("d/M/yyy HH:mm:ss");
             bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, Convert.ToDateTime(formattedDate));
             if (existNotes)
             {
