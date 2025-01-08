@@ -2132,7 +2132,7 @@ namespace ems_app.modules.military
                         ReplaceDropDownListItemText(ddlAction, "Not Applicable (NA)", "Undo NA");
                     }
 
-                    // #1562 - remove articulation-related actions if no criteria id or no updated criteria id
+                    // #1562 - remove articulation-related actions if invalid criteria id (missing, no updated criteria id, or combined cr)
                     if (dataBoundItem["InvalidCriteriaID"].Text == "1")
                     {
                         List<string> itemsToRemove = new List<string> {
@@ -2211,8 +2211,8 @@ namespace ems_app.modules.military
                             divExhibitMismatch.Style.Add("Display", "none");
                     }
 
-                    // #1562 - icon for no CriteriaID - hide icon if it's a default area credit or criteria id is present
-                    if (exhibitID == 0 || (int.TryParse(dataBoundItem["CriteriaID"].Text, out int criteriaID) && criteriaID > 0))
+                    // #1562 - icon for invalid CriteriaID - hide icon if it's a default area credit or criteria id is valid
+                    if (exhibitID == 0 || dataBoundItem["InvalidCriteriaID"].Text == "0")
                     {
                         HtmlControl divNoCriteriaID = (HtmlControl)dataBoundItem.FindControl("divNoCriteriaID");
                         if (divNoCriteriaID != null)
