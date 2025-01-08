@@ -21,11 +21,13 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 var selectedcreditremmendation = Session["SelectedCriteriaText"];
-                Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
+                // code is not used - marked for deletion - ls 1/7/2025
+                //Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
-                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
-                hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
-                hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                // code is not used - marked for deletion - ls 1/7/2025
+                //hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
+                //hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
+                //hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
 
                 hfSelectedCriteria.Value = selectedcreditremmendation.ToString();
                 hfAdvancedSarch.Value = selectedcreditremmendation.ToString();
