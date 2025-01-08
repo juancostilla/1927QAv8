@@ -1840,7 +1840,7 @@ namespace ems_app.modules.military
                             HyperLink hp = new HyperLink();
                             hp.Text = dataBoundItem["AceID"].Text;
                             hp.ToolTip = dataBoundItem["AceExhibit"].Text;
-                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}')";
                             hp.Attributes.Add("onclick", "event.stopPropagation();");
                             dataBoundItem["ExhibitLink"].Controls.Add(hp);
                         }
@@ -1874,7 +1874,7 @@ namespace ems_app.modules.military
                         {
                             //btnAdopt.Visible = true;
                         }
-                        if (dataBoundItem["Criteria"].Text == "")
+                        if (dataBoundItem["CreditRecommendationNormalized"].Text == "")
                         {
                             rtbCreditRec.Visible = true;
                         }
@@ -2094,18 +2094,6 @@ namespace ems_app.modules.military
 
                     // #1562 - remove articulation-related actions if no criteria id or no updated criteria id
                     if (dataBoundItem["InvalidCriteriaID"].Text == "1")
-                    {
-                        List<string> itemsToRemove = new List<string> {
-                            "Articulate as Course",
-                            "Articulate as Area",
-                            "Articulate as Elective",
-                            "Combine CRs"
-                        };
-                        RemoveDropDownListItems(ddlAction, itemsToRemove);
-                    }
-
-                    // #1562 - remove articulation-related actions if no criteria id
-                    if (!int.TryParse(dataBoundItem["CriteriaID"].Text, out _))
                     {
                         List<string> itemsToRemove = new List<string> {
                             "Articulate as Course",
@@ -2342,7 +2330,7 @@ namespace ems_app.modules.military
                             break;
                         case "2": // Articulate as course
                             Session["outline_id"] = null;
-                            if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
+                            if (CheckCreditRecommendationExists(item["CreditRecommendationNormalized"].Text) != 0)
                             {
                                 Session["itemArticulate"] = item;
                                 string CreditType = item["CourseType"].Text.Trim();
@@ -2421,24 +2409,25 @@ namespace ems_app.modules.military
                                 Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
                                 Session["VeteranID"] = hfVeteranID.Value;
 
-                            Session["SelectedCourse"] = "";
-                            Session["SelectedCourseText"] = "";
-                            //if (rtbCreditRec2.Visible)    commented out on 10/17/23
-                            //{
-                            Session["SelectedCriteria"] = rtbCreditRec2.Text.Replace(",", "|");
-                            //}
-                            //else
-                            //{
-                            //    Session["SelectedCriteria"] = item["Criteria2"].Text;
-                            //}
-                            //Session["SelectedCriteriaText"] = rtbCreditRec2.Text; commented out on 10/17/23
-                            Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                            //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
-                            Session["SelectedAceID"] = item["AceID"].Text;
-                            //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
-                            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
-                            script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                                Session["SelectedCourse"] = "";
+                                Session["SelectedCourseText"] = "";
+                                //if (rtbCreditRec2.Visible)    commented out on 10/17/23
+                                //{
+                                Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
+                                //}
+                                //else
+                                //{
+                                //    Session["SelectedCriteria"] = item["Criteria2"].Text;
+                                //}
+                                //Session["SelectedCriteriaText"] = rtbCreditRec2.Text; commented out on 10/17/23
+                                Session["SelectedCriteriaText"] = item["CreditRecommendationNormalized"].Text;
+                                //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
+                                Session["SelectedAceID"] = item["AceID"].Text;
+                                //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
+                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            
 
                             break;
                         case "4": // Articulate as elective
@@ -2557,20 +2546,22 @@ namespace ems_app.modules.military
                         //    break;
                         case "12": // Combine CR
                             Session["outline_id"] = null;
-                            if (CheckCreditRecommendationExists(item["Criteria"].Text) != 0)
+                            if (CheckCreditRecommendationExists(item["CreditRecommendationNormalized"].Text) != 0)
                             {
                                 RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
                                 Session["SelectedCourse"] = "";
                                 Session["SelectedCourseText"] = "";
                                 Session["VeteranID"] = hfVeteranID.Value;
-                                if (rtbCreditRec.Visible)
-                                {
-                                    Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-                                }
-                                else
-                                {
-                                    Session["SelectedCriteria"] = item["Criteria2"].Text;
-                                }
+                                // code is not used - marked for deletion - ls 1/7/2025
+                                //if (rtbCreditRec.Visible)
+                                //{
+                                //    Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
+                                //}
+                                //else
+                                //{
+                                //    Session["SelectedCriteria"] = item["Criteria2"].Text;
+                                //}
+                                Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
                                 Session["SelectedCriteriaText"] = rtbCreditRec.Text;
                                 Session["SelectedAceID"] = item["AceExhibitID"].Text;
                                 modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendationsMultiple.aspx?SourceID=8";
@@ -2584,7 +2575,7 @@ namespace ems_app.modules.military
                             }
                             break;
                         case "13": // NA
-                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["Criteria"].Text}";
+                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["CreditRecommendationNormalized"].Text}";
                             script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
@@ -2626,12 +2617,8 @@ namespace ems_app.modules.military
 
             Session["SelectedCourse"] = "";
             Session["SelectedCourseText"] = "";
-            if (rtbCreditRec.Visible)
-            {
-                Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-            }
-            Session["SelectedCriteria"] = item["Criteria"].Text;
-            Session["SelectedCriteriaText"] = item["Criteria"].Text;
+            Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
+            Session["SelectedCriteriaText"] = item["CreditRecommendationNormalized"].Text;
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
             Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
@@ -3218,7 +3205,7 @@ namespace ems_app.modules.military
                     if (dataBoundItem["AceID"].Text != "")
                     {
                         hp.Attributes.Remove("onclick");
-                        hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["ExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+                        hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["ExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}')";
                     }
                 }
             }
