@@ -86,7 +86,7 @@
     </div>
     <div class="row" style="margin-top: 20px;">
         <div class="center-img">
-            <button type="button" class="button_nv_secundary"  onclick="window.open('', '_self', ''); window.close();"">View Articulation Packet</button>
+            <button type="button" class="button_nv_secundary"  onclick="window.open('', '_self', ''); window.close();"">View Articulation Package</button>
         </div>
     </div>
     <div class="row" style="margin-top: 20px;">
