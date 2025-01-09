@@ -18,7 +18,7 @@ namespace ems_app.UserControls
             {
                 if (Role.InitiatorRoleIsAvailable(Session["UserID"].ToString()) == 1)
                 {
-                    var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
+                    var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
                     lblMessage.InnerText = $"Articulations can only be made from the {roleData.RoleName.ToString()} role. Would you like to switch roles?";
                 }
                 else
@@ -31,7 +31,7 @@ namespace ems_app.UserControls
 
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
+            var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
             Session["rcRoleID"] = roleData.RolelID.ToString();

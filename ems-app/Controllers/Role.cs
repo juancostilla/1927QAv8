@@ -45,37 +45,5 @@ namespace ems_app.Controllers
             }
             return result;
         }
-
-        public static (int RolelID, string RoleName) GetInitiatorRole(string userID)
-        {
-            const string connectionString = "NORCOConnectionString";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = "SELECT RU.RoleID, RoleName FROM ROLES_USER RU JOIN ROLES R ON RU.RoleID = R.RoleID JOIN Stages S ON R.RoleID = S.RoleId WHERE RU.UserID = @UserID AND S.[Order] = 1;";
-                    cmd.Parameters.AddWithValue("@UserID", userID);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            int roleID = reader.GetInt32(0); // Get the RoleID from the first column
-                            string roleName = reader.GetString(1); // Get the RoleName from the second column
-                            return (roleID, roleName);
-                        }
-                        else
-                        {
-                            throw new Exception("No data found");
-                        }
-                    }
-                }
-                catch (SqlException ex)
-                {
-                    throw ex;
-                }
-            }
-        }
     }
 }
