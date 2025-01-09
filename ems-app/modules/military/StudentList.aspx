@@ -126,9 +126,9 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
+            <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true">
+            <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
@@ -938,6 +938,22 @@ SA:  Standarized Assessment	">
                 return false;
             }
             
+        }
+
+        function OnClientShowCreateArticulationCr(sender, args) {
+            var viewportWidth = window.innerWidth;
+            var viewportHeight = window.innerHeight;
+            var desiredWidth = viewportWidth * 0.95;
+            var desiredHeight = viewportHeight * 0.8;
+            var minWidth = 1100;
+            var minHeight = 720;
+            sender.set_width(Math.max(minWidth, desiredWidth));
+            sender.set_height(Math.max(minHeight, desiredHeight));
+            sender.center();
+        }
+
+        function OnClientCloseCreateArticulationCr() {
+            location.reload();
         }
 
     </script>
