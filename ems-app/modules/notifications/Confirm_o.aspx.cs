@@ -329,6 +329,17 @@ namespace ems_app.modules.notifications
                 pnlOtherCollegesNotes.Visible = true;
             }
 
+            if (IsSisterDistrictCollege())
+            {
+                if (IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
+                {
+                    if (Action == "Approve" || Action == "Deny")
+                    {
+                        rbAction.Visible = false;
+                        rbDeny.Visible = false;
+                    }
+                }
+            }
 
             if (Session["actionTaken"] != null)
             {
@@ -355,19 +366,7 @@ namespace ems_app.modules.notifications
                         }
 
                     }
-                    if (!IsApproveAnotherUserSameCollege( Convert.ToInt32(MessageID) ) )
-                    {
-                        if (Action == "Approve")
-                        {
-                            rbAction_Click(rbAction, EventArgs.Empty);
-                            rbDeny.Visible = false;
-                        }
-                        else if (Action == "Deny")
-                        {
-                            rbDeny_Click(rbDeny, EventArgs.Empty);
-                            rbAction.Visible = false;
-                        }
-                    }
+                    
                     if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
                     {
                         Session["status"] = "Denied";
@@ -408,27 +407,15 @@ namespace ems_app.modules.notifications
 
         private bool IsApproveAnotherUserSameCollege(int messageID)
         {
-            int result = 0;
             bool res = false;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlUserInStage = $"select DISTINCT m.TookAction, m.CriteriaPackageId from [Messages] m where m.MessageID = {messageID}";
-                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                string sqlCheckMessageActionTaken = "SELECT dbo.CheckMessageActionTaken(@MessageId)";
+                SqlCommand command = new SqlCommand(sqlCheckMessageActionTaken, connection);
+                command.Parameters.AddWithValue("@MessageId", messageID);
                 connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-                if (reader.HasRows)
-                {
-                    while (reader.Read())
-                    {
-                        res = (bool)reader["TookAction"];
-                    }
-                }
-                reader.Close();
+                res = (bool)command.ExecuteScalar();
             }
-            //if (result > 1)
-            //{
-            //    res = true;
-            //}
             return res;
         }
         private bool IsADeniedByAnotherUserSameCollege(int messageID, int collegeID)
