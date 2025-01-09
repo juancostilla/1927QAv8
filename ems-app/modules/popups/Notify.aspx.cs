@@ -853,7 +853,7 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        if (firstStage == 1 && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
                         {
                             stage_notify = firstStage ?? 0;
                         }
