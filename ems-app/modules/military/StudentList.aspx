@@ -129,6 +129,10 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3">
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true">
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">

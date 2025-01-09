@@ -16,6 +16,7 @@ using System.Collections;
 using Newtonsoft.Json;
 using System.Web;
 using System.Diagnostics;
+using DocumentFormat.OpenXml.Math;
 
 namespace ems_app.modules.military
 {
@@ -2282,8 +2283,27 @@ namespace ems_app.modules.military
             var dataItem = (GridDataItem)ddl.NamingContainer;
             // Get the value of the CreditRecommendation data field
             var creditRecommendation = dataItem["CreditRecommendation"].Text;
-            // Print out the CreditRecommendation value
-            System.Diagnostics.Debug.WriteLine("CreditRecommendation: " + creditRecommendation);
+            Session["SelectedCourse"] = "";
+            Session["SelectedCourseText"] = "";
+            Session["SelectedCriteria"] = creditRecommendation;
+            Session["SelectedCriteriaText"] = creditRecommendation;
+            // handle selected action
+            switch (ddl.SelectedValue)
+            {
+                case "Course":
+                    // Logic for "Articulate as Course"
+                    string script = "function f(){$find(\"" + createCourseCreditRecommendationArticulation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    break;
+                case "Area":
+                    // Logic for "Articulate as Area"
+                    string areascript = "function f(){$find(\"" + createAreaCreditRecommendationArticulation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", areascript, true);
+                    break;
+                default:
+                    // Default logic or do nothing
+                    break;
+            }
         }
 
         protected void rgCreditRecs_OnPreRender(object sender, EventArgs e)
