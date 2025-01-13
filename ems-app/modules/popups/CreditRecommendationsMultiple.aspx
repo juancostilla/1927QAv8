@@ -231,7 +231,7 @@
                         </div>
                         <div class="row">
                             <div class="col-8">
-                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select more than one credit recommendation" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
+                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="2" MaximumValue="2147483647" Type="Integer" Text="Please select more than one credit recommendation" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
                             </div>
                             <div class="col-4 d-flex justify-content-end"> 
                                 <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over " Visible="false"></telerik:RadLabel>

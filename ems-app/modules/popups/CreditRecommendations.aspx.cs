@@ -15,9 +15,9 @@ namespace ems_app.modules.popups
 {
     public partial class CreditRecommendations : System.Web.UI.Page
     {
-        NORCODataContext db = new NORCODataContext();
+        NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {           
+        {
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
@@ -86,6 +86,9 @@ namespace ems_app.modules.popups
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
+
+                // Hide grid on page load. Let user select course first
+                rgCreditRecommendations.Visible = false;
             }
 
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
@@ -384,7 +387,7 @@ namespace ems_app.modules.popups
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-                    
+
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
@@ -478,8 +481,18 @@ namespace ems_app.modules.popups
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
-            int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+            if (!String.IsNullOrWhiteSpace(rcbCourses.SelectedValue))
+            {
+                int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
+                rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+                // Reveal the page if the user selected a valid course.
+                rgCreditRecommendations.Visible = true;
+            }
+            else
+            {
+                // Hide the page if the user selected an invalid course.
+                rgCreditRecommendations.Visible = false;
+            }
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -622,6 +635,6 @@ namespace ems_app.modules.popups
             }
 
             return subjectId;
-        }
+        }      
     }
 }
