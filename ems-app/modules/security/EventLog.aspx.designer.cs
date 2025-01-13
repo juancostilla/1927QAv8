@@ -15,6 +15,15 @@ namespace ems_app.modules.security
     {
 
         /// <summary>
+        /// Control btnDecrypt.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnDecrypt;
+
+        /// <summary>
         /// Control sqlLogs.
         /// </summary>
         /// <remarks>

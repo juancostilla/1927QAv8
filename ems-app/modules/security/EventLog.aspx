@@ -24,6 +24,10 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2">Map Error Tracking</p>
+    <div class="col-md-6">
+    <br />
+    <asp:LinkButton runat="server" ID="btnDecrypt" CausesValidation="false" Text="Tracking D." OnClick="btnDecrypt_Click" />
+</div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 

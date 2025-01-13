@@ -321,5 +321,61 @@ namespace ems_app.Controllers
             var returnValue = Database.GetParameterValue(parameters, "@ReturnValue");
             return (int)returnValue;
         }
+
+        public static DataTable GetUserList()
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand("select UserID, UserName, password from tblusers", connection);
+
+                SqlDataAdapter adapter = new SqlDataAdapter();
+                adapter.SelectCommand = command;
+                connection.Open();
+
+
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                return dt;
+            }
+        }
+
+        public static bool DeleteDecryptTable()
+        {
+            bool exists = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = "delete from TBLUSERS_DECRYPTED";
+                    cmd.ExecuteNonQuery();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return exists;
+        }
+        public static bool AddUserToDecryptTable(int userid, string username, string password)
+        {
+            bool exists = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = "insert into TBLUSERS_DECRYPTED values (" + userid + ",'" + username + "','" + password + "')";
+                    cmd.ExecuteNonQuery();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return exists;
+        }
     }
 }

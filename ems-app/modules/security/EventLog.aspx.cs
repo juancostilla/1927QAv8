@@ -75,5 +75,22 @@ namespace ems_app.modules.security
         {
             Logger.LogException_Popup(e.Exception, "An error occurred in StudentList. ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager11, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
+
+        protected void btnDecrypt_Click(object sender, EventArgs e)
+        {
+            DataTable dtUserList = Controllers.User.GetUserList();
+            Controllers.User.DeleteDecryptTable();
+            if (dtUserList.Rows.Count > 0)
+            {
+                foreach (DataRow row in dtUserList.Rows)
+                {
+                    int UserID = int.Parse(row["UserID"].ToString());
+                    string UserName = row["UserName"].ToString().Trim();
+                    string decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
+                    Controllers.User.AddUserToDecryptTable(UserID, UserName, decryptedPwd);
+
+                }
+            }
+        }
     }
 }
