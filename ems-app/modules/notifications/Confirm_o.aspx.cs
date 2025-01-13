@@ -25,6 +25,7 @@ namespace ems_app.modules.notifications
         Dictionary<int, int> articulations = new Dictionary<int, int>();
         NORCODataContext norco_db = new NORCODataContext();
         public static string hvTrd = "";
+        public static string dttHvTrd = "";
 
         public static string valAceID = "";
         public static int ExhibitID = 0;
@@ -259,9 +260,11 @@ namespace ems_app.modules.notifications
                 {
                     case "Approve":
                         lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        setPopupValues("Approved");
                         break;
                     case "Deny":
                         lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        setPopupValues("Denied");
                         break;
                     default:
                         break;
@@ -316,7 +319,7 @@ namespace ems_app.modules.notifications
             //2/1/1974 12:00:00
             //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
             //string formattedDate = DateTime.Parse(hvTrd).ToString("M/d/yyyy HH:mm:ss");
-            DateTime parsedDate = DateTime.Parse(hvTrd);
+            DateTime parsedDate = DateTime.Parse(dttHvTrd);
             bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, parsedDate);
             if (existNotes)
             {
@@ -347,9 +350,89 @@ namespace ems_app.modules.notifications
                 }
 
             }
+
+
+            if (IsSisterDistrictCollege())
+            {
+                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
+                {
+                    if (Action == "Approve" || Action == "Deny")
+                    {
+                        SimulateButtonClick("MoveForward");
+                    }
+                }
+                if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
+                {
+                    //ShowApproveAndDenyButtons(false);
+                }
+
+                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                {
+                    SimulateButtonClick("MoveForward");
+                }
+            }
+            else {
+                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
+                {
+                    switch (ActionTaken)
+                    {
+                        case "CriteriaPackage":
+                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                            SimulateButtonClick("MoveForward");
+                            break;
+                        case "MoveForward":
+                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                            SimulateButtonClick("MoveForward");
+                            break;
+                        case "Denied":
+                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                            SimulateButtonClick("Denied");
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                {
+                    switch (ActionTaken)
+                    {
+                        case "CriteriaPackage":
+                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                            SimulateButtonClick("MoveForward");
+                            break;
+                        case "MoveForward":
+                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                            SimulateButtonClick("MoveForward");
+                            break;
+                        case "Denied":
+                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                            SimulateButtonClick("Denied");
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+
+
         }
 
-
+        private void SimulateButtonClick(string commandName)
+        {
+            if (rgFacultyReviewArticulations.Items.Count > 0)
+            {
+                foreach (GridDataItem item in rgFacultyReviewArticulations.Items)
+                {
+                    item.Selected = true;
+                }
+            }
+            GridItem dummyItem = null;
+            var commandSource = new Button();
+            CommandEventArgs commandEventArgs = new CommandEventArgs(commandName, null);
+            GridCommandEventArgs args = new GridCommandEventArgs(dummyItem, commandSource, commandEventArgs);
+            rgFacultyReviewArticulations_ItemCommand(rgFacultyReviewArticulations, args);
+        }
 
         private void LoadArticulationByMessageID(int messageId)
         {
@@ -369,6 +452,8 @@ namespace ems_app.modules.notifications
                             valAceID = reader["AceID"] as string;
                             ExhibitID = Convert.ToInt32(reader["ExhibitID"]);
                             CriteriaID = Convert.ToInt32(reader["CriteriaID"]);
+                            dttHvTrd = ((DateTime)reader["TeamRevd"]).ToString("yyyy-MM-dd HH:mm:ss");
+
                         }
                     }
                 }
