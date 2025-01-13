@@ -994,6 +994,9 @@
                                             <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
                                         </MasterTableView>
                                     </telerik:RadGrid>
+                                    <div class="mt-3 w-100">
+                                        <p class="alert alert-danger mt-3 w-100" style="text-align: center; font-weight: bold">Warning: All documents uploaded for the MAP exhibits will be visible across every MAP participating college. Before uploading, verify that your documents are free from Personal identifiable information (PII), Confidential or sensitive content.</p>
+                                    </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>
                         </Items>
