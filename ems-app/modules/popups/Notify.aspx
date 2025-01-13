@@ -85,7 +85,23 @@
                             <br />
                             <telerik:RadTextBox ID="rtbSubject" runat="server" Width="100%" TextMode="MultiLine" Rows="3" Label="Subject"></telerik:RadTextBox><br />
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator1" ControlToValidate="rtbSubject" runat="server" ErrorMessage="Please enter a subject" CssClass="alert alert-warning" ValidationGroup="notification-form"></asp:RequiredFieldValidator><br />
-                            <telerik:RadLabel ID="rlNotes" runat="server" Text="Message to Recipient : "></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlNotes" runat="server" Text="Message to Recipient: "><i id="toolTipRecipient" class="fa fa-info-circle"></i></telerik:RadLabel>
+                             <telerik:RadToolTip 
+                                RenderMode="Lightweight" 
+                                runat="server" 
+                                ID="RadToolTipMessageRecipient" 
+                                Width="300px" 
+                                ShowEvent="OnMouseOver" 
+                                RelativeTo="Element" 
+                                Animation="Resize" 
+                                TargetControlID="toolTipRecipient" 
+                                IsClientID="true" 
+                                Skin="Material" 
+                                HideEvent="LeaveTargetAndToolTip" 
+                                Position="TopRight" 
+                                Text='This note will only appear in the email to the recipient.'>
+                            </telerik:RadToolTip>
+
                             <telerik:RadEditor runat="server" ID="reComments" ContentAreaMode="Div" NewLineMode="Br" EditModes="Design" Height="60px" Width="100%" RenderMode="Lightweight" ToolTip="Message" ContentFilters="ConvertToXhtml" BackColor="LightYellow">
                                 <Tools>
                                     <telerik:EditorToolGroup Tag="Formatting">
@@ -113,7 +129,24 @@
                                     </SelectParameters>
                                 </asp:SqlDataSource>                        
                             </asp:Panel>                            
-                            <telerik:RadLabel ID="labelNotes" runat="server" Text="Add Articulation Notes : "></telerik:RadLabel>
+                            <telerik:RadLabel ID="labelNotes" runat="server" Text="Add Articulation Notes :" />
+                            <span><i id="tooltipArticulationNotes" class="fa fa-info-circle"></i></span>
+                            <telerik:RadToolTip 
+                                RenderMode="Lightweight" 
+                                runat="server" 
+                                ID="RadToolTipArtNotes" 
+                                Width="300px" 
+                                ShowEvent="OnMouseOver" 
+                                RelativeTo="Element" 
+                                Animation="Resize" 
+                                TargetControlID="tooltipArticulationNotes" 
+                                IsClientID="true" 
+                                Skin="Material" 
+                                HideEvent="LeaveTargetAndToolTip" 
+                                Position="TopRight" 
+                                Text='This note will only display on the articulation package, not in the email.'>
+                            </telerik:RadToolTip>
+
                             <telerik:RadTextBox ID="rtbNotes" EmptyMessage="" runat="server" InputType="Text" TextMode="MultiLine" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox>
                             <telerik:RadLabel ID="rlSignature" runat="server" Text="Add Signature : "></telerik:RadLabel>
                             <telerik:RadTextBox ID="rtbSignature" EmptyMessage="" runat="server" InputType="Text" BackColor="LightYellow" Rows="3" Skin="Metro" Width="100%"></telerik:RadTextBox>
@@ -199,11 +232,11 @@
                                     </telerik:GridBoundColumn>
                                 </Columns>
                             </MasterTableView>
-                        </telerik:RadGrid>
+                        </telerik:RadGrid> 
                     </div>
                </div>
             </div>
-            <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+            <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmNotify" runat="server">
             </telerik:RadWindowManager>            
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>

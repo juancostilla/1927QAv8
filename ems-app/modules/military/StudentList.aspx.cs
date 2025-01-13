@@ -67,6 +67,14 @@ namespace ems_app.modules.military
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits"  };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+
+                    Logger.LogException(null,
+                             "Access detected",
+                             "",
+                             4,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
                 }
     
             }
@@ -195,6 +203,14 @@ namespace ems_app.modules.military
                 var veteranId = itemDetail["id"].Text;
                 sqlVeteran.DeleteParameters["id"].DefaultValue = veteranId;
                 sqlVeteran.Delete();
+
+                Logger.LogException(null,
+                 "Student Deleted",
+                           "Veteran ID= " + veteranId,
+                           6,
+                           _MenuID,
+                           Int32.Parse(Session["UserID"].ToString()),
+                           null);
             }
 
             if (e.CommandName == "Filter")
@@ -500,9 +516,16 @@ namespace ems_app.modules.military
                                                         JstNoticeCount += 1;
                                                         veteransWithNotices.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ALERT: " + pdfreader.NoticeMessage[vetIndex]);
                                                     }
+                                                    string fileUploaded = "";
+                                                    string collegeIDfromJST = "";
+                                                    fileUploaded = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
 
                                                     if (jstLooksGood)   // save JST
                                                     {
+
+                                                       string TranscriptCollegeName= veteran.TranscriptCollegeName;
+                                                       collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+
                                                         using (Stream stream = uploadedFile.InputStream)
                                                         {
                                                             byte[] fileByes;
@@ -539,7 +562,7 @@ namespace ems_app.modules.military
                                                             {
                                                                 fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
                                                             }
-
+                                                            
                                                             outStream.Position = 0;
                                                             outStream.Read(fileByes, 0, fileByes.Length);
                                                             // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
@@ -642,6 +665,25 @@ namespace ems_app.modules.military
                                                                 }
                                                             }
                                                         }
+                                                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
+
+                                                        Logger.LogException(null,
+                                                                           $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                                                                           collegeIDfromJST,
+                                                                           3,
+                                                                           _MenuID,
+                                                                           Int32.Parse(Session["UserID"].ToString()),
+                                                                           null);
+                                                    }
+                                                    else
+                                                    {
+                                                        Logger.LogException(null,
+                                                                            $"The file {fileUploaded} uploaded is unredactable and not saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                            collegeIDfromJST,
+                                                                            3,
+                                                                            _MenuID,
+                                                                           Int32.Parse(Session["UserID"].ToString()),
+                                                                            null);
                                                     }
                                                 }
                                             }
@@ -649,6 +691,14 @@ namespace ems_app.modules.military
                                             {
                                                 JstErrorCount += 1;
                                                 veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
+                                              
+                                                Logger.LogException(null,
+                                                                    $"JST uploaded had errors being processed and was not saved.",
+                                                                    "",
+                                                                    3,
+                                                                    _MenuID,
+                                                                    Int32.Parse(Session["UserID"].ToString()),
+                                                                    null);
                                             }
 
                                             vetIndex++;
@@ -660,6 +710,14 @@ namespace ems_app.modules.military
                                     JstErrorCount += 1;
                                     //2022-08-24 DISPLAY ERROR MESSAGE IF UPLOAD DID NOT WORK SUCCESSFULLY
                                     //DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
+                                    Logger.LogException(null,
+                                                    $"JST uploaded had errors being processed and was not saved.",
+                                                    "",
+                                                    3,
+                                                    _MenuID,
+                                                    Int32.Parse(Session["UserID"].ToString()),
+                                                    null);
+
                                 }
                             }
                         }
@@ -792,7 +850,7 @@ namespace ems_app.modules.military
             }
         }
 
-
+    
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
         {
             var credit_recommendation = "";

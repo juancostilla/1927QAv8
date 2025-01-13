@@ -210,6 +210,12 @@
         <asp:HiddenField ID="hvDisabledArticulationsCount" runat="server" Value="0" />
         <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
 
+        <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+            SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
+            <SelectParameters>
+                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
+            </SelectParameters>
+        </asp:SqlDataSource>
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
@@ -221,30 +227,19 @@
 
                 </div>
             </div>
-
-            <div class="col">
-                <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
-                    <SelectParameters>
-                        <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
-                    </SelectParameters>
-                </asp:SqlDataSource>
-            </div>
-            
-            <div class="col-5">                
-                <div style="border: none; border-width: 0px; margin-top: 0px; margin-right: 5px;margin-left: 5px; width: 180px; display: flex;position:relative;">
-                    <div class="section-to-print_matrix">
-                        <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
-                            <ItemTemplate>
-                                <%-- <div class="col-sm-4">--%>
-                                <p class="bold"></p>
-                                <%# Eval("Matrix") %>
-                                <%--</div>--%>
-                            </ItemTemplate>
-                        </asp:Repeater>
-                    </div>
+            <div class="col" style="display: grid;grid-template-columns: 1fr 1fr;gap: 10px;">                
+                <div class="section-to-print_matrix">
+                    <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
+                        <ItemTemplate>
+                            <%-- <div class="col-sm-4">--%>
+                            <p class="bold"></p>
+                            <%# Eval("Matrix") %>
+                            <%--</div>--%>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </div>
-                <div style="text-align: right; margin-top: -60px; margin-right: 25px">
+
+                <div style="display:flex; justify-content:end; align-items:center; gap:5px;">
                     <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
@@ -256,8 +251,6 @@
                     </div>-->
                 </div>
             </div>
-
-
         </div>
 
         <div class="row" style="margin-bottom: 50px; height: 50px">
@@ -646,7 +639,15 @@
 
                                         </div>
                                     </div>
-                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0;">
+
+                <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false" CssClass="hidePanel">
+                    <br />
+                    <h3>District Colleges Notes :</h3>
+                    <br />
+                    <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
+                </asp:Panel>
+
+                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0; display: none;">
                                         <div class="col-sm-6">
                                             <h3 style="color: #203864">District Colleges Notes :</h3>
                                         </div>

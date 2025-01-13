@@ -12,6 +12,7 @@ using Telerik.Web.UI;
 using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -26,6 +27,8 @@ namespace ems_app.modules.popups
             {
                 try
                 {
+                    // gather list of subjects selected
+                    List<int> subjectIdList = new List<int>();
                     Dictionary<int, int> articulations = (Dictionary<int, int>)Session["articulationList"];
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
@@ -43,6 +46,13 @@ namespace ems_app.modules.popups
                         foreach (GetArticulationByIDResult item in articulation)
                         {
                             outline_id = item.outline_id;
+                            // get subject id from course outline id 
+                            int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                            // if not already in subject id list, add
+                            if (!subjectIdList.Contains(subject_id))
+                            {
+                                subjectIdList.Add(subject_id);
+                            } 
                             articulation_type = Convert.ToInt32(item.ArticulationType);
                             var course_info = norco_db.GetCourseInformation(item.outline_id);
                             var type = articulation_type == 1 ? "Course" : "Occupation";
@@ -380,6 +390,29 @@ namespace ems_app.modules.popups
                             //    rtbSubject.Text = string.Format("Approve articulation(s) {0}", String.Join(" - ", course_list.Distinct()));
                             //}
                             rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
+                            // when approving in initiator stage
+                            if (Session["RoleName"].ToString() == "Initiator")
+                            {
+                                // Collect all subject IDs into a single comma-separated string
+                                string subjectIds = string.Join("-", subjectIdList);
+                                // Create a new RadWindow
+                                RadWindow rwArticulationPresubmission = new RadWindow
+                                {
+                                    ID = "rwArticulationPresubmission",
+                                    Width = Unit.Pixel(800),
+                                    Height = Unit.Pixel(600),
+                                    Modal = true,
+                                    // auto popup when page is loaded
+                                    VisibleOnPageLoad = true,
+                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}",
+                                    VisibleStatusbar = false,
+                                    Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
+                                    KeepInScreenBounds = true,
+                                    Title = "Pre-submission Validation"
+                                };
+                                // Add the RadWindow to the RadWindowManager
+                                rwmNotify.Windows.Add(rwArticulationPresubmission);
+                            }
                             break;
                         case "Adopt":
                             headerAction.InnerText = "Thank you for adopting these articulations.";
@@ -399,7 +432,7 @@ namespace ems_app.modules.popups
                                 {
                                     rlStage.Text = "Initiator";
                                 }
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -414,7 +447,7 @@ namespace ems_app.modules.popups
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
 
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -455,6 +488,15 @@ namespace ems_app.modules.popups
                     //}
 
                     hvSubjectCC.Value = $"The Articulation Package associated with course {courseListString} is now in the {rlStage.Text} stage";
+
+                    // TODO: create condition to show articulation presubmission
+                    if (Session["RoleName"].ToString() == "Initiator")
+                    {
+                        foreach (int id in subjectIdList)
+                        {
+                            Debug.WriteLine(id);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -802,7 +844,15 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        stage_notify = nextStageID;
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        {
+                            stage_notify = firstStage ?? 0;
+                        }
+                        else
+                        {
+                            stage_notify = nextStageID;
+                        }
+
                         if (Request["CreatePackage"] == null)
                         {
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
@@ -817,7 +867,8 @@ namespace ems_app.modules.popups
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
+                            string notes = string.IsNullOrWhiteSpace(rtbNotes.Text) ? "None" : rtbNotes.Text;
+                            Controllers.Articulation.UpdateArticulationNotes(id, notes, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false);
@@ -1168,6 +1219,27 @@ namespace ems_app.modules.popups
             }
         }
 
+        public static int GetTotalColleges(int collegeID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                //string sqlUserInStage = $"select DistrictID, COUNT(DistrictID) as 'TotalColleges' from tblDistrictCollege where DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by DistrictID";
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         private void SetTookAction(int selectedRoleID, int? message_id, string articulationList)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1522,6 +1594,30 @@ namespace ems_app.modules.popups
                 reader.Close();
             }
             return result;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }

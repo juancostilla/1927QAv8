@@ -396,8 +396,9 @@
                             Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
-                            <p style="display: block;">
+                            <p style="display: block; display:flex; gap:5px; justify-content:start; align-items:center;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <telerik:RadButton ID="rbProcessMajorityRulesAndNotify" runat="server" Text="Process Majority Rules And Notify" Width="180px" Primary="true" OnClick="rbProcessMajorityRulesAndNotify_Click" Visible="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
 

@@ -258,6 +258,15 @@ namespace ems_app.modules.notifications
         protected global::System.Web.UI.WebControls.HiddenField hvMessageCount;
 
         /// <summary>
+        /// SqlMatrix control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource SqlMatrix;
+
+        /// <summary>
         /// txtATitle control.
         /// </summary>
         /// <remarks>
@@ -274,15 +283,6 @@ namespace ems_app.modules.notifications
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlTextArea txtACriteria;
-
-        /// <summary>
-        /// SqlMatrix control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource SqlMatrix;
 
         /// <summary>
         /// rptMatrix control.
@@ -679,6 +679,24 @@ namespace ems_app.modules.notifications
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlTextArea txtAAONotes;
+
+        /// <summary>
+        /// pnlOtherCollegesNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlOtherCollegesNotes;
+
+        /// <summary>
+        /// OtherCollegesNotes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::ems_app.UserControls.OtherCollegesNotes OtherCollegesNotes;
 
         /// <summary>
         /// dcNotes control.

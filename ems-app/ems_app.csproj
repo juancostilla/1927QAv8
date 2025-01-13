@@ -394,12 +394,17 @@
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
+    <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
+    <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
+    <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
+    <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
@@ -4721,6 +4726,13 @@
     <Compile Include="modules\popups\ArticulationDocuments.aspx.designer.cs">
       <DependentUpon>ArticulationDocuments.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\ArticulationPresubmission.aspx.cs">
+      <DependentUpon>ArticulationPresubmission.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ArticulationPresubmission.aspx.designer.cs">
+      <DependentUpon>ArticulationPresubmission.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\AssignOccupationArticulation.aspx.cs">
       <DependentUpon>AssignOccupationArticulation.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4797,6 +4809,18 @@
     </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.designer.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreateArticulationOfficer.aspx.cs">
+      <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreateArticulationOfficer.aspx.designer.cs">
+      <DependentUpon>CreateArticulationOfficer.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreateFacultyUserWithSubject.aspx.cs">
+      <DependentUpon>CreateFacultyUserWithSubject.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CreateFacultyUserWithSubject.aspx.designer.cs">
+      <DependentUpon>CreateFacultyUserWithSubject.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CreateSystemNotification.aspx.cs">
       <DependentUpon>CreateSystemNotification.aspx</DependentUpon>
@@ -5021,6 +5045,20 @@
     </Compile>
     <Compile Include="modules\popups\TESReport.aspx.designer.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\UpdateFacultyUserWithSubject.aspx.cs">
+      <DependentUpon>UpdateFacultyUserWithSubject.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\UpdateFacultyUserWithSubject.aspx.designer.cs">
+      <DependentUpon>UpdateFacultyUserWithSubject.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\UpdateUserWithArticulationOfficer.aspx.cs">
+      <DependentUpon>UpdateUserWithArticulationOfficer.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\UpdateUserWithArticulationOfficer.aspx.designer.cs">
+      <DependentUpon>UpdateUserWithArticulationOfficer.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\UploadVeterans.aspx.cs">
       <DependentUpon>UploadVeterans.aspx</DependentUpon>
@@ -6933,7 +6971,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
