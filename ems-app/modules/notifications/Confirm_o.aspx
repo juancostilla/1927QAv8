@@ -137,9 +137,9 @@
 
             .section-to-print_matrix {
                 position: absolute;
-                left: 120px;
+                right: 0;
                 top: 70px;
-                width: 100%;
+                width: auto;
             }
 
                 .section-to-print_matrix, .section-to-print_matrix * {

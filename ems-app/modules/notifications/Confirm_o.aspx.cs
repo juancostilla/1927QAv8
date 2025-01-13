@@ -255,6 +255,7 @@ namespace ems_app.modules.notifications
 
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
+
                 rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
                 switch (DecryptDB(Request["Action"]))
                 {
@@ -372,47 +373,51 @@ namespace ems_app.modules.notifications
                 }
             }
             else {
-                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
-                {
-                    switch (ActionTaken)
+                if (Action != "View") {
+                    if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
                     {
-                        case "CriteriaPackage":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "MoveForward":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "Denied":
-                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                            SimulateButtonClick("Denied");
-                            break;
-                        default:
-                            break;
+                        switch (ActionTaken)
+                        {
+                            case "CriteriaPackage":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "MoveForward":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "Denied":
+                                //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                SimulateButtonClick("Denied");
+                                break;
+                            default:
+                                break;
+                        }
                     }
+
+                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                    {
+                        switch (ActionTaken)
+                        {
+                            case "CriteriaPackage":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "MoveForward":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "Denied":
+                                //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                SimulateButtonClick("Denied");
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+
                 }
 
-                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
-                {
-                    switch (ActionTaken)
-                    {
-                        case "CriteriaPackage":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "MoveForward":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "Denied":
-                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                            SimulateButtonClick("Denied");
-                            break;
-                        default:
-                            break;
-                    }
-                }
             }
 
 
