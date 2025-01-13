@@ -85,6 +85,14 @@ namespace ems_app.modules.military
                         Context.ApplicationInstance.CompleteRequest();
 
                     }
+
+                    Logger.LogException(null,
+                             "Access detected",
+                             "Student ID:" + hfVeteranID.Value,
+                             4,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
                 }
 
                 // default custom validator for student information to visible; it will be hidden if page is manually being saved
@@ -680,11 +688,29 @@ namespace ems_app.modules.military
                     if (updated)
                     {
                         Update();
+
+                        Logger.LogException(null,
+                        "Student Updated",
+                        "VeteranID= " + hfVeteranID.Value,
+                        6,
+                        _MenuID,
+                        Int32.Parse(Session["UserID"].ToString()),
+                        null);
+
                     }
                     else
                     {
                         Save();
                         SaveNotification("Student updated successfully<br><br>", false, true,false);
+                        
+                        Logger.LogException(null,
+                             "Manually add Student",
+                             "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
+                             6,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
+
                     }
                     hfHasChanges.Value = "0";
                 }
@@ -1354,7 +1380,7 @@ namespace ems_app.modules.military
                                                                 if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
                                                                 {
                                                                     int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-                                                                    //UpdateStudentStatus(1, 1);
+                                                                    UpdateStudentStatus(1, 1);
                                                                     rlvDocuments.DataBind();
                                                                 }
 

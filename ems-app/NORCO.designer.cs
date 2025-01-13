@@ -22,7 +22,7 @@ namespace ems_app
 	using System;
 	
 	
-	[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO")]
+	[global::System.Data.Linq.Mapping.DatabaseAttribute(Name="NORCO_Dev")]
 	public partial class NORCODataContext : System.Data.Linq.DataContext
 	{
 		
@@ -1125,13 +1125,6 @@ namespace ems_app
 			return ((ISingleResult<GetACEDataByCriteriaResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.SendMessage")]
-		public int SendMessage([global::System.Data.Linq.Mapping.ParameterAttribute(Name="Body", DbType="NVarChar(MAX)")] string body, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FromUserID", DbType="Int")] System.Nullable<int> fromUserID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="From", DbType="NVarChar(256)")] string from, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ToUserID", DbType="Int")] System.Nullable<int> toUserID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="NVarChar(256)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Subject", DbType="NVarChar(MAX)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Articulations", DbType="VarChar(200)")] string articulations, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Action", DbType="VarChar(20)")] string action, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CriteriaPackageID", DbType="Int")] System.Nullable<int> criteriaPackageID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CriteriaPackageCourses", DbType="VarChar(MAX)")] string criteriaPackageCourses)
-		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), body, fromUserID, from, toUserID, email, subject, articulations, action, criteriaPackageID, criteriaPackageCourses);
-			return ((int)(result.ReturnValue));
-		}
-		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.CloneOtherCollegeArticulation")]
 		public ISingleResult<CloneOtherCollegeArticulationResult> CloneOtherCollegeArticulation([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ID", DbType="Int")] System.Nullable<int> iD, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="OtherCollegeId", DbType="Int")] System.Nullable<int> otherCollegeId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeId", DbType="Int")] System.Nullable<int> collegeId, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserID", DbType="Int")] System.Nullable<int> userID, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(50)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="VarChar(15)")] string course_number, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CloneToArticulationStage", DbType="Int")] System.Nullable<int> cloneToArticulationStage, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CIDNumber", DbType="VarChar(50)")] string cIDNumber, [global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id)
 		{
@@ -1188,6 +1181,13 @@ namespace ems_app
 			return ((int)(result.ReturnValue));
 		}
 		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
+		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeAffiliationId", DbType="Int")] System.Nullable<int> collegeAffiliationId)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
+			return ((int)(result.ReturnValue));
+		}
+		
 		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetArticulationByID")]
 		public ISingleResult<GetArticulationByIDResult> GetArticulationByID([global::System.Data.Linq.Mapping.ParameterAttribute(Name="ArticulationID", DbType="Int")] System.Nullable<int> articulationID)
 		{
@@ -1195,10 +1195,11 @@ namespace ems_app
 			return ((ISingleResult<GetArticulationByIDResult>)(result.ReturnValue));
 		}
 		
-		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.AddUserRequest")]
-		public int AddUserRequest([global::System.Data.Linq.Mapping.ParameterAttribute(Name="UserName", DbType="VarChar(50)")] string userName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Password", DbType="VarChar(200)")] string password, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FirstName", DbType="VarChar(50)")] string firstName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="LastName", DbType="VarChar(50)")] string lastName, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="VarChar(150)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeID", DbType="Int")] System.Nullable<int> collegeID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsInstructor", DbType="Bit")] System.Nullable<bool> isInstructor, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="RequestedCourses", DbType="VarChar(MAX)")] string requestedCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ApplicationID", DbType="Int")] System.Nullable<int> applicationID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CollegeAffiliationId", DbType="Int")] System.Nullable<int> collegeAffiliationId)
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.SendMessage")]
+		public int SendMessage([global::System.Data.Linq.Mapping.ParameterAttribute(Name="Body", DbType="NVarChar(MAX)")] string body, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FromUserID", DbType="Int")] System.Nullable<int> fromUserID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="From", DbType="NVarChar(256)")] string from, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ToUserID", DbType="Int")] System.Nullable<int> toUserID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Email", DbType="NVarChar(256)")] string email, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Subject", DbType="NVarChar(MAX)")] string subject, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Articulations", DbType="VarChar(200)")] string articulations, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Action", DbType="VarChar(20)")] string action, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CriteriaPackageID", DbType="Int")] System.Nullable<int> criteriaPackageID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="CriteriaPackageCourses", DbType="VarChar(MAX)")] string criteriaPackageCourses, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ProposedCR", DbType="VarChar(500)")] string proposedCR, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="FromRoleID", DbType="Int")] System.Nullable<int> fromRoleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ToRoleID", DbType="Int")] System.Nullable<int> toRoleID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="IsCC", DbType="Bit")] System.Nullable<bool> isCC, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="ID", DbType="Int")] ref System.Nullable<int> iD)
 		{
-			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), userName, password, firstName, lastName, email, collegeID, isInstructor, requestedCourses, applicationID, collegeAffiliationId);
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), body, fromUserID, from, toUserID, email, subject, articulations, action, criteriaPackageID, criteriaPackageCourses, proposedCR, fromRoleID, toRoleID, isCC, iD);
+			iD = ((System.Nullable<int>)(result.GetParameterValue(14)));
 			return ((int)(result.ReturnValue));
 		}
 	}

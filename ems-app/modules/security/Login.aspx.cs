@@ -92,7 +92,7 @@ namespace ems_app.modules.users
                 {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
-                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -114,9 +114,8 @@ namespace ems_app.modules.users
                 }
                 else
                 {
-                    // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
-                    var _subject = "MAP Account Recovery Information";
+                    var _subject = "Recover your password";
                     var _body = Controllers.User.GetUser(rtbUsername.Text);
                     var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _to = rtbUsername.Text;

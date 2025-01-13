@@ -1,4 +1,5 @@
-﻿using ems_app.Utility;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Utility;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -19,6 +20,7 @@ namespace ems_app.modules.security
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
         public static string userPasswordDots;
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -64,6 +66,14 @@ namespace ems_app.modules.security
 
                 // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
                 rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
             }
         }
 
@@ -250,30 +260,23 @@ namespace ems_app.modules.security
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
+
         private string GetEmailBody_Password()
         {
-            var firstName = rtFirstName.Text.Trim();
-            var lastName = rtLastName.Text.Trim(); 
+            var _body = "";
             var userName = rtUserName.Text.Trim();
+            var decryptedPwd = userPasswordValue;
+            var siteName = HttpContext.Current.Request.Url.Host;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            var siteName = HttpContext.Current.Request.Url.Host;
-
-            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
-            var _body = "";
-            _body += $"<p>Dear {firstName + " " + lastName},</p>";
-            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
-            _body += $"<p>College: {college}</p>";
-            _body += $"<p>Role: {roleName}</p>";
-            _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/modules/security/Login.aspx'>MAP Platform link</a></p>";
-            _body += "<p>If you need any assistance, our support team is here to help:</p>";
-            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
-            
+            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
+            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
             return _body;
         }
+
         protected void rbSave_Click(object sender, EventArgs e)
         {
+
             try
             {
                 if (Session["CollegeID"] == null)
@@ -288,6 +291,10 @@ namespace ems_app.modules.security
                 }
                 else
                 {
+                    if ((bool)Session["SuperUser"] == true)
+                    {
+                        userPasswordValue = rtPassword.Text.Trim() != "" ? rtPassword.Text.Trim() : userPasswordValue;
+                    }
                     var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
 
                     if (insertUser > 0)

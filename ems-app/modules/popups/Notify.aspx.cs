@@ -432,7 +432,7 @@ namespace ems_app.modules.popups
                                 {
                                     rlStage.Text = "Initiator";
                                 }
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -447,7 +447,7 @@ namespace ems_app.modules.popups
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
 
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -844,7 +844,15 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        stage_notify = nextStageID;
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        {
+                            stage_notify = firstStage ?? 0;
+                        }
+                        else
+                        {
+                            stage_notify = nextStageID;
+                        }
+
                         if (Request["CreatePackage"] == null)
                         {
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
@@ -859,7 +867,8 @@ namespace ems_app.modules.popups
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
+                            string notes = string.IsNullOrWhiteSpace(rtbNotes.Text) ? "None" : rtbNotes.Text;
+                            Controllers.Articulation.UpdateArticulationNotes(id, notes, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false);
@@ -1210,6 +1219,27 @@ namespace ems_app.modules.popups
             }
         }
 
+        public static int GetTotalColleges(int collegeID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                //string sqlUserInStage = $"select DistrictID, COUNT(DistrictID) as 'TotalColleges' from tblDistrictCollege where DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by DistrictID";
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         private void SetTookAction(int selectedRoleID, int? message_id, string articulationList)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))

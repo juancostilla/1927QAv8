@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -10,6 +11,7 @@ namespace ems_app.modules.popups
 {
     public partial class AdoptArticulatons : System.Web.UI.Page
     {
+        static int _MenuID = 65;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -50,7 +52,13 @@ namespace ems_app.modules.popups
                     }
                     AdoptCreditRecommendationViewer.OnlyImplemented = true;
                 }
-                
+                Logger.LogException(null,
+                                "Access detected",
+                                "",
+                                4,
+                                _MenuID,
+                                Int32.Parse(Session["UserID"].ToString()),
+                                null);
             }
         }
     }

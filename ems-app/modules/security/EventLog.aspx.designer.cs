@@ -24,6 +24,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.SqlDataSource sqlLogs;
 
         /// <summary>
+        /// Control SqlMetrics.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource SqlMetrics;
+
+        /// <summary>
         /// Control RadWindowManager11.
         /// </summary>
         /// <remarks>
@@ -96,6 +105,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.HtmlControls.HtmlInputHidden hvShowDisabled;
 
         /// <summary>
+        /// Control RadTabStrip1.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTabStrip RadTabStrip1;
+
+        /// <summary>
         /// Control RadMultiPage2.
         /// </summary>
         /// <remarks>
@@ -105,13 +123,13 @@ namespace ems_app.modules.security
         protected global::Telerik.Web.UI.RadMultiPage RadMultiPage2;
 
         /// <summary>
-        /// Control RadPageView2.
+        /// Control rpvTab1.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadPageView RadPageView2;
+        protected global::Telerik.Web.UI.RadPageView rpvTab1;
 
         /// <summary>
         /// Control rgLogs.
@@ -121,6 +139,24 @@ namespace ems_app.modules.security
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgLogs;
+
+        /// <summary>
+        /// Control rpvTab2.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPageView rpvTab2;
+
+        /// <summary>
+        /// Control rgMetrics.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgMetrics;
 
         /// <summary>
         /// Control RadAjaxLoadingPanel1.
