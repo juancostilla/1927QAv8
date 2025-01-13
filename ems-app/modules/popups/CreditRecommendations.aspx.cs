@@ -80,7 +80,8 @@ namespace ems_app.modules.popups
                     rcbCourses.DataBind();
                     //pnlDisclaimer.Visible = true;
                 }
-                else {
+                else
+                {
                     sqlCourses.SelectParameters["CourseType"].DefaultValue = "1";
                 }
                 if (Session["RoleName"].ToString() == "Ambassador")
@@ -433,11 +434,22 @@ namespace ems_app.modules.popups
                             }
                         }
                     }
-
+                }
+                else
+                {
+                    if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
+                    {
+                        GridDataItem item = e.Item as GridDataItem;
+                        item.Selected = true;
+                        tbSelectedItems.Text = "1";
+                        HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
+                        hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                        hp.Text = item["Title"].Text;
+                    }
                 }
             }
-
         }
+
         public void EditCreditRecommendationPopup(string outline_id, string criteria, int width, int height)
         {
             string url = String.Format("/modules/popups/CriteriaPackage.aspx?outline_id={0}&criteria={1}", outline_id, criteria);
