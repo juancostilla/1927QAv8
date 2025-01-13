@@ -516,9 +516,16 @@ namespace ems_app.modules.military
                                                         JstNoticeCount += 1;
                                                         veteransWithNotices.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ALERT: " + pdfreader.NoticeMessage[vetIndex]);
                                                     }
+                                                    string fileUploaded = "";
+                                                    string collegeIDfromJST = "";
+                                                    fileUploaded = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
 
                                                     if (jstLooksGood)   // save JST
                                                     {
+
+                                                       string TranscriptCollegeName= veteran.TranscriptCollegeName;
+                                                       collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+
                                                         using (Stream stream = uploadedFile.InputStream)
                                                         {
                                                             byte[] fileByes;
@@ -555,7 +562,7 @@ namespace ems_app.modules.military
                                                             {
                                                                 fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
                                                             }
-
+                                                            
                                                             outStream.Position = 0;
                                                             outStream.Read(fileByes, 0, fileByes.Length);
                                                             // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
@@ -843,7 +850,7 @@ namespace ems_app.modules.military
             }
         }
 
-
+    
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
         {
             var credit_recommendation = "";
