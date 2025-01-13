@@ -137,11 +137,11 @@
                             </div>
                             <div class="col-4 d-flex justify-content-end align-items-center">
                                 <div style="margin-right: 10px;">
-                                    <telerik:RadLabel ID="rlShowDisabled" Text="Show Disabled Accounts " runat="server"></telerik:RadLabel>
+                                    <telerik:RadLabel ID="rlShowDisabled" Text="Hide Inactive Users " runat="server"></telerik:RadLabel>
                                     <telerik:RadSwitch ID="rsShowDisbled" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDisbled_CheckedChanged">
                                         <ToggleStates>
-                                            <ToggleStateOn Text="Yes" Value="true" />
-                                            <ToggleStateOff Text="No" Value="false" />
+                                            <ToggleStateOn Text="On" Value="true" />
+                                            <ToggleStateOff Text="Off" Value="false" />
                                         </ToggleStates>
                                     </telerik:RadSwitch>
                                 </div>
@@ -164,6 +164,9 @@
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
                             <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
+                                <SortExpressions>
+                                    <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
+                                </SortExpressions>
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
