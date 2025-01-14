@@ -83,8 +83,8 @@
                             </div>
                             <div runat="server" id="facultyUserWithSubjectRadGrids" style="display:flex;flex-direction:column;gap:1rem;"></div>
                             <div style="display:flex;flex-direction:column;gap:1rem;">
-                                <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add New Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                                <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Update Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add New Faculty User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Update Existing User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
                             </div>
                         </div>
                         <div style="text-align: right;">
@@ -120,8 +120,8 @@
                                 </MasterTableView>
                             </telerik:RadGrid>
                             <div style="display:flex;flex-direction:column;gap:1rem;">
-                                <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add New Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                                <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Update Existing User" BackColor="#000000" ForeColor="#F9F9F9" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add New Articulation Officer" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Update Existing User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
                             </div>
                         </div>
                         <div style="text-align: right;">
