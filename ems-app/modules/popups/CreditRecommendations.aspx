@@ -160,7 +160,7 @@
                 <div class="row">
                     <div class="col-sm-3">
                         <div id="pnlSelectCourse" runat="server">
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
@@ -246,13 +246,13 @@
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
                                     ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
+                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" ClientDataKeyNames="CriteriaID" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
                                         <ParentTableRelation>
                                             <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
                                         </ParentTableRelation>
@@ -440,6 +440,36 @@
             var grid = sender;
             let selected = grid.get_selectedItems();
             document.getElementById('<%=tbSelectedItems.ClientID %>').value = selected.length;
+        }
+
+        function ClientLoad(sender, args) {
+            restoreSelectedItems()
+        }
+
+        function SelectedIndexChanged(sender, args) {
+            var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
+            selectedItems = [];
+
+            for (var i = 0; i < selected.length; i++) {
+                var item = selected[i];
+                var dataKeyValue = item.getDataKeyValue("CriteriaID");
+                selectedItems.push(dataKeyValue);
+            }
+            localStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+        }
+
+        function restoreSelectedItems() {
+            var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
+            selectedItems = JSON.parse(localStorage.getItem('selectedItems'));
+            for (var i = 0; i < dataItems.length; i++) {
+                var item = dataItems[i];
+                if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
+                    item.set_selected(1);
+                }
+                else {
+                    item.set_selected(0);
+                }
+            }
         }
         
         function CloseModal() {

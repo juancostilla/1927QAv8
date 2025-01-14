@@ -86,9 +86,6 @@ namespace ems_app.modules.popups
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
-
-                // Hide grid on page load. Let user select course first
-                rgCreditRecommendations.Visible = false;
             }
 
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
@@ -382,8 +379,11 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
-                    item.Selected = true;
-                    tbSelectedItems.Text = "1";
+                    if (!IsPostBack)
+                    {
+                        item.Selected = true;
+                        tbSelectedItems.Text = "1";
+                    }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
@@ -481,18 +481,8 @@ namespace ems_app.modules.popups
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
-            if (!String.IsNullOrWhiteSpace(rcbCourses.SelectedValue))
-            {
-                int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-                rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
-                // Reveal the page if the user selected a valid course.
-                rgCreditRecommendations.Visible = true;
-            }
-            else
-            {
-                // Hide the page if the user selected an invalid course.
-                rgCreditRecommendations.Visible = false;
-            }
+            int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
