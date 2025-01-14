@@ -134,7 +134,7 @@
                     <div style="display:flex;flex-direction:column;gap:1rem;">
                         <div id="alertSection" style="display:flex;flex-direction:column;gap:1rem;min-height:325px;">
                             <div id="finalizeUsersAlert" runat="server" class="attention-box">
-                                <telerik:RadLabel ID="rlFinalizeUsersAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                                <telerik:RadLabel ID="rlFinalizeUsersAlertHeader" runat="server" Text="Note" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
                                 <br />
                                 <telerik:RadLabel ID="rlFinalizeUsersAlertText" runat="server" Text="By selecting 'submit', your selection of faculty and articulation officers will have access to take action on this articulation." ForeColor="#B18430"></telerik:RadLabel>
                             </div>
