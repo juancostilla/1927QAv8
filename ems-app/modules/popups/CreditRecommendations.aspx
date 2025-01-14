@@ -443,12 +443,19 @@
         }
 
         function ClientLoad(sender, args) {
-            restoreSelectedItems()
+            let selectedItems = localStorage.getItem('selectedItems');
+
+            if (selectedItems == null || selectedItems == 'null') {
+                localStorage.setItem('selectedItems', 'null');
+            }
+            else {
+                restoreSelectedItems()
+            }
         }
 
         function SelectedIndexChanged(sender, args) {
             var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
-            selectedItems = [];
+            var selectedItems = [];
 
             for (var i = 0; i < selected.length; i++) {
                 var item = selected[i];
@@ -460,20 +467,24 @@
 
         function restoreSelectedItems() {
             var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
-            selectedItems = JSON.parse(localStorage.getItem('selectedItems'));
-            for (var i = 0; i < dataItems.length; i++) {
-                var item = dataItems[i];
-                if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
-                    item.set_selected(1);
-                }
-                else {
-                    item.set_selected(0);
+            var localStorageSelectedItems = localStorage.getItem('selectedItems');
+            if (localStorageSelectedItems !== null && localStorageSelectedItems !== 'null') {
+                var selectedItems = JSON.parse(localStorageSelectedItems);
+                for (var i = 0; i < dataItems.length; i++) {
+                    var item = dataItems[i];
+                    if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
+                        item.set_selected(1);
+                    }
+                    else {
+                        item.set_selected(0);
+                    }
                 }
             }
         }
         
         function CloseModal() {
             // GetRadWindow().close();
+            localStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
             }, 0);
