@@ -22,7 +22,7 @@
             background-color: #FFFFFF !important; /* White background for content */
         }
         .custom-radwindow-warning .rwTitleBar {
-            background-color: #DE3131 !important;
+            background-color: #DC3545 !important;
         }
         .custom-radwindow-warning .rwTitleBar .rwTitle {
             color: #FFFFFF !important;
@@ -60,8 +60,8 @@
             <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
                 <ContentTemplate>
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
-                        <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="#DE3131"></telerik:RadLabel>
-                        <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#000000" ForeColor="#F9F9F9" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
+                        <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="#DC3545"></telerik:RadLabel>
+                        <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
