@@ -272,44 +272,50 @@ namespace ems_app.modules.settings
                     
                     if (lblViewDetail != null)
                     {
-                        lblViewDetail.Text = "<a href='" + GetViewDetailURLAsync(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
 
-        private async Task<string> GetViewDetailURLAsync(int messageID)
+        private string getViewDetailURL(int messageID)
         {
             string viewDetailUrl = string.Empty;
-            string valDomain = GlobalUtil.GetDatabaseSetting("SiteName");
-            string extractedUrl = string.Empty;
-            // Using block ensures proper resource disposal
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                await connection.OpenAsync();
-                using (SqlCommand command = new SqlCommand("Resend_Notification_Email", connection))
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
                     command.CommandType = CommandType.StoredProcedure;
-                    command.CommandTimeout = 720; // Timeout in seconds
-                                                  // Add parameters
-                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"]?.ToString() ?? string.Empty);
-                    command.Parameters.AddWithValue("Domain", valDomain);
+                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
+                    command.Parameters.AddWithValue("Domain", val_domain);
                     command.Parameters.AddWithValue("MessageIDToFind", messageID);
-                    // Execute reader asynchronously
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
                     {
-                        if (await reader.ReadAsync())
+                        while (reader.Read())
                         {
-                            viewDetailUrl = reader["txtHtml_bodyTable"]?.ToString() ?? string.Empty;
+                            viewDetailUrl = (string)reader["txtHtml_bodyTable"];
                         }
                     }
                 }
+                finally
+                {
+                    connection.Close();
+                }
             }
-            //string extractedUrl = "";
+
+            string extractedUrl = "";
             String extractedLink = "";
             string strViewDetalias = viewDetailUrl;
             string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
             Match match = Regex.Match(strViewDetalias, pattern);
+
             if (match.Success)
             {
                 extractedLink = match.Value;
