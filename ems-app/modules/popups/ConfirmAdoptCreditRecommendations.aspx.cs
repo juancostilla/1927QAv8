@@ -322,5 +322,51 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void rcbCourses_OnSelectedIndexChanged(object sender, EventArgs e)
+        {
+            // go through each selected course to get distinct subject id values
+            List<int> selectedSubjectIds = new List<int>();
+            foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
+            {
+                GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
+                RadComboBox combobox = (RadComboBox)nestedItem.FindControl("rcbCourses");
+                if (combobox != null && combobox.SelectedItem != null)
+                {
+                    int outlineID = Convert.ToInt32(combobox.SelectedItem.Value);
+                    int subjectID = GetSubjectIdFromOutlineId(outlineID);
+                    if (subjectID != -1 && !selectedSubjectIds.Contains(subjectID))
+                    {
+                        selectedSubjectIds.Add(subjectID);
+                    }
+                }
+            }
+            string subjectIds = string.Join("-", selectedSubjectIds);
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}";
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
+        }
+
     }
  }
