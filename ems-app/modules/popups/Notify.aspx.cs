@@ -972,11 +972,11 @@ namespace ems_app.modules.popups
                             {
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, "Adopt");
                                 }
                                 else
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true, "Adopt");
                                 }
                             }
                             else
@@ -996,7 +996,7 @@ namespace ems_app.modules.popups
                                     }
                                 }
                                 //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true, "Adopt");
                             }
                         }
 
@@ -1101,11 +1101,11 @@ namespace ems_app.modules.popups
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, null);
                         }
                         else
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true, null);
                         }
                     }
                     else
@@ -1124,7 +1124,7 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
-                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, null);
                     }
                 }
 
