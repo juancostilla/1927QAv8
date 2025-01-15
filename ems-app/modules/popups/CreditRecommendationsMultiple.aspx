@@ -386,8 +386,7 @@
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script>
-
-
+        sessionStorage.removeItem('selectedItems');
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
@@ -405,10 +404,10 @@
         }
 
         function ClientLoad(sender, args) {
-            let selectedItems = localStorage.getItem('selectedItems');
+            let selectedItems = sessionStorage.getItem('selectedItems');
 
             if (selectedItems == null || selectedItems == 'null') {
-                localStorage.setItem('selectedItems', 'null');
+                sessionStorage.setItem('selectedItems', 'null');
             }
             else {
                 restoreSelectedItems()
@@ -424,14 +423,14 @@
                 var dataKeyValue = item.getDataKeyValue("CriteriaID");
                 selectedItems.push(dataKeyValue);
             }
-            localStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+            sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
         }
 
         function restoreSelectedItems() {
             var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
-            var localStorageSelectedItems = localStorage.getItem('selectedItems');
-            if (localStorageSelectedItems !== null && localStorageSelectedItems !== 'null') {
-                var selectedItems = JSON.parse(localStorageSelectedItems);
+            var sessionStorageSelectedItems = sessionStorage.getItem('selectedItems');
+            if (sessionStorageSelectedItems !== null && sessionStorageSelectedItems !== 'null') {
+                var selectedItems = JSON.parse(sessionStorageSelectedItems);
                 for (var i = 0; i < dataItems.length; i++) {
                     var item = dataItems[i];
                     if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
@@ -446,7 +445,7 @@
 
         function CloseModal() {
             // GetRadWindow().close();
-            localStorage.removeItem('selectedItems');
+            sessionStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
                 top.location.href = top.location.href;
