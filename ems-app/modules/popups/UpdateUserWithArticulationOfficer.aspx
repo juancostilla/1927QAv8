@@ -49,7 +49,7 @@
             <telerik:RadLabel ID="rlAutoAssignArticulationOfficer" runat="server" Text="Articulation Officer" ForeColor="#B18430"></telerik:RadLabel>
         </div>
         <telerik:RadComboBox ID="rcbUsersWithoutArticulationOfficer" runat="server" DataSourceID="sdsGetUsersWithoutArticulationOfficer" DataTextField="FullNameWithUserName" DataValueField="UserID" OnSelectedIndexChanged="rcbUsersWithoutArticulationOfficer_OnSelectedIndexChanged" AppendDataBoundItems="true" Width="100%" AutoPostBack="true" Filter="Contains" MarkFirstMatch="true" EmptyMessage="Select an existing user" MaxHeight="125px"></telerik:RadComboBox>
-        <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAssignExistingUserArticulationOfficer_Click" Enabled="false" Width="100%"></telerik:RadButton>
+        <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Assign Existing User With AO" BackColor="#1E3964" ForeColor="#F9F9F9" OnClick="rbAssignExistingUserArticulationOfficer_Click" Enabled="false" Width="100%"></telerik:RadButton>
     </div>
     </form>
 </body>
