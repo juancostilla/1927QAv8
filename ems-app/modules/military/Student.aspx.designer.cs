@@ -1023,14 +1023,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnConfirmDuplicate;
 
         /// <summary>
-        /// rnStudent control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadNotification rnStudent;
-        /// <summary>
         /// modalConfirmArticulate control.
         /// </summary>
         /// <remarks>
@@ -1056,6 +1048,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnCancelConfirmArticulate;
+
+        /// <summary>
+        /// rnStudent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadNotification rnStudent;
 
         /// <summary>
         /// rnNotifications control.
