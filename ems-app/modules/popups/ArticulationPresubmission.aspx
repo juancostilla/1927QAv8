@@ -13,7 +13,7 @@
             background-color: #FCF9C2;
         }
         .custom-radwindow .rwTitleBar {
-            background-color: #203864 !important; /* Custom blue color */
+            background-color: #1E3964 !important; /* Custom blue color */
         }
         .custom-radwindow .rwTitleBar .rwTitle {
             color: #FFFFFF !important; /* White text color */
@@ -22,7 +22,7 @@
             background-color: #FFFFFF !important; /* White background for content */
         }
         .custom-radwindow-warning .rwTitleBar {
-            background-color: #DC3545 !important;
+            background-color: #961A1D !important;
         }
         .custom-radwindow-warning .rwTitleBar .rwTitle {
             color: #FFFFFF !important;
@@ -60,8 +60,8 @@
             <telerik:RadWindow ID="rwBypassAssignmentWarning" runat="server" Modal="true" Width="450px" Height="350px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Warning" CssClass="custom-radwindow-warning">
                 <ContentTemplate>
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
-                        <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="#DC3545"></telerik:RadLabel>
-                        <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
+                        <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="Black"></telerik:RadLabel>
+                        <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
@@ -83,12 +83,12 @@
                             </div>
                             <div runat="server" id="facultyUserWithSubjectRadGrids" style="display:flex;flex-direction:column;gap:1rem;"></div>
                             <div style="display:flex;flex-direction:column;gap:1rem;">
-                                <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add New Faculty User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                                <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Update Existing User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add New Faculty User" BackColor="#1E3964" ForeColor="#F9F9F1" OnClientClicked="openCreateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUser" runat="server" Text="Update Existing User" BackColor="#1E3964" ForeColor="#F9F9F1" OnClientClicked="openUpdateFacultyUserWithSubjectRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbNextFromFacultyUser" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
@@ -120,13 +120,13 @@
                                 </MasterTableView>
                             </telerik:RadGrid>
                             <div style="display:flex;flex-direction:column;gap:1rem;">
-                                <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add New Articulation Officer" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
-                                <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Update Existing User" BackColor="#203864" ForeColor="#F9F9F1" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add New Articulation Officer" BackColor="#1E3964" ForeColor="#F9F9F1" OnClientClicked="openCreateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
+                                <telerik:RadButton ID="rbAssignExistingUserArticulationOfficer" runat="server" Text="Update Existing User" BackColor="#1E3964" ForeColor="#F9F9F1" OnClientClicked="openUpdateUserWithArticulationOfficerRadWindow" AutoPostBack="false" style="border-radius: 6px;"></telerik:RadButton>
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbNextFromArticulationOfficer" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbPreviousFromArticulationOfficer" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbNextFromArticulationOfficer" runat="server" Text="Next" OnClientClicked="nextActiveStep" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
@@ -145,8 +145,8 @@
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <telerik:RadButton ID="rbPreviousFromFinalize" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#203864" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#203864" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbPreviousFromFinalize" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
