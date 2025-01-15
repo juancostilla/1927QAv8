@@ -379,7 +379,6 @@ namespace ems_app.modules.notifications
                         switch (ActionTaken)
                         {
                             case "CriteriaPackage":
-                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 if (Action == "Approve")
                                 {
                                     SimulateButtonClick("MoveForward");
@@ -389,11 +388,12 @@ namespace ems_app.modules.notifications
                                 //}
                                 break;
                             case "MoveForward":
-                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                                SimulateButtonClick("MoveForward");
+                                if (Action == "Approve")
+                                {
+                                    SimulateButtonClick("MoveForward");
+                                }
                                 break;
                             case "Denied":
-                                //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
                                 SimulateButtonClick("Denied");
                                 break;
                             default:
@@ -442,6 +442,16 @@ namespace ems_app.modules.notifications
                                 case "CriteriaPackage":
                                     SimulateButtonClick("Denied");
                                     break;
+                                case "MoveForward":
+                                    if (Action == "Deny")
+                                    {
+                                        SimulateButtonClick("Denied");
+                                    }
+                                    break;
+                            }
+                            if (Action == "Deny")
+                            {
+                                rbAction.Visible = false;
                             }
                         }
                     }
