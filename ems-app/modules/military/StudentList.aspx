@@ -87,6 +87,9 @@
         .rddlItem {
             text-align: center;
         }
+        .hideStarIcon {
+            visibility: hidden;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -290,7 +293,7 @@
                                                     <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                                     <ItemTemplate>
                                                         <div style="display:flex;align-items:center;">
-                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" Visible='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) %>'>
+                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
                                                                 <i class="fa-solid fa-star"></i>
                                                             </telerik:RadLabel>
                                                             <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
