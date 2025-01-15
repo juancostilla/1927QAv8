@@ -14,13 +14,7 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using System.Windows.Controls.Primitives;
 using System.Diagnostics;
-using System.Xml;
-using System.Text;
-using System.Security.Cryptography;
-using ems_app.modules.messages;
 
 namespace ems_app.modules.military
 {
@@ -2336,75 +2330,64 @@ namespace ems_app.modules.military
                             break;
                         case "2": // Articulate as course
                             if (IsRepeat)
-
                             {
                                 modalRepeat();
                             }
                             else
                             {
                                 Session["outline_id"] = null;
-                            if (CheckCreditRecommendationExists(item["CreditRecommendationNormalized"].Text) != 0)
-                            {
-                                Session["itemArticulate"] = item;
-                                string CreditType = item["CourseType"].Text.Trim();
-
-                                if (CreditType.Contains("Course credit"))
+                                if (CheckCreditRecommendationExists(item["CreditRecommendationNormalized"].Text) != 0)
                                 {
-                                    decimal potencialCreditsInt;
-                                    decimal courseUnitsInt;
-                                    string potencialCredits = item["CriteriaList"].Text;
-                                    string courseUnits = item["Course"].Text;
+                                    Session["itemArticulate"] = item;
+                                    string CreditType = item["CourseType"].Text.Trim();
 
-                                    potencialCredits = potencialCredits.Substring(0, potencialCredits.ToLower().IndexOf("hour") - 1);
-                                    Decimal.TryParse(potencialCredits, out potencialCreditsInt);
-
-                                    courseUnits = courseUnits.Substring(courseUnits.IndexOf("(") + 1, courseUnits.IndexOf(")") - courseUnits.IndexOf("(") - 1);
-                                    Decimal.TryParse(courseUnits, out courseUnitsInt);
-
-                                    decimal remaningCredits = potencialCreditsInt - courseUnitsInt;
-
-                                    if (remaningCredits > 0)
+                                    if (CreditType.Contains("Course credit"))
                                     {
-                                        showArticulationPopup(item);
+                                        decimal potencialCreditsInt;
+                                        decimal courseUnitsInt;
+                                        string potencialCredits = item["CriteriaList"].Text;
+                                        string courseUnits = item["Course"].Text;
+
+                                        potencialCredits = potencialCredits.Substring(0, potencialCredits.ToLower().IndexOf("hour") - 1);
+                                        Decimal.TryParse(potencialCredits, out potencialCreditsInt);
+
+                                        courseUnits = courseUnits.Substring(courseUnits.IndexOf("(") + 1, courseUnits.IndexOf(")") - courseUnits.IndexOf("(") - 1);
+                                        Decimal.TryParse(courseUnits, out courseUnitsInt);
+
+                                        decimal remaningCredits = potencialCreditsInt - courseUnitsInt;
+
+                                        if (remaningCredits > 0)
+                                        {
+                                            showArticulationPopup(item);
+                                        }
+                                        else
+                                        {
+                                            var scriptArticulate = "function f(){$find(\"" + modalConfirmArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                                        }
                                     }
                                     else
                                     {
-                                        var scriptArticulate = "function f(){$find(\"" + modalConfirmArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                                        showArticulationPopup(item);
                                     }
+                                    RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
+
+                                    Session["SelectedCourse"] = "";
+                                    Session["SelectedCourseText"] = "";
+                                    if (rtbCreditRec.Visible)
+                                    {
+                                        Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
+                                    }
+                                    Session["SelectedCriteria"] = item["Criteria"].Text;
+                                    Session["SelectedCriteriaText"] = item["Criteria"].Text;
+                                    Session["SelectedAceID"] = item["AceID"].Text;
+                                    Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
+                                    modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
+                                    script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                                 }
                                 else
                                 {
-                                    showArticulationPopup(item);
-                                }
-                                RadTextBox rtbCreditRec = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
-
-                                Session["SelectedCourse"] = "";
-                                Session["SelectedCourseText"] = "";
-                                if (rtbCreditRec.Visible)
-                                {
-                                    Session["SelectedCriteria"] = rtbCreditRec.Text.Replace(",", "|");
-                                }
-                                Session["SelectedCriteria"] = item["Criteria"].Text;
-                                Session["SelectedCriteriaText"] = item["Criteria"].Text;
-                                Session["SelectedAceID"] = item["AceID"].Text;
-                                Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&CombinedCourse=1";
-                                script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-
-
-
-
-
-                                }
-                                else
-                                {
-
-
-
-
-
                                     rnElegibleCredits.Text = "Course Articulation is not available for credit recommendations not identified within the ACE Military Guide.";
                                     rnElegibleCredits.Show();
                                 }
@@ -2419,16 +2402,11 @@ namespace ems_app.modules.military
                             }
                             else
                             {
-
                                 RadTextBox rtbCreditRec2 = (RadTextBox)item.FindControl("rtbCreditRecommendation") as RadTextBox;
                                 criteria = rtbCreditRec2.Text.Replace(",", "|");
                                 var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
                                 Session["criteria"] = criteria;
                                 Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
-
-
-
-
 
                                 Session["AceExhibitID"] = item["AceExhibitID"].Text;
                                 Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;
@@ -2514,17 +2492,7 @@ namespace ems_app.modules.military
                             ViewState["CourseType"] = item["CourseType"].Text;
                             if (item["CourseType"].Text == "Elective credit")
                             {
-
-
-
                                 ShowNotes(true, hfJSTOrder.Value);
-
-
-
-
-
-
-
                             }
                             else
                             {
