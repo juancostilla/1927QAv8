@@ -255,6 +255,7 @@ namespace ems_app.modules.notifications
 
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
+
                 rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
                 switch (DecryptDB(Request["Action"]))
                 {
@@ -372,50 +373,86 @@ namespace ems_app.modules.notifications
                 }
             }
             else {
-                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
-                {
-                    switch (ActionTaken)
+                if (Action != "View") {
+                    if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
                     {
-                        case "CriteriaPackage":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "MoveForward":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "Denied":
-                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                            SimulateButtonClick("Denied");
-                            break;
-                        default:
-                            break;
+                        switch (ActionTaken)
+                        {
+                            case "CriteriaPackage":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                if (Action == "Approve")
+                                {
+                                    SimulateButtonClick("MoveForward");
+                                }
+                                //if (Action == "Deny") {
+                                //    SimulateButtonClick("Denied");
+                                //}
+                                break;
+                            case "MoveForward":
+                                //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "Denied":
+                                //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                SimulateButtonClick("Denied");
+                                break;
+                            default:
+                                break;
+                        }
+                        if (Action == "Approve")
+                        {
+                            rbDeny.Visible = false;
+                        }
+
                     }
+
+                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                    {
+                        if (Action != "Deny" && !IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)) )
+                        {
+                            switch (ActionTaken)
+                            {
+                                case "CriteriaPackage":
+                                    //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                    SimulateButtonClick("MoveForward");
+                                    break;
+                                case "MoveForward":
+                                    //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
+                                    SimulateButtonClick("MoveForward");
+                                    break;
+                                case "Denied":
+                                    //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                    SimulateButtonClick("Denied");
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                        else {
+                            rbAction.Visible = false;
+                            rbDeny.Visible = false;
+                        }
+
+                    }
+                    else {
+                        if (Action == "Deny" && !IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                        {
+                            switch (ActionTaken)
+                            {
+                                case "CriteriaPackage":
+                                    SimulateButtonClick("Denied");
+                                    break;
+                            }
+                        }
+                    }
+
                 }
 
-                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
-                {
-                    switch (ActionTaken)
-                    {
-                        case "CriteriaPackage":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "MoveForward":
-                            //NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
-                            SimulateButtonClick("MoveForward");
-                            break;
-                        case "Denied":
-                            //NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
-                            SimulateButtonClick("Denied");
-                            break;
-                        default:
-                            break;
-                    }
-                }
             }
+        }
+        private bool ItHasAlreadyBeenDenied(int messageID) {
 
-
+            return true;
         }
 
         private void SimulateButtonClick(string commandName)
@@ -587,7 +624,7 @@ namespace ems_app.modules.notifications
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
-                        DisplayMessage(false, "Select an Articulation.");
+                        //DisplayMessage(false, "Select an Articulation.");
                     }
                     else
                     {
@@ -600,7 +637,7 @@ namespace ems_app.modules.notifications
                                 {
                                     try
                                     {
-                                        norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["articulation_type"].Text), Convert.ToInt32(hfUserID.Value));
+                                        norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(hfUserID.Value));
                                     }
                                     catch (Exception ex)
                                     {
@@ -618,9 +655,9 @@ namespace ems_app.modules.notifications
                             case "Return":
                                 NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
-                            //case "Denied":
-                            //    NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);
-                            //    break;
+                            case "Denied":
+                                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                break;
                             case "Archive":
                                 NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
