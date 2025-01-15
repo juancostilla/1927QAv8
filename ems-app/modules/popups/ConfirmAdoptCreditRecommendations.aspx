@@ -72,7 +72,7 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server">
+            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow">
                 <Windows>
                     <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
                         <ContentTemplate>
@@ -84,7 +84,6 @@
                             <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                         </ContentTemplate>
                     </telerik:RadWindow>
-                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
@@ -184,7 +183,7 @@
                                 <asp:Label ID="lblSelectedCriteria" Font-Bold="true" Font-Italic="true" Text='<%# Eval("SelectedCriteria") %>' Visible="false" runat="server"></asp:Label>
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" OnPreRender="rcbCourses_PreRender" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_OnSelectedIndexChanged">
+                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" OnPreRender="rcbCourses_PreRender" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
                                         </telerik:RadComboBox>
                                         <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                             <SelectParameters>
@@ -320,7 +319,6 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
-            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
         
