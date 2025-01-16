@@ -355,22 +355,73 @@ namespace ems_app.modules.notifications
 
             if (IsSisterDistrictCollege())
             {
-                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
-                {
-                    if (Action == "Approve" || Action == "Deny")
+                if (Action != "View"){
+                    if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
                     {
-                        SimulateButtonClick("MoveForward");
+                        if (Action == "Approve" || Action == "Deny")
+                        {
+
+                            if (Action == "Deny" && !IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                            {
+                                switch (ActionTaken)
+                                {
+                                    case "CriteriaPackage":
+                                        SimulateButtonClick("Denied");
+                                        break;
+                                    case "MoveForward":
+                                        if (Action == "Deny")
+                                        {
+                                            SimulateButtonClick("Denied");
+                                        }
+                                        break;
+                                }
+                                if (Action == "Deny")
+                                {
+                                    rbAction.Visible = false;
+                                }
+                            }
+                            else
+                            {
+
+                                switch (ActionTaken)
+                                {
+                                    case "CriteriaPackage":
+                                        if (Action == "Approve")
+                                        {
+                                            SimulateButtonClick("MoveForward");
+                                        }
+                                        if (Action == "Deny")
+                                        {
+                                            SimulateButtonClick("Denied");
+                                        }
+                                        break;
+                                    case "MoveForward":
+                                        if (Action == "Deny")
+                                        {
+                                            SimulateButtonClick("Denied");
+                                        }
+                                        break;
+                                }
+
+
+                            }
+
+                        }
+
+
+
                     }
-                }
-                if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
-                {
-                    //ShowApproveAndDenyButtons(false);
+                    if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
+                    {
+                        //ShowApproveAndDenyButtons(false);
+                    }
+
+                    //if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                    //{
+                    //    SimulateButtonClick("MoveForward");
+                    //}
                 }
 
-                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
-                {
-                    SimulateButtonClick("MoveForward");
-                }
             }
             else {
                 if (Action != "View") {
