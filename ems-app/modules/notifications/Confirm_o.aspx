@@ -259,14 +259,11 @@
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
                     and the credit recommendation
                        <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                    is
                     <label id="lblResult" runat="server" style="margin: 3px;"></label>
                     Please see below for any notes associated with this action.
                 </span>
             </div>
-
         </div>
-
 
         <div class="container-fluid">
             <telerik:RadSplitter RenderMode="Lightweight" ID="RadSplitter1" runat="server" Height="700px" Width="100%" LiveResize="true" BorderStyle="None" BorderWidth="0px">
