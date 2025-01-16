@@ -306,12 +306,12 @@ namespace ems_app.modules.notifications
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
                 ShowApproveAndDenyButtons(false);
-                lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved";
+                lblResult.InnerText = $"was {(Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved")}";
                 //msgDeny.Visible = true;
             }
             else
             {
-                lblResult.InnerText = "Pending";
+                lblResult.InnerText = "is Pending";
             }
 
             populateNotesAndDocuments(subject, course_number, Criteria);
@@ -337,6 +337,15 @@ namespace ems_app.modules.notifications
                 if (Session["actionTaken"].ToString() == "taken")
                 {
                     var url = "/modules/popups/ArticulationConfirmation.aspx";
+                    //SET RESULT TEXT FOR PRINT PREVIEW
+                    if (Action=="Approve")
+                    {
+                        lblResult.InnerText = "was Approved.";
+                    }
+                    if (Action=="Deny")
+                    {
+                        lblResult.InnerText = "was Denied.";
+                    }
                     RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                     Session["actionTaken"] = "";
 
