@@ -95,7 +95,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn SortExpression="AceID" DataField="AceID" UniqueName="AceID" Display="true" HeaderText="Exhibit ID" HeaderStyle-Width="120px" ReadOnly="true">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description">
+                                    <telerik:GridTemplateColumn HeaderText="Course" UniqueName="Description" SortExpression="Course">
                                         <ItemTemplate>
                                             <table>
                                                 <tr>
