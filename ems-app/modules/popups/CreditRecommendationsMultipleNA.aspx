@@ -100,7 +100,7 @@
                                 <telerik:GridBoundColumn SortExpression="CourseVersion" DataField="CourseVersion" UniqueName="CourseVersion" Display="true" HeaderText="Course Version" HeaderStyle-Width="70px" ReadOnly="true">
                                 </telerik:GridBoundColumn>
 
-                                <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                                <telerik:GridTemplateColumn UniqueName="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
                                     <ItemTemplate>
                                         <div id="divImplementation" runat="server" style="color: green">
                                             <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
