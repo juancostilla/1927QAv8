@@ -1302,7 +1302,7 @@ namespace ems_app.modules.settings
                     new SqlParameter("@AutoApproveByMajority", chkAutoApproveByMajority.Checked),
                     new SqlParameter("@CollegeId", (int)Session["CollegeId"])
                 };
-                var sql = "UPDATE LookupColleges SET AutoApproveByMajority = @AutoApproveByMajority WHERE CollegeID = @CollegeId";
+                var sql = "UPDATE C SET C.AutoApproveByMajority = @AutoApproveByMajority FROM LookupColleges C JOIN tblLookupDistrict D ON C.DistrictID = D.id WHERE C.DistrictID = (SELECT DistrictID FROM LookupColleges WHERE CollegeID = @CollegeId);";
                 GetDataTable(sql, CommandType.Text, parameters);
             }
             catch (Exception ex)

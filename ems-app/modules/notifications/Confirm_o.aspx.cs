@@ -151,7 +151,6 @@ namespace ems_app.modules.notifications
                     rolename = (string)parts[1];
                 }
 
-
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
 
@@ -349,7 +348,7 @@ namespace ems_app.modules.notifications
                             rbDeny.Visible = false;
                             SimulateButtonClick("MoveForward");
                             break;
-                        case "Denied":
+                        case "Deny":
                             rbAction.Visible = false;
                             SimulateButtonClick("Denied");
                             break;
