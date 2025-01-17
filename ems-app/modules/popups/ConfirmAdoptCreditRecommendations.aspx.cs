@@ -326,6 +326,7 @@ namespace ems_app.modules.popups
         {
             // go through each selected course to get distinct subject id values
             List<int> selectedSubjectIds = new List<int>();
+            List<int> selectedOutlineIds = new List<int>();
             foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
             {
                 GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
@@ -333,6 +334,10 @@ namespace ems_app.modules.popups
                 if (combobox != null && combobox.SelectedItem != null)
                 {
                     int outlineID = Convert.ToInt32(combobox.SelectedItem.Value);
+                    if (!selectedOutlineIds.Contains(outlineID))
+                    {
+                        selectedOutlineIds.Add(outlineID);
+                    }
                     int subjectID = GetSubjectIdFromOutlineId(outlineID);
                     if (subjectID != -1 && !selectedSubjectIds.Contains(subjectID))
                     {
@@ -341,7 +346,8 @@ namespace ems_app.modules.popups
                 }
             }
             string subjectIds = string.Join("-", selectedSubjectIds);
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}";
+            string outlineIds = string.Join("-", selectedOutlineIds);
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}";
         }
         private int GetSubjectIdFromOutlineId(int outlineId)
         {

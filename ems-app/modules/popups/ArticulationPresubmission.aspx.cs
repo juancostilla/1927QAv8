@@ -27,6 +27,10 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             string[] subjectIdsArray = subjectIdsParam.Split('-');
             // Convert the array of strings to a list of integers
             List<int> subjectIds = subjectIdsArray.Select(int.Parse).ToList();
+            // parse outline ids (same as subject IDs)
+            string outlineIdsParam = Request.QueryString["outlineIDs"];
+            string[] outlineIdsArray = outlineIdsParam.Split('-');
+            List<int> outlineIds = outlineIdsArray.Select(int.Parse).ToList();
             // update the navigate url for the create and update faculty user with subject to pass in the selected subject as subject ID as those popups use it too
             rwCreateFacultyUserWithSubject.NavigateUrl = $"CreateFacultyUserWithSubject.aspx?subjectIDs={Request.QueryString["subjectIDs"]}";
             rwUpdateFacultyUserWithSubject.NavigateUrl = $"UpdateFacultyUserWithSubject.aspx?subjectIDs={Request.QueryString["subjectIDs"]}";
@@ -35,6 +39,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             LoadArticulationOfficersRadGridAndAlert();
             // handles bypass stages
             ToggleElementsBasedOnBypassStages(subjectIds);
+            // handles shared curriculum popup with outline (course) ids
+            HandleSharedCurriculum(outlineIds);
         }
     }
 
@@ -485,5 +491,47 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return true;
     }
 
+    private void HandleSharedCurriculum(List<int> outlineIds)
+    {
+        // go through each outline (course) and see if it has a shared curriculum with sister colleges
+        foreach (int outlineId in outlineIds)
+        {
+            GetSisterCollegesWithSharedCurriculum(outlineId);
+        }
+    }
+    private void GetSisterCollegesWithSharedCurriculum(int outlineId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("GetSisterCollegesWithSharedCurriculum", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"]));
+                command.Parameters.AddWithValue("@OutlineID", outlineId);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            // Debug.WriteLine each row
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                Debug.WriteLine($"{reader.GetName(i)}: {reader[i]}");
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for OutlineID {outlineId}: {ex.Message}");
+                }
+            }
+        }
+    }
 }
 
