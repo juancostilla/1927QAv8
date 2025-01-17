@@ -24,6 +24,7 @@ using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System.Diagnostics;
 using Telerik.Web.UI.Widgets;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 
 namespace ems_app.modules.military
@@ -386,6 +387,7 @@ namespace ems_app.modules.military
             int JstProcessCount = 0;
             int JstErrorCount = 0;
             int JstNoticeCount = 0;
+            int JstSetToNACount = 0;
 
             bool exist = false;
             string msg = "";
@@ -398,6 +400,7 @@ namespace ems_app.modules.military
             List<string> veteransSuccessful = new List<string>();
             List<string> unreadable = new List<string>();
             List<string> veteransWithUnreadablePDF = new List<string>();
+            List<string> veteransWithSetToNA = new List<string>();
 
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
             List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
@@ -450,6 +453,7 @@ namespace ems_app.modules.military
                                 try
                                 {
                                     int vetIndex = 0;
+                                    bool crSetToNA = false;
 
                                     ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
                                     ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
@@ -480,7 +484,7 @@ namespace ems_app.modules.military
                                                     crs = pdfreader.SummaryCourseLists[vetIndex];
                                                     AddVeteran(veteran, jstLooksGood);
                                                     LoadACECourses(crs);
-                                                    LoadCreditRecommendations(crs);
+                                                    LoadCreditRecommendations(crs, ref crSetToNA);
 
                                                     JstProcessCount += 1;
                                                     veteransSuccessful.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
@@ -489,6 +493,12 @@ namespace ems_app.modules.military
                                                     {
                                                         JstNoticeCount += 1;
                                                         veteransWithNotices.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ALERT: " + pdfreader.NoticeMessage[vetIndex]);
+                                                    }
+
+                                                    if (crSetToNA)
+                                                    {
+                                                        JstSetToNACount += 1;
+                                                        veteransWithSetToNA.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $")");
                                                     }
 
                                                     if (jstLooksGood)   // save JST
@@ -681,6 +691,25 @@ namespace ems_app.modules.military
                             
                     }
 
+                    if (JstSetToNACount > 0)
+                    {
+                        if (JstSetToNACount == 1)
+                        {
+                            rnStudentIntake.Text += $"<br/><br/>  <strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithSetToNA)}";
+                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not articulatable) to prevent duplicate articulations for the veteran.";
+                            rnStudentIntake.Text += $" <br/>Please review their Student Information page and manually adjust credit recommendations if needed.";
+                        }
+                        else
+                        {
+                            rnStudentIntake.Text += $"<br/><br/>  <strong> {JstSetToNACount.ToString()} JST files had duplicate credit recommendations that were previously articulated in MAP.</strong><br/>" +
+                            $"{string.Join(";<br/> ", veteransWithSetToNA)}";
+                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not articulatable) to prevent duplicate articulations for the veterans.";
+                            rnStudentIntake.Text += $" <br/>Please review the Student Information pages and manually adjust credit recommendations if needed.";
+                        }
+
+                    }
+
                     if (JstErrorCount > 0)
                     {
                         if (JstErrorCount == 1)
@@ -783,10 +812,12 @@ namespace ems_app.modules.military
         }
 
 
-        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
+        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred, ref bool crSetToNA)
         {
             var credit_recommendation = "";
             var containsMilitaryRanks = false;
+            int id = 0;
+
             foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse c in cred)
             {
                 if (c.CreditRecommendations != null)
@@ -829,10 +860,20 @@ namespace ems_app.modules.military
                                 cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
                                 cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
                                 cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
-                                int count = cmd.ExecuteNonQuery();
+                                //int count = cmd.ExecuteNonQuery();
+                                var outParm = new SqlParameter("@Id", SqlDbType.Int);
+                                outParm.Direction = ParameterDirection.Output;
+                                cmd.Parameters.Add(outParm);
+                                cmd.ExecuteNonQuery();
+                                id = Convert.ToInt32(outParm.Value);
                             }
                         }
                         containsMilitaryRanks = Controllers.Criteria.ContainsMilitaryRanks(item.Subject);
+                        //check if set to NA
+                        if (crSetToNA == false)
+                        {
+                            crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                        }
                     }
                     if (containsMilitaryRanks)
                     {
@@ -863,6 +904,30 @@ namespace ems_app.modules.military
             }
             return result;
         }
+
+        //checks if CR was set to NA which means it was a duplicate that was already articulated
+        public static bool CheckVeteranCreditRecommendationsSetToNA(int ID)
+        {
+            bool result = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 'true' ELSE 'false' END AS Result;";
+                    result = (bool)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+
+
+            }
+            return result;
+        }
+
         private void AddVeteranDoc(string fileName, string fileDescription, byte[] fileData)
         {
             if (!VeteranDocExists(_VeteranID, fileName))
