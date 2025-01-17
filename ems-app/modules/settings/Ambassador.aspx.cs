@@ -355,6 +355,31 @@ namespace ems_app.modules.settings
                 }
             }
             rgWorkflow.Rebind();
+
+            string bypassStageName;
+            switch(approvalStage)
+            {
+                case 1:
+                    bypassStageName = "Initiator";
+                    break;
+                case 2:
+                    bypassStageName = "Faculty";
+                    break;
+                case 3:
+                    bypassStageName = "Articulation Officer";
+                    break;
+                default:
+                    bypassStageName = "Unknown";
+                    break;
+            }
+
+            Logger.LogException(null,
+                      "Bypass Modified",
+                      bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)

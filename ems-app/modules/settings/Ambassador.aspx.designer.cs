@@ -798,24 +798,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid rgWorkflow;
 
         /// <summary>
-        /// RadLinkButton1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLinkButton RadLinkButton1;
-
-        /// <summary>
-        /// RadLinkButton2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLinkButton RadLinkButton2;
-
-        /// <summary>
         /// rpbMyNotifications control.
         /// </summary>
         /// <remarks>
