@@ -341,7 +341,7 @@ namespace ems_app.modules.notifications
                             rbDeny.Visible = false;
                             SimulateButtonClick("MoveForward");
                             break;
-                        case "Denied":
+                        case "Deny":
                             rbAction.Visible = false;
                             SimulateButtonClick("Denied");
                             break;

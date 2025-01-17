@@ -370,7 +370,23 @@
                         </p>
                         <asp:Panel ID="pnlSharedCurriculum" runat="server">
                             <p style="margin-left: 20px;">
-                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" />
+                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" onclick="return confirmCheckBoxChange(this);" ClientIDMode="Static" />
+                                <script type="text/javascript">
+                                    function confirmCheckBoxChange(ctrl) {
+                                        var checkbox = document.getElementById(ctrl.id);
+                                        var dialog_msg = '';
+                                        if (checkbox.checked) {
+                                            dialog_msg = 'This update will enforce a 50+1% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        } else {
+                                            dialog_msg = 'This update will enforce a 100% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        }
+                                        if (confirm(dialog_msg)) {
+                                            __doPostBack(ctrl.id, '');
+                                        } else {
+                                            return false;
+                                        }
+                                    }
+                                </script>
                                 If your college is part of a district and a majority (50+1%) of campuses within your district approves an articulation, it can be automatically moved forward at your college. Check this box to apply this rule.
                             </p>
                             <p style="margin-left: 20px;">

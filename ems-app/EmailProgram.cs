@@ -51,8 +51,8 @@ namespace ems_app
             List<int> messageIds = new List<int>();
 
             int result = 0;
-            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-            //string val_domain = "http://localhost:49573";
+            //string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+            string val_domain = "http://localhost:49573";
             if (!resend)
             {
                 if (GetTotalColleges(college_ID) > 1)
