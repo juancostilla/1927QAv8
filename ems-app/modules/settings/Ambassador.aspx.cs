@@ -273,7 +273,8 @@ namespace ems_app.modules.settings
                     
                     if (lblViewDetail != null)
                     {
-                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID), Convert.ToInt32(v_FromUserCollegeID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                        string urlGetViewDetail = getViewDetailURL(Convert.ToInt32(v_MeesageID), Convert.ToInt32(v_FromUserCollegeID));
+                        lblViewDetail.Text = String.IsNullOrWhiteSpace(urlGetViewDetail) ? "-" : "<a href='" + urlGetViewDetail + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
