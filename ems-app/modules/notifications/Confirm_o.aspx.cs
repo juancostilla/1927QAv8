@@ -312,7 +312,7 @@ namespace ems_app.modules.notifications
             }
             else
             {
-                lblResult.InnerText = "is Pending";
+                lblResult.InnerText = "is Pending.";
             }
 
             populateNotesAndDocuments(subject, course_number, Criteria);
@@ -344,6 +344,9 @@ namespace ems_app.modules.notifications
                 {
                     switch (Action)
                     {
+                        case "View":
+                            ShowApproveAndDenyButtons(true);
+                            break;
                         case "Approve":
                             rbDeny.Visible = false;
                             SimulateButtonClick("MoveForward");
@@ -358,6 +361,7 @@ namespace ems_app.modules.notifications
                 }
                 else
                 {
+                    lblResult.InnerText = " is in progress.";
                     ShowApproveAndDenyButtons(false);
                 }
                 if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
@@ -997,6 +1001,7 @@ namespace ems_app.modules.notifications
         {
             if (!IsApproveAnotherUserSameCollege(MessageID))
             {
+                lblResult.InnerText = "is Pending.";
                 switch (Action)
                 {
                     case "View":
@@ -1015,6 +1020,7 @@ namespace ems_app.modules.notifications
                 }
             } else
             {
+                lblResult.InnerText = " is in progress.";
                 ShowApproveAndDenyButtons(false);
             }
             if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
