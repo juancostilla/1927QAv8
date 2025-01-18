@@ -78,7 +78,8 @@ namespace ems_app.modules.notifications
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id})", connection);
+                string sqlQuery = $"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.collegeID = {Convert.ToInt32(Session["CollegeID"])} AND (R.RoleName = (select RoleName from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID where u.UserID = {userid}) OR R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id}))";
+                SqlCommand command = new SqlCommand(sqlQuery, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
@@ -141,8 +142,14 @@ namespace ems_app.modules.notifications
             {
                 var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
                 var parts = user_data.Split('|');
-                int roleId = Convert.ToInt32(parts[0]);
-                string rolename = (string)parts[1];
+                int roleId = 0;
+                string rolename = "";
+
+                if (!string.IsNullOrEmpty(user_data) && user_data.Contains('|'))
+                {
+                    roleId = Convert.ToInt32(parts[0]);
+                    rolename = (string)parts[1];
+                }
 
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
@@ -341,7 +348,7 @@ namespace ems_app.modules.notifications
                             rbDeny.Visible = false;
                             SimulateButtonClick("MoveForward");
                             break;
-                        case "Denied":
+                        case "Deny":
                             rbAction.Visible = false;
                             SimulateButtonClick("Denied");
                             break;
@@ -563,20 +570,20 @@ namespace ems_app.modules.notifications
                         foreach (GridDataItem item in grid.SelectedItems)
                         {
                             articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-                            if (e.CommandName == "Denied")
-                            {
-                                if (item["ArticulationStatus"].Text != "2")
-                                {
-                                    try
-                                    {
-                                        norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(hfUserID.Value));
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        DisplayMessage(true, ex.ToString());
-                                    }
-                                }
-                            }
+                            //if (e.CommandName == "Denied")
+                            //{
+                            //    if (item["ArticulationStatus"].Text != "2")
+                            //    {
+                            //        try
+                            //        {
+                            //            norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(hfUserID.Value));
+                            //        }
+                            //        catch (Exception ex)
+                            //        {
+                            //            DisplayMessage(true, ex.ToString());
+                            //        }
+                            //    }
+                            //}
                         }
                         Session["articulationList"] = articulations;
                         switch (e.CommandName)

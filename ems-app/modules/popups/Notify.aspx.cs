@@ -343,12 +343,14 @@ namespace ems_app.modules.popups
 
                             if ((bool)ViewState["DeniedMoveForward"])
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                headerAction.InnerText = "The articulation package(s) will be denied, but will move forward to the next stage due to majority rule.";
                                 rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
                             }
                             else
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                headerAction.InnerText = "The articulation package(s) will be denied. Please add notes or justifications for this choice/action.";
                                 rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
                                 //if (Request["Subject"] != null)
                                 //{

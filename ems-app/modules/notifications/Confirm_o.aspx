@@ -138,7 +138,7 @@
             .section-to-print_matrix {
                 position: absolute;
                 right: 0;
-                top: 70px;
+                top: 140px;
                 width: auto;
             }
 
@@ -219,12 +219,13 @@
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
-                <div class="section-to-print-title" style="margin-top: 30px; display: flex; gap: 10px; justify-content: space-between; align-items: center;">
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold;">Articulate:</label>
-                    <textarea readonly="readonly" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold;">with</label>
-                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-
+                <div class="section-to-print-title">
+                    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: space-between; align-items: center;">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">Articulate:</label>
+                        <textarea readonly="readonly" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="col" style="display: grid;grid-template-columns: 1fr 1fr;gap: 10px;">                
