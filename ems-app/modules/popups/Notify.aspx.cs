@@ -970,6 +970,14 @@ namespace ems_app.modules.popups
                         System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmailsAdopt = null;
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
+                            // Get the order stage by collegeId and stageToUserID
+                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();
+                            int orderSelected = 0;
+                            foreach (GetStageDataByIDResult item in stageDataAdoptSelect)
+                            {
+                                orderSelected = (int) item.Order;
+                            }
+
                             if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
                             {
                                 if ((bool)ViewState["DistrictWorkflow"])
@@ -983,12 +991,16 @@ namespace ems_app.modules.popups
                             }
                             else
                             {
+                                var districtInitiator = false;
                                 var districtFaculty = false;
                                 var districtArticulation = false;
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    switch ((int)ViewState["NextOrder"])
+                                    switch (orderSelected)
                                     {
+                                        case 1: // initiator stage
+                                            districtInitiator = true;
+                                            break;
                                         case 2: // faculty stage
                                             districtFaculty = true;
                                             break;
@@ -998,7 +1010,7 @@ namespace ems_app.modules.popups
                                     }
                                 }
                                 //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true, "Adopt");
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), districtInitiator, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, "Adopt");
                             }
                         }
 

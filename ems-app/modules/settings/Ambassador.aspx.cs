@@ -166,7 +166,7 @@ namespace ems_app.modules.settings
         protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID as FromUserCollegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -268,17 +268,19 @@ namespace ems_app.modules.settings
                         }
                     }
                     string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
+                    string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
                     Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
                     
                     if (lblViewDetail != null)
                     {
-                        lblViewDetail.Text = "<a href='" + getViewDetailURL(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                        string urlGetViewDetail = getViewDetailURL(Convert.ToInt32(v_MeesageID), Convert.ToInt32(v_FromUserCollegeID));
+                        lblViewDetail.Text = String.IsNullOrWhiteSpace(urlGetViewDetail) ? "-" : "<a href='" + urlGetViewDetail + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
 
-        private string getViewDetailURL(int messageID)
+        private string getViewDetailURL(int messageID, int collegeID)
         {
             string viewDetailUrl = string.Empty;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
@@ -291,7 +293,7 @@ namespace ems_app.modules.settings
                 {
                     SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"].ToString());
+                    command.Parameters.AddWithValue("CollegeID", collegeID);
                     command.Parameters.AddWithValue("Domain", val_domain);
                     command.Parameters.AddWithValue("MessageIDToFind", messageID);
                     SqlDataReader reader = command.ExecuteReader();
