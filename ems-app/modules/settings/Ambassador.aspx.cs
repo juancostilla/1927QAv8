@@ -24,6 +24,7 @@ namespace ems_app.modules.settings
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
         static int _MenuID = 63;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["RoleName"].ToString() != "Ambassador")
@@ -1995,6 +1996,65 @@ namespace ems_app.modules.settings
             else
             {
                 ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            }
+        }
+
+        protected void rgStudentCount_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                RadNumericTextBox rntStudentCount = (RadNumericTextBox)item["StudentHeadCount"].Controls[0];
+                rntStudentCount.Style.Add("text-align", "center");
+            }
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = (GridDataItem)e.Item;
+                if (item.GetDataKeyValue("CurrentYear").ToString() == "0")
+                {
+                    ElasticButton editButton = (ElasticButton)item["StudentCountGridEdit"].Controls[0];
+                    editButton.Visible = false;
+                }
+            }
+        }
+
+        protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            var editableItem = ((GridEditableItem)e.Item);
+            var studentHeadCountId = editableItem.GetDataKeyValue("StudentHeadCountID");
+            var studentHeadCount = (editableItem["StudentHeadCount"].Controls[0] as RadNumericTextBox).Text;
+            var currentYear = editableItem.GetDataKeyValue("LookupCatalogYearID");
+
+            if (studentHeadCountId != System.DBNull.Value)
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Update", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCountID", (int)studentHeadCountId);
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    int count = cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Insert", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    cmd.Parameters.AddWithValue("@CatalogYear", (int)currentYear);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                    int count = cmd.ExecuteNonQuery();
+                }
             }
         }
     }
