@@ -37,29 +37,29 @@ namespace ems_app.modules.notifications
 
                     foreach (GetUserDataByUserNameResult p in userData)
                     {
-                        Session["UserID"] = p.UserID;
-                        Session["LastName"] = p.LastName;
-                        Session["FirstName"] = p.FirstName;
-                        Session["UserName"] = p.UserName;
-                        Session["CollegeID"] = p.CollegeID;
-                        Session["College"] = p.College;
-                        Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
-                        Session["RoleID"] = p.RoleID;
-                        Session["RoleName"] = p.RoleName;
-                        Session["StyleSheet"] = p.StyleSheet;
-                        Session["isAdministrator"] = p.isAdministrator;
-                        Session["reviewArticulations"] = p.reviewArticulations;
-                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                        Session["PendingDataIntake"] = p.PendingDataIntake;
-                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                        Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
-                        Session["CollegeLogo"] = p.CollegeLogo;
-                        Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
-                        Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
-                        Session["SystemNotificationUpdate"] = true;
-                        Session["SystemNotificationAlert"] = true;
+                        ViewState["UserID"] = p.UserID;
+                        ViewState["LastName"] = p.LastName;
+                        ViewState["FirstName"] = p.FirstName;
+                        ViewState["UserName"] = p.UserName;
+                        ViewState["CollegeID"] = p.CollegeID;
+                        ViewState["College"] = p.College;
+                        ViewState["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
+                        ViewState["RoleID"] = p.RoleID;
+                        ViewState["RoleName"] = p.RoleName;
+                        ViewState["StyleSheet"] = p.StyleSheet;
+                        ViewState["isAdministrator"] = p.isAdministrator;
+                        ViewState["reviewArticulations"] = p.reviewArticulations;
+                        ViewState["isArticulationOfficer"] = p.isArticulationOfficer;
+                        ViewState["PendingDataIntake"] = p.PendingDataIntake;
+                        ViewState["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                        ViewState["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
+                        ViewState["CollegeLogo"] = p.CollegeLogo;
+                        ViewState["OnBoarding"] = p.Welcome.ToString();
+                        ViewState["SuperUser"] = p.SuperUser;
+                        ViewState["DistrictAdministrator"] = p.DistrictAdministrator;
+                        ViewState["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
+                        ViewState["SystemNotificationUpdate"] = true;
+                        ViewState["SystemNotificationAlert"] = true;
 
                         Session["MessageID"] = MessageID;
                         Session["TotalDenied"] = 0;
@@ -67,12 +67,12 @@ namespace ems_app.modules.notifications
 
 
                     FormsAuthentication.SetAuthCookie(user, false);
-                    string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                    //string host = GlobalUtil.GetDatabaseSetting("SiteName");
                     string url = "";
                     string href = "";
                     string url_parameters = "";
                     string Criteria2 = "";
-                    // string host = "http://localhost:49573";
+                    string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);
