@@ -192,6 +192,14 @@ namespace ems_app.modules.notifications
                         ViewState["SuperUser"] = p.SuperUser;
                         ViewState["DistrictAdministrator"] = p.DistrictAdministrator;
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
+
+                        Session["EmailMessageCollege"] = p.UserID;
+                        Session["EmailMessageUserID"] = p.RoleID;
+                        Session["EmailMessageCollegeID"] = p.CollegeID;
+                        Session["EmailMessageRoleID"] = p.RoleID;
+                        Session["EmailMessageRoleName"] = p.RoleName;
+                        Session["EmailMessageFirstName"] = p.FirstName;
+                        Session["EmailMessageLastName"] = p.LastName;
                     }
                 }
                 //if (Decrypt(Request["ActionTaken"]) != "CriteriaPackage")

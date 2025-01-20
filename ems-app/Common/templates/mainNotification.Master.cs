@@ -38,15 +38,14 @@ namespace ems_app.Common.templates
                     pageTitle.InnerHtml = GlobalUtil.ReadSetting("AppName");
                     Session["ResourcePage"] = Request.Url.LocalPath.ToString();
 
-                    CollegeName.InnerText = Session["College"].ToString();
-                    RoleName.InnerText = Session["RoleName"].ToString().ToUpper() + " APPROVAL STAGE";
+                    CollegeName.InnerText = Session["EmailMessageCollege"].ToString();
+                    RoleName.InnerText = Session["EmailMessageRoleName"].ToString().ToUpper() + " APPROVAL STAGE";
 
-                    TopNavBarMenu.UserName = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
-                    TopNavBarMenu.RoleName = Session["RoleName"].ToString();
-                    TopNavBarMenu.College = Session["College"].ToString();
-                    TopNavBarMenu.UserID = Convert.ToInt32(Session["UserID"].ToString());
-
-               
+                    TopNavBarMenu.UserName = Session["EmailMessageFirstName"].ToString() + " " + Session["LastName"].ToString();
+                    TopNavBarMenu.RoleName = Session["EmailMessageRoleName"].ToString();
+                    TopNavBarMenu.College = Session["EmailMessageCollege"].ToString();
+                    TopNavBarMenu.UserID = Convert.ToInt32(Session["EmailMessageUserID"].ToString());
+              
                     hfUserStageOrder.Value = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
 
                  
