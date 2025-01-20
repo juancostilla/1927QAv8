@@ -27,6 +27,7 @@ namespace ems_app.modules.notifications
                 string user = DecryptDB(Request["AceID"]);
                 string TeamRevd = DecryptDB(Request["TeamRevd"]);
                 string ActionTaken = DecryptDB(Request["ActionTaken"]);
+                string ReadOnly = Request["ReadOnly"];
 
                 Session["actionTaken"] = "";
 
@@ -96,7 +97,7 @@ namespace ems_app.modules.notifications
 
                         //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
                         url = $"{host}/modules/Notifications/Confirm_o.aspx";
-                        url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
+                        url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}&ReadOnly={Request["ReadOnly"]}";
                         href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
                     }
 
