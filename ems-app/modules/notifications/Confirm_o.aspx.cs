@@ -78,7 +78,7 @@ namespace ems_app.modules.notifications
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlQuery = $"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.collegeID = {Convert.ToInt32(ViewState["CollegeID"])} AND (R.RoleName = (select RoleName from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID where u.UserID = {userid}) OR R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id}))";
+                string sqlQuery = $"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.collegeID = {Convert.ToInt32(Session["CollegeID"])} AND (R.RoleName = (select RoleName from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID where u.UserID = {userid}) OR R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id}))";
                 SqlCommand command = new SqlCommand(sqlQuery, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
@@ -133,7 +133,6 @@ namespace ems_app.modules.notifications
             string TeamRevd = DecryptDB(Request["TeamRevd"]);
             string ActionTaken = DecryptDB(Request["ActionTaken"]);
             string Criteria = DecryptDB(Request["Criteria"]);
-            string ReadOnly = Request["ReadOnly"];
 
             var subject = "";
             var course_number = "";
@@ -141,7 +140,7 @@ namespace ems_app.modules.notifications
 
             if (!IsPostBack)
             {
-                var user_data = GetSecondaryRole(Convert.ToInt32(ViewState["UserID"]), Convert.ToInt32(MessageID));
+                var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
                 var parts = user_data.Split('|');
                 int roleId = 0;
                 string rolename = "";
@@ -152,8 +151,8 @@ namespace ems_app.modules.notifications
                     rolename = (string)parts[1];
                 }
 
-                ViewState["RoleID"] = roleId;
-                ViewState["RoleName"] = rolename;
+                Session["RoleID"] = roleId;
+                Session["RoleName"] = rolename;
 
                 if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
                 {
@@ -170,36 +169,28 @@ namespace ems_app.modules.notifications
                     var userData = norco_db.GetUserDataByUserName(DecryptDB(Request["AceID"]), 1);
                     foreach (GetUserDataByUserNameResult p in userData)
                     {
-                        ViewState["UserID"] = p.UserID;
-                        ViewState["LastName"] = p.LastName;
-                        ViewState["FirstName"] = p.FirstName;
-                        ViewState["UserName"] = p.UserName;
-                        ViewState["CollegeID"] = p.CollegeID;
-                        ViewState["College"] = p.College;
+                        Session["UserID"] = p.UserID;
+                        Session["LastName"] = p.LastName;
+                        Session["FirstName"] = p.FirstName;
+                        Session["UserName"] = p.UserName;
+                        Session["CollegeID"] = p.CollegeID;
+                        Session["College"] = p.College;
                         //Session["RoleID"] = p.RoleID;
                         //Session["RoleName"] = p.RoleName;
-                        ViewState["RoleID"] = roleId;
-                        ViewState["RoleName"] = rolename;
+                        Session["RoleID"] = roleId;
+                        Session["RoleName"] = rolename;
 
-                        ViewState["StyleSheet"] = p.StyleSheet;
-                        ViewState["isAdministrator"] = p.isAdministrator;
-                        ViewState["reviewArticulations"] = p.reviewArticulations;
-                        ViewState["isArticulationOfficer"] = p.isArticulationOfficer;
-                        ViewState["PendingDataIntake"] = p.PendingDataIntake;
-                        ViewState["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                        ViewState["CollegeLogo"] = p.CollegeLogo;
-                        ViewState["OnBoarding"] = p.Welcome.ToString();
-                        ViewState["SuperUser"] = p.SuperUser;
-                        ViewState["DistrictAdministrator"] = p.DistrictAdministrator;
+                        Session["StyleSheet"] = p.StyleSheet;
+                        Session["isAdministrator"] = p.isAdministrator;
+                        Session["reviewArticulations"] = p.reviewArticulations;
+                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                        Session["PendingDataIntake"] = p.PendingDataIntake;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                        Session["CollegeLogo"] = p.CollegeLogo;
+                        Session["OnBoarding"] = p.Welcome.ToString();
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
-
-                        Session["EmailMessageCollege"] = p.UserID;
-                        Session["EmailMessageUserID"] = p.RoleID;
-                        Session["EmailMessageCollegeID"] = p.CollegeID;
-                        Session["EmailMessageRoleID"] = p.RoleID;
-                        Session["EmailMessageRoleName"] = p.RoleName;
-                        Session["EmailMessageFirstName"] = p.FirstName;
-                        Session["EmailMessageLastName"] = p.LastName;
                     }
                 }
                 //if (Decrypt(Request["ActionTaken"]) != "CriteriaPackage")
@@ -331,7 +322,7 @@ namespace ems_app.modules.notifications
             //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
             //string formattedDate = DateTime.Parse(hvTrd).ToString("M/d/yyyy HH:mm:ss");
             DateTime parsedDate = DateTime.Parse(dttHvTrd);
-            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(ViewState["CollegeID"]), subject, course_number, valAceID, parsedDate);
+            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, parsedDate);
             if (existNotes)
             {
                 OtherCollegesNotes.Subject = subject;
@@ -342,12 +333,6 @@ namespace ems_app.modules.notifications
                 pnlOtherCollegesNotes.Visible = true;
             }
 
-            if (ReadOnly=="true")
-            {
-                ShowApproveAndDenyButtons(false);
-            }
-            else
-            {
                 if (IsSisterDistrictCollege())
                 {
                     HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value));
@@ -385,9 +370,7 @@ namespace ems_app.modules.notifications
                         ViewState["status"] = "Denied";
                         ShowApproveAndDenyButtons(false);
                     }
-
                 }
-            }
 
 
             if (Session["actionTaken"] != null)
@@ -1039,7 +1022,7 @@ namespace ems_app.modules.notifications
                 lblResult.InnerText = " is in progress.";
                 ShowApproveAndDenyButtons(false);
             }
-            if (ViewState["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
+            if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
             {
                 ShowApproveAndDenyButtons(false);
             }

@@ -284,7 +284,7 @@ namespace ems_app.modules.settings
         {
             string viewDetailUrl = string.Empty;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-
+            //string val_domain = "http://localhost:49573";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand cmd = connection.CreateCommand();
