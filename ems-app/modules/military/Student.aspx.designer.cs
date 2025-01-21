@@ -1023,6 +1023,33 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnConfirmDuplicate;
 
         /// <summary>
+        /// modalConfirmArticulate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalConfirmArticulate;
+
+        /// <summary>
+        /// btnConfirmArticulate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnConfirmArticulate;
+
+        /// <summary>
+        /// btnCancelConfirmArticulate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnCancelConfirmArticulate;
+
+        /// <summary>
         /// rnStudent control.
         /// </summary>
         /// <remarks>
@@ -1662,6 +1689,33 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfEmail;
 
         /// <summary>
+        /// rlCatalogYear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlCatalogYear;
+
+        /// <summary>
+        /// sqlCatalogYear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCatalogYear;
+
+        /// <summary>
+        /// ddlCatalogYear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadDropDownList ddlCatalogYear;
+
+        /// <summary>
         /// rlBranch control.
         /// </summary>
         /// <remarks>
@@ -1795,6 +1849,33 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadSwitch rsbOptOut;
+
+        /// <summary>
+        /// divWarningExhibitMismatch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divWarningExhibitMismatch;
+
+        /// <summary>
+        /// lblStudentLevelExhibitMismatch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblStudentLevelExhibitMismatch;
+
+        /// <summary>
+        /// studentLevelExhibitMismatchTooltip control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadToolTip studentLevelExhibitMismatchTooltip;
 
         /// <summary>
         /// btnNewStudent control.

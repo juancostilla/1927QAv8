@@ -26,25 +26,25 @@ namespace ems_app.modules.popups
 
             if (status == "Approved")
             {
-                principalMessage = "Thank you! You have <b>approved</b> the articulation packet.";
+                principalMessage = "Thank you! You have <b>approved</b> the articulation package.";
                 if (multiCollege)
                 {
-                    message1 = "This packet has been sent to subject matter expert (faculty) within the " + departmentName + " discipline.";
+                    message1 = "This package has been sent to subject matter expert (faculty) within the " + departmentName + " discipline.";
                     message2 = "The Articulation Officer " + AOName + " at " + collegeName + " will be notified when all required subject matter experts (faculty) take action.";
                 }
                 else
                 {
-                    message1 = "This articulation packet will now be sent to " + AOName + " at " + collegeName + ".";
+                    message1 = "This articulation package will now be sent to " + AOName + " at " + collegeName + ".";
                 }
                 imgApprove.Visible = true;
                 imgDeny.Visible = false;
             }
             else
             {
-                principalMessage = "Thank you for taking action. You have <b>denied</b> the articulation packet.";
+                principalMessage = "Thank you for taking action. You have <b>denied</b> the articulation package.";
                 if (multiCollege)
                 {
-                    message1 = "We have stored your response within " + collegeName + " platform. This articulation packet will not sent to subject matter expert (faculty) within the discipline of " + departmentName + ". The " + AOName + " at " + collegeName + " will be notified when all subject matter experts (faculty) have reviewed the articulation packet.";
+                    message1 = "We have stored your response within " + collegeName + " platform. This articulation package will not sent to subject matter expert (faculty) within the discipline of " + departmentName + ". The " + AOName + " at " + collegeName + " will be notified when all subject matter experts (faculty) have reviewed the articulation package.";
                 }
                 imgApprove.Visible = false;
                 imgDeny.Visible = true;

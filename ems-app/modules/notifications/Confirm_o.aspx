@@ -130,16 +130,16 @@
             .section-to-print3 {
                 position: absolute;
                 left: 0px;
-                top: 600px;
+                top: 480px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
 
             .section-to-print_matrix {
                 position: absolute;
-                left: 120px;
-                top: 70px;
-                width: 100%;
+                right: 0;
+                top: 140px;
+                width: auto;
             }
 
                 .section-to-print_matrix, .section-to-print_matrix * {
@@ -194,6 +194,7 @@
         <asp:HiddenField runat="server" ID="hfMessageID" />
         <asp:HiddenField runat="server" ID="hfActionTaken" />
         <asp:HiddenField runat="server" ID="hfArticulations" />
+        <asp:HiddenField runat="server" ID="hfArticulationIDs" />
         <asp:HiddenField runat="server" ID="hfArticulationsID" />
         <asp:HiddenField ID="hvUserName" runat="server" />
         <asp:HiddenField ID="hvUserID" runat="server" ClientIDMode="Static" />
@@ -209,48 +210,48 @@
         <asp:HiddenField ID="hvDisabledArticulationsCount" runat="server" Value="0" />
         <asp:HiddenField ID="hvMessageCount" runat="server" ClientIDMode="Static" />
 
+        <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+            SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
+            <SelectParameters>
+                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
+            </SelectParameters>
+        </asp:SqlDataSource>
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
-                <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
-                    <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 425px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 20px;">with</label>
-                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 430px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-
-                </div>
-            </div>
-
-            <div class="col">
-                <asp:SqlDataSource runat="server" ID="SqlMatrix" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                    SelectCommand="SELECT top 1 [dbo].[GetArticulationMatrix](ac.id) 'Matrix' FROM Articulation ac WHERE ac.id in (select value from [dbo].fn_split(@Articulations,','))">
-                    <SelectParameters>
-                        <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
-                    </SelectParameters>
-                </asp:SqlDataSource>
-            </div>
-
-            <div class="col-5">
-                <div style="border: none; border-width: 0px; margin-top: 0px; margin-right: 5px;margin-left: 5px; width: 180px; display: flex;position:relative;">
-                    <div class="section-to-print_matrix">
-                        <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
-                            <ItemTemplate>
-                                <%-- <div class="col-sm-4">--%>
-                                <p class="bold"></p>
-                                <%# Eval("Matrix") %>
-                                <%--</div>--%>
-                            </ItemTemplate>
-                        </asp:Repeater>
+                <div class="section-to-print-title">
+                    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: space-between; align-items: center;">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">Articulate:</label>
+                        <textarea readonly="readonly" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
                     </div>
                 </div>
-                <div style="text-align: right; margin-top: -60px; margin-right: 25px">
+            </div>
+            <div class="col" style="display: grid;grid-template-columns: 1fr 1fr;gap: 10px;">                
+                <div class="section-to-print_matrix">
+                    <asp:Repeater ID="rptMatrix" runat="server" DataSourceID="SqlMatrix">
+                        <ItemTemplate>
+                            <%-- <div class="col-sm-4">--%>
+                            <p class="bold"></p>
+                            <%# Eval("Matrix") %>
+                            <%--</div>--%>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+
+                <div style="display:flex; justify-content:end; align-items:center; gap:5px;">
                     <telerik:RadButton ID="rbAction" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbAction_Click"></telerik:RadButton>
                     <telerik:RadButton ID="rbDeny" ValidationGroup="ConfirmAction" CausesValidation="true" runat="server" Text="" AutoPostBack="true" Primary="true" OnClick="rbDeny_Click"></telerik:RadButton>
                     <button type="button" class="button_nv_secundary" onclick="window.print();">Print</button>
                     <button type="button" class="button_nv_secundary" onclick="window.open('', '_self', ''); window.close();">Close</button>
+                    <!--<div runat="server" id="msgDeny" style="background-color: red; color: white; align-content: center; text-align: center; font-size: 16px; max-width: 100px; margin-top: 24px; margin-left: 46px">
+                        <strong>
+                            Denied
+                        </strong>
+                    </div>-->
                 </div>
             </div>
-
         </div>
 
         <div class="row" style="margin-bottom: 50px; height: 50px">
@@ -259,14 +260,11 @@
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
                     and the credit recommendation
                        <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                    is
                     <label id="lblResult" runat="server" style="margin: 3px;"></label>
                     Please see below for any notes associated with this action.
                 </span>
             </div>
-
         </div>
-
 
         <div class="container-fluid">
             <telerik:RadSplitter RenderMode="Lightweight" ID="RadSplitter1" runat="server" Height="700px" Width="100%" LiveResize="true" BorderStyle="None" BorderWidth="0px">
@@ -639,7 +637,15 @@
 
                                         </div>
                                     </div>
-                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0;">
+
+                <asp:Panel ID="pnlOtherCollegesNotes" runat="server" Visible="false" CssClass="hidePanel">
+                    <br />
+                    <h3>District Colleges Notes :</h3>
+                    <br />
+                    <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
+                </asp:Panel>
+
+                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0; display: none;">
                                         <div class="col-sm-6">
                                             <h3 style="color: #203864">District Colleges Notes :</h3>
                                         </div>
@@ -674,9 +680,12 @@
                                         </div>
 
                                         <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                                            SelectCommand="SELECT distinct ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationsID,','))">
+                                            SelectCommand="SELECT distinct ad.filename, ad.id,  ad.filedescription, ad.binarydata, concat(u.lastname, ', ' , u.firstname ) as 'FullName', ad.CreatedBy FROM [ArticulationDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where ad.ArticulationID in (select value from [dbo].fn_split(@ArticulationIDs,','))">
                                             <SelectParameters>
                                                 <asp:ControlParameter Name="ArticulationsID" ControlID="hfArticulationsID" Type="String" PropertyName="Value" DefaultValue="" />
+                                            </SelectParameters>
+                                            <SelectParameters>
+                                                <asp:ControlParameter Name="ArticulationIDs" ControlID="hfArticulationIDs" Type="String" PropertyName="Value" DefaultValue="" />
                                             </SelectParameters>
                                         </asp:SqlDataSource>
                                         <telerik:RadGrid ID="rgArticulationDocs" DataSourceID="sqlDocuments" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" AllowAutomaticInserts="false" AllowAutomaticUpdates="false" AllowAutomaticDeletes="false" EditItemStyle-BackColor="#ffff66" Skin="Metro" OnItemCommand="rgArticulationDocs_ItemCommand" BorderStyle="None" HeaderStyle-Font-Bold="true" HeaderStyle-ForeColor="#203864">

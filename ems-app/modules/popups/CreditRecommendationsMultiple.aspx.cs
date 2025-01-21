@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -20,11 +21,13 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 var selectedcreditremmendation = Session["SelectedCriteriaText"];
-                Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
+                // code is not used - marked for deletion - ls 1/7/2025
+                //Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
-                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
-                hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
-                hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                // code is not used - marked for deletion - ls 1/7/2025
+                //hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
+                //hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
+                //hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
 
                 hfSelectedCriteria.Value = selectedcreditremmendation.ToString();
                 hfAdvancedSarch.Value = selectedcreditremmendation.ToString();
@@ -298,13 +301,12 @@ namespace ems_app.modules.popups
                                             var articulationExists = CheckArticulationExists(Convert.ToInt32(hfSelectedCourse.Value), Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text));
                                             if (articulationExists == 0)
                                             {
-                                                if (Session["outline_id"] != null && Session["VeteranID"] != null)
+                                                int? unit_id_selected = null;
+                                                if (int.TryParse(hfUnitsID.Value, out int unit_id))
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value), Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "", 0);
+                                                    unit_id_selected = unit_id;
                                                 }
-
-
-                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]));
+                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]), unit_id_selected);
                                                 articulations.Add(articulation_id, 0);
 
                                                 // Add articulation to Criteria Pckage
@@ -557,6 +559,10 @@ namespace ems_app.modules.popups
         {
             hfSelectedCourse.Value = rcbCourses.SelectedValue;
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
+            // for the case where user creating articulation from student (course is manually selected)
+            // get subject id from course outline id to be passed in
+            int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -675,6 +681,30 @@ namespace ems_app.modules.popups
         protected void rbcUnits_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             hfUnitsID.Value = e.Value;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }

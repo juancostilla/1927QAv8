@@ -27,7 +27,7 @@
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM LookupColleges lc INNER JOIN MAPCohort mc ON lc.College = mc.COLLEGE_NAME WHERE lc.CollegeID not in(63,120) AND lc.CollegeId <> @CollegeID ORDER BY lc.College">
+<asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM LookupColleges lc INNER JOIN MAPCohort mc ON lc.College = mc.COLLEGE_NAME WHERE lc.CollegeID not in (120) AND lc.CollegeId <> @CollegeID ORDER BY lc.College">
     <SelectParameters>
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>
@@ -54,7 +54,7 @@
 </telerik:RadToolTip>
 <div class="row">
     <div class="col-sm-5">
-        <telerik:RadComboBox ID="cboCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="selectedcriteria" EmptyMessage="Search by credit recommendation(s)" DataValueField="selectedcriteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="Search Credit Recommendations within the Adoption Module." CssClass="acbCriteria" BackColor="#ffffe0" CheckBoxes="true" AllowCustomText="true"></telerik:RadComboBox>
+        <telerik:RadComboBox ID="cboCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="selectedcriteria" EmptyMessage="Search by credit recommendation(s)" DataValueField="selectedcriteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="Search Credit Recommendations within the Adoption Module." CssClass="acbCriteria" BackColor="#ffffe0" CheckBoxes="true" AllowCustomText="true" OnPreRender="rcbCboCriteria_OnPreRender"></telerik:RadComboBox>
         <%--<telerik:RadAutoCompleteBox ID="racbCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="selectedcriteria" EmptyMessage="Search by credit recommendation(s)" DataValueField="selectedcriteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="Search one or more credit recommendation(s)" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>--%>
         <asp:SqlDataSource ID="sqlCriteria" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetAdoptByCreditRecommendationsCriteria" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
             <SelectParameters>
@@ -68,7 +68,7 @@
             </SelectParameters>
         </asp:SqlDataSource>
         <br />
-        <telerik:RadComboBox ID="cboAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullDescription" EmptyMessage="Search by Exhibit ID(s) or Exhibit Titles within the Adoption Module." DataValueField="AceID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="|" AutoPostBack="false" ToolTip="Search Exhibit ID's or Exhibit Titles within the Adoption Module." CssClass="acbCriteria" BackColor="#ffffe0" CheckBoxes="true" AllowCustomText="true"></telerik:RadComboBox>
+        <telerik:RadComboBox ID="cboAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullDescription" EmptyMessage="Search by Exhibit ID(s) or Exhibit Titles within the Adoption Module." DataValueField="AceID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="|" AutoPostBack="false" ToolTip="Search Exhibit ID's or Exhibit Titles within the Adoption Module." CssClass="acbCriteria" BackColor="#ffffe0" CheckBoxes="true" AllowCustomText="true" OnPreRender="rcbCboAdvancedSearch_OnPreRender"></telerik:RadComboBox>
         <%--<telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullDescription" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="AceID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="|" AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>--%>
         <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetAdoptByCreditRecommendationsACEID" SelectCommandType="StoredProcedure">
             <SelectParameters>
@@ -161,8 +161,14 @@
                     <asp:LinkButton runat="server" ToolTip="View Articulation Details" CommandName="View" ID="ViewArticulation" Text='<i class="fa fa-eye fa-lg" aria-hidden="true"></i>' />
                 </ItemTemplate>
             </telerik:GridTemplateColumn>
-            <telerik:GridClientSelectColumn UniqueName="ClientSelectColumn" HeaderStyle-Width="30px" ItemStyle-BackColor="#f4f7f8" Exportable="false">
-            </telerik:GridClientSelectColumn>
+            <telerik:GridTemplateColumn UniqueName="CheckBoxTemplateColumn">
+              <ItemTemplate>
+                <asp:CheckBox ID="selectSingleArticulationGroup" runat="server" AutoPostBack="True" OnCheckedChanged="selectSingleArticulationGroup_OnCheckedChanged"/>
+              </ItemTemplate>
+              <HeaderTemplate>
+                <asp:CheckBox ID="selectAllArticulationGroups" runat="server" AutoPostBack="True" OnCheckedChanged="selectAllArticulationGroups_OnCheckedChanged"/>
+              </HeaderTemplate>
+            </telerik:GridTemplateColumn>
             <telerik:GridBoundColumn DataField="CourseCollege" UniqueName="CourseCollege" HeaderText="College Course" HeaderStyle-Width="220px" FilterControlToolTip="Filter by College Course" FilterControlWidth="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="true" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#f4f7f8" ItemStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="CIDNumber" HeaderText="C-ID Number" DataField="CIDNumber" UniqueName="CIDNumber" HeaderStyle-Font-Bold="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderTooltip="Filter by Course Identification Numbering System (C-ID)" FilterControlToolTip="Filter by Course Identification Numbering System (C-ID)">
@@ -269,7 +275,12 @@
                 </ClientSettings>
                 <MasterTableView Name="ParentGrid" DataSourceID="sqlArticulations" PageSize="8" CommandItemDisplay="none" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" DataKeyNames="id" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1">
                     <Columns>
-                        <telerik:GridBoundColumn SortExpression="id" DataField="id" UniqueName="id" Display="false">
+                        <telerik:GridTemplateColumn UniqueName="singleArticulationCheckboxes">
+                            <ItemTemplate>
+                            <asp:CheckBox ID="selectSingleArticulation" runat="server" AutoPostBack="True" OnCheckedChanged="selectSingleArticulation_OnCheckedChanged"/>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
+                        <telerik:GridBoundColumn SortExpression="id" DataField="id" UniqueName="id">
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn SortExpression="ExhibitID" DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                         </telerik:GridBoundColumn>

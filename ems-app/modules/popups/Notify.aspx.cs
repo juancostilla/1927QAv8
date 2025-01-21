@@ -12,6 +12,7 @@ using Telerik.Web.UI;
 using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -26,10 +27,15 @@ namespace ems_app.modules.popups
             {
                 try
                 {
+                    // gather list of subjects selected
+                    List<int> subjectIdList = new List<int>();
                     Dictionary<int, int> articulations = (Dictionary<int, int>)Session["articulationList"];
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
                     var articulationStageID = 0;
+                    var isAreaCredit = false;
+                    var articulationStageOrder = 0;
+
                     foreach (var p in articulations)
                     {
                         var id = Convert.ToInt32(p.Key);
@@ -42,11 +48,20 @@ namespace ems_app.modules.popups
                         foreach (GetArticulationByIDResult item in articulation)
                         {
                             outline_id = item.outline_id;
+                            // get subject id from course outline id 
+                            int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                            // if not already in subject id list, add
+                            if (!subjectIdList.Contains(subject_id))
+                            {
+                                subjectIdList.Add(subject_id);
+                            } 
                             articulation_type = Convert.ToInt32(item.ArticulationType);
                             var course_info = norco_db.GetCourseInformation(item.outline_id);
                             var type = articulation_type == 1 ? "Course" : "Occupation";
                             // ls - use the articulation stage to calculate the next and previous stage; using the user's stage was not working properly if the user was acting as an ambassador. This assumes all articulations in a package will be in the same stage.
                             articulationStageID = item.ArticulationStage ?? 0;
+                            articulationStageOrder = item.Order ?? 1;
+                            isAreaCredit = item.IsAreaCredit ?? false;
                             foreach (GetCourseInformationResult course in course_info)
                             {
                                 subject = course.subject;
@@ -69,10 +84,7 @@ namespace ems_app.modules.popups
                     var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
                     var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                     var firstStage = norco_db.GetMinimumStageId(college_id);
-                    if (articulationStageID == 0 || Request["CreatePackage"] != null)
-                    {
-                        articulationStageID = firstStage ?? 0;
-                    }
+
                     //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                     var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, articulationStageID, -1));
                     if (previousStageID == 0)
@@ -82,7 +94,18 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, user_stage_id, 1));
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
-                    var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
+                    var nextStageID = 0;
+
+                    // 1497 for area credits and bypassed new articulations, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
+                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageOrder != 1)) //
+                    {
+                        nextStageID = articulationStageID;
+                    }
+                    else
+                    {
+                        nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
+                    }
+                    
                     var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
@@ -120,6 +143,13 @@ namespace ems_app.modules.popups
                             }
                         }
 
+                        // #1562 - do not allow denied articulations to move forward
+                        if (action == "MoveForward" && totalApproved == 0 && totalDenied > 0)
+                        {
+                            rwmNotify.RadAlert("Denied articulations cannot be moved forward. Please create a new articulation for the same credit recommendation.", 330, 180, "Denied Articulation", "CloseModalNoRefresh");
+                            return;
+                        }
+
                         // ls - when moving forward, approval has not happened yet, so we need to add one to the count for it to be accurate.  When package is first created, it starts as totalApproved = 1.
                         if (action == "MoveForward")
                         {
@@ -152,8 +182,8 @@ namespace ems_app.modules.popups
                             if ((totalApproved + totalDenied) < totalCourses)
                             {
                                 // we need to stay on the same stage until majority rule automatically approves, or if all colleges approve manually
-                                nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
-                                ViewState["NextStageID"] = nextStageID;
+                                //nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
+                                //ViewState["NextStageID"] = nextStageID;
                                 if (action == "CriteriaPackage" && totalApproved > 1)
                                 {
                                     // when the package is first created, we need to send the first notification; after that, we need to wait
@@ -321,12 +351,14 @@ namespace ems_app.modules.popups
 
                             if ((bool)ViewState["DeniedMoveForward"])
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                headerAction.InnerText = "The articulation package(s) will be denied, but will move forward to the next stage due to majority rule.";
                                 rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
                             }
                             else
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                headerAction.InnerText = "The articulation package(s) will be denied. Please add notes or justifications for this choice/action.";
                                 rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
                                 //if (Request["Subject"] != null)
                                 //{
@@ -368,6 +400,29 @@ namespace ems_app.modules.popups
                             //    rtbSubject.Text = string.Format("Approve articulation(s) {0}", String.Join(" - ", course_list.Distinct()));
                             //}
                             rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
+                            // when approving in initiator stage
+                            if (Session["RoleName"].ToString() == "Initiator")
+                            {
+                                // Collect all subject IDs into a single comma-separated string
+                                string subjectIds = string.Join("-", subjectIdList);
+                                // Create a new RadWindow
+                                RadWindow rwArticulationPresubmission = new RadWindow
+                                {
+                                    ID = "rwArticulationPresubmission",
+                                    Width = Unit.Pixel(800),
+                                    Height = Unit.Pixel(600),
+                                    Modal = true,
+                                    // auto popup when page is loaded
+                                    VisibleOnPageLoad = true,
+                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}",
+                                    VisibleStatusbar = false,
+                                    Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
+                                    KeepInScreenBounds = true,
+                                    Title = "Pre-submission Validation"
+                                };
+                                // Add the RadWindow to the RadWindowManager
+                                rwmNotify.Windows.Add(rwArticulationPresubmission);
+                            }
                             break;
                         case "Adopt":
                             headerAction.InnerText = "Thank you for adopting these articulations.";
@@ -385,9 +440,10 @@ namespace ems_app.modules.popups
                                 rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
                                 if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
                                 {
-                                    rlStage.Text = "Initiator";
+                                    //rlStage.Text = "Initiator";
+                                    rlStage.Text = norco_db.GetRoleNameByStageId(articulationStageID);
                                 }
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -402,7 +458,7 @@ namespace ems_app.modules.popups
                             {
                                 rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
 
-                                labelNotes.Text = "Add notes to articulation package: ";
+                                labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
                                 if (Request["AreaCredit"] != null)
                                 {
@@ -443,6 +499,15 @@ namespace ems_app.modules.popups
                     //}
 
                     hvSubjectCC.Value = $"The Articulation Package associated with course {courseListString} is now in the {rlStage.Text} stage";
+
+                    // TODO: create condition to show articulation presubmission
+                    if (Session["RoleName"].ToString() == "Initiator")
+                    {
+                        foreach (int id in subjectIdList)
+                        {
+                            Debug.WriteLine(id);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -790,7 +855,15 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        stage_notify = nextStageID;
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        {
+                            stage_notify = firstStage ?? 0;
+                        }
+                        else
+                        {
+                            stage_notify = nextStageID;
+                        }
+
                         if (Request["CreatePackage"] == null)
                         {
                             Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
@@ -805,7 +878,8 @@ namespace ems_app.modules.popups
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
-                            Controllers.Articulation.UpdateArticulationNotes(id, rtbNotes.Text, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
+                            string notes = string.IsNullOrWhiteSpace(rtbNotes.Text) ? "None" : rtbNotes.Text;
+                            Controllers.Articulation.UpdateArticulationNotes(id, notes, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false);
@@ -905,25 +979,37 @@ namespace ems_app.modules.popups
                         System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmailsAdopt = null;
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
+                            // Get the order stage by collegeId and stageToUserID
+                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();
+                            int orderSelected = 0;
+                            foreach (GetStageDataByIDResult item in stageDataAdoptSelect)
+                            {
+                                orderSelected = (int) item.Order;
+                            }
+
                             if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
                             {
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, "Adopt");
                                 }
                                 else
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true, "Adopt");
                                 }
                             }
                             else
                             {
+                                var districtInitiator = false;
                                 var districtFaculty = false;
                                 var districtArticulation = false;
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    switch ((int)ViewState["NextOrder"])
+                                    switch (orderSelected)
                                     {
+                                        case 1: // initiator stage
+                                            districtInitiator = true;
+                                            break;
                                         case 2: // faculty stage
                                             districtFaculty = true;
                                             break;
@@ -933,7 +1019,7 @@ namespace ems_app.modules.popups
                                     }
                                 }
                                 //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), districtInitiator, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, "Adopt");
                             }
                         }
 
@@ -1038,11 +1124,11 @@ namespace ems_app.modules.popups
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, null);
                         }
                         else
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true, null);
                         }
                     }
                     else
@@ -1061,7 +1147,7 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
-                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, null);
                     }
                 }
 
@@ -1156,6 +1242,27 @@ namespace ems_app.modules.popups
             }
         }
 
+        public static int GetTotalColleges(int collegeID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                //string sqlUserInStage = $"select DistrictID, COUNT(DistrictID) as 'TotalColleges' from tblDistrictCollege where DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by DistrictID";
+                string sqlUserInStage = $"select D.DistrictID, COUNT(D.DistrictID) as 'TotalColleges' from tblDistrictCollege D join LookupColleges C ON D.CollegeID = C.CollegeID where C.SharedCurriculum = 1 AND D.DistrictID in (select DistrictID from tblDistrictCollege where CollegeID = {collegeID}) group by D.DistrictID";
+                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        result = (int)reader["TotalColleges"];
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         private void SetTookAction(int selectedRoleID, int? message_id, string articulationList)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1510,6 +1617,30 @@ namespace ems_app.modules.popups
                 reader.Close();
             }
             return result;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }

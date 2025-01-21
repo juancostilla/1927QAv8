@@ -15,6 +15,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Web.DynamicData;
 using System.Web.Security;
+using ems_app.Controllers;
 
 
 
@@ -24,6 +25,14 @@ namespace ems_app.modules.notifications
     {
         Dictionary<int, int> articulations = new Dictionary<int, int>();
         NORCODataContext norco_db = new NORCODataContext();
+        public static string hvTrd = "";
+        public static string dttHvTrd = "";
+
+        public static string valAceID = "";
+        public static int ExhibitID = 0;
+        public static int CriteriaID = 0;
+
+
         public static DataTable GetMessage(int message_id)
         {
             DataTable myDataTable = new DataTable();
@@ -69,7 +78,8 @@ namespace ems_app.modules.notifications
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id})", connection);
+                string sqlQuery = $"SELECT a.RoleID, a.UserID, RoleUserID, DefaultRole, R.RoleID as 'roleid', R.RoleName as 'rolename', DefaultUrl, SendArticulations, ReviewArticulations, ReviewArticulationUrl, isAdministrator, iconClass, R.collegeID, ApplicationID, isArticulationOfficer, AssessmentsBySubject, SyllabusBySubject, RoleDescription, VRCStaff, S.[Order] FROM ROLES_USER a LEFT OUTER JOIN ROLES R ON A.RoleID = R.RoleID INNER JOIN Stages s ON s.RoleId = r.RoleID WHERE A.UserID = {userid} AND R.collegeID = {Convert.ToInt32(Session["CollegeID"])} AND (R.RoleName = (select RoleName from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID where u.UserID = {userid}) OR R.RoleID = (select ToRoleID from [Messages] m where m.MessageID = {mess_id}))";
+                SqlCommand command = new SqlCommand(sqlQuery, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
@@ -89,7 +99,18 @@ namespace ems_app.modules.notifications
             string result = "";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"select CIF.course_title FROM Course_IssuedForm CIF WHERE CIF.outline_id = {outline_id}", connection);
+                SqlCommand command = new SqlCommand(@"
+               select
+                CASE 
+	                WHEN CHARINDEX(CONCAT(sub.subject, ' ', CIF.course_number + '–'), CIF.course_title) > 0 THEN REPLACE(CIF.course_title, sub.subject + ' '+ CIF.course_number + '–' , '')
+	                ELSE  CIF.course_title
+                END AS course_title
+                FROM Course_IssuedForm CIF 
+                INNER JOIN tblSubjects sub
+                ON CIF.subject_id = SUB.subject_id
+                 WHERE CIF.outline_id = @OutlineId
+            ", connection);
+                command.Parameters.AddWithValue("@OutlineId", outline_id);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
                 if (reader.HasRows)
@@ -116,14 +137,19 @@ namespace ems_app.modules.notifications
             var subject = "";
             var course_number = "";
 
+
             if (!IsPostBack)
             {
                 var user_data = GetSecondaryRole(Convert.ToInt32(Session["UserID"]), Convert.ToInt32(MessageID));
                 var parts = user_data.Split('|');
-                int roleId = Convert.ToInt32(parts[0]);
-                string rolename = (string)parts[1];
+                int roleId = 0;
+                string rolename = "";
 
-
+                if (!string.IsNullOrEmpty(user_data) && user_data.Contains('|'))
+                {
+                    roleId = Convert.ToInt32(parts[0]);
+                    rolename = (string)parts[1];
+                }
 
                 Session["RoleID"] = roleId;
                 Session["RoleName"] = rolename;
@@ -162,8 +188,8 @@ namespace ems_app.modules.notifications
                         Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
                         Session["CollegeLogo"] = p.CollegeLogo;
                         Session["OnBoarding"] = p.Welcome.ToString();
-                        Session["SuperUser"] = p.SuperUser ?? false;
-                        Session["DistrictAdministrator"] = p.DistrictAdministrator ?? false;
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
                         FormsAuthentication.SetAuthCookie(p.UserName, false);
                     }
                 }
@@ -174,8 +200,6 @@ namespace ems_app.modules.notifications
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_number").Display = true;
                 //    rgFacultyReviewArticulations.MasterTableView.GetColumn("course_title").Display = true;
                 //}
-
-
 
                 DataTable messages = GetMessage(Convert.ToInt32(DecryptDB(Request["MessageID"])));
                 if (messages != null)
@@ -205,7 +229,7 @@ namespace ems_app.modules.notifications
                             string course0 = subject + " " + course_number;
 
                             lblCourse.InnerText = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
-                            txtATitle.Value = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
+                            txtATitle.Value = course0 + " - " +  GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
 
 
                         }
@@ -229,27 +253,27 @@ namespace ems_app.modules.notifications
                 hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(hvCollegeID.Value)).ToString();
                 lConfirmText.Visible = false;
-                rbAction.Visible = false;
-                rbDeny.Visible = false;
+                //msgDeny.Visible = false;
                 //rtbNotes.Visible = false;
 
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
+
                 rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
                 switch (DecryptDB(Request["Action"]))
                 {
                     case "Approve":
                         lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        setPopupValues("Approved");
                         break;
                     case "Deny":
                         lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
+                        setPopupValues("Denied");
                         break;
                     default:
                         break;
                 }
                 //rtbNotes.Visible = true;
-                rbAction.Visible = true;
-                rbDeny.Visible = true;
                 //if (DecryptDB(Request["Action"]) != "View")
                 //{
                 //    rbAction.Text = DecryptDB(Request["Action"]);
@@ -282,16 +306,71 @@ namespace ems_app.modules.notifications
             int total_rows = rgFacultyReviewArticulations.MasterTableView.Items.Count;
             if (total_rows.ToString() == hvDisabledArticulationsCount.Value || Convert.ToInt32(Session["TotalDenied"]) > 0)
             {
-                rbAction.Visible = false;
-                rbDeny.Visible = false;
-                lblResult.InnerText = Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved";
+                ShowApproveAndDenyButtons(false);
+                lblResult.InnerText = $"was {(Convert.ToInt32(Session["TotalDenied"]) > 0 ? "Denied" : "Approved")}";
+                //msgDeny.Visible = true;
             }
             else
             {
-                lblResult.InnerText = "Pending";
+                lblResult.InnerText = "is Pending.";
             }
 
             populateNotesAndDocuments(subject, course_number, Criteria);
+            LoadArticulationByMessageID(Convert.ToInt32(MessageID));
+
+            //2/1/1974 12:00:00
+            //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
+            //string formattedDate = DateTime.Parse(hvTrd).ToString("M/d/yyyy HH:mm:ss");
+            DateTime parsedDate = DateTime.Parse(dttHvTrd);
+            bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, valAceID, parsedDate);
+            if (existNotes)
+            {
+                OtherCollegesNotes.Subject = subject;
+                OtherCollegesNotes.CourseNumber = course_number;
+                OtherCollegesNotes.ExhibitID = ExhibitID.ToString();
+                OtherCollegesNotes.CriteriaID = CriteriaID.ToString();
+                OtherCollegesNotes.CollegeID = Convert.ToInt32(hvCollegeID.Value);
+                pnlOtherCollegesNotes.Visible = true;
+            }
+
+                if (IsSisterDistrictCollege())
+                {
+                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value));
+                }
+                else
+                {
+                    if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
+                    {
+                        switch (Action)
+                        {
+                            case "View":
+                                ShowApproveAndDenyButtons(true);
+                                break;
+                            case "Approve":
+                                rbDeny.Visible = false;
+                                SimulateButtonClick("MoveForward");
+                                break;
+                            case "Deny":
+                                rbAction.Visible = false;
+                                SimulateButtonClick("Denied");
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        lblResult.InnerText = " is in progress.";
+                        ShowApproveAndDenyButtons(false);
+                    }
+                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                    {
+                        rbAction.Visible = false;
+                        SimulateButtonClick("Denied");
+                        ViewState["status"] = "Denied";
+                        ShowApproveAndDenyButtons(false);
+                    }
+                }
 
 
             if (Session["actionTaken"] != null)
@@ -299,47 +378,62 @@ namespace ems_app.modules.notifications
                 if (Session["actionTaken"].ToString() == "taken")
                 {
                     var url = "/modules/popups/ArticulationConfirmation.aspx";
+                    //SET RESULT TEXT FOR PRINT PREVIEW
+                    if (Action=="Approve")
+                    {
+                        lblResult.InnerText = "was Approved.";
+                    }
+                    if (Action=="Deny")
+                    {
+                        lblResult.InnerText = "was Denied.";
+                    }
                     RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
                     Session["actionTaken"] = "";
-
-                    if (IsSisterDistrictCollege())
-                    {
-                        rbAction.Visible = false;
-                        rbDeny.Visible = false;
-                    }
                 }
-                else 
+            }
+        }
+        private bool ItHasAlreadyBeenDenied(int messageID) {
+
+            return true;
+        }
+
+        private void SimulateButtonClick(string commandName)
+        {
+            if (rgFacultyReviewArticulations.Items.Count > 0)
+            {
+                foreach (GridDataItem item in rgFacultyReviewArticulations.Items)
                 {
-                    if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage") 
-                    {
-                        if (IsSisterDistrictCollege())
-                        {
-                            rbAction.Visible = false;
-                            rbDeny.Visible = false;
-                        }
+                    item.Selected = true;
+                }
+            }
+            GridItem dummyItem = null;
+            var commandSource = new Button();
+            CommandEventArgs commandEventArgs = new CommandEventArgs(commandName, null);
+            GridCommandEventArgs args = new GridCommandEventArgs(dummyItem, commandSource, commandEventArgs);
+            rgFacultyReviewArticulations_ItemCommand(rgFacultyReviewArticulations, args);
+        }
 
-                    }
-                    if (!IsApproveAnotherUserSameCollege( Convert.ToInt32(MessageID) ) )
-                    {
-                        if (Action == "Approve")
-                        {
-                            rbAction_Click(rbAction, EventArgs.Empty);
-                            rbDeny.Visible = false;
-                        }
-                        else if (Action == "Deny")
-                        {
-                            rbDeny_Click(rbDeny, EventArgs.Empty);
-                            rbAction.Visible = false;
-                        }
-                    }
-                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
-                    {
-                        Session["status"] = "Denied";
-                        //var url = "/modules/popups/ArticulationConfirmation.aspx";
-                        //RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
-                        rbAction.Visible = false;
-                        rbDeny.Visible = false;
+        private void LoadArticulationByMessageID(int messageId)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetArticulationByMessageID", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@MessageID", messageId);
 
+                    connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            valAceID = reader["AceID"] as string;
+                            ExhibitID = Convert.ToInt32(reader["ExhibitID"]);
+                            CriteriaID = Convert.ToInt32(reader["CriteriaID"]);
+                            dttHvTrd = ((DateTime)reader["TeamRevd"]).ToString("yyyy-MM-dd HH:mm:ss");
+
+                        }
                     }
                 }
             }
@@ -347,27 +441,15 @@ namespace ems_app.modules.notifications
 
         private bool IsApproveAnotherUserSameCollege(int messageID)
         {
-            int result = 0;
             bool res = false;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlUserInStage = $"select DISTINCT m.TookAction, m.CriteriaPackageId from [Messages] m where m.MessageID = {messageID}";
-                SqlCommand command = new SqlCommand(sqlUserInStage, connection);
+                string sqlCheckMessageActionTaken = "SELECT dbo.CheckMessageActionTaken(@MessageId)";
+                SqlCommand command = new SqlCommand(sqlCheckMessageActionTaken, connection);
+                command.Parameters.AddWithValue("@MessageId", messageID);
                 connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-                if (reader.HasRows)
-                {
-                    while (reader.Read())
-                    {
-                        res = (bool)reader["TookAction"];
-                    }
-                }
-                reader.Close();
+                res = (bool)command.ExecuteScalar();
             }
-            //if (result > 1)
-            //{
-            //    res = true;
-            //}
             return res;
         }
         private bool IsADeniedByAnotherUserSameCollege(int messageID, int collegeID)
@@ -426,6 +508,7 @@ namespace ems_app.modules.notifications
             if (rgFacultyReviewArticulations.Items.Count > 0)
             {
                 string dtTeamRevd = rgFacultyReviewArticulations.Items[0]["TeamRevd"].Text;
+                hvTrd = dtTeamRevd;
 
                 txtAInitiatorNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Notes"].Text;
                 txtAFacultyNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Justification"].Text;
@@ -435,15 +518,20 @@ namespace ems_app.modules.notifications
             rgNotes.DataBind();
 
             string ArticulationsID = "";
+            string ArticulationIDs = "";
             foreach (GridDataItem item in rgFacultyReviewArticulations.Items)
             {
                 ArticulationsID = ArticulationsID + item["ArticulationID"].Text + ",";
+                ArticulationIDs = ArticulationIDs + item["id"].Text + ",";
+                break;
             }
 
             hfArticulationsID.Value = ArticulationsID == "" ? "" : ArticulationsID.Substring(0, ArticulationsID.Length - 1);
+            hfArticulationIDs.Value = ArticulationIDs == "" ? "" : ArticulationIDs.Substring(0, ArticulationIDs.Length - 1);
 
             rgArticulationDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
             rgArticulationDocs.DataBind();
+
 
         }
         protected void rgFacultyReviewArticulations_GridCreated(object sender, EventArgs e)
@@ -478,27 +566,27 @@ namespace ems_app.modules.notifications
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
-                        DisplayMessage(false, "Select an Articulation.");
+                        //DisplayMessage(false, "Select an Articulation.");
                     }
                     else
                     {
                         foreach (GridDataItem item in grid.SelectedItems)
                         {
                             articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-                            if (e.CommandName == "Denied")
-                            {
-                                if (item["ArticulationStatus"].Text != "2")
-                                {
-                                    try
-                                    {
-                                        norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["articulation_type"].Text), Convert.ToInt32(hfUserID.Value));
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        DisplayMessage(true, ex.ToString());
-                                    }
-                                }
-                            }
+                            //if (e.CommandName == "Denied")
+                            //{
+                            //    if (item["ArticulationStatus"].Text != "2")
+                            //    {
+                            //        try
+                            //        {
+                            //            norco_db.DontArticulate(Convert.ToInt32(item["ArticulationID"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(hfUserID.Value));
+                            //        }
+                            //        catch (Exception ex)
+                            //        {
+                            //            DisplayMessage(true, ex.ToString());
+                            //        }
+                            //    }
+                            //}
                         }
                         Session["articulationList"] = articulations;
                         switch (e.CommandName)
@@ -509,9 +597,9 @@ namespace ems_app.modules.notifications
                             case "Return":
                                 NotifyPopup("Return", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
-                            //case "Denied":
-                            //    NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 800, 600);
-                            //    break;
+                            case "Denied":
+                                NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 800, 600);
+                                break;
                             case "Archive":
                                 NotifyPopup("Archive", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1000, 700);
                                 break;
@@ -895,12 +983,56 @@ namespace ems_app.modules.notifications
                 {
                     while (reader.Read())
                     {
-                        result = reader["TotalColleges"].ToString();
+                        result = reader["department"].ToString();
                     }
                 }
                 reader.Close();
             }
             return result;
+        }
+        private void ShowApproveAndDenyButtons(bool isVisible)
+        {
+            rbAction.Visible = isVisible;
+            rbDeny.Visible = isVisible;
+        }
+
+        private void HandleSisterDistrictCollegeActions(string Action, string ActionTaken, int MessageID, int CollegeID)
+        {
+            if (!IsApproveAnotherUserSameCollege(MessageID))
+            {
+                lblResult.InnerText = "is Pending.";
+                switch (Action)
+                {
+                    case "View":
+                        ShowApproveAndDenyButtons(true);
+                        break;
+                    case "Approve":
+                        rbDeny.Visible = false;
+                        SimulateButtonClick("MoveForward");
+                        break;
+                    case "Deny":
+                        rbAction.Visible = false;
+                        SimulateButtonClick("Denied");
+                        break;
+                    default:
+                        break;
+                }
+            } else
+            {
+                lblResult.InnerText = " is in progress.";
+                ShowApproveAndDenyButtons(false);
+            }
+            if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
+            {
+                ShowApproveAndDenyButtons(false);
+            }
+            if (IsADeniedByAnotherUserSameCollege(MessageID, CollegeID))
+            {
+                rbAction.Visible = false;
+                SimulateButtonClick("Denied");
+                Session["status"] = "Denied";
+                ShowApproveAndDenyButtons(false);
+            }
         }
     }
 }

@@ -10,6 +10,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 
 namespace ems_app.UserControls.UI
 {
@@ -19,7 +20,6 @@ namespace ems_app.UserControls.UI
         private string role_name = "";
         private string college = "";
         private int user_id;
-
         public string UserName
         {
             get { return user_name; }
@@ -43,8 +43,16 @@ namespace ems_app.UserControls.UI
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
                 lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
-                lblRoleName.Text = Session["RoleName"].ToString();
-
+                lblRole.Text = Session["RoleName"].ToString();
+                if (Session["ViewMessageDetails"] != null)
+                {
+                    if (Session["ViewMessageDetails"].ToString() == "true")
+                    {
+                        hfUsername.Value = Session["_FirstName"].ToString() + " " + Session["_LastName"].ToString();
+                        lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["_RoleName"].ToString());
+                        lblRole.Text = $"{Session["_RoleName"].ToString()}";
+                    }
+                }
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
 
@@ -77,18 +85,7 @@ namespace ems_app.UserControls.UI
 
         protected void linkTopLogout_Click(object sender, EventArgs e)
         {
-            FormsAuthentication.SignOut();
-            Session.Abandon();
-
-            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
-            cookie1.Expires = DateTime.Now.AddYears(-1);
-            Response.Cookies.Add(cookie1);
-
-            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
-            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
-            cookie2.Expires = DateTime.Now.AddYears(-1);
-            Response.Cookies.Add(cookie2);
-
+            SessionManager.LogOut();
             Response.Redirect(GlobalUtil.ReadSetting("RedirectLoginPage"));
         }
 

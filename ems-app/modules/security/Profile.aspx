@@ -9,12 +9,13 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
         .btn {
-            display:inline-block !important;
-            margin-right:2px !important;
-            border:none !important;
+            display: inline-block !important;
+            margin-right: 2px !important;
+            border: none !important;
         }
+
         .btn-primary {
-            background-color:#011454 !important;
+            background-color: #011454 !important;
         }
     </style>
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ROLES] ORDER BY [RoleName]"></asp:SqlDataSource>
@@ -57,40 +58,38 @@
                         <div class="form-group">
                             <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self Guided Training tool" ToolTip="When this option is checked, MAP will automatically show Self Guided Training tool"></telerik:RadCheckBox>
                         </div>
-                        <div style="display:none;">
-                            <div class="form-group">
-                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip="" ></telerik:RadCheckBox>
+                        <div id="divTwoFactorAuthentication" runat="server" class="border mt-2">
+                            <h3 class="my-1">Two-Factor Authentication</h3>
+                            <div class="row">
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Status:</label>
+                                        <asp:Label ID="lbl2FAStatus" Font-Bold="true" runat="server"></asp:Label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Activation Date:</label>
+                                        <b><asp:Label ID="lbl2FAActivationDate" runat="server"></asp:Label></b>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Authentication Method:</label>
+                                        <b><asp:Label ID="lbl2FAAuthenticationMethod" runat="server"></asp:Label></b>
+                                    </div>
+                                </div>
                             </div>
-                            <div id="divTwoFactorAuthentication" runat="server">
-                                <div class="form-group">
-                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
-                                    <Items>
-                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
-                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
-                                    </Items>
-                                </telerik:RadRadioButtonList>
+                            <div class="row">
+                                <div class="col-12">
+                                    <asp:Panel ID="div2FAManagement" runat="server" Visible="false">
+                                        <p>If you've lost access to your authenticator device or want to change your method of authentication, we can reset two-factor authentication and send you a recovery email. Clicking the button below will walk you through the recovery process.</p>
+                                        <asp:Button ID="btnReset2FA" runat="server" Text="Reset Two-Factor Authentication" OnClick="btnReset2FA_Click" CssClass="btn btn-secondary mt-4 mb-5" />
+                                    </asp:Panel>
                                 </div>
                             </div>
                         </div>
-                        
-                        <div class="form-group">
-                            <telerik:RadCheckBox ID="rchkTwoFactorAuthentication" OnCheckedChanged="rchkTwoFactorAuthentication_CheckedChanged" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable Two Factor Authentication" ToolTip=""></telerik:RadCheckBox>
-                        </div>
-                        <div id="divTwoFactorAuthentication" runat="server">
-                            <div class="form-group">
-                                <telerik:RadRadioButtonList runat="server" ID="rblAutProvider" AutoPostBack="false">
-                                    <Items>
-                                        <telerik:ButtonListItem Text="Google Autheticator" Value="1" />
-                                        <telerik:ButtonListItem Text="Microsoft Authenticator" Value="2" />
-                                    </Items>
-                                </telerik:RadRadioButtonList>
-                            </div>
-                        </div>
-                        <div class="form-group">
+                        <div class="form-group text-center mt-2">
                             <asp:Label ID="lblUserMessage" runat="server" />
                         </div>
-                        <div id="update_anchor" class="row text-center">
-                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-default" runat="server" Text="Update"></telerik:RadButton>
+                        <div id="update_anchor" class="row text-center d-block d-flex justify-content-center" style="padding-top:15px !important;">
+                            <telerik:RadButton ID="rbUpdate" OnClick="rbUpdate_Click" CssClass="btn btn-defaul" Width="150px" Primary="true" runat="server" Text="Update"></telerik:RadButton>
                         </div>
                     </asp:Panel>
                 </div>
@@ -100,10 +99,10 @@
                     <h3 class="panel-title">Change Password</h3>
                 </div>
                 <div class="panel-body change-password">
-                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword" 
-                        RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx" >
+                    <asp:ChangePassword ID="ChangePassword1" runat="server" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-secondary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnChangingPassword="ChangePassword1_ChangingPassword"
+                        RenderOuterTable="false" NewPasswordRegularExpression="(?=^.{12,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Invalid password." CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
                     </asp:ChangePassword>
-                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size:9px;">
+                    <ul class="d-block alert alert-warning h-25 m-2 list-unstyled" style="font-size: 9px;">
                         <li>Password hints : </li>
                         <li>Must have at least 12 characters and a maximum of 25 characters</li>
                         <li>At least 1 special characters.</li>

@@ -1,16 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Security.Cryptography;
-using System.IO;
-using System.Text;
 using System.Data;
 using System.Configuration;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Net.Mail;
-using System.Text.RegularExpressions;
 using System.Net;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
@@ -20,6 +15,7 @@ namespace ems_app
     public class GlobalUtil
     {
         private static string ConnectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
         public string Between(string Text, string FirstString, string LastString)
         {
             string STR = Text;
@@ -451,69 +447,40 @@ namespace ems_app
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml)
         {
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(_from);
-            msg.To.Add(_to);
-            msg.CC.Add(_cc);
-            msg.Subject = _subject;
-            msg.Body = _body;
-            msg.IsBodyHtml = _isBodyHtml;
-            //SmtpClient client = new SmtpClient();
-            //client.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
-            //System.Net.NetworkCredential basicAuthenticationInfo = new System.Net.NetworkCredential(GlobalUtil.ReadSetting("NetworkCredentialUser"), GlobalUtil.Decrypt(GlobalUtil.ReadSetting("NetworkCredentialPassword")));
-            //client.Host = GlobalUtil.ReadSetting("EmailHost");
-            ////client.UseDefaultCredentials = true;
-            ////client.Credentials = basicAuthenticationInfo;
-            //client.EnableSsl = false;
-            var smtpClient = new SmtpClient("usm105.siteground.biz")
-            {
-                Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
-                EnableSsl = false,
-            };
-            
-            try
-            {
-                //client.Send(msg);
-                smtpClient.Send(msg);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                var mes = ex.ToString();
-                return false;
-            }
+            return SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml, null);
         }
 
         public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml, Attachment attachment)
         {
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(_from);
-            msg.To.Add(_to.Replace(';',','));
-            if (!String.IsNullOrWhiteSpace(_cc))
-            {
-                msg.CC.Add(_cc);
-            }
-            msg.Subject = _subject;
-            msg.Body = _body;
-            msg.IsBodyHtml = _isBodyHtml;
-            msg.Attachments.Add(attachment);
-            var smtpClient = new SmtpClient("usm105.siteground.biz")
-            {
-                Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort")),
-                Credentials = new NetworkCredential("mapadmin@mappingarticulatedpathways.org", "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0="),
-                EnableSsl = false,
-            };
-
             try
             {
-                //client.Send(msg);
-                smtpClient.Send(msg);
-                return true;
+                MailMessage msg = new MailMessage();
+                msg.From = new MailAddress(_from);
+                msg.To.Add(_to.Replace(';', ','));
+                if (!string.IsNullOrWhiteSpace(_cc))
+                {
+                    msg.CC.Add(_cc);
+                }
+                msg.Subject = _subject;
+                msg.Body = _body;
+                msg.IsBodyHtml = _isBodyHtml;
+                if (attachment != null)
+                {
+                    msg.Attachments.Add(attachment);
+                }
+
+                using (var smtpClient = new SmtpClient(ReadSetting("EmailHost")))
+                {
+                    smtpClient.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
+                    smtpClient.Credentials = new NetworkCredential(ReadSetting("NetworkCredentialUser"), ReadSetting("NetworkCredentialPassword"));
+                    smtpClient.EnableSsl = false;
+                    smtpClient.Send(msg);
+                    return true;
+                }
             }
             catch (Exception ex)
             {
-                var mes = ex.ToString();
+                Logger.LogException(ex, "Error sending email", $"To: {_to}, Subject: {_subject}", 1, 0, 0);
                 return false;
             }
         }
@@ -917,49 +884,19 @@ namespace ems_app
             }
             return exists;
         }
+
         public static string Encrypt(string clearText)
         {
-            string EncryptionKey = "ITKV2SPPII99212";
-            byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    clearText = Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return clearText;
+            string encryptionKey = "ITKV2SPPII99212";
+            return Security.Encrypt(clearText, encryptionKey);
         }
 
         public static string Decrypt(string cipherText)
         {
-            string EncryptionKey = "ITKV2SPPII99212";
-            byte[] cipherBytes = Convert.FromBase64String(cipherText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6e, 0x20, 0x4d, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateDecryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(cipherBytes, 0, cipherBytes.Length);
-                        cs.Close();
-                    }
-                    cipherText = Encoding.Unicode.GetString(ms.ToArray());
-                }
-            }
-            return cipherText;
+            string defaultEncryptionKey = "ITKV2SPPII99212";
+            return Security.Decrypt(cipherText, defaultEncryptionKey);
         }
 
+        
     }
 }

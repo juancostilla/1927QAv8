@@ -70,7 +70,12 @@ namespace ems_app.Common.templates
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			ViewState.Add("SystemMaintenanceID", new List<int>());																			
+            Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+
+
+            ViewState.Add("SystemMaintenanceID", new List<int>());																			
             if (!IsPostBack)
             {
                 if ((HttpContext.Current.User.Identity.Name != null) && HttpContext.Current.User.Identity.IsAuthenticated)
@@ -155,11 +160,6 @@ namespace ems_app.Common.templates
             pnlUpdates.Visible = true;
         }
 
-        protected void lbUpdates_Click(object sender, EventArgs e)
-        {
-            pnlDisplayUpdates.Visible = true;
-        }
-
         private DataTable GetNotificationsPast(int userID)
         {
             var parameters = new SqlParameter[]
@@ -194,30 +194,6 @@ namespace ems_app.Common.templates
             }
         }
 
-        protected void rgUpdates_ItemCommand(object sender, GridCommandEventArgs e)
-        {
-            if (e.Item is GridDataItem)
-            {
-
-                switch (e.CommandName)
-                {
-                    case "DismissUpdate":
-                        GridDataItem item = (GridDataItem)e.Item;
-                        int sysMaintenanceID = (Int32)item.GetDataKeyValue("SystemMaintenanceID");
-                        var userIDResult = Int32.TryParse(Session["UserID"].ToString(), out int userID);
-                        InsertUserDismiss(userID, sysMaintenanceID, 2);
-
-                        rgUpdates.DataBind();
-
-                        break;
-                }
-            }
-        }
-
-        protected void lnkXPopupContainer_Click(object sender, EventArgs e)
-        {
-            pnlDisplayUpdates.Visible = false;
-        }
 
         protected void lbDismissAlert_Click(object sender, EventArgs e)
         {
@@ -242,7 +218,7 @@ namespace ems_app.Common.templates
                         GridDataItem item = (GridDataItem)e.Item;
                         int systemMaintenanceID = (Int32)item.GetDataKeyValue("NotificationID");
                         var userIDResult = Int32.TryParse(Session["UserID"].ToString(), out int userID);
-                        InsertUserDismiss(userID, systemMaintenanceID, 1);
+                        InsertUserDismiss(userID, systemMaintenanceID, 2);
 
                         rgSystemAlerts.DataBind();
 
@@ -269,7 +245,7 @@ namespace ems_app.Common.templates
 
         protected void rgSystemAlerts_PreRender(object sender, EventArgs e)
         {
-            if (rgSystemAlerts.Items.Count > 0 && (bool)Session["SystemNotificationAlert"])
+            if (rgSystemAlerts.Items.Count > 0 && Session["SystemNotificationAlert"] != null && (bool)Session["SystemNotificationAlert"])
             {
                 pnlRgAlerts.Visible = true;
             }

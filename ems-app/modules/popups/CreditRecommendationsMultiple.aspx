@@ -149,7 +149,7 @@
                 <div class="row">
                     <div class="col-sm-4">
                         <div id="pnlSelectCourse" runat="server">
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
@@ -231,7 +231,7 @@
                         </div>
                         <div class="row">
                             <div class="col-8">
-                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select more than one credit recommendation" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
+                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="2" MaximumValue="2147483647" Type="Integer" Text="Please select two or more credit recommendations to create this articulation" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
                             </div>
                             <div class="col-4 d-flex justify-content-end"> 
                                 <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over " Visible="false"></telerik:RadLabel>
@@ -250,52 +250,55 @@
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="false" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
                                     ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
+                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" ClientDataKeyNames="CriteriaID" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
                                         <ParentTableRelation>
                                             <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
                                         </ParentTableRelation>
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px">
                                             </telerik:GridClientSelectColumn>
-                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
+                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false">
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false">
+                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false">
+                                            <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false">
+                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" Display="true">
+                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" HeaderText="Credit Recommendation" Display="true" HeaderStyle-Width="250px">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false">
+                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="110px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
                                                 HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
                                             </telerik:GridDateTimeColumn>
-                                            <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" />
-                                            <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" />
+                                            <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
+                                            <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}"  HeaderStyle-Width="80px" />
                                             <telerik:GridDateTimeColumn DataField="VersionNumber" UniqueName="VersionNumber" HeaderText="Version" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                             <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true">
+                                            <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true" HeaderStyle-Width="250px">
                                             </telerik:GridBoundColumn>
                                             <%--<telerik:GridBoundColumn DataField="ExhibitDisplay" HeaderText="Exhibit Display" SortExpression="ExhibitDisplay" UniqueName="ExhibitDisplay" HeaderStyle-Font-Bold="true" Display="false">
                                             </telerik:GridBoundColumn>--%>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" >
+                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" HeaderStyle-Width="250px">
                                                 <ItemTemplate>
                                                     <asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                                 </ItemTemplate>
-                                            </telerik:GridTemplateColumn>                                               
+                                            </telerik:GridTemplateColumn>  
+                                            <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                         </Columns>
                                     </telerik:GridTableView>
                                 </DetailTables>
@@ -370,6 +373,7 @@
                             <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                         </ContentTemplate>
                     </telerik:RadWindow>
+                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
                 </Windows>
             </telerik:RadWindowManager>
             <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
@@ -385,8 +389,7 @@
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script>
-
-
+        sessionStorage.removeItem('selectedItems');
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
@@ -402,8 +405,50 @@
         function toggleSelection(sender, args) {
             args.get_gridDataItem().set_selected(!args.get_gridDataItem().get_selected());
         }
+
+        function ClientLoad(sender, args) {
+            let selectedItems = sessionStorage.getItem('selectedItems');
+
+            if (selectedItems == null || selectedItems == 'null') {
+                sessionStorage.setItem('selectedItems', 'null');
+            }
+            else {
+                restoreSelectedItems()
+            }
+        }
+
+        function SelectedIndexChanged(sender, args) {
+            var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
+            var selectedItems = [];
+
+            for (var i = 0; i < selected.length; i++) {
+                var item = selected[i];
+                var dataKeyValue = item.getDataKeyValue("CriteriaID");
+                selectedItems.push(dataKeyValue);
+            }
+            sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+        }
+
+        function restoreSelectedItems() {
+            var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
+            var sessionStorageSelectedItems = sessionStorage.getItem('selectedItems');
+            if (sessionStorageSelectedItems !== null && sessionStorageSelectedItems !== 'null') {
+                var selectedItems = JSON.parse(sessionStorageSelectedItems);
+                for (var i = 0; i < dataItems.length; i++) {
+                    var item = dataItems[i];
+                    if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
+                        item.set_selected(1);
+                    }
+                    else {
+                        item.set_selected(0);
+                    }
+                }
+            }
+        }
+
         function CloseModal() {
             // GetRadWindow().close();
+            sessionStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
                 top.location.href = top.location.href;
@@ -439,6 +484,7 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
         

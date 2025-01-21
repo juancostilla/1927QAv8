@@ -53,6 +53,7 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
+          <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
@@ -166,55 +167,6 @@
                             </div>
                         </asp:Panel>
                     </div>
-                    <div id="divNewUser" runat="server" class="new-user">
-                        <div class="col-md-12">
-                            <h2>Request an account</h2>
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">College </label>
-                            <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120,63) order by college "></asp:SqlDataSource>
-                            <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true">
-                                <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
-                            </asp:DropDownList>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator7" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">First Name </label>
-                            <asp:TextBox ID="rtFirstName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Last Name </label>
-                            <asp:TextBox ID="rtLastName" runat="server" CssClass="form-control" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Email </label>
-                            <asp:TextBox ID="rtbEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Password </label>
-                            <asp:TextBox ID="rtPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator5" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:RegularExpressionValidator ID="RequiredValidator77" runat="server" ControlToValidate="rtPassword" ErrorMessage="* Password needs to be at least 5 characters." ValidationExpression='^[\s]*[\x21-\x7E][\x20-\x7E]{3,}[\x21-\x7E][\s]*$' ValidationGroup="UserData" CssClass="validators" />
-                        </div>
-                        <div class="col-md-12">
-                            <label class="d-flex justify-content-start">Confirm Password </label>
-                            <asp:TextBox ID="rtConfirmPassword" runat="server" Width="100%" TextMode="Password" CssClass="form-control"></asp:TextBox>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="rtConfirmPassword" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
-                            <asp:CompareValidator ID="CompareValidator1" runat="server" ControlToValidate="rtPassword" ControlToCompare="rtConfirmPassword" Operator="Equal" ErrorMessage="* Confirm password must match" ValidationGroup="UserData" CssClass="validators"></asp:CompareValidator>
-                        </div>
-                        <div class="col-md-12">
-                            <asp:Label ID="lblUserMessage" runat="server" Visible="false" />
-                        </div>
-                        <div class="col-md-12 text-center">
-                            <asp:LinkButton runat="server" ID="btnRequestUser" CssClass="btn btn-default submit submit-login" Text="<i class='fa fa-user-plus'></i> Request New  User" OnClick="btnRequestUser_Click" ValidationGroup="UserData" />
-                            <asp:LinkButton runat="server" ID="btnCancelUser" CssClass="btn btn-default submit submit-login" CausesValidation="false" Text="<i class='fa fa-times'></i> Cancel" OnClick="btnCancelUser_Click" />
-                        </div>
-
-                    </div>
 
                     <div class="clearfix"></div>
 
@@ -229,9 +181,9 @@
                             <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
-                                    <p>The MAP Initiative is made possible by:<br />
+                                    <p>MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
                                         California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
-                                        <a href="https://a58.asmdc.org/" target="_blank">Assemblymember Sabrina Cervantes</a>, District 58, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
+                                        <a href="https://sd31.senate.ca.gov/" target="_blank">and funding sponsored by Senator Sabrina Cervantes</a>, District 31, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
                                         U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
                                         Support from the <a href="https://rccd.edu/index.html" target="_blank">Riverside Community College District</a> and <a href="https://www.norcocollege.edu/index.html target="_blank"">Norco College</a><br />
                                         Collaboration of the <a href="https://www.asccc.org/" target="_blank">Academic Senate of the California Community Colleges</a></p>
@@ -350,6 +302,36 @@
         }
 
     </script>
+     <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
+    <script>
+        function initFreshChat() {
+            window.fcWidget.init({
+                token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
+                host: "https://theinfotechpartners.freshchat.com",
+                widgetUuid: "95c35c09-13f3-4dca-8e61-f74b24eb2275"
+            });
+        }
+        function initialize(i, t) {
+            var e; i.getElementById(t) ?
+                initFreshChat() : ((e = i.createElement("script")).id = t, e.async = !0,
+                    e.src = "https://theinfotechpartners.freshchat.com/js/widget.js", e.onload = initFreshChat, i.head.appendChild(e))
+        }
+        function initiateCall() { initialize(document, "Freshchat-js-sdk") }
+        window.addEventListener ? window.addEventListener("load", initiateCall, !1) :
+            window.attachEvent("load", initiateCall, !1);
 
+        document.onreadystatechange = function () {
+            var state = document.readyState;
+            console.log('Execuite onreadystatechange');
+            if (state == 'complete') {
+                setTimeout(function () {
+                    document.getElementById('interactive');
+                    document.getElementById('load').style.visibility = "hidden";
+                    console.log('Finished onreadystatechange');
+                }, 1000);
+            }
+        }
+    </script>
+    <!-- End of FreshDesk code -->
 </body>
 </html>

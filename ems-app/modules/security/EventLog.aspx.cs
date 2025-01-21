@@ -29,6 +29,8 @@ namespace ems_app.modules.security
                 sqlLogs.DataBind();
                 rgLogs.DataBind();
 
+                SqlMetrics.DataBind();
+                SqlMetrics.DataBind();
             }
 
         }
@@ -47,7 +49,7 @@ namespace ems_app.modules.security
         }
 
 
-        protected void rgUsers_PreRender(object sender, EventArgs e)
+        protected void rgLogs_PreRender(object sender, EventArgs e)
         {
             if (rgLogs.IsExporting)
             {
@@ -58,7 +60,17 @@ namespace ems_app.modules.security
             }
         }
 
-   
+        protected void rgMetrics_PreRender(object sender, EventArgs e)
+        {
+            if (rgMetrics.IsExporting)
+            {
+                foreach (GridFilteringItem item in rgMetrics.MasterTableView.GetItems(GridItemType.FilteringItem))
+                {
+                    item.Visible = false;
+                }
+            }
+        }
+
         protected void RadScriptManager11_AsyncPostBackError(object sender, AsyncPostBackErrorEventArgs e)
         {
             Logger.LogException_Popup(e.Exception, "An error occurred in StudentList. ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager11, 1, 0, Convert.ToInt32(Session["UserID"]), null);

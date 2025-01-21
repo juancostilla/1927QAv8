@@ -9,7 +9,10 @@ using System.Data;
 using System.IO;
 using System.Security.Cryptography;
 using System.Configuration;
-
+using Telerik.Web.UI.PivotGrid.Core;
+using System.Web;
+using ems_app.Common.infrastructure;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace ems_app
 {
@@ -49,7 +52,7 @@ namespace ems_app
 
             int result = 0;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-
+            //string val_domain = "http://localhost:49573";
             if (!resend)
             {
                 if (GetTotalColleges(college_ID) > 1)
@@ -61,7 +64,8 @@ namespace ems_app
                     storproc = "Send_Notification_Email";
                 }
             }
-            else {
+            else
+            {
                 storproc = "Resend_Notification_Email";
             }
 
@@ -92,10 +96,28 @@ namespace ems_app
                                 if (result == 1)
                                 {
                                     msg.Body = (string)reader["txtHtml_bodyTable"];
-                                    msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    GetOrderStage((string)reader["useremail"]);
+                                    if (GetOrderStage((string)reader["useremail"]) == 1)
+                                    {
+                                        msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                    }
+                                    else {
+                                        msg.Subject = "Action Required: Articulations Pending Your Review";
+                                    }
+                                    
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
                                     msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
+
+                                    //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                    //MemoryStream ms = new MemoryStream(fileBytes);
+                                    //if (fileBytes != null)
+                                    //{
+                                    //    Attachment attachment = new Attachment(ms, "Document.pdf", "application/pdf");
+                                    //    attachment.ContentStream.Position = 0;
+                                    //    msg.Attachments.Add(attachment);
+                                    //}
+
 
                                     try
                                     {
@@ -106,12 +128,15 @@ namespace ems_app
                                     }
                                     catch (SmtpException ex)
                                     {
+                                        Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
                                         emails = -1;
                                     }
 
+
                                     msg.Body = "";
                                     msg.To.Clear();
-
+                                    msg.Attachments.Clear();
+                                    resend = false;
 
 
                                 }
@@ -139,6 +164,37 @@ namespace ems_app
                 }
             }
             return emails;
+        }
+
+        private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)
+        {
+            byte[] fileBytes = null;
+            string fileName = null;
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sqlGetBinaryData = $@"
+            SELECT DISTINCT BinaryData, FileName 
+            FROM ArticulationDocuments 
+            WHERE ArticulationID IN (
+                SELECT CAST(value AS INT) AS articulation 
+                FROM STRING_SPLIT((SELECT articulations FROM Messages WHERE messageID = {messageID}), ',')
+            )";
+
+                conn.Open();
+                using (SqlCommand comm = new SqlCommand(sqlGetBinaryData, conn))
+                {
+                    using (SqlDataReader reader = comm.ExecuteReader())
+                    {
+                        if (reader.HasRows && reader.Read())
+                        {
+                            fileBytes = (byte[])reader["BinaryData"];
+                            fileName = reader["FileName"].ToString();
+                        }
+                    }
+                }
+            }
+            return (fileBytes, fileName);
         }
 
         public static int GetTotalColleges(int collegeID)
@@ -219,12 +275,12 @@ namespace ems_app
             conn.Close();
         }
 
-        private static int GetOrderStage(int stageIDstageToUserID)
+        private static int GetOrderStage(string userEmail)
         {
             int result = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string sqlUserInStage = $"select u.UserID, u.UserName, u.[Password], u.FirstName, u.LastName, u.Email, u.CreatedDate, u.RoleID, u.CollegeID, s.[Order] from TBLUSERS u inner join ROLES r ON u.RoleID = r.RoleID inner join Stages s on r.RoleID = s.RoleId  where active = 1 and s.Id = {stageIDstageToUserID}";
+                string sqlUserInStage = $"SELECT [order] FROM TBLUSERS u INNER JOIN Stages s ON u.RoleID = s.RoleId \r\nwhere Email = '{userEmail}'";
                 SqlCommand command = new SqlCommand(sqlUserInStage, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
@@ -253,6 +309,56 @@ namespace ems_app
                     cmd.ExecuteNonQuery();
                 }
             }
+        }
+
+        private static void ApproveMajorityRule()
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("ApproveMajorityRule", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 12000;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private static void DenyMajorityRule()
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DenyMajorityRule", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 12000;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static int ProcessMajorityRulesAndNotify()
+        {
+            ApproveMajorityRule();
+            int totalSentEmails = 0;
+            using (SqlConnection conn = new SqlConnection(dbConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID\r\nFROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int collegeID = reader.GetInt32(0);
+                            totalSentEmails += Send_Email_Notif(collegeID);
+                        }
+                    }
+                }
+            }
+            return totalSentEmails;
         }
 
     }
@@ -489,54 +595,66 @@ namespace ems_app
             }
             return CriteriaPackage;
         }
+
+        private class Security
+        {
+            public static string Encrypt(string clearText)
+            {
+                string encryptionKey = "MAKV2SPBNI99212";
+                return Common.infrastructure.Security.Encrypt(clearText, encryptionKey);
+            }
+        }
+
     }
 
-    class Exhibit
-    {
-        public static string GetTopExhibits(string criteria, string db_connection)
-        {
-            string sb = "";
-            sb += $"<h1>{criteria}</h1>";
-            string sql = $"select top(3) ae.ExhibitDisplay from (select distinct AceID, TeamRevd, StartDate, EndDate, Criteria from ACEExhibitCriteria) aec join ACEExhibit ae on aec.AceID = ae.AceID and aec.TeamRevd = ae.TeamRevd and aec.StartDate = ae.StartDate and aec.EndDate = ae.EndDate where trim(aec.Criteria) = trim('{criteria}') order by aec.EndDate desc";
-            using (SqlConnection connection = new SqlConnection(db_connection))
-            {
-                connection.Open();
-                SqlCommand command = new SqlCommand(sql, connection);
-                SqlDataReader reader = command.ExecuteReader();
-                while (reader.Read())
-                {
-                    sb += $"{(string)reader["ExhibitDisplay"]}";
-                }
-                reader.Close();
-            }
-            return sb;
-        }
-    }
+    // LS - this does not appear to be used.  If it is needed, it should be moved to a separate file.
+    //class Exhibit
+    //{
+    //    public static string GetTopExhibits(string criteria, string db_connection)
+    //    {
+    //        string sb = "";
+    //        sb += $"<h1>{criteria}</h1>";
+    //        string sql = $"select top(3) ae.ExhibitDisplay from (select distinct AceID, TeamRevd, StartDate, EndDate, Criteria from ACEExhibitCriteria) aec join ACEExhibit ae on aec.AceID = ae.AceID and aec.TeamRevd = ae.TeamRevd and aec.StartDate = ae.StartDate and aec.EndDate = ae.EndDate where trim(aec.Criteria) = trim('{criteria}') order by aec.EndDate desc";
+    //        using (SqlConnection connection = new SqlConnection(db_connection))
+    //        {
+    //            connection.Open();
+    //            SqlCommand command = new SqlCommand(sql, connection);
+    //            SqlDataReader reader = command.ExecuteReader();
+    //            while (reader.Read())
+    //            {
+    //                sb += $"{(string)reader["ExhibitDisplay"]}";
+    //            }
+    //            reader.Close();
+    //        }
+    //        return sb;
+    //    }
+    //}
 
-    class Security
-    {
-        public static string Encrypt(string clearText)
-        {
-            string EncryptionKey = "MAKV2SPBNI99212";
-            byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
-            using (Aes encryptor = Aes.Create())
-            {
-                Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6E, 0x20, 0x4D, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
-                encryptor.Key = pdb.GetBytes(32);
-                encryptor.IV = pdb.GetBytes(16);
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        cs.Write(clearBytes, 0, clearBytes.Length);
-                        cs.Close();
-                    }
-                    clearText = System.Convert.ToBase64String(ms.ToArray());
-                }
-            }
-            return clearText;
-        }
-    }
+    // LS - this was moved to a private class within EmailProgram and calls Security.Encrypt in infrastructure. Classes outside of the namespace of a class should reside in their own file.
+    //class Security
+    //{
+    //    public static string Encrypt(string clearText)
+    //    {
+    //        string EncryptionKey = "MAKV2SPBNI99212";
+    //        byte[] clearBytes = Encoding.Unicode.GetBytes(clearText);
+    //        using (Aes encryptor = Aes.Create())
+    //        {
+    //            Rfc2898DeriveBytes pdb = new Rfc2898DeriveBytes(EncryptionKey, new byte[] { 0x49, 0x76, 0x61, 0x6E, 0x20, 0x4D, 0x65, 0x64, 0x76, 0x65, 0x64, 0x65, 0x76 });
+    //            encryptor.Key = pdb.GetBytes(32);
+    //            encryptor.IV = pdb.GetBytes(16);
+    //            using (MemoryStream ms = new MemoryStream())
+    //            {
+    //                using (CryptoStream cs = new CryptoStream(ms, encryptor.CreateEncryptor(), CryptoStreamMode.Write))
+    //                {
+    //                    cs.Write(clearBytes, 0, clearBytes.Length);
+    //                    cs.Close();
+    //                }
+    //                clearText = System.Convert.ToBase64String(ms.ToArray());
+    //            }
+    //        }
+    //        return clearText;
+    //    }
+    //}
 
 
 }

@@ -1,4 +1,7 @@
 ﻿
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office.Word;
+using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
@@ -7,6 +10,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Net.PeerToPeer;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -26,6 +30,11 @@ namespace ems_app.modules.cpl
         {
             if (!IsPostBack)
             {
+                // check if url was tampered
+                if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
+                {
+                    throw new UriFormatException("URL has been tampered with");
+                }
                 ViewState["NewAceID"] = "";
                 hfCollegeID.Value = Session["CollegeID"].ToString();
                 rcbCPLType.DataBind();
@@ -101,6 +110,15 @@ namespace ems_app.modules.cpl
                         _readOnlyOverride = true;
                         ShowSuperUser();
                     }
+                    // handle CR add workflow (to "disable" Confirm Form Resubmission)
+                    if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
+                    {
+                        // show message
+                        rnLiteral.Text = Session["ArticulationWorkflowContent"].ToString();
+                        rnMessage.Show();   
+                        // reset so wont show up on another refresh
+                        Session["ArticulationWorkflowContent"] = null;
+                    }
                 }
                 else
                 {
@@ -111,6 +129,8 @@ namespace ems_app.modules.cpl
                     NewExhibit();
                 }
             }
+            ValidateGenerationExhibitID();
+
         }
 
         private void showReadOnly()
@@ -436,7 +456,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM VeteranACECourse A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM ViewActiveArticulations A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID AND COL.TestCollege = 0 ) ART) ArticulatedAt, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -576,7 +596,7 @@ namespace ems_app.modules.cpl
                 else
                 {
                     UpdateCollaborative();
-                    Response.Redirect($"Exhibits.aspx?ID={hfExhibitID.Value}&success=true");
+                    Response.Redirect(TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={hfExhibitID.Value}&success=true"));
                 }
             }
             else
@@ -593,14 +613,14 @@ namespace ems_app.modules.cpl
                 }
                 else
                 {
-                    var url = $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
-                    rbViewExhibit.NavigateUrl = $"{url}&ReadOnly=True";
+                    var url = TamperProofUrl.GetBaseUrl() + $"Exhibits.aspx?ID={ViewState["ExhibitFound"]}";
+                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl($"{url}&ReadOnly=True");
                     string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
             // Redirect to the same page to refresh it
-            Response.Redirect(Request.RawUrl);
+            Response.Redirect(Request.UrlReferrer.ToString());
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
@@ -657,7 +677,37 @@ namespace ems_app.modules.cpl
             {
                 if (AsyncUpload1.UploadedFiles.Count > 0)
                 {
-                    foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+
+                    List<UploadedFile> newFiles = new List<UploadedFile>();
+
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        conn.Open();
+                        foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
+                        {
+                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM [CPLExhibitDocuments] WHERE FileName = @FileName and CPLExhibitID = @CPLExhibitID", conn);
+                            checkCmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                            checkCmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
+
+                            int fileCount = (int)checkCmd.ExecuteScalar();
+
+                            if (fileCount == 0)
+                            {
+                                newFiles.Add(uploadedFile);
+                            }
+                        }
+                        conn.Close();
+                    }
+
+                    if(newFiles.Count == 0)
+                    {
+                        rgCPLExhibitDocs.DataBind();
+                        RadWindowManager1.RadAlert("Some files had already been uploaded", 330, 180, "Upload document", null);
+                        return;
+                    }
+
+
+                    foreach (UploadedFile uploadedFile in newFiles)
                     {
                         using (Stream stream = uploadedFile.InputStream)
                         {
@@ -813,8 +863,23 @@ namespace ems_app.modules.cpl
             }
         }
 
+
+        private void ValidateGenerationExhibitID()
+        {
+            rbUpdate.Enabled = false;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
+            var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
+            var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
+
+            if (source != "" && type != "" && learning != "" && result != null)
+            {
+                rbUpdate.Enabled = true;
+            }
+        }
         private void GenerateExhibitID ()
         {
+            rbUpdate.Enabled = false;
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
@@ -843,6 +908,8 @@ namespace ems_app.modules.cpl
             rlExhibitID.Text = exhibitID;
             rtAceID.Text = exhibitID;
             ViewState["NewAceID"] = exhibitID;
+
+            ValidateGenerationExhibitID();
         }
 
         protected void ExhibitID_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
@@ -925,7 +992,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A New Version for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view New Version Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
@@ -954,7 +1022,8 @@ namespace ems_app.modules.cpl
                     rnLiteral.Text = $"A revision for Exhibit {ViewState["NewAceID"]} successfully created.";
                     HyperLink lnkExhibit = new HyperLink();
                     lnkExhibit.Text = $"Click here to view revised Exhibit";
-                    lnkExhibit.NavigateUrl = $"Exhibits.aspx?ID={id}";
+                    var url = $"Exhibits.aspx?ID={id}";
+                    lnkExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
                     lnkExhibit.Target = "_blank";
                     rnMessage.ContentContainer.Controls.Add(lnkExhibit);
                 }
@@ -1060,6 +1129,10 @@ namespace ems_app.modules.cpl
                         rnLiteral.Text = AddCourses(3);
                         rgCoursesArticulated.DataBind();
                         rnMessage.Show();
+                        // save course add review later notification popup for next pageload
+                        Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+                        // full refresh to "remove" Confirm Form Resubmission popup
+                        Response.Redirect(Request.RawUrl);
                         break;
                     default:
                         // Optional: Handle any unexpected command arguments
@@ -1308,6 +1381,10 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add request articulation notification popup for next pageload
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void btnOverride_Click(object sender, EventArgs e)
@@ -1338,6 +1415,17 @@ namespace ems_app.modules.cpl
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
             UpdateRoleName();
+            // save course add override notification popup for next pageload
+            Session["ArticulationWorkflowContent"] = rnLiteral.Text;
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
+        }
+
+        // for ambassador to initiator switch popup
+        protected void btnCancelConfirm_Click(object sender, EventArgs e)
+        {
+            // full refresh to "remove" Confirm Form Resubmission popup
+            Response.Redirect(Request.RawUrl);
         }
 
         protected void modalConfirm_PreRender(object sender, EventArgs e)

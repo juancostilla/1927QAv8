@@ -2,6 +2,8 @@
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
+<%@ Register Src="~/UserControls/CollegeCPLSettings.ascx" TagPrefix="uc" TagName="CollegeCPLSettings" %>
+
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="stylesheet" />
@@ -39,6 +41,10 @@
         .rwzFinish {
             display: none !important;
         }
+
+        .tbTextCenter {
+            text-align: center !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -55,7 +61,7 @@
             </ToggleStates>
         </telerik:RadSwitch>
     </div>
-    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material" OnActiveStepChanged="RadWizard1_ActiveStepChanged">
+    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material"  OnActiveStepChanged="RadWizard1_ActiveStepChanged">
         <WizardSteps>
             <telerik:RadWizardStep Title="Contact Log" StepType="Start" CssClass="additional-information">
                 <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">
@@ -232,24 +238,42 @@
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact</label>
+                                    <label>CPL Counselor Contact</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconCPLCouncelorContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Councelor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Counselor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Councelor Contact Email</label>
+                                    <label>CPL Counselor Contact Email</label>
                                 </div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbCPLCouncelorContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                 </div>
                             </div>
 
-
+                            
+                            <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>CPL Coordinator</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbCPLCoordinator" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                    <asp:Label runat="server" ID="iconCPLCoordinator" Text="<i class='fa fa-question-circle'></i>" />
+                                    <telerik:RadToolTip ManualClose="true" ID="RadToolTip4" TargetControlID="iconCPLCoordinator" runat="server" Text="A staff member who manages the Credit for Prior Learning (CPL) process, helping students earn college credit for skills and knowledge gained outside traditional classrooms through work experience, military training, or industry certifications." Width="500px"></telerik:RadToolTip>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 d-flex align-items-end">
+                                    <label>CPL Coordinator Email</label>
+                                </div>
+                                <div class="col-8">
+                                    <telerik:RadTextBox ID="rtbCPLCoordinatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
+                                </div>
+                            </div>
 
                             <div class="row">
                                 <div class="col-4 d-flex align-items-end">
@@ -350,7 +374,23 @@
                         </p>
                         <asp:Panel ID="pnlSharedCurriculum" runat="server">
                             <p style="margin-left: 20px;">
-                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" />
+                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" onclick="return confirmCheckBoxChange(this);" ClientIDMode="Static" />
+                                <script type="text/javascript">
+                                    function confirmCheckBoxChange(ctrl) {
+                                        var checkbox = document.getElementById(ctrl.id);
+                                        var dialog_msg = '';
+                                        if (checkbox.checked) {
+                                            dialog_msg = 'This update will enforce a 50+1% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        } else {
+                                            dialog_msg = 'This update will enforce a 100% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        }
+                                        if (confirm(dialog_msg)) {
+                                            __doPostBack(ctrl.id, '');
+                                        } else {
+                                            return false;
+                                        }
+                                    }
+                                </script>
                                 If your college is part of a district and a majority (50+1%) of campuses within your district approves an articulation, it can be automatically moved forward at your college. Check this box to apply this rule.
                             </p>
                             <p style="margin-left: 20px;">
@@ -376,16 +416,17 @@
                             Allow Automatic Email Notifications
                         </p>
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
-                            <p style="display: block;">
+                            <p style="display: block; display:flex; gap:5px; justify-content:start; align-items:center;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <telerik:RadButton ID="rbProcessMajorityRulesAndNotify" runat="server" Text="Process Majority Rules And Notify" Width="180px" Primary="true" OnClick="rbProcessMajorityRulesAndNotify_Click" Visible="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                             </p>
                         </asp:Panel>
 
 
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
-                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="7" OnItemCreated="RadGrid2_ItemCreated" DataKeyNames="MessageID">
-                    <MasterTableView>
+                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
+                    <MasterTableView DataKeyNames="MessageID" HierarchyDefaultExpanded="false" AllowFilteringByColumn="True">
                         <Columns>
 <%--                            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="SelectColumn">
                                 <ItemTemplate>
@@ -393,7 +434,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>--%>
 
-            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="CheckBoxTemplateColumn">
+            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="CheckBoxTemplateColumn" AllowFiltering="False">
                 <HeaderTemplate>
                     <asp:CheckBox ID="chkSelectAll" runat="server" AutoPostBack="True" OnCheckedChanged="chkSelectAll_CheckedChanged" />
                 </HeaderTemplate>
@@ -412,20 +453,48 @@
                             </telerik:GridTemplateColumn>--%>
                             
 
-<telerik:GridTemplateColumn HeaderText="Status" UniqueName="StatusIcon">
+<telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
     <ItemTemplate>
-        <asp:Image ID="imgStatus" runat="server" Width="16px" />
+        <asp:Image ID="imgStatus" runat="server" Width="20px" />
     </ItemTemplate>
 </telerik:GridTemplateColumn>
 
-                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" />
+
+                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" Visible="false" />
+                            
+                            <telerik:GridBoundColumn DataField="course_area" HeaderText="Course/Area" UniqueName="course_area" AllowFiltering="True" />
+
+
+                            <telerik:GridBoundColumn DataField="Criteria" HeaderText="Credit Recommendation" UniqueName="Criteria" AllowFiltering="True" />
+                            <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" Visible="false" />
+                            <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User"  Visible="false" />
+                             
+                            <telerik:GridTemplateColumn HeaderText="Articulation Detail" UniqueName="art_detail" AllowFiltering="False">
+                                <ItemTemplate>
+                                    <asp:Label ID="lblArtDetail" runat="server" Text="Manual Text"></asp:Label>
+                                </ItemTemplate>
+                            </telerik:GridTemplateColumn>
+                            
+                            <telerik:GridBoundColumn DataField="ToUser" HeaderText="Sending To:" UniqueName="Email" AllowFiltering="True" />
+<%--                            <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" />
                             <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" />
                             <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User" />
                             <telerik:GridBoundColumn DataField="ActionTaken" HeaderText="ActionTaken" UniqueName="ActionTaken" />
                             <telerik:GridBoundColumn DataField="Body" HeaderText="Body" UniqueName="Body" />
                             <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" />
-                            <telerik:GridBoundColumn DataField="IsSent" HeaderText="IsSent" UniqueName="IsSent" Visible="false" />
+                            <telerik:GridBoundColumn DataField="IsSent" HeaderText="IsSent" UniqueName="IsSent" Visible="false" />--%>
                         </Columns>
+                        <DetailTables>
+                            <telerik:GridTableView runat="server" DataKeyNames="MessageID"  AllowPaging="False" AllowFilteringByColumn="False">
+                                <ParentTableRelation>
+                                    <telerik:GridRelationFields DetailKeyField="MessageID" MasterKeyField="MessageID" />
+                                    <%--<telerik:GridRelationFields DetailKeyField="course_area" MasterKeyField="course_area" />--%>
+                                </ParentTableRelation>
+                                <Columns>
+                                    <telerik:GridBoundColumn DataField="Body" HeaderText="Body" UniqueName="Body" AllowFiltering="False" />
+                                </Columns>
+                            </telerik:GridTableView>
+                        </DetailTables>
                     </MasterTableView>
                     <PagerStyle Mode="NextPrevAndNumeric" />
                 </telerik:RadGrid>
@@ -498,7 +567,53 @@
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="College Data" ValidationGroup="CollegeSetup" CausesValidation="true" CssClass="college-setup">
                 <div class="row">
+                    <asp:SqlDataSource ID="sqlStudentCount" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spStudentHeadCount_List" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentCount" Width="100%" CssClass="mb-2">
+                        <Items>
+                            <telerik:RadPanelItem Text="California Community College Student Count" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
+                                <HeaderTemplate>
+                                    <div class="d-flex justify-content-between align-items-center bg-light">
+                                        <div class="col-8">
+                                            California Community College Student Count
+                                        </div>
+                                        <div class="col-1">
+                                            <a class="rpExpandable">
+                                                <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </HeaderTemplate>
+                                <ContentTemplate>
+                                    <div style="padding: 10px 10px 0px 10px">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <telerik:RadGrid runat="server" ID="rgStudentCount" DataSourceID="sqlStudentCount" OnItemCreated="rgStudentCount_ItemCreated" OnUpdateCommand="rgStudentCount_UpdateCommand" AllowAutomaticUpdates="false">
+                                                    <MasterTableView DataKeyNames="StudentHeadCountID, CurrentYear, LookupCatalogYearID" AutoGenerateColumns="false" EditMode="InPlace">
+                                                        <Columns>
+                                                            <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
 
+                                                            </telerik:GridBoundColumn>
+                                                            <telerik:GridNumericColumn HeaderText="Student Count" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+
+                                                            </telerik:GridNumericColumn>
+                                                            <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>
+                                                        </Columns>
+                                                    </MasterTableView>
+                                                </telerik:RadGrid>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+                                        </div>
+                                    </div>
+                                </ContentTemplate>
+                            </telerik:RadPanelItem>
+                        </Items>
+                    </telerik:RadPanelBar>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                         <Items>
                             <telerik:RadPanelItem Text="Course Catalog" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
@@ -558,13 +673,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgSLOs" runat="server" CellSpacing="-1" DataSourceID="sqlSLO" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPSLOExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlSLO" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlSLO" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -619,13 +734,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgCrossListed" runat="server" CellSpacing="-1" DataSourceID="sqlCrossListed" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPCrossListedCourseExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlCrossListed" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlCrossListed" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -730,7 +845,7 @@
                                             <ClientSettings>
                                                 <Selecting AllowRowSelect="True" />
                                             </ClientSettings>
-                                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="ID" DataSourceID="sqlDefaultAreaEGlobalCredit" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="true" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="ID" DataSourceID="sqlDefaultAreaEGlobalCredit" CommandItemDisplay="Top" EditMode="Batch" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="true" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                 <NoRecordsTemplate>
                                                     <p>No records to display</p>
                                                 </NoRecordsTemplate>
@@ -756,24 +871,24 @@
                                                     </telerik:GridBoundColumn>
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
                                                     </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="CPLUnitLimit" HeaderText="CPL Unit Limit" UniqueName="CPLUnitLimit" DataField="CPLUnitLimit" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="50px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Waive Area E Requirement" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
+                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
                                                     </telerik:GridCheckBoxColumn>
                                                 </Columns>
                                             </MasterTableView>
                                         </telerik:RadGrid>
                                         <telerik:RadGrid ID="RadGrid1" runat="server" AllowPaging="True"
-                                            AllowSorting="True" AutoGenerateEditColumn="True"
+                                            AllowSorting="True" AutoGenerateEditColumn="False"
                                             DataSourceID="sqlDefaultAreaEGlobalCredit" GridLines="None"
                                             AllowAutomaticDeletes="true"
                                             OnUpdateCommand="RadGrid1_UpdateCommand"
                                             OnItemDataBound="RadGrid1_ItemDataBound"
                                             OnInsertCommand="RadGrid1_InsertCommand">
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
-                                                DataKeyNames="ID" CommandItemDisplay="Top">
+                                                DataKeyNames="ID" CommandItemDisplay="Top" CommandItemSettings-ShowRefreshButton="false">
                                                 <Columns>
-                                                    <telerik:GridTemplateColumn DataField="Area" HeaderText="Area" UniqueName="Area">
+                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Area E Credit Waived" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderTooltip="Our institution waives area E and does not award credit" >
+                                                    </telerik:GridCheckBoxColumn>
+                                                    <telerik:GridTemplateColumn DataField="Area" HeaderText="Area *" UniqueName="Area">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label1" runat="server" Text='<%# Eval("Area") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -781,13 +896,12 @@
                                                             <telerik:RadTextBox ID="txtArea" runat="server" Text='<%# Bind("Area") %>'
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
+                                                            <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridTemplateColumn DataField="Title" HeaderText="Title" UniqueName="Title">
+                                                    
+                                                    <telerik:GridTemplateColumn DataField="Title" HeaderText="Title *" UniqueName="Title">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label2" runat="server" Text='<%# Eval("Title") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -795,9 +909,11 @@
                                                             <telerik:RadTextBox ID="txtTitle" runat="server" Text='<%# Bind("Title") %>'
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
+                                                            <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type" UniqueName="AreaCreditType">
+                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type *" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -811,12 +927,12 @@
                                                                 SelectedValue='<%# Eval("AreaCreditTypeID") %>'
                                                                 OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course" UniqueName="CourseName">
+                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course *" UniqueName="CourseName">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label4" runat="server" Text='<%# Eval("CourseName") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -826,27 +942,28 @@
                                                                 DataTextField="Description"
                                                                 DataValueField="outline_id">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select College Course" Value="0" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                            <asp:RequiredFieldValidator ID="rfvCourses" runat="server" ControlToValidate="rcbCourses"
+                                                            InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridBoundColumn SortExpression="TranscriptCode" HeaderText="Transcript Code" UniqueName="TranscriptCode" DataField="TranscriptCode" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="Link" HeaderText="Link" UniqueName="Link" DataField="Link" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
+                                                    </telerik:GridDropDownColumn>
+                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
+                                                    </telerik:GridDropDownColumn>
+                                                    
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="CPLUnitLimit" HeaderText="CPL Unit Limit" UniqueName="CPLUnitLimit" DataField="CPLUnitLimit" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="50px" HeaderStyle-Width="80px">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridCheckBoxColumn DataField="WaiveAreaERequirement" DataType="System.Boolean" HeaderText="Waive Area E Requirement" UniqueName="WaiveAreaERequirement" AllowFiltering="true" HeaderStyle-Width="65px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo">
-                                                    </telerik:GridCheckBoxColumn>
-                                                    <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this item?"
+                                                    </telerik:GridBoundColumn>                                                    
+                                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">
+                                                    </telerik:GridEditCommandColumn>
+                                                    <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this item?"  FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left"
                                                         ConfirmDialogType="RadWindow"
                                                         ConfirmTitle="Delete"
                                                         ButtonType="FontIconButton" HeaderText="Delete"
                                                         CommandName="Delete" Text="" UniqueName="DeleteColumn">
-                                                        <ItemStyle HorizontalAlign="Center" />
+                                                        <ItemStyle/>
                                                     </telerik:GridButtonColumn>
                                                 </Columns>
                                             </MasterTableView>
@@ -883,13 +1000,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgExistingArticulations" runat="server" CellSpacing="-1" DataSourceID="sqlExistingArticulations" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPArticulationsExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlExistingArticulations" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlExistingArticulations" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -949,13 +1066,13 @@
                                         <div class="col-12">
                                             <telerik:RadGrid ID="rgPrograms" runat="server" CellSpacing="-1" DataSourceID="sqlPrograms" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" OnBatchEditCommand="rgPrograms_BatchEditCommand">
                                                 <GroupingSettings CaseSensitive="false" />
-                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true">
+                                                <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPProgramExport">
                                                 </ExportSettings>
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
                                                 </ClientSettings>
-                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlPrograms" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch">
+                                                <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlPrograms" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch">
                                                     <NoRecordsTemplate>
                                                         <p>No records to display</p>
                                                     </NoRecordsTemplate>
@@ -970,6 +1087,12 @@
                                                         <telerik:GridBoundColumn SortExpression="ProgramDescription" HeaderText="Program Description" DataField="ProgramDescription" UniqueName="ProgramDescription" HeaderStyle-Width="370px" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#FFFFE0">
                                                         </telerik:GridBoundColumn>
                                                         <telerik:GridBoundColumn SortExpression="AcademicProgram" HeaderText="Academic Program" DataField="AcademicProgram" UniqueName="AcademicProgram" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="TopCode" HeaderText="TOP Code" DataField="TopCode" UniqueName="TopCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="CipCode" HeaderText="CIP Code" DataField="CipCode" UniqueName="CipCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ReadOnly="true">
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn SortExpression="SocCode" HeaderText="SOC Code" DataField="SocCode" UniqueName="SocCode" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-BackColor="#FFFFE0">
                                                         </telerik:GridBoundColumn>
                                                     </Columns>
                                                 </MasterTableView>
@@ -998,7 +1121,7 @@
                                             Program Learning Outcomes (Optional)
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
-                                            <asp:Label runat="server" ID="lblProgramLearningOutcome_LastUpdatedOn" Style="font-size: 13px; font-weight: bold;"></asp:Label>
+	                                        <asp:Label runat="server" ID="lblProgramLearningOutcome_LastUpdatedOn" style="font-size:13px; font-weight:bold;"></asp:Label>
                                         </div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -1008,13 +1131,16 @@
                                     </div>
                                 </HeaderTemplate>
                                 <ContentTemplate>
-                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false">
+                                    <telerik:RadGrid ID="rgProgramLearningOutcomes" runat="server" CellSpacing="-1" DataSourceID="sqlProgramLearningOutcomes" Width="100%" PageSize="20" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false"
+                                        OnPreRender="rgProgramLearningOutcomes_PreRender">
                                         <GroupingSettings CaseSensitive="false" />
+                                        <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPPLOExport">
+                                        </ExportSettings>
                                         <ClientSettings>
                                             <Selecting AllowRowSelect="True" />
                                             <ClientEvents />
                                         </ClientSettings>
-                                        <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
+                                        <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlProgramLearningOutcomes" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel">
                                             <NoRecordsTemplate>
                                                 <p>If you require this data to be updated, please contact customer.support@mappingarticulatedpathways.org.</p>
                                             </NoRecordsTemplate>
@@ -1062,7 +1188,9 @@
                     </telerik:RadPanelBar>
                 </div>
             </telerik:RadWizardStep>
-
+            <telerik:RadWizardStep Title="Custom College CPL Settings" ValidationGroup="CustomCollegeSettings" CausesValidation="false" CssClass="custom-college-settings">
+                <uc:CollegeCPLSettings runat="server" id="CollegeCPLSettings" />
+            </telerik:RadWizardStep>
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
                 <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>
@@ -1105,10 +1233,7 @@
 
                     sender.checked = false;
                 }
-
             }
-
-
         }
 
         function validateEmail() {
@@ -1118,15 +1243,7 @@
 
             var errorLabel = document.getElementById('<%= lblEmailError.ClientID %>');
             
-            if (!regex.test(email)) {
-                emailField.style.backgroundColor = 'red';
-                errorLabel.style.display = 'block';
-                return false;
-            } else {
-                emailField.style.backgroundColor = 'white';
-                errorLabel.style.display = 'none';
-                return true;
-            }
+
         }
 
         function validateEmail2() {
@@ -1136,15 +1253,6 @@
                                                           
             var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
 
-            if (!regex.test(email)) {
-                emailField.style.backgroundColor = 'red';
-                errorLabel.style.display = 'block';
-                return false;
-            } else {
-                emailField.style.backgroundColor = 'white';
-                errorLabel.style.display = 'none';
-                return true;
-            }
         }
 
         function resetEmailValidation() {
@@ -1161,9 +1269,12 @@
             errorLabel.style.display = 'none';
         }
 
-        window.onload = function () {
-            resetEmailValidation();
-            resetEmailValidation2();
-        };
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+            }
+        });
+
     </script>
+
 </asp:Content>

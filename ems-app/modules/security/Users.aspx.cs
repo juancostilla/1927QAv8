@@ -1,4 +1,6 @@
-﻿using ems_app.Utility;
+﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
+using ems_app.Utility;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -10,6 +12,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
+using static ems_app.Controllers.User;
 
 namespace ems_app.modules.security
 {
@@ -18,6 +21,7 @@ namespace ems_app.modules.security
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
         public static string userPasswordDots;
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -37,7 +41,7 @@ namespace ems_app.modules.security
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-
+                
                 if (Session["CollegeID"].ToString() != "1")
                 {
                     rchkSuperUser.Visible = false;
@@ -61,6 +65,43 @@ namespace ems_app.modules.security
                     }
                 }
 
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
+            }
+        }
+
+        protected string FormatContactInfo(object name, object email)
+        {
+            string nameStr = name as string;
+            string emailStr = email as string;
+
+            // both name and email exists
+            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
+            {
+                return $"{nameStr} | <a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // only name exists
+            else if (!string.IsNullOrEmpty(nameStr))
+            {
+                return nameStr;
+            }
+            // only email exists
+            else if (!string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\">{emailStr}</a>";
+            }
+            // name and email does not exist
+            else
+            {
+                return string.Empty;
             }
         }
 
@@ -84,13 +125,11 @@ namespace ems_app.modules.security
             if (e.CommandName == "RowClick")
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
-                var userData = norco_db.GetUserDataByID(userID);
+                UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
-                foreach (GetUserDataByIDResult p in userData)
-                {
+
                     //tbUserID.Text = p.UserID.ToString();
                     rtFirstName.Text = p.FirstName;
                     rtLastName.Text = p.LastName;
@@ -110,16 +149,14 @@ namespace ems_app.modules.security
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                         sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                     }
-                    rchkTwoFactorAuthentication.Checked = p.TwoFactorAuthentication;
-                    rblAutProvider.SelectedValue = p.AuthProvider.HasValue ? p.AuthProvider.ToString() : rblAutProvider.SelectedValue = "1"; 
-                    divTwoFactorAuthentication.Visible = Convert.ToBoolean(p.TwoFactorAuthentication);
-                }
+                rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+
                 pnlUserSubjects.Visible = false;
                 if (isFaculty)
                 {
                     pnlUserSubjects.Visible = true;
                 }
-                rbUpdate.Visible = true;
+                rbUpdate.Visible = true;                
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
@@ -129,12 +166,31 @@ namespace ems_app.modules.security
                 sqlRoles.DataBind();
                 sqlAdditionalRoles.DataBind();
                 rcbRoles.DataBind();
-
                 rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rbResend.Visible = (bool)Session["SuperUser"];
                 rtPassword.Enabled = (bool)Session["SuperUser"];
+                rgUserSubjects.DataBind();
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+            }
+            if (e.CommandName == "Filter")
+            {
+                RadGrid grid = (RadGrid)sender;
+                var excludedColumns = new string[] {};
+                ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+                var filterPair = (Pair)e.CommandArgument;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
+                {
+                    FilterFunction = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterValue,
+                    ColumnPrefix = "u",
+                    ParameterLength=300
+                };
+                filterAndSortBuilder.AddFilter(filter);
             }
         }
 
@@ -143,16 +199,28 @@ namespace ems_app.modules.security
             updateUserData();
         }
 
+        protected void rbResend_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                updateUserData();
+                sendCredentialsEmail("MAP user credentials");
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Message: User credentials Sent Successfully";
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: " + ex.Message;
+            }
+        }
+
         private void updateUserData()
         {
             try
             {
-                //Validate authprovider
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-               var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                        ? 0
-                                        : Convert.ToInt32(rblAutProvider.SelectedValue);
-                var updUser = norco_db.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue);
+                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
 
                 {
@@ -241,11 +309,12 @@ namespace ems_app.modules.security
                 }
                 else
                 {
-                    //Check for empty string or null values
-                    var authProviderValue = string.IsNullOrEmpty(rblAutProvider.SelectedValue)
-                                            ? 0  
-                                            : Convert.ToInt32(rblAutProvider.SelectedValue);
-                    var insertUser = norco_db.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkTwoFactorAuthentication.Checked, authProviderValue);
+                    if ((bool)Session["SuperUser"] == true)
+                    {
+                        userPasswordValue = rtPassword.Text.Trim() != "" ? rtPassword.Text.Trim() : userPasswordValue;
+                    }
+                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
                     if (insertUser > 0)
                     {
                         sendCredentialsEmail("User Credentials");
@@ -285,14 +354,13 @@ namespace ems_app.modules.security
             rcbRoles.DataBind();
             rcbRoles.Focus();
             rbUpdate.Visible = false;
+            rbResend.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
-            rchkTwoFactorAuthentication.Checked = false;
-            divTwoFactorAuthentication.Visible = false;
         }
 
         private string autoGeneratePassword()
@@ -437,11 +505,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }
@@ -498,10 +561,23 @@ namespace ems_app.modules.security
             }
         }
 
-        protected void rchkTwoFactorAuthentication_CheckedChanged(object sender, EventArgs e)
+        protected void rgUserSubjects_PreRender(object sender, EventArgs e)
         {
-            bool isChecked = Convert.ToBoolean(rchkTwoFactorAuthentication.Checked);
-            divTwoFactorAuthentication.Visible = isChecked;
+            GridTableView masterTable = (sender as RadGrid).MasterTableView;
+            GridTemplateColumnEditor categoryEditor = masterTable.GetBatchColumnEditor("SubjectID") as GridTemplateColumnEditor;
+
+            if (categoryEditor != null)
+            {
+                RadDropDownList ddlCategory = categoryEditor.ContainerControl.FindControl("SubjectIDDropDown") as RadDropDownList;
+
+                if (ddlCategory != null)
+                {
+                    ddlCategory.DataSourceID = sqlSubjects.ID;
+                    ddlCategory.DataTextField = "subject";
+                    ddlCategory.DataValueField = "subject_id";
+                    ddlCategory.DataBind();
+                }
+            }
         }
     }
 }

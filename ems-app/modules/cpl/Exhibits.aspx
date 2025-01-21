@@ -131,7 +131,7 @@
                     </div>
                     <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
                         <telerik:RadButton ID="btnConfirm" runat="server"  Primary="true" OnClick="btnConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
-                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClientClicked="CancelChangeRole" AutoPostBack="false"></telerik:RadButton>
+                        <telerik:RadButton ID="btnCancel" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                     </div>                    
                 </ContentTemplate>
             </telerik:RadWindow>
@@ -189,8 +189,8 @@
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
-                    <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
-                    </telerik:RadButton>
+                        <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
+                        </telerik:RadButton>
                     &nbsp;
                     <asp:LinkButton runat="server" class="btn btn-secondary" ToolTip="Print" ID="btnPrintExhibit" Width="80px" Height="35px" Text='PRINT' />&nbsp;
                     &nbsp;
@@ -280,11 +280,14 @@
                         </div>
                     </div>
                 </div>
+                 <div id="divHideBtnUniformTitle" hidden="hidden">
+                   <asp:Button ID="btnHideOnChange" runat="server" Text="" onclick="rtUniformTitle_TextChanged"/>
+                </div>
                 <div class="col-12 d-flex align-items-center">
                     <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
                     <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="<i class='fa fa-times-circle' title='Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                     <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px"  runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true" CausesValidation="true" ValidationGroup="ExhibitValidation"></telerik:RadTextBox>
-                </div>
+                 </div>
                 <div class="col-12" style="display: flex;">
                     <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
                     <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
@@ -296,7 +299,7 @@
                     <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
+                    <telerik:RadNumericTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ></telerik:RadNumericTextBox>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                     <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
@@ -458,7 +461,7 @@
                                             <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" >
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalRequestArticulate" runat="server" Title="Request to Articulate" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false" >
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -488,11 +491,11 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmArticulate" runat="server" ValidationGroup="RequestArticulateValidation" OnClick="btnArticulate_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton3" runat="server" Text="Cancel" OnClientClicked="CancelRequestArticulate" AutoPostBack="false"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton3" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
-                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                                    <telerik:RadWindow RenderMode="Lightweight" ID="modalOverride" runat="server" Title="Override Approval Process" Width="700px" Height="350px" Behaviors="None" Modal="true" VisibleStatusbar="false">
                                         <ContentTemplate>
                                             <div class="row">
                                                 <div class="col text-center m-4">
@@ -509,7 +512,7 @@
                                             </div>
                                             <div class="container d-flex justify-content-end gap-2">
                                                 <telerik:RadButton ID="rbConfirmOverride" runat="server" ValidationGroup="OverrideValidation" OnClick="btnOverride_Click" Primary="true" Text="OK"></telerik:RadButton>
-                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClientClicked="CancelOverride" AutoPostBack="false"></telerik:RadButton>
+                                                <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClick="btnCancelConfirm_Click"></telerik:RadButton>
                                             </div>
                                         </ContentTemplate>
                                     </telerik:RadWindow>
@@ -991,6 +994,9 @@
                                             <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
                                         </MasterTableView>
                                     </telerik:RadGrid>
+                                    <div class="mt-3 w-100">
+                                        <p class="alert alert-danger mt-3 w-100" style="text-align: center; font-weight: bold">Warning: All documents uploaded for the MAP exhibits will be visible across every MAP participating college. Before uploading, verify that your documents are free from Personal identifiable information (PII), Confidential or sensitive content.</p>
+                                    </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>
                         </Items>
@@ -1006,22 +1012,38 @@
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
         function pageLoad() {
-        var comboBox = $find("<%= rcbCourses.ClientID %>");
-        if (comboBox) {
-            // Override the handleKeyPress function of RadComboBox
-            var originalKeyPress = comboBox._onKeyPress;
-            comboBox._onKeyPress = function (e) {
-                // Check if the pressed key is the spacebar
-                if (e.keyCode === 32 && comboBox.get_inputDomElement() === document.activeElement) {
-                    e.preventDefault(); // Prevent the default action
-                    e.stopPropagation(); // Stop the event from propagating further
-                    return false; // Stop the key event handling
-                }
-                // Call the original key press function for other keys
-                return originalKeyPress.apply(this, arguments);
-            };
+            let timeout
+            btnHiddenUT = document.getElementById("<%= btnHideOnChange.ClientID %>");
+            var brtUniformTitle = document.getElementById("<%= rtUniformTitle.ClientID %>");
+            brtUniformTitle.addEventListener("keypress", function (e) {
+                var btnSave = $find("<%= rbUpdate.ClientID %>");
+                btnSave.set_enabled(false);
+            });
+
+            brtUniformTitle.addEventListener("keydown", () => {
+                clearTimeout(timeout)
+                timeout = setTimeout(() => {
+                    btnHiddenUT.click();
+                    clearTimeout(timeout)
+                }, 2000)
+            })
+
+            var comboBox = $find("<%= rcbCourses.ClientID %>");
+            if (comboBox) {
+                // Override the handleKeyPress function of RadComboBox
+                var originalKeyPress = comboBox._onKeyPress;
+                comboBox._onKeyPress = function (e) {
+                    // Check if the pressed key is the spacebar
+                    if (e.keyCode === 32 && comboBox.get_inputDomElement() === document.activeElement) {
+                        e.preventDefault(); // Prevent the default action
+                        e.stopPropagation(); // Stop the event from propagating further
+                        return false; // Stop the key event handling
+                    }
+                    // Call the original key press function for other keys
+                    return originalKeyPress.apply(this, arguments);
+                };
+            }
         }
-    }
         function closeCurrentTab() {
             const currentWindow = window.open('', '_self');
             currentWindow.close();

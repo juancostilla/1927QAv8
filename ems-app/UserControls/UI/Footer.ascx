@@ -1,8 +1,14 @@
 ﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="Footer.ascx.cs" Inherits="ems_app.UserControls.UI.Footer" %>
-<%@ Register src="CompanyName.ascx" tagname="CompanyName" tagprefix="uc1" %>
+<%@ Register Src="CompanyName.ascx" TagName="CompanyName" TagPrefix="uc1" %>
 <div>
-    <i class="fa fa-tags"></i>
-    <asp:Label ID="lblAppName" runat="server" Text=""></asp:Label>
+    <div class="row">
+        <div id="dvEventLog" runat="server" class="col">
+            <a class="btn btn-close-white" style="background-color: #ffffff !important; color: #000000 !important;" href="/modules/security/EventLog.aspx"><i class="fa fa-tags" aria-hidden="true"></i></a>
+        </div>
+        <div style="width:400px;align-self:flex-end;height:30px;">
+            <asp:Label ID="lblAppName" runat="server" Text=""></asp:Label>
+        </div>
+    </div>
 </div>
 <div>
     <uc1:CompanyName ID="CompanyName1" runat="server" />
