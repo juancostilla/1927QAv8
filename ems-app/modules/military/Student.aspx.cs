@@ -2062,7 +2062,31 @@ namespace ems_app.modules.military
                             FilterDropDownListItems(ddlAction, itemsToShow);
                         }
                     }
-                    
+
+                    if (string.IsNullOrEmpty(dataBoundItem["Combined"].Text))
+                    {
+                        // Combined is empty => show "Undo NA - Combine CR"
+                        List<string> itemsToShow = new List<string>
+                        {
+                            "ACTION",
+                            "Undo NA - Combine CR"
+                        };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+
+                        // You can rename it to just "Undo NA" if you like:
+                        ReplaceDropDownListItemText(ddlAction, "Undo NA - Combine CR", "Undo NA");
+                     }
+                      else
+                     {
+                        // Combined is not empty => show "Combine CR Not Applicable (NA)"
+                        List<string> itemsToShow = new List<string>
+                        {
+                            "ACTION",
+                            "Combine CR Not Applicable (NA)"
+                        };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
                     {
                         List<string> itemsToShow = new List<string> {
@@ -3223,6 +3247,51 @@ namespace ems_app.modules.military
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                         cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                rgMilitaryCredits.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "reversing not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        protected void btnCombineCRNotApplicable(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                rgMilitaryCredits.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "updating not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+        protected void btnReverseCombineCRNotApplicable(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
                         cmd.ExecuteNonQuery();
                     }
                 }
