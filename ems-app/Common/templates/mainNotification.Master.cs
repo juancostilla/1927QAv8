@@ -40,13 +40,19 @@ namespace ems_app.Common.templates
 
                     CollegeName.InnerText = Session["College"].ToString();
                     RoleName.InnerText = Session["RoleName"].ToString().ToUpper() + " APPROVAL STAGE";
+                    if (Session["ViewMessageDetails"]!=null)
+                    {
+                        if (Session["ViewMessageDetails"].ToString() == "true")
+                        {
+                            RoleName.InnerText = Session["_RoleName"].ToString().ToUpper() + " APPROVAL STAGE";
+                        }
+                    }
 
                     TopNavBarMenu.UserName = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                     TopNavBarMenu.RoleName = Session["RoleName"].ToString();
                     TopNavBarMenu.College = Session["College"].ToString();
                     TopNavBarMenu.UserID = Convert.ToInt32(Session["UserID"].ToString());
-
-               
+              
                     hfUserStageOrder.Value = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
 
                  
