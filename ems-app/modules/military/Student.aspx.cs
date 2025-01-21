@@ -1705,7 +1705,10 @@ namespace ems_app.modules.military
                             //check if set to NA
                             if (crSetToNA == false)
                             {
-                                crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                                if (id > 0)
+                                {
+                                    crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                                }
                             }
 
                         }
@@ -1749,7 +1752,7 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 'true' ELSE 'false' END AS Result;";
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally

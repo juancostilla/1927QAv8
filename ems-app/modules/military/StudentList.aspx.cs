@@ -924,14 +924,22 @@ namespace ems_app.modules.military
                                 cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
                                 cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
                                 cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
-                                int count = cmd.ExecuteNonQuery();
+                                //int count = cmd.ExecuteNonQuery();
+                                var outParm = new SqlParameter("@Id", SqlDbType.Int);
+                                outParm.Direction = ParameterDirection.Output;
+                                cmd.Parameters.Add(outParm);
+                                cmd.ExecuteNonQuery();
+                                id = Convert.ToInt32(outParm.Value);
                             }
                         }
                         containsMilitaryRanks = Controllers.Criteria.ContainsMilitaryRanks(item.Subject);
                         //check if set to NA
                         if (crSetToNA == false)
                         {
-                            crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                            if (id > 0)
+                            {
+                                crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                            }
                         }
                     }
                     if (containsMilitaryRanks)
@@ -974,7 +982,7 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 'true' ELSE 'false' END AS Result;";
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
