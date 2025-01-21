@@ -52,7 +52,7 @@ namespace ems_app
 
             int result = 0;
             string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-
+            //string val_domain = "http://localhost:49573";
             if (!resend)
             {
                 if (GetTotalColleges(college_ID) > 1)

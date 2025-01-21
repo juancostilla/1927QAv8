@@ -130,16 +130,16 @@
             .section-to-print3 {
                 position: absolute;
                 left: 0px;
-                top: 600px;
+                top: 480px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
 
             .section-to-print_matrix {
                 position: absolute;
-                left: 120px;
-                top: 70px;
-                width: 100%;
+                right: 0;
+                top: 140px;
+                width: auto;
             }
 
                 .section-to-print_matrix, .section-to-print_matrix * {
@@ -219,12 +219,13 @@
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
-                <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
-                    <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 425px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 20px;">with</label>
-                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 430px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-
+                <div class="section-to-print-title">
+                    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: space-between; align-items: center;">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">Articulate:</label>
+                        <textarea readonly="readonly" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="col" style="display: grid;grid-template-columns: 1fr 1fr;gap: 10px;">                
@@ -259,14 +260,11 @@
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
                     and the credit recommendation
                        <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                    is
                     <label id="lblResult" runat="server" style="margin: 3px;"></label>
                     Please see below for any notes associated with this action.
                 </span>
             </div>
-
         </div>
-
 
         <div class="container-fluid">
             <telerik:RadSplitter RenderMode="Lightweight" ID="RadSplitter1" runat="server" Height="700px" Width="100%" LiveResize="true" BorderStyle="None" BorderWidth="0px">
