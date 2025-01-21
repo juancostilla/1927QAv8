@@ -124,7 +124,6 @@ namespace ems_app.modules.security
             if (e.CommandName == "RowClick")
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
                 UserData p = Controllers.User.GetUserDataById(userID);
@@ -173,6 +172,24 @@ namespace ems_app.modules.security
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+            }
+            if (e.CommandName == "Filter")
+            {
+                RadGrid grid = (RadGrid)sender;
+                var excludedColumns = new string[] {};
+                ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+                var filterPair = (Pair)e.CommandArgument;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
+                {
+                    FilterFunction = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterValue,
+                    ColumnPrefix = "u",
+                    ParameterLength=300
+                };
+                filterAndSortBuilder.AddFilter(filter);
             }
         }
 
@@ -487,11 +504,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }

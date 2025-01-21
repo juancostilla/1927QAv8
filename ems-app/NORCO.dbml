@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?><Database Name="NORCO_Dev" Class="NORCODataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+﻿<?xml version="1.0" encoding="utf-8"?><Database Name="NORCO" Class="NORCODataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
   <Table Name="dbo.AceCourseCatalog" Member="AceCourseCatalog">
     <Type Name="AceCourseCatalog">
       <Column Name="AceID" Type="System.String" DbType="VarChar(12)" CanBeNull="true" />
@@ -1367,25 +1367,6 @@
     <Parameter Name="CollegeID" Parameter="collegeID" Type="System.Int32" DbType="Int" />
     <Return Type="System.Int32" />
   </Function>
-  <Function Name="dbo.FacultyReviewGetEmails" Method="FacultyReviewGetEmails">
-    <Parameter Name="articulations" Type="System.String" DbType="VarChar(MAX)" />
-    <Parameter Name="college_id" Type="System.Int32" DbType="Int" />
-    <Parameter Name="SelectedStages" Parameter="selectedStages" Type="System.String" DbType="VarChar(30)" />
-    <Parameter Name="district_initiators" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="iedrc_initiators" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="district_faculty" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="iedrc_faculty" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="district_articulation" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="iedrc_articulation" Type="System.Boolean" DbType="Bit" />
-    <Parameter Name="isDenial" Type="System.Boolean" DbType="Bit" />
-    <ElementType Name="FacultyReviewGetEmailsResult">
-      <Column Name="email" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
-      <Column Name="username" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
-      <Column Name="userid" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="ToRoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
-      <Column Name="IsCC" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
-    </ElementType>
-  </Function>
   <Function Name="dbo.InitiateAccountRecovery" Method="InitiateAccountRecovery">
     <Parameter Name="UserName" Type="System.String" DbType="NVarChar(50)" />
     <Return Type="System.String" />
@@ -1579,5 +1560,25 @@
     <Parameter Name="IsCC" Parameter="isCC" Type="System.Boolean" DbType="Bit" />
     <Parameter Name="ID" Parameter="iD" Type="System.Int32" DbType="Int" Direction="InOut" />
     <Return Type="System.Int32" />
+  </Function>
+  <Function Name="dbo.FacultyReviewGetEmails" Method="FacultyReviewGetEmails">
+    <Parameter Name="articulations" Type="System.String" DbType="VarChar(MAX)" />
+    <Parameter Name="college_id" Type="System.Int32" DbType="Int" />
+    <Parameter Name="SelectedStages" Parameter="selectedStages" Type="System.String" DbType="VarChar(30)" />
+    <Parameter Name="district_initiators" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="iedrc_initiators" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="district_faculty" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="iedrc_faculty" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="district_articulation" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="iedrc_articulation" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="isDenial" Type="System.Boolean" DbType="Bit" />
+    <Parameter Name="Action" Parameter="action" Type="System.String" DbType="VarChar(30)" />
+    <ElementType Name="FacultyReviewGetEmailsResult">
+      <Column Name="email" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
+      <Column Name="username" Type="System.String" DbType="VarChar(400)" CanBeNull="true" />
+      <Column Name="userid" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ToRoleID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="IsCC" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </ElementType>
   </Function>
 </Database>

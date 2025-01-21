@@ -393,6 +393,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
+    <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
@@ -4677,6 +4678,13 @@
     <Compile Include="modules\notifications\Confirm.aspx.designer.cs">
       <DependentUpon>Confirm.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\notifications\ViewMessageDetails.aspx.cs">
+      <DependentUpon>ViewMessageDetails.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\notifications\ViewMessageDetails.aspx.designer.cs">
+      <DependentUpon>ViewMessageDetails.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\notifications\Confirm_o.aspx.cs">
       <DependentUpon>Confirm_o.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6971,7 +6979,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

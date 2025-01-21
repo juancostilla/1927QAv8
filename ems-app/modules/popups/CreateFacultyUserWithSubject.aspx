@@ -81,7 +81,7 @@
                 <telerik:RadComboBox ID="rcbSubjectIds" runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" AutoPostBack="true" OnSelectedIndexChanged="rcbSubjectIds_OnSelectedIndexChanged" EmptyMessage="Select subject(s) to assign" Width="100%" CheckedItemsTexts="DisplayAllInInput"></telerik:RadComboBox>
             </div>
         </div>
-        <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click" Width="100%"></telerik:RadButton>
+        <telerik:RadButton ID="rbAddFacultyUser" runat="server" Text="Add Faculty User" BackColor="#1E3964" ForeColor="#F9F9F9" OnClick="rbAddFacultyUser_Click" Width="100%"></telerik:RadButton>
     </div>
     </form>
 </body>
