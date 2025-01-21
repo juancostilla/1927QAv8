@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Wordprocessing;
-using ems_app.Common.infrastructure;
+﻿using ems_app.Common.infrastructure;
 using ems_app.Utility;
 using System;
 using System.Collections.Generic;
@@ -13,6 +12,7 @@ using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
 using static ems_app.Controllers.User;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Control = System.Web.UI.Control;
 
 namespace ems_app.modules.security
@@ -127,7 +127,6 @@ namespace ems_app.modules.security
             if (e.CommandName == "RowClick")
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
                 UserData p = Controllers.User.GetUserDataById(userID);
@@ -176,6 +175,24 @@ namespace ems_app.modules.security
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+            }
+            if (e.CommandName == "Filter")
+            {
+                RadGrid grid = (RadGrid)sender;
+                var excludedColumns = new string[] {};
+                ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+                var filterPair = (Pair)e.CommandArgument;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
+                {
+                    FilterFunction = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterValue,
+                    ColumnPrefix = "u",
+                    ParameterLength=300
+                };
+                filterAndSortBuilder.AddFilter(filter);
             }
         }
 
@@ -251,6 +268,7 @@ namespace ems_app.modules.security
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
         }
+
         private string GenerateToken(int userId)
         {
             string generatedToken = null;
@@ -298,13 +316,13 @@ namespace ems_app.modules.security
 
         private string GetEmailBody_Password()
         {
-            var _body = "";
+                        var _body = "";
             var firstName = rtFirstName.Text.Trim();
             var lastName = rtLastName.Text.Trim();
             var userName = rtUserName.Text.Trim();
             var decryptedPwd = userPasswordValue;
-            //var siteName = HttpContext.Current.Request.Url.Host;
-            var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+            var siteName = HttpContext.Current.Request.Url.Host;
+            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
 
@@ -314,10 +332,11 @@ namespace ems_app.modules.security
             _body += $"<p>College: {college}</p>";
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/activate/{userToken}'>MAP Platform link</a></p>";
+            _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/activate/{userToken}'>here.</a></p>";
             _body += "<p>If you need any assistance, our support team is here to help:</p>";
             _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
             return _body;
+
         }
 
         protected void rbSave_Click(object sender, EventArgs e)
@@ -533,11 +552,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }
