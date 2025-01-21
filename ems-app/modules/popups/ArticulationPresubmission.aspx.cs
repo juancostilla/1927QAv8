@@ -496,12 +496,17 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         // go through each outline (course) and see if it has a shared curriculum with sister colleges
         foreach (int outlineId in outlineIds)
         {
-            GetSisterCollegesWithSharedCurriculum(outlineId);
+            string result = GetSisterCollegesWithSharedCurriculum(outlineId);
+            if (!string.IsNullOrEmpty(result))
+            {
+                rlSharedCurriculumText.Text += "<u><b>" + GetCourseNameOutlineID(outlineId) + "</b></u>" + "\n" + result;
+            }
         }
     }
-    private void GetSisterCollegesWithSharedCurriculum(int outlineId)
+    private string GetSisterCollegesWithSharedCurriculum(int outlineId)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string result = string.Empty;
         using (SqlConnection connection = new SqlConnection(connectionString))
         {
             using (SqlCommand command = new SqlCommand("GetSisterCollegesWithSharedCurriculum", connection))
@@ -517,10 +522,29 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     {
                         while (reader.Read())
                         {
-                            // Debug.WriteLine each row
-                            for (int i = 0; i < reader.FieldCount; i++)
+                            string courseName = reader["CourseName"].ToString();
+                            string sisterCollege = reader["College"].ToString();
+                            string subject = reader["subject"].ToString();
+                            int sisterCollegeId = Convert.ToInt32(reader["CollegeID"]);
+                            bool hasArticulationOfficer = CheckCollegeArticulationOfficerExists(sisterCollegeId);
+                            bool hasFacultyUsers = CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeId, Convert.ToInt32(reader["subject_id"]));
+
+                            if (!hasArticulationOfficer || !hasFacultyUsers)
                             {
-                                Debug.WriteLine($"{reader.GetName(i)}: {reader[i]}");
+                                result += $"<li>{sisterCollege} needs ";
+                                if (!hasFacultyUsers)
+                                {
+                                    result += $"faculty user(s) assigned with <b>{subject}</b>";
+                                }
+                                if (!hasFacultyUsers && !hasArticulationOfficer)
+                                {
+                                    result += " and ";
+                                }
+                                if (!hasArticulationOfficer)
+                                {
+                                    result += "articulation officer(s)";
+                                }
+                                result += ".</li>";
                             }
                         }
                     }
@@ -531,6 +555,113 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     Debug.WriteLine($"Error executing stored procedure for OutlineID {outlineId}: {ex.Message}");
                 }
             }
+        }
+        return result;
+    }
+
+    private string GetCourseNameOutlineID(int outlineId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = @"
+        SELECT CONCAT(tbls.subject, ' ', cif.course_number) AS CourseName
+        FROM Course_IssuedForm cif
+        INNER JOIN tblSubjects tbls ON cif.subject_id = tbls.subject_id 
+        WHERE cif.outline_id = @OutlineID";
+
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@OutlineID", outlineId);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        return result.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing query for OutlineID {outlineId}: {ex.Message}");
+                }
+            }
+        }
+        return string.Empty;
+    }
+
+    private bool CheckCollegeFacultyUsersWithSubjectExists(int collegeId, int subjectId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("GetCollegeFacultyUsersWithSubject", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", collegeId);
+                command.Parameters.AddWithValue("@SubjectID", subjectId);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        return reader.HasRows;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for CollegeID {collegeId} and SubjectID {subjectId}: {ex.Message}");
+                }
+            }
+        }
+        return false;
+    }
+
+    private bool CheckCollegeArticulationOfficerExists(int collegeId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("GetCollegeArticulationOfficers", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", collegeId);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        return reader.HasRows;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for CollegeID {collegeId}: {ex.Message}");
+                }
+            }
+        }
+        return false;
+    }
+
+    protected void rbSubmit_OnClick(object sender, EventArgs e)
+    {
+        // if shared curriculum, show shared curriculum warning
+        if (!string.IsNullOrEmpty(rlSharedCurriculumText.Text))
+        {
+            rwSharedCurriculum.VisibleOnPageLoad = true;
+        }
+        // if not shared curriculum, just close the articulation presubmission window 
+        else
+        {
+            string script = "closeArticulationPresubmissionWindow();";
+            ScriptManager.RegisterStartupScript(this, GetType(), "closeArticulationPresubmissionWindow", script, true);
         }
     }
 }
