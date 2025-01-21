@@ -12,6 +12,8 @@ using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
 using static ems_app.Controllers.User;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Control = System.Web.UI.Control;
 
 namespace ems_app.modules.security
 {
@@ -21,6 +23,7 @@ namespace ems_app.modules.security
         public static string userPasswordValue;
         public static string userPasswordDots;
         static int _MenuID = 16;
+        string userToken = "";
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -266,8 +269,41 @@ namespace ems_app.modules.security
             }
         }
 
+        private string GenerateToken(int userId)
+        {
+            string generatedToken = null;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (SqlCommand command = new SqlCommand("InsertUserTokenAndReturn", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int)).Value = userId;
+                        SqlParameter outputParam = new SqlParameter("@GeneratedToken", SqlDbType.VarChar, 30)
+                        {
+                            Direction = ParameterDirection.Output
+                        };
+                        command.Parameters.Add(outputParam);
+                        connection.Open();
+                        command.ExecuteNonQuery();
+                        generatedToken = outputParam.Value.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error generating token", ex);
+            }
+            return generatedToken;
+        }
+
         private void sendCredentialsEmail(string subject)
         {
+            if (Session["RoleName"].ToString() == "Ambassador")
+            {
+                userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
+            }
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
             var _body = GetEmailBody_Password();
@@ -280,15 +316,27 @@ namespace ems_app.modules.security
 
         private string GetEmailBody_Password()
         {
-            var _body = "";
+                        var _body = "";
+            var firstName = rtFirstName.Text.Trim();
+            var lastName = rtLastName.Text.Trim();
             var userName = rtUserName.Text.Trim();
             var decryptedPwd = userPasswordValue;
             var siteName = HttpContext.Current.Request.Url.Host;
+            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
-            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
+
+            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+            _body += $"<p>Dear {firstName + " " + lastName},</p>";
+            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+            _body += $"<p>College: {college}</p>";
+            _body += $"<p>Role: {roleName}</p>";
+            _body += $"<p>Username: {userName}</p>";
+            _body += $"<p>To set up your password and access your account, please log in to: <a href='https://{siteName}/activate/{userToken}'>MAP Platform link</a></p>";
+            _body += "<p>If you need any assistance, our support team is here to help:</p>";
+            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
             return _body;
+
         }
 
         protected void rbSave_Click(object sender, EventArgs e)
@@ -504,6 +552,11 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
+                pnlUserSubjects.Visible = false;
+                if (GetRoleName(id) == "Faculty")
+                {
+                    pnlUserSubjects.Visible = true;
+                }
                 rgUserSubjects.DataBind();
             }
         }
