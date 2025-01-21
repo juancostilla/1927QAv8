@@ -1274,6 +1274,7 @@ namespace ems_app.modules.military
 
                             int vetIndex = 0;
                             bool vetFound = false;
+                            bool crSetToNA = false;
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1300,7 +1301,7 @@ namespace ems_app.modules.military
                                                 {
                                                     crs = pdfreader.SummaryCourseLists[vetIndex];
                                                     LoadACECourses(crs);
-                                                    LoadCreditRecommendations(crs);
+                                                    LoadCreditRecommendations(crs, ref crSetToNA);
 
                                                     //update Veteran table IsValidPDF
                                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1463,6 +1464,12 @@ namespace ems_app.modules.military
                                                         rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
                                                     }
 
+                                                    if (crSetToNA)
+                                                    {
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong>";
+                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not articulatable) to prevent duplicate articulations for the veteran.";
+                                                        rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
+                                                    }
 
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
@@ -1642,8 +1649,9 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Veteran Ace Course", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
+        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred, ref bool crSetToNA)
         {
+            int id = 0;
             try
             {
                 var credit_recommendation = "";
@@ -1653,8 +1661,6 @@ namespace ems_app.modules.military
                     {
                         foreach (var item in c.CreditRecommendations)
                         {
-
-
                             //if (item.Credit == 0)
                             //{
                             //    credit_recommendation = "";
@@ -1684,13 +1690,24 @@ namespace ems_app.modules.military
                                     cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
                                     cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
                                     cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
-                                    int count = cmd.ExecuteNonQuery();
+                                    //int count = cmd.ExecuteNonQuery();
+                                    var outParm = new SqlParameter("@Id", SqlDbType.Int);
+                                    outParm.Direction = ParameterDirection.Output;
+                                    cmd.Parameters.Add(outParm);
+                                    cmd.ExecuteNonQuery();
+                                    id = Convert.ToInt32(outParm.Value);
                                 }
                             }
+                            //check if set to NA
+                            if (crSetToNA == false)
+                            {
+                                crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                            }
+
                         }
                     }
 
@@ -1718,6 +1735,29 @@ namespace ems_app.modules.military
                 {
                     connection.Close();
                 }
+            }
+            return result;
+        }
+
+        //checks if CR was set to NA which means it was a duplicate that was already articulated
+        public static bool CheckVeteranCreditRecommendationsSetToNA(int ID)
+        {
+            bool result = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 'true' ELSE 'false' END AS Result;";
+                    result = (bool)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+
+
             }
             return result;
         }
