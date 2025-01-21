@@ -44,7 +44,8 @@ namespace ems_app.Common.templates
                     {
                         if (Session["ViewMessageDetails"].ToString() == "true")
                         {
-                            RoleName.InnerText = Session["_RoleName"].ToString().ToUpper() + " APPROVAL STAGE";
+                            //RoleName.InnerText = Session["_RoleName"].ToString().ToUpper() + " APPROVAL STAGE";
+                            RoleName.Visible = false;
                         }
                     }
 
