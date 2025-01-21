@@ -17,7 +17,7 @@
 <div class="d-flex justify-content-space-between">
     <asp:HiddenField ID="hfUsername" runat="server" />
     <asp:HiddenField ID="hfApplicationID" runat="server" />
-    <asp:Label ID="lblRolName" runat="server" CssClass="roleName" Text="" ClientIDMode="Static"></asp:Label>
+    <asp:Label ID="lblRole" Visible="false" runat="server" CssClass="roleName" Text="" ClientIDMode="Static"></asp:Label>
     <div class="dropdown text-end" style="padding-right: 10px; padding-left: 10px;">
         <a href="#" class="d-block link-light text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
             <asp:Image ID="Image1" runat="server" ImageUrl="~/Common/images/img.jpg" AlternateText="UserName" class="rounded-circle" Width="32px" Height="32px" />

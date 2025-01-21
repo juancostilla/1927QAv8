@@ -74,7 +74,7 @@
                 </div>
             </div>
         </div>
-        <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#000000" ForeColor="#F9F9F9" OnClick="rbAddArticulationOfficer_Click" Width="100%"></telerik:RadButton>
+        <telerik:RadButton ID="rbAddArticulationOfficer" runat="server" Text="Add Articulation Officer" BackColor="#1E3964" ForeColor="#F9F9F9" OnClick="rbAddArticulationOfficer_Click" Width="100%"></telerik:RadButton>
     </div>
     </form>
 </body>

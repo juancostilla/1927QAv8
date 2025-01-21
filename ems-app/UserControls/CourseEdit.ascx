@@ -4,6 +4,9 @@
         padding: 5px !important;
         margin: 5px 0 !important;
     }
+    .rcbInner {
+        padding-right: 13px !important;
+    }
 </style>
 <asp:SqlDataSource ID="sqlCourses" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetAmbassadorCourseList" SelectCommandType="StoredProcedure" >
     <SelectParameters>
@@ -66,7 +69,7 @@ Show:
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Title" DataField="course_title" UniqueName="course_title" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="Title (CB02)" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridBoundColumn>
-            <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
+            <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridDropDownColumn>
             <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
@@ -116,5 +119,5 @@ Show:
         }
     }
 
-    
+
 </script>
