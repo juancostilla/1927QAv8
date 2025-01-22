@@ -273,7 +273,7 @@ namespace ems_app.modules.settings
                     string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
                     string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
                     HyperLink linkViewDetails = (HyperLink)item.FindControl("linkViewDetails");
-                    linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";ail-Notification-Glitches---Hide-title-when-clicking-on-view-details-in-Ambassador-module
+                    linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";
                 }
              }
          }
