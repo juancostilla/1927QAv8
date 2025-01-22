@@ -465,6 +465,35 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalCombineCRNotApplicable" runat="server" Title="Combine CR Not Applicable" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+                <ContentTemplate>
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
+                            <telerik:RadButton ID="BTNCombineCRNotApplicable" runat="server" OnClick="btnCombineCRNotApplicable" Text="OK" ValidationGroup="validateUnits" style="color: white; background-color: #203864">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:left">
+                            <telerik:RadButton ID="RadButton2" runat="server" OnClientClicked="CancelModalCombineCRNotApplicable" Text="Cancel" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseCombineCRNotApplicable" runat="server" Title="Undo NA - Combine CR" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
+                            <telerik:RadButton ID="BTNReverseCombineCRNotApplicable" runat="server" OnClick="btnReverseCombineCRNotApplicable" Text="Yes" style="color: white; background-color: #203864">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:left">
+                            <telerik:RadButton ID="btnCancelReverseCombineCRNotApplicable" runat="server" OnClientClicked="CancelModalReverseCombineCRNotApplicable" Text="Cancel" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+           
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
@@ -1258,6 +1287,8 @@
                 <Columns>
                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="Combined" UniqueName="Combined" Display="false">
+                    </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="VeteranCreditRecommendationID" UniqueName="VeteranCreditRecommendationID" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="120px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
@@ -1279,6 +1310,8 @@
                                     <telerik:DropDownListItem Text="Not Applicable (NA)" Value="13" />
                                     <telerik:DropDownListItem Text="Default Credit Not Applicable (NA)" Value="14" />
                                     <telerik:DropDownListItem Text="Undo NA - Default Credit" Value="15" />
+                                    <telerik:DropDownListItem Text="Combine CR Not Applicable (NA)" Value="16" />
+                                    <telerik:DropDownListItem Text="Undo NA - Combine CR" Value="17" />
   <%--                              <telerik:DropDownListItem Text="Adjust Credit Recomendation" Value="10" />--%>
                                 </Items>
                             </telerik:RadDropDownList>
@@ -1896,5 +1929,26 @@
             var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
             oWnd.close();
         }
+
+        function CancelModalCombineCRNotApplicable() {
+            // get the window manager reference by ID
+            var wnd = $find("<%= modalCombineCRNotApplicable.ClientID %>");
+            // hide the modal
+            wnd.close();
+            // (optional) call refreshGrid if you need to rebind a grid
+            refreshGrid();
+        }
+
+        function CancelModalReverseCombineCRNotApplicable() {
+            // get the window manager reference by ID
+            var wnd = $find("<%= modalReverseCombineCRNotApplicable.ClientID %>");
+            // hide the modal
+            wnd.close();
+            // (optional) call refreshGrid if you need to rebind a grid
+            refreshGrid();
+        }
+
+
+        
     </script>
 </asp:Content>
