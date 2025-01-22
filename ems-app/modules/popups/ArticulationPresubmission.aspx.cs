@@ -181,6 +181,38 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return false;
     }
 
+    private bool GetSisterCollegeBypassStageStatus(string roleName, int collegeID)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand("GetCollegeBypassStageStatus", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CollegeID", collegeID);
+                command.Parameters.AddWithValue("@RoleName", roleName);
+
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return Convert.ToBoolean(reader["BypassStage"]);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing stored procedure for {roleName}: {ex.Message}");
+                }
+            }
+        }
+        return false;
+    }
+
     private void ToggleElementsBasedOnBypassStages(List<int> subjectIds)
     {
         // get college's bypass stage status on faculty and articulation officer
@@ -528,19 +560,22 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                             int sisterCollegeId = Convert.ToInt32(reader["CollegeID"]);
                             bool hasArticulationOfficer = CheckCollegeArticulationOfficerExists(sisterCollegeId);
                             bool hasFacultyUsers = CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeId, Convert.ToInt32(reader["subject_id"]));
+                            // check if sister college bypassed stage(s)
+                            bool sisterCollegeBypassFaculty = GetSisterCollegeBypassStageStatus("Faculty", sisterCollegeId);
+                            bool sisterCollegeBypassArticulationOfficer = GetSisterCollegeBypassStageStatus("Articulation Officer", sisterCollegeId);
 
-                            if (!hasArticulationOfficer || !hasFacultyUsers)
+                            if ((!hasFacultyUsers && !sisterCollegeBypassFaculty) || (!hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer))
                             {
                                 result += $"<li>{sisterCollege} needs ";
-                                if (!hasFacultyUsers)
+                                if (!hasFacultyUsers && !sisterCollegeBypassFaculty)
                                 {
                                     result += $"faculty user(s) assigned with <b>{subject}</b>";
                                 }
-                                if (!hasFacultyUsers && !hasArticulationOfficer)
+                                if (!hasFacultyUsers && !sisterCollegeBypassFaculty && !hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer)
                                 {
                                     result += " and ";
                                 }
-                                if (!hasArticulationOfficer)
+                                if (!hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer)
                                 {
                                     result += "articulation officer(s)";
                                 }
