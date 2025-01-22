@@ -2073,19 +2073,10 @@ namespace ems_app.modules.military
                         };
                         FilterDropDownListItems(ddlAction, itemsToShow);
 
-                        // You can rename it to just "Undo NA" if you like:
+                        
                         ReplaceDropDownListItemText(ddlAction, "Undo NA - Combine CR", "Undo NA");
                      }
-                      else
-                     {
-                        // Combined is not empty => show "Combine CR Not Applicable (NA)"
-                        List<string> itemsToShow = new List<string>
-                        {
-                            "ACTION",
-                            "Combine CR Not Applicable (NA)"
-                        };
-                        FilterDropDownListItems(ddlAction, itemsToShow);
-                    }
+                      
 
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
                     {
