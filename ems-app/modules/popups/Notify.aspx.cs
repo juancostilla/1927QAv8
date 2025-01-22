@@ -846,7 +846,7 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1 && CheckCourseExistOtherColleges(Convert.ToInt32(college_id), subject, course_number) == 1)
                         {
                             stage_notify = firstStage ?? 0;
                         }
@@ -1633,5 +1633,32 @@ namespace ems_app.modules.popups
 
             return subjectId;
         }
+
+        private int CheckCourseExistOtherColleges(int CollegeID, string Subject, string CourseNumber)
+        {
+            int exists = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("CheckCourseExistOtherColleges", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@CollegeID", CollegeID));
+                    command.Parameters.Add(new SqlParameter("@subject", Subject));
+                    command.Parameters.Add(new SqlParameter("@course_number", CourseNumber));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        exists = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return exists;
+        }
+
     }
 }
