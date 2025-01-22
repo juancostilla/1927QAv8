@@ -41,6 +41,10 @@
         .rwzFinish {
             display: none !important;
         }
+
+        .tbTextCenter {
+            text-align: center !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -370,7 +374,23 @@
                         </p>
                         <asp:Panel ID="pnlSharedCurriculum" runat="server">
                             <p style="margin-left: 20px;">
-                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" />
+                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" onclick="return confirmCheckBoxChange(this);" ClientIDMode="Static" />
+                                <script type="text/javascript">
+                                    function confirmCheckBoxChange(ctrl) {
+                                        var checkbox = document.getElementById(ctrl.id);
+                                        var dialog_msg = '';
+                                        if (checkbox.checked) {
+                                            dialog_msg = 'This update will enforce a 50+1% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        } else {
+                                            dialog_msg = 'This update will enforce a 100% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        }
+                                        if (confirm(dialog_msg)) {
+                                            __doPostBack(ctrl.id, '');
+                                        } else {
+                                            return false;
+                                        }
+                                    }
+                                </script>
                                 If your college is part of a district and a majority (50+1%) of campuses within your district approves an articulation, it can be automatically moved forward at your college. Check this box to apply this rule.
                             </p>
                             <p style="margin-left: 20px;">
@@ -547,7 +567,53 @@
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="College Data" ValidationGroup="CollegeSetup" CausesValidation="true" CssClass="college-setup">
                 <div class="row">
+                    <asp:SqlDataSource ID="sqlStudentCount" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spStudentHeadCount_List" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentCount" Width="100%" CssClass="mb-2">
+                        <Items>
+                            <telerik:RadPanelItem Text="California Community College Student Count" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
+                                <HeaderTemplate>
+                                    <div class="d-flex justify-content-between align-items-center bg-light">
+                                        <div class="col-8">
+                                            California Community College Student Count
+                                        </div>
+                                        <div class="col-1">
+                                            <a class="rpExpandable">
+                                                <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </HeaderTemplate>
+                                <ContentTemplate>
+                                    <div style="padding: 10px 10px 0px 10px">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <telerik:RadGrid runat="server" ID="rgStudentCount" DataSourceID="sqlStudentCount" OnItemCreated="rgStudentCount_ItemCreated" OnUpdateCommand="rgStudentCount_UpdateCommand" AllowAutomaticUpdates="false">
+                                                    <MasterTableView DataKeyNames="StudentHeadCountID, CurrentYear, LookupCatalogYearID" AutoGenerateColumns="false" EditMode="InPlace">
+                                                        <Columns>
+                                                            <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
 
+                                                            </telerik:GridBoundColumn>
+                                                            <telerik:GridNumericColumn HeaderText="Student Count" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+
+                                                            </telerik:GridNumericColumn>
+                                                            <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>
+                                                        </Columns>
+                                                    </MasterTableView>
+                                                </telerik:RadGrid>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+                                        </div>
+                                    </div>
+                                </ContentTemplate>
+                            </telerik:RadPanelItem>
+                        </Items>
+                    </telerik:RadPanelBar>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                         <Items>
                             <telerik:RadPanelItem Text="Course Catalog" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">

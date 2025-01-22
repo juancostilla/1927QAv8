@@ -24,6 +24,7 @@ namespace ems_app.modules.settings
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
         static int _MenuID = 63;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["RoleName"].ToString() != "Ambassador")
@@ -166,7 +167,7 @@ namespace ems_app.modules.settings
         protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID as FromUserCollegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -268,48 +269,56 @@ namespace ems_app.modules.settings
                         }
                     }
                     string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
+                    string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
                     Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
                     
                     if (lblViewDetail != null)
                     {
-                        lblViewDetail.Text = "<a href='" + GetViewDetailURLAsync(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
+                        string urlGetViewDetail = getViewDetailURL(Convert.ToInt32(v_MeesageID), Convert.ToInt32(v_FromUserCollegeID));
+                        lblViewDetail.Text = String.IsNullOrWhiteSpace(urlGetViewDetail) ? "-" : "<a href='" + urlGetViewDetail + "&ReadOnly=true' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
                     }
                 }
             }
         }
 
-        private async Task<string> GetViewDetailURLAsync(int messageID)
+        private string getViewDetailURL(int messageID, int collegeID)
         {
             string viewDetailUrl = string.Empty;
-            string valDomain = GlobalUtil.GetDatabaseSetting("SiteName");
-            string extractedUrl = string.Empty;
-            // Using block ensures proper resource disposal
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+            //string val_domain = "http://localhost:49573";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                await connection.OpenAsync();
-                using (SqlCommand command = new SqlCommand("Resend_Notification_Email", connection))
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
                     command.CommandType = CommandType.StoredProcedure;
-                    command.CommandTimeout = 720; // Timeout in seconds
-                                                  // Add parameters
-                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"]?.ToString() ?? string.Empty);
-                    command.Parameters.AddWithValue("Domain", valDomain);
+                    command.Parameters.AddWithValue("CollegeID", collegeID);
+                    command.Parameters.AddWithValue("Domain", val_domain);
                     command.Parameters.AddWithValue("MessageIDToFind", messageID);
-                    // Execute reader asynchronously
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
                     {
-                        if (await reader.ReadAsync())
+                        while (reader.Read())
                         {
-                            viewDetailUrl = reader["txtHtml_bodyTable"]?.ToString() ?? string.Empty;
+                            viewDetailUrl = (string)reader["txtHtml_bodyTable"];
                         }
                     }
                 }
+                finally
+                {
+                    connection.Close();
+                }
             }
-            //string extractedUrl = "";
+
+            string extractedUrl = "";
             String extractedLink = "";
             string strViewDetalias = viewDetailUrl;
             string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
             Match match = Regex.Match(strViewDetalias, pattern);
+
             if (match.Success)
             {
                 extractedLink = match.Value;
@@ -1321,7 +1330,7 @@ namespace ems_app.modules.settings
                     new SqlParameter("@AutoApproveByMajority", chkAutoApproveByMajority.Checked),
                     new SqlParameter("@CollegeId", (int)Session["CollegeId"])
                 };
-                var sql = "UPDATE LookupColleges SET AutoApproveByMajority = @AutoApproveByMajority WHERE CollegeID = @CollegeId";
+                var sql = "UPDATE C SET C.AutoApproveByMajority = @AutoApproveByMajority FROM LookupColleges C JOIN tblLookupDistrict D ON C.DistrictID = D.id WHERE C.DistrictID = (SELECT DistrictID FROM LookupColleges WHERE CollegeID = @CollegeId);";
                 GetDataTable(sql, CommandType.Text, parameters);
             }
             catch (Exception ex)
@@ -2012,6 +2021,65 @@ namespace ems_app.modules.settings
             else
             {
                 ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            }
+        }
+
+        protected void rgStudentCount_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                RadNumericTextBox rntStudentCount = (RadNumericTextBox)item["StudentHeadCount"].Controls[0];
+                rntStudentCount.Style.Add("text-align", "center");
+            }
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = (GridDataItem)e.Item;
+                if (item.GetDataKeyValue("CurrentYear").ToString() == "0")
+                {
+                    ElasticButton editButton = (ElasticButton)item["StudentCountGridEdit"].Controls[0];
+                    editButton.Visible = false;
+                }
+            }
+        }
+
+        protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            var editableItem = ((GridEditableItem)e.Item);
+            var studentHeadCountId = editableItem.GetDataKeyValue("StudentHeadCountID");
+            var studentHeadCount = (editableItem["StudentHeadCount"].Controls[0] as RadNumericTextBox).Text;
+            var currentYear = editableItem.GetDataKeyValue("LookupCatalogYearID");
+
+            if (studentHeadCountId != System.DBNull.Value)
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Update", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCountID", (int)studentHeadCountId);
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    int count = cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Insert", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    cmd.Parameters.AddWithValue("@CatalogYear", (int)currentYear);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                    int count = cmd.ExecuteNonQuery();
+                }
             }
         }
     }

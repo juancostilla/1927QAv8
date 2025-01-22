@@ -15,9 +15,9 @@ namespace ems_app.modules.popups
 {
     public partial class CreditRecommendations : System.Web.UI.Page
     {
-        NORCODataContext db = new NORCODataContext();
+        NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {           
+        {
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
@@ -384,12 +384,15 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
-                    item.Selected = true;
-                    tbSelectedItems.Text = "1";
+                    if (!IsPostBack)
+                    {
+                        item.Selected = true;
+                        tbSelectedItems.Text = "1";
+                    }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-                    
+
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
@@ -639,6 +642,6 @@ namespace ems_app.modules.popups
             }
 
             return subjectId;
-        }
+        }      
     }
 }

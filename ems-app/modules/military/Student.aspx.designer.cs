@@ -780,6 +780,60 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnCancelReverseElective;
 
         /// <summary>
+        /// modalCombineCRNotApplicable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalCombineCRNotApplicable;
+
+        /// <summary>
+        /// BTNCombineCRNotApplicable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton BTNCombineCRNotApplicable;
+
+        /// <summary>
+        /// RadButton2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton RadButton2;
+
+        /// <summary>
+        /// modalReverseCombineCRNotApplicable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalReverseCombineCRNotApplicable;
+
+        /// <summary>
+        /// BTNReverseCombineCRNotApplicable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton BTNReverseCombineCRNotApplicable;
+
+        /// <summary>
+        /// btnCancelReverseCombineCRNotApplicable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnCancelReverseCombineCRNotApplicable;
+
+        /// <summary>
         /// modalElectiveUnits control.
         /// </summary>
         /// <remarks>

@@ -198,6 +198,8 @@ namespace ems_app.modules.military
             {
                 hfDisplayingValidationPopup.Value = "0";
             }
+            // Ensures that the notifications are updated when the page is loaded
+            rlvNotifications.Rebind();
         }
 
         public void togglePanels(bool enable)
@@ -1279,6 +1281,7 @@ namespace ems_app.modules.military
 
                             int vetIndex = 0;
                             bool vetFound = false;
+                            bool crSetToNA = false;
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1305,7 +1308,7 @@ namespace ems_app.modules.military
                                                 {
                                                     crs = pdfreader.SummaryCourseLists[vetIndex];
                                                     LoadACECourses(crs);
-                                                    LoadCreditRecommendations(crs);
+                                                    LoadCreditRecommendations(crs, ref crSetToNA);
 
                                                     //update Veteran table IsValidPDF
                                                     using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1490,6 +1493,12 @@ namespace ems_app.modules.military
                                                         rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
                                                     }
 
+                                                    if (crSetToNA)
+                                                    {
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong>";
+                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veteran.";
+                                                        rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
+                                                    }
 
                                                     if (pdfreader.TranscriptCount > 1)
                                                     {
@@ -1679,8 +1688,9 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Veteran Ace Course", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred)
+        private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred, ref bool crSetToNA)
         {
+            int id = 0;
             try
             {
                 var credit_recommendation = "";
@@ -1690,46 +1700,58 @@ namespace ems_app.modules.military
                     {
                         foreach (var item in c.CreditRecommendations)
                         {
-
-
-                        //if (item.Credit == 0)
-                        //{
-                        //    credit_recommendation = "";
-                        //}
-                        //else 
-                        if (item.Credit == 1)
-                        {
-                            credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
-                        }
-                        else
-                        {
-                            credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
-                        }
-                        //check if credit recommendation exists
-                        var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
-                        if (veteran_cr_exists == 0)
-                        {
-
-                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            //if (item.Credit == 0)
+                            //{
+                            //    credit_recommendation = "";
+                            //}
+                            //else 
+                            if (item.Credit == 1)
                             {
-                                SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
-
-                                cmd.CommandType = CommandType.StoredProcedure;
-
-                                conn.Open();
-
-                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                                cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                                cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
-                                cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
-                                cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
-                                int count = cmd.ExecuteNonQuery();
+                                credit_recommendation = string.Format("{0} hour in {1}", item.Credit, item.Subject);
                             }
+                            else
+                            {
+                                credit_recommendation = string.Format("{0} hours in {1}", item.Credit, item.Subject);
+                            }
+                            //check if credit recommendation exists
+                            var veteran_cr_exists = CheckVeteranCreditRecommendationsExists(Convert.ToInt32(hfVeteranID.Value), c.AceID, credit_recommendation, c.CourseNumber, item.Level);
+                            if (veteran_cr_exists == 0)
+                            {
+
+                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                {
+                                    SqlCommand cmd = new SqlCommand("spVeteranCreditRecommendations_Insert", conn);
+
+                                    cmd.CommandType = CommandType.StoredProcedure;
+
+                                    conn.Open();
+
+                                    cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                    cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
+                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
+                                    cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
+                                    cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
+                                    //int count = cmd.ExecuteNonQuery();
+                                    var outParm = new SqlParameter("@Id", SqlDbType.Int);
+                                    outParm.Direction = ParameterDirection.Output;
+                                    cmd.Parameters.Add(outParm);
+                                    cmd.ExecuteNonQuery();
+                                    id = Convert.ToInt32(outParm.Value);
+                                }
+                            }
+                            //check if set to NA
+                            if (crSetToNA == false)
+                            {
+                                if (id > 0)
+                                {
+                                    crSetToNA = CheckVeteranCreditRecommendationsSetToNA(id);
+                                }
+                            }
+
                         }
                     }
-                }
 
                 }
             }
@@ -1755,6 +1777,29 @@ namespace ems_app.modules.military
                 {
                     connection.Close();
                 }
+            }
+            return result;
+        }
+
+        //checks if CR was set to NA which means it was a duplicate that was already articulated
+        public static bool CheckVeteranCreditRecommendationsSetToNA(int ID)
+        {
+            bool result = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    result = (bool)cmd.ExecuteScalar();
+                }
+                finally
+                {
+                    connection.Close();
+                }
+
+
             }
             return result;
         }
@@ -2062,7 +2107,23 @@ namespace ems_app.modules.military
                             FilterDropDownListItems(ddlAction, itemsToShow);
                         }
                     }
-                    
+
+                    if (string.IsNullOrEmpty(dataBoundItem["Combined"].Text))
+                    {
+                        // Combined is empty => show "Undo NA - Combine CR"
+                        List<string> itemsToShow = new List<string>
+                        {
+                            "ACTION",
+                            "Undo NA - Combine CR"
+                        };
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+
+                        
+                        ReplaceDropDownListItemText(ddlAction, "Undo NA - Combine CR", "Undo NA");
+                     }
+                      
+
+
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
                     {
                         List<string> itemsToShow = new List<string> {
@@ -3225,6 +3286,51 @@ namespace ems_app.modules.military
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
                         cmd.Parameters.AddWithValue("@veteranEligibleID", hfveteranEligibleID.Value);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                rgMilitaryCredits.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "reversing not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        protected void btnCombineCRNotApplicable(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                rgMilitaryCredits.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "updating not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+        protected void btnReverseCombineCRNotApplicable(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
                         cmd.ExecuteNonQuery();
                     }
                 }
