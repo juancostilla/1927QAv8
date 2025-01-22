@@ -1469,7 +1469,7 @@ namespace ems_app.modules.military
                                                     if (crSetToNA)
                                                     {
                                                         rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong>";
-                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not articulatable) to prevent duplicate articulations for the veteran.";
+                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veteran.";
                                                         rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
                                                     }
 
