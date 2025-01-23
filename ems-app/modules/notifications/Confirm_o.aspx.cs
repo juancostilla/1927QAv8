@@ -299,7 +299,7 @@ namespace ems_app.modules.notifications
             }
             else
             {
-                dcNotes.Visible = false;
+                //dcNotes.Visible = false;
             }
 
             rgFacultyReviewArticulations.DataBind();
@@ -366,9 +366,11 @@ namespace ems_app.modules.notifications
                     if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
                     {
                         rbAction.Visible = false;
-                        SimulateButtonClick("Denied");
-                        ViewState["status"] = "Denied";
-                        ShowApproveAndDenyButtons(false);
+                        if (Session["status"] != "Denied") {
+                            SimulateButtonClick("Denied");    
+                        }
+                    ViewState["status"] = "Denied";
+                    ShowApproveAndDenyButtons(false);
                     }
                 }
 
@@ -514,8 +516,8 @@ namespace ems_app.modules.notifications
                 txtAFacultyNotes.InnerText = rgFacultyReviewArticulations.Items[0]["Justification"].Text;
                 txtAAONotes.InnerText = rgFacultyReviewArticulations.Items[0]["ArticulationOfficerNotes"].Text;
             }
-            rgNotes.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-            rgNotes.DataBind();
+            //rgNotes.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+            //rgNotes.DataBind();
 
             string ArticulationsID = "";
             string ArticulationIDs = "";
