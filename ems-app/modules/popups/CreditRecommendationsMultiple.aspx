@@ -410,7 +410,8 @@
             let selectedItems = sessionStorage.getItem('selectedItems');
 
             if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', JSON.stringify([]));
+                SelectedIndexChanged(sender, args)
+                restoreSelectedItems()
             }
             else {
                 restoreSelectedItems()

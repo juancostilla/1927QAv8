@@ -488,7 +488,11 @@ namespace ems_app.modules.popups
                     GridDataItem item = e.Item as GridDataItem;
                     if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString() || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text)))
                     {
-                        item.Selected = true;
+                        // 1/23/2025 879: If item.Selected is on the outside of !IsPostBack, weird behavior occurs where extra rows are selected
+                        if (!IsPostBack)
+                        {
+                            item.Selected = true;
+                        }
                         item.Enabled = true;
                         item.BackColor = System.Drawing.Color.LightSkyBlue;
                     }
