@@ -234,6 +234,8 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
                 rgUserRoles.DataBind();
                 rgUsers.DataBind();
             }
@@ -420,6 +422,7 @@ namespace ems_app.modules.security
 
         private void toggleUserRoles(int userID)
         {
+            pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
@@ -533,6 +536,7 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
                 rgUsers.Rebind();
             }
         }
@@ -541,6 +545,9 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
+                rgUserSubjects.Rebind();
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
                 rgUsers.Rebind();
             }
         }
@@ -578,6 +585,16 @@ namespace ems_app.modules.security
                     ddlCategory.DataBind();
                 }
             }
+        }
+
+        private void DeleteFacultySubjectsForNotFaculties(int userID)
+        {
+         
+            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0)
+            {
+                Controllers.User.DeleteFacultySubjects(userID);
+            }
+          
         }
     }
 }
