@@ -435,17 +435,17 @@ namespace ems_app.modules.popups
                         }
                     }
                 }
-                else
+            }
+            else
+            {
+                if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
-                    if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
-                    {
-                        GridDataItem item = e.Item as GridDataItem;
-                        item.Selected = true;
-                        tbSelectedItems.Text = "1";
-                        HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                        hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
-                        hp.Text = item["Title"].Text;
-                    }
+                    GridDataItem item = e.Item as GridDataItem;
+                    item.Selected = true;
+                    tbSelectedItems.Text = "1";
+                    HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.Text = item["Title"].Text;
                 }
             }
         }
