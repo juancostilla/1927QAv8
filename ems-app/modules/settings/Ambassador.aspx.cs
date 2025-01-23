@@ -34,9 +34,9 @@ namespace ems_app.modules.settings
 
             if (!IsPostBack)
             {
-
                 hfDomain.Value = GlobalUtil.GetDatabaseSetting("SiteName");
-                //hfDomain.Value = "http://localhost:49573";rpbPrograms.CollapseAllItems();
+                //hfDomain.Value = "http://localhost:49573";
+                rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
                 GetContactLog();
@@ -275,7 +275,7 @@ namespace ems_app.modules.settings
                     HyperLink linkViewDetails = (HyperLink)item.FindControl("linkViewDetails");
                     linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";
                 }
-             }
+            }
          }
 
         private string getViewDetailURL(int messageID, int collegeID)
@@ -693,14 +693,13 @@ namespace ems_app.modules.settings
             //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
             //}
         }
-        private void ProcessSelectedMessages(List<int> messageIDs)
+        private async void ProcessSelectedMessages(List<int> messageIDs)
         {
             int emails = 0;
-            int emailsSentCount = 0; 
+            int emailsSentCount = 0;
             foreach (int id in messageIDs)
             {
-                //emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                emails = EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
+                emails = await EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
                 if (emails > 0)
                 {
                     emailsSentCount++;
@@ -711,7 +710,7 @@ namespace ems_app.modules.settings
                     : emails == 0 ? "Info message!"
                     : "Error message!";
 
-            string notificationMessage = emails > 0 ? "Your email messages was sent successfully."
+            string notificationMessage = emails > 0 ? "Your email messages were sent successfully."
                                     : emails == 0 ? "You don't have any pending messages to send."
                                     : "It was not possible to send the email message. Please contact the system administrator.";
             if (messageIDs.Count == 0)
@@ -1975,9 +1974,9 @@ namespace ems_app.modules.settings
 
         }
 
-        protected void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
+        protected async void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.ProcessMajorityRulesAndNotify();
+            int emails = await EmailProgram.ProcessMajorityRulesAndNotify();
             if (emails != -1)
             {
                 if (emails > 0)
