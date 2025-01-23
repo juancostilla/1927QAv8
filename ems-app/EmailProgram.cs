@@ -38,7 +38,7 @@ namespace ems_app
         {
             var apiKey = ConfigurationManager.AppSettings["SendGridApiKey"];
             var client = new SendGridClient(apiKey);
-            var from = new EmailAddress("mapadmin@mappingarticulatedpathways.org", "Alberto Gandarillas");
+            var from = new EmailAddress("mapadmin@mappingarticulatedpathways.org", "MAP");
             var to = new EmailAddress(toEmail);
             var plainTextContent = message;
             var htmlContent = $"{message}";
@@ -68,8 +68,8 @@ namespace ems_app
             List<int> messageIds = new List<int>();
 
             int result = 0;
-            //string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-            string val_domain = "http://localhost:49573";
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+            //string val_domain = "http://localhost:49573";
             if (!resend)
             {
                 if (GetTotalColleges(college_ID) > 1 )
@@ -441,8 +441,8 @@ namespace ems_app
             string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px; color:#000;";
-            string host = "http://localhost:49573";
-            //string host = "https://maptrainingplatformv2.azurewebsites.net/";
+            //string host = "http://localhost:49573";
+            string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
             //string host = GlobalUtil.GetDatabaseSetting("SiteName");
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
@@ -543,10 +543,10 @@ namespace ems_app
             string style_link = "text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px; color:#000;";
-            string host = "http://localhost:49573";
+            //string host = "http://localhost:49573";
             //string host = "https://maptrainingplatformv2.azurewebsites.net/";
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-            //string host = GlobalUtil.GetDatabaseSetting("SiteName");
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
             //string url = $"{host}modules/Notifications/Confirm_o.aspx";
             string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";

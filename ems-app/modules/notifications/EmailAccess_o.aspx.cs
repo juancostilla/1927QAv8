@@ -34,8 +34,8 @@ namespace ems_app.modules.notifications
                 string href = "";
                 string url_parameters = "";                   
                 string Criteria2 = "";
-                string host = "http://localhost:49573";
-                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = "http://localhost:49573";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
                 if (ReadOnly == "true")
                 {

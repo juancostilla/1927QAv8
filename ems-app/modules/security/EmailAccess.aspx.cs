@@ -63,11 +63,11 @@ namespace ems_app.modules.users
 
 
                     FormsAuthentication.SetAuthCookie(user, false);
-                    //string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                    string host = GlobalUtil.GetDatabaseSetting("SiteName");
                     string url = "";
                     string href = "";
                     string url_parameters = "";
-                    string host = "http://localhost:49573";
+                    //string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["TeamRevd"]);
