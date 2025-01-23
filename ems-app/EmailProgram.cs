@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Net.Mail;
 using System.Net;
 using ems_app.Controllers;
 using System.Data.SqlClient;
@@ -13,6 +12,9 @@ using Telerik.Web.UI.PivotGrid.Core;
 using System.Web;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Wordprocessing;
+using MimeKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 
 namespace ems_app
 {
@@ -33,21 +35,12 @@ namespace ems_app
         public static int Send_Email_Notif(int college_ID)
         {
 
-            string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
-            string networkCredentialPassword = "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0=";
-            string emailHost = "usm105.siteground.biz";
+            //string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
+            string systemNotificationEmail = "acgl2015@gmail.com";
             string storproc = "";
 
-            var smtpClient = new SmtpClient(emailHost)
-            {
-                Port = 2525,
-                Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
-                EnableSsl = false,
-            };
-
-            MailMessage msg = new MailMessage();
-            msg.From = new MailAddress(systemNotificationEmail);
-            msg.IsBodyHtml = true;
+            MimeMessage msg = new MimeMessage();
+            msg.From.Add(new MailboxAddress("MAP",systemNotificationEmail));
             List<int> messageIds = new List<int>();
 
             int result = 0;
@@ -95,7 +88,7 @@ namespace ems_app
                                 result = reader.GetInt32(ordinal);
                                 if (result == 1)
                                 {
-                                    msg.Body = (string)reader["txtHtml_bodyTable"];
+                                    msg.Body = new TextPart((string)reader["txtHtml_bodyTable"]);
                                     GetOrderStage((string)reader["useremail"]);
                                     if (GetOrderStage((string)reader["useremail"]) == 1)
                                     {
@@ -104,9 +97,9 @@ namespace ems_app
                                     else {
                                         msg.Subject = "Action Required: Articulations Pending Your Review";
                                     }
-                                    
+
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                    msg.To.Add((string)reader["useremail"]);
+                                    msg.To.Add(new MailboxAddress("MAP", (string)reader["useremail"]));
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
                                     //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
@@ -118,27 +111,34 @@ namespace ems_app
                                     //    msg.Attachments.Add(attachment);
                                     //}
 
-
-                                    try
+                                    using (var client = new SmtpClient())
                                     {
-                                        smtpClient.Send(msg);
-                                        SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                        CreateArticulationLog(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                        emails++;
-                                    }
-                                    catch (SmtpException ex)
-                                    {
-                                        Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
-                                        emails = -1;
-                                    }
+                                        try
+                                        {
+                                            client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+
+                                            client.Connect("smtp.sendgrid.net", 25, SecureSocketOptions.None);
+
+                                            // Use your SendGrid username and password
+                                            client.Authenticate("apikey", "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");
+
+                                            client.Send(msg);
+                                            client.Disconnect(true);
+                                            SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                            CreateArticulationLog(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                            emails++;
+                                        }
+                                        catch (Exception ex)
+                                            {
+                                                Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
+                                                emails = -1;
+                                            }
+                                        }
 
 
-                                    msg.Body = "";
+                                    msg.Body = new TextPart("");
                                     msg.To.Clear();
-                                    msg.Attachments.Clear();
                                     resend = false;
-
-
                                 }
                                 else
                                 {
