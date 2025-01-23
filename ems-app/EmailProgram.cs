@@ -442,9 +442,9 @@ namespace ems_app
             string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
             string style_cell = "padding:5px; color:#000;";
             //string host = "http://localhost:49573";
-            string host = "https://maptrainingplatformv2.azurewebsites.net/";
+            //string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
-            //string host = GlobalUtil.GetDatabaseSetting("SiteName");
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
             //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
             //string url = $"{host}modules/Notifications/Confirm_o.aspx";
             string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
