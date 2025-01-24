@@ -322,10 +322,10 @@ namespace ems_app.modules.notifications
             var (idArticulation, outline) = GetArticulationByMessageID(Convert.ToInt32(MessageID));
             var (articulationStage, stageOrder) = GetArticulationByID(idArticulation);
             var stageOrderByRoleId = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-            bool showButtonsActionView = true;
+            bool showButtonsAction = true;
             if(stageOrderByRoleId != 0 && stageOrder != 0)
             {
-                showButtonsActionView = (stageOrderByRoleId == stageOrder);
+                showButtonsAction = (stageOrderByRoleId == stageOrder);
             }
 
             //2/1/1974 12:00:00
@@ -345,7 +345,7 @@ namespace ems_app.modules.notifications
 
                 if (IsSisterDistrictCollege())
                 {
-                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value), showButtonsActionView);
+                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value), showButtonsAction);
                 }
                 else
                 {
@@ -354,7 +354,7 @@ namespace ems_app.modules.notifications
                         switch (Action)
                         {
                             case "View":
-                                ShowApproveAndDenyButtons(showButtonsActionView);
+                                ShowApproveAndDenyButtons(showButtonsAction);
                                 break;
                             case "Approve":
                                 rbDeny.Visible = false;
@@ -371,7 +371,7 @@ namespace ems_app.modules.notifications
                     else
                     {
                         lblResult.InnerText = " is in progress.";
-                        ShowApproveAndDenyButtons(false);
+                        ShowApproveAndDenyButtons(showButtonsAction);
                     }
                     if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
                     {
@@ -1062,7 +1062,7 @@ namespace ems_app.modules.notifications
             rbDeny.Visible = isVisible;
         }
 
-        private void HandleSisterDistrictCollegeActions(string Action, string ActionTaken, int MessageID, int CollegeID, bool showButtonsActionView)
+        private void HandleSisterDistrictCollegeActions(string Action, string ActionTaken, int MessageID, int CollegeID, bool showButtonsAction)
         {
             if (!IsApproveAnotherUserSameCollege(MessageID))
             {
@@ -1070,7 +1070,7 @@ namespace ems_app.modules.notifications
                 switch (Action)
                 {
                     case "View":
-                        ShowApproveAndDenyButtons(showButtonsActionView);
+                        ShowApproveAndDenyButtons(showButtonsAction);
                         break;
                     case "Approve":
                         rbDeny.Visible = false;
@@ -1086,7 +1086,7 @@ namespace ems_app.modules.notifications
             } else
             {
                 lblResult.InnerText = " is in progress.";
-                ShowApproveAndDenyButtons(false);
+                ShowApproveAndDenyButtons(showButtonsAction);
             }
             if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
             {
