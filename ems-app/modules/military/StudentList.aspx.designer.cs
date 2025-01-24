@@ -78,6 +78,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnCancelConfirm;
 
         /// <summary>
+        /// createCourseCreditRecommendationArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow createCourseCreditRecommendationArticulation;
+
+        /// <summary>
+        /// createAreaCreditRecommendationArticulation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow createAreaCreditRecommendationArticulation;
+
+        /// <summary>
         /// selectNoJstWindowManager control.
         /// </summary>
         /// <remarks>

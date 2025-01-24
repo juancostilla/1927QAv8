@@ -97,7 +97,7 @@
 </div>
 
 <div style="clear: both;"></div>
-<telerik:RadWindowManager ID="RadWindowManagerAdp" EnableViewState="false" runat="server" CssClass="height-fit-content" OnClientClose="closeRadWindow"></telerik:RadWindowManager>
+<telerik:RadWindowManager ID="RadWindowManagerAdp" EnableViewState="false" runat="server"  OnClientClose="closeRadWindow"></telerik:RadWindowManager>
 <div class="row" style="display:flex;justify-content:end;">
     <div style="margin:10px;">
         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" OnClick="btnExcel_Click" ToolTip="Click here to export to Excel">
