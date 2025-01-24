@@ -413,6 +413,7 @@
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
+    <Content Include="modules\security\TokenVerify.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
     <Content Include="modules\security\EventLog.aspx" />
     <Content Include="modules\popups\ViewDocument.aspx" />
@@ -5178,6 +5179,13 @@
     </Compile>
     <Compile Include="modules\security\SetupTwoFactor.aspx.designer.cs">
       <DependentUpon>SetupTwoFactor.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\security\TokenVerify.aspx.cs">
+      <DependentUpon>TokenVerify.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\security\TokenVerify.aspx.designer.cs">
+      <DependentUpon>TokenVerify.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\security\TwoFactorVerify.aspx.cs">
       <DependentUpon>TwoFactorVerify.aspx</DependentUpon>
