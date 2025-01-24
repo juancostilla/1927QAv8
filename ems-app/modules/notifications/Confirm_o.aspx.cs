@@ -376,7 +376,7 @@ namespace ems_app.modules.notifications
                     if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
                     {
                         rbAction.Visible = false;
-                        if (Session["status"] != "Denied") {
+                        if (Session["status"] != "Denied" && Session["actionTaken"]=="taken") {
                             SimulateButtonClick("Denied");    
                         }
                     ViewState["status"] = "Denied";
@@ -1095,7 +1095,12 @@ namespace ems_app.modules.notifications
             if (IsADeniedByAnotherUserSameCollege(MessageID, CollegeID))
             {
                 rbAction.Visible = false;
-                SimulateButtonClick("Denied");
+                if (Session["status"] != "Denied" && Session["actionTaken"]=="taken")
+                {
+                    SimulateButtonClick("Denied");
+                }
+
+                //SimulateButtonClick("Denied");
                 Session["status"] = "Denied";
                 ShowApproveAndDenyButtons(false);
             }
