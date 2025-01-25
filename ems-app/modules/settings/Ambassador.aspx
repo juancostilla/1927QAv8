@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
+﻿<%@ Page Title="" Language="C#" Async="true" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
@@ -604,7 +604,7 @@
                                                             <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
 
                                                             </telerik:GridBoundColumn>
-                                                            <telerik:GridNumericColumn HeaderText="Student Count" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+                                                            <telerik:GridNumericColumn HeaderText="Student Count" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits Calculator" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
 
                                                             </telerik:GridNumericColumn>
                                                             <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>

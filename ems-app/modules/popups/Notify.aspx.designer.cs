@@ -42,24 +42,6 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadAjaxManager RadAjaxManager1;
 
         /// <summary>
-        /// rwmNotify control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadWindowManager rwmNotify;
-
-        /// <summary>
-        /// rwArticulationPresubmission control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadWindow rwArticulationPresubmission;
-
-        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>
@@ -436,6 +418,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgArticulations;
+
+        /// <summary>
+        /// rwmNotify control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager rwmNotify;
 
         /// <summary>
         /// RadAjaxLoadingPanel1 control.

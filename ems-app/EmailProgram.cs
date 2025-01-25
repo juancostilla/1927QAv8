@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net.Mail;
 using System.Net;
 using ems_app.Controllers;
 using System.Data.SqlClient;
@@ -12,9 +13,9 @@ using Telerik.Web.UI.PivotGrid.Core;
 using System.Web;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Wordprocessing;
-using MimeKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
+using SendGrid;
+using SendGrid.Helpers.Mail;
+using System.Threading.Tasks;
 
 namespace ems_app
 {
@@ -25,22 +26,45 @@ namespace ems_app
         public static bool resend = false;
         public static int messageID = 0;
 
-        public static int Resend_Email_Notif(bool resendFunc, int collegeID, int messID)
+        public static async Task<int> Resend_Email_Notif(bool resendFunc, int collegeID, int messID)
         {
             resend = resendFunc;
             messageID = messID;
-            int resendReturn = Send_Email_Notif(collegeID);
+            int resendReturn = await Send_Email_NotifAsync(collegeID);
             return resendReturn;
         }
-        public static int Send_Email_Notif(int college_ID)
+
+        public async Task SendEmailAsync(string toEmail, string subject, string message)
+        {
+            var apiKey = ConfigurationManager.AppSettings["SendGridApiKey"];
+            var client = new SendGridClient(apiKey);
+            var from = new EmailAddress("mapadmin@mappingarticulatedpathways.org", "MAP");
+            var to = new EmailAddress(toEmail);
+            var plainTextContent = message;
+            var htmlContent = $"{message}";
+            var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent, htmlContent);
+
+            var response = await client.SendEmailAsync(msg);
+        }
+
+        public static async Task<int> Send_Email_NotifAsync(int college_ID)
         {
 
-            //string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
-            string systemNotificationEmail = "acgl2015@gmail.com";
+            string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
+            string networkCredentialPassword = "KTpIvIRFAWFH0+B4//LFIj9TK/JRSh240gQ8OeAFMR0=";
+            string emailHost = "usm105.siteground.biz";
             string storproc = "";
 
-            MimeMessage msg = new MimeMessage();
-            msg.From.Add(new MailboxAddress("MAP",systemNotificationEmail));
+            var smtpClient = new SmtpClient(emailHost)
+            {
+                Port = 2525,
+                Credentials = new NetworkCredential(systemNotificationEmail, networkCredentialPassword),
+                EnableSsl = false,
+            };
+
+            MailMessage msg = new MailMessage();
+            msg.From = new MailAddress(systemNotificationEmail);
+            msg.IsBodyHtml = true;
             List<int> messageIds = new List<int>();
 
             int result = 0;
@@ -48,7 +72,7 @@ namespace ems_app
             //string val_domain = "http://localhost:49573";
             if (!resend)
             {
-                if (GetTotalColleges(college_ID) > 1)
+                if (GetTotalColleges(college_ID) > 1 )
                 {
                     storproc = "Sister_Colleges_Send_Notification_Email";
                 }
@@ -88,7 +112,7 @@ namespace ems_app
                                 result = reader.GetInt32(ordinal);
                                 if (result == 1)
                                 {
-                                    msg.Body = new TextPart((string)reader["txtHtml_bodyTable"]);
+                                    msg.Body = (string)reader["txtHtml_bodyTable"];
                                     GetOrderStage((string)reader["useremail"]);
                                     if (GetOrderStage((string)reader["useremail"]) == 1)
                                     {
@@ -97,9 +121,9 @@ namespace ems_app
                                     else {
                                         msg.Subject = "Action Required: Articulations Pending Your Review";
                                     }
-
+                                    
                                     //msg.To.Add("Pedro.Campos@theinfotechpartners.com");
-                                    msg.To.Add(new MailboxAddress("MAP", (string)reader["useremail"]));
+                                    msg.To.Add((string)reader["useremail"]);
                                     //msg.To.Add("pedro.bernal@theinfotechpartners.com");
 
                                     //byte[] fileBytes = GetFileFromDatabase(reader.GetInt32(reader.GetOrdinal("messageID")));
@@ -111,34 +135,29 @@ namespace ems_app
                                     //    msg.Attachments.Add(attachment);
                                     //}
 
-                                    using (var client = new SmtpClient())
+
+                                    try
                                     {
-                                        try
-                                        {
-                                            client.ServerCertificateValidationCallback = (s, c, h, e) => true;
-
-                                            client.Connect("smtp.sendgrid.net", 25, SecureSocketOptions.None);
-
-                                            // Use your SendGrid username and password
-                                            client.Authenticate("apikey", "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");
-
-                                            client.Send(msg);
-                                            client.Disconnect(true);
-                                            SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                            CreateArticulationLog(reader.GetInt32(reader.GetOrdinal("messageID")));
-                                            emails++;
-                                        }
-                                        catch (Exception ex)
-                                            {
-                                                Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
-                                                emails = -1;
-                                            }
-                                        }
+                                            var EmailProgram = new EmailProgram();
+                                            await EmailProgram.SendEmailAsync((string)reader["useremail"].ToString(), msg.Subject, msg.Body);
+                                        //smtpClient.Send(msg);
+                                        SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                        CreateArticulationLog(reader.GetInt32(reader.GetOrdinal("messageID")));
+                                        emails++;
+                                    }
+                                    catch (SmtpException ex)
+                                    {
+                                        Logger.LogException(ex, "Error sending email", $"To: {reader["useremail"]}, Subject: {msg.Subject}", 1, 0, 0);
+                                        emails = -1;
+                                    }
 
 
-                                    msg.Body = new TextPart("");
+                                    msg.Body = "";
                                     msg.To.Clear();
+                                    msg.Attachments.Clear();
                                     resend = false;
+
+
                                 }
                                 else
                                 {
@@ -339,21 +358,21 @@ namespace ems_app
             }
         }
 
-        public static int ProcessMajorityRulesAndNotify()
+        public static async Task<int> ProcessMajorityRulesAndNotify()
         {
             ApproveMajorityRule();
             int totalSentEmails = 0;
             using (SqlConnection conn = new SqlConnection(dbConnectionString))
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID\r\nFROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
+                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID FROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
                 {
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             int collegeID = reader.GetInt32(0);
-                            totalSentEmails += Send_Email_Notif(collegeID);
+                            totalSentEmails += await Send_Email_NotifAsync(collegeID);
                         }
                     }
                 }

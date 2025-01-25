@@ -13,6 +13,7 @@ using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ems_app.modules.popups
 {
@@ -743,7 +744,7 @@ namespace ems_app.modules.popups
             RadToolTip1.Show();
         }
 
-        protected void rbSubmit_Click(object sender, EventArgs e)
+        protected async void rbSubmit_ClickAsync(object sender, EventArgs e)
         {
             try
             {
@@ -1217,10 +1218,11 @@ namespace ems_app.modules.popups
                     //}
                     //else
                     //{
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    //int emails = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
 
                     //}
-
+                    Task<int> emailsTask = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
+                    int emails = await emailsTask;
                 }
 
                 Session["actionTaken"] = "taken";
