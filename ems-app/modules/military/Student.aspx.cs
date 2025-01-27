@@ -2108,20 +2108,8 @@ namespace ems_app.modules.military
                         }
                     }
 
-                    if (string.IsNullOrEmpty(dataBoundItem["Combined"].Text))
-                    {
-                        // Combined is empty => show "Undo NA - Combine CR"
-                        List<string> itemsToShow = new List<string>
-                        {
-                            "ACTION",
-                            "Undo NA - Combine CR"
-                        };
-                        FilterDropDownListItems(ddlAction, itemsToShow);
+                   
 
-                        
-                        ReplaceDropDownListItemText(ddlAction, "Undo NA - Combine CR", "Undo NA");
-                     }
-                      
 
 
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
@@ -2203,6 +2191,40 @@ namespace ems_app.modules.military
                             "Combine CRs"
                         };
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
+                    }
+
+                    if (dataBoundItem["Combined"].Text.Replace("&nbsp;", "").Trim().Length > 0)
+                    {
+
+                        ddlAction.Items.Clear();
+                        var optionsCombined = new List<DropDownListItem>
+                        {
+                            new DropDownListItem("ACTION", "0"),
+                            new DropDownListItem("View Details", "7"),
+                            new DropDownListItem("Add/Edit Notes", "8")
+
+                        };
+
+
+
+                        foreach (var opcion in optionsCombined)
+                        {
+                            if (ddlAction.FindItemByValue(opcion.Value) == null)
+                            {
+                                ddlAction.Items.Add(opcion);
+                            }
+                        }
+
+
+                        if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "True")
+                        {
+                            ddlAction.Items.Add(new DropDownListItem("Undo NA - Combine CR", "17"));
+                        }
+                        else if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "False")
+                        {
+                            ddlAction.Items.Add(new DropDownListItem("Combine CR Not Applicable (NA)", "16"));
+                        }
+
                     }
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
@@ -2865,6 +2887,24 @@ namespace ems_app.modules.military
                             script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
+                        case "16": // Combine CR Not Applicable (NA)
+                            hfJSTOrder.Value = item["JSTOrder"].Text;
+                            ViewState["CourseType"] = item["CourseType"].Text;
+
+                            ViewState["Criteria"] = item["Criteria"].Text;
+
+
+                            script = "function f(){$find(\"" + modalConfirmation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
+                        case "17": // Combine CR Not Applicable (NA)
+                            hfJSTOrder.Value = item["JSTOrder"].Text;
+                            ViewState["CourseType"] = item["CourseType"].Text;
+                            ViewState["Criteria"] = item["Criteria"].Text;
+
+                            script = "function f(){$find(\"" + modalConfirmationUndo.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
                         default:
                             break;
                     }
@@ -3044,6 +3084,60 @@ namespace ems_app.modules.military
         {
             UpdateNotes(hfJSTOrder.Value, txtNotes2.Text, ViewState["CourseType"].ToString() == "Elective credit" ? true : false);
             rgMilitaryCredits.Rebind();
+        }
+
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+
+
+            ProcessCombined(hfJSTOrder.Value, 1);
+            rgMilitaryCredits.Rebind();
+        }
+
+        protected void btnConfirmUndo_Click(object sender, EventArgs e)
+        {
+
+
+            ProcessCombined(hfJSTOrder.Value, 0);
+            rgMilitaryCredits.Rebind();
+        }
+
+        private void ProcessCombined(string id, int type)
+        {
+            try
+            {
+                // Obtén la cadena Criteria del ViewState y conviértela en un array
+                var criteriaRaw = ViewState["Criteria"].ToString().Trim(); // Ejemplo: "('2 hours in basic military science', '1 hour in orienteering')"
+                var criteriaArray = criteriaRaw
+                    .Trim('(', ')') // Elimina los paréntesis inicial y final
+                    .Split(',')     // Divide por comas
+                    .Select(c => c.Trim().Trim('\'')) // Limpia espacios y comillas simples de cada elemento
+                    .ToArray();
+
+                // Reconstruye la lista en formato SQL para la cláusula IN
+                var formattedCriteria = $"('{string.Join("', '", criteriaArray)}')";
+
+                // Prepara la consulta SQL, incluyendo la cláusula IN con Criteria
+                var tableName = "veterancreditrecommendations";
+                var sql = $"UPDATE [dbo].[{tableName}] SET [DNA] = {type} WHERE [veteranid] = @id AND CreditRecommendation IN {formattedCriteria}";
+
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", DecryptVetID_SI(Request["VeteranID"]));
+
+                        // Ejecuta la consulta
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Notes", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void btnNAAll_Click(object sender, EventArgs e)
