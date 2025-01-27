@@ -321,8 +321,8 @@ namespace ems_app.modules.security
             var lastName = rtLastName.Text.Trim();
             var userName = rtUserName.Text.Trim();
             var decryptedPwd = userPasswordValue;
-            var siteName = HttpContext.Current.Request.Url.Host;
-            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+            //var siteName = HttpContext.Current.Request.Url.Host;
+            var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
 
@@ -332,7 +332,7 @@ namespace ems_app.modules.security
             _body += $"<p>College: {college}</p>";
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/activate/{userToken}'>here.</a></p>";
+            _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
             _body += "<p>If you need any assistance, our support team is here to help:</p>";
             _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
             return _body;
