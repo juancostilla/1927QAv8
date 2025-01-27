@@ -806,14 +806,27 @@ namespace ems_app.modules.military
             }
             else
             {
-                if (ExistEmail(txtEmail.Text.Trim(), updated))
+                // 855 - Made email a required input for manually creating a student
+                if (txtEmail.Text == "")
                 {
-                    lblerrorEmail.Visible = true;
-                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                    if (allowPopups)
+                    {
+                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                        hfDisplayingValidationPopup.Value = "1";
+                    }
+                    errorMessage = ValidationErrorMessageClickSaveToView;
                 }
                 else
                 {
-                    validated = true;
+                    if (ExistEmail(txtEmail.Text.Trim(), updated))
+                    {
+                        lblerrorEmail.Visible = true;
+                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                    }
+                    else
+                    {
+                        validated = true;
+                    }
                 }
             }
 
