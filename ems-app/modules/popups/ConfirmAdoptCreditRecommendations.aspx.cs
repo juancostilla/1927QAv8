@@ -324,6 +324,15 @@ namespace ems_app.modules.popups
 
         protected void rcbCourses_OnSelectedIndexChanged(object sender, EventArgs e)
         {
+            UpdateArticulationPresubmissionURL();
+        }
+        protected void rcbStages_OnSelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            UpdateArticulationPresubmissionURL();
+        }
+
+        private void UpdateArticulationPresubmissionURL()
+        {
             // go through each selected course to get distinct subject id values
             List<int> selectedSubjectIds = new List<int>();
             List<int> selectedOutlineIds = new List<int>();
@@ -347,8 +356,9 @@ namespace ems_app.modules.popups
             }
             string subjectIds = string.Join("-", selectedSubjectIds);
             string outlineIds = string.Join("-", selectedOutlineIds);
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbStages.SelectedItem.Text.Replace(" ", "")}";
         }
+
         private int GetSubjectIdFromOutlineId(int outlineId)
         {
             int subjectId = -1;

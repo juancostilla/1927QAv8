@@ -254,7 +254,7 @@
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadComboBox ID="rcbStages" runat="server" Culture="es-ES" DataSourceID="sqlStages" DataTextField="RoleName" DataValueField="id" Label="Who should review this adoption? : " Text="Who should review this adoption? " Width="330px" DropDownAutoWidth="Enabled" BackColor="LightYellow">
+                    <telerik:RadComboBox ID="rcbStages" runat="server" Culture="es-ES" DataSourceID="sqlStages" DataTextField="RoleName" DataValueField="id" Label="Who should review this adoption? : " Text="Who should review this adoption? " Width="330px" DropDownAutoWidth="Enabled" BackColor="LightYellow" OnSelectedIndexChanged="rcbStages_OnSelectedIndexChanged" AutoPostBack="true">
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">

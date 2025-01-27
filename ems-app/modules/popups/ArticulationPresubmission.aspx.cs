@@ -38,7 +38,22 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             LoadFacultyUsersWithSubjectRadGridsAndAlert(subjectIds);
             LoadArticulationOfficersRadGridAndAlert();
             // handles bypass stages
-            ToggleElementsBasedOnBypassStages(subjectIds);
+            bool manuallySkipFaculty = false;
+            bool manuallySkipArticulationOfficer = false;
+            if (Request.QueryString["sendToStage"] != null)
+            {
+                
+                if (Request.QueryString["sendToStage"].Equals("ArticulationOfficer"))
+                {
+                    manuallySkipFaculty = true;
+                }
+                else if (Request.QueryString["sendToStage"].Equals("Implementation"))
+                {
+                    manuallySkipFaculty = true;
+                    manuallySkipArticulationOfficer = true;
+                }
+            }
+            ToggleElementsBasedOnBypassStages(subjectIds, manuallySkipFaculty, manuallySkipArticulationOfficer);
             // handles shared curriculum popup with outline (course) ids
             HandleSharedCurriculum(outlineIds);
         }
@@ -213,11 +228,11 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return false;
     }
 
-    private void ToggleElementsBasedOnBypassStages(List<int> subjectIds)
+    private void ToggleElementsBasedOnBypassStages(List<int> subjectIds, bool manuallySkipFaculty, bool manuallySkipArticulationOfficer)
     {
         // get college's bypass stage status on faculty and articulation officer
-        bool isFacultyBypassActive = GetBypassStageStatus("Faculty");
-        bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer");
+        bool isFacultyBypassActive = GetBypassStageStatus("Faculty") || manuallySkipFaculty;
+        bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer") || manuallySkipArticulationOfficer;
 
         // Deactivate or activate RadWizard steps based on bypass stages
         RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
