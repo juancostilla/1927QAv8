@@ -1,6 +1,7 @@
 ﻿
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Office.Word;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
@@ -1471,26 +1472,39 @@ namespace ems_app.modules.cpl
 
         protected void rcbRoles_OnSelectedIndexChanged(object sender, EventArgs e)
         {
-            List<int> selectedSubjectIds = new List<int>();
-            List<int> selectedOutlineIds = new List<int>();
-            foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+            // request to articulate via add CR based on course titles way
+            if (hfWorkflow.Value == "3")
             {
-                int outline_id = Convert.ToInt32(course.Value);
-                if (!selectedOutlineIds.Contains(outline_id))
+                List<int> selectedSubjectIds = new List<int>();
+                List<int> selectedOutlineIds = new List<int>();
+                foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
                 {
-                    selectedOutlineIds.Add(outline_id);
+                    int outline_id = Convert.ToInt32(course.Value);
+                    if (!selectedOutlineIds.Contains(outline_id))
+                    {
+                        selectedOutlineIds.Add(outline_id);
+                    }
+                    int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                    if (!selectedSubjectIds.Contains(subject_id))
+                    {
+                        selectedSubjectIds.Add(subject_id);
+                    }
                 }
-                int subject_id = GetSubjectIdFromOutlineId(outline_id);
-                if (!selectedSubjectIds.Contains(subject_id))
-                {
-                    selectedSubjectIds.Add(subject_id);
-                }
+                string subjectIds = string.Join("-", selectedSubjectIds);
+                string outlineIds = string.Join("-", selectedOutlineIds);
+                rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
+                var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
-            string subjectIds = string.Join("-", selectedSubjectIds);
-            string outlineIds = string.Join("-", selectedOutlineIds);
-            rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
-            var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            // request to articulate via review later from college course(s) articulated to this exhibit way
+            else if (hfWorkflow.Value == "1")
+            {
+                int outline_id = Convert.ToInt32(hfOutlineID.Value);
+                int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={outline_id}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
+                var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
         }
 
         private int GetSubjectIdFromOutlineId(int outlineId)
