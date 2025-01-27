@@ -321,8 +321,8 @@ namespace ems_app.modules.security
             var lastName = rtLastName.Text.Trim();
             var userName = rtUserName.Text.Trim();
             var decryptedPwd = userPasswordValue;
-            //var siteName = HttpContext.Current.Request.Url.Host;
-            var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+            var siteName = HttpContext.Current.Request.Url.Host;
+            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
 
