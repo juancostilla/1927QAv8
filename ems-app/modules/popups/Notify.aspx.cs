@@ -995,7 +995,7 @@ namespace ems_app.modules.popups
                                 var districtInitiator = false;
                                 var districtFaculty = false;
                                 var districtArticulation = false;
-                                if ((bool)ViewState["DistrictWorkflow"])
+                                if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage )
                                 {
                                     switch (orderSelected)
                                     {
@@ -1127,7 +1127,7 @@ namespace ems_app.modules.popups
                     {
                         var districtFaculty = false;
                         var districtArticulation = false;
-                        if ((bool)ViewState["DistrictWorkflow"])
+                        if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage )
                         {
                             switch ((int)ViewState["NextOrder"])
                             {
