@@ -1092,6 +1092,10 @@ namespace ems_app.modules.notifications
             {
                 ShowApproveAndDenyButtons(false);
             }
+            if (Session["RoleName"].ToString() == "Initiator" && ActionTaken == "Adopt")
+            {
+                ShowApproveAndDenyButtons(showButtonsAction);
+            }
             if (IsADeniedByAnotherUserSameCollege(MessageID, CollegeID))
             {
                 rbAction.Visible = false;
