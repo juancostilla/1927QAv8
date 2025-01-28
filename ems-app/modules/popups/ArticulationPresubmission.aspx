@@ -34,7 +34,7 @@
     <script type="text/javascript">
         function closeArticulationPresubmissionWindow() {
             var oWindow = GetArticulationPresubmissionRadWindow();
-            oWindow.close();
+            oWindow.close("submit");
         }
 
         function GetArticulationPresubmissionRadWindow() {

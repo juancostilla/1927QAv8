@@ -172,7 +172,7 @@
     </telerik:RadWindowManager>
     <telerik:RadWindowManager runat="server" ID="RadWindowManager2">
         <Windows>
-            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
+            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
@@ -1104,9 +1104,17 @@
             var wnd = $find("<%= modalConfirm.ClientID %>");
             wnd.close();
         }
-        function showModalRequest() {
-            var wnd = $find("<%= modalRequestArticulate.ClientID %>");
-            wnd.show();
+        function showModalRequest(sender, args) {
+            // X button clicked
+            if (args.get_argument() == null) {
+                // full refresh (not location.reload() since it presubmission popup again)
+                location.href = location.href;
+            }
+            // submit button in the articulation presubmission was pressed
+            else {
+                var wnd = $find("<%= modalRequestArticulate.ClientID %>");
+                wnd.show();
+            }
         }
     </script>
 </asp:Content>
