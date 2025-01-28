@@ -807,26 +807,28 @@ namespace ems_app.modules.military
             else
             {
                 // 855 - Made email a required input for manually creating a student
-                if (txtEmail.Text == "")
+                if (ExistEmail(txtEmail.Text.Trim(), updated))
                 {
-                    if (allowPopups)
+                    lblerrorEmail.Visible = true;
+                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                    if (string.IsNullOrWhiteSpace(txtEmail.Text.Trim()))
                     {
-                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                        hfDisplayingValidationPopup.Value = "1";
-                    }
-                    errorMessage = ValidationErrorMessageClickSaveToView;
-                }
-                else
-                {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
-                    {
-                        lblerrorEmail.Visible = true;
-                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                        lblerrorEmail.Text = "* Required";
+                        if (allowPopups)
+                        {
+                            RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                            hfDisplayingValidationPopup.Value = "1";
+                        }
+                        errorMessage = ValidationErrorMessageClickSaveToView;
                     }
                     else
                     {
-                        validated = true;
+                        lblerrorEmail.Text = "Registered Email";
                     }
+                }
+                else
+                {
+                    validated = true;
                 }
             }
 
@@ -1155,7 +1157,7 @@ namespace ems_app.modules.military
             {
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {
-                    return false;
+                    return true;
                 }
                 query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
