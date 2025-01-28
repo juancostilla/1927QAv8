@@ -13,6 +13,7 @@ using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ems_app.modules.popups
 {
@@ -750,7 +751,7 @@ namespace ems_app.modules.popups
             RadToolTip1.Show();
         }
 
-        protected void rbSubmit_Click(object sender, EventArgs e)
+        protected async void rbSubmit_ClickAsync(object sender, EventArgs e)
         {
             try
             {
@@ -853,7 +854,7 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1 && CheckCourseExistOtherColleges(Convert.ToInt32(college_id), subject, course_number) == 1)
                         {
                             stage_notify = firstStage ?? 0;
                         }
@@ -1224,10 +1225,11 @@ namespace ems_app.modules.popups
                     //}
                     //else
                     //{
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    //int emails = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
 
                     //}
-
+                    Task<int> emailsTask = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
+                    int emails = await emailsTask;
                 }
 
                 Session["actionTaken"] = "taken";
@@ -1640,5 +1642,32 @@ namespace ems_app.modules.popups
 
             return subjectId;
         }
+
+        private int CheckCourseExistOtherColleges(int CollegeID, string Subject, string CourseNumber)
+        {
+            int exists = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("CheckCourseExistOtherColleges", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@CollegeID", CollegeID));
+                    command.Parameters.Add(new SqlParameter("@subject", Subject));
+                    command.Parameters.Add(new SqlParameter("@course_number", CourseNumber));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        exists = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return exists;
+        }
+
     }
 }

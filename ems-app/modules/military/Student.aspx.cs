@@ -193,6 +193,8 @@ namespace ems_app.modules.military
             {
                 hfDisplayingValidationPopup.Value = "0";
             }
+            // Ensures that the notifications are updated when the page is loaded
+            rlvNotifications.Rebind();
         }
 
         public void togglePanels(bool enable)

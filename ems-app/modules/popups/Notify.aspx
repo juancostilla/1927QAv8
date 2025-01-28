@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Notify.aspx.cs" Inherits="ems_app.modules.popups.Notify" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" Async="true" CodeBehind="Notify.aspx.cs" Inherits="ems_app.modules.popups.Notify" %>
 
 <!DOCTYPE html>
 
@@ -159,7 +159,7 @@
                                 </div>
                                 <div style="display: flex; flex-direction: column; flex-basis: 100%; flex:auto; justify-content:end;">
                                     <div style="width:100%; text-align:center;">
-                                       <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" CausesValidation="true" OnClick="rbSubmit_Click" ValidationGroup="notification-form" Width="100px" Primary="true" ToolTip="Email notifications will be sent to all recipients specified above.">
+                                       <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" CausesValidation="true" OnClick="rbSubmit_ClickAsync" ValidationGroup="notification-form" Width="100px" Primary="true" ToolTip="Email notifications will be sent to all recipients specified above.">
                                         <Icon PrimaryIconCssClass="rbMail"></Icon>
                                     </telerik:RadButton>                                         
                                     </div>                            

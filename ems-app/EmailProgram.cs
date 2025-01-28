@@ -13,6 +13,9 @@ using Telerik.Web.UI.PivotGrid.Core;
 using System.Web;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Wordprocessing;
+using SendGrid;
+using SendGrid.Helpers.Mail;
+using System.Threading.Tasks;
 
 namespace ems_app
 {
@@ -23,14 +26,28 @@ namespace ems_app
         public static bool resend = false;
         public static int messageID = 0;
 
-        public static int Resend_Email_Notif(bool resendFunc, int collegeID, int messID)
+        public static async Task<int> Resend_Email_Notif(bool resendFunc, int collegeID, int messID)
         {
             resend = resendFunc;
             messageID = messID;
-            int resendReturn = Send_Email_Notif(collegeID);
+            int resendReturn = await Send_Email_NotifAsync(collegeID);
             return resendReturn;
         }
-        public static int Send_Email_Notif(int college_ID)
+
+        public async Task SendEmailAsync(string toEmail, string subject, string message)
+        {
+            var apiKey = ConfigurationManager.AppSettings["SendGridApiKey"];
+            var client = new SendGridClient(apiKey);
+            var from = new EmailAddress("mapadmin@mappingarticulatedpathways.org", "MAP");
+            var to = new EmailAddress(toEmail);
+            var plainTextContent = message;
+            var htmlContent = $"{message}";
+            var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent, htmlContent);
+
+            var response = await client.SendEmailAsync(msg);
+        }
+
+        public static async Task<int> Send_Email_NotifAsync(int college_ID)
         {
 
             string systemNotificationEmail = "mapadmin@mappingarticulatedpathways.org";
@@ -55,7 +72,7 @@ namespace ems_app
             //string val_domain = "http://localhost:49573";
             if (!resend)
             {
-                if (GetTotalColleges(college_ID) > 1)
+                if (GetTotalColleges(college_ID) > 1 )
                 {
                     storproc = "Sister_Colleges_Send_Notification_Email";
                 }
@@ -121,7 +138,9 @@ namespace ems_app
 
                                     try
                                     {
-                                        smtpClient.Send(msg);
+                                            var EmailProgram = new EmailProgram();
+                                            await EmailProgram.SendEmailAsync((string)reader["useremail"].ToString(), msg.Subject, msg.Body);
+                                        //smtpClient.Send(msg);
                                         SetIsSentMessage(reader.GetInt32(reader.GetOrdinal("messageID")));
                                         CreateArticulationLog(reader.GetInt32(reader.GetOrdinal("messageID")));
                                         emails++;
@@ -339,21 +358,21 @@ namespace ems_app
             }
         }
 
-        public static int ProcessMajorityRulesAndNotify()
+        public static async Task<int> ProcessMajorityRulesAndNotify()
         {
             ApproveMajorityRule();
             int totalSentEmails = 0;
             using (SqlConnection conn = new SqlConnection(dbConnectionString))
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID\r\nFROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
+                using (SqlCommand cmd = new SqlCommand("SELECT CollegeID FROM [dbo].[LookupColleges] WHERE DistrictID IN ( SELECT DistrictID FROM [dbo].[LookupColleges] GROUP BY DistrictID HAVING COUNT(CollegeID) > 1)", conn))
                 {
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             int collegeID = reader.GetInt32(0);
-                            totalSentEmails += Send_Email_Notif(collegeID);
+                            totalSentEmails += await Send_Email_NotifAsync(collegeID);
                         }
                     }
                 }

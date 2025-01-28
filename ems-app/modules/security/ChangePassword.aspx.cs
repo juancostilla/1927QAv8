@@ -9,6 +9,7 @@ using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Windows.Documents.Spreadsheet.Model;
 
 namespace ems_app.modules.security
 {
@@ -36,9 +37,20 @@ namespace ems_app.modules.security
         {
             if (!ChangePassword1.CurrentPassword.Equals(ChangePassword1.NewPassword, StringComparison.CurrentCultureIgnoreCase))
             {
+                string currPass = "";
+                if (Session["TokenStatus"] != null)
+                {
+                    currPass = hfCryptPwd.Value;
+                }
+                else {
+                    currPass = GlobalUtil.Encrypt(ChangePassword1.CurrentPassword);
+                }
+
                 String userName = User.Identity.Name;
-                var updatePwd = norco_db.UpdatePassword(userName, GlobalUtil.Encrypt(ChangePassword1.NewPassword), GlobalUtil.Encrypt(ChangePassword1.CurrentPassword));
+                var updatePwd = norco_db.UpdatePassword(userName, GlobalUtil.Encrypt(ChangePassword1.NewPassword), currPass);
                 var checkUser = 0;
+
+
                 foreach (UpdatePasswordResult up in updatePwd)
                 {
                     checkUser = Convert.ToInt32(up.CheckUser);
