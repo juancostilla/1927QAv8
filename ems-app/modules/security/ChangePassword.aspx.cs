@@ -95,7 +95,8 @@ namespace ems_app.modules.security
                     }
                     else
                     {
-                        Response.Redirect("/modules/dashboard/Default.aspx");
+                        //Response.Redirect("/modules/dashboard/Default.aspx");
+                        Response.Redirect("/modules/security/Login.aspx"); 
                     }
                 }
                 else
