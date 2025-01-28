@@ -1127,7 +1127,7 @@ namespace ems_app.modules.popups
                     {
                         var districtFaculty = false;
                         var districtArticulation = false;
-                        if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage )
+                        if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage ) //Avoid notifications for Initiators
                         {
                             switch ((int)ViewState["NextOrder"])
                             {
