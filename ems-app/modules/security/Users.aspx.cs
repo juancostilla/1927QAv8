@@ -271,7 +271,7 @@ namespace ems_app.modules.security
 
         private string GenerateToken(int userId)
         {
-            string generatedToken = null;
+            string generatedToken = "";
             try
             {
                 using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -364,6 +364,7 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        hfUserID.Value = insertUser.ToString();
                         sendCredentialsEmail("User Credentials");
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
