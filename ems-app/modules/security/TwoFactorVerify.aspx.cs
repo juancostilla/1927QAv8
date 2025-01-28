@@ -193,8 +193,6 @@ namespace ems_app.modules.users
             {
                 lblRecoveryResult.Text = "Your session has timed out. Please log in again.";
                 lblRecoveryResult.CssClass = "text-danger";
-                lblRecoveryResult.Visible = true;
-                RecoveryWindow.VisibleOnPageLoad = true;
                 return;
             }
 

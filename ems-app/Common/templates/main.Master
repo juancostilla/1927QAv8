@@ -469,9 +469,10 @@
 
         document.onreadystatechange = function () {
             var state = document.readyState;
-            console.log('Execute onreadystatechange');
+            console.log('Execuite onreadystatechange');
             if (state == 'complete') {
                 setTimeout(function () {
+                    document.getElementById('interactive');
                     document.getElementById('load').style.visibility = "hidden";
                     console.log('Finished onreadystatechange');
                 }, 1000);
