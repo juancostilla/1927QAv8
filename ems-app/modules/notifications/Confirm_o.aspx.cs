@@ -319,14 +319,14 @@ namespace ems_app.modules.notifications
             LoadArticulationByMessageID(Convert.ToInt32(MessageID));
 
             // Check stage articulation with stage user role
-            var (idArticulation, outline) = GetArticulationByMessageID(Convert.ToInt32(MessageID));
-            var (articulationStage, stageOrder) = GetArticulationByID(idArticulation);
-            var stageOrderByRoleId = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-            bool showButtonsActionView = true;
-            if(stageOrderByRoleId != 0 && stageOrder != 0)
-            {
-                showButtonsActionView = (stageOrderByRoleId == stageOrder);
-            }
+            //var (idArticulation, outline) = GetArticulationByMessageID(Convert.ToInt32(MessageID));
+            //var (articulationStage, stageOrder) = GetArticulationByID(idArticulation);
+            //var stageOrderByRoleId = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
+            //bool showButtonsAction = true;
+            //if(stageOrderByRoleId != 0 && stageOrder != 0)
+            //{
+            //    showButtonsAction = (stageOrderByRoleId == stageOrder);
+            //}
 
             //2/1/1974 12:00:00
             //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
@@ -345,7 +345,7 @@ namespace ems_app.modules.notifications
 
                 if (IsSisterDistrictCollege())
                 {
-                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value), showButtonsActionView);
+                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value));
                 }
                 else
                 {
@@ -354,7 +354,7 @@ namespace ems_app.modules.notifications
                         switch (Action)
                         {
                             case "View":
-                                ShowApproveAndDenyButtons(showButtonsActionView);
+                                ShowApproveAndDenyButtons(true);
                                 break;
                             case "Approve":
                                 rbDeny.Visible = false;
@@ -1062,7 +1062,7 @@ namespace ems_app.modules.notifications
             rbDeny.Visible = isVisible;
         }
 
-        private void HandleSisterDistrictCollegeActions(string Action, string ActionTaken, int MessageID, int CollegeID, bool showButtonsActionView)
+        private void HandleSisterDistrictCollegeActions(string Action, string ActionTaken, int MessageID, int CollegeID)
         {
             if (!IsApproveAnotherUserSameCollege(MessageID))
             {
@@ -1070,7 +1070,7 @@ namespace ems_app.modules.notifications
                 switch (Action)
                 {
                     case "View":
-                        ShowApproveAndDenyButtons(showButtonsActionView);
+                        ShowApproveAndDenyButtons(true);
                         break;
                     case "Approve":
                         rbDeny.Visible = false;

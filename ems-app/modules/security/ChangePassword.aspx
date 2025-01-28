@@ -78,6 +78,187 @@
                                 </ul>
                                 <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3 password-section" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red" FailureTextStyle-BackColor="Red"
                                     RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">
+
+                                            <ChangePasswordTemplate>
+
+
+
+<div class="m-3 password-section">
+        <div class="form-group row" style="display: none;">
+            <label for="CurrentPassword" class="col-sm-4 col-form-label">Password</label>
+            <div class="col-sm-8">
+                
+                <asp:TextBox ID="CurrentPassword" runat="server" Text="*********" CssClass="form-control"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="CurrentPasswordRequired" runat="server" 
+                    ControlToValidate="CurrentPassword" ErrorMessage="Password is required." 
+                    ToolTip="Password is required." ValidationGroup="ChangePassword1" CssClass="text-danger">*</asp:RequiredFieldValidator>
+            </div>
+        </div>
+
+        <!-- New Password -->
+        <div class="form-group row">
+           <%--<label for="NewPassword" class="col-sm-4 col-form-label" style="color:#ffffff;">New Password:</label>--%>
+           <div class="col-12" style="text-align: left;">
+               <asp:Label ID="NewPasswordLabel" runat="server" AssociatedControlID="NewPassword" CssClass="text-white">New Password</asp:Label>
+                <asp:TextBox ID="NewPassword" runat="server" TextMode="Password" CssClass="form-control"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="NewPasswordRequired" runat="server" 
+                    ControlToValidate="NewPassword" ErrorMessage="New Password is required." 
+                    ToolTip="New Password is required." ValidationGroup="ChangePassword1" CssClass="text-danger">*</asp:RequiredFieldValidator>
+            </div>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="form-group row">
+            <%--<label for="ConfirmNewPassword" class="col-sm-4 col-form-label">Confirm New Password</label>--%>
+            <div class="col-12" style="text-align: left;">
+                <asp:Label ID="ConfirmNewPasswordLabel" runat="server" AssociatedControlID="ConfirmNewPassword" CssClass="text-white">Confirm New Password:</asp:Label>
+                <asp:TextBox ID="ConfirmNewPassword" runat="server" TextMode="Password" CssClass="form-control"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="ConfirmNewPasswordRequired" runat="server" 
+                    ControlToValidate="ConfirmNewPassword" ErrorMessage="Confirm New Password is required." 
+                    ToolTip="Confirm New Password is required." ValidationGroup="ChangePassword1" CssClass="text-danger">*</asp:RequiredFieldValidator>
+            </div>
+        </div>
+
+        <!-- Password Match Validation -->
+        <div class="form-group row">
+            <div class="col-sm-12 text-center">
+                <asp:CompareValidator ID="NewPasswordCompare" runat="server" 
+                    ControlToCompare="NewPassword" ControlToValidate="ConfirmNewPassword" 
+                    Display="Dynamic" CssClass="text-danger"
+                    ErrorMessage="The Confirm New Password must match the New Password entry." 
+                    ValidationGroup="ChangePassword1"></asp:CompareValidator>
+            </div>
+        </div>
+
+        <!-- Failure Message -->
+        <div class="form-group row">
+            <div class="col-sm-12 text-center text-danger">
+                <asp:Literal ID="FailureText" runat="server" EnableViewState="False"></asp:Literal>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col-sm-12 text-left">
+                <!-- Botón de cambio de contraseña -->
+                <asp:Button ID="ChangePasswordPushButton" runat="server" 
+                    CommandName="ChangePassword" Text="Change Password" 
+                    CssClass="btn btn-primary me-4" ValidationGroup="ChangePassword1" />
+
+                <!-- Botón de cancelar -->
+                <asp:Button ID="CancelPushButton" runat="server" CausesValidation="False" 
+                    CommandName="Cancel" Text="Cancel" CssClass="btn btn-secondary ms-1" />
+            </div>
+        </div>
+
+    </div>
+
+
+
+<%--                                                <div class="m-3 password-section">
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <div style="display:none;"> 
+                                                                <asp:TextBox ID="CurrentPassword" runat="server" Text="*********"></asp:TextBox>
+                                                                <asp:RequiredFieldValidator ID="CurrentPasswordRequired" runat="server" 
+                                                                    ControlToValidate="CurrentPassword" ErrorMessage="Password is required." 
+                                                                    ToolTip="Password is required." ValidationGroup="ChangePassword1">*</asp:RequiredFieldValidator>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                   <div class="row">
+                                                        <div class="col-12" style="text-align: left;">
+                                                            <asp:Label ID="NewPasswordLabel" runat="server" AssociatedControlID="NewPassword">New Password</asp:Label>
+
+                                                        </div>
+                                                    </div>
+                                                   <div class="row">
+                                                        <div class="col-12" style="text-align: left;">
+                                                           <asp:Label ID="Label4" runat="server" AssociatedControlID="ConfirmNewPassword">Confirm New Password</asp:Label>
+                                                           <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="ConfirmNewPassword"  ErrorMessage="Confirm New Password is required." ToolTip="Confirm New Password is required." ValidationGroup="ChangePassword1">*</asp:RequiredFieldValidator>
+                                                        </div>
+                                                    </div>
+                                                </div>--%>
+
+
+   <%--         <table cellpadding="1" cellspacing="0" style="border-collapse:collapse;" class="form-control">
+                <tr>
+                    <td>
+                        <table cellpadding="0">
+                            <tr>
+                                <td align="left">
+                                    <div style="display:none;">
+                                    <asp:Label ID="CurrentPasswordLabel" runat="server" 
+                                        AssociatedControlID="CurrentPassword">Password</asp:Label>
+                                    </div>
+                                </td>
+                                <td style="width: 166px">
+                                    <div style="display:none;"> 
+                                    <asp:TextBox ID="CurrentPassword" runat="server" Text="*********"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="CurrentPasswordRequired" runat="server" 
+                                        ControlToValidate="CurrentPassword" ErrorMessage="Password is required." 
+                                        ToolTip="Password is required." ValidationGroup="ChangePassword1">*</asp:RequiredFieldValidator>
+                                    </div>
+
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="left">
+                                    <asp:Label ID="NewPasswordLabel" runat="server" 
+                                        AssociatedControlID="NewPassword">New Password</asp:Label>
+                                </td>
+                                <td style="width: 166px">
+                                    <asp:TextBox ID="NewPassword" runat="server" TextMode="Password"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="NewPasswordRequired" runat="server" 
+                                        ControlToValidate="NewPassword" ErrorMessage="New Password is required." 
+                                        ToolTip="New Password is required." ValidationGroup="ChangePassword1">*</asp:RequiredFieldValidator>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="left">
+                                    <asp:Label ID="ConfirmNewPasswordLabel" runat="server" 
+                                        AssociatedControlID="ConfirmNewPassword">Confirm New Password</asp:Label>
+                                </td>
+                                <td style="width: 166px">
+                                    <asp:TextBox ID="ConfirmNewPassword" runat="server" TextMode="Password"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ID="ConfirmNewPasswordRequired" runat="server" 
+                                        ControlToValidate="ConfirmNewPassword" 
+                                        ErrorMessage="Confirm New Password is required." 
+                                        ToolTip="Confirm New Password is required." ValidationGroup="ChangePassword1">*</asp:RequiredFieldValidator>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="center" colspan="2">
+                                    <asp:CompareValidator ID="NewPasswordCompare" runat="server" 
+                                        ControlToCompare="NewPassword" ControlToValidate="ConfirmNewPassword" 
+                                        Display="Dynamic" 
+                                        ErrorMessage="The Confirm New Password must match the New Password entry." 
+                                        ValidationGroup="ChangePassword1"></asp:CompareValidator>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="center" colspan="2" style="color:Red;">
+                                    <asp:Literal ID="FailureText" runat="server" EnableViewState="False"></asp:Literal>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="right">
+                                    <asp:Button ID="ChangePasswordPushButton" runat="server" 
+                                        CommandName="ChangePassword" Text="Change Password"  Class="btn btn-primary m-buttons"
+                                        ValidationGroup="ChangePassword1" />
+                                </td>
+                                <td style="width: 166px">
+                                    <asp:Button ID="CancelPushButton" runat="server" CausesValidation="False" Class="btn btn-secondary m-buttons"
+                                        CommandName="Cancel" Text="Cancel" />
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>--%>
+        </ChangePasswordTemplate>
+
+
+
                                 </asp:ChangePassword>
                                 <asp:Label ID="lblMessage" runat="server" />
                             </div>

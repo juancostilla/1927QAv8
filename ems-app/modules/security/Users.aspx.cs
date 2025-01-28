@@ -556,11 +556,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }
