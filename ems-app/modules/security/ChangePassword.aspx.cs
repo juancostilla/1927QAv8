@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -15,6 +16,7 @@ namespace ems_app.modules.security
     public partial class ChangePassword : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
+        static int _MenuID = 16;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -38,6 +40,14 @@ namespace ems_app.modules.security
             {
                 String userName = User.Identity.Name;
                 var updatePwd = norco_db.UpdatePassword(userName, GlobalUtil.Encrypt(ChangePassword1.NewPassword), GlobalUtil.Encrypt(ChangePassword1.CurrentPassword));
+              
+                Logger.LogException(null,
+                "User Data update by email",
+                "Old Password: " + ChangePassword1.CurrentPassword + ", New Password: " + ChangePassword1.NewPassword,
+                7,
+                _MenuID,
+                Int32.Parse(Session["UserID"].ToString()),
+                null);
                 var checkUser = 0;
                 foreach (UpdatePasswordResult up in updatePwd)
                 {
