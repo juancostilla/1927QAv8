@@ -136,6 +136,18 @@
             function initiateCall() { initialize(document, "Freshchat-js-sdk") }
             window.addEventListener ? window.addEventListener("load", initiateCall, !1) :
                 window.attachEvent("load", initiateCall, !1);
+
+            document.onreadystatechange = function () {
+                var state = document.readyState;
+                console.log('Execuite onreadystatechange');
+                if (state == 'complete') {
+                    setTimeout(function () {
+                        document.getElementById('interactive');
+                        document.getElementById('load').style.visibility = "hidden";
+                        console.log('Finished onreadystatechange');
+                    }, 1000);
+                }
+            }
         </script>
     <!-- End of FreshDesk code -->
 </body>

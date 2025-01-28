@@ -3,8 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Web.Routing;
 using System.Web.Security;
 using System.Web.SessionState;
+
+
 
 namespace ems_app
 {
@@ -15,6 +18,8 @@ namespace ems_app
         {
             Telerik.Reporting.Services.WebApi.ReportsControllerConfiguration.RegisterRoutes(System.Web.Http.GlobalConfiguration.Configuration);
             log4net.Config.XmlConfigurator.Configure();
+
+            RegisterRoutes(RouteTable.Routes);
         }
 
         protected void Session_Start(object sender, EventArgs e)
@@ -39,6 +44,15 @@ namespace ems_app
                 //Response.Redirect("/Down.htm");  //04 / 24 / 23
             }
 
+        }
+
+        private void RegisterRoutes(RouteCollection routes)
+        {
+            routes.MapPageRoute(
+                "activate",                                
+                "activate/{token}",            
+                "~/modules/security/TokenVerify.aspx"
+            );
         }
 
         protected void Application_BeginRequest(object sender, EventArgs e)
