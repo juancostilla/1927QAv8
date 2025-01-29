@@ -18,7 +18,8 @@ namespace ems_app.modules.security
         public string pass = "";
         protected void Page_Load(object sender, EventArgs e) 
         {
-            string varToken = Page.RouteData.Values["token"] as string;
+            //string varToken = Page.RouteData.Values["token"] as string;
+            string varToken = Request["token"];
             lblTokenVerify.Text = varToken;
 
             if (IsTokenValid(varToken))
