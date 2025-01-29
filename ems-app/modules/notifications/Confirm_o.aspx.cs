@@ -376,7 +376,7 @@ namespace ems_app.modules.notifications
                         ShowApproveAndDenyButtons(false);
 
                         if (Session["RoleName"].ToString() == "Initiator" && ActionTaken == "Adopt") // for ADOPT use only
-                    {
+                        {
                             ShowApproveAndDenyButtons(showButtonsAction);
                         }
                     }
