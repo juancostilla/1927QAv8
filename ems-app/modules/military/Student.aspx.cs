@@ -743,6 +743,31 @@ namespace ems_app.modules.military
             args.IsValid = ValidateStudentInformation(false);
         }
 
+        private void showDuplicateStudentPopup()
+        {
+            string cplIds = string.Empty;
+            
+            foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
+            {
+                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text + ", ";
+            }
+            if (cplIds.Length > 0)
+            {
+                cplIds = cplIds.Substring(0, cplIds.Length - 2);
+            }
+            var newStudentInfo = new List<string> {
+                txtFirstName.Text,
+                txtLastName.Text,
+                txtEmail.Text,
+                cplIds,
+                hfVeteranID.Value,
+                ddlBranch.SelectedText
+            };
+            Session["NewStudent"] = newStudentInfo;
+            var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+        }
+
         private bool IsNewStudent()
         {
             if (hfVeteranID.Value == "")
@@ -791,8 +816,9 @@ namespace ems_app.modules.military
                         {
                             if (allowPopups)
                             {
-                                RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                hfExistVeteran.Value = "1";
+                                showDuplicateStudentPopup();
+                                //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                                //hfExistVeteran.Value = "1";
                                 hfDisplayingValidationPopup.Value = "1";
                             }
                             errorMessage = ValidationErrorMessageClickSaveToView;

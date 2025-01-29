@@ -401,6 +401,7 @@
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\ConfirmDuplicateStudent.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
@@ -4817,6 +4818,13 @@
     <Compile Include="modules\popups\ConfirmDownloadExhibit.aspx.designer.cs">
       <DependentUpon>ConfirmDownloadExhibit.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.designer.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6993,7 +7001,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
