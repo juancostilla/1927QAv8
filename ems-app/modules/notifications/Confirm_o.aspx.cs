@@ -354,7 +354,7 @@ namespace ems_app.modules.notifications
                         switch (Action)
                         {
                             case "View":
-                                ShowApproveAndDenyButtons(true);
+                                ShowApproveAndDenyButtons(showButtonsAction);
                                 break;
                             case "Approve":
                                 rbDeny.Visible = false;
@@ -1070,7 +1070,7 @@ namespace ems_app.modules.notifications
                 switch (Action)
                 {
                     case "View":
-                        ShowApproveAndDenyButtons(true);
+                        ShowApproveAndDenyButtons(showButtonsAction);
                         break;
                     case "Approve":
                         rbDeny.Visible = false;
