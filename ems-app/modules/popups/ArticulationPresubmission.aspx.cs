@@ -55,7 +55,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             }
             ToggleElementsBasedOnBypassStages(subjectIds, manuallySkipFaculty, manuallySkipArticulationOfficer);
             // handles shared curriculum popup with outline (course) ids
-            HandleSharedCurriculum(outlineIds);
+            HandleSharedCurriculum(outlineIds, manuallySkipFaculty, manuallySkipArticulationOfficer);
         }
     }
 
@@ -538,23 +538,132 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         return true;
     }
 
-    private void HandleSharedCurriculum(List<int> outlineIds)
+    private void HandleSharedCurriculum(List<int> outlineIds, bool manuallySkipFaculty, bool manuallySkipArticulationOfficer)
     {
+        // key: subject id of originating college's outline (courses), value: sister college's subject id that shares the same subject as the outline (course)
+        Dictionary<int, Dictionary<int, int>> sharedCurriculumInformation = new Dictionary<int, Dictionary<int, int>>();
+        // key: sister college id, value: list of subject ids that the sister college needs faculty users for
+        Dictionary<int, Dictionary<string, dynamic>> sisterCollegesFacultyAOInformation = new Dictionary<int, Dictionary<string, dynamic>>();
         // go through each outline (course) and see if it has a shared curriculum with sister colleges
         foreach (int outlineId in outlineIds)
         {
-            string result = GetSisterCollegesWithSharedCurriculum(outlineId);
-            if (!string.IsNullOrEmpty(result))
+            // 1. Get originating college's outline (course) subject id
+            int originatingCollegeSubjectID = GetSubjectIdFromOutlineId(outlineId);
+            // 2. Get sister colleges with their subject id that shares the same subject as the outline (course)
+            Dictionary<int, int> sisterCollegeToSubjectID = GetSisterCollegesWithSharedCurriculum(outlineId);
+            // 3. Connect the originating college's outline (course) subject id with the sister colleges' subject id
+            if (originatingCollegeSubjectID != -1 && sisterCollegeToSubjectID.Count > 0)
             {
-                rlSharedCurriculumText.Text += "<u><b>" + GetCourseNameOutlineID(outlineId) + "</b></u>" + "\n" + result;
+                // Case when originating college's outline (course) subject id does not exist
+                if (!sharedCurriculumInformation.ContainsKey(originatingCollegeSubjectID))
+                {
+                    sharedCurriculumInformation.Add(originatingCollegeSubjectID, sisterCollegeToSubjectID);
+                }
+                // Case when originating college's outline (course) subject id exists
+                else
+                {
+                    // Go through each sister college's subject id and add/update it to the originating college's outline (course) subject id
+                    foreach (KeyValuePair<int, int> sisterCollegeInformation in sisterCollegeToSubjectID)
+                    {
+                        // does not have the sister college's subject id, add it
+                        if (!sharedCurriculumInformation[originatingCollegeSubjectID].ContainsKey(sisterCollegeInformation.Key))
+                        {
+                            sharedCurriculumInformation[originatingCollegeSubjectID].Add(sisterCollegeInformation.Key, sisterCollegeInformation.Value);
+                        }
+                        // has the sister college's subject id, update it
+                        else
+                        {
+                            sharedCurriculumInformation[originatingCollegeSubjectID][sisterCollegeInformation.Key] = sisterCollegeInformation.Value;
+                        }
+                    }
+                }
             }
         }
+        // 4. Go through each unique originating college subject id
+        foreach (KeyValuePair<int, Dictionary<int, int>> result in sharedCurriculumInformation)
+        {
+            int originatingCollegeSubjectID = result.Key;
+            Dictionary<int, int> sisterCollegesSharedCurriculumInformation = result.Value; // key: sister college id, value: sister college's subject id that shares the same subject as the outline (course)
+            // Go through each sister college that share the same curriculum via subject
+            foreach (KeyValuePair<int, int> sisterCollegeInformation in sisterCollegesSharedCurriculumInformation)
+            {
+                // 1. Access sister college information to determine if faculty and articulation officer is needed for that sister college
+                int sisterCollegeID = sisterCollegeInformation.Key;
+                int sisterCollegeSubjectID = sisterCollegeInformation.Value;
+                bool facultyNeeded = !CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeID, sisterCollegeSubjectID);
+                bool articulationOfficerNeeded = !CheckCollegeArticulationOfficerExists(sisterCollegeID);
+                if (manuallySkipFaculty)
+                {
+                    facultyNeeded = false;
+                }
+                if (manuallySkipArticulationOfficer)
+                {
+                    articulationOfficerNeeded = false;
+                }
+
+                // 2. Add the sister college's faculty and articulation officer needs to the dictionary
+                if (!sisterCollegesFacultyAOInformation.ContainsKey(sisterCollegeID))
+                {
+                    sisterCollegesFacultyAOInformation[sisterCollegeID] = new Dictionary<string, dynamic>
+                    {
+                        { "facultyNeeded", new List<int>() },
+                        { "articulationOfficerNeeded", articulationOfficerNeeded }
+                    };
+                    if (facultyNeeded)
+                    {
+                        sisterCollegesFacultyAOInformation[sisterCollegeID]["facultyNeeded"].Add(originatingCollegeSubjectID);
+                    }
+                }
+                else
+                {
+                    if (facultyNeeded)
+                    {
+                        sisterCollegesFacultyAOInformation[sisterCollegeID]["facultyNeeded"].Add(originatingCollegeSubjectID);
+                    }
+                    if (articulationOfficerNeeded)
+                    {
+                        sisterCollegesFacultyAOInformation[sisterCollegeID]["articulationOfficerNeeded"] = articulationOfficerNeeded;
+                    }
+                }
+            }
+        }
+        // 5. Go through each sister college and add the shared curriculum warning text
+        foreach (KeyValuePair<int, Dictionary<string, dynamic>> sisterCollegeFacultyAOInformation in sisterCollegesFacultyAOInformation)
+        {
+            int sisterCollegeID = sisterCollegeFacultyAOInformation.Key;
+            List<int> sisterCollegeFacultySubjectNeeded = sisterCollegeFacultyAOInformation.Value["facultyNeeded"];
+            bool sisterCollegeArticulationOfficerNeeded = sisterCollegeFacultyAOInformation.Value["articulationOfficerNeeded"];
+
+            // Get the subject names for the list of subject IDs
+            List<string> subjectNames = sisterCollegeFacultySubjectNeeded.Select(GetSubjectName).ToList();
+            string subjects = string.Join(", ", subjectNames);
+
+            // Build the message
+            string message = string.Empty;
+            if (subjectNames.Count > 0)
+            {
+                message += $"faculty users with the following disciplines: <b>{subjects}</b>";
+            }
+            if (sisterCollegeArticulationOfficerNeeded)
+            {
+                if (subjectNames.Count > 0)
+                {
+                    message += " and ";
+                }
+                message += "articulation officers";
+            }
+            if (!string.IsNullOrEmpty(message))
+            {
+                rlSharedCurriculumText.Text += "<li>" + $"{GetCollegeNameByCollegeID(sisterCollegeID)} needs " + message + ".</li>";
+            }
+
+        }
     }
-    private string GetSisterCollegesWithSharedCurriculum(int outlineId)
+    private Dictionary<int, int> GetSisterCollegesWithSharedCurriculum(int outlineId)
     {
-        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-        string result = string.Empty;
-        using (SqlConnection connection = new SqlConnection(connectionString))
+        // key: sister college id, value: the sister college's subject id that shares the same subject as the outline (course)
+        Dictionary<int, int> sisterCollegeToSubjectID = new Dictionary<int, int>();
+        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
         {
             using (SqlCommand command = new SqlCommand("GetSisterCollegesWithSharedCurriculum", connection))
             {
@@ -569,33 +678,9 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                     {
                         while (reader.Read())
                         {
-                            string courseName = reader["CourseName"].ToString();
-                            string sisterCollege = reader["College"].ToString();
-                            string subject = reader["subject"].ToString();
                             int sisterCollegeId = Convert.ToInt32(reader["CollegeID"]);
-                            bool hasArticulationOfficer = CheckCollegeArticulationOfficerExists(sisterCollegeId);
-                            bool hasFacultyUsers = CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeId, Convert.ToInt32(reader["subject_id"]));
-                            // check if sister college bypassed stage(s)
-                            bool sisterCollegeBypassFaculty = GetSisterCollegeBypassStageStatus("Faculty", sisterCollegeId);
-                            bool sisterCollegeBypassArticulationOfficer = GetSisterCollegeBypassStageStatus("Articulation Officer", sisterCollegeId);
-
-                            if ((!hasFacultyUsers && !sisterCollegeBypassFaculty) || (!hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer))
-                            {
-                                result += $"<li>{sisterCollege} needs ";
-                                if (!hasFacultyUsers && !sisterCollegeBypassFaculty)
-                                {
-                                    result += $"faculty user(s) assigned with <b>{subject}</b>";
-                                }
-                                if (!hasFacultyUsers && !sisterCollegeBypassFaculty && !hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer)
-                                {
-                                    result += " and ";
-                                }
-                                if (!hasArticulationOfficer && !sisterCollegeBypassArticulationOfficer)
-                                {
-                                    result += "articulation officer(s)";
-                                }
-                                result += ".</li>";
-                            }
+                            int sisterCollegeSubjectId = Convert.ToInt32(reader["subject_id"]);
+                            sisterCollegeToSubjectID.Add(sisterCollegeId, sisterCollegeSubjectId);
                         }
                     }
                 }
@@ -606,7 +691,63 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 }
             }
         }
-        return result;
+        return sisterCollegeToSubjectID;
+    }
+
+    private int GetSubjectIdFromOutlineId(int outlineId)
+    {
+        string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+        string query = "SELECT subject_id FROM Course_IssuedForm WHERE outline_id = @OutlineID";
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@OutlineID", outlineId);
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        return Convert.ToInt32(result);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing query for OutlineID {outlineId}: {ex.Message}");
+                }
+            }
+        }
+        return -1;
+    }
+
+    private string GetCollegeNameByCollegeID(int collegeID)
+    {
+        string query = "SELECT College FROM LookupColleges WHERE CollegeID = @CollegeID";
+        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            using (SqlCommand command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                try
+                {
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        return result.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Handle exception
+                    Debug.WriteLine($"Error executing query for CollegeID {collegeID}: {ex.Message}");
+                }
+            }
+        }
+        return string.Empty;
     }
 
     private string GetCourseNameOutlineID(int outlineId)
