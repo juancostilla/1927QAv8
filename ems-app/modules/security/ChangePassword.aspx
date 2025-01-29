@@ -52,8 +52,6 @@
                     </asp:Label>
                 </p>
             </telerik:RadToolTip>
-            <asp:HiddenField ID="hfUserID" runat="server" />
-            <asp:HiddenField ID="hfCryptPwd" runat="server" />
             <div class="row" style="padding: 20px;">
                 <div class="d-flex flex-column">
                     <div class="logo d-flex justify-content-center">
@@ -83,18 +81,19 @@
 
 
 
-<div class="m-3 password-section">
-        <div class="form-group row" style="display: none;">
-            <label for="CurrentPassword" class="col-sm-4 col-form-label">Password</label>
-            <div class="col-sm-8">
-                
-                <asp:TextBox ID="CurrentPassword" runat="server" Text="*********" CssClass="form-control"></asp:TextBox>
-                <asp:RequiredFieldValidator ID="CurrentPasswordRequired" runat="server" 
-                    ControlToValidate="CurrentPassword" ErrorMessage="Password is required." 
-                    ToolTip="Password is required." ValidationGroup="ChangePassword1" CssClass="text-danger">*</asp:RequiredFieldValidator>
+    <div class="m-3 password-section">
+        <asp:Panel ID="pnlCurrentPassword" runat="server">
+             <div class="form-group row">
+                <div class="col-12" style="text-align: left;">
+                    <label for="CurrentPassword" class="text-white">Password</label>
+                    <asp:TextBox ID="CurrentPassword" runat="server" TextMode="Password" CssClass="form-control"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="CurrentPasswordRequired" runat="server" 
+                        ControlToValidate="CurrentPassword" ErrorMessage="Password is required." 
+                        ToolTip="Password is required." ValidationGroup="ChangePassword1" CssClass="text-danger">*</asp:RequiredFieldValidator>
+                </div>
             </div>
-        </div>
-
+        </asp:Panel>
+        
         <!-- New Password -->
         <div class="form-group row">
            <%--<label for="NewPassword" class="col-sm-4 col-form-label" style="color:#ffffff;">New Password:</label>--%>
