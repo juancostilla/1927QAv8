@@ -133,25 +133,25 @@ namespace ems_app.modules.security
                 UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
 
-                    //tbUserID.Text = p.UserID.ToString();
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
-                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    rchkSuperUser.Checked = p.SuperUser;
-                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                    rchkActive.Visible = true;
-                    rchkActive.Checked = GetActive(p.UserID);
-                    if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
-                    {
-                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    }
+                //tbUserID.Text = p.UserID.ToString();
+                rtFirstName.Text = p.FirstName;
+                rtLastName.Text = p.LastName;
+                rtUserName.Text = p.UserName;
+                rtbEmail.Text = p.Email;
+                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+                rcbRoles.SelectedValue = p.RoleID.ToString();
+                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                rchkWelcome.Checked = p.Welcome;
+                rchkSuperUser.Checked = p.SuperUser;
+                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                rchkActive.Visible = true;
+                rchkActive.Checked = GetActive(p.UserID);
+                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
+                {
+                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                }
                 rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;
@@ -159,7 +159,7 @@ namespace ems_app.modules.security
                 {
                     pnlUserSubjects.Visible = true;
                 }
-                rbUpdate.Visible = true;                
+                rbUpdate.Visible = true;
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
@@ -191,7 +191,7 @@ namespace ems_app.modules.security
                     ColumnName = filterPair.Second.ToString(),
                     Value = filterValue,
                     ColumnPrefix = "u",
-                    ParameterLength=300
+                    ParameterLength = 300
                 };
                 filterAndSortBuilder.AddFilter(filter);
             }
@@ -274,7 +274,7 @@ namespace ems_app.modules.security
 
         private string GenerateToken(int userId)
         {
-            string generatedToken = null;
+            string generatedToken = "";
             try
             {
                 using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -309,7 +309,9 @@ namespace ems_app.modules.security
             }
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
-            var _body = GetEmailBody_Password();
+            // 01/28/2025 - temporarily disable this code and use same code as "forgot password" until it can be fixed - ls
+            //var _body = GetEmailBody_Password();
+            var _body = Controllers.User.GetUser(rtbEmail.Text);
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = rtbEmail.Text;
             var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
@@ -317,30 +319,30 @@ namespace ems_app.modules.security
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
 
-        private string GetEmailBody_Password()
-        {
-                        var _body = "";
-            var firstName = rtFirstName.Text.Trim();
-            var lastName = rtLastName.Text.Trim();
-            var userName = rtUserName.Text.Trim();
-            var decryptedPwd = userPasswordValue;
-            var siteName = HttpContext.Current.Request.Url.Host;
-            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
-            var college = Session["College"].ToString().Trim();
-            var roleName = rcbRoles.Text.Trim();
+        // 01/28/2025 - temporarily disable this code until it can be fixed - ls
+        //private string GetEmailBody_Password()
+        //{        
+        //    var _body = "";
+        //    var firstName = rtFirstName.Text.Trim();
+        //    var lastName = rtLastName.Text.Trim();
+        //    var userName = rtUserName.Text.Trim();
+        //    var decryptedPwd = userPasswordValue;
+        //    var siteName = HttpContext.Current.Request.Url.Host;
+        //    //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+        //    var college = Session["College"].ToString().Trim();
+        //    var roleName = rcbRoles.Text.Trim();
 
-            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
-            _body += $"<p>Dear {firstName + " " + lastName},</p>";
-            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
-            _body += $"<p>College: {college}</p>";
-            _body += $"<p>Role: {roleName}</p>";
-            _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/activate/{userToken}'>here.</a></p>";
-            _body += "<p>If you need any assistance, our support team is here to help:</p>";
-            _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
-            return _body;
-
-        }
+        //    // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+        //    _body += $"<p>Dear {firstName + " " + lastName},</p>";
+        //    _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+        //    _body += $"<p>College: {college}</p>";
+        //    _body += $"<p>Role: {roleName}</p>";
+        //    _body += $"<p>Username: {userName}</p>";
+        //    _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+        //    _body += "<p>If you need any assistance, our support team is here to help:</p>";
+        //    _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
+        //    return _body;
+        //}
 
         protected void rbSave_Click(object sender, EventArgs e)
         {
@@ -367,6 +369,7 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        hfUserID.Value = insertUser.ToString();
                         sendCredentialsEmail("User Credentials");
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
@@ -556,11 +559,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }

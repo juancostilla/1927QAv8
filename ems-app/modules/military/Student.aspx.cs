@@ -2480,7 +2480,7 @@ namespace ems_app.modules.military
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[0]);
+                            cmd.Parameters.AddWithValue("@ExhibitID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[0]);
                             cmd.Parameters.AddWithValue("@CriteriaID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[1]);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
@@ -2515,7 +2515,7 @@ namespace ems_app.modules.military
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value);
+                            cmd.Parameters.AddWithValue("@ExhibitID", racbAceExhibit.Entries[i].Value);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
                         }
@@ -3185,17 +3185,17 @@ namespace ems_app.modules.military
         }
         protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
-            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfVeteranID.Value);
             rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
         }
         protected void btnDeleteMAPExhibit_Click(object sender, EventArgs e)
         {
-            DeleteVeteranMAPExhibit(hfDeleteId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            DeleteVeteranMAPExhibit(hfDeleteId.Value, hfVeteranID.Value);
             rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
         }
-        protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
+        protected void DeleteCreditRecommendation(string id, string criteria_id, string veteran_id)
         {
             try
             {
@@ -3205,9 +3205,8 @@ namespace ems_app.modules.military
                     using (SqlCommand cmd = new SqlCommand("DeleteVeteranExhibit", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Id", id);
+                        cmd.Parameters.AddWithValue("@ExhibitId", id);
                         cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
-                        cmd.Parameters.AddWithValue("@CollegeID", college_id);
                         cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
                         cmd.ExecuteNonQuery();
                     }
@@ -3218,7 +3217,7 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "deleting Credit Recommentation", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        protected void DeleteVeteranMAPExhibit(string id, string college_id, string veteran_id)
+        protected void DeleteVeteranMAPExhibit(string exhibitId, string veteran_id)
         {
             try
             {
@@ -3228,8 +3227,7 @@ namespace ems_app.modules.military
                     using (SqlCommand cmd = new SqlCommand("DeleteVeteranMAPExhibit", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Id", id);
-                        cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                        cmd.Parameters.AddWithValue("@ExhibitId", exhibitId);
                         cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
                         cmd.ExecuteNonQuery();
                     }
