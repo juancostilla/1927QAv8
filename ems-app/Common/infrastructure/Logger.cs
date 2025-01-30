@@ -56,6 +56,7 @@ namespace ems_app.Common.infrastructure
 
             if (Type == 3)
             {
+                additionalInfo = additionalInfo.Trim() == "" ? "0" : additionalInfo.Trim();
                 isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
 
                 if (isTestCollegeUpload || isTestCollege)
