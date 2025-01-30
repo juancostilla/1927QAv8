@@ -592,7 +592,9 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 int sisterCollegeSubjectID = sisterCollegeInformation.Value;
                 bool facultyNeeded = !CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeID, sisterCollegeSubjectID);
                 bool articulationOfficerNeeded = !CheckCollegeArticulationOfficerExists(sisterCollegeID);
-                if (manuallySkipFaculty)
+                // account for any special case bypassing (like sending to specific stage and area subject bypass faculty always)
+                bool isSubjectAnArea = CheckIfSubjectIsAreaSubject(sisterCollegeSubjectID);
+                if (manuallySkipFaculty || isSubjectAnArea)
                 {
                     facultyNeeded = false;
                 }
