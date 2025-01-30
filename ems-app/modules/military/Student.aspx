@@ -1468,6 +1468,8 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CreditRecommendationNormalized" UniqueName="CreditRecommendationNormalized" Display="false">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="VeteranCreditRecommendationIDList" UniqueName="VeteranCreditRecommendationIDList" Display="false">
+                    </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
         </telerik:RadGrid>

@@ -2891,7 +2891,7 @@ namespace ems_app.modules.military
                             hfJSTOrder.Value = item["JSTOrder"].Text;
                             ViewState["CourseType"] = item["CourseType"].Text;
 
-                            ViewState["Criteria"] = item["Criteria"].Text;
+                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
 
 
                             script = "function f(){$find(\"" + modalConfirmation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
@@ -2900,7 +2900,7 @@ namespace ems_app.modules.military
                         case "17": // Combine CR Not Applicable (NA)
                             hfJSTOrder.Value = item["JSTOrder"].Text;
                             ViewState["CourseType"] = item["CourseType"].Text;
-                            ViewState["Criteria"] = item["Criteria"].Text;
+                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
 
                             script = "function f(){$find(\"" + modalConfirmationUndo.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -3106,20 +3106,31 @@ namespace ems_app.modules.military
         {
             try
             {
-                // Obtén la cadena Criteria del ViewState y conviértela en un array
-                var criteriaRaw = ViewState["Criteria"].ToString().Trim(); // Ejemplo: "('2 hours in basic military science', '1 hour in orienteering')"
-                var criteriaArray = criteriaRaw
-                    .Trim('(', ')') // Elimina los paréntesis inicial y final
-                    .Split(',')     // Divide por comas
-                    .Select(c => c.Trim().Trim('\'')) // Limpia espacios y comillas simples de cada elemento
-                    .ToArray();
+                // Get the list of IDs from ViewState
+                var idList = ViewState["VeteranCreditRecommendationIDList"] as string;
 
-                // Reconstruye la lista en formato SQL para la cláusula IN
-                var formattedCriteria = $"('{string.Join("', '", criteriaArray)}')";
+                if (string.IsNullOrWhiteSpace(idList))
+                {
+                    throw new InvalidOperationException("No IDs found in ViewState.");
+                }
 
-                // Prepara la consulta SQL, incluyendo la cláusula IN con Criteria
+                // Convert the string into a list of integers safely
+                var ids = idList.Split(',')
+                                .Select(s => s.Trim())  // Trim spaces
+                                .Where(s => int.TryParse(s, out _)) // Ensure only valid integers
+                                .Select(int.Parse)
+                                .ToList();
+
+                if (ids.Count == 0)
+                {
+                    throw new InvalidOperationException("Invalid IDs format.");
+                }
+
                 var tableName = "veterancreditrecommendations";
-                var sql = $"UPDATE [dbo].[{tableName}] SET [DNA] = {type} WHERE [veteranid] = @id AND CreditRecommendation IN {formattedCriteria}";
+
+                // Create SQL query dynamically with parameterized values
+                var idParameters = string.Join(",", ids.Select((_, i) => $"@id{i}"));
+                var sql = $"UPDATE [dbo].[{tableName}] SET [DNA] = @type WHERE [veteranid] = @id AND id IN ({idParameters})";
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
@@ -3128,17 +3139,25 @@ namespace ems_app.modules.military
                     {
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@id", DecryptVetID_SI(Request["VeteranID"]));
+                        cmd.Parameters.AddWithValue("@type", type);
 
-                        // Ejecuta la consulta
+                        // Add parameters dynamically
+                        for (int i = 0; i < ids.Count; i++)
+                        {
+                            cmd.Parameters.AddWithValue($"@id{i}", ids[i]);
+                        }
+
+                        // Execute the query
                         cmd.ExecuteNonQuery();
                     }
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogException_Popup(ex, "Updating Notes", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException_Popup(ex, "Updating Notes", Logger.GetStandardErrorMessageEnding(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
 
         protected void btnNAAll_Click(object sender, EventArgs e)
         {
