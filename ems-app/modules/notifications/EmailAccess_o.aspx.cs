@@ -27,8 +27,24 @@ namespace ems_app.modules.notifications
                 string user = DecryptDB(Request["AceID"]);
                 string TeamRevd = DecryptDB(Request["TeamRevd"]);
                 string ActionTaken = DecryptDB(Request["ActionTaken"]);
+                string ReadOnly = Request["ReadOnly"];
 
                 Session["actionTaken"] = "";
+                string url = "";
+                string href = "";
+                string url_parameters = "";                   
+                string Criteria2 = "";
+                //string host = "http://localhost:49573";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+
+                if (ReadOnly == "true")
+                {
+                    Session["ViewMessageDetails"] = "true";
+                    url = $"{host}/modules/Notifications/ViewMessageDetails.aspx";
+                    url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
+                    href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
+                    Response.Redirect(href);
+                }
 
                 var authUser = CheckPassword(user, TeamRevd);
                 if (authUser == 1)
@@ -67,12 +83,6 @@ namespace ems_app.modules.notifications
 
 
                     FormsAuthentication.SetAuthCookie(user, false);
-                    string host = GlobalUtil.GetDatabaseSetting("SiteName");
-                    string url = "";
-                    string href = "";
-                    string url_parameters = "";
-                    string Criteria2 = "";
-                    // string host = "http://localhost:49573";
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);
@@ -93,7 +103,7 @@ namespace ems_app.modules.notifications
                             Criteria2 = DecryptDB(Request["Criteria"]);
                         }
 
-
+                        Session["ViewMessageDetails"] = "false";
                         //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
                         url = $"{host}/modules/Notifications/Confirm_o.aspx";
                         url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";

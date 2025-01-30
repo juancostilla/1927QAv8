@@ -33,6 +33,15 @@ namespace ems_app.modules.settings
         protected global::System.Web.UI.WebControls.HiddenField hfAmbassadorSetupID;
 
         /// <summary>
+        /// hfDomain control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfDomain;
+
+        /// <summary>
         /// RadLabel1 control.
         /// </summary>
         /// <remarks>
@@ -771,6 +780,15 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadButton rbProcessMajorityRulesAndNotify;
 
         /// <summary>
+        /// sqlGetUnreadMessages control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlGetUnreadMessages;
+
+        /// <summary>
         /// RadGrid2 control.
         /// </summary>
         /// <remarks>
@@ -798,22 +816,31 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid rgWorkflow;
 
         /// <summary>
-        /// RadLinkButton1 control.
+        /// sqlStudentCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLinkButton RadLinkButton1;
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlStudentCount;
 
         /// <summary>
-        /// RadLinkButton2 control.
+        /// rpbStudentCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadLinkButton RadLinkButton2;
+        protected global::Telerik.Web.UI.RadPanelBar rpbStudentCount;
+
+        /// <summary>
+        /// rgStudentCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgStudentCount;
 
         /// <summary>
         /// rpbMyNotifications control.

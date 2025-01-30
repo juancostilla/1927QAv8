@@ -24,6 +24,7 @@ namespace ems_app.modules.settings
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
         static int _MenuID = 63;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["RoleName"].ToString() != "Ambassador")
@@ -33,6 +34,8 @@ namespace ems_app.modules.settings
 
             if (!IsPostBack)
             {
+                hfDomain.Value = GlobalUtil.GetDatabaseSetting("SiteName");
+                //hfDomain.Value = "http://localhost:49573";
                 rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
@@ -166,7 +169,7 @@ namespace ems_app.modules.settings
         protected void RadGrid2_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
+            string selectQuery = @"SELECT concat(s.subject, ' ',c.course_number,' ',course_title) as 'course_area', concat(u2.FirstName, ' ', u2.LastName, ' (', (SELECT STRING_AGG(r.rolename, ', ') AS Rolename FROM roles r WHERE r.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = u2.UserID)), ')') as 'ToUser', cp.Criteria, m.MessageID, u1.collegeID as FromUserCollegeID, u2.collegeID, u1.UserName as 'From_User', u2.UserName as 'To_User', m.ActionTaken, m.Body, m.Email, m.IsSent, m.Received FROM [Messages] m JOIN TBLUSERS u1 ON m.FromUserID = u1.UserID JOIN TBLUSERS u2 ON m.ToUserID = u2.UserID JOIN CriteriaPackage cp ON m.CriteriaPackageId = cp.id JOIN Course_IssuedForm c ON cp.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id WHERE u2.collegeid = " + Session["CollegeID"].ToString() + " AND m.IsRead = 0 AND m.Deleted = 0 AND u2.AutomaticNotify = 1 AND CAST(m.Received AS date) >= CAST(dbo.ReturnPSTDate(GETDATE() - 30) AS date) ORDER BY m.MessageID DESC";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -268,48 +271,51 @@ namespace ems_app.modules.settings
                         }
                     }
                     string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
-                    Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
-                    
-                    if (lblViewDetail != null)
-                    {
-                        lblViewDetail.Text = "<a href='" + GetViewDetailURLAsync(Convert.ToInt32(v_MeesageID)) + "' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
-                    }
+                    string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
+                    HyperLink linkViewDetails = (HyperLink)item.FindControl("linkViewDetails");
+                    linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";
                 }
             }
-        }
+         }
 
-        private async Task<string> GetViewDetailURLAsync(int messageID)
+        private string getViewDetailURL(int messageID, int collegeID)
         {
             string viewDetailUrl = string.Empty;
-            string valDomain = GlobalUtil.GetDatabaseSetting("SiteName");
-            string extractedUrl = string.Empty;
-            // Using block ensures proper resource disposal
+            //string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+            string val_domain = "http://localhost:49573";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                await connection.OpenAsync();
-                using (SqlCommand command = new SqlCommand("Resend_Notification_Email", connection))
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
+                    SqlCommand command = new SqlCommand("Resend_Notification_Email", connection);
                     command.CommandType = CommandType.StoredProcedure;
-                    command.CommandTimeout = 720; // Timeout in seconds
-                                                  // Add parameters
-                    command.Parameters.AddWithValue("CollegeID", Session["CollegeID"]?.ToString() ?? string.Empty);
-                    command.Parameters.AddWithValue("Domain", valDomain);
+                    command.Parameters.AddWithValue("CollegeID", collegeID);
+                    command.Parameters.AddWithValue("Domain", val_domain);
                     command.Parameters.AddWithValue("MessageIDToFind", messageID);
-                    // Execute reader asynchronously
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    SqlDataReader reader = command.ExecuteReader();
+
+                    if (reader.HasRows)
                     {
-                        if (await reader.ReadAsync())
+                        while (reader.Read())
                         {
-                            viewDetailUrl = reader["txtHtml_bodyTable"]?.ToString() ?? string.Empty;
+                            viewDetailUrl = (string)reader["txtHtml_bodyTable"];
                         }
                     }
                 }
+                finally
+                {
+                    connection.Close();
+                }
             }
-            //string extractedUrl = "";
+
+            string extractedUrl = "";
             String extractedLink = "";
             string strViewDetalias = viewDetailUrl;
             string pattern = @"<a\s+href='([^']*)'.*?>.*?<\/a>";
             Match match = Regex.Match(strViewDetalias, pattern);
+
             if (match.Success)
             {
                 extractedLink = match.Value;
@@ -355,6 +361,31 @@ namespace ems_app.modules.settings
                 }
             }
             rgWorkflow.Rebind();
+
+            string bypassStageName;
+            switch(approvalStage)
+            {
+                case 1:
+                    bypassStageName = "Initiator";
+                    break;
+                case 2:
+                    bypassStageName = "Faculty";
+                    break;
+                case 3:
+                    bypassStageName = "Articulation Officer";
+                    break;
+                default:
+                    bypassStageName = "Unknown";
+                    break;
+            }
+
+            Logger.LogException(null,
+                      "Bypass Modified",
+                      bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
@@ -687,14 +718,13 @@ namespace ems_app.modules.settings
             //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
             //}
         }
-        private void ProcessSelectedMessages(List<int> messageIDs)
+        private async void ProcessSelectedMessages(List<int> messageIDs)
         {
             int emails = 0;
-            int emailsSentCount = 0; 
+            int emailsSentCount = 0;
             foreach (int id in messageIDs)
             {
-                //emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                emails = EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
+                emails = await EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
                 if (emails > 0)
                 {
                     emailsSentCount++;
@@ -705,7 +735,7 @@ namespace ems_app.modules.settings
                     : emails == 0 ? "Info message!"
                     : "Error message!";
 
-            string notificationMessage = emails > 0 ? "Your email messages was sent successfully."
+            string notificationMessage = emails > 0 ? "Your email messages were sent successfully."
                                     : emails == 0 ? "You don't have any pending messages to send."
                                     : "It was not possible to send the email message. Please contact the system administrator.";
             if (messageIDs.Count == 0)
@@ -1296,7 +1326,7 @@ namespace ems_app.modules.settings
                     new SqlParameter("@AutoApproveByMajority", chkAutoApproveByMajority.Checked),
                     new SqlParameter("@CollegeId", (int)Session["CollegeId"])
                 };
-                var sql = "UPDATE LookupColleges SET AutoApproveByMajority = @AutoApproveByMajority WHERE CollegeID = @CollegeId";
+                var sql = "UPDATE C SET C.AutoApproveByMajority = @AutoApproveByMajority FROM LookupColleges C JOIN tblLookupDistrict D ON C.DistrictID = D.id WHERE C.DistrictID = (SELECT DistrictID FROM LookupColleges WHERE CollegeID = @CollegeId);";
                 GetDataTable(sql, CommandType.Text, parameters);
             }
             catch (Exception ex)
@@ -1703,10 +1733,10 @@ namespace ems_app.modules.settings
                 string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px; color:#000;";
-                //string host = "http://localhost:49573";
+                string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
                 string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
@@ -1793,10 +1823,10 @@ namespace ems_app.modules.settings
                 string style_link = "text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px; color:#000;";
-                //string host = "http://localhost:49573";
+                string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
                 string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
@@ -1969,9 +1999,9 @@ namespace ems_app.modules.settings
 
         }
 
-        protected void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
+        protected async void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.ProcessMajorityRulesAndNotify();
+            int emails = await EmailProgram.ProcessMajorityRulesAndNotify();
             if (emails != -1)
             {
                 if (emails > 0)
@@ -1987,6 +2017,65 @@ namespace ems_app.modules.settings
             else
             {
                 ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+            }
+        }
+
+        protected void rgStudentCount_ItemCreated(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+                RadNumericTextBox rntStudentCount = (RadNumericTextBox)item["StudentHeadCount"].Controls[0];
+                rntStudentCount.Style.Add("text-align", "center");
+            }
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = (GridDataItem)e.Item;
+                if (item.GetDataKeyValue("CurrentYear").ToString() == "0")
+                {
+                    ElasticButton editButton = (ElasticButton)item["StudentCountGridEdit"].Controls[0];
+                    editButton.Visible = false;
+                }
+            }
+        }
+
+        protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            var editableItem = ((GridEditableItem)e.Item);
+            var studentHeadCountId = editableItem.GetDataKeyValue("StudentHeadCountID");
+            var studentHeadCount = (editableItem["StudentHeadCount"].Controls[0] as RadNumericTextBox).Text;
+            var currentYear = editableItem.GetDataKeyValue("LookupCatalogYearID");
+
+            if (studentHeadCountId != System.DBNull.Value)
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Update", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCountID", (int)studentHeadCountId);
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    int count = cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Insert", conn);
+
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    conn.Open();
+
+                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                    cmd.Parameters.AddWithValue("@CatalogYear", (int)currentYear);
+                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                    int count = cmd.ExecuteNonQuery();
+                }
             }
         }
     }

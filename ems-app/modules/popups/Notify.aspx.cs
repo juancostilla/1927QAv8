@@ -13,6 +13,7 @@ using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ems_app.modules.popups
 {
@@ -356,12 +357,14 @@ namespace ems_app.modules.popups
 
                             if ((bool)ViewState["DeniedMoveForward"])
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
+                                headerAction.InnerText = "The articulation package(s) will be denied, but will move forward to the next stage due to majority rule.";
                                 rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
                             }
                             else
                             {
-                                headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                //headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
+                                headerAction.InnerText = "The articulation package(s) will be denied. Please add notes or justifications for this choice/action.";
                                 rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
                                 //if (Request["Subject"] != null)
                                 //{
@@ -756,7 +759,7 @@ namespace ems_app.modules.popups
             RadToolTip1.Show();
         }
 
-        protected void rbSubmit_Click(object sender, EventArgs e)
+        protected async void rbSubmit_ClickAsync(object sender, EventArgs e)
         {
             try
             {
@@ -859,7 +862,7 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1 && CheckCourseExistOtherColleges(Convert.ToInt32(college_id), subject, course_number) == 1)
                         {
                             stage_notify = firstStage ?? 0;
                         }
@@ -983,25 +986,37 @@ namespace ems_app.modules.popups
                         System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmailsAdopt = null;
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
+                            // Get the order stage by collegeId and stageToUserID
+                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();
+                            int orderSelected = 0;
+                            foreach (GetStageDataByIDResult item in stageDataAdoptSelect)
+                            {
+                                orderSelected = (int) item.Order;
+                            }
+
                             if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
                             {
                                 if ((bool)ViewState["DistrictWorkflow"])
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, "Adopt");
                                 }
                                 else
                                 {
-                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                                    reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, firstStage.ToString(), false, false, false, false, false, false, true, "Adopt");
                                 }
                             }
                             else
                             {
+                                var districtInitiator = false;
                                 var districtFaculty = false;
                                 var districtArticulation = false;
-                                if ((bool)ViewState["DistrictWorkflow"])
+                                if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage )
                                 {
-                                    switch ((int)ViewState["NextOrder"])
+                                    switch (orderSelected)
                                     {
+                                        case 1: // initiator stage
+                                            districtInitiator = true;
+                                            break;
                                         case 2: // faculty stage
                                             districtFaculty = true;
                                             break;
@@ -1011,7 +1026,7 @@ namespace ems_app.modules.popups
                                     }
                                 }
                                 //reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
-                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, true);
+                                reviewEmailsAdopt = norco_db.FacultyReviewGetEmails(id.ToString(), college_id, stageToUserID.ToString(), districtInitiator, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, "Adopt");
                             }
                         }
 
@@ -1116,18 +1131,18 @@ namespace ems_app.modules.popups
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), true, rchkIEDRCInitiators.Checked, rchkDistrictFaculty.Checked, rchkIEDRCFaculty.Checked, false, false, true, null);
                         }
                         else
                         {
-                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true);
+                            reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, firstStage.ToString(), false, false, false, false, false, false, true, null);
                         }
                     }
                     else
                     {
                         var districtFaculty = false;
                         var districtArticulation = false;
-                        if ((bool)ViewState["DistrictWorkflow"])
+                        if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage ) //Avoid notifications for Initiators
                         {
                             switch ((int)ViewState["NextOrder"])
                             {
@@ -1139,7 +1154,7 @@ namespace ems_app.modules.popups
                                     break;
                             }
                         }
-                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false);
+                        reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, null);
                     }
                 }
 
@@ -1218,10 +1233,11 @@ namespace ems_app.modules.popups
                     //}
                     //else
                     //{
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    //int emails = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
 
                     //}
-
+                    Task<int> emailsTask = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
+                    int emails = await emailsTask;
                 }
 
                 Session["actionTaken"] = "taken";
@@ -1634,5 +1650,32 @@ namespace ems_app.modules.popups
 
             return subjectId;
         }
+
+        private int CheckCourseExistOtherColleges(int CollegeID, string Subject, string CourseNumber)
+        {
+            int exists = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("CheckCourseExistOtherColleges", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@CollegeID", CollegeID));
+                    command.Parameters.Add(new SqlParameter("@subject", Subject));
+                    command.Parameters.Add(new SqlParameter("@course_number", CourseNumber));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        exists = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return exists;
+        }
+
     }
 }
