@@ -40,15 +40,15 @@
                         <telerik:GridTemplateColumn HeaderText="Existing student(s)">
                             <ItemTemplate>
                                 <div class="student-info">
-                                    <p>Date created: <%# Eval("ExistingDateCreated") %></p>
-                                    <p>First name: <%# Eval("FirstName") %></p>
-                                    <p>Last name: <%# Eval("LastName") %></p>
-                                    <p>Email: <%# Eval("ExistingEmail") %></p>
-                                    <p>CPL Type: <%# Eval("ExistingCPLType") %></p>
-                                    <p>Student ID: <%# Eval("ExistingStudentID") %></p>
-                                    <p>Branch: <%# Eval("ExistingBranch") %></p>
+                                    <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
+                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                    <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
+                                    <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
+                                    <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
+                                    <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
                                 
-                                    <div class="ace-ids">
+                                    <div id="existing-ace-ids" class="ace-ids">
                                         First 3 ACE IDs on JST:<br />
                                         <%# Eval("ExistingACEIds") %>
                                     </div>
@@ -60,14 +60,14 @@
                             <ItemTemplate>
                                 <div class="student-info">
                                     <p></p>
-                                    <p>First name: <%# Eval("FirstName") %></p>
-                                    <p>Last name: <%# Eval("LastName") %></p>
-                                    <p>Email: <%# Eval("NewEmail") %></p>
-                                    <p>CPL Type: <%# Eval("NewCPLType") %></p>
-                                    <p>Student ID: <%# Eval("NewStudentID") %></p>
-                                    <p>Branch: <%# Eval("NewBranch") %></p>
+                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                    <p id="new-email">Email: <%# Eval("NewEmail") %></p>
+                                    <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
+                                    <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
+                                    <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
                                 
-                                    <div class="ace-ids">
+                                    <div id="new-ace-ids" class="ace-ids">
                                         First 3 ACE IDs on JST:<br />
                                         <%# Eval("NewACEIds") %>
                                     </div>
