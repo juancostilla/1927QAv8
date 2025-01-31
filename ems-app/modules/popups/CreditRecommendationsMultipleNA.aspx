@@ -134,7 +134,7 @@
 
                 var hasMatch = false;
                 for (var j = 0; j < rows.length; j++) {
-                    if (rows[j].getDataKeyValue("CriteriaID") == row.getDataKeyValue("CriteriaID") && i != j) {
+                    if (rows[j].getDataKeyValue("CriteriaID") == row.getDataKeyValue("CriteriaID") && i != j && rows[j].getDataKeyValue("CriteriaID") !== "") {
                         hasMatch = true;
                     }
                 }
@@ -176,7 +176,7 @@
             var hasMatch = false;
             for (var i = 0; i < dataItems.length; i++) {
                 // if the criteria id matches and it not the same item
-                if (dataItems[i].getDataKeyValue("CriteriaID") == changedRow.getDataKeyValue("CriteriaID") && i != rowIndex) {
+                if (dataItems[i].getDataKeyValue("CriteriaID") == changedRow.getDataKeyValue("CriteriaID") && i != rowIndex && dataItems[i].getDataKeyValue("CriteriaID") != "") {
                     // if the matching row is checked add to counter
                     hasMatch = true;
                     if (dataItems[i].findElement("chkBoolean").checked) {
