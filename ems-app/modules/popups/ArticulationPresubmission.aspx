@@ -73,7 +73,10 @@
                             <br />
                             <telerik:RadLabel ID="rlSharedCurriculumAlertText" Text="Please notify the following colleges to ensure they have the necessary faculty and articulation officers assigned for the articulation process." runat="server" ForeColor="#B18430"></telerik:RadLabel>
                         </div>
-                        <telerik:RadLabel ID="rlSharedCurriculumText" runat="server" ForeColor="Black"></telerik:RadLabel>
+                        <div>
+                            <telerik:RadLabel ID="rlSharedCurriculumCourseText" runat="server" ForeColor="Black"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlSharedCurriculumCollegeText" runat="server" ForeColor="Black"></telerik:RadLabel>
+                        </div>
                         <telerik:RadButton ID="rbAgreeSharedCurriculum" runat="server" Text="Continue" OnClientClicked="closeArticulationPresubmissionWindow" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
                     </div>
                 </ContentTemplate>

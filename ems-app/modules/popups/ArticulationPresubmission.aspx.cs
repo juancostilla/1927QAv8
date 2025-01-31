@@ -544,6 +544,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         Dictionary<int, Dictionary<int, int>> sharedCurriculumInformation = new Dictionary<int, Dictionary<int, int>>();
         // key: sister college id, value: list of subject ids that the sister college needs faculty users for
         Dictionary<int, Dictionary<string, dynamic>> sisterCollegesFacultyAOInformation = new Dictionary<int, Dictionary<string, dynamic>>();
+        // initialize list of outline (course) id's that share curriculum with sister colleges
+        List<int> sharedCurriculumOutlineIds = new List<int>();
         // go through each outline (course) and see if it has a shared curriculum with sister colleges
         foreach (int outlineId in outlineIds)
         {
@@ -554,6 +556,8 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             // 3. Connect the originating college's outline (course) subject id with the sister colleges' subject id
             if (originatingCollegeSubjectID != -1 && sisterCollegeToSubjectID.Count > 0)
             {
+                // Add the outline (course) id to the list of shared curriculum outline ids
+                sharedCurriculumOutlineIds.Add(outlineId);
                 // Case when originating college's outline (course) subject id does not exist
                 if (!sharedCurriculumInformation.ContainsKey(originatingCollegeSubjectID))
                 {
@@ -629,7 +633,10 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 }
             }
         }
-        // 5. Go through each sister college and add the shared curriculum warning text
+        // 5. Add shared courses to the shared curriculum course text
+        List<string> courseNames = sharedCurriculumOutlineIds.Select(GetCourseNameOutlineID).ToList();
+        rlSharedCurriculumCourseText.Text = "<b><u>" + string.Join(", ", courseNames) + "</u></b>";
+        // 6. Go through each sister college and add the shared curriculum warning text
         foreach (KeyValuePair<int, Dictionary<string, dynamic>> sisterCollegeFacultyAOInformation in sisterCollegesFacultyAOInformation)
         {
             int sisterCollegeID = sisterCollegeFacultyAOInformation.Key;
@@ -656,7 +663,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             }
             if (!string.IsNullOrEmpty(message))
             {
-                rlSharedCurriculumText.Text += "<li>" + $"{GetCollegeNameByCollegeID(sisterCollegeID)} needs " + message + ".</li>";
+                rlSharedCurriculumCollegeText.Text += "<li>" + $"{GetCollegeNameByCollegeID(sisterCollegeID)} needs " + message + ".</li>";
             }
 
         }
@@ -846,7 +853,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     protected void rbSubmit_OnClick(object sender, EventArgs e)
     {
         // if shared curriculum, show shared curriculum warning
-        if (!string.IsNullOrEmpty(rlSharedCurriculumText.Text))
+        if (!string.IsNullOrEmpty(rlSharedCurriculumCollegeText.Text))
         {
             rwSharedCurriculum.VisibleOnPageLoad = true;
         }

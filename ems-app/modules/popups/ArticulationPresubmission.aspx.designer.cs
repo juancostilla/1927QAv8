@@ -148,13 +148,22 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumAlertText;
 
     /// <summary>
-    /// rlSharedCurriculumText control.
+    /// rlSharedCurriculumCourseText control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumText;
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumCourseText;
+
+    /// <summary>
+    /// rlSharedCurriculumCollegeText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumCollegeText;
 
     /// <summary>
     /// rbAgreeSharedCurriculum control.
