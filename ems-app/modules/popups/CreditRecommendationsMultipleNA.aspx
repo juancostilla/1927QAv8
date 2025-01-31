@@ -32,7 +32,7 @@
             </telerik:RadAjaxPanel>
             <div class="row">
                 <div class="col-md-9">
-                    <h3></h3>
+                    <h3 id="warning-message"></h3>
                 </div>
                 <div class="col-md-3" style="display: flex; justify-content: right; padding-right: 5px;">
                     <asp:Button ID="btnAddNA" runat="server" Text="Save" CssClass="btn" Width="100px" OnClick="btnAddNA_Click" BackColor="#203864" ForeColor="White" ToolTip="This feature will SET the selected credit recommendations to NA. Not Selected credit recommendations will NOT be set to NA." />
@@ -64,18 +64,20 @@
                             <Scrolling AllowScroll="True" UseStaticHeaders="True" />
                             <ClientEvents />
                         </ClientSettings>
-                        <MasterTableView Name="ParentGrid" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
+                        <MasterTableView Name="ParentGrid" ClientDataKeyNames="CriteriaID" DataSourceID="sqlSearchNA" PageSize="12" DataKeyNames="ID" AllowMultiColumnSorting="true">
                             <Columns>
                                 <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn DataField="CreditType" UniqueName="CourseType" Display="false" ReadOnly="true">
+                                </telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" ReadOnly="true">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn DataField="DNA" UniqueName="DNA" HeaderStyle-Width="30px">
                                     <HeaderTemplate>
                                         <asp:CheckBox runat="server" ID="chkSelectAll" onclick="toggleSelectAll(this);" />
                                     </HeaderTemplate>
                                     <ItemTemplate>
-                                        <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' />
+                                        <asp:CheckBox runat="server" ID="chkBoolean" Enabled="true" Checked='<%# Eval("DNA") %>' onclick="checkedChanged(this);"/>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridBoundColumn SortExpression="CreditRecommendation" DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="true" HeaderText="Credit Recommendation" ReadOnly="true">
@@ -137,8 +139,19 @@
             for (var i = 0; i < rows.length; i++) {
                 var row = rows[i];
                 var rowCheckBox = row.findElement("chkBoolean");
+
+                var hasMatch = false;
+                for (var j = 0; j < rows.length; j++) {
+                    if (rows[j].getDataKeyValue("CriteriaID") == row.getDataKeyValue("CriteriaID") && i != j && rows[j].getDataKeyValue("CriteriaID") !== "") {
+                        hasMatch = true;
+                    }
+                }
                 if (chkBox.checked) {
                     rowCheckBox.checked = true;
+                } else if (hasMatch) {
+                    rowCheckBox.checked = true;
+                    var warningMessage = document.getElementById("warning-message");
+                    warningMessage.innerText = "There are duplicate credit recommendations. Only one of each duplicate can be unchecked at a time.";
                 } else {
                     rowCheckBox.checked = false;
                 }
@@ -161,6 +174,40 @@
             else if (window.frameElement.radWindow) oWindow = window.frameElement.radWindow;
             return oWindow;
         }
+
+        function checkedChanged(chkBox) {
+            var dataItems = $find("<%=radGroupNA.ClientID%>").get_masterTableView().get_dataItems();
+            var rowIndex = chkBox.closest("tr").rowIndex - 1; // -1 because offset due to header
+            var changedRow = dataItems[rowIndex]
+
+            var checkedMatchingItemCount = 0;
+            var hasMatch = false;
+            for (var i = 0; i < dataItems.length; i++) {
+                // if the criteria id matches and it not the same item
+                if (dataItems[i].getDataKeyValue("CriteriaID") == changedRow.getDataKeyValue("CriteriaID") && i != rowIndex && dataItems[i].getDataKeyValue("CriteriaID") != "") {
+                    // if the matching row is checked add to counter
+                    hasMatch = true;
+                    if (dataItems[i].findElement("chkBoolean").checked) {
+                        checkedMatchingItemCount += 1
+                    }
+                }
+            }
+            // if there are no items that are matching, set the check box to true and create the popup
+            if (checkedMatchingItemCount == 0 && hasMatch) {
+                chkBox.checked = true;
+                var warningMessage = document.getElementById("warning-message");
+                warningMessage.innerText = "This is a duplicate credit recommendation. Only one of the duplicates can be unchecked at a time.";
+            }
+            else {
+                var warningMessage = document.getElementById("warning-message");
+                warningMessage.innerText = "";
+            }
+        }
     </script>
+    <style>
+        #warning-message {
+            color: red;
+        }
+    </style>
 </body>
 </html>
