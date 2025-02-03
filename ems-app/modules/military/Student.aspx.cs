@@ -3864,15 +3864,44 @@ namespace ems_app.modules.military
         {
             try
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+
+
+                foreach (var fila in rgDuplicateRecs.Items)
                 {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                    GridDataItem item = (GridDataItem)fila;
+
+                    // finds RadRadioButton in the row
+                    RadRadioButton rbDuplicateRec = (RadRadioButton)item.FindControl("rbDuplicateRec");
+
+                    if (rbDuplicateRec != null)
                     {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@id", hfJSTOrder.Value);
-                        cmd.ExecuteNonQuery();
+                        string aceID = rbDuplicateRec.Attributes["data-aceid"];
+                        string criteria = rbDuplicateRec.Attributes["data-criteria"];
+                        string teamRevd = rbDuplicateRec.Attributes["data-teamrevd"];
+                        string jstOrder = rbDuplicateRec.Attributes["data-jstorder"];
+
+
+                        bool isChecked = false;
+                        if (jstOrder == hfJSTOrder.Value)
+                        {
+                            isChecked = true;
+                        }
+
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            connection.Open();
+                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + (isChecked == true ? 1 : 0) + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                cmd.Parameters.AddWithValue("@id", jstOrder);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                       
+                        System.Diagnostics.Debug.WriteLine($"Fila {item.ItemIndex}: AceID={aceID}, Criteria={criteria}, TeamRevd={teamRevd}, JSTOrder={jstOrder}");
                     }
                 }
                 rgMilitaryCredits.Rebind();

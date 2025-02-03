@@ -608,7 +608,9 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>Duplicate records detected; further attention needed. <br />The Credit Recommendations and Exhibits you selected contain multiple instances. <br />To proceed, please select one of the records to set to 'NA' and try again</h5>
+                                <h5>Duplicate records detected were detected <br />
+                                    Please select the one you would like to articulation with.
+                                    The Remaining duplicate(s) will be set to Not Applicable</h5>
                             </p>
                         </div>
                         <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
