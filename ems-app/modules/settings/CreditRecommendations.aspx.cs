@@ -124,8 +124,6 @@ namespace ems_app.modules.settings
         }
         protected void rbAddCreditRecommendations_Click(object sender, EventArgs e)
         {
-            try
-            {
                 int articulation_id = 0;
                 int criteria_id = 0;
                 var collection = rcbCourses.CheckedItems;
@@ -162,12 +160,6 @@ namespace ems_app.modules.settings
                     rnMessage.Text = "Credit Recommendation(s) added.";
                     rnMessage.Show();
                 }
-            }
-            catch (Exception x)
-            {
-                rnMessage.Text = x.Message;
-                rnMessage.Show();
-            }
         }
 
         private void ClearCourses()

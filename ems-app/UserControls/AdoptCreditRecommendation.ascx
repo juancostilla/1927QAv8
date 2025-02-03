@@ -45,8 +45,9 @@
     </SelectParameters>
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct r.RoleName from Stages s left outer join ROLES  r on s.RoleId = r.RoleID"></asp:SqlDataSource>
-<div  style="display:flex; justify-content:start; align-items:center;">
-    <h2 style="width:200px;" ><b>Adopt Articulations </b></h2><span id="hh2AdoptArticulations" runat="server" style="display:inline-block; font-size: 14px !important;"><i class='fa fa-info-circle'></i></span>
+<div style="display: flex; justify-content: start; align-items: center;">
+    <h2 style="width: 200px;"><b>Adopt Articulations </b></h2>
+    <span id="hh2AdoptArticulations" runat="server" style="display: inline-block; font-size: 14px !important;"><i class='fa fa-info-circle'></i></span>
 </div>
 
 <telerik:RadToolTip ManualClose="true" ID="rttAdoptArticulations" TargetControlID="hh2AdoptArticulations" runat="server" Text="The Adopt Articulations feature allows MAP Initiators to assume ownership of the articulations that have been made at other colleges. Once the adoption takes place, you will be able to tailor the adopted articulations. These adoptions will be finalized through your approval queue." Width="500px">
@@ -102,9 +103,14 @@
     <div style="margin:10px;">
         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" OnClick="btnExcel_Click" ToolTip="Click here to export to Excel">
             <ContentTemplate>
-                <i class='fa fa-file-excel-o'></i> Export to Excel
+                <i class='fa fa-file-excel-o'></i>Export to Excel
             </ContentTemplate>
-        </telerik:RadButton>        
+        </telerik:RadButton>
+        <telerik:RadButton ID="RadButton1" runat="server" Text=" CLEAR FILTERS" ButtonType="StandardButton" OnClick="btnClear_Click" ToolTip="Click here to clear filters and Sorts">
+            <ContentTemplate>
+                <i class='fa fa-refresh'></i>CLEAR FILTERS
+            </ContentTemplate>
+        </telerik:RadButton>
     </div>
 </div>
 <telerik:RadGrid ID="rgOtherCollegeArticulations" runat="server" AllowFilteringByColumn="true" AllowPaging="true" PageSize="50" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlOtherCollegeArticulations" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" Width="100%" RenderMode="Lightweight" AllowMultiRowSelection="true" OnItemCommand="rgOtherCollegeArticulations_ItemCommand" OnItemDataBound="rgOtherCollegeArticulations_ItemDataBound" MasterTableView-NoMasterRecordsText="There are no articulations ready to adopt from other colleges based on your search criteria. Please review your search options." Height="680px" GroupHeaderItemStyle-Font-Bold="true" EnableGroupsExpandAll="true" MasterTableView-AllowMultiColumnSorting="true" GroupingSettings-ExpandAllTooltip="Click to expand/collapse all credit recommendation and articulation details" HierarchySettings-ExpandAllTooltip="Click to expand/collapse college course articulation details." ShowFooter="true" ItemStyle-BackColor="LightGray" OnPreRender="rgOtherCollegeArticulations_SaveFilters">
@@ -114,11 +120,11 @@
     </ExportSettings>
     <ClientSettings AllowColumnsReorder="true">
         <Selecting AllowRowSelect="True" EnableDragToSelectRows="true" />
-        <ClientEvents  OnFilterMenuShowing="FilterMenuShowing" />
+        <ClientEvents OnFilterMenuShowing="FilterMenuShowing" />
         <Scrolling AllowScroll="true" UseStaticHeaders="true" />
         <Resizing AllowColumnResize="true" ResizeGridOnColumnResize="true" AllowResizeToFit="true" />
     </ClientSettings>
-    <MasterTableView Name="ParentGrid" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Bottom" HierarchyLoadMode="Client" HierarchyDefaultExpanded="false" GroupsDefaultExpanded="false" GroupLoadMode="Client" >
+    <MasterTableView Name="ParentGrid" DataSourceID="sqlOtherCollegeArticulations" CommandItemDisplay="Bottom" HierarchyLoadMode="Client" HierarchyDefaultExpanded="false" GroupsDefaultExpanded="false" GroupLoadMode="Client">
         <CommandItemTemplate>
             <div class="commandItems text-right" style="margin: 5px !important;">
                 <telerik:RadButton runat="server" ID="btnAddOccupation" ToolTip="Check to adopt selected articulations." CommandName="Adopt" Text=" Adopt selected articulations" ButtonType="LinkButton" Primary="true">
@@ -302,13 +308,13 @@
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" Display="false">
                         </telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" >
+                        <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title">
                             <ItemTemplate>
                                 <asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                             </ItemTemplate>
-                        </telerik:GridTemplateColumn> 
+                        </telerik:GridTemplateColumn>
                         <telerik:GridBoundColumn SortExpression="Stage" HeaderText="Stage" DataField="Stage" UniqueName="Stage" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false">
-                        </telerik:GridBoundColumn> 
+                        </telerik:GridBoundColumn>
                     </Columns>
                 </MasterTableView>
             </telerik:RadGrid>
@@ -357,5 +363,5 @@
             evt.preventDefault();
         }
     }
-    
+
 </script>

@@ -107,11 +107,11 @@
             display: none;
             border: 1px solid #ccc;
         }
+
         .highlight {
             background-color: yellow;
             font-weight: bold;
         }
-
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -243,7 +243,6 @@
                     <div class="col-sm-5" style="margin-top: 100px">
                         <div class="d-none" style="display: none;">
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
-
                         </div>                        
 
                         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
@@ -270,7 +269,6 @@
                                             <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
-
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" HeaderStyle-Width="80px">
                                             </telerik:GridBoundColumn>
@@ -301,7 +299,10 @@
                                                 <ItemTemplate>
                                                     <asp:HyperLink runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
                                                 </ItemTemplate>
-                                            </telerik:GridTemplateColumn>                                               
+                                            </telerik:GridTemplateColumn>   
+                                            <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
                                         </Columns>
                                     </telerik:GridTableView>
                                 </DetailTables>
@@ -344,7 +345,8 @@
                                 <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
                                 <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
                                 <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
-                                <asp:QueryStringParameter Name="Source" QueryStringField="ExhibitSourceID" Type="Int32" ConvertEmptyStringToNull="true" />
+                                <asp:SessionParameter Name="SelectedCriteriaID" SessionField="SelectedCriteriaID" Type="Int32" ConvertEmptyStringToNull="true"  />
+                                <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
@@ -375,7 +377,9 @@
                             </div>
                             <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false">
+
+                                <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
+
                                     <ToggleStates>
                                         <ToggleStateOn Text="Yes" />
                                         <ToggleStateOff Text="No" />
@@ -402,7 +406,9 @@
                          <telerik:RadButton ID="rbClose" runat="server" Text="Cancel" Width="80px" OnClick="rbClose_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                      </div>
                 </div>
-            
+
+            </div>
+
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="2000" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
 
@@ -452,7 +458,7 @@
             let selectedItems = sessionStorage.getItem('selectedItems');
 
             if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', 'null');
+                sessionStorage.setItem('selectedItems', JSON.stringify([]));
             }
             else {
                 restoreSelectedItems()
@@ -529,6 +535,8 @@
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
             $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
+
+
         
     </script>
 

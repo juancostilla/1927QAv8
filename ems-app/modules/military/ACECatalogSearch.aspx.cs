@@ -106,7 +106,10 @@ namespace ems_app.modules.military
 
             }
 
-
+            if (e.CommandName == "Clear")
+            {
+                ClearAllFilters();
+            }
 
             if (e.CommandName == "HeaderContextMenuFilter")
             {
@@ -224,6 +227,12 @@ namespace ems_app.modules.military
             return districtId;
         }
 
+        private void ClearAllFilters()
+        {
+            rgArticulationCourses.MasterTableView.SortExpressions.Clear();
+            rgArticulationCourses.DataBind();
+            rgArticulationCourses.MasterTableView.ClearSelectedItems();
 
+        }
     }
 }

@@ -96,7 +96,6 @@ namespace ems_app.modules.users
             }
         }
 
-
         protected void btnSend_Click(object sender, EventArgs e)
         {
             try

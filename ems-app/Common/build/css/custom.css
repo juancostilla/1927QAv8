@@ -2547,7 +2547,12 @@ table.tableProgramCourses {
 .radButtonFontAwesome {
     height: 40px !important;
 }
-
+.racShowAll {
+    font-weight: bold !important;
+    background-color: #f1f1f1 !important;
+    text-align:left !important;
+    padding: 10px 15px !important;
+}
 /* OVERRIDE TELERIK MATERIAL THEME CLASSES */
 
 .RadGrid_Material {
