@@ -760,8 +760,9 @@ namespace ems_app.modules.military
                 txtLastName.Text,
                 txtEmail.Text,
                 cplIds,
-                hfVeteranID.Value,
-                ddlBranch.SelectedText
+                txtID.Text,
+                ddlBranch.SelectedText,
+                hfCollegeID.Value
             };
             Session["NewStudent"] = newStudentInfo;
             var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";

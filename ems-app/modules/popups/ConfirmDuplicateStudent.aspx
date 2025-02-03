@@ -37,7 +37,7 @@
             <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource">
                 <MasterTableView>
                     <Columns>
-                        <telerik:GridTemplateColumn HeaderText="Existing student(s)">
+                        <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container">
                             <ItemTemplate>
                                 <div class="student-info">
                                     <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
@@ -56,7 +56,7 @@
                             </ItemTemplate>
                         </telerik:GridTemplateColumn>
 
-                        <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)">
+                        <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container">
                             <ItemTemplate>
                                 <div class="student-info">
                                     <p></p>
@@ -97,8 +97,8 @@
             </div>
 
             <div class="action-buttons">
-                <telerik:RadButton ID="CancelButton" runat="server" Text="Cancel" ButtonType="StandardButton" />
-                <telerik:RadButton ID="ApplyButton" runat="server" Text="Apply" ButtonType="StandardButton" Primary="true" />
+                <telerik:RadButton ID="CancelButton" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="CancelButton_Click"/>
+                <telerik:RadButton ID="ApplyButton" runat="server" Text="Apply" ButtonType="StandardButton" Primary="true" onClick="ApplyButton_Click"/>
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -124,6 +124,14 @@
         }
         .student-info p {
             height: 20px !important;
+        }
+        .student-info {
+            text-align: start !important;
+            display: block !important;
+        }
+        .student-info-container {
+            text-align: left !important;
+            vertical-align: top !important;
         }
     </style>
 </body>
