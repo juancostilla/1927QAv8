@@ -72,7 +72,7 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server">
+            <telerik:RadWindowManager ID="RadWindowManager1" EnableViewState="false" runat="server" OnClientClose="closeRadWindow">
                 <Windows>
                     <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="300px" Behaviors="None" Modal="true" VisibleStatusbar="false">
                         <ContentTemplate>
@@ -84,6 +84,10 @@
                             <uc1:ConfirmCreateArticulation runat="server" id="ucConfirmCreateArticulation" />
                         </ContentTemplate>
                     </telerik:RadWindow>
+                </Windows>
+            </telerik:RadWindowManager>
+            <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+                <Windows>
                     <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
                 </Windows>
             </telerik:RadWindowManager>
