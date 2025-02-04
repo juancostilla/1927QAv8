@@ -163,7 +163,7 @@ namespace ems_app.modules.security
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
-                toggleUserRoles(userID);
+                toggleUserRoles(userID, isFaculty);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
                 sqlRoles.DataBind();
@@ -471,13 +471,13 @@ namespace ems_app.modules.security
             rgUsers.DataBind();
         }
 
-        private void toggleUserRoles(int userID)
+        private void toggleUserRoles(int userID, bool isFaculty = false)
         {
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1)
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1 || isFaculty==true)
                 {
                     pnlUserSubjects.Visible = true;
                 }
