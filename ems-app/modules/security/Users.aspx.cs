@@ -22,6 +22,7 @@ namespace ems_app.modules.security
     {
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
+        public static string userOldPassword;
         public static string userPasswordDots;
         static int _MenuID = 16;
         string userToken = "";
@@ -222,6 +223,7 @@ namespace ems_app.modules.security
         {
             try
             {
+                String oldPassword = userOldPassword;
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
                 var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
@@ -237,6 +239,16 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
+
+                Logger.LogException(null,
+                  "User Data update",
+                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                  7,
+                  _MenuID,
+                  Int32.Parse(Session["UserID"].ToString()),
+                  null);
+
+
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value));
                 rgUserRoles.DataBind();
@@ -251,6 +263,7 @@ namespace ems_app.modules.security
 
         private string getUserPassword(string password)
         {
+            userOldPassword = password;
             userPasswordValue = password;
             userPasswordDots = Session["SuperUser"].ToString() == "False" ? "".Trim().PadRight(password.Length, '*') : userPasswordValue;
             return userPasswordDots;

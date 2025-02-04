@@ -1,14 +1,11 @@
-﻿using System;
-using System.Configuration;
-using System.Data.SqlClient;
+﻿using ems_app.Common.infrastructure;
+using System;
 using System.Drawing;
 using System.Linq;
-using System.Net.PeerToPeer;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.UI.WebControls;
-using static ems_app.Controllers.User;
 
 namespace ems_app.modules.security
 {
@@ -16,6 +13,7 @@ namespace ems_app.modules.security
     {
         NORCODataContext norco_db = new NORCODataContext();
 
+        private const int _menuID = 16;
         private bool _newUserToken = false;
 
         protected void Page_Load(object sender, EventArgs e)
@@ -63,6 +61,14 @@ namespace ems_app.modules.security
                 {
                     checkUser = Convert.ToInt32(updatePwdResult.CheckUser);
                 }
+
+                Logger.LogException(null,
+                    "User Data update by email",
+                    "Old Password: " + GlobalUtil.Decrypt(currPass) + ", New Password: " + ChangePassword1.NewPassword + (checkUser == 1 ? " (Success)" : " (Failure)"),
+                    7,
+                    _menuID,
+                    userData.UserID,
+                    null);
 
                 if (checkUser == 1)
                 {
