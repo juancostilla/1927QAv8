@@ -277,6 +277,13 @@
           }
         }
 
+        /* Hide text on screens smaller than 750px */
+        @media (max-width: 850px) {
+            .role-container, .collegeName {
+                display: none;
+            }
+        }
+
     </style>
     <script type="text/javascript">
         function showNotifications() {
@@ -357,8 +364,10 @@
                         <img src="/Common/images/map-logo-white.png" alt="MAP" class="m-2" width="104" height="42"  />
                         </a>
                         <div class="navbar-brand">
-                            <asp:ContentPlaceHolder ID="ContentPlaceHolder2" runat="server">
-                            </asp:ContentPlaceHolder>
+                            <div class="role-container">
+                                <asp:ContentPlaceHolder ID="ContentPlaceHolder2" runat="server">
+                                </asp:ContentPlaceHolder>
+                            </div>
                             <div class="collegeName">
                                 <span runat="server" id="CollegeName"></span>
                             </div>
