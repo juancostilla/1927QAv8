@@ -17,7 +17,7 @@ namespace ems_app.modules.popups
     {
         NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {
+        {           
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
