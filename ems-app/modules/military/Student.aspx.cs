@@ -2108,20 +2108,8 @@ namespace ems_app.modules.military
                         }
                     }
 
-                    if (string.IsNullOrEmpty(dataBoundItem["Combined"].Text))
-                    {
-                        // Combined is empty => show "Undo NA - Combine CR"
-                        List<string> itemsToShow = new List<string>
-                        {
-                            "ACTION",
-                            "Undo NA - Combine CR"
-                        };
-                        FilterDropDownListItems(ddlAction, itemsToShow);
+                   
 
-                        
-                        ReplaceDropDownListItemText(ddlAction, "Undo NA - Combine CR", "Undo NA");
-                     }
-                      
 
 
                     if (dataBoundItem["CourseType"].Text == "&nbsp;" && (dataBoundItem["DNA"].Text == "False" || dataBoundItem["DNA"].Text == "&nbsp;"))
@@ -2203,6 +2191,40 @@ namespace ems_app.modules.military
                             "Combine CRs"
                         };
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
+                    }
+
+                    if (dataBoundItem["Combined"].Text.Replace("&nbsp;", "").Trim().Length > 0)
+                    {
+
+                        ddlAction.Items.Clear();
+                        var optionsCombined = new List<DropDownListItem>
+                        {
+                            new DropDownListItem("ACTION", "0"),
+                            new DropDownListItem("View Details", "7"),
+                            new DropDownListItem("Add/Edit Notes", "8")
+
+                        };
+
+
+
+                        foreach (var opcion in optionsCombined)
+                        {
+                            if (ddlAction.FindItemByValue(opcion.Value) == null)
+                            {
+                                ddlAction.Items.Add(opcion);
+                            }
+                        }
+
+
+                        if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "True")
+                        {
+                            ddlAction.Items.Add(new DropDownListItem("Undo NA - Combine CR", "17"));
+                        }
+                        else if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "False")
+                        {
+                            ddlAction.Items.Add(new DropDownListItem("Combine CR Not Applicable (NA)", "16"));
+                        }
+
                     }
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
@@ -2465,7 +2487,7 @@ namespace ems_app.modules.military
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[0]);
+                            cmd.Parameters.AddWithValue("@ExhibitID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[0]);
                             cmd.Parameters.AddWithValue("@CriteriaID", racbAceExhibitACE.Entries[i].Value.Trim().Split('|')[1]);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
@@ -2500,7 +2522,7 @@ namespace ems_app.modules.military
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                            cmd.Parameters.AddWithValue("@AceExhibitID", racbAceExhibit.Entries[i].Value);
+                            cmd.Parameters.AddWithValue("@ExhibitID", racbAceExhibit.Entries[i].Value);
                             cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
                             cmd.ExecuteNonQuery();
                         }
@@ -2865,6 +2887,24 @@ namespace ems_app.modules.military
                             script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
+                        case "16": // Combine CR Not Applicable (NA)
+                            hfJSTOrder.Value = item["JSTOrder"].Text;
+                            ViewState["CourseType"] = item["CourseType"].Text;
+
+                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
+
+
+                            script = "function f(){$find(\"" + modalConfirmation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
+                        case "17": // Combine CR Not Applicable (NA)
+                            hfJSTOrder.Value = item["JSTOrder"].Text;
+                            ViewState["CourseType"] = item["CourseType"].Text;
+                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
+
+                            script = "function f(){$find(\"" + modalConfirmationUndo.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            break;
                         default:
                             break;
                     }
@@ -3046,6 +3086,79 @@ namespace ems_app.modules.military
             rgMilitaryCredits.Rebind();
         }
 
+        protected void btnConfirm_Click(object sender, EventArgs e)
+        {
+
+
+            ProcessCombined(hfJSTOrder.Value, 1);
+            rgMilitaryCredits.Rebind();
+        }
+
+        protected void btnConfirmUndo_Click(object sender, EventArgs e)
+        {
+
+
+            ProcessCombined(hfJSTOrder.Value, 0);
+            rgMilitaryCredits.Rebind();
+        }
+
+        private void ProcessCombined(string id, int type)
+        {
+            try
+            {
+                // Get the list of IDs from ViewState
+                var idList = ViewState["VeteranCreditRecommendationIDList"] as string;
+
+                if (string.IsNullOrWhiteSpace(idList))
+                {
+                    throw new InvalidOperationException("No IDs found in ViewState.");
+                }
+
+                // Convert the string into a list of integers safely
+                var ids = idList.Split(',')
+                                .Select(s => s.Trim())  // Trim spaces
+                                .Where(s => int.TryParse(s, out _)) // Ensure only valid integers
+                                .Select(int.Parse)
+                                .ToList();
+
+                if (ids.Count == 0)
+                {
+                    throw new InvalidOperationException("Invalid IDs format.");
+                }
+
+                var tableName = "veterancreditrecommendations";
+
+                // Create SQL query dynamically with parameterized values
+                var idParameters = string.Join(",", ids.Select((_, i) => $"@id{i}"));
+                var sql = $"UPDATE [dbo].[{tableName}] SET [DNA] = @type WHERE [veteranid] = @id AND id IN ({idParameters})";
+
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", DecryptVetID_SI(Request["VeteranID"]));
+                        cmd.Parameters.AddWithValue("@type", type);
+
+                        // Add parameters dynamically
+                        for (int i = 0; i < ids.Count; i++)
+                        {
+                            cmd.Parameters.AddWithValue($"@id{i}", ids[i]);
+                        }
+
+                        // Execute the query
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Notes", Logger.GetStandardErrorMessageEnding(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+
         protected void btnNAAll_Click(object sender, EventArgs e)
         {
             try
@@ -3170,17 +3283,17 @@ namespace ems_app.modules.military
         }
         protected void btnDeleteExhibit_Click(object sender, EventArgs e)
         {
-            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            DeleteCreditRecommendation(hfDeleteId.Value, hfDeleteCriteriaId.Value, hfVeteranID.Value);
             rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
         }
         protected void btnDeleteMAPExhibit_Click(object sender, EventArgs e)
         {
-            DeleteVeteranMAPExhibit(hfDeleteId.Value, hfCollegeID.Value, hfVeteranID.Value);
+            DeleteVeteranMAPExhibit(hfDeleteId.Value, hfVeteranID.Value);
             rgMilitaryCredits.Rebind();
             rgVeteranOccupations.Rebind();
         }
-        protected void DeleteCreditRecommendation(string id, string criteria_id, string college_id, string veteran_id)
+        protected void DeleteCreditRecommendation(string id, string criteria_id, string veteran_id)
         {
             try
             {
@@ -3190,9 +3303,8 @@ namespace ems_app.modules.military
                     using (SqlCommand cmd = new SqlCommand("DeleteVeteranExhibit", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Id", id);
+                        cmd.Parameters.AddWithValue("@ExhibitId", id);
                         cmd.Parameters.AddWithValue("@CriteriaID", criteria_id);
-                        cmd.Parameters.AddWithValue("@CollegeID", college_id);
                         cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
                         cmd.ExecuteNonQuery();
                     }
@@ -3203,7 +3315,7 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "deleting Credit Recommentation", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-        protected void DeleteVeteranMAPExhibit(string id, string college_id, string veteran_id)
+        protected void DeleteVeteranMAPExhibit(string exhibitId, string veteran_id)
         {
             try
             {
@@ -3213,8 +3325,7 @@ namespace ems_app.modules.military
                     using (SqlCommand cmd = new SqlCommand("DeleteVeteranMAPExhibit", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Id", id);
-                        cmd.Parameters.AddWithValue("@CollegeID", college_id);
+                        cmd.Parameters.AddWithValue("@ExhibitId", exhibitId);
                         cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
                         cmd.ExecuteNonQuery();
                     }
@@ -3963,15 +4074,44 @@ namespace ems_app.modules.military
         {
             try
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+
+
+                foreach (var fila in rgDuplicateRecs.Items)
                 {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                    GridDataItem item = (GridDataItem)fila;
+
+                    // finds RadRadioButton in the row
+                    RadRadioButton rbDuplicateRec = (RadRadioButton)item.FindControl("rbDuplicateRec");
+
+                    if (rbDuplicateRec != null)
                     {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@id", hfJSTOrder.Value);
-                        cmd.ExecuteNonQuery();
+                        string aceID = rbDuplicateRec.Attributes["data-aceid"];
+                        string criteria = rbDuplicateRec.Attributes["data-criteria"];
+                        string teamRevd = rbDuplicateRec.Attributes["data-teamrevd"];
+                        string jstOrder = rbDuplicateRec.Attributes["data-jstorder"];
+
+
+                        bool isChecked = false;
+                        if (jstOrder == hfJSTOrder.Value)
+                        {
+                            isChecked = true;
+                        }
+
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            connection.Open();
+                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + (isChecked == true ? 1 : 0) + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
+                                cmd.Parameters.AddWithValue("@id", jstOrder);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                       
+                        System.Diagnostics.Debug.WriteLine($"Fila {item.ItemIndex}: AceID={aceID}, Criteria={criteria}, TeamRevd={teamRevd}, JSTOrder={jstOrder}");
                     }
                 }
                 rgMilitaryCredits.Rebind();

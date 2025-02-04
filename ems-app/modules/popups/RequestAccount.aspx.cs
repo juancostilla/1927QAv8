@@ -52,12 +52,23 @@ namespace ems_app.modules.popups
 
                     try
                     {
-                        var _subject = "New User Request";
-                        var _body = string.Format("User {0} has requested access for {1}.", rtFirstName.Text + ' ' + rtLastName.Text, GlobalUtil.ReadSetting("AppName"));
-                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail"); ;
-                        var _to = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
+                        // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+                        var _subject = "MAP Account Request Received";
+                        var _body = string.Format(@"<p>Dear {0},</p>
+                                                    <p>Thank you for your interest in the Mapping Articulated Pathways (MAP) platform. We've received your account request and are currently reviewing it.</p>
+                                                    <p>What's next?</p>
+                                                    <ul>
+                                                        <li>Our team will process your request and provide further instructions.</li>
+                                                    </ul>
+                                                    <p>If you have any questions in the meantime, please don't hesitate to contact us:</p>
+                                                    <p><a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a></p>
+                                                    <p>Best regards, MAP Initiative Support Team</p>", rtFirstName.Text + " " + rtLastName.Text);
+
+                        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+                        var _to = rtbEmail.Text.Trim();
+                        var _cc = GlobalUtil.ReadSetting("NewRequestNotificationEmails");
                         var _isBodyHtml = true;
-                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _to, _isBodyHtml);
+                        GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
                     }
                     catch (Exception ex)
                     {

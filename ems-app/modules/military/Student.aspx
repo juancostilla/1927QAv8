@@ -199,6 +199,32 @@
             </ContentTemplate>
             </telerik:RadWindow>
 
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmation" runat="server" Title="CONFIRMATION" Width="400px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div style="text-align: center; padding: 20px;">
+                        <asp:Label ID="lblConfirmationMessage" runat="server" Text="Are you sure you want to set to Not Applicable the Combined Credit Recommendations?" />
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; padding-top: 10px;">
+                        <telerik:RadButton ID="RadButton5" runat="server" Text="Ok" OnClick="btnConfirm_Click" />
+                        <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClientClicked="function() {window.location.reload(); }" />
+
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmationUndo" runat="server" Title="CONFIRMATION" Width="400px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div style="text-align: center; padding: 20px;">
+                        <asp:Label ID="lblUndoConfirmationMessage" runat="server" Text="Are you sure you want to set the Combined Credit Recommendations to Applicable?" />
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; padding-top: 10px;">
+                        <telerik:RadButton ID="btnConfirmUndo" runat="server" Text="Ok" OnClick="btnConfirmUndo_Click" />
+                        <telerik:RadButton ID="btnCancelUndo" runat="server" Text="Cancel" 
+                            OnClientClicked="function() { window.location.reload(); }" />
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
@@ -250,10 +276,12 @@
                                         ' -  - ', ' - ') AS Title,
 	                                aec.CriteriaID as CriteriaID 
                                 FROM VeteranACECourse vac 
-                                INNER JOIN VeteranCreditRecommendations vcr ON vac.ID = vcr.VeteranACECourseID
-	                            INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
-	                            INNER JOIN ACEExhibitCriteria aec ON vcr.CriteriaID = aec.CriteriaID
-	                            WHERE vac.ManuallyAdded = 1 AND vac.VeteranId = @VeteranId">
+                                    INNER JOIN VeteranCreditRecommendations vcr ON vac.ID = vcr.VeteranACECourseID
+	                                INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
+	                                INNER JOIN ACEExhibitCriteria aec ON vcr.CriteriaID = aec.CriteriaID
+	                            WHERE vac.ManuallyAdded = 1 
+                                    AND ae.SourceID &lt;&gt; 4
+                                    AND vac.VeteranId = @VeteranId">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
@@ -290,20 +318,19 @@
                             <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
-                                SelectCommand="SELECT DISTINCT AE.ID, 
-                                                      AE.AceID, 
-                                                      AE.Title, 
-                                                      AE.Exhibit,
-                                                      AE.ID MAPAutoCompleteSearchID, 
-                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), AE.AceID), ' '), AE.Title) MAPAutoCompleteSearch
-                                                 FROM dbo.AceExhibit AE 
-                                                INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
-                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND C.TestCollege = 0))
-                                                ORDER BY AE.AceID" 
+                                SelectCommand="SELECT ae.ID MAPAutoCompleteSearchID, 
+                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title) MAPAutoCompleteSearch
+                                                FROM dbo.AceExhibit ae
+                                                    INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
+                                                WHERE ae.SourceID = 4 
+                                                    AND ae.Status = 0 
+                                                    AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
+                                                    AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranID)
+                                                ORDER BY ae.AceID"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
+                                    <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
@@ -312,17 +339,17 @@
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
-                       SelectCommand="SELECT EX.ID AS Id, c.college + ' / ' + EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber AS Title FROM ACEExhibit AS EX LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid WHERE VC.VeteranId = @VeteranId AND VC.CollegeId = @CollegeId AND EX.SOURCEID = 4 and EX.Status = 0"
-                        DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
+                       SelectCommand="SELECT ae.ID AS Id, c.College + ' / ' + ae.AceID + ' ' + ae.Title + ' V' + ae.VersionNumber AS Title 
+	                                    FROM VeteranAceCourse vac
+	                                        INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
+	                                        INNER JOIN LookupColleges c ON c.CollegeId = ae.CollegeId
+                                        WHERE vac.VeteranId = @VeteranId
+	                                        AND vac.CollegeId = @CollegeId
+	                                        AND ae.SourceID = 4">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
-                        <DeleteParameters>
-                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </DeleteParameters>
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupations" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -637,7 +664,9 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>Duplicate records detected; further attention needed. <br />The Credit Recommendations and Exhibits you selected contain multiple instances. <br />To proceed, please select one of the records to set to 'NA' and try again</h5>
+                                <h5>Duplicate records detected were detected <br />
+                                    Please select the one you would like to articulation with.
+                                    The Remaining duplicate(s) will be set to Not Applicable</h5>
                             </p>
                         </div>
                         <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
@@ -1441,6 +1470,8 @@
                     <telerik:GridBoundColumn DataField="InvalidCriteriaID" UniqueName="InvalidCriteriaID" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CreditRecommendationNormalized" UniqueName="CreditRecommendationNormalized" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="VeteranCreditRecommendationIDList" UniqueName="VeteranCreditRecommendationIDList" Display="false">
                     </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>

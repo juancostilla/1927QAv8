@@ -13,6 +13,7 @@ using ems_app.Controllers;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ems_app.modules.popups
 {
@@ -54,7 +55,7 @@ namespace ems_app.modules.popups
                             if (!subjectIdList.Contains(subject_id))
                             {
                                 subjectIdList.Add(subject_id);
-                            } 
+                            }
                             articulation_type = Convert.ToInt32(item.ArticulationType);
                             var course_info = norco_db.GetCourseInformation(item.outline_id);
                             var type = articulation_type == 1 ? "Course" : "Occupation";
@@ -105,7 +106,7 @@ namespace ems_app.modules.popups
                     {
                         nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
                     }
-                    
+
                     var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
@@ -752,7 +753,7 @@ namespace ems_app.modules.popups
             RadToolTip1.Show();
         }
 
-        protected void rbSubmit_Click(object sender, EventArgs e)
+        protected async void rbSubmit_ClickAsync(object sender, EventArgs e)
         {
             try
             {
@@ -800,8 +801,10 @@ namespace ems_app.modules.popups
                 var selectedStages = "";
                 var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                 var package_criteria_id = Request.QueryString["CriteriaPackageID"] != null ? Request.QueryString["CriteriaPackageID"].ToString() : "0";
+                var checkDeny = 0;
 
                 var totalDenied = 0;
+                int orderSelected = 0;
 
                 if (articulations.Count == 1)
                 {
@@ -855,7 +858,7 @@ namespace ems_app.modules.popups
                     }
                     if (action == "CriteriaPackage")
                     {
-                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1)
+                        if (firstStage == minimum_stage_id && GetTotalColleges(Convert.ToInt32(Session["CollegeID"])) > 1 && CheckCourseExistOtherColleges(Convert.ToInt32(college_id), subject, course_number) == 1)
                         {
                             stage_notify = firstStage ?? 0;
                         }
@@ -980,11 +983,10 @@ namespace ems_app.modules.popups
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
                             // Get the order stage by collegeId and stageToUserID
-                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();
-                            int orderSelected = 0;
+                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();                            
                             foreach (GetStageDataByIDResult item in stageDataAdoptSelect)
                             {
-                                orderSelected = (int) item.Order;
+                                orderSelected = (int)item.Order;
                             }
 
                             if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
@@ -1003,7 +1005,7 @@ namespace ems_app.modules.popups
                                 var districtInitiator = false;
                                 var districtFaculty = false;
                                 var districtArticulation = false;
-                                if ((bool)ViewState["DistrictWorkflow"])
+                                if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage)
                                 {
                                     switch (orderSelected)
                                     {
@@ -1080,7 +1082,8 @@ namespace ems_app.modules.popups
 
                             if (stageToUserID != 0)
                             {
-                                if (orderVal < 4) {
+                                if (orderVal < 4)
+                                {
                                     int[] stageDataIDs = GetStageFromStageID2(stageToUserID);
                                     orderStageID = stageDataIDs[0];
                                     toUserId = stageDataIDs[1];
@@ -1100,6 +1103,10 @@ namespace ems_app.modules.popups
                         }
                     }
                     /* SEND NOTIFICATIONS WHEN ADOPT ARTICULATIONS */
+
+                    //CHECK FOR DENIAL 
+                    checkDeny = CheckDenyDistrictWorkflow(id);
+
                 }
 
 
@@ -1135,16 +1142,24 @@ namespace ems_app.modules.popups
                     {
                         var districtFaculty = false;
                         var districtArticulation = false;
-                        if ((bool)ViewState["DistrictWorkflow"])
+                        if ((bool)ViewState["DistrictWorkflow"] && stage_notify != firstStage) //Avoid notifications for Initiators
                         {
-                            switch ((int)ViewState["NextOrder"])
+                            if (checkDeny == 1)
                             {
-                                case 2: // faculty stage
-                                    districtFaculty = true;
-                                    break;
-                                case 3: // articulation officer stage
-                                    districtArticulation = true;
-                                    break;
+                                rchkDistrictInitiators.Checked = true;
+                                stage_notify = (int)firstStage;
+                            }
+                            else
+                            {
+                                switch ((int)ViewState["NextOrder"])
+                                {
+                                    case 2: // faculty stage
+                                        districtFaculty = true;
+                                        break;
+                                    case 3: // articulation officer stage
+                                        districtArticulation = true;
+                                        break;
+                                }
                             }
                         }
                         reviewEmails = norco_db.FacultyReviewGetEmails(articulation_list, college_id, stage_notify.ToString(), rchkDistrictInitiators.Checked, rchkIEDRCInitiators.Checked, districtFaculty, rchkIEDRCFaculty.Checked, districtArticulation, false, false, null);
@@ -1214,7 +1229,8 @@ namespace ems_app.modules.popups
                 }
                 else
                 {
-                    SetTookAction(Convert.ToInt32(Session["RoleID"]), null, articulation_list);
+                    if (!(action == "Adopt" && orderSelected == 1))
+                        SetTookAction(Convert.ToInt32(Session["RoleID"]), null, articulation_list);
                 }
 
                 if (IsEmailNotifActive((int)Session["CollegeId"]))
@@ -1226,10 +1242,11 @@ namespace ems_app.modules.popups
                     //}
                     //else
                     //{
-                    int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+                    //int emails = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
 
                     //}
-
+                    Task<int> emailsTask = EmailProgram.Send_Email_NotifAsync((int)Session["CollegeId"]);
+                    int emails = await emailsTask;
                 }
 
                 Session["actionTaken"] = "taken";
@@ -1642,5 +1659,56 @@ namespace ems_app.modules.popups
 
             return subjectId;
         }
+
+        private int CheckCourseExistOtherColleges(int CollegeID, string Subject, string CourseNumber)
+        {
+            int exists = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("SELECT [dbo].[CheckCourseExistOtherColleges] (@CollegeID,@subject,@course_number);", connection))
+                {
+                    command.CommandType = CommandType.Text;
+                    command.Parameters.Add(new SqlParameter("@CollegeID", CollegeID));
+                    command.Parameters.Add(new SqlParameter("@subject", Subject));
+                    command.Parameters.Add(new SqlParameter("@course_number", CourseNumber));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        exists = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return exists;
+        }
+
+        private int CheckDenyDistrictWorkflow(int ArticulationID)
+        {
+            int exists = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("SELECT [dbo].[CheckDenyDistrictWorkflow] (@ArticulationID);", connection))
+                {
+                    command.CommandType = CommandType.Text;
+                    command.Parameters.Add(new SqlParameter("@ArticulationID", ArticulationID));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
+                    {
+                        exists = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return exists;
+        }
+
     }
 }
