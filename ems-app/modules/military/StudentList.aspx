@@ -257,68 +257,7 @@
                     <ContentTemplate>
                         <div class="row">
                             <div class="col-5">
-                                <div class="commandItemToolbar">
-                                    <input type="text" id="txtFilterCreditRecommendation" onkeyup="filterRadGrid('rgCreditRecs','txtFilterCreditRecommendation')" placeholder="Search by Credit Recommendation..." class="input-filter" />
-                                </div>
-                                <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
-                                    <SelectParameters>
-                                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                                    </SelectParameters>
-                                </asp:SqlDataSource>
-                                <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true" OnPreRender="rgCreditRecs_OnPreRender">
-                                        <ClientSettings>
-                                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
-                                        </ClientSettings>
-                                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
-                                            <Columns>
-                                                <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" DataField="CreditRecommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation">
-                                                    <ItemTemplate>
-                                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' CommandName="FilterArticulations" CommandArgument="CreditRecommendation" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' />
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                                <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="125px">
-                                                    <ItemTemplate>
-                                                        <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
-                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
-                                                            TargetControlID="rlCollegeRecordCount" RelativeTo="Element" 
-                                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCountString") %>'>
-                                                        </telerik:RadToolTip>
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                                <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions">
-                                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
-                                                    <ItemTemplate>
-                                                        <div style="display:flex;align-items:center;">
-                                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
-                                                                <i class="fa-solid fa-star"></i>
-                                                            </telerik:RadLabel>
-                                                            <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
-                                                                TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
-                                                                Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                                                                HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
-                                                            </telerik:RadToolTip>
-                                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
-                                                                <Items>
-                                                                    <telerik:DropDownListItem Text="Articulate" Value="" />
-                                                                    <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
-                                                                    <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
-                                                                </Items>
-                                                            </telerik:RadDropDownList>
-                                                        </div>
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                            </Columns>
-                                        </MasterTableView>
-                                    </telerik:RadGrid>
-                                    <div class="autocomplete-filter">
-                                        <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                                        </telerik:RadAutoCompleteBox>
-                                    </div>
-                                </div>
+                                <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="no"></iframe> 
                             </div>
                             <div class="col-3">
                                 <div class="commandItemToolbar">
@@ -864,6 +803,19 @@ SA:  Standarized Assessment	">
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 </asp:Content>
+<asp:Content ID="mostCommonCreditRecommendationIframe" ContentPlaceHolderID="cphStudentIntakeMostCommonRecommendations" runat="server">
+    <!-- Attached to main.Master page to preload necessary scripts for the mcr iframe so it is available -->
+    <script>
+        function openCreateCourseCreditRecommendationArticulation() {
+            var wnd = $find("<%= createCourseCreditRecommendationArticulation.ClientID %>");
+            wnd.show();
+        }
+        function openCreateAreaCreditRecommendationArticulation() {
+            var wnd = $find("<%= createAreaCreditRecommendationArticulation.ClientID %>");
+            wnd.show();
+        }
+    </script>
+</asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
         //var blurred = false;
@@ -958,6 +910,5 @@ SA:  Standarized Assessment	">
         function OnClientCloseCreateArticulationCr() {
             location.reload();
         }
-
     </script>
 </asp:Content>
