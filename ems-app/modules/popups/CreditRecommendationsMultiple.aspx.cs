@@ -568,7 +568,7 @@ namespace ems_app.modules.popups
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

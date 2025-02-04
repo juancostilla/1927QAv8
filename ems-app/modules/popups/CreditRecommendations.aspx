@@ -108,6 +108,10 @@
             border: 1px solid #ccc;
         }
 
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -242,11 +246,14 @@
                         </div>                        
 
                         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
+
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
+
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
@@ -370,7 +377,9 @@
                             </div>
                             <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
+
                                 <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
+
                                     <ToggleStates>
                                         <ToggleStateOn Text="Yes" />
                                         <ToggleStateOff Text="No" />
@@ -397,7 +406,9 @@
                          <telerik:RadButton ID="rbClose" runat="server" Text="Cancel" Width="80px" OnClick="rbClose_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                      </div>
                 </div>
+
             </div>
+
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="2000" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
 
@@ -557,62 +568,52 @@
         updateExpandCollapseTooltips();
     });
 
-    function setHighlightCR(element) {
+    function getNormalizedText(element) {
+        return Array.from(element.childNodes)
+            .map(node => node.textContent.trim()) // Get text without removing HTML elements
+            .join(" ") // Joining the complete text without losing structure
+            .replace(/\s+/g, " ") // Normalize spaces
+            .trim();
+    }
+
+    function setHighlight(element) {
         const clickedText = element.textContent.trim().toLowerCase();
         const creditReco = document.querySelectorAll("div.credit-rec");
 
-        setTimeout(() => {       
-            var change = false;
-            creditReco.forEach((td, index) => {
-                if (!change) {
-                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
-                    if (value === clickedText) {
-                        if (td.style.backgroundColor === "yellow") {
-                            td.style.backgroundColor = "";
-                            td.style.fontWeight = "";
-                            change = false;
-                        } else {
-                            td.style.backgroundColor = "yellow";
-                            td.style.fontWeight = "bold";
-                            change = true;
-                        }
-                    }
+        creditReco.forEach(td => {
+            const value = getNormalizedText(td);
+            const valueToLowerCase = getNormalizedText(td).toLowerCase();
+
+            if (valueToLowerCase.endsWith(clickedText)) {
+                const isHighlighted = td.classList.toggle("highlighted");
+
+                if (isHighlighted) {
+                    // Highlight only the exact text within the div
+                    const highlightedText = value.replace(
+                        new RegExp(`(${clickedText})`, "gi"),
+                        '<span class="highlight">$1</span>'
+                    );
+                    td.innerHTML = highlightedText;
+
+                    td.innerHTML = highlightedText;
+                } else {
+                    td.style.fontWeight = "";
+                    td.textContent = "• " + clickedText;
                 }
-            });   
-        }, 50);
-    }
-
-    function setValues(event) {
-        const tdElements = document.querySelectorAll("td.myClass");
-
-        tdElements.forEach((td, index) => {
-            setHighlightCR(td);
+            }
         });
     }
 
-    document.body.addEventListener("click", function (event) {
+    function setHighlightCR(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
 
-        const enlace = event.target;
+        tdElements.forEach((td) => {
+            setHighlight(td);
+        });
+    }
 
-        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            const hrefValue = enlace.getAttribute('href');            
-            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
-
-            const match = hrefValue.match(regex);
-
-            if (match) {
-                const [_, id, description, flag] = match;
-                
-                if (id === idcr) {
-                    event.preventDefault();
-                }
-
-                idcr = id;
-                setValues(event);
-            }
-        }
-    });
 </script>
+
 </body>
 </html>
 

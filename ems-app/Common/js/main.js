@@ -185,6 +185,17 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     if (hrElement) {
                         hrElement.style.display = "none";
                     }
+                    
+                    const ulElements = tempDiv.querySelectorAll('ul');                    
+                    ulElements.forEach(ul => {
+                        ul.style.listStylePosition = 'inside';
+                    });
+
+                    const listItems = tempDiv.querySelectorAll('ul li');               
+                    listItems.forEach(li => {
+                        let text = li.textContent.trim();
+                        li.textContent = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                    });
 
                     const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
                     
@@ -192,6 +203,14 @@ function showExhibitInfo(id, valCriteria, noshow) {
                         exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
                     } else {
                         exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
+                    }                    
+
+                    // Save the event that triggered showExhibitInfo
+                    const event = window.lastClickEvent || null;
+
+                    // Also check if setHighlightCR exists for execution after radopen - CreditRecommendations.aspx
+                    if (typeof window.setHighlightCR === "function") {
+                        setHighlightCR(event);
                     }
 
                 })
