@@ -141,6 +141,24 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadButton btnNoAction;
 
         /// <summary>
+        /// RadWindowManager2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager2;
+
+        /// <summary>
+        /// rwArticulationPresubmission control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwArticulationPresubmission;
+
+        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>

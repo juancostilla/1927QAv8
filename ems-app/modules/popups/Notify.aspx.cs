@@ -30,6 +30,7 @@ namespace ems_app.modules.popups
                 {
                     // gather list of subjects selected
                     List<int> subjectIdList = new List<int>();
+                    List<int> outlineIdList = new List<int>();
                     Dictionary<int, int> articulations = (Dictionary<int, int>)Session["articulationList"];
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
@@ -49,6 +50,10 @@ namespace ems_app.modules.popups
                         foreach (GetArticulationByIDResult item in articulation)
                         {
                             outline_id = item.outline_id;
+                            if (!outlineIdList.Contains(outline_id))
+                            {
+                                outlineIdList.Add(outline_id);
+                            }
                             // get subject id from course outline id 
                             int subject_id = GetSubjectIdFromOutlineId(outline_id);
                             // if not already in subject id list, add
@@ -404,6 +409,7 @@ namespace ems_app.modules.popups
                             // when approving in initiator stage
                             if (Session["RoleName"].ToString() == "Initiator")
                             {
+                                string outlineIds = string.Join("-", outlineIdList);
                                 // Collect all subject IDs into a single comma-separated string
                                 string subjectIds = string.Join("-", subjectIdList);
                                 // Create a new RadWindow
@@ -415,7 +421,7 @@ namespace ems_app.modules.popups
                                     Modal = true,
                                     // auto popup when page is loaded
                                     VisibleOnPageLoad = true,
-                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}",
+                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}",
                                     VisibleStatusbar = false,
                                     Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
                                     KeepInScreenBounds = true,

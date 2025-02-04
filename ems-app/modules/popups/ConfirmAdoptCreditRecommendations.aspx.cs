@@ -322,5 +322,63 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void rcbCourses_OnSelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateArticulationPresubmissionURL();
+        }
+        protected void rcbStages_OnSelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            UpdateArticulationPresubmissionURL();
+        }
+
+        private void UpdateArticulationPresubmissionURL()
+        {
+            // go through each selected course to get distinct subject id values
+            List<int> selectedSubjectIds = new List<int>();
+            List<int> selectedOutlineIds = new List<int>();
+            foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
+            {
+                GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
+                RadComboBox combobox = (RadComboBox)nestedItem.FindControl("rcbCourses");
+                if (combobox != null && combobox.SelectedItem != null)
+                {
+                    int outlineID = Convert.ToInt32(combobox.SelectedItem.Value);
+                    if (!selectedOutlineIds.Contains(outlineID))
+                    {
+                        selectedOutlineIds.Add(outlineID);
+                    }
+                    int subjectID = GetSubjectIdFromOutlineId(outlineID);
+                    if (subjectID != -1 && !selectedSubjectIds.Contains(subjectID))
+                    {
+                        selectedSubjectIds.Add(subjectID);
+                    }
+                }
+            }
+            string subjectIds = string.Join("-", selectedSubjectIds);
+            string outlineIds = string.Join("-", selectedOutlineIds);
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbStages.SelectedItem.Text.Replace(" ", "")}";
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+            return subjectId;
+        }
+
     }
  }

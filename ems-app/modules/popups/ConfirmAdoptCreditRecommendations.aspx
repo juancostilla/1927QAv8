@@ -86,6 +86,11 @@
                     </telerik:RadWindow>
                 </Windows>
             </telerik:RadWindowManager>
+            <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+                <Windows>
+                    <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation"/>
+                </Windows>
+            </telerik:RadWindowManager>
             <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
                 <p id="divMsgs" runat="server">
                     <asp:Label ID="Label1" runat="server" EnableViewState="true" Font-Bold="True">
@@ -183,7 +188,7 @@
                                 <asp:Label ID="lblSelectedCriteria" Font-Bold="true" Font-Italic="true" Text='<%# Eval("SelectedCriteria") %>' Visible="false" runat="server"></asp:Label>
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" OnPreRender="rcbCourses_PreRender" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true">
+                                        <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" OnPreRender="rcbCourses_PreRender" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select a course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : "  AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_OnSelectedIndexChanged">
                                         </telerik:RadComboBox>
                                         <asp:SqlDataSource runat="server" ID="sqlCourses" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="sp_SearchCourses" SelectCommandType="StoredProcedure">
                                             <SelectParameters>
@@ -253,7 +258,7 @@
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadComboBox ID="rcbStages" runat="server" Culture="es-ES" DataSourceID="sqlStages" DataTextField="RoleName" DataValueField="id" Label="Who should review this adoption? : " Text="Who should review this adoption? " Width="330px" DropDownAutoWidth="Enabled" BackColor="LightYellow">
+                    <telerik:RadComboBox ID="rcbStages" runat="server" Culture="es-ES" DataSourceID="sqlStages" DataTextField="RoleName" DataValueField="id" Label="Who should review this adoption? : " Text="Who should review this adoption? " Width="330px" DropDownAutoWidth="Enabled" BackColor="LightYellow" OnSelectedIndexChanged="rcbStages_OnSelectedIndexChanged" AutoPostBack="true">
                     </telerik:RadComboBox>
                 </div>
                 <div class="row text-right" style="margin-top:5px;">
@@ -319,6 +324,7 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
         
