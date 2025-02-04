@@ -34,7 +34,7 @@
     <script type="text/javascript">
         function closeArticulationPresubmissionWindow() {
             var oWindow = GetArticulationPresubmissionRadWindow();
-            oWindow.close();
+            oWindow.close("submit");
         }
 
         function GetArticulationPresubmissionRadWindow() {
@@ -62,6 +62,22 @@
                     <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
                         <telerik:RadLabel ID="rlWarningText" runat="server" Text="By proceeding without assigning faculty or AO, this articulation cannot move forward until users are assigned. Setting up faculty users for the required subjects and sending notifications from 'Set up Workflow/Users' section of the Ambassador screen is required to complete the process." ForeColor="Black"></telerik:RadLabel>
                         <telerik:RadButton ID="rbAgreeWarning" runat="server" Text="I agree" OnClientClicked="closeBypassAssignmentWarningWindow" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+            <telerik:RadWindow ID="rwSharedCurriculum" runat="server" Modal="true" Width="450px" Height="450px" Behaviors="Move, Resize" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Shared Curriculum" CssClass="custom-radwindow">
+                <ContentTemplate>
+                    <div style="padding:1rem;display:flex;flex-direction:column;gap:1rem;">
+                        <div id="sharedCurriculumAlert" runat="server" class="attention-box">
+                            <telerik:RadLabel ID="rlSharedCurriculumAlertHeader" runat="server" Text="Attention needed" ForeColor="#9B6205" Font-Bold="True"></telerik:RadLabel>
+                            <br />
+                            <telerik:RadLabel ID="rlSharedCurriculumAlertText" Text="Please notify the following colleges to ensure they have the necessary faculty and articulation officers assigned for the articulation process." runat="server" ForeColor="#B18430"></telerik:RadLabel>
+                        </div>
+                        <div>
+                            <telerik:RadLabel ID="rlSharedCurriculumCourseText" runat="server" ForeColor="Black"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlSharedCurriculumCollegeText" runat="server" ForeColor="Black"></telerik:RadLabel>
+                        </div>
+                        <telerik:RadButton ID="rbAgreeSharedCurriculum" runat="server" Text="Continue" OnClientClicked="closeArticulationPresubmissionWindow" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;" Width="100%"></telerik:RadButton>
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
@@ -146,7 +162,7 @@
                         </div>
                         <div style="text-align: right;">
                             <telerik:RadButton ID="rbPreviousFromFinalize" runat="server" Text="Previous" OnClientClicked="previousActiveStep" AutoPostBack="false" BackColor="#1E3964" ForeColor="#F9F9F1" style="border-radius: 6px;"></telerik:RadButton>
-                            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" OnClientClicked="closeArticulationPresubmissionWindow" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;"></telerik:RadButton>
+                            <telerik:RadButton ID="rbSubmit" runat="server" Text="Submit" BackColor="#1E3964" ForeColor="#F2F3F4" style="border-radius: 6px;" OnClick="rbSubmit_OnClick"></telerik:RadButton>
                         </div>
                     </div>
                 </telerik:RadWizardStep>
