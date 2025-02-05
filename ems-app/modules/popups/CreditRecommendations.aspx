@@ -187,7 +187,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <!-- Unit List Using College ID = 1 Norco by default -->
-                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units and unit_id <> 33 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= 3 AND unit_id <> 33 AND (CAST(unit AS float) = ROUND(CAST(unit AS float) / 0.5, 0) * 0.5) and unit_id <> 73 and unit_id <> 6 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <%--<asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />--%>
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
