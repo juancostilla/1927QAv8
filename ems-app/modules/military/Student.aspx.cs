@@ -4076,41 +4076,47 @@ namespace ems_app.modules.military
             {
 
 
+
                 foreach (var fila in rgDuplicateRecs.Items)
                 {
 
                     GridDataItem item = (GridDataItem)fila;
 
-                    // finds RadRadioButton in the row
+                    // Buscar el control RadRadioButton en la fila
                     RadRadioButton rbDuplicateRec = (RadRadioButton)item.FindControl("rbDuplicateRec");
 
                     if (rbDuplicateRec != null)
                     {
+                        // Acceder a los atributos personalizados si los necesitas
                         string aceID = rbDuplicateRec.Attributes["data-aceid"];
                         string criteria = rbDuplicateRec.Attributes["data-criteria"];
                         string teamRevd = rbDuplicateRec.Attributes["data-teamrevd"];
                         string jstOrder = rbDuplicateRec.Attributes["data-jstorder"];
 
 
-                        bool isChecked = false;
+                        int isChecked = 1;
                         if (jstOrder == hfJSTOrder.Value)
                         {
-                            isChecked = true;
+                            isChecked = 0;
                         }
 
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             connection.Open();
-                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + (isChecked == true ? 1 : 0) + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + isChecked + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
                             {
                                 cmd.CommandType = CommandType.Text;
                                 cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
                                 cmd.Parameters.AddWithValue("@id", jstOrder);
+
                                 cmd.ExecuteNonQuery();
                             }
                         }
 
-                       
+                        // Puedes hacer algo con el control, por ejemplo, imprimir en consola
+
                         System.Diagnostics.Debug.WriteLine($"Fila {item.ItemIndex}: AceID={aceID}, Criteria={criteria}, TeamRevd={teamRevd}, JSTOrder={jstOrder}");
                     }
                 }
