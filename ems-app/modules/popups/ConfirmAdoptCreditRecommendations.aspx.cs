@@ -38,6 +38,9 @@ namespace ems_app.modules.popups
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
+                // preload any pre-selected courses (from c-id)
+                rcbStages.DataBind();
+                UpdateArticulationPresubmissionURL();
             }
 
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
