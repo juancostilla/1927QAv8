@@ -257,7 +257,7 @@
                     <ContentTemplate>
                         <div class="row">
                             <div class="col-5">
-                                <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="no"></iframe> 
+                                <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="yes"></iframe> 
                             </div>
                             <div class="col-3">
                                 <div class="commandItemToolbar">
@@ -813,6 +813,10 @@ SA:  Standarized Assessment	">
         function openCreateAreaCreditRecommendationArticulation() {
             var wnd = $find("<%= createAreaCreditRecommendationArticulation.ClientID %>");
             wnd.show();
+        }
+        function rebindStudentIntakeGrid() {
+            var masterTable = $find("<%= rgStudents.ClientID %>").get_masterTableView();
+            masterTable.rebind();
         }
     </script>
 </asp:Content>

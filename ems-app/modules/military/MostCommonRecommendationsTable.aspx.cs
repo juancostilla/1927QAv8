@@ -10,12 +10,116 @@ using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
+using System.Collections.Generic;
+using System.Linq;
 
 public partial class MostCommonRecommendationsTable : System.Web.UI.Page 
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        // import existing credit recommendation filters for the mcr table
+        if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
+        {
+            List<string> creditRecommendationFilters = Session["SelectedCreditRecommendation"].ToString().Split('|').ToList();
+            foreach (string creditRecommendation in creditRecommendationFilters)
+            {
+                UpdateAutoCompleteBox(creditRecommendation);
+            }
+        }
+    }
+    protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
+    {
+        RadGrid grid = (RadGrid)sender;
+        if (e.CommandName == "FilterArticulations")
+        {
+            var item = e.Item as GridDataItem;
+            if (item != null)
+            {
+                switch (e.CommandArgument.ToString())
+                {
+                    case "CreditRecommendation":
+                        racbSelectedCred.Entries.Clear();
+                        // for the case there are no credit recommendations filters in the first place
+                        if (Session["SelectedCreditRecommendation"] == null || string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
+                        {
+                            Session["SelectedCreditRecommendation"] = item["CreditRecommendation"].Text;
+                        }
+                        // for the case there are existing credit recommendations filters
+                        else
+                        {
+                            // get the current selected credit recommendations
+                            List<string> creditRecommendationFilters = Session["SelectedCreditRecommendation"].ToString().Split('|').ToList();
+                            // add the new selected credit recommendation to the list when it is not already in the list
+                            if (!creditRecommendationFilters.Contains(item["CreditRecommendation"].Text))
+                            {
+                                creditRecommendationFilters.Add(item["CreditRecommendation"].Text);
+                            }
+                            Session["SelectedCreditRecommendation"] = string.Join("|", creditRecommendationFilters);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                //rgStudents.Rebind();
+                string script = "window.parent.rebindStudentIntakeGrid();";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+        }
+    }
+    private void UpdateAutoCompleteBox(string value)
+    {
+        bool alreadyExists = false;
+        foreach (AutoCompleteBoxEntry entry in racbSelectedCred.Entries)
+        {
+            if (entry.Text == value)
+            {
+                alreadyExists = true;
+                break;
+            }
+        }
 
+        if (!alreadyExists)
+        {
+            AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
+            newEntry.Text = value;
+            newEntry.Value = value;
+            racbSelectedCred.Entries.Add(newEntry);
+        }
+    }
+    protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string creditRecommendationToRemove = e.Entry.Text;
+        if (racbSelectedCred.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbSelectedCred.Entries)
+            {
+                if (entry.Value == creditRecommendationToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbSelectedCred.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbSelectedCred.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedCreditRecommendation"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedCreditRecommendation"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
     }
     protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
     {
@@ -47,7 +151,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 break;
         }
     }
-
     protected void rgCreditRecs_OnPreRender(object sender, EventArgs e)
     {
         // if user does not have initiator role, hide the action column in the most common cr table
@@ -55,8 +158,25 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         {
             rgCreditRecs.MasterTableView.GetColumn("ArticulateActions").Visible = false;
         }
-    }
+        // import existing credit recommendation filters for the mcr table
+        if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
+        {
+            List<string> creditRecommendationFilters = Session["SelectedCreditRecommendation"].ToString().Split('|').ToList();
 
+            foreach (GridDataItem item in rgCreditRecs.Items)
+            {
+                string creditRecommendation = item["CreditRecommendation"].Text;
+                if (creditRecommendationFilters.Contains(creditRecommendation))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
