@@ -338,9 +338,13 @@ namespace ems_app.modules.military
             if (!result.HasErrors)
             {
                 string fileAttachedName = rlname.Text + "_" + rlLastName.Text + "_CPLReport.pdf";
+                string studentName = rlname.Text + " " + rlLastName.Text;
 
                 Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), fileAttachedName);
-                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
+                if (GlobalUtil.SendEmail("Notification from MAP CPL Search", $@"<p>Greetings,</p>
+                   <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
+                   <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p>
+                   <p>Best regards,<br/>MAP Initiative Support Team</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";
                     rnMessages.Show();
