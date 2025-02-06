@@ -257,7 +257,10 @@
                     <ContentTemplate>
                         <div class="row">
                             <div class="col-5">
-                                <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="yes"></iframe> 
+                                    <div id="loadingIcon" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                        <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHh0bTVpZ2hobzI3M2I4czV2ZzJzbzZyYWtsNmF0NjZmNDM2MDNsayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sSgvbe1m3n93G/giphy.gif" alt="Loading..." />
+                                    </div>
+                                    <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="yes" onload="hideLoadingIcon()"></iframe>
                             </div>
                             <div class="col-3">
                                 <div class="commandItemToolbar">
@@ -817,6 +820,9 @@ SA:  Standarized Assessment	">
         function rebindStudentIntakeGrid() {
             var masterTable = $find("<%= rgStudents.ClientID %>").get_masterTableView();
             masterTable.rebind();
+        }
+        function hideLoadingIcon() {
+            document.getElementById('loadingIcon').style.display = 'none';
         }
     </script>
 </asp:Content>
