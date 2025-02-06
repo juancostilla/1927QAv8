@@ -70,6 +70,11 @@
         .hideStarIcon {
             visibility: hidden;
         }
+        /* revert link coloring on lnkCreditRecommendation */
+        .RadGrid_Material .rgRow > td > a,
+        .RadGrid_Material .rgAltRow > td > a {
+            color: #455A64 !important;
+        }
     </style>
     <script>
         function filterRadGrid(radGridId, inputId) {
