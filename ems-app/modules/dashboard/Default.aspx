@@ -21,6 +21,9 @@
             display:block !important;
             width:max-content !important;
         }
+        #<%= rlbAdopt.ClientID %> {
+            display: none !important; /* Forces stealth regardless of server changes */
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
