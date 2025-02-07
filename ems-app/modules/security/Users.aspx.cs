@@ -238,9 +238,11 @@ namespace ems_app.modules.security
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
-                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
                 rgUsers.DataBind();
+                rgUserSubjects.Rebind();
             }
             catch (Exception ex)
             {
@@ -587,7 +589,9 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
-                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
+                rgUserSubjects.Rebind();
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
         }
@@ -598,7 +602,8 @@ namespace ems_app.modules.security
             {
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
                 rgUserSubjects.Rebind();
-                toggleUserRoles(Convert.ToInt32(hfUserID.Value));
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
         }
