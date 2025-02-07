@@ -185,6 +185,17 @@ function showExhibitInfo(id, valCriteria, noshow) {
                     if (hrElement) {
                         hrElement.style.display = "none";
                     }
+                    
+                    const ulElements = tempDiv.querySelectorAll('ul');                    
+                    ulElements.forEach(ul => {
+                        ul.style.listStylePosition = 'inside';
+                    });
+
+                    const listItems = tempDiv.querySelectorAll('ul li');               
+                    listItems.forEach(li => {
+                        let text = li.textContent.trim();
+                        li.textContent = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                    });
 
                     const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
                     
@@ -192,6 +203,38 @@ function showExhibitInfo(id, valCriteria, noshow) {
                         exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
                     } else {
                         exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
+                    }           
+                    
+                    // Function to check if a <ul> contains only comments or blanks.
+                    function isUlEmpty(ul) {
+                        return Array.from(ul.childNodes).every(node =>
+                            node.nodeType === Node.COMMENT_NODE ||
+                            (node.nodeType === Node.TEXT_NODE && !node.nodeValue.trim())
+                        );
+                    }
+
+                    // Remove all empty <ul> (comments or blanks only).
+                    exhibitDetailsDiv.querySelectorAll("ul").forEach(ul => {
+                        if (isUlEmpty(ul)) {
+                            ul.remove();
+                        }
+                    });
+
+                    let count = 0;
+                    exhibitDetailsDiv.innerHTML = exhibitDetailsDiv.innerHTML.replace(
+                        /(<div[^>]*class=["']?section["']?[^>]*>)/g,
+                        function (match) {
+                            count++;
+                            return count === 1 ? match : "<br>" + match;
+                        }
+                    );
+
+                    // Save the event that triggered showExhibitInfo
+                    const event = window.lastClickEvent || null;
+
+                    // Also check if setHighlightCR exists for execution after radopen - CreditRecommendations.aspx
+                    if (typeof window.setHighlightCR === "function") {
+                        setHighlightCR(event);
                     }
 
                 })
