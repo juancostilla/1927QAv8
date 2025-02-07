@@ -229,6 +229,42 @@ function showExhibitInfo(id, valCriteria, noshow) {
                         }
                     );
 
+                    // Select all div.credit-recs inside exhibitDetailsDiv
+                    document.querySelectorAll(".credit-recs").forEach(creditRecsDiv => {
+                        // Get all the div.credit-rec inside the creditRecsDiv
+                        let creditRecDivs = creditRecsDiv.querySelectorAll(".credit-rec");
+
+                        if (creditRecDivs.length > 0) {
+                            let ul = document.createElement("ul");
+                            ul.style.marginBottom = "0px";
+                            ul.style.listStylePosition = "inside";                            
+                            
+                            creditRecDivs.forEach(creditRecDiv => {
+
+                                // Remove the div with class “bullet
+                                let bulletDiv = creditRecDiv.querySelector(".bullet");
+                                if (bulletDiv) bulletDiv.remove();
+                                
+                                let textContent = creditRecDiv.textContent.trim();
+
+                                if (textContent) {                                    
+                                    let li = document.createElement("li");
+                                    li.classList.add("credit-rec");
+                                    li.textContent = textContent;
+                                    ul.appendChild(li);
+                                }
+
+                                // Delete the original div.credit-rec
+                                creditRecDiv.remove();
+                            });
+
+                            // Insert the ul inside creditRecsDiv
+                            creditRecsDiv.appendChild(ul);
+                        }
+                    });
+
+                    //console.log(exhibitDetailsDiv)
+
                     // Save the event that triggered showExhibitInfo
                     const event = window.lastClickEvent || null;
 
