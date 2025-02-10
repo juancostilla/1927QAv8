@@ -187,7 +187,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <!-- Unit List Using College ID = 1 Norco by default -->
-                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units and unit_id <> 33 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND TRY_CONVERT(FLOAT, unit) <= @Units AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <%--<asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />--%>
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -246,14 +246,11 @@
                         </div>                        
 
                         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
-
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
-
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
@@ -377,9 +374,7 @@
                             </div>
                             <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
-
                                 <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
-
                                     <ToggleStates>
                                         <ToggleStateOn Text="Yes" />
                                         <ToggleStateOff Text="No" />
@@ -406,9 +401,7 @@
                          <telerik:RadButton ID="rbClose" runat="server" Text="Cancel" Width="80px" OnClick="rbClose_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                      </div>
                 </div>
-
             </div>
-
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="2000" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
 
@@ -458,7 +451,7 @@
             let selectedItems = sessionStorage.getItem('selectedItems');
 
             if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', JSON.stringify([]));
+                sessionStorage.setItem('selectedItems', 'null');
             }
             else {
                 restoreSelectedItems()
@@ -545,15 +538,15 @@
     var idcr = null;
     // Function to update tooltips for the expand/collapse icons
     function updateExpandCollapseTooltips() {
-        
+
         var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
 
-        
+
         expandCollapseButtons.forEach(function (button) {
             if (button.classList.contains('rgExpand')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             } else if (button.classList.contains('rgCollapse')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             }
         });
     }
