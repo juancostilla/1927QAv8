@@ -263,8 +263,6 @@ function showExhibitInfo(id, valCriteria, noshow) {
                         }
                     });
 
-                    //console.log(exhibitDetailsDiv)
-
                     // Save the event that triggered showExhibitInfo
                     const event = window.lastClickEvent || null;
 

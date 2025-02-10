@@ -573,13 +573,9 @@
         const clickedText = element.textContent.trim().toLowerCase();
         const creditReco = document.querySelectorAll("li.credit-rec");
 
-        //console.log("clickedText", clickedText)
-
         creditReco.forEach(td => {
             const value = getNormalizedText(td);
             const valueToLowerCase = getNormalizedText(td).toLowerCase();
-
-            //console.log("value", value)
 
             if (valueToLowerCase.endsWith(clickedText)) {
                 const isHighlighted = td.classList.toggle("highlighted");
@@ -595,7 +591,7 @@
                     td.innerHTML = highlightedText;
                 } else {
                     td.style.fontWeight = "";
-                    td.textContent = "• " + clickedText;
+                    td.textContent = clickedText;
                 }
             }
         });
