@@ -90,7 +90,7 @@
         .hideStarIcon {
             visibility: hidden;
         }
-        #mrcLoadingIcon{
+        #mcrLoadingIcon{
             display: flex;
             justify-content: center;
             align-items: center;
@@ -356,7 +356,7 @@
                     <ContentTemplate>
                         <div class="row">
                             <div class="col-5">
-                                 <div id="mrcLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                 <div id="mcrLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                                     <div class="lds-roller element"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
                                 </div>
                                 <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="no" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
@@ -921,7 +921,7 @@ SA:  Standarized Assessment	">
             masterTable.rebind();
         }
         function hideLoadingIcon() {
-            document.getElementById('mrcLoadingIcon').style.display = 'none';
+            document.getElementById('mcrLoadingIcon').style.display = 'none';
         }
         function adjustIframeHeight(iframe) {
             iframe.style.height = iframe.contentWindow.document.body.scrollHeight + 'px';
