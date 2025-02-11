@@ -591,7 +591,7 @@
 
     function setHighlight(element) {
         const clickedText = element.textContent.trim().toLowerCase();
-        const creditReco = document.querySelectorAll("div.credit-rec");
+        const creditReco = document.querySelectorAll("li.credit-rec");
 
         creditReco.forEach(td => {
             const value = getNormalizedText(td);
@@ -611,7 +611,7 @@
                     td.innerHTML = highlightedText;
                 } else {
                     td.style.fontWeight = "";
-                    td.textContent = "• " + clickedText;
+                    td.textContent = clickedText;
                 }
             }
         });
