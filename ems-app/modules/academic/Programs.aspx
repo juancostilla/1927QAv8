@@ -11,6 +11,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"></telerik:RadWindowManager>
         <telerik:RadToolTip runat="server" ID="RadToolTip1" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="Default" AutoCloseDelay="4000">
@@ -21,69 +22,75 @@
                 </asp:Label>
             </p>
         </telerik:RadToolTip>
-        <telerik:RadGrid ID="rgPrograms" runat="server" CellSpacing="-1" DataSourceID="sqlPrograms" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" OnItemCommand="rgPrograms_ItemCommand">
-            <ExportSettings ExportOnlyData="true" FileName="ProgramsOfStudy" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
-            </ExportSettings>
-            <GroupingSettings CaseSensitive="false" />
-            <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
-                <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
-            </ClientSettings>
-            <MasterTableView DataSourceID="sqlPrograms" DataKeyNames="program_id" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
-                <CommandItemSettings ShowExportToExcelButton="true" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
-                <CommandItemTemplate>
-                    <div class="commandItems">
-                        <telerik:RadButton runat="server" ID="btnPrintProgram" ToolTip="Print Full Version Program of Study" CommandName="PrintProgram" Text="Print Full Version" ButtonType="LinkButton">
-                            <Icon PrimaryIconCssClass="rbPrint"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton runat="server" ID="btnPrintProgramShort" ToolTip="Print Short Version Program of Study" CommandName="PrintProgramShort" Text="Print Short Version" ButtonType="LinkButton">
-                            <Icon PrimaryIconCssClass="rbPrint"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton runat="server" ID="btnPrintProgramAll" ToolTip="Print All Program of Study" CommandName="PrintProgramAll" Text="Print All Programs" ButtonType="LinkButton">
-                            <Icon PrimaryIconCssClass="rbPrint"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton runat="server" ID="btnEditProgram" ToolTip="Edit Program of Study information." CommandName="EditProgram" Text="Edit Program Info" ButtonType="LinkButton">
-                            <Icon PrimaryIconCssClass="rbOpen"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton runat="server" ID="btnRequirements" ToolTip="Edit Program Requirements." CommandName="EditRequirements" Text="Edit Program Requirements" ButtonType="LinkButton">
-                            <Icon PrimaryIconCssClass="rbOk"></Icon>
-                        </telerik:RadButton>
-                        <telerik:RadButton ID="rbExport" runat="server" Text="Export" CommandName="ExportToExcel" ToolTip="Export Programs of Study">
-                            <ContentTemplate>
-                                <i class="fa fa-file-excel-o"></i>Export to Excel
-                            </ContentTemplate>
-                        </telerik:RadButton>
-                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
-                            <ContentTemplate>
-                                <i class='fa fa-refresh'></i>CLEAR FILTERS
-                            </ContentTemplate>
-                        </telerik:RadButton>
-                    </div>
-                </CommandItemTemplate>
-                <Columns>
-                    <telerik:GridBoundColumn DataField="program_id" DataType="System.Int32" Display="False" FilterControlAltText="Filter program_id column" HeaderText="program_id" ReadOnly="True" SortExpression="program_id" UniqueName="program_id">
-                    </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="program" FilterControlAltText="Filter program column" HeaderText="Program Name" SortExpression="program" UniqueName="program" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="250px">
-                    </telerik:GridBoundColumn>
+        <div class="row">
+            <div class="col-12">
+                <telerik:RadGrid ID="rgPrograms" runat="server" CellSpacing="-1" DataSourceID="sqlPrograms" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" GroupPanelPosition="Top" Width="100%" OnItemCommand="rgPrograms_ItemCommand">
+                    <ExportSettings ExportOnlyData="true" FileName="ProgramsOfStudy" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
+                    </ExportSettings>
+                    <GroupingSettings CaseSensitive="false" />
+                    <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
+                        <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                        <Scrolling AllowScroll="true" ScrollHeight="750px" />
+                    </ClientSettings>
+                    <MasterTableView DataSourceID="sqlPrograms" DataKeyNames="program_id" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
+                        <CommandItemSettings ShowExportToExcelButton="true" ShowAddNewRecordButton="false" ShowRefreshButton="false" />
+                        <CommandItemTemplate>
+                            <div class="commandItems">
+                                <telerik:RadButton runat="server" ID="btnPrintProgram" ToolTip="Print Full Version Program of Study" CommandName="PrintProgram" Text="Print Full Version" ButtonType="LinkButton">
+                                    <Icon PrimaryIconCssClass="rbPrint"></Icon>
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnPrintProgramShort" ToolTip="Print Short Version Program of Study" CommandName="PrintProgramShort" Text="Print Short Version" ButtonType="LinkButton">
+                                    <Icon PrimaryIconCssClass="rbPrint"></Icon>
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnPrintProgramAll" ToolTip="Print All Program of Study" CommandName="PrintProgramAll" Text="Print All Programs" ButtonType="LinkButton">
+                                    <Icon PrimaryIconCssClass="rbPrint"></Icon>
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnEditProgram" ToolTip="Edit Program of Study information." CommandName="EditProgram" Text="Edit Program Info" ButtonType="LinkButton">
+                                    <Icon PrimaryIconCssClass="rbOpen"></Icon>
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnRequirements" ToolTip="Edit Program Requirements." CommandName="EditRequirements" Text="Edit Program Requirements" ButtonType="LinkButton">
+                                    <Icon PrimaryIconCssClass="rbOk"></Icon>
+                                </telerik:RadButton>
+                                <telerik:RadButton ID="rbExport" runat="server" Text="Export" CommandName="ExportToExcel" ToolTip="Export Programs of Study">
+                                    <ContentTemplate>
+                                        <i class="fa fa-file-excel-o"></i>Export to Excel
+                                    </ContentTemplate>
+                                </telerik:RadButton>
+                                <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                                    <ContentTemplate>
+                                        <i class='fa fa-refresh'></i>CLEAR FILTERS
+                                    </ContentTemplate>
+                                </telerik:RadButton>
+                            </div>
+                        </CommandItemTemplate>
+                        <Columns>
+                            <telerik:GridBoundColumn DataField="program_id" DataType="System.Int32" Display="False" FilterControlAltText="Filter program_id column" HeaderText="program_id" ReadOnly="True" SortExpression="program_id" UniqueName="program_id">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn DataField="program" FilterControlAltText="Filter program column" HeaderText="Program Name" SortExpression="program" UniqueName="program" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="250px">
+                            </telerik:GridBoundColumn>
 
-                    <telerik:GridBoundColumn DataField="Courses" FilterControlAltText="Filter Courses column" HeaderText="Articulated ACE Courses" SortExpression="Courses" UniqueName="Courses" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Courses">
-                    </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="Occupations" FilterControlAltText="Filter Occupations column" HeaderText="Articulated ACE Occupations" SortExpression="Occupations" UniqueName="Occupations" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Occupations">
-                    </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="CollegeCourses" FilterControlAltText="Filter CollegeCourses column" HeaderText="Total Courses" SortExpression="CollegeCourses" UniqueName="CollegeCourses" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Total Courses in the program.">
-                    </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="Description" FilterControlAltText="Filter Description column" HeaderText="Acad Prog ID" SortExpression="Description" UniqueName="Description" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                    </telerik:GridBoundColumn>
-                    <telerik:GridDateTimeColumn DataField="approv_date" DataType="System.DateTime" FilterControlAltText="Filter approv_date column" HeaderText="Date Approved" SortExpression="approv_date" UniqueName="approv_date" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center">
-                        <ItemStyle HorizontalAlign="Center" />
-                    </telerik:GridDateTimeColumn>
-                    <telerik:GridDateTimeColumn DataField="effective_start_date" DataType="System.DateTime" FilterControlAltText="Filter effective_start_date column" HeaderText="Start Date" SortExpression="effective_start_date" UniqueName="effective_start_date" DataFormatString="{0:MM/dd/yyyy}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                    </telerik:GridDateTimeColumn>
-                    <telerik:GridDateTimeColumn DataField="effective_end_date" DataType="System.DateTime" FilterControlAltText="Filter effective_end_date column" HeaderText="End Date" SortExpression="effective_end_date" UniqueName="effective_end_date" DataFormatString="{0:MM/dd/yyyy}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                    </telerik:GridDateTimeColumn>
-                </Columns>
-            </MasterTableView>
-        </telerik:RadGrid>
+                            <telerik:GridBoundColumn DataField="Courses" FilterControlAltText="Filter Courses column" HeaderText="Articulated ACE Courses" SortExpression="Courses" UniqueName="Courses" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Courses">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn DataField="Occupations" FilterControlAltText="Filter Occupations column" HeaderText="Articulated ACE Occupations" SortExpression="Occupations" UniqueName="Occupations" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Articulated ACE Occupations">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn DataField="CollegeCourses" FilterControlAltText="Filter CollegeCourses column" HeaderText="Total Courses" SortExpression="CollegeCourses" UniqueName="CollegeCourses" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" FilterControlWidth="50px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlToolTip="Filter By Number of Total Courses in the program.">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn DataField="Description" FilterControlAltText="Filter Description column" HeaderText="Acad Prog ID" SortExpression="Description" UniqueName="Description" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridDateTimeColumn DataField="approv_date" DataType="System.DateTime" FilterControlAltText="Filter approv_date column" HeaderText="Date Approved" SortExpression="approv_date" UniqueName="approv_date" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center">
+                                <ItemStyle HorizontalAlign="Center" />
+                            </telerik:GridDateTimeColumn>
+                            <telerik:GridDateTimeColumn DataField="effective_start_date" DataType="System.DateTime" FilterControlAltText="Filter effective_start_date column" HeaderText="Start Date" SortExpression="effective_start_date" UniqueName="effective_start_date" DataFormatString="{0:MM/dd/yyyy}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridDateTimeColumn>
+                            <telerik:GridDateTimeColumn DataField="effective_end_date" DataType="System.DateTime" FilterControlAltText="Filter effective_end_date column" HeaderText="End Date" SortExpression="effective_end_date" UniqueName="effective_end_date" DataFormatString="{0:MM/dd/yyyy}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridDateTimeColumn>
+                        </Columns>
+                    </MasterTableView>
+                </telerik:RadGrid>
+            </div>
+        </div>
     </telerik:RadAjaxPanel>
+            
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">

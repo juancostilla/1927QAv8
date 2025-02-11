@@ -111,7 +111,7 @@
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
         <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server" />
         <div class="row">
-            <div class="col-9">
+            <div class="col-12 col-md-9">
                 <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip2" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage2" SelectedIndex="0">
                     <Tabs>
                         <telerik:RadTab Text="College Roles"></telerik:RadTab>
@@ -220,7 +220,7 @@
                 <br />
 
             </div>
-            <div class="col-3">
+            <div class="col-12 col-md-3">
                 <div class="panel-heading">
                 </div>
                 <div class="panel-body">
