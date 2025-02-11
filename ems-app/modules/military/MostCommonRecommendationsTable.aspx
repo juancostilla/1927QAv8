@@ -78,6 +78,10 @@
         }
     </style>
     <script>
+        // refresh page to have racbSelectedCred resize properly
+        window.addEventListener('resize', function () {
+            location.reload();
+        });
         function filterRadGrid(radGridId, inputId) {
             var input, filter, table, tr, td, txtValue;
             input = document.getElementById(inputId);
