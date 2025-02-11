@@ -63,7 +63,7 @@ namespace ems_app.modules.military
                     }
                     if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
                     {
-                        UpdateAutoCompleteBox(Session["SelectedCreditRecommendation"].ToString(), racbSelectedCred);
+                        //UpdateAutoCompleteBox(Session["SelectedCreditRecommendation"].ToString(), racbSelectedCred);
                     }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
@@ -1475,7 +1475,7 @@ namespace ems_app.modules.military
             hfCatalogYear.Value = "";
             rgStudents.MasterTableView.SortExpressions.Clear();
             rgStudents.Rebind();
-            rgCreditRecs.SelectedIndexes.Clear();
+            //rgCreditRecs.SelectedIndexes.Clear();
             rgTransferDestinations.SelectedIndexes.Clear();
             rgProgramGoals.SelectedIndexes.Clear();
             rgExhibits.SelectedIndexes.Clear();
@@ -2002,11 +2002,11 @@ namespace ems_app.modules.military
                             _ProgramGoals.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "CreditRecommendation":
-                            racbSelectedCred.Entries.Clear();
+                            //racbSelectedCred.Entries.Clear();
                             foreach (GridDataItem selectedItem in grid.SelectedItems)
                             {
                                 selectedFilters.Add(selectedItem["CreditRecommendation"].Text);
-                                UpdateAutoCompleteBox(selectedItem["CreditRecommendation"].Text, racbSelectedCred);
+                                //UpdateAutoCompleteBox(selectedItem["CreditRecommendation"].Text, racbSelectedCred);
                             }
                             Session["SelectedCreditRecommendation"] = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
@@ -2052,32 +2052,32 @@ namespace ems_app.modules.military
             _Exhibit.Value = string.Empty;
             rgTransferDestinations.SelectedIndexes.Clear();
             rgProgramGoals.SelectedIndexes.Clear();
-            rgCreditRecs.SelectedIndexes.Clear();
+            //rgCreditRecs.SelectedIndexes.Clear();
             rgExhibits.SelectedIndexes.Clear();
             Session["SelectedCreditRecommendation"] = string.Empty;
             rgTransferDestinations.DataBind();
             rgProgramGoals.DataBind();
-            rgCreditRecs.DataBind();
+            //rgCreditRecs.DataBind();
             rgExhibits.DataBind();
             racbProgramGoal.Entries.Clear();
             racbSelectedTransferDestination.Entries.Clear();
-            racbSelectedCred.Entries.Clear();
+            //racbSelectedCred.Entries.Clear();
             racbSelectedExhibit.Entries.Clear();
         }
 
         protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            if (racbSelectedCred.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedCred);
-                Session["SelectedCreditRecommendation"] = GetSelectedFilters(racbSelectedCred);
-            }
-            else
-            {
-                rgCreditRecs.SelectedIndexes.Clear();
-                Session["SelectedCreditRecommendation"] = string.Empty;
-            }
+            //if (racbSelectedCred.Entries.Count > 0)
+            //{
+            //    //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            //    RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedCred);
+            //    Session["SelectedCreditRecommendation"] = GetSelectedFilters(racbSelectedCred);
+            //}
+            //else
+            //{
+            //    //rgCreditRecs.SelectedIndexes.Clear();
+            //    Session["SelectedCreditRecommendation"] = string.Empty;
+            //}
             rgStudents.Rebind();
         }
 
@@ -2435,33 +2435,6 @@ namespace ems_app.modules.military
                     // Default logic or do nothing
                     break;
             }
-        }
-
-        protected void rgCreditRecs_OnPreRender(object sender, EventArgs e)
-        {
-            // if user does not have initiator role, hide the action column in the most common cr table
-            if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
-            {
-                rgCreditRecs.MasterTableView.GetColumn("ArticulateActions").Visible = false;
-            }
-        }
-
-        private bool CheckUserHasInitiatorRole(int userID)
-        {
-            bool hasInitiatorRole = false;
-
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = new SqlCommand("CheckUserHasInitiatorRole", connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@UserID", userID);
-
-                connection.Open();
-                int result = (int)cmd.ExecuteScalar();
-                hasInitiatorRole = (result == 1);
-            }
-
-            return hasInitiatorRole;
         }
     }
 }
