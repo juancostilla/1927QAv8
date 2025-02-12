@@ -322,14 +322,15 @@ namespace ems_app.modules.security
             {
                 userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
             }
+            var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
             // 01/28/2025 - temporarily disable this code and use same code as "forgot password" until it can be fixed - ls
-            //var _body = GetEmailBody_Password();
-            var _body = Controllers.User.GetUser(rtbEmail.Text);
-            var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _body = GetEmailBody_Password(decryptedPwd);
+           // var _body = Controllers.User.GetUser(rtbEmail.Text);
+            var _from = systemNotificationEmail;
             var _to = rtbEmail.Text;
-            var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _cc = systemNotificationEmail;
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
