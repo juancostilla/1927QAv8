@@ -104,6 +104,9 @@
                 }
             }
         }
+        function onClientItemsRequesting(sender, eventArgs) {
+            eventArgs.set_cancel(true);
+        }
     </script>
 </head>
 <body>
@@ -170,7 +173,7 @@
             </MasterTableView>
         </telerik:RadGrid>
         <div class="autocomplete-filter">
-            <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved">
+            <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
             </telerik:RadAutoCompleteBox>
         </div>
     </div>
