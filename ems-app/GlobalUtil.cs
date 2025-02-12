@@ -676,6 +676,29 @@ namespace ems_app
             }
             return collegeName;
         }
+        public static string GetCollegeAffiliation(int? CollegeAffiliationID)
+        {
+            string collegeAffiliation = string.Empty;
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = string.Format("SELECT [description] FROM CollegeAffiliation WHERE id = {0};", CollegeAffiliationID);
+                    object result = cmd.ExecuteScalar();
+                    if (result != null)
+                    {
+                        collegeAffiliation = result.ToString();
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return collegeAffiliation;
+        }
         public static DataTable GetDataTable(string query)
         {
             DataTable myDataTable = new DataTable();
