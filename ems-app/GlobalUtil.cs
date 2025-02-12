@@ -653,7 +653,29 @@ namespace ems_app
             }
             return pending;
         }
-
+        public static string GetCollegeName(int CollegeID)
+        {
+            string collegeName = string.Empty;
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = string.Format("SELECT College FROM LookupColleges WHERE CollegeID = {0};", CollegeID);
+                    object result = cmd.ExecuteScalar();
+                    if (result != null)
+                    {
+                        collegeName = result.ToString();
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return collegeName;
+        }
         public static DataTable GetDataTable(string query)
         {
             DataTable myDataTable = new DataTable();
