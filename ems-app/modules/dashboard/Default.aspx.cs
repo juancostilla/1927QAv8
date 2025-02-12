@@ -126,38 +126,38 @@ namespace ems_app
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
 
-                    rlbAdopt.Enabled = false;
-                    rlbAdopt.Primary = false;
+                    //rlbAdopt.Enabled = false;
+                    //rlbAdopt.Primary = false;
 
                     rpbMyArticulations.Visible = false;
                     if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
                     {
                         if (norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == firstStage || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
                         {
-                            rlbAdopt.Enabled = true;
-                            rlbAdopt.Primary = true;
+                            //rlbAdopt.Enabled = true;
+                            //rlbAdopt.Primary = true;
                             rpbMyArticulations.Visible = true;
-                            rlbAdopt.Visible = true;
+                            //rlbAdopt.Visible = true;
                             rlbStudentIntake.Enabled = true;
                         } else { 
                         rpbMyArticulations.Visible = false;
-                            rlbAdopt.Visible = false;
+                            //rlbAdopt.Visible = false;
                             rlbStudentIntake.Visible = false;
                         }
                     }
                     // Check if active user role is the first role, then grant access to Adopt Articulations and Student Intake buttons
                     else if ( norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1 )
                     {
-                        rlbAdopt.Enabled = true;
-                        rlbAdopt.Primary = true;
+                        //rlbAdopt.Enabled = true;
+                        //rlbAdopt.Primary = true;
                         rpbMyArticulations.Visible = true;
-                        rlbAdopt.Visible = true;
+                        //rlbAdopt.Visible = true;
                         rlbStudentIntake.Visible = true;
                     }
                     else
                     {
                         rpbMyArticulations.Visible = false;
-                        rlbAdopt.Visible = false;
+                        //rlbAdopt.Visible = false;
                         rlbStudentIntake.Visible = false;
                     }
                     sqlArticulationCourses.DataBind();
