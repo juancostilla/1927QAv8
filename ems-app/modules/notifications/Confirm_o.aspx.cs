@@ -373,6 +373,14 @@ namespace ems_app.modules.notifications
                 else
                 {
                     lblResult.InnerText = " is in progress.";
+                    if (Session["status"] == "Denied" && Session["actionTaken"] == "taken")
+                    {
+                        lblResult.InnerText = " was Denied.";
+                    }
+                    if (Session["status"] == "Approved" && Session["actionTaken"] == "taken")
+                    {
+                        lblResult.InnerText = " was Approved.";
+                    }
                     ShowApproveAndDenyButtons(false);
 
                         if (Session["RoleName"].ToString() == "Initiator" && ActionTaken == "Adopt") // for ADOPT use only
@@ -1077,6 +1085,14 @@ namespace ems_app.modules.notifications
             else
             {
                 lblResult.InnerText = " is in progress.";
+                if (Session["status"] == "Denied")
+                {
+                    lblResult.InnerText = " was Denied.";
+                }
+                if (Session["status"] == "Approved")
+                {
+                    lblResult.InnerText = " was Approved.";
+                }
                 ShowApproveAndDenyButtons(false);
             }
             if (Session["RoleName"].ToString() == "Initiator" && ActionTaken != "CriteriaPackage")
