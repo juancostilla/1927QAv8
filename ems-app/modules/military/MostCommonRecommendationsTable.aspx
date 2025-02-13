@@ -123,7 +123,7 @@
         </asp:SqlDataSource>
         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
             <ClientSettings>
-                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                <Scrolling AllowScroll="True"/>
             </ClientSettings>
             <GroupingSettings CaseSensitive="false"/>
             <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
