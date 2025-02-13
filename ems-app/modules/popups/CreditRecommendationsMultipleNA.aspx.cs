@@ -34,7 +34,7 @@ namespace ems_app.modules.popups
                 foreach (GridDataItem item in radGroupNA.MasterTableView.Items)
                 {
                     System.Web.UI.WebControls.CheckBox chkBoolean = item.FindControl("chkBoolean") as System.Web.UI.WebControls.CheckBox;
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] IN (@id)", connection))
                     {
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
