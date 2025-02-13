@@ -121,7 +121,7 @@
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" OnPreRender="rgCreditRecs_OnPreRender" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="rgCreditRecommendations_ItemCommand">
+        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
             <ClientSettings>
                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
             </ClientSettings>
