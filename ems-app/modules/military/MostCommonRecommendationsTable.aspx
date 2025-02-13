@@ -20,6 +20,24 @@
         .rgAdd {
             float: left !important;
         }
+        .rotated {
+            width: 80px;
+            display: inline-block;
+            vertical-align: middle;
+            transform: rotate(315.0deg);
+        }
+        html div.RadAsyncUpload .ruButton.ruBrowse {
+            color: white;
+            background-color: #203864;
+            font-size: 12px;
+            width: 70px;
+        }
+        .delete-button {
+            color: red !important;
+        }
+        .btnHiden {
+            display: none !important;
+        }
         .input-filter {
             background-color: lightyellow !important;
             border: none !important;
@@ -27,15 +45,6 @@
             width: 100% !important;
             height: 30px;
             padding: 15px;
-        }
-        .RadGrid_Material .rgMasterTable {
-            border: none !important;
-        }
-        .RadAutoCompleteBox_Material .racTokenList {
-            border-bottom: 1px solid #CFD8DC !important;
-        }
-        .RadAutoCompleteBox_Material .racTokenList:before {
-            border:none !important;
         }
         .commandItemToolbar {
             display: flex;
@@ -47,6 +56,18 @@
         .commandItemToolbar .RadButton_Material.rbButton {
             margin: 5px;
             height: 30px;
+        }
+        .RadGrid_Material .rgMasterTable {
+            border: none !important;
+        }
+         html div.RadAsyncUpload .ruButton.ruBrowse {
+            font-weight: 500;
+        }
+        .RadAutoCompleteBox_Material .racTokenList {
+            border-bottom: 1px solid #CFD8DC !important;
+        }
+        .RadAutoCompleteBox_Material .racTokenList:before {
+            border:none !important;
         }
         .RadAutoCompleteBox_Material .racHovered.racTokenList, .RadAutoCompleteBox_Material .racFocused.racTokenList {
             box-shadow:none !important;
@@ -63,7 +84,6 @@
         }
         .autocomplete-filter {
             margin:5px auto !important;
-            margin-bottom: -25px !important;
         }
         .rddlItem {
             text-align: center;
@@ -71,38 +91,25 @@
         .hideStarIcon {
             visibility: hidden;
         }
+        .table-responsive .RadGrid_Material .rgRow > td > a,.table-responsive  .RadGrid_Material .rgAltRow > td > a, .RadGrid_Material .rgFooter > td > a, .RadGrid_Material .rgEditForm > td > a, .RadGrid_Material .rgEditRow > td > a, .RadGrid_Material .rgHoveredRow > td > a {
+            color: #455A64 !important;
+        }
+        .RadUpload .ruInputs {
+            text-align:center !important; 
+        }
         /* revert link coloring on lnkCreditRecommendation */
         .RadGrid_Material .rgRow > td > a,
         .RadGrid_Material .rgAltRow > td > a {
             color: #455A64 !important;
         }
+        /* removes white space above scroll bar when using static headers for radgrid */
+        #rgCreditRecommendations_GridHeader {
+            margin-right: 0px !important;
+        }
     </style>
     <script>
-        // refresh page to have racbSelectedCred resize properly
-        window.addEventListener('resize', function () {
-            location.reload();
-        });
-        function filterRadGrid(radGridId, inputId) {
-            var input, filter, table, tr, td, txtValue;
-            input = document.getElementById(inputId);
-            filter = input.value.toUpperCase();
-            table = document.getElementById(radGridId);
-            tr = table.getElementsByTagName("tr");
-
-            for (var i = 0; i < tr.length; i++) {
-                td = tr[i].getElementsByTagName("td");
-                for (var j = 0; j < td.length; j++) {
-                    if (td[j]) {
-                        txtValue = td[j].textContent || td[j].innerText;
-                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                            tr[i].style.display = "";
-                            break;
-                        } else {
-                            tr[i].style.display = "none";
-                        }
-                    }
-                }
-            }
+        function onClientItemsRequesting(sender, eventArgs) {
+            eventArgs.set_cancel(true);
         }
     </script>
 </head>
@@ -118,22 +125,21 @@
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <div class="commandItemToolbar">
-            <input type="text" id="txtFilterCreditRecommendation" onkeyup="filterRadGrid('rgCreditRecs','txtFilterCreditRecommendation')" placeholder="Search by Credit Recommendation..." class="input-filter" />
-        </div>
-        <telerik:RadGrid ID="rgCreditRecs" runat="server" AutoGenerateColumns="false" DataSourceID="sqlCreditRecommendations" OnItemCommand="Filter_ItemCommand" Width="100%" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true" OnPreRender="rgCreditRecs_OnPreRender" MasterTableView-SkinID="Default">
+        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
             <ClientSettings>
-                <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
+                <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
             </ClientSettings>
-            <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
+            <GroupingSettings CaseSensitive="false"/>
+            <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
+                <PagerStyle PageSizeControlType="None" />
                 <Columns>
                     <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" DataField="CreditRecommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="225px">
+                    <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' CommandName="FilterArticulations" CommandArgument="CreditRecommendation" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CssClass="no-link-style"/>
+                            <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="125px">
+                    <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="100px" AllowFiltering="false" SortExpression="CollegeRecordCount">
                         <ItemTemplate>
                             <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
                             <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
@@ -143,9 +149,9 @@
                             </telerik:RadToolTip>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions">
-                        <HeaderStyle Width="250px" HorizontalAlign="Center"/>
+                    <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="100px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                    <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
+                        <HeaderStyle Width="200px" HorizontalAlign="Center"/>
                         <ItemTemplate>
                             <div style="display:flex;align-items:center;">
                                 <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
@@ -170,7 +176,7 @@
             </MasterTableView>
         </telerik:RadGrid>
         <div class="autocomplete-filter">
-            <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved">
+            <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
             </telerik:RadAutoCompleteBox>
         </div>
     </div>
