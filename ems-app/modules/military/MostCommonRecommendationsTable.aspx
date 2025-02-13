@@ -102,6 +102,10 @@
         .RadGrid_Material .rgAltRow > td > a {
             color: #455A64 !important;
         }
+        /* removes white space above scroll bar when using static headers for radgrid */
+        #rgCreditRecommendations_GridHeader {
+            margin-right: 0px !important;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -123,14 +127,14 @@
         </asp:SqlDataSource>
         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="rgCreditRecommendations_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
             <ClientSettings>
-                <Scrolling AllowScroll="True"/>
+                <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
             </ClientSettings>
             <GroupingSettings CaseSensitive="false"/>
             <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
                 <PagerStyle PageSizeControlType="None" />
                 <Columns>
                     <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" FilterControlWidth="90%">
+                    <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
                         </ItemTemplate>
