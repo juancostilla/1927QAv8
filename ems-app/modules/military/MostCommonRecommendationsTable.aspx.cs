@@ -140,6 +140,22 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 }
             }
         }
+        // hiding most filter options for cr column
+        GridFilterMenu menu = rgCreditRecommendations.FilterMenu;
+        int i = 0;
+        while (i < menu.Items.Count)
+        {
+            // keep these specified filters
+            if (menu.Items[i].Text == "NoFilter" || menu.Items[i].Text == "Contains" || menu.Items[i].Text == "DoesNotContain")
+            {
+                i++;
+            }
+            // hide remaining filters
+            else
+            {
+                menu.Items.RemoveAt(i);
+            }
+        }
     }
     private bool CheckUserHasInitiatorRole(int userID)
     {
