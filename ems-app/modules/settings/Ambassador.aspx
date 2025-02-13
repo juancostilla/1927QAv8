@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
+﻿<%@ Page Title="" Language="C#" Async="true" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
@@ -52,6 +52,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:HiddenField ID="hfAmbassadorSetupID" runat="server" />
+    <asp:HiddenField ID="hfDomain" runat="server" />
     <div class="row d-flex justify-content-end">
         <telerik:RadLabel ID="RadLabel1" runat="server" Text="Show Tooltips" Width="100px"></telerik:RadLabel>
         <telerik:RadSwitch ID="rsTooltips" runat="server" Width="65px" AutoPostBack="true" Checked="true" OnCheckedChanged="rsTooltips_CheckedChanged">
@@ -425,7 +426,13 @@
 
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
-                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
+                <asp:SqlDataSource ID="sqlGetUnreadMessages" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetUnreadMessages" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfDomain" ConvertEmptyStringToNull="false" Name="Domain" PropertyName="Value" Type="String" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" DataSourceID="sqlGetUnreadMessages" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
                     <MasterTableView DataKeyNames="MessageID" HierarchyDefaultExpanded="false" AllowFilteringByColumn="True">
                         <Columns>
 <%--                            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="SelectColumn">
@@ -468,10 +475,10 @@
                             <telerik:GridBoundColumn DataField="Criteria" HeaderText="Credit Recommendation" UniqueName="Criteria" AllowFiltering="True" />
                             <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" Visible="false" />
                             <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User"  Visible="false" />
-                             
+                            <telerik:GridBoundColumn DataField="url" UniqueName="url" Visible="false" />                             
                             <telerik:GridTemplateColumn HeaderText="Articulation Detail" UniqueName="art_detail" AllowFiltering="False">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblArtDetail" runat="server" Text="Manual Text"></asp:Label>
+                                    <asp:HyperLink ID="linkViewDetails" runat="server" Text="View Details" Target="_blank"></asp:HyperLink>
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
                             
@@ -597,7 +604,7 @@
                                                             <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
 
                                                             </telerik:GridBoundColumn>
-                                                            <telerik:GridNumericColumn HeaderText="Student Count" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+                                                            <telerik:GridNumericColumn HeaderText="Student Count" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits Calculator" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
 
                                                             </telerik:GridNumericColumn>
                                                             <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>

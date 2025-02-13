@@ -112,6 +112,69 @@ public partial class ArticulationPresubmission
     protected global::Telerik.Web.UI.RadButton rbAgreeWarning;
 
     /// <summary>
+    /// rwSharedCurriculum control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadWindow rwSharedCurriculum;
+
+    /// <summary>
+    /// sharedCurriculumAlert control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl sharedCurriculumAlert;
+
+    /// <summary>
+    /// rlSharedCurriculumAlertHeader control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumAlertHeader;
+
+    /// <summary>
+    /// rlSharedCurriculumAlertText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumAlertText;
+
+    /// <summary>
+    /// rlSharedCurriculumCourseText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumCourseText;
+
+    /// <summary>
+    /// rlSharedCurriculumCollegeText control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSharedCurriculumCollegeText;
+
+    /// <summary>
+    /// rbAgreeSharedCurriculum control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbAgreeSharedCurriculum;
+
+    /// <summary>
     /// rcbBypassAssignment control.
     /// </summary>
     /// <remarks>

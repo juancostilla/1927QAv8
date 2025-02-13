@@ -14,19 +14,19 @@ namespace ems_app.Common.infrastructure
 
         public static void LogException_Page(Exception exception, string process, string additionalInfo, HttpResponse response, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
         {
-            string userMessage = "An error has occurred when loading " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, callerMethod);
+            string userMessage = "An error has occurred when " + process + ".";
+            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, process, callerMethod);
             response.Redirect("~/modules/messages/Error.aspx?message=" + userMessage + "&support=" + additionalInfo);
         }
 
         public static void LogException_Popup(Exception exception, string process, string additionalInfo, RadWindowManager radWindowManager, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
         {
             string userMessage = "An error has ocurred while working on " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, callerMethod);
+            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, process, callerMethod);
             ShowErrorMessagePopup(userMessage, additionalInfo, radWindowManager);
         }
 
-        public static void LogException(Exception exception, string userMessage, string additionalInfo, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
+        public static void LogException(Exception exception, string userMessage, string additionalInfo, int Type, int MenuID, int UserId, string actionTaken = "",[CallerMemberName] string callerMethod = "")
         {
             string userName = "";
             string userEmail = "";
@@ -56,6 +56,7 @@ namespace ems_app.Common.infrastructure
 
             if (Type == 3)
             {
+                additionalInfo = additionalInfo.Trim() == "" ? "0" : additionalInfo.Trim();
                 isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
 
                 if (isTestCollegeUpload || isTestCollege)
@@ -81,6 +82,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserName"] = userName;
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
+            log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null?"": actionTaken;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
