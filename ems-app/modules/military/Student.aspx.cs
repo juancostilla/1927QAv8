@@ -2216,14 +2216,7 @@ namespace ems_app.modules.military
                         }
 
 
-                        if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "True")
-                        {
-                            ddlAction.Items.Add(new DropDownListItem("Undo NA - Combine CR", "17"));
-                        }
-                        else if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "False")
-                        {
-                            ddlAction.Items.Add(new DropDownListItem("Combine CR Not Applicable (NA)", "16"));
-                        }
+                       
 
                     }
 
@@ -3410,50 +3403,7 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void btnCombineCRNotApplicable(object sender, EventArgs e)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
-                    {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                rgMilitaryCredits.Rebind();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Popup(ex, "updating not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
-        protected void btnReverseCombineCRNotApplicable(object sender, EventArgs e)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
-                    {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                rgMilitaryCredits.Rebind();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Popup(ex, "reversing not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
+        
         #endregion
         #endregion
 
