@@ -130,12 +130,12 @@
                 <PagerStyle PageSizeControlType="None" />
                 <Columns>
                     <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                    <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="225px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" FilterControlWidth="90%">
+                    <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" FilterControlWidth="90%">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="125px" AllowFiltering="false" SortExpression="CollegeRecordCount">
+                    <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="100px" AllowFiltering="false" SortExpression="CollegeRecordCount">
                         <ItemTemplate>
                             <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
                             <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
@@ -145,9 +145,9 @@
                             </telerik:RadToolTip>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right" AllowFiltering="false"></telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="100px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right" AllowFiltering="false"></telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                        <HeaderStyle Width="250px" HorizontalAlign="Center"/>
+                        <HeaderStyle Width="200px" HorizontalAlign="Center"/>
                         <ItemTemplate>
                             <div style="display:flex;align-items:center;">
                                 <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
