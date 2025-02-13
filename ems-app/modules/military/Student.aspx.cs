@@ -2909,24 +2909,6 @@ namespace ems_app.modules.military
                             script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
-                        case "16": // Combine CR Not Applicable (NA)
-                            hfJSTOrder.Value = item["JSTOrder"].Text;
-                            ViewState["CourseType"] = item["CourseType"].Text;
-
-                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
-
-
-                            script = "function f(){$find(\"" + modalConfirmation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            break;
-                        case "17": // Combine CR Not Applicable (NA)
-                            hfJSTOrder.Value = item["JSTOrder"].Text;
-                            ViewState["CourseType"] = item["CourseType"].Text;
-                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
-
-                            script = "function f(){$find(\"" + modalConfirmationUndo.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            break;
                         default:
                             break;
                     }
