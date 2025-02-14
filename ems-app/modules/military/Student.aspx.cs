@@ -2222,32 +2222,7 @@ namespace ems_app.modules.military
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
-                    if (dataBoundItem["Combined"].Text.Replace("&nbsp;", "").Trim().Length > 0)
-                    {
-
-                        ddlAction.Items.Clear();
-                        var optionsCombined = new List<DropDownListItem>
-                        {
-                            new DropDownListItem("ACTION", "0"),
-                            new DropDownListItem("View Details", "7"),
-                            new DropDownListItem("Add/Edit Notes", "8")
-
-                        };
-
-
-
-                        foreach (var opcion in optionsCombined)
-                        {
-                            if (ddlAction.FindItemByValue(opcion.Value) == null)
-                            {
-                                ddlAction.Items.Add(opcion);
-                            }
-                        }
-
-
-                       
-
-                    }
+                    
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
