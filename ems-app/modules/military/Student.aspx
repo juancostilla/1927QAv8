@@ -465,6 +465,22 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+            
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseCombineCRNotApplicable" runat="server" Title="Undo NA - Combine CR" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div class="row" style="padding: 40px !important">
+                        <div class="col" style="text-align:right">
+                            <telerik:RadButton ID="BTNReverseCombineCRNotApplicable" runat="server" OnClick="btnReverseCombineCRNotApplicable" Text="Yes" style="color: white; background-color: #203864">
+                            </telerik:RadButton>
+                        </div>
+                        <div class="col" style="text-align:left">
+                            <telerik:RadButton ID="btnCancelReverseCombineCRNotApplicable" runat="server" OnClientClicked="CancelModalReverseCombineCRNotApplicable" Text="Cancel" AutoPostBack="false">
+                            </telerik:RadButton>
+                        </div>
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+           
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
