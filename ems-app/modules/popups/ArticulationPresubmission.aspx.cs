@@ -178,8 +178,9 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
     private void ToggleElementsBasedOnBypassStages(List<int> subjectIds)
     {
         // get college's bypass stage status on faculty and articulation officer
-        bool isFacultyBypassActive = GetBypassStageStatus("Faculty");
-        bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer");
+        bool isFacultyBypassActive = GetBypassStageStatus("Faculty") || manuallySkipFaculty;
+        bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer") || manuallySkipArticulationOfficer;
+        bool isInitiatorBypassActive = GetBypassStageStatus("Initiator");
 
         // Deactivate or activate RadWizard steps based on bypass stages
         RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
@@ -387,11 +388,15 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
 
         // handles bypass alert in the finalize stage to tell the user that stage(s) have been bypassed
-        if (isFacultyBypassActive || isArticulationOfficerBypassActive)
+        if (isInitiatorBypassActive || isFacultyBypassActive || isArticulationOfficerBypassActive)
         {
             bypassStagesAlert.Visible = true;
             rlBypassStagesAlertHeader.Text = "The following stage(s) in the articulation process will be bypassed due to Ambassador settings:";
-            rlBypassStagesAlertText.Text = (isFacultyBypassActive ? "Faculty" : "") + (isFacultyBypassActive && isArticulationOfficerBypassActive ? " and " : "") + (isArticulationOfficerBypassActive ? "Articulation Officer" : "");
+            List<string> bypassedStages = new List<string>();
+            if (isInitiatorBypassActive) bypassedStages.Add("Initiator");
+            if (isFacultyBypassActive) bypassedStages.Add("Faculty");
+            if (isArticulationOfficerBypassActive) bypassedStages.Add("Articulation Officer");
+            rlBypassStagesAlertText.Text = string.Join(", ", bypassedStages);
         }
         else
         {
@@ -484,6 +489,77 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
         return true;
     }
+
+    private void HandleSharedCurriculum(List<int> outlineIds, bool manuallySkipFaculty, bool manuallySkipArticulationOfficer)
+    {
+        // key: subject id of originating college's outline (courses), value: sister college's subject id that shares the same subject as the outline (course)
+        Dictionary<int, Dictionary<int, int>> sharedCurriculumInformation = new Dictionary<int, Dictionary<int, int>>();
+        // key: sister college id, value: list of subject ids that the sister college needs faculty users for
+        Dictionary<int, Dictionary<string, dynamic>> sisterCollegesFacultyAOInformation = new Dictionary<int, Dictionary<string, dynamic>>();
+        // initialize list of outline (course) id's that share curriculum with sister colleges
+        List<int> sharedCurriculumOutlineIds = new List<int>();
+        // go through each outline (course) and see if it has a shared curriculum with sister colleges
+        foreach (int outlineId in outlineIds)
+        {
+            // 1. Get originating college's outline (course) subject id
+            int originatingCollegeSubjectID = GetSubjectIdFromOutlineId(outlineId);
+            // 2. Get sister colleges with their subject id that shares the same subject as the outline (course)
+            Dictionary<int, int> sisterCollegeToSubjectID = GetSisterCollegesWithSharedCurriculum(outlineId);
+            // 3. Connect the originating college's outline (course) subject id with the sister colleges' subject id
+            if (originatingCollegeSubjectID != -1 && sisterCollegeToSubjectID.Count > 0)
+            {
+                // Add the outline (course) id to the list of shared curriculum outline ids
+                sharedCurriculumOutlineIds.Add(outlineId);
+                // Case when originating college's outline (course) subject id does not exist
+                if (!sharedCurriculumInformation.ContainsKey(originatingCollegeSubjectID))
+                {
+                    sharedCurriculumInformation.Add(originatingCollegeSubjectID, sisterCollegeToSubjectID);
+                }
+                // Case when originating college's outline (course) subject id exists
+                else
+                {
+                    // Go through each sister college's subject id and add/update it to the originating college's outline (course) subject id
+                    foreach (KeyValuePair<int, int> sisterCollegeInformation in sisterCollegeToSubjectID)
+                    {
+                        // does not have the sister college's subject id, add it
+                        if (!sharedCurriculumInformation[originatingCollegeSubjectID].ContainsKey(sisterCollegeInformation.Key))
+                        {
+                            sharedCurriculumInformation[originatingCollegeSubjectID].Add(sisterCollegeInformation.Key, sisterCollegeInformation.Value);
+                        }
+                        // has the sister college's subject id, update it
+                        else
+                        {
+                            sharedCurriculumInformation[originatingCollegeSubjectID][sisterCollegeInformation.Key] = sisterCollegeInformation.Value;
+                        }
+                    }
+                }
+            }
+        }
+        // 4. Go through each unique originating college subject id
+        foreach (KeyValuePair<int, Dictionary<int, int>> result in sharedCurriculumInformation)
+        {
+            int originatingCollegeSubjectID = result.Key;
+            Dictionary<int, int> sisterCollegesSharedCurriculumInformation = result.Value; // key: sister college id, value: sister college's subject id that shares the same subject as the outline (course)
+            // Go through each sister college that share the same curriculum via subject
+            foreach (KeyValuePair<int, int> sisterCollegeInformation in sisterCollegesSharedCurriculumInformation)
+            {
+                // 1. Access sister college information to determine if faculty and articulation officer is needed for that sister college
+                int sisterCollegeID = sisterCollegeInformation.Key;
+                int sisterCollegeSubjectID = sisterCollegeInformation.Value;
+                bool facultyNeeded = !CheckCollegeFacultyUsersWithSubjectExists(sisterCollegeID, sisterCollegeSubjectID);
+                bool articulationOfficerNeeded = !CheckCollegeArticulationOfficerExists(sisterCollegeID);
+                // account for any special case bypassing (like sending to specific stage and area subject bypass faculty always)
+                bool isSubjectAnArea = CheckIfSubjectIsAreaSubject(sisterCollegeSubjectID);
+                bool sisterCollegeFacultyBypass = GetSisterCollegeBypassStageStatus("Faculty", sisterCollegeID);
+                bool sisterCollegeArticulationOfficerBypass = GetSisterCollegeBypassStageStatus("Articulation Officer", sisterCollegeID);
+                if (manuallySkipFaculty || isSubjectAnArea || sisterCollegeFacultyBypass)
+                {
+                    facultyNeeded = false;
+                }
+                if (manuallySkipArticulationOfficer || sisterCollegeArticulationOfficerBypass)
+                {
+                    articulationOfficerNeeded = false;
+                }
 
 }
 
