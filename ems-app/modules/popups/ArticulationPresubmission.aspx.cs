@@ -603,11 +603,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 bool articulationOfficerNeeded = !CheckCollegeArticulationOfficerExists(sisterCollegeID);
                 // account for any special case bypassing (like sending to specific stage and area subject bypass faculty always)
                 bool isSubjectAnArea = CheckIfSubjectIsAreaSubject(sisterCollegeSubjectID);
-                if (manuallySkipFaculty || isSubjectAnArea)
+                bool sisterCollegeFacultyBypass = GetSisterCollegeBypassStageStatus("Faculty", sisterCollegeID);
+                bool sisterCollegeArticulationOfficerBypass = GetSisterCollegeBypassStageStatus("Articulation Officer", sisterCollegeID);
+                if (manuallySkipFaculty || isSubjectAnArea || sisterCollegeFacultyBypass)
                 {
                     facultyNeeded = false;
                 }
-                if (manuallySkipArticulationOfficer)
+                if (manuallySkipArticulationOfficer || sisterCollegeArticulationOfficerBypass)
                 {
                     articulationOfficerNeeded = false;
                 }
