@@ -116,7 +116,7 @@ namespace ems_app
                                     GetOrderStage((string)reader["useremail"]);
                                     if (GetOrderStage((string)reader["useremail"]) == 1)
                                     {
-                                        msg.Subject = "MAP Notifications - Articulation(s) pending to review";
+                                        msg.Subject = "MAP Notifications - Articulation(s) pending Your review";
                                     }
                                     else {
                                         msg.Subject = "Action Required: Articulations Pending Your Review";
