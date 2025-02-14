@@ -852,34 +852,7 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadButton btnCancelReverseElective;
 
         /// <summary>
-        /// Control modalCombineCRNotApplicable.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadWindow modalCombineCRNotApplicable;
-
-        /// <summary>
-        /// Control BTNCombineCRNotApplicable.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton BTNCombineCRNotApplicable;
-
-        /// <summary>
-        /// Control RadButton2.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton RadButton2;
-
-        /// <summary>
-        /// Control modalReverseCombineCRNotApplicable.
+        /// modalReverseCombineCRNotApplicable control.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
