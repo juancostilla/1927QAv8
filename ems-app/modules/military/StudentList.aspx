@@ -110,6 +110,8 @@
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"  AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
 
             <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" OnClientClose="OnClientCloseDuplicateStudent" DestroyOnClose="true" VisibleOnPageLoad="false">
+            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
@@ -957,6 +959,10 @@ SA:  Standarized Assessment	">
 
         function OnClientCloseCreateArticulationCr() {
             location.reload();
+        }
+
+        function OnClientCloseDuplicateStudent(sender, args) {
+            location.href = location.href;
         }
 
     </script>

@@ -18,83 +18,68 @@ using System.Linq;
 using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 using ems_app.Controllers;
 using ems_app.modules.military;
+using static ems_app.modules.military.StudentList;
+using System.Web.Services.Description;
+using DocumentFormat.OpenXml.ExtendedProperties;
 
 public partial class ConfirmDuplicateStudent : System.Web.UI.Page 
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-
+        
     }
 
     protected void DuplicateStudentsGrid_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
     {
         // Sample data structure for the grid
-        var duplicateStudents = new List<DuplicateStudentPair>();
+        var duplicateStudents = new List<Dictionary<string, object>>();
 
-        var student = Session["NewStudent"] as List<string>;
+        var students = Session["NewStudents"] as List<Dictionary<string, object>>;
 
-        var duplicateID = GetExistingStudentID(student[0], student[1], student[6]);
-        foreach (String id in duplicateID)
+        if (students != null)
         {
-            var existingStudent = GetExistingStudentInformation(id, student[6]);
-            duplicateStudents.Add(new DuplicateStudentPair()
+            for (int i = 0; i < students.Count(); i++)
             {
-                FirstName = student[0],
-                LastName = student[1],
+                var student = students[i];
+                student["CatalogYear"] = getCatalogYear().ToString();
+                var existingIDs = GetExistingStudentID(student["FirstName"].ToString(), student["LastName"].ToString(), student["CollegeID"].ToString());
+                foreach (string id in existingIDs)
+                {
+                    var existingStudent = GetExistingStudentInformation(id, student["CollegeID"].ToString());
 
-                NewEmail = student[2],
-                NewCPLType = student[3],
-                NewStudentID = student[4],
-                NewBranch = student[5],
+                    if (isExactDuplicate(student, existingStudent))
+                    {
+                        var div = (HtmlGenericControl)FindControl("exactDuplicates");
+                        div.InnerText += $"{student["FirstName"]} {student["LastName"]}, ";
+                    }
+                    else
+                    {
+                        duplicateStudents.Add(new Dictionary<string, object>
+                        {
+                            { "FirstName", student["FirstName"].ToString() },
+                            { "LastName" , student["LastName"].ToString() },
 
-                // First Name, Last Name, Email, StudentID, Branch, CPLType(s), First 3 AceIds
-                ExistingDateCreated = DateTime.Parse(existingStudent[0]).ToString("MM/dd/yyyy"),
-                ExistingEmail = existingStudent[3],
-                ExistingCPLType = existingStudent[6],
-                ExistingStudentID = existingStudent[4],
-                ExistingBranch = existingStudent[5],
-                ExistingACEIds = existingStudent[7],
-            });
+                            { "NewEmail", student["Email"].ToString() },
+                            { "NewCPLType", student["CPLIds"].ToString() },
+                            { "NewStudentID", student["StudentID"].ToString() },
+                            { "NewBranch", student["Branch"].ToString() },
+                            { "NewACEIds", student["ACEIDs"].ToString() },
+
+                            // Existing Student
+                            // First Name, Last Name, Email, StudentID, Branch, CPLType(s), First 3 AceIds
+                            { "ExistingDateCreated", DateTime.Parse(existingStudent["CreatedOn"].ToString()).ToString("MM/dd/yyyy") },
+                            { "ExistingEmail", existingStudent["Email"].ToString() },
+                            { "ExistingCPLType", existingStudent["CPLIds"].ToString() },
+                            { "ExistingStudentID", existingStudent["StudentID"].ToString() },
+                            { "ExistingBranch", existingStudent["Branch"].ToString() },
+                            { "ExistingACEIds", existingStudent["ACEIDs"].ToString() },
+                            { "StudentSessionID", i.ToString() }
+                        });
+                    }
+                    
+                }
+            }
         }
-        //{
-        //    new DuplicateStudentPair
-        //    {
-        //        FirstName = "George",
-        //        LastName = "Washington",
-        //        ExistingDateCreated = "1/2/23",
-        //        ExistingEmail = "gwash@gmail.com",
-        //        ExistingCPLType = "M",
-        //        ExistingStudentID = "12345",
-        //        ExistingBranch = "Navy",
-        //        ExistingACEIds = "MOS-42A-001\nAR-1402-0169\nMOS-25B-002",
-
-        //        // turn \n to <br>
-
-        //        NewEmail = "gwash@gmail.com",
-        //        NewCPLType = "M",
-        //        NewStudentID = "12345",
-        //        NewBranch = "Navy",
-        //        NewACEIds = "MOS-42A-001\nAR-1402-0169\nMOS-25B-002"
-        //    },
-        //    new DuplicateStudentPair
-        //    {
-        //        FirstName = "Josh",
-        //        LastName = "Peck",
-        //        ExistingDateCreated = "1/2/23",
-        //        ExistingEmail = "jpeck@gmail.com",
-        //        ExistingCPLType = "M",
-        //        ExistingStudentID = "12345",
-        //        ExistingBranch = "Navy",
-        //        ExistingACEIds = "MOS-42A-001\nAR-1402-0169\nMOS-25B-002",
-
-        //        NewEmail = "jpeck@gmail.com",
-        //        NewCPLType = "M",
-        //        NewStudentID = "12345",
-        //        NewBranch = "Navy",
-        //        NewACEIds = "MOS-42A-001\nAR-1402-0169\nMOS-25B-002"
-        //    }
-        //    // Add more duplicate pairs as needed
-        //};
 
         DuplicateStudentsGrid.DataSource = duplicateStudents;
     }
@@ -108,7 +93,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
             {
                 connection.Open();
 
-                using (SqlCommand command = new SqlCommand("SELECT id FROM Veteran WHERE FirstName like '" + firstName + "' and LastName like '" + lastName+ "' and CollegeID =" + collegeID, connection))
+                using (SqlCommand command = new SqlCommand("SELECT TOP 1 id FROM Veteran WHERE FirstName like '" + firstName + "' and LastName like '" + lastName+ "' and CollegeID = " + collegeID, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -132,19 +117,19 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         return duplicateStudentIDs;
     }
 
-    private List<string> GetExistingStudentInformation(string id, string collegeID)
+    private Dictionary<string, object> GetExistingStudentInformation(string id, string collegeID)
     {
         // Returns in this order:
         // First Name, Last Name, Email, StudentID, Branch, CPLType(s), First 3 AceIds
-        var studentInformation = new List<string>();
+        var studentInformation = new Dictionary<string, object>();
         try
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
 
-                // First Name, Last Name, Email, StudentID, Branch
-                using (SqlCommand command = new SqlCommand("SELECT CreatedOn, FirstName, LastName, Email, StudentID, ls.Description as Branch FROM veteran v INNER JOIN LookupService ls on v.ServiceID = ls.id WHERE v.id = " + id + " and v.CollegeID = " + collegeID, connection))
+                // CreatedOn, First Name, Last Name, Email, StudentID, Branch
+                using (SqlCommand command = new SqlCommand("SELECT CreatedOn, FirstName, LastName, Email, StudentID, ls.Description as Branch, ls.id as BranchID, CollegeID, MobilePhone, CatalogYear, TransferDestination FROM veteran v LEFT JOIN LookupService ls on v.ServiceID = ls.id WHERE v.id = " + id + " and v.CollegeID = " + collegeID, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -152,14 +137,21 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.Fill(dt);
                     if (dt.Rows.Count > 0)
                     {
-                        for (int i = 0; i < dt.Rows[0].ItemArray.Count(); i++)
-                        {
-                            studentInformation.Add(dt.Rows[0].ItemArray[i].ToString());
-                        }
+                        studentInformation.Add("CreatedOn", dt.Rows[0].ItemArray[0].ToString());
+                        studentInformation.Add("FirstName", dt.Rows[0].ItemArray[1].ToString());
+                        studentInformation.Add("LastName", dt.Rows[0].ItemArray[2].ToString());
+                        studentInformation.Add("Email", dt.Rows[0].ItemArray[3].ToString());
+                        studentInformation.Add("StudentID", dt.Rows[0].ItemArray[4].ToString());
+                        studentInformation.Add("Branch", dt.Rows[0].ItemArray[5].ToString());
+                        studentInformation.Add("BranchID", dt.Rows[0].ItemArray[6].ToString());
+                        studentInformation.Add("CollegeID", dt.Rows[0].ItemArray[7].ToString());
+                        studentInformation.Add("MobilePhone", dt.Rows[0].ItemArray[8].ToString());
+                        studentInformation.Add("CatalogYear", dt.Rows[0].ItemArray[9].ToString());
+                        studentInformation.Add("TransferDestination", dt.Rows[0].ItemArray[10].ToString());
                     }
                 }
                 // CPL Type(s)
-                using (SqlCommand command = new SqlCommand("SELECT CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') FROM VeteranCPLType INNER JOIN CPLType cpl on CPLType = cpl.id WHERE VeteranID = " + id, connection))
+                using (SqlCommand command = new SqlCommand("SELECT CPLTypeCode FROM VeteranCPLType LEFT JOIN CPLType cpl on CPLType = cpl.id WHERE VeteranID = " + id, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -177,7 +169,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                             cplTypes = cplTypes.Substring(0, cplTypes.Length - 2);
                         }
                     }
-                    studentInformation.Add(cplTypes);
+                    studentInformation.Add("CPLIds", cplTypes);
                 }
                 // Top 3 AceIDs
                 using (SqlCommand command = new SqlCommand("SELECT TOP 3 AceID FROM VeteranACECourse WHERE VeteranID = " + id, connection))
@@ -186,19 +178,19 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.SelectCommand = command;
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
-                    string cplTypes = "";
+                    string aceIDs = "";
                     if (dt.Rows.Count > 0)
                     {
                         for (int i = 0; i < dt.Rows.Count; i++)
                         {
-                            cplTypes += dt.Rows[i].ItemArray[0].ToString() + "<br>";
+                            aceIDs += dt.Rows[i].ItemArray[0].ToString() + "<br>";
                         }
-                        if (cplTypes.Length > 0)
+                        if (aceIDs.Length > 0)
                         {
-                            cplTypes = cplTypes.Substring(0, cplTypes.Length - 4);
+                            aceIDs = aceIDs.Substring(0, aceIDs.Length - 4);
                         }
                     }
-                    studentInformation.Add(cplTypes);
+                    studentInformation.Add("ACEIDs", aceIDs);
                 }
             }
         }
@@ -209,7 +201,72 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         return studentInformation;
     }
 
-    protected void ApplyButton_Click(object sender, EventArgs e)
+    private int getCatalogYear()
+    {
+        var catalogYearID = 0;
+        try
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand("SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        catalogYearID = System.Convert.ToInt32(dt.Rows[0].ItemArray[0]);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
+        return catalogYearID;
+    }
+
+    private bool isExactDuplicate(Dictionary<string, object> student, Dictionary<string, object> existingStudent)
+    {
+        var isExact = true;
+
+        foreach (string key in student.Keys)
+        {
+            // Student ID, Created By, and Notes don't matter if exact
+            if (!key.Equals("StudentID") && !key.Equals("CreatedBy") && !key.Equals("Notes") && !key.Equals("BranchID") && !key.Equals("DDLGoals") && !key.Equals("DDLCPLType") && !key.Equals("DDLProgram") && !key.Equals("RCBModelLearning"))
+            {
+                // If key is Branch
+                if (key.Equals("Branch"))
+                {
+                    // Default empty Branch/Service to Non-Military
+                    if (!string.IsNullOrWhiteSpace(student[key].ToString()) && !existingStudent[key].ToString().Equals("Non-Military"))
+                    {
+                        isExact = false;
+                        break;
+                    }
+                }
+                else
+                {
+                    if (student[key].ToString() != existingStudent[key].ToString())
+                    {
+                        isExact = false;
+                        break;
+                    }
+                }
+            }
+        }
+        // loop through dictionary of student and existing student
+        // compare values for each key
+        // if key is id, don't check
+        // if there is one key that is not equal, break and isExact = false;
+        return isExact;
+    }
+
+    protected void rbApply_Click(object sender, EventArgs e)
     {
         foreach (GridDataItem item in DuplicateStudentsGrid.Items)
         {
@@ -217,44 +274,276 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
 
             string selectedAction = radioButtonList.SelectedValue;
 
-            if (selectedAction == "cancel" || string.IsNullOrWhiteSpace(selectedAction))
-            {
-                Debug.WriteLine("cancel");
-                // cancel the operation
-            }
             if (selectedAction == "overwrite")
             {
-                Debug.WriteLine("overwrite");
-                // overwrite old student profile
+                var veteranID = UpdateStudent(System.Convert.ToInt32(((Label)item.FindControl("lblStudentSessionID")).Text));
+                var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+
+
+                if (DuplicateStudentsGrid.Items.Count == 1)
+                {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                }
             }
             if (selectedAction == "create")
             {
-                Debug.WriteLine("create");
-                // create new student profile
+                var veteranID = CreateStudent(System.Convert.ToInt32(((Label)item.FindControl("lblStudentSessionID")).Text));
+                var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+
+
+                if (DuplicateStudentsGrid.Items.Count == 1)
+                {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                }
+            }
+        }
+
+        Session.Remove("NewStudents");
+        ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalWithRefresh();", true);
+    }
+
+    protected void rbCancel_Click(object sender, EventArgs e)
+    {
+        Session.Remove("NewStudents");
+        ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalWithRefresh();", true);
+    }
+
+    private int CreateStudent(int index)
+    {
+        // add student
+        // add student exhibit
+        // add program goals
+        // add cpl type
+        // add learning mode
+        // add program study
+        var student = (Session["NewStudents"] as List<Dictionary<string, object>>)[index];
+        var studentID = 0;
+
+        // Student
+        studentID = AddVeteran(
+            first_name: student["FirstName"].ToString() == "" ? null : student["FirstName"].ToString().Trim(),
+            middle_name: string.Empty,
+            last_name: student["LastName"].ToString() == "" ? null : student["LastName"].ToString().Trim(),
+            student_id: student["StudentID"].ToString() == "" ? null : student["StudentID"].ToString().Trim(),
+            mobile_phone: student["MobilePhone"].ToString() == "" ? null : student["MobilePhone"].ToString().Trim(),
+            email: student["Email"].ToString() == "" ? null : student["Email"].ToString().Trim(),
+            service_id: student["BranchID"].ToString() == "" ? 7 : System.Convert.ToInt32(student["BranchID"]),
+            origin_id: 1,
+            cpl_status: student["CPLIds"].ToString() == "" ? null : student["CPLIds"].ToString().Trim(),
+            transfer_destination: student.ContainsKey("TransferDestination") ? student["TransferDestination"].ToString().Trim() : null,
+            college_id: System.Convert.ToInt32(student["CollegeID"]),
+            created_by: System.Convert.ToInt32(student["CreatedBy"]),
+            notes: student["Notes"].ToString().Trim());
+
+        // Add Student Exhibit
+        ExhibitInfo exhibitInfo = GetExhibitInfo(student["ACEIDs"].ToString(), System.Convert.ToInt32(Session["CollegeID"]));
+        if (exhibitInfo != null)
+        {
+            var start_date = !string.IsNullOrEmpty(exhibitInfo.StartDate) ? System.Convert.ToDateTime(exhibitInfo.StartDate) : (DateTime?)null;
+            var end_date = !string.IsNullOrEmpty(exhibitInfo.EndDate) ? System.Convert.ToDateTime(exhibitInfo.EndDate) : (DateTime?)null;
+
+            var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, studentID);
+            if (veteran_exhibit_exists == 0)
+            {
+                AddVeteranExhibit(student["ACEIDs"].ToString(), exhibitInfo.TeamRevd, start_date, start_date, studentID, exhibitInfo.ExhibitID, System.Convert.ToInt32(Session["CollegeID"]));
+            }
+        }
+
+        UpdateGoalsCPLTypeLearningModeAndProgramStudy(student, studentID);
+        return studentID;
+    }
+
+    private int UpdateStudent(int index)
+    {
+        // update student
+        // update student exhibit
+        // update program goals
+        // update cpl type
+        // update learning mode
+        // update program study
+
+        var student = (Session["NewStudents"] as List<Dictionary<string, object>>)[index];
+        int studentID = System.Convert.ToInt32(GetExistingStudentID(student["FirstName"].ToString(), student["LastName"].ToString(), student["CollegeID"].ToString())[0]);
+
+        // Student
+        UpdateVeteran(
+            //Student ID here is referring to the unique ID of the student within the database
+            veteran_id: studentID,
+            first_name: student["FirstName"].ToString() == "" ? null : student["FirstName"].ToString().Trim(),
+            middle_name: string.Empty,
+            last_name: student["LastName"].ToString() == "" ? null : student["LastName"].ToString().Trim(),
+            //Student ID here is referring to the ID of the student at the college
+            student_id: student["StudentID"].ToString() == "" ? null : student["StudentID"].ToString().Trim(),
+            mobile_phone: student["MobilePhone"].ToString() == "" ? null : student["MobilePhone"].ToString().Trim(),
+            email: student["Email"].ToString() == "" ? null : student["Email"].ToString().Trim(),
+            service_id: student["BranchID"].ToString() == "" ? 7 : System.Convert.ToInt32(student["BranchID"]),
+            origin_id: 1,
+            transfer_destination: student.ContainsKey("TransferDestination") ? student["TransferDestination"].ToString().Trim() : null,
+            college_id: System.Convert.ToInt32(student["CollegeID"]),
+            updatedBy: System.Convert.ToInt32(student["CreatedBy"]),
+            notes: student["Notes"].ToString().Trim());
+
+        // Exhibit Info
+        ExhibitInfo exhibitInfo = GetExhibitInfo(student["ACEIDs"].ToString(), System.Convert.ToInt32(Session["CollegeID"]));
+        if (exhibitInfo != null)
+        {
+            var start_date = !string.IsNullOrEmpty(exhibitInfo.StartDate) ? System.Convert.ToDateTime(exhibitInfo.StartDate) : (DateTime?)null;
+            var end_date = !string.IsNullOrEmpty(exhibitInfo.EndDate) ? System.Convert.ToDateTime(exhibitInfo.EndDate) : (DateTime?)null;
+
+            var veteran_exhibit_exists = CheckVeteranExhibitExists(exhibitInfo.ExhibitID, studentID);
+            if (veteran_exhibit_exists == 0)
+            {
+                AddVeteranExhibit(student["ACEIDs"].ToString(), exhibitInfo.TeamRevd, start_date, start_date, studentID, exhibitInfo.ExhibitID, System.Convert.ToInt32(Session["CollegeID"]));
+            }
+        }
+
+        UpdateGoalsCPLTypeLearningModeAndProgramStudy(student, studentID);
+
+        return studentID;
+    }
+
+    private void UpdateVeteran(int veteran_id, string first_name, string middle_name, string last_name, string mobile_phone, string email, int? service_id, string student_id, int college_id, string notes, int updatedBy, string transfer_destination = null, int? origin_id = null)
+    {
+        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            connection.Open();
+            using (SqlCommand cmd = new SqlCommand("UpdateVeteran", connection))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add(new SqlParameter("@ID", veteran_id));
+                cmd.Parameters.Add(new SqlParameter("@FirstName", first_name));
+                cmd.Parameters.Add(new SqlParameter("@MiddleName", middle_name));
+                cmd.Parameters.Add(new SqlParameter("@LastName", last_name));
+                cmd.Parameters.Add(new SqlParameter("@StudentID", student_id));
+                cmd.Parameters.Add(new SqlParameter("@MobilePhone", mobile_phone));
+                cmd.Parameters.Add(new SqlParameter("@Email", email));
+                cmd.Parameters.Add(new SqlParameter("@ServiceID", service_id));
+                cmd.Parameters.Add(new SqlParameter("@OriginID", origin_id));
+                cmd.Parameters.Add(new SqlParameter("@TransferDestination", transfer_destination));
+                cmd.Parameters.Add(new SqlParameter("@CollegeID", college_id));
+                cmd.Parameters.Add(new SqlParameter("@UpdatedBy", updatedBy));
+                cmd.Parameters.Add(new SqlParameter("@Notes", notes));
+                cmd.ExecuteNonQuery();
             }
         }
     }
 
-    protected void CancelButton_Click(object sender, EventArgs e)
+    private void UpdateGoalsCPLTypeLearningModeAndProgramStudy(Dictionary<string, object> student, int studentID)
     {
-        Debug.WriteLine("cancel");
+        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            connection.Open();
+
+            // Program Goals
+            if (student.ContainsKey("DDLGoals"))
+            {
+                using (SqlCommand cmd = new SqlCommand("UpdateveteranProgramGoal", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    var collection = (IList<RadComboBoxItem>)student["DDLGoals"];
+                    cmd.Parameters.AddWithValue("@VeteranID", studentID);
+                    cmd.Parameters.AddWithValue("@LocalAAAS", collection.Any(x => x.Value == "0"));
+                    cmd.Parameters.AddWithValue("@ADT", collection.Any(x => x.Value == "1"));
+                    cmd.Parameters.AddWithValue("@CSU", collection.Any(x => x.Value == "2"));
+                    cmd.Parameters.AddWithValue("@UC", collection.Any(x => x.Value == "3"));
+                    cmd.Parameters.AddWithValue("@Certificate", collection.Any(x => x.Value == "4"));
+                    cmd.Parameters.AddWithValue("@Private", collection.Any(x => x.Value == "5"));
+                    cmd.Parameters.AddWithValue("@CareerAdvancement", collection.Any(x => x.Value == "6"));
+                    cmd.Parameters.AddWithValue("@Other", collection.Any(x => x.Value == "7"));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            // CPL Types
+            if (student.ContainsKey("DDLCPLType"))
+            {
+                var ids = string.Empty;
+                foreach (RadComboBoxItem item in (IList<RadComboBoxItem>)student["DDLCPLType"])
+                {
+                    ids = ids + item.Value + ",";
+                }
+                if (ids.Length > 0)
+                {
+                    ids = ids.Substring(0, ids.Length - 1);
+                }
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@VeteranID", studentID);
+                    cmd.Parameters.AddWithValue("@CPLType", ids);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            // Learning Mode
+            if (student.ContainsKey("RCBModelLearning"))
+            {
+                var ids = string.Empty;
+                foreach (RadComboBoxItem item in (IList<RadComboBoxItem>)student["RCBModelLearning"])
+                {
+                    ids = ids + item.Value + ",";
+                }
+                if (ids.Length > 0)
+                {
+                    ids = ids.Substring(0, ids.Length - 1);
+                }
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@VeteranID", studentID);
+                    cmd.Parameters.AddWithValue("@LearningMode", ids);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            //Program study
+            if (student.ContainsKey("DDLProgram"))
+            {
+                var ids = string.Empty;
+                foreach (RadComboBoxItem item in (IList<RadComboBoxItem>)student["DDLProgram"])
+                {
+                    ids = ids + item.Value + ",";
+                }
+                if (ids.Length > 0)
+                {
+                    ids = ids.Substring(0, ids.Length - 1);
+                }
+
+                using (SqlCommand cmd = new SqlCommand("UpdateVeteranProgramStudy", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@VeteranID", studentID);
+                    cmd.Parameters.AddWithValue("@ProgramStudy", ids);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
     }
-}
 
-public class DuplicateStudentPair
-{
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public string ExistingDateCreated { get; set; }
-    public string ExistingEmail { get; set; }
-    public string ExistingCPLType { get; set; }
-    public string ExistingStudentID { get; set; }
-    public string ExistingBranch { get; set; }
-    public string ExistingACEIds { get; set; }
-
-    public string NewEmail { get; set; }
-    public string NewCPLType { get; set; }
-    public string NewStudentID { get; set; }
-    public string NewBranch { get; set; }
-    public string NewACEIds { get; set; }
+    private static string EncryptVetID_SI(string veteranID)
+    {
+        string cipherVetID = "";
+        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            SqlCommand cmd = connection.CreateCommand();
+            connection.Open();
+            try
+            {
+                SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("inputText", veteranID);
+                SqlDataReader reader = command.ExecuteReader();
+                reader.Read();
+                cipherVetID = (string)reader["Encrypted"];
+            }
+            finally
+            {
+                connection.Close();
+            }
+        }
+        return cipherVetID;
+    }
 }

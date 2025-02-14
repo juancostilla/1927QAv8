@@ -755,16 +755,29 @@ namespace ems_app.modules.military
             {
                 cplIds = cplIds.Substring(0, cplIds.Length - 2);
             }
-            var newStudentInfo = new List<string> {
-                txtFirstName.Text,
-                txtLastName.Text,
-                txtEmail.Text,
-                cplIds,
-                txtID.Text,
-                ddlBranch.SelectedText,
-                hfCollegeID.Value
+            var newStudents = new List<Dictionary<string, object>>();
+            var newStudentInfo = new Dictionary<string, object> {
+                { "FirstName", txtFirstName.Text } ,
+                { "LastName", txtLastName.Text },
+                { "Email", txtEmail.Text },
+                { "CPLIds", cplIds },
+                { "StudentID", txtID.Text },
+                { "Branch", ddlBranch.SelectedText },
+                { "BranchID", ddlBranch.SelectedValue },
+                { "CollegeID", hfCollegeID.Value },
+                { "ACEIDs", "" },
+                { "MobilePhone", txtPhone.Text},
+                { "CatalogYear", ddlCatalogYear.SelectedValue },
+                { "TransferDestination", rtbTransferDestination.Text},
+                { "CreatedBy", hfUserID.Value },
+                { "Notes", txtNotes.Text },
+                { "DDLGoals", ddlGoals.CheckedItems },
+                { "DDLCPLType", ddlCPLType.CheckedItems},
+                { "RCBModelLearning", rcbModelLearning.CheckedItems },
+                { "DDLProgram", ddlProgram.CheckedItems }
             };
-            Session["NewStudent"] = newStudentInfo;
+            newStudents.Add(newStudentInfo);
+            Session["NewStudents"] = newStudents;
             var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
