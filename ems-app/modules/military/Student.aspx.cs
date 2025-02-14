@@ -1498,7 +1498,7 @@ namespace ems_app.modules.military
                                                                          3,
                                                                          _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
-                                                                         null,
+                                                                         "Upload into document section of student profile",
                                                                          null);
                                                     }
                                                     else
@@ -1509,7 +1509,7 @@ namespace ems_app.modules.military
                                                                           3,
                                                                           _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
-                                                                         null,
+                                                                         "Upload into document section of student profile",
                                                                           null);
                                                     }
 
@@ -1623,7 +1623,7 @@ namespace ems_app.modules.military
                                                 3,
                                                 _MenuID,
                                                 Int32.Parse(Session["UserID"].ToString()),
-                                                null,
+                                                "Upload into document section of student profile",
                                                 null);
                         }
                     }
@@ -1632,7 +1632,7 @@ namespace ems_app.modules.military
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogException_Popup(ex, "uploading Student document", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                    Logger.LogException_Popup(ex, "Upload into document section of student profile", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
                     rnStudent.Text = ex.ToString();
                     rnStudent.Show();
