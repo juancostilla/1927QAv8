@@ -275,7 +275,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("Recover your password");
+                sendCredentialsEmail("Map Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: Password Email Sent Successfully";
             }
@@ -324,10 +324,16 @@ namespace ems_app.modules.security
             var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
+            var _body = String.Empty;
             // 01/28/2025 - temporarily disable this code and use same code as "forgot password" until it can be fixed - ls
-            var _body = GetEmailBody_Password(decryptedPwd);
-           // var _body = Controllers.User.GetUser(rtbEmail.Text);
-            var _from = systemNotificationEmail;
+            if (subject == "User Credentials")
+            {
+                _body = GetEmailBody_Password();
+            }
+            else {
+                _body = Controllers.User.GetUser(rtbEmail.Text);
+            }
+            var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = rtbEmail.Text;
             var _cc = systemNotificationEmail;
             var _isBodyHtml = true;
@@ -335,7 +341,7 @@ namespace ems_app.modules.security
         }
 
         // 01/28/2025 - temporarily disable this code until it can be fixed - ls
-        private string GetEmailBody_Password(string decryptPWD)
+        private string GetEmailBody_Password()
         {
             var _body = "";
             var firstName = rtFirstName.Text.Trim();
@@ -353,8 +359,11 @@ namespace ems_app.modules.security
             _body += $"<p>College: {college}</p>";
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
-            _body += $"<p>Temporary password: {decryptPWD}</p>";
-            _body += $"<p>To set up your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+            _body += $"<p>Temporary password: {decryptedPwd}</p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+            //_body += "<p>If you need any assistance, our support team is here to help:</p>";
+            //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
             return _body;
         }
 
