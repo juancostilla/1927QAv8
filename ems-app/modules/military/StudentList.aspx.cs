@@ -705,7 +705,7 @@ namespace ems_app.modules.military
                                                                            3,
                                                                            _MenuID,
                                                                            Int32.Parse(Session["UserID"].ToString()),
-                                                                           null, null);
+                                                                            "Upload CPL Docs Button", null);
                                                     }
                                                     else
                                                     {
@@ -715,7 +715,7 @@ namespace ems_app.modules.military
                                                                             3,
                                                                             _MenuID,
                                                                            Int32.Parse(Session["UserID"].ToString()),
-                                                                            "Completing uploading JST", null);
+                                                                            "Upload CPL Docs Button", null);
                                                     }
                                                 }
                                             }
@@ -730,7 +730,7 @@ namespace ems_app.modules.military
                                                                     3,
                                                                     _MenuID,
                                                                     Int32.Parse(Session["UserID"].ToString()),
-                                                                    "Completing uploading JST", null);
+                                                                    "Upload CPL Docs Button", null);
                                             }
 
                                             vetIndex++;
@@ -748,7 +748,7 @@ namespace ems_app.modules.military
                                                     3,
                                                     _MenuID,
                                                     Int32.Parse(Session["UserID"].ToString()),
-                                                    "Completing uploading JST", null);
+                                                    "Upload CPL Docs Button", null);
 
                                 }
                             }
