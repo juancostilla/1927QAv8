@@ -233,6 +233,7 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         // get college's bypass stage status on faculty and articulation officer
         bool isFacultyBypassActive = GetBypassStageStatus("Faculty") || manuallySkipFaculty;
         bool isArticulationOfficerBypassActive = GetBypassStageStatus("Articulation Officer") || manuallySkipArticulationOfficer;
+        bool isInitiatorBypassActive = GetBypassStageStatus("Initiator");
 
         // Deactivate or activate RadWizard steps based on bypass stages
         RadWizardStep stepFacultyUsers = rwArticulationWizard.FindControl("rwsFacultyUsersWithSubject") as RadWizardStep;
@@ -440,11 +441,15 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
         }
 
         // handles bypass alert in the finalize stage to tell the user that stage(s) have been bypassed
-        if (isFacultyBypassActive || isArticulationOfficerBypassActive)
+        if (isInitiatorBypassActive || isFacultyBypassActive || isArticulationOfficerBypassActive)
         {
             bypassStagesAlert.Visible = true;
             rlBypassStagesAlertHeader.Text = "The following stage(s) in the articulation process will be bypassed due to Ambassador settings:";
-            rlBypassStagesAlertText.Text = (isFacultyBypassActive ? "Faculty" : "") + (isFacultyBypassActive && isArticulationOfficerBypassActive ? " and " : "") + (isArticulationOfficerBypassActive ? "Articulation Officer" : "");
+            List<string> bypassedStages = new List<string>();
+            if (isInitiatorBypassActive) bypassedStages.Add("Initiator");
+            if (isFacultyBypassActive) bypassedStages.Add("Faculty");
+            if (isArticulationOfficerBypassActive) bypassedStages.Add("Articulation Officer");
+            rlBypassStagesAlertText.Text = string.Join(", ", bypassedStages);
         }
         else
         {
@@ -598,11 +603,13 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 bool articulationOfficerNeeded = !CheckCollegeArticulationOfficerExists(sisterCollegeID);
                 // account for any special case bypassing (like sending to specific stage and area subject bypass faculty always)
                 bool isSubjectAnArea = CheckIfSubjectIsAreaSubject(sisterCollegeSubjectID);
-                if (manuallySkipFaculty || isSubjectAnArea)
+                bool sisterCollegeFacultyBypass = GetSisterCollegeBypassStageStatus("Faculty", sisterCollegeID);
+                bool sisterCollegeArticulationOfficerBypass = GetSisterCollegeBypassStageStatus("Articulation Officer", sisterCollegeID);
+                if (manuallySkipFaculty || isSubjectAnArea || sisterCollegeFacultyBypass)
                 {
                     facultyNeeded = false;
                 }
-                if (manuallySkipArticulationOfficer)
+                if (manuallySkipArticulationOfficer || sisterCollegeArticulationOfficerBypass)
                 {
                     articulationOfficerNeeded = false;
                 }
