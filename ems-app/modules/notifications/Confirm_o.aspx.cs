@@ -231,7 +231,7 @@ namespace ems_app.modules.notifications
                             string course0 = subject + " " + course_number;
 
                             lblCourse.InnerText = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
-                            txtATitle.Value = course0 + " - " +  GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
+                            txtATitle.Value = course0 + " - " + GetCourseTitle(Int32.Parse(row["outline_id"].ToString())).Trim();
 
 
                         }
@@ -320,15 +320,15 @@ namespace ems_app.modules.notifications
             populateNotesAndDocuments(subject, course_number, Criteria);
             LoadArticulationByMessageID(Convert.ToInt32(MessageID));
 
-            // Check stage articulation with stage user role
-            //var (idArticulation, outline) = GetArticulationByMessageID(Convert.ToInt32(MessageID));
-            //var (articulationStage, stageOrder) = GetArticulationByID(idArticulation);
-            //var stageOrderByRoleId = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-            //bool showButtonsAction = true;
-            //if(stageOrderByRoleId != 0 && stageOrder != 0)
-            //{
-            //    showButtonsAction = (stageOrderByRoleId == stageOrder);
-            //}
+            // for ADOPT use only - Check stage articulation with stage user role
+            var (idArticulation, outline) = GetArticulationByMessageID(Convert.ToInt32(MessageID));
+            var (articulationStage, stageOrder) = GetArticulationByID(idArticulation);
+            var stageOrderByRoleId = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
+            bool showButtonsAction = true;
+            if (stageOrderByRoleId != 0 && stageOrder != 0)
+            {
+                showButtonsAction = (stageOrderByRoleId == stageOrder);
+            }
 
             //2/1/1974 12:00:00
             //string formattedDate = DateTime.Parse(hvTrd).ToString("yyyy-dd-MM HH:mm:ss");
@@ -345,46 +345,52 @@ namespace ems_app.modules.notifications
                 pnlOtherCollegesNotes.Visible = true;
             }
 
-                if (IsSisterDistrictCollege())
+            if (IsSisterDistrictCollege())
+            {
+                HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value));
+            }
+            else
+            {
+                if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
                 {
-                    HandleSisterDistrictCollegeActions(Action, ActionTaken, Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value));
+                    switch (Action)
+                    {
+                        case "View":
+                            ShowApproveAndDenyButtons(true);
+                            break;
+                        case "Approve":
+                            rbDeny.Visible = false;
+                            SimulateButtonClick("MoveForward");
+                            break;
+                        case "Deny":
+                            rbAction.Visible = false;
+                            SimulateButtonClick("Denied");
+                            break;
+                        default:
+                            break;
+                    }
                 }
                 else
                 {
-                    if (!IsApproveAnotherUserSameCollege(Convert.ToInt32(MessageID)))
-                    {
-                        switch (Action)
+                    lblResult.InnerText = " is in progress.";
+                    ShowApproveAndDenyButtons(false);
+
+                        if (Session["RoleName"].ToString() == "Initiator" && ActionTaken == "Adopt") // for ADOPT use only
                         {
-                            case "View":
-                                ShowApproveAndDenyButtons(true);
-                                break;
-                            case "Approve":
-                                rbDeny.Visible = false;
-                                SimulateButtonClick("MoveForward");
-                                break;
-                            case "Deny":
-                                rbAction.Visible = false;
-                                SimulateButtonClick("Denied");
-                                break;
-                            default:
-                                break;
+                            ShowApproveAndDenyButtons(showButtonsAction);
                         }
                     }
-                    else
+                if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
+                {
+                    rbAction.Visible = false;
+                    if (Session["status"] != "Denied" && Session["actionTaken"] == "taken")
                     {
-                        lblResult.InnerText = " is in progress.";
-                        ShowApproveAndDenyButtons(false);
+                        SimulateButtonClick("Denied");
                     }
-                    if (IsADeniedByAnotherUserSameCollege(Convert.ToInt32(MessageID), Convert.ToInt32(hvCollegeID.Value)))
-                    {
-                        rbAction.Visible = false;
-                        if (Session["status"] != "Denied" && Session["actionTaken"]=="taken") {
-                            SimulateButtonClick("Denied");    
-                        }
                     ViewState["status"] = "Denied";
                     ShowApproveAndDenyButtons(false);
-                    }
                 }
+            }
 
 
             if (Session["actionTaken"] != null)
@@ -393,11 +399,11 @@ namespace ems_app.modules.notifications
                 {
                     var url = "/modules/popups/ArticulationConfirmation.aspx";
                     //SET RESULT TEXT FOR PRINT PREVIEW
-                    if (Action=="Approve")
+                    if (Action == "Approve")
                     {
                         lblResult.InnerText = "was Approved.";
                     }
-                    if (Action=="Deny")
+                    if (Action == "Deny")
                     {
                         lblResult.InnerText = "was Denied.";
                     }
@@ -406,7 +412,8 @@ namespace ems_app.modules.notifications
                 }
             }
         }
-        private bool ItHasAlreadyBeenDenied(int messageID) {
+        private bool ItHasAlreadyBeenDenied(int messageID)
+        {
 
             return true;
         }
@@ -632,7 +639,8 @@ namespace ems_app.modules.notifications
 
                 if (e.CommandName == "MoveForward" || e.CommandName == "Return" || e.CommandName == "Denied" || e.CommandName == "Archive" || e.CommandName == "Adopt")
                 {
-                    foreach (GridDataItem item in grid.Items) {
+                    foreach (GridDataItem item in grid.Items)
+                    {
                         articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                     }
 
@@ -965,10 +973,11 @@ namespace ems_app.modules.notifications
                 setPopupValues("Approved");
 
 
-                if (!IsRadWindowOpen(RadWindowManager1)) {
+                if (!IsRadWindowOpen(RadWindowManager1))
+                {
                     NotifyPopup("MoveForward", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
-                }    
-                
+                }
+
 
             }
         }
@@ -1006,7 +1015,7 @@ namespace ems_app.modules.notifications
                 {
                     NotifyPopup("Denied", hvUserStage.Value, hvUserName.Value, hfUserID.Value, hvCollegeID.Value, 1150, 700);
                 }
-                    
+
 
             }
         }
@@ -1064,7 +1073,8 @@ namespace ems_app.modules.notifications
                     default:
                         break;
                 }
-            } else
+            }
+            else
             {
                 lblResult.InnerText = " is in progress.";
                 ShowApproveAndDenyButtons(false);
@@ -1076,7 +1086,7 @@ namespace ems_app.modules.notifications
             if (IsADeniedByAnotherUserSameCollege(MessageID, CollegeID))
             {
                 rbAction.Visible = false;
-                if (Session["status"] != "Denied" && Session["actionTaken"]=="taken")
+                if (Session["status"] != "Denied" && Session["actionTaken"] == "taken")
                 {
                     SimulateButtonClick("Denied");
                 }
