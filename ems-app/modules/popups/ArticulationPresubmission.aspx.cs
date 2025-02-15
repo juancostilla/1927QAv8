@@ -560,6 +560,6 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
                 {
                     articulationOfficerNeeded = false;
                 }
-
+            }
 }
 
