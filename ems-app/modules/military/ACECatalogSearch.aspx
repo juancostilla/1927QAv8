@@ -74,7 +74,7 @@
         <ClientSettings AllowRowsDragDrop="false" AllowDragToGroup="true" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false">
             <Selecting AllowRowSelect="True" EnableDragToSelectRows="False" />
             <ClientEvents OnFilterMenuShowing="FilterMenuShowing" />
-            <Scrolling AllowScroll="true" ScrollHeight="450px" UseStaticHeaders="true" />
+            <Scrolling AllowScroll="true" ScrollHeight="880px" UseStaticHeaders="true" />
         </ClientSettings>
         <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" Pdf-PageWidth="1700" Pdf-PageTitle="Articulation Search">
         </ExportSettings>

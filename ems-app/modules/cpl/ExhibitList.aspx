@@ -156,13 +156,14 @@
         <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitStatus] ORDER BY RowOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+        <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
         <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" Height="750px" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
             </ExportSettings>
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
-                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
             </ClientSettings>
             <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerBind">
                 <CommandItemTemplate>
@@ -600,6 +601,7 @@
                 </NestedViewTemplate>
             </MasterTableView>
         </telerik:RadGrid>
+        </div>
     </telerik:RadAjaxPanel>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
