@@ -440,8 +440,12 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
-                    item.Selected = true;
-                    tbSelectedItems.Text = "1";
+                    // 1683 Bug Fix - Only selects all if it is the first load
+                    if (!IsPostBack)
+                    {
+                        item.Selected = true;
+                        tbSelectedItems.Text = "1";
+                    }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
