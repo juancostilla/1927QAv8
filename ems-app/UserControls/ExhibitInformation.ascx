@@ -2,14 +2,14 @@
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
     </telerik:RadWindowManager>
 <div style="display: flex; justify-content: center; align-items: center;">
-    <h2 style="text-align: center; width: 100%; font-weight: bold;">Exhibit Information</h2>
+    <h2 style="text-align: center; width: 100%; font-weight: bold;" id="exhibitInfh2">Exhibit Information</h2>
     &nbsp;<i id="tooltipExhibitInfo" class="fa-regular fa-circle-info"></i>
     <telerik:RadToolTip RenderMode="Lightweight" runat="server" ID="RadToolTip1" Width="300px" ShowEvent="onmouseover"
         RelativeTo="Element" Animation="Resize" TargetControlID="tooltipExhibitInfo" IsClientID="true" Skin="Material"
         HideEvent="LeaveTargetAndToolTip" Position="TopRight" Text="The Exhibit Information Column identifies the exhibit details outlined in the ACE Military Guide.">
     </telerik:RadToolTip>
 </div>
-<hr />
+<hr id="exhibitInfhr" />
 <div class="courseDetails">
     <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="210" Title="Notification" EnableRoundedCorners="false">
         <ContentTemplate>

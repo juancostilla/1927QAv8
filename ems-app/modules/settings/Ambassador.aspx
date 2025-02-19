@@ -358,7 +358,7 @@
             <telerik:RadWizardStep Title="Set Up Workflow/Users" CssClass="workflow-configuration">
                 <div class="row">
                     <div class="col-12">
-                        <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
+                        <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID and s.[Order] < 4 order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
@@ -419,10 +419,11 @@
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p style="display: block; display:flex; gap:5px; justify-content:start; align-items:center;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <div style="display:none;">
                                 <telerik:RadButton ID="rbProcessMajorityRulesAndNotify" runat="server" Text="Process Majority Rules And Notify" Width="180px" Primary="true" OnClick="rbProcessMajorityRulesAndNotify_Click" Visible="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                </div>
                             </p>
                         </asp:Panel>
-
 
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
@@ -566,10 +567,10 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                     </div>
-                    <div class="col-12 text-right">
+<%--                    <div class="col-12 text-right">
                         <telerik:RadLinkButton ID="RadLinkButton1" runat="server" Text="Add Users" Font-Bold="true" NavigateUrl="~/modules/security/Users.aspx" Target="_blank" CssClass="add-users"></telerik:RadLinkButton>
                         <telerik:RadLinkButton ID="RadLinkButton2" runat="server" Text="Configure Veteran Letter Template" Font-Bold="true" NavigateUrl="~/modules/settings/Templates.aspx" Target="_blank" CssClass="VeteranLetter" Visible="false"></telerik:RadLinkButton>
-                    </div>
+                    </div>--%>
                 </div>
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="College Data" ValidationGroup="CollegeSetup" CausesValidation="true" CssClass="college-setup">
@@ -1228,7 +1229,7 @@
             console.log(initialValue);
 
             if (initialValue) {
-                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove " + sender.nextSibling.innerHTML + " from your workflow?")) {
+                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove " + sender.nextSibling.innerHTML + " from your workflow and other district colleges with shared workflow?")) {
 
                     var grid = $find("<%= rgWorkflow.ClientID %>");
                     var masterTableView = grid.get_masterTableView();
@@ -1244,7 +1245,21 @@
 
                     sender.checked = false;
                 }
-            }
+            } else
+                if (confirm("You are attempting to turn off bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to add " + sender.nextSibling.innerHTML + " to your workflow and other district colleges with shared workflow?")) {
+
+                    var grid = $find("<%= rgWorkflow.ClientID %>");
+                    var masterTableView = grid.get_masterTableView();
+                    var batchEditingManager = grid.get_batchEditingManager();
+                    var parentCell = $telerik.$(sender).closest("td")[0];
+                    var initialValue = sender.checked;
+                    sender.checked = !sender.checked;
+
+                    batchEditingManager.changeCellValue(parentCell, initialValue);
+                } else {
+
+                    sender.checked = false;
+                }
         }
 
         function validateEmail() {
