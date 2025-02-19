@@ -465,21 +465,6 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseCombineCRNotApplicable" runat="server" Title="Undo NA - Combine CR" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
-                <ContentTemplate>
-                    <div class="row" style="padding: 40px !important">
-                        <div class="col" style="text-align:right">
-                            <telerik:RadButton ID="BTNReverseCombineCRNotApplicable" runat="server" OnClick="btnReverseCombineCRNotApplicable" Text="Yes" style="color: white; background-color: #203864">
-                            </telerik:RadButton>
-                        </div>
-                        <div class="col" style="text-align:left">
-                            <telerik:RadButton ID="btnCancelReverseCombineCRNotApplicable" runat="server" OnClientClicked="CancelModalReverseCombineCRNotApplicable" Text="Cancel" AutoPostBack="false">
-                            </telerik:RadButton>
-                        </div>
-                    </div>
-                </ContentTemplate>
-            </telerik:RadWindow>
            
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>

@@ -80,13 +80,14 @@ namespace ems_app.modules.popups
 
                 if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim() )
+                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim())
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
-                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
+                    }
+                    else if (dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper())
                     {
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
@@ -139,15 +140,15 @@ namespace ems_app.modules.popups
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
-                        {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                    {
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
@@ -219,13 +220,13 @@ namespace ems_app.modules.popups
 
                     if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text.Contains("Elective") || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)

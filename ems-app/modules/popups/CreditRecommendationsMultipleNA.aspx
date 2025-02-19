@@ -42,22 +42,14 @@
                 SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
                 <SelectParameters>
                     <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                    <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
+                    <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="VeteranCreditRecommendationID" Type="Int32" />
                     <asp:ControlParameter ControlID="hfAceID" PropertyName="Value" Name="AceID" Type="String" />
                     <asp:ControlParameter ControlID="hfCreditRecommendation" PropertyName="Value" Name="CreditRecommendation" Type="String" />
                 </SelectParameters>
             </asp:SqlDataSource>
             <div class="row">
                 <div class="col-md-12">
-                    <asp:SqlDataSource ID="SqlDataSource1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                        SelectCommand="GetSearchNA" SelectCommandType="StoredProcedure">
-                        <SelectParameters>
-                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfVeteranCreditRecommendationID" PropertyName="Value" Name="CriteriaID" Type="Int32" />
-
-
-                        </SelectParameters>
-                    </asp:SqlDataSource>
+              
                     <telerik:RadGrid ID="radGroupNA" runat="server" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlSearchNA" OnItemDataBound="radGroupNA_ItemDataBound" Height="450px">
                         <ClientSettings AllowKeyboardNavigation="true">
                             <Selecting AllowRowSelect="true"></Selecting>
