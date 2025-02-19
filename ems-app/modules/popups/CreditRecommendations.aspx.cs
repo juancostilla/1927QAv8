@@ -392,7 +392,7 @@ namespace ems_app.modules.popups
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-
+                    
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
