@@ -187,7 +187,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <!-- Unit List Using College ID = 1 Norco by default -->
-                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units and unit_id <> 33 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND TRY_CONVERT(FLOAT, unit) <= @Units AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <%--<asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />--%>
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -243,15 +243,14 @@
                     <div class="col-sm-5" style="margin-top: 100px">
                         <div class="d-none" style="display: none;">
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
-                        </div>
-                        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
+                        </div>                        
 
+                        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
-
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
@@ -344,7 +343,7 @@
                                 <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
                                 <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
                                 <asp:SessionParameter Name="SelectedCriteriaID" SessionField="SelectedCriteriaID" Type="Int32" ConvertEmptyStringToNull="true"  />
-                                <asp:QueryStringParameter Name="Source" QueryStringField="ExhibitSourceID" Type="Int32" ConvertEmptyStringToNull="true" />
+                                <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
@@ -375,9 +374,7 @@
                             </div>
                             <div class="col-12 d-flex justify-content-end">
                                 <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
-
                                 <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
-
                                     <ToggleStates>
                                         <ToggleStateOn Text="Yes" />
                                         <ToggleStateOff Text="No" />
@@ -404,9 +401,7 @@
                          <telerik:RadButton ID="rbClose" runat="server" Text="Cancel" Width="80px" OnClick="rbClose_Click" CausesValidation="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
                      </div>
                 </div>
-
             </div>
-
             <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="TopCenter" AutoCloseDelay="2000" Width="350" Height="110" Title="Notification" EnableRoundedCorners="false">
             </telerik:RadNotification>
 
@@ -531,6 +526,7 @@
                 return;
             }
             $find('<%=rwConfirmCreateArticulation.ClientID%>').show();
+            $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
 
@@ -542,15 +538,15 @@
     var idcr = null;
     // Function to update tooltips for the expand/collapse icons
     function updateExpandCollapseTooltips() {
-        
+
         var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
 
-        
+
         expandCollapseButtons.forEach(function (button) {
             if (button.classList.contains('rgExpand')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             } else if (button.classList.contains('rgCollapse')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             }
         });
     }
@@ -609,62 +605,6 @@
         });
     }
 
-
-    function setHighlightCR(element) {
-        const clickedText = element.textContent.trim().toLowerCase();
-        const creditReco = document.querySelectorAll("div.credit-rec");
-
-        setTimeout(() => {       
-            var change = false;
-            creditReco.forEach((td, index) => {
-                if (!change) {
-                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
-                    if (value === clickedText) {
-                        if (td.style.backgroundColor === "yellow") {
-                            td.style.backgroundColor = "";
-                            td.style.fontWeight = "";
-                            change = false;
-                        } else {
-                            td.style.backgroundColor = "yellow";
-                            td.style.fontWeight = "bold";
-                            change = true;
-                        }
-                    }
-                }
-            });   
-        }, 50);
-    }
-
-    function setValues(event) {
-        const tdElements = document.querySelectorAll("td.myClass");
-
-        tdElements.forEach((td, index) => {
-            setHighlightCR(td);
-        });
-    }
-
-    document.body.addEventListener("click", function (event) {
-
-        const enlace = event.target;
-
-        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            const hrefValue = enlace.getAttribute('href');            
-            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
-
-            const match = hrefValue.match(regex);
-
-            if (match) {
-                const [_, id, description, flag] = match;
-                
-                if (id === idcr) {
-                    event.preventDefault();
-                }
-
-                idcr = id;
-                setValues(event);
-            }
-        }
-    });
 </script>
 
 </body>
