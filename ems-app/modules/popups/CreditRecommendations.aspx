@@ -244,22 +244,6 @@
                         <div class="d-none" style="display: none;">
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                         </div>
-                        <div class="row">
-                            <div class="col-7">
-                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
-                            </div>
-                            <div class="col-5 d-flex justify-content-end">
-                                <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over "></telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsExclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsExclude_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" />
-                                        <ToggleStateOff Text="No" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
-                            </div>
-                        </div>
-                        <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server"></telerik:RadLabel>
-
                         <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
 
                             <GroupingSettings CollapseAllTooltip="Collapse all groups" />
