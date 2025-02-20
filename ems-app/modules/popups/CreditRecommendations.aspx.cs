@@ -1,7 +1,4 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Math;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using ems_app.Controllers;
+﻿using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -121,15 +118,15 @@ namespace ems_app.modules.popups
                 pnlCriteriaPackage.Visible = true;
                 foreach (var value in values)
                 {
-                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value,value, Convert.ToInt32(Session["CollegeID"]) );
+                    var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(hfSelectedCourse.Value, value, Convert.ToInt32(Session["CollegeID"]));
                     if (criteriaHasArticulations > 0)
                     {
                         HtmlGenericControl divAlert = new HtmlGenericControl("div");
                         divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
                         divAlert.Attributes["role"] = "alert";
-                        
+
                         HtmlGenericControl p = new HtmlGenericControl("p");
-                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()),value);
+                        p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"].ToString()), value);
                         p.Attributes["class"] = "m-0";
                         divAlert.Controls.Add(p);
 
@@ -482,6 +479,21 @@ namespace ems_app.modules.popups
             {
                 hfExcludeArticulationOverYears.Value = "200";
             }
+        }
+
+        protected void rsInclude_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rsInclude.Checked == true)
+            {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
+            }
+            else
+            {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
+            }
+
+            // Rebind the RadGrid to update the displayed exhibits
+            rgCreditRecommendations.Rebind();
         }
 
         protected void rcbCourses_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
