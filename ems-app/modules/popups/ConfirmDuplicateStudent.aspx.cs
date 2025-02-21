@@ -129,7 +129,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                 connection.Open();
 
                 // CreatedOn, First Name, Last Name, Email, StudentID, Branch
-                using (SqlCommand command = new SqlCommand("SELECT CreatedOn, FirstName, LastName, Email, StudentID, ls.Description as Branch, ls.id as BranchID, CollegeID, MobilePhone, CatalogYear, TransferDestination FROM veteran v LEFT JOIN LookupService ls on v.ServiceID = ls.id WHERE v.id = " + id + " and v.CollegeID = " + collegeID, connection))
+                using (SqlCommand command = new SqlCommand("SELECT v.CreatedOn, v.FirstName, v.LastName, v.Email, v.StudentID, ls.Description as Branch, ls.id as BranchID, v.CollegeID, v.MobilePhone, v.CatalogYear, v.TransferDestination FROM veteran v LEFT JOIN LookupService ls on v.ServiceID = ls.id WHERE v.id = " + id + " and v.CollegeID = " + collegeID, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -151,7 +151,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     }
                 }
                 // CPL Type(s)
-                using (SqlCommand command = new SqlCommand("SELECT CPLTypeCode FROM VeteranCPLType LEFT JOIN CPLType cpl on CPLType = cpl.id WHERE VeteranID = " + id, connection))
+                using (SqlCommand command = new SqlCommand("SELECT cpl.CPLTypeCode FROM VeteranCPLType vcpl LEFT JOIN CPLType cpl on vcpl.CPLType = cpl.id WHERE VeteranID = " + id, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
