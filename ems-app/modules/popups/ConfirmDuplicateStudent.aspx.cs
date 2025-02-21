@@ -137,7 +137,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.Fill(dt);
                     if (dt.Rows.Count > 0)
                     {
-                        studentInformation.Add("CreatedOn", dt.Rows[0].ItemArray[0].ToString());
+                        studentInformation.Add("CreatedOn", dt.Rows[0]["CreatedOn"].ToString());
                         studentInformation.Add("FirstName", dt.Rows[0].ItemArray[1].ToString());
                         studentInformation.Add("LastName", dt.Rows[0].ItemArray[2].ToString());
                         studentInformation.Add("Email", dt.Rows[0].ItemArray[3].ToString());
@@ -158,16 +158,13 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
                     string cplTypes = "";
-                    if (dt.Rows.Count > 0)
+                    foreach (DataRow row in dt.Rows)
                     {
-                        for (int i = 0; i < dt.Rows[0].ItemArray.Count(); i++)
-                        {
-                            cplTypes += dt.Rows[0].ItemArray[i].ToString() + ", ";
-                        }
-                        if (cplTypes.Length > 0)
-                        {
-                            cplTypes = cplTypes.Substring(0, cplTypes.Length - 2);
-                        }
+                        cplTypes += row["CPLTypeCode"].ToString() + ", ";
+                    }
+                    if (cplTypes.Length > 0)
+                    {
+                        cplTypes = cplTypes.Substring(0, cplTypes.Length - 2);
                     }
                     studentInformation.Add("CPLIds", cplTypes);
                 }
