@@ -157,16 +157,13 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
                     string cplTypes = "";
-                    if (dt.Rows.Count > 0)
+                    foreach (DataRow row in dt.Rows)
                     {
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            cplTypes += row["CPLTypeCode"] + ", ";
-                        }
-                        if (cplTypes.Length > 0)
-                        {
-                            cplTypes = cplTypes.Substring(0, cplTypes.Length - 2);
-                        }
+                        cplTypes += row["CPLTypeCode"] + ", ";
+                    }
+                    if (cplTypes.Length > 0)
+                    {
+                        cplTypes = cplTypes.Substring(0, cplTypes.Length - 2);
                     }
                     studentInformation.Add("CPLIds", cplTypes);
                 }
@@ -178,16 +175,13 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
                     string aceIDs = "";
-                    if (dt.Rows.Count > 0)
+                    foreach (DataRow row in dt.Rows)
                     {
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            aceIDs += row["AceID"].ToString() + "<br>";
-                        }
-                        if (aceIDs.Length > 0)
-                        {
-                            aceIDs = aceIDs.Substring(0, aceIDs.Length - 4);
-                        }
+                        aceIDs += row["AceID"].ToString() + "<br>";
+                    }
+                    if (aceIDs.Length > 0)
+                    {
+                        aceIDs = aceIDs.Substring(0, aceIDs.Length - 4);
                     }
                     studentInformation.Add("ACEIDs", aceIDs);
                 }
