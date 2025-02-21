@@ -481,7 +481,7 @@
                                                             <div class="col-md-2 d-flex justify-content-end">Stage : </div>
                                                             <div class="col-md-10 d-flex align-items-center">
                                                                 <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbRoles" ErrorMessage="*" Display="Dynamic" ValidationGroup="RequestArticulateValidation" EnableClientScript="true" />
-                                                                <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="ID" Width="100%" RenderMode="Lightweight" ToolTip="Please select the role you would like to use as default" DropDownAutoWidth="Enabled" BorderStyle="None" EmptyMessage="Select a stage" OnSelectedIndexChanged="rcbRoles_OnSelectedIndexChanged" AutoPostBack="true">
+                                                                <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="ID" Width="100%" RenderMode="Lightweight" ToolTip="Please select the role you would like to use as default" DropDownAutoWidth="Enabled" BorderStyle="None" EmptyMessage="Select a stage" OnSelectedIndexChanged="rcbRoles_OnSelectedIndexChanged" AutoPostBack="true" BackColor="LightYellow">
                                                                 </telerik:RadComboBox>
                                                             </div>
                                                         </div>
