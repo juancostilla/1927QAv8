@@ -101,10 +101,9 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.Fill(dt);
                     if (dt.Rows.Count > 0)
                     {
-                        for (int i = 0; i < dt.Rows.Count; i++)
+                        foreach (DataRow row in dt.Rows)
                         {
-                            var temp = dt.Rows[i].ItemArray[0].ToString();
-                            duplicateStudentIDs.Add(dt.Rows[i].ItemArray[0].ToString());
+                            duplicateStudentIDs.Add(row["id"].ToString());
                         }
                     }
                 }
@@ -137,17 +136,17 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.Fill(dt);
                     if (dt.Rows.Count > 0)
                     {
-                        studentInformation.Add("CreatedOn", dt.Rows[0].ItemArray[0].ToString());
-                        studentInformation.Add("FirstName", dt.Rows[0].ItemArray[1].ToString());
-                        studentInformation.Add("LastName", dt.Rows[0].ItemArray[2].ToString());
-                        studentInformation.Add("Email", dt.Rows[0].ItemArray[3].ToString());
-                        studentInformation.Add("StudentID", dt.Rows[0].ItemArray[4].ToString());
-                        studentInformation.Add("Branch", dt.Rows[0].ItemArray[5].ToString());
-                        studentInformation.Add("BranchID", dt.Rows[0].ItemArray[6].ToString());
-                        studentInformation.Add("CollegeID", dt.Rows[0].ItemArray[7].ToString());
-                        studentInformation.Add("MobilePhone", dt.Rows[0].ItemArray[8].ToString());
-                        studentInformation.Add("CatalogYear", dt.Rows[0].ItemArray[9].ToString());
-                        studentInformation.Add("TransferDestination", dt.Rows[0].ItemArray[10].ToString());
+                        studentInformation.Add("CreatedOn", dt.Rows[0]["CreatedOn"].ToString());
+                        studentInformation.Add("FirstName", dt.Rows[0]["FirstName"].ToString());
+                        studentInformation.Add("LastName", dt.Rows[0]["LastName"].ToString());
+                        studentInformation.Add("Email", dt.Rows[0]["Email"].ToString());
+                        studentInformation.Add("StudentID", dt.Rows[0]["StudentID"].ToString());
+                        studentInformation.Add("Branch", dt.Rows[0]["Branch"].ToString());
+                        studentInformation.Add("BranchID", dt.Rows[0]["BranchID"].ToString());
+                        studentInformation.Add("CollegeID", dt.Rows[0]["CollegeID"].ToString());
+                        studentInformation.Add("MobilePhone", dt.Rows[0]["MobilePhone"].ToString());
+                        studentInformation.Add("CatalogYear", dt.Rows[0]["CatalogYear"].ToString());
+                        studentInformation.Add("TransferDestination", dt.Rows[0]["TransferDestination"].ToString());
                     }
                 }
                 // CPL Type(s)
@@ -160,9 +159,9 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     string cplTypes = "";
                     if (dt.Rows.Count > 0)
                     {
-                        for (int i = 0; i < dt.Rows[0].ItemArray.Count(); i++)
+                        foreach (DataRow row in dt.Rows)
                         {
-                            cplTypes += dt.Rows[0].ItemArray[i].ToString() + ", ";
+                            cplTypes += row["CPLTypeCode"] + ", ";
                         }
                         if (cplTypes.Length > 0)
                         {
@@ -181,9 +180,9 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     string aceIDs = "";
                     if (dt.Rows.Count > 0)
                     {
-                        for (int i = 0; i < dt.Rows.Count; i++)
+                        foreach (DataRow row in dt.Rows)
                         {
-                            aceIDs += dt.Rows[i].ItemArray[0].ToString() + "<br>";
+                            aceIDs += row["AceID"].ToString() + "<br>";
                         }
                         if (aceIDs.Length > 0)
                         {
@@ -218,7 +217,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     adapter.Fill(dt);
                     if (dt.Rows.Count > 0)
                     {
-                        catalogYearID = System.Convert.ToInt32(dt.Rows[0].ItemArray[0]);
+                        catalogYearID = System.Convert.ToInt32(dt.Rows[0]["ID"]);
                     }
                 }
             }
