@@ -1505,6 +1505,7 @@ namespace ems_app.modules.cpl
                 var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
+            rbConfirmArticulate.Enabled = true;
         }
 
         private int GetSubjectIdFromOutlineId(int outlineId)
