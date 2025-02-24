@@ -34,6 +34,8 @@ namespace ems_app.modules.settings
 
             if (!IsPostBack)
             {
+                hfDomain.Value = GlobalUtil.GetDatabaseSetting("SiteName");
+                //hfDomain.Value = "http://localhost:49573";
                 rpbPrograms.CollapseAllItems();
                 rpbSLOs.CollapseAllItems();
                 rpbCrossListed.CollapseAllItems();
@@ -270,22 +272,17 @@ namespace ems_app.modules.settings
                     }
                     string v_MeesageID = ((DataRowView)item.DataItem)["MessageID"].ToString();
                     string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
-                    Label lblViewDetail = (Label)item.FindControl("lblArtDetail");
-                    
-                    if (lblViewDetail != null)
-                    {
-                        string urlGetViewDetail = getViewDetailURL(Convert.ToInt32(v_MeesageID), Convert.ToInt32(v_FromUserCollegeID));
-                        lblViewDetail.Text = String.IsNullOrWhiteSpace(urlGetViewDetail) ? "-" : "<a href='" + urlGetViewDetail + "&ReadOnly=true' style='text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;' target='_blank'>View Details</a>";
-                    }
+                    HyperLink linkViewDetails = (HyperLink)item.FindControl("linkViewDetails");
+                    linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";
                 }
             }
-        }
+         }
 
         private string getViewDetailURL(int messageID, int collegeID)
         {
             string viewDetailUrl = string.Empty;
-            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-            //string val_domain = "http://localhost:49573";
+            //string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+            string val_domain = "http://localhost:49573";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 SqlCommand cmd = connection.CreateCommand();
@@ -364,6 +361,31 @@ namespace ems_app.modules.settings
                 }
             }
             rgWorkflow.Rebind();
+
+            string bypassStageName;
+            switch(approvalStage)
+            {
+                case 1:
+                    bypassStageName = "Initiator";
+                    break;
+                case 2:
+                    bypassStageName = "Faculty";
+                    break;
+                case 3:
+                    bypassStageName = "Articulation Officer";
+                    break;
+                default:
+                    bypassStageName = "Unknown";
+                    break;
+            }
+
+            Logger.LogException(null,
+                      "Bypass Modified",
+                      bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
@@ -696,14 +718,13 @@ namespace ems_app.modules.settings
             //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
             //}
         }
-        private void ProcessSelectedMessages(List<int> messageIDs)
+        private async void ProcessSelectedMessages(List<int> messageIDs)
         {
             int emails = 0;
-            int emailsSentCount = 0; 
+            int emailsSentCount = 0;
             foreach (int id in messageIDs)
             {
-                //emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-                emails = EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
+                emails = await EmailProgram.Resend_Email_Notif(true, (int)Session["CollegeId"], id);
                 if (emails > 0)
                 {
                     emailsSentCount++;
@@ -714,7 +735,7 @@ namespace ems_app.modules.settings
                     : emails == 0 ? "Info message!"
                     : "Error message!";
 
-            string notificationMessage = emails > 0 ? "Your email messages was sent successfully."
+            string notificationMessage = emails > 0 ? "Your email messages were sent successfully."
                                     : emails == 0 ? "You don't have any pending messages to send."
                                     : "It was not possible to send the email message. Please contact the system administrator.";
             if (messageIDs.Count == 0)
@@ -1712,10 +1733,10 @@ namespace ems_app.modules.settings
                 string style_button = "text-align:center; display:flex;justify-content:center;color:#000;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px; color:#000;";
-                //string host = "http://localhost:49573";
+                string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
 
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
                 string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
@@ -1802,10 +1823,10 @@ namespace ems_app.modules.settings
                 string style_link = "text-align:center;display:flex;color:#203864;font-size:13px !important;margin:3px;padding:8px;text-decoration:underline;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_button_grey = "text-align:center;display:flex;color:#f8f8f8;font-size:13px !important;margin:3px;padding:8px;text-decoration:none;font-weight:700;border-radius:5px;cursor:pointer;";
                 string style_cell = "padding:5px; color:#000;";
-                //string host = "http://localhost:49573";
+                string host = "http://localhost:49573";
                 //string host = "https://maptrainingplatformv2.azurewebsites.net/";
                 //string host = "https://militaryarticulationplatformweb.azurewebsites.net/";
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
 
                 //string url = $"{host}modules/Notifications/Confirm_o.aspx";
                 string url = $"{host}/modules/Notifications/EmailAccess_o.aspx";
@@ -1978,9 +1999,9 @@ namespace ems_app.modules.settings
 
         }
 
-        protected void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
+        protected async void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
-            int emails = EmailProgram.ProcessMajorityRulesAndNotify();
+            int emails = await EmailProgram.ProcessMajorityRulesAndNotify();
             if (emails != -1)
             {
                 if (emails > 0)

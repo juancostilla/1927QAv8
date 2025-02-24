@@ -7,6 +7,11 @@ using ems_app.Controllers;
 using System.Configuration;
 using static ems_app.Controllers.User;
 using Telerik.Web.UI;
+using System.Web;
+using System.Data.SqlClient;
+using System.Data;
+using System.Text;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace ems_app.modules.users
 {
@@ -92,7 +97,7 @@ namespace ems_app.modules.users
                 {
                     Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
                 }
-                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]),"Login", null);
             }
         }
 
@@ -115,7 +120,10 @@ namespace ems_app.modules.users
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
                     var _subject = "Recover your password";
-                    var _body = Controllers.User.GetUser(rtbUsername.Text);
+                    
+                    //var _body = Controllers.User.GetUser(rtbUsername.Text);
+                    var _body = GetEmailBody_Password(rtbUsername.Text);
+                    
                     var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
                     var _to = rtbUsername.Text;
                     var _cc = GlobalUtil.ReadSetting("SystemNotificationEmail");
@@ -141,6 +149,96 @@ namespace ems_app.modules.users
             }
             lblRememberPassword.Visible = true;
         }
+        //private string GetEmailBody_Password(string txtEmail)
+        //{
+        //    using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        //    {
+        //        SqlCommand command = new SqlCommand(string.Format("SELECT U.[UserName],U.[Password],C.College,R.RoleName FROM [dbo].[TBLUSERS] U LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID WHERE U.[Email] = '{0}'", txtEmail), connection);
+        //        SqlDataAdapter adapter = new SqlDataAdapter();
+        //        adapter.SelectCommand = command;
+        //        connection.Open();
+        //        var _body = "";
+        //        var decryptedPwd = String.Empty;
+        //        var siteName = String.Empty;
+        //        DataTable dt = new DataTable();
+        //        adapter.Fill(dt);
+        //        if (dt.Rows.Count > 0)
+        //        {
+        //            foreach (DataRow row in dt.Rows)
+        //            {
+        //                decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
+        //                siteName = HttpContext.Current.Request.Url.Host;
+        //                _body += $"<p>College : {row["College"].ToString().Trim()}</p><p>Role : {row["RoleName"].ToString().Trim()}</p><p>Username : {row["UserName"].ToString().Trim()}</p><p>Password : {decryptedPwd}</p>";
+        //            }
+        //        }
+        //        _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
+        //        return _body;
+        //    }
+
+
+
+
+
+        //    ////var _body = "";
+        //    //var firstName = rtFirstName.Text.Trim();
+        //    //var lastName = rtLastName.Text.Trim();
+        //    //var userName = rtUserName.Text.Trim();
+        //    //var decryptedPwd = userPasswordValue;
+        //    //var siteName = HttpContext.Current.Request.Url.Host;
+        //    ////var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+        //    //var college = Session["College"].ToString().Trim();
+        //    //var roleName = rcbRoles.Text.Trim();
+
+        //    //// Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+        //    //_body += $"<p>Dear {firstName + " " + lastName},</p>";
+        //    //_body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+        //    //_body += $"<p>College: {college}</p>";
+        //    //_body += $"<p>Role: {roleName}</p>";
+        //    //_body += $"<p>Username: {userName}</p>";
+        //    //_body += $"<p>Temporary password: {decryptPWD}</p>";
+        //    //_body += $"<p>To set up your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+        //    //return _body;
+        //}
+
+        private string GetEmailBody_Password(string txtEmail)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = "SELECT U.[UserName], U.[Password], C.College, R.RoleName, U.FirstName, U.LastName " +
+                               "FROM [dbo].[TBLUSERS] U " +
+                               "LEFT JOIN LookupColleges C ON U.CollegeID = C.CollegeID " +
+                               "LEFT OUTER JOIN ROLES R ON U.RoleID = R.RoleID " +
+                               "WHERE U.[Email] = @Email";
+
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@Email", txtEmail);
+
+                SqlDataAdapter adapter = new SqlDataAdapter(command);
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+
+                var _body = "";
+
+                if (dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows) {
+                        //DataRow row = dt.Rows[0];
+                        string decryptedPwd = GlobalUtil.Decrypt(row["Password"].ToString().Trim());
+                        //string siteName = HttpContext.Current.Request.Url.GetLeftPart(UriPartial.Authority);
+                        string siteName = HttpContext.Current.Request.Url.Host;
+                        _body += $"<p>Dear {row["FirstName"].ToString().Trim() + " " + row["LastName"].ToString().Trim()},</p>";
+                        _body += $"<p>We received your request for account recovery. Here’s the information you’ll need to reset your password:</p>";
+                        _body += $"<p><strong>College:</strong> {row["College"].ToString().Trim()} | <strong>Role(s):</strong> {row["RoleName"].ToString().Trim()} | <strong>Username:</strong> {row["UserName"].ToString().Trim()} | <strong>Password:</strong> {decryptedPwd}</p>";
+                        _body += $"<p>To reset your password, please log in, click on the menu in the top-left corner and go to your Settings, then profile: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+                        _body += $"<p>If you need any assistance, our support team is here to help:<br />Chelsea.marada@theinfotechpartners.com</p>";
+                    }
+                }
+
+                return _body.ToString();
+            }
+        }
+
+
 
         protected void btnCancel_Click(object sender, EventArgs e)
         {

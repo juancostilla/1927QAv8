@@ -9,6 +9,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.Web.UI.HtmlControls;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -22,7 +23,7 @@ namespace ems_app.modules.popups
                 hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();
                 hfAceID.Value = Request["AceID"].ToString().Trim() == "" ? " " : Request["AceID"].ToString().Trim();
                 hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString().Trim() == "" ? " " : Request["CreditRecommendation"].ToString().Trim();
-
+                hfCriteriaID.Value = getCriteriaID(hfVeteranID.Value, hfVeteranCreditRecommendationID.Value);
             }
         }
 
@@ -34,20 +35,42 @@ namespace ems_app.modules.popups
                 foreach (GridDataItem item in radGroupNA.MasterTableView.Items)
                 {
                     System.Web.UI.WebControls.CheckBox chkBoolean = item.FindControl("chkBoolean") as System.Web.UI.WebControls.CheckBox;
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                    // Split the ID values correctly
+                    string[] idValues = item["ID"].Text.Split(',');
+                    List<string> paramNames = new List<string>();
+                    List<SqlParameter> parameters = new List<SqlParameter>();
+
+                    for (int i = 0; i < idValues.Length; i++)
+                    {
+                        string paramName = "@id" + i;
+                        paramNames.Add(paramName);
+                        parameters.Add(new SqlParameter(paramName, SqlDbType.Int) { Value = int.Parse(idValues[i].Trim()) });
+                    }
+
+                    string inClause = string.Join(",", paramNames);
+                    string query = $"UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] IN ({inClause})";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connection))
                     {
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@id", item["ID"].Text);
                         cmd.Parameters.AddWithValue("@NaValue", chkBoolean.Checked ? 1 : 0);
+
+                        // Add each ID parameter to the command
+                        foreach (var param in parameters)
+                        {
+                            cmd.Parameters.Add(param);
+                        }
+
                         cmd.ExecuteNonQuery();
                     }
                 }
-
             }
 
             RadWindowManager3.RadAlert("Not Applicable Credit Recommendations have been updated.", 330, 180, "", "onRadAlertClose");
         }
+
 
         protected void radGroupNA_ItemDataBound(object sender, GridItemEventArgs e)
         {
@@ -64,13 +87,16 @@ namespace ems_app.modules.popups
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
-                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
+                    }
+                    else if (dataBoundItem["CriteriaID"].Text == hfCriteriaID.Value.Trim())
                     {
+                        CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                        checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
                     }
                 }
-                else if (dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                else if (dataBoundItem["CriteriaID"].Text == hfCriteriaID.Value.Trim())
                 {
                     CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                     checkBox.Checked = true;
@@ -234,6 +260,32 @@ namespace ems_app.modules.popups
                     }
                 }
             }
+        }
+
+        protected string getCriteriaID(string veteranID, string creditRecommendationID)
+        {
+            string criteriaID = string.Empty;
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                //Program Study
+                using (SqlCommand command = new SqlCommand("SELECT CriteriaID FROM VeteranCreditRecommendations WHERE VeteranId = '" + veteranID + "' and id = '" + creditRecommendationID + "'", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        criteriaID = dt.Rows[0]["CriteriaID"].ToString();
+                    }
+                }
+            }
+
+                return criteriaID;
         }
     }
 }

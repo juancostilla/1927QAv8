@@ -300,6 +300,8 @@
         }
     </script>
     <link rel="stylesheet" href="<%= this.ResolveUrl("~/Common/js/Guiders-JS-master/guiders.css") %>" type="text/css" />
+    <!-- Functions needed to load before everything to accomodate the MCR iframe -->
+    <asp:ContentPlaceHolder ID="cphStudentIntakeMostCommonRecommendations" runat="server"></asp:ContentPlaceHolder>
 </head>
 <body>
     <div id="load" class="container-loading">
