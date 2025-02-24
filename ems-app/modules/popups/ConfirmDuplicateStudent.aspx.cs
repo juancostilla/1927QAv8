@@ -33,6 +33,26 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
     {
         // Sample data structure for the grid
         var duplicateStudents = new List<Dictionary<string, object>>();
+        var dt = new DataTable();
+
+        dt.Columns.AddRange(new DataColumn[] {
+            new DataColumn("FirstName", typeof(string)),
+            new DataColumn("LastName", typeof(string)),
+
+            new DataColumn("NewEmail", typeof(string)),
+            new DataColumn("NewCPLType", typeof(string)),
+            new DataColumn("NewStudentID", typeof(string)),
+            new DataColumn("NewBranch", typeof(string)),
+            new DataColumn("NewACEIds", typeof(string)),
+
+            new DataColumn("ExistingDateCreated", typeof(string)),
+            new DataColumn("ExistingEmail", typeof(string)),
+            new DataColumn("ExistingCPLType", typeof(string)),
+            new DataColumn("ExistingStudentID", typeof(string)),
+            new DataColumn("ExistingBranch", typeof(string)),
+            new DataColumn("ExistingACEIds", typeof(string)),
+            new DataColumn("StudentSessionID", typeof(string))
+        });
 
         var students = Session["NewStudents"] as List<Dictionary<string, object>>;
 
@@ -54,34 +74,33 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                     }
                     else
                     {
-                        duplicateStudents.Add(new Dictionary<string, object>
-                        {
-                            { "FirstName", student["FirstName"].ToString() },
-                            { "LastName" , student["LastName"].ToString() },
+                        var tempRow = dt.NewRow();
+                        tempRow["FirstName"] = student["FirstName"].ToString();
+                        tempRow["LastName"] = student["LastName"].ToString();
 
-                            { "NewEmail", student["Email"].ToString() },
-                            { "NewCPLType", student["CPLIds"].ToString() },
-                            { "NewStudentID", student["StudentID"].ToString() },
-                            { "NewBranch", student["Branch"].ToString() },
-                            { "NewACEIds", student["ACEIDs"].ToString() },
+                        tempRow["NewEmail"] = student["Email"].ToString();
+                        tempRow["NewCPLType"] = student["CPLIds"].ToString();
+                        tempRow["NewStudentID"] = student["StudentID"].ToString();
+                        tempRow["NewBranch"] = student["Branch"].ToString();
+                        tempRow["NewACEIds"] = student["ACEIDs"].ToString();
 
-                            // Existing Student
-                            // First Name, Last Name, Email, StudentID, Branch, CPLType(s), First 3 AceIds
-                            { "ExistingDateCreated", DateTime.Parse(existingStudent["CreatedOn"].ToString()).ToString("MM/dd/yyyy") },
-                            { "ExistingEmail", existingStudent["Email"].ToString() },
-                            { "ExistingCPLType", existingStudent["CPLIds"].ToString() },
-                            { "ExistingStudentID", existingStudent["StudentID"].ToString() },
-                            { "ExistingBranch", existingStudent["Branch"].ToString() },
-                            { "ExistingACEIds", existingStudent["ACEIDs"].ToString() },
-                            { "StudentSessionID", i.ToString() }
-                        });
+                        // Existing Student
+                        // First Name, Last Name, Email, StudentID, Branch, CPLType(s), First 3 AceIds
+                        tempRow["ExistingDateCreated"] = DateTime.Parse(existingStudent["CreatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        tempRow["ExistingEmail"] = existingStudent["Email"].ToString();
+                        tempRow["ExistingCPLType"] = existingStudent["CPLIds"].ToString();
+                        tempRow["ExistingStudentID"] = existingStudent["StudentID"].ToString();
+                        tempRow["ExistingBranch"] = existingStudent["Branch"].ToString();
+                        tempRow["ExistingACEIds"] = existingStudent["ACEIDs"].ToString();
+                        tempRow["StudentSessionID"] = i.ToString();
+
+                        dt.Rows.Add(tempRow);
                     }
-                    
                 }
             }
         }
 
-        DuplicateStudentsGrid.DataSource = duplicateStudents;
+        DuplicateStudentsGrid.DataSource = dt;
     }
 
     private List<string> GetExistingStudentID(string firstName, string lastName, string collegeID)
@@ -93,7 +112,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
             {
                 connection.Open();
 
-                using (SqlCommand command = new SqlCommand("SELECT TOP 1 id FROM Veteran WHERE FirstName like '" + firstName + "' and LastName like '" + lastName+ "' and CollegeID = " + collegeID, connection))
+                using (SqlCommand command = new SqlCommand("SELECT id FROM Veteran WHERE FirstName like '" + firstName + "' and LastName like '" + lastName+ "' and CollegeID = " + collegeID, connection))
                 {
                     SqlDataAdapter adapter = new SqlDataAdapter();
                     adapter.SelectCommand = command;
@@ -236,7 +255,26 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                 if (key.Equals("Branch"))
                 {
                     // Default empty Branch/Service to Non-Military
-                    if (!string.IsNullOrWhiteSpace(student[key].ToString()) && !existingStudent[key].ToString().Equals("Non-Military"))
+                    if (string.IsNullOrWhiteSpace(student[key].ToString()) && !existingStudent[key].ToString().Equals("Non-Military"))
+                    {
+                        isExact = false;
+                        break;
+                    }
+                    else if (student[key].ToString() != existingStudent[key].ToString())
+                    {
+                        isExact = false;
+                        break;
+                    }
+                }
+                // If key is CPLIds
+                else if (key.Equals("CPLIds"))
+                {
+                    if (string.IsNullOrWhiteSpace(student[key].ToString()) && !existingStudent[key].ToString().Equals("M"))
+                    {
+                        isExact = false;
+                        break;
+                    }
+                    else if (student[key].ToString() != existingStudent[key].ToString())
                     {
                         isExact = false;
                         break;
@@ -261,33 +299,42 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
 
     protected void rbApply_Click(object sender, EventArgs e)
     {
+        var studentsWithActionTaken = new List<int>();
         foreach (GridDataItem item in DuplicateStudentsGrid.Items)
         {
             RadRadioButtonList radioButtonList = item.FindControl("ActionRadioList") as RadRadioButtonList;
 
             string selectedAction = radioButtonList.SelectedValue;
 
-            if (selectedAction == "overwrite")
-            {
-                var veteranID = UpdateStudent(System.Convert.ToInt32(((Label)item.FindControl("lblStudentSessionID")).Text));
-                var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+            var sessionID = System.Convert.ToInt32(((Label)item.FindControl("lblStudentSessionID")).Text);
 
+            if (selectedAction == "overwrite" && !studentsWithActionTaken.Contains(sessionID))
+            {
+                var veteranID = UpdateStudent(sessionID);
+                var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
 
                 if (DuplicateStudentsGrid.Items.Count == 1)
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
                 }
             }
-            if (selectedAction == "create")
+            if (selectedAction == "create" && !studentsWithActionTaken.Contains(sessionID))
             {
-                var veteranID = CreateStudent(System.Convert.ToInt32(((Label)item.FindControl("lblStudentSessionID")).Text));
+                var veteranID = CreateStudent(sessionID);
                 var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
-
 
                 if (DuplicateStudentsGrid.Items.Count == 1)
                 {
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
                 }
+            }
+            if (selectedAction != "cancel")
+            {
+                studentsWithActionTaken.Add(sessionID);
+            }
+            if (studentsWithActionTaken.Contains(sessionID))
+            {
+                Debug.WriteLine("Student has already been taken action");
             }
         }
 

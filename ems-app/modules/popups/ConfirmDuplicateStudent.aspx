@@ -49,28 +49,28 @@
                 </p>
             </div>
 
-            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource">
+            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" ClientDataKeyNames="StudentSessionID" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource">
                 <MasterTableView>
                     <Columns>
                         <telerik:GridTemplateColumn DataField="StudentSessionID" UniqueName="StudentSessionID" Display="false" HeaderStyle-Width="80px">
                             <ItemTemplate>
-                                <asp:Label ID="lblStudentSessionID" runat="server" Text='<%# ((Dictionary<string,object>)Container.DataItem)["StudentSessionID"] %>' />
+                                <asp:Label ID="lblStudentSessionID" runat="server" Text='<%# Eval("StudentSessionID") %>' />
                             </ItemTemplate>
                         </telerik:GridTemplateColumn>
                         <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container">
                             <ItemTemplate>
                                 <div class="student-info">
-                                    <p id="date-created">Date created: <%# ((Dictionary<string,object>)Container.DataItem)["ExistingDateCreated"].ToString() %></p>
-                                    <p id="first-name">First name: <%# ((Dictionary<string,object>)Container.DataItem)["FirstName"].ToString() %></p>
-                                    <p id="last-name">Last name: <%# ((Dictionary<string,object>)Container.DataItem)["LastName"].ToString() %></p>
-                                    <p id="existing-email">Email: <%# ((Dictionary<string,object>)Container.DataItem)["ExistingEmail"].ToString() %></p>
-                                    <p id="existing-cpl-type">CPL Type: <%# ((Dictionary<string,object>)Container.DataItem)["ExistingCPLType"].ToString() %></p>
-                                    <p id="existing-student-id">Student ID: <%# ((Dictionary<string,object>)Container.DataItem)["ExistingStudentID"].ToString() %></p>
-                                    <p id="existing-branch">Branch: <%# ((Dictionary<string,object>)Container.DataItem)["ExistingBranch"].ToString() %></p>
+                                    <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
+                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                    <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
+                                    <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
+                                    <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
+                                    <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
                                 
                                     <div id="existing-ace-ids" class="ace-ids">
                                         First 3 ACE IDs on JST:<br />
-                                        <%# ((Dictionary<string,object>)Container.DataItem)["ExistingACEIds"].ToString() %>
+                                        <%# Eval("ExistingACEIds") %>
                                     </div>
                                 </div>
                             </ItemTemplate>
@@ -80,16 +80,16 @@
                             <ItemTemplate>
                                 <div class="student-info">
                                     <p></p>
-                                    <p id="first-name">First name: <%# ((Dictionary<string,object>)Container.DataItem)["FirstName"].ToString() %></p>
-                                    <p id="last-name">Last name: <%# ((Dictionary<string,object>)Container.DataItem)["LastName"].ToString() %></p>
-                                    <p id="new-email">Email: <%# ((Dictionary<string,object>)Container.DataItem)["NewEmail"].ToString() %></p>
-                                    <p id="new-cpl-type">CPL Type: <%# ((Dictionary<string,object>)Container.DataItem)["NewCPLType"].ToString() %></p>
-                                    <p id="new-student-id">Student ID: <%# ((Dictionary<string,object>)Container.DataItem)["NewStudentID"].ToString() %></p>
-                                    <p id="new-branch">Branch: <%# ((Dictionary<string,object>)Container.DataItem)["NewBranch"].ToString() %></p>
+                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                    <p id="new-email">Email: <%# Eval("NewEmail") %></p>
+                                    <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
+                                    <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
+                                    <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
                                 
                                     <div id="new-ace-ids" class="ace-ids">
                                         First 3 ACE IDs on JST:<br />
-                                        <%# ((Dictionary<string,object>)Container.DataItem)["NewACEIds"].ToString() %>
+                                        <%# Eval("NewACEIds") %>
                                     </div>
                                 </div>
                             </ItemTemplate>
