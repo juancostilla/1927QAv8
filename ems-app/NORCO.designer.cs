@@ -11610,8 +11610,12 @@ namespace ems_app
 		private System.Nullable<int> _ToRoleID;
 		
 		private bool _IsCC;
-		
-		public FacultyReviewGetEmailsResult()
+
+        private System.Nullable<int> _packageid;
+
+		private string _articulation_list;
+
+        public FacultyReviewGetEmailsResult()
 		{
 		}
 		
@@ -11694,6 +11698,37 @@ namespace ems_app
 				}
 			}
 		}
-	}
+
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_packageid", DbType = "Int")]
+        public System.Nullable<int> packageid
+        {
+            get
+            {
+                return this._packageid;
+            }
+            set
+            {
+                if ((this._packageid != value))
+                {
+                    this._packageid = value;
+                }
+            }
+        }
+        [global::System.Data.Linq.Mapping.ColumnAttribute(Storage = "_articulation_list", DbType = "VarChar(MAX)")]
+        public string articulation_list
+        {
+            get
+            {
+                return this._articulation_list;
+            }
+            set
+            {
+                if ((this._articulation_list != value))
+                {
+                    this._articulation_list = value;
+                }
+            }
+        }
+    }
 }
 #pragma warning restore 1591
