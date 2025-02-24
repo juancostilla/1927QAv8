@@ -2636,7 +2636,12 @@ namespace ems_app.modules.military
                                 //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                                // Get the Source Type (MAP or ACE)
+                                string sourceType = item["Source"].Text.ToUpper();
+
+                                // Pass the Source parameter to the popup URL
+                                modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&AreaCredit=true&SourceID=8";
+
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -2841,7 +2846,14 @@ namespace ems_app.modules.military
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
             Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
-            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+
+            // Get the Source (MAP or ACE)
+            string sourceType = item["Source"].Text.ToUpper(); // Assuming "Source" column contains MAP or ACE
+
+            // Set the popup URL with the Source parameter
+            modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&SourceID=8";
+
+            // Show the popup
             var script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
