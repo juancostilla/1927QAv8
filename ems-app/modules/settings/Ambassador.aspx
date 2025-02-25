@@ -912,7 +912,7 @@
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
-                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
                                                     
@@ -925,10 +925,10 @@
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
-                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type *" UniqueName="AreaCreditType">
+                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -942,12 +942,15 @@
                                                                 SelectedValue='<%# Eval("AreaCreditTypeID") %>'
                                                                 OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                             <asp:CompareValidator runat="server" ID="Comparevalidator1" ValueToCompare="Select Area Credit Type"
+	                                                        Operator="NotEqual" ControlToValidate="rcbAreaCreditType" ErrorMessage="Area Credit Type is required"
+	                                                        Display="Dynamic" ForeColor="Red" />
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course *" UniqueName="CourseName">
+                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course" UniqueName="CourseName">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label4" runat="server" Text='<%# Eval("CourseName") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -964,9 +967,7 @@
                                                             InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
+                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                     </telerik:GridDropDownColumn>
                                                     
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
