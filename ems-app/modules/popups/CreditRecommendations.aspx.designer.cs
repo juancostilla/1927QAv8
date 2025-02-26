@@ -393,24 +393,6 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadSwitch rsExclude;
 
         /// <summary>
-        /// rlInclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel rlInclude;
-
-        /// <summary>
-        /// rsInclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadSwitch rsInclude;
-
-        /// <summary>
         /// rlSelectedCRiteria control.
         /// </summary>
         /// <remarks>
