@@ -1498,7 +1498,7 @@ namespace ems_app.modules.military
                                                                          3,
                                                                          _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
-                                                                         null,
+                                                                         "Upload into document section of student profile",
                                                                          null);
                                                     }
                                                     else
@@ -1509,7 +1509,7 @@ namespace ems_app.modules.military
                                                                           3,
                                                                           _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
-                                                                         null,
+                                                                         "Upload into document section of student profile",
                                                                           null);
                                                     }
 
@@ -1523,8 +1523,8 @@ namespace ems_app.modules.military
 
                                                     if (crSetToNA)
                                                     {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong>";
-                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veteran.";
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations.</strong>";
+                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veteran.";
                                                         rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
                                                     }
 
@@ -1623,7 +1623,7 @@ namespace ems_app.modules.military
                                                 3,
                                                 _MenuID,
                                                 Int32.Parse(Session["UserID"].ToString()),
-                                                null,
+                                                "Upload into document section of student profile",
                                                 null);
                         }
                     }
@@ -1632,7 +1632,7 @@ namespace ems_app.modules.military
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogException_Popup(ex, "uploading Student document", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                    Logger.LogException_Popup(ex, "Upload into document section of student profile", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
                     rnStudent.Text = ex.ToString();
                     rnStudent.Show();
@@ -2222,32 +2222,7 @@ namespace ems_app.modules.military
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
-                    if (dataBoundItem["Combined"].Text.Replace("&nbsp;", "").Trim().Length > 0)
-                    {
-
-                        ddlAction.Items.Clear();
-                        var optionsCombined = new List<DropDownListItem>
-                        {
-                            new DropDownListItem("ACTION", "0"),
-                            new DropDownListItem("View Details", "7"),
-                            new DropDownListItem("Add/Edit Notes", "8")
-
-                        };
-
-
-
-                        foreach (var opcion in optionsCombined)
-                        {
-                            if (ddlAction.FindItemByValue(opcion.Value) == null)
-                            {
-                                ddlAction.Items.Add(opcion);
-                            }
-                        }
-
-
-                       
-
-                    }
+                    
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
@@ -2733,7 +2708,12 @@ namespace ems_app.modules.military
                                 //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                                // Get the Source Type (MAP or ACE)
+                                string sourceType = item["Source"].Text.ToUpper();
+
+                                // Pass the Source parameter to the popup URL
+                                modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&AreaCredit=true&SourceID=8";
+
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -2891,7 +2871,7 @@ namespace ems_app.modules.military
                             }
                             break;
                         case "13": // NA
-                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["CreditRecommendationNormalized"].Text}";
+                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["Criteria"].Text}";
                             script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
@@ -2938,7 +2918,14 @@ namespace ems_app.modules.military
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
             Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
-            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+
+            // Get the Source (MAP or ACE)
+            string sourceType = item["Source"].Text.ToUpper(); // Assuming "Source" column contains MAP or ACE
+
+            // Set the popup URL with the Source parameter
+            modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&SourceID=8";
+
+            // Show the popup
             var script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 

@@ -705,7 +705,7 @@ namespace ems_app.modules.military
                                                                            3,
                                                                            _MenuID,
                                                                            Int32.Parse(Session["UserID"].ToString()),
-                                                                           null, null);
+                                                                            "Upload CPL Docs Button", null);
                                                     }
                                                     else
                                                     {
@@ -715,7 +715,7 @@ namespace ems_app.modules.military
                                                                             3,
                                                                             _MenuID,
                                                                            Int32.Parse(Session["UserID"].ToString()),
-                                                                            "Completing uploading JST", null);
+                                                                            "Upload CPL Docs Button", null);
                                                     }
                                                 }
                                             }
@@ -730,7 +730,7 @@ namespace ems_app.modules.military
                                                                     3,
                                                                     _MenuID,
                                                                     Int32.Parse(Session["UserID"].ToString()),
-                                                                    "Completing uploading JST", null);
+                                                                    "Upload CPL Docs Button", null);
                                             }
 
                                             vetIndex++;
@@ -748,7 +748,7 @@ namespace ems_app.modules.military
                                                     3,
                                                     _MenuID,
                                                     Int32.Parse(Session["UserID"].ToString()),
-                                                    "Completing uploading JST", null);
+                                                    "Upload CPL Docs Button", null);
 
                                 }
                             }
@@ -785,16 +785,16 @@ namespace ems_app.modules.military
                     {
                         if (JstSetToNACount == 1)
                         {
-                            rnStudentIntake.Text += $"<br/><br/>  <strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong><br/>" +
+                            rnStudentIntake.Text += $"<br/><br/>  <strong>The JST file had duplicate credit recommendations.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithSetToNA)}";
-                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veteran.";
+                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veteran.";
                             rnStudentIntake.Text += $" <br/>Please review their Student Information page and manually adjust credit recommendations if needed.";
                         }
                         else
                         {
-                            rnStudentIntake.Text += $"<br/><br/>  <strong> {JstSetToNACount.ToString()} JST files had duplicate credit recommendations that were previously articulated in MAP.</strong><br/>" +
+                            rnStudentIntake.Text += $"<br/><br/>  <strong> {JstSetToNACount.ToString()} JST files had duplicate credit recommendations.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithSetToNA)}";
-                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veterans.";
+                            rnStudentIntake.Text += $" <br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veterans.";
                             rnStudentIntake.Text += $" <br/>Please review the Student Information pages and manually adjust credit recommendations if needed.";
                         }
 
