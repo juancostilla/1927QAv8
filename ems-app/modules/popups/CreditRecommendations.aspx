@@ -162,7 +162,7 @@
                     </div>
                 </asp:Panel>
                 <div class="row">
-                    <div class="col-sm-3">
+                    <div class="col-lg-3 col-md-6 col-12">
                         <div id="pnlSelectCourse" runat="server">
                             <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
@@ -240,7 +240,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                     </div>
-                    <div class="col-sm-5" style="margin-top: 100px">
+                    <div class="col-lg-5 col-md-6 col-12 mt-3" style="margin-top: 100px">
                         <div class="d-none" style="display: none;">
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                         </div>                        
@@ -358,7 +358,7 @@
                         </div>
                        
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-lg-4 col-md-12 col-12 mt-3">
                         <div class="row">
                             <div class="col-7">
                                 <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
@@ -612,6 +612,26 @@
         });
     }
 
+    function adjustPopupSize(width, height) {        
+        var oWindow = window.frameElement.radWindow;
+        oWindow.setSize(width * 0.95, height * 0.95);
+        oWindow.center();
+    }
+
+    // Detect if it is in a `RadWindow` and request size from the parent
+    document.addEventListener("DOMContentLoaded", function () {
+        // CreditRecommendations.aspx opened as a popup.
+        if (window !== window.parent) {
+            window.parent.postMessage("requestSize", "*");
+        }
+    });
+
+    // Receive size from home page (if applicable)
+    window.addEventListener("message", function (event) {
+        if (event.data.type === "resizePopup") {
+            adjustPopupSize(event.data.width, event.data.height);
+        }
+    }, false);
 </script>
 
 </body>

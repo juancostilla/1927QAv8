@@ -111,7 +111,8 @@ div.RadListView {
         </ExportSettings>
         <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true">
             <Selecting AllowRowSelect="true" />
-            <Resizing AllowRowResize="True" EnableRealTimeResize="True" ResizeGridOnColumnResize="True" AllowColumnResize="True"></Resizing>
+            <%--<Resizing AllowRowResize="True" EnableRealTimeResize="True"></Resizing>--%>
+            <Scrolling AllowScroll="true" ScrollHeight="1520px" />
         </ClientSettings>
         <HeaderStyle BackColor="#8BC34A" ForeColor="#FFFFFF"  />
         <ItemStyle BackColor="#ffffff" Font-Bold="true" CssClass="RadGrid_TopLine"  />
