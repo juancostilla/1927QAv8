@@ -106,6 +106,9 @@
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
         }
+        .text-right {
+            text-align: right;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -199,6 +202,32 @@
             </ContentTemplate>
             </telerik:RadWindow>
 
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmation" runat="server" Title="CONFIRMATION" Width="400px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div style="text-align: center; padding: 20px;">
+                        <asp:Label ID="lblConfirmationMessage" runat="server" Text="Are you sure you want to set to Not Applicable the Combined Credit Recommendations?" />
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; padding-top: 10px;">
+                        <telerik:RadButton ID="RadButton5" runat="server" Text="Ok" OnClick="btnConfirm_Click" />
+                        <telerik:RadButton ID="RadButton6" runat="server" Text="Cancel" OnClientClicked="function() {window.location.reload(); }" />
+
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmationUndo" runat="server" Title="CONFIRMATION" Width="400px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                <ContentTemplate>
+                    <div style="text-align: center; padding: 20px;">
+                        <asp:Label ID="lblUndoConfirmationMessage" runat="server" Text="Are you sure you want to set the Combined Credit Recommendations to Applicable?" />
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; padding-top: 10px;">
+                        <telerik:RadButton ID="btnConfirmUndo" runat="server" Text="Ok" OnClick="btnConfirmUndo_Click" />
+                        <telerik:RadButton ID="btnCancelUndo" runat="server" Text="Cancel" 
+                            OnClientClicked="function() { window.location.reload(); }" />
+                    </div>
+                </ContentTemplate>
+            </telerik:RadWindow>
+
 
             <telerik:RadWindow RenderMode="Lightweight" ID="modalNotes" runat="server" Title="ADD/EDIT NOTES" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
@@ -250,10 +279,12 @@
                                         ' -  - ', ' - ') AS Title,
 	                                aec.CriteriaID as CriteriaID 
                                 FROM VeteranACECourse vac 
-                                INNER JOIN VeteranCreditRecommendations vcr ON vac.ID = vcr.VeteranACECourseID
-	                            INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
-	                            INNER JOIN ACEExhibitCriteria aec ON vcr.CriteriaID = aec.CriteriaID
-	                            WHERE vac.ManuallyAdded = 1 AND vac.VeteranId = @VeteranId">
+                                    INNER JOIN VeteranCreditRecommendations vcr ON vac.ID = vcr.VeteranACECourseID
+	                                INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
+	                                INNER JOIN ACEExhibitCriteria aec ON vcr.CriteriaID = aec.CriteriaID
+	                            WHERE vac.ManuallyAdded = 1 
+                                    AND ae.SourceID &lt;&gt; 4
+                                    AND vac.VeteranId = @VeteranId">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
@@ -290,20 +321,19 @@
                             <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
-                                SelectCommand="SELECT DISTINCT AE.ID, 
-                                                      AE.AceID, 
-                                                      AE.Title, 
-                                                      AE.Exhibit,
-                                                      AE.ID MAPAutoCompleteSearchID, 
-                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), AE.AceID), ' '), AE.Title) MAPAutoCompleteSearch
-                                                 FROM dbo.AceExhibit AE 
-                                                INNER JOIN ACEExhibitCriteria AS EXC ON EXC.EXHIBITID = AE.ID AND EXC.Criteria IS NOT NULL
-                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE EXC.SourceID = 4 AND AE.STATUS = 0 AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND C.TestCollege = 0))
-                                                ORDER BY AE.AceID" 
+                                SelectCommand="SELECT ae.ID MAPAutoCompleteSearchID, 
+                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title) MAPAutoCompleteSearch
+                                                FROM dbo.AceExhibit ae
+                                                    INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
+                                                WHERE ae.SourceID = 4 
+                                                    AND ae.Status = 0 
+                                                    AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
+                                                    AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranID)
+                                                ORDER BY ae.AceID"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
+                                    <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
@@ -312,17 +342,17 @@
                         </div>
                     </div>
                     <asp:SqlDataSource ID="sqlVeteranOccupations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
-                       SelectCommand="SELECT EX.ID AS Id, c.college + ' / ' + EX.AceID + ' ' + EX.Title + ' V' + EX.VersionNumber AS Title FROM ACEExhibit AS EX LEFT OUTER JOIN VeteranACECourse AS VC ON VC.AceID = EX.AceID INNER JOIN LookupColleges c ON c.collegeid = ex.collegeid WHERE VC.VeteranId = @VeteranId AND VC.CollegeId = @CollegeId AND EX.SOURCEID = 4 and EX.Status = 0"
-                        DeleteCommand="DeleteVeteranMAPExhibit" OnDeleted="sqlVeteranOccupations_Deleted" DeleteCommandType="StoredProcedure">
+                       SelectCommand="SELECT ae.ID AS Id, c.College + ' / ' + ae.AceID + ' ' + ae.Title + ' V' + ae.VersionNumber AS Title 
+	                                    FROM VeteranAceCourse vac
+	                                        INNER JOIN ACEExhibit ae ON vac.ExhibitID = ae.ID
+	                                        INNER JOIN LookupColleges c ON c.CollegeId = ae.CollegeId
+                                        WHERE vac.VeteranId = @VeteranId
+	                                        AND vac.CollegeId = @CollegeId
+	                                        AND ae.SourceID = 4">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
                             <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
                         </SelectParameters>
-                        <DeleteParameters>
-                            <asp:ControlParameter ControlID="hfDeleteId" PropertyName="Value" Name="Id" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
-                            <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="VeteranId" Type="Int32" />
-                        </DeleteParameters>
                     </asp:SqlDataSource>
                     <telerik:RadGrid ID="rgVeteranOccupations" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlVeteranOccupations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" AllowAutomaticInserts="true" ShowHeader="false">
                         <ClientSettings AllowKeyboardNavigation="true">
@@ -465,6 +495,7 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
+                
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
@@ -608,7 +639,9 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>Duplicate records detected; further attention needed. <br />The Credit Recommendations and Exhibits you selected contain multiple instances. <br />To proceed, please select one of the records to set to 'NA' and try again</h5>
+                                <h5>Duplicate records detected; further attention needed.<br />
+                                    The Credit Recommendations and Exhibits you selected contain multiple instances. <br />
+                                    To proceed, please select one of the records to set to 'NA' and try again.</h5>
                             </p>
                         </div>
                         <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
@@ -800,35 +833,35 @@
     <div id="student_information_section" class="row">
         <div class="col-12">
             <div class="row">
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlname" runat="server" Font-Bold="true" Text="First Name:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1"></asp:TextBox>
                     <asp:HiddenField ID="hfFirstName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" Display="Dynamic" ValidationGroup="StudentInformation" ControlToValidate="txtFirstName" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlID" runat="server" Font-Bold="true" Text="ID #:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4"></asp:TextBox>
                     <asp:Label ID="lblErrorID" runat="server" Text="Registered ID" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfidn" runat="server" ClientIDMode="Static" />
                     <%--<asp:RequiredFieldValidator ID="rfvID" runat="server" Display="Dynamic" ControlToValidate="txtID" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                 </div>
-                <div class="col-1 d-flex justify-content-end  align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end  align-items-center text-right">
                     <telerik:RadLabel ID="rlCPLType" runat="server" Font-Bold="true" Text="CPL Type:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')') AS CPLTypeDescription, CPLTypeCode FROM   dbo.CPLType where Active = 1 order by SortOrder"></asp:SqlDataSource>
                     <telerik:RadComboBox ID="ddlCPLType" DataSourceID="sqlCPLType" DataTextField="CPLTypeDescription" DataValueField="ID" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="6">
                     </telerik:RadComboBox>
                 </div>
-                <div class="col-1 col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rllProgram" runat="server" Font-Bold="true" Text="Program of Study:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:SqlDataSource ID="sqlPrograms" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select program_id, program + ' - ' + cast(coalesce(tblLookupDegreeType.short_degree,'') as varchar(50))  + ' - ' + cast(coalesce(description,'') as varchar(50)) as program from Program_IssuedForm LEFT join tblLookupDegreeType ON Program_IssuedForm.degree_id = tblLookupDegreeType.degree_id where Program_IssuedForm.college_id=@CollegeId and Program_IssuedForm.status = 0 order by program">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeId" Type="Int32" />
@@ -839,24 +872,24 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlLastName" runat="server" Font-Bold="true" Text="Last Name:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2"></asp:TextBox>
                     <asp:HiddenField ID="hfLastName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvLastName" runat="server" Display="Dynamic" ControlToValidate="txtLastName" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlPhone" runat="server" Font-Bold="true" Text="Phone:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtPhone" CssClass="form-control" placeholder="Enter phone" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="5"></asp:TextBox>
                 </div>
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="RadLabel1" runat="server" Font-Bold="true" Text="Learning Mode:"></telerik:RadLabel>                    
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                     <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" EmptyMessage="Select a Model of Learning" CheckBoxes="true" BackColor="#ffffe0">
                         <Items>
@@ -864,10 +897,10 @@
                         </Items>
                     </telerik:RadComboBox>   
                 </div>
-                <div class="col-1 d-flex justify-content-end  align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end  align-items-center text-right">
                     <telerik:RadLabel ID="rlGoals" runat="server" Font-Bold="true" Text="Program Goals:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <telerik:RadComboBox ID="ddlGoals" runat="server" Width="100%" BackColor="#ffffe0" CheckBoxes="true" TabIndex="9">
                         <Items>
                             <telerik:RadComboBoxItem Text="Local AA/AS" Value="0" />
@@ -884,10 +917,10 @@
             </div>
             <div class="row">
                 
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlEmail" runat="server" Font-Bold="true" Text="Email:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
                     <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
                     <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
@@ -896,27 +929,27 @@
                 </div>
 
                 <%--Catalog Year--%>
-                <div class="col-1 d-flex justify-content-end align-items-center">
-                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Font-Bold="true" Text="CPL Plan Year:"></telerik:RadLabel>
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
+                    <telerik:RadLabel ID="rlCatalogYear" runat="server" Font-Bold="true" Text="Catalog Year:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:SqlDataSource ID="sqlCatalogYear" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupCatalogYear]"></asp:SqlDataSource>
                     <telerik:RadDropDownList ID="ddlCatalogYear" DataSourceID="sqlCatalogYear" DataTextField="CatalogYear" DataValueField="ID" runat="server" Width="100%" DefaultMessage="Select Year" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true"> 
                     </telerik:RadDropDownList>
                 </div>
 
-                <div class="col-1 d-flex justify-content-end align-items-center">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlBranch" runat="server" Font-Bold="true" Text="Branch:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:SqlDataSource ID="sqlBranch" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [LookupService]"></asp:SqlDataSource>
                     <telerik:RadDropDownList ID="ddlBranch" DataSourceID="sqlBranch" DataTextField="Description" DataValueField="id" runat="server" Width="100%" DefaultMessage="Select Branch" BackColor="#ffffe0" TabIndex="7" AppendDataBoundItems="true" OnClientItemSelected="ddlBranch_OnClientItemSelected">
                     </telerik:RadDropDownList>                                     
                 </div>
-                <div class="col-1 d-flex justify-content-end">
+                <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
                     <telerik:RadLabel ID="rlTransfer" runat="server" Font-Bold="true" Text="Transfer Destination:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
+                <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="rtbTransferDestination" CssClass="form-control" placeholder="" Width="100%" MaxLength="150" BackColor="#ffffe0" TabIndex="10"></asp:TextBox>
                 </div>
             </div>
@@ -1001,20 +1034,10 @@
 
     
     <!-- UPLOAD DOCUMENTS NOTES AND NOTIFICATIONS -->
-    <asp:Panel ID="pnlStudentDocuments" runat="server"> 
+    <asp:Panel ID="pnlStudentDocuments" runat="server">
         <div class="row">
-            <div class="col-4">
-                <h3><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
-            </div>
-            <div class="col-4">
-                <h3><b>Note Concerning Student Plan :</b></h3>
-            </div>
-            <div class="col-4">
-                <h3><b>Notifications :</b></h3>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-4">
+            <div class="col-xl-4 col-md-6 col-sm-12">
+                <h3 class="m-2"><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
                 <div class="student-box">
                     <div class="RadListView">
                         <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
@@ -1028,13 +1051,13 @@
                             <ItemTemplate>
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
-                                        <div class="col-1" style="display:contents;">
+                                        <div class="col-xxl-1 col-xl-1 col-lg-1 col-md-1 col-sm-1" style="display:contents;">
                                             <i class="<%# ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa fa-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "" : "No additional education is listed on the JST."%>"></i>
                                         </div>
-                                        <div class="col-5">
+                                        <div class="col-xxl-5 col-xl-11 col-lg-11 col-md-11 col-sm-11">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-xxl-3 col-xl-6 col-lg-6 col-md-6 col-sm-6">
                                             <div class="col-1 text-center" style="display:contents;">
                                                 <asp:LinkButton ID="btnDownload" runat="server" ToolTip="Download/View file" OnClientClick=<%# Eval("id","javascript:window.open('/modules/popups/ConfirmDownload.aspx?ID={0}');return false;") %>> <i class="fa fa-download" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                                 &nbsp;
@@ -1043,11 +1066,11 @@
                                                 <asp:LinkButton ID="btnDownload2" runat="server" ToolTip="Download/View file"><i class="fa fa-eye" id="iconEye" runat="server" aria-hidden="true" style="font-size: 1.7em; color: black"></i></asp:LinkButton>
                                                 &nbsp;
                                             </div>
-                                            <div class="col-1 text-center" style="display:contents;">
+                                            <div class="col-sm-1 text-center" style="display:contents;">
                                                 <asp:LinkButton ID="btnDelete" runat="server" ToolTip="Delete file" OnClientClick="javascript:if(!confirm('Are you sure you want to remove this file ?')){return false;}" OnClick="btnDelete_Click" CommandArgument='<%# Eval("id") %>'><i class="fa fa-trash" aria-hidden="true" style="font-size: 1.5em; color:black"></i></asp:LinkButton>
                                             </div>
                                         </div>
-                                        <div class="col-3">
+                                        <div class="col-xxl-3 col-xl-6 col-lg-6 col-md-6 col-sm-6">
                                             <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
                                                 AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
                                                 <Items>
@@ -1064,12 +1087,14 @@
                     <telerik:RadButton ID="btnUpload" runat="server" Text="Upload" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" AutoPostBack="false" BorderColor="White" OnClientClicked="OpenWnd" />
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col-xl-4 col-md-6 col-sm-6">
+                <h3 class="m-2"><b>Note Concerning Student Plan :</b></h3>
                 <div class="student-box">
                     <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit."></telerik:RadTextBox><br />
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col-xl-4 col-md-6 col-sm-6">
+                <h3 class="m-2"><b>Notifications :</b></h3>
                 <div class="student-box">
                     <asp:SqlDataSource ID="sqlNofication" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranNotifications" SelectCommandType="StoredProcedure">
                         <SelectParameters>
@@ -1226,11 +1251,12 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%" OnPreRender="rgMilitaryCredits_OnPreRender">
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">                
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
@@ -1258,6 +1284,7 @@
                 <Columns>
                     <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false">
                     </telerik:GridBoundColumn>
+                    
                     <telerik:GridBoundColumn DataField="VeteranCreditRecommendationID" UniqueName="VeteranCreditRecommendationID" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="Actions" HeaderText="ACTION" HeaderStyle-Width="120px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
@@ -1408,6 +1435,8 @@
                     <telerik:GridBoundColumn DataField="InvalidCriteriaID" UniqueName="InvalidCriteriaID" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="CreditRecommendationNormalized" UniqueName="CreditRecommendationNormalized" Display="false">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="VeteranCreditRecommendationIDList" UniqueName="VeteranCreditRecommendationIDList" Display="false">
                     </telerik:GridBoundColumn>
                 </Columns>
             </MasterTableView>
@@ -1896,5 +1925,42 @@
             var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
             oWnd.close();
         }
+
+  
+
     </script>
+
+    <script type="text/javascript">
+        // List of popups to which sizing will be applied
+        var allowedPopups = ["modalPopup"];
+
+        function sendPopupSize() {
+            var screenWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+            var screenHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+
+            // Find all `iframe` in the page
+            var popups = document.querySelectorAll("iframe");
+
+            popups.forEach(function (popupIframe) {
+                if (allowedPopups.includes(popupIframe.name) && popupIframe.contentWindow) {
+                    popupIframe.contentWindow.postMessage({
+                        type: "resizePopup",
+                        width: screenWidth,
+                        height: screenHeight
+                    }, "*");
+                }
+            });
+        }
+
+        // Listen to size requests for any allowed popups
+        window.addEventListener("message", function (event) {
+            if (event.data === "requestSize") {
+                sendPopupSize();
+            }
+        });
+
+        // Send the size to the open popups each time `resize` is done.
+        window.addEventListener("resize", sendPopupSize);
+    </script>
+
 </asp:Content>

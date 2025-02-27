@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Reporting;
 using Telerik.Web.UI;
 
 namespace ems_app.modules.popups
@@ -28,6 +29,7 @@ namespace ems_app.modules.popups
                 //hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
                 //hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 //hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                Session["SortMethod"] = "";
 
                 hfSelectedCriteria.Value = selectedcreditremmendation.ToString();
                 hfAdvancedSarch.Value = selectedcreditremmendation.ToString();
@@ -484,9 +486,13 @@ namespace ems_app.modules.popups
                 {
 
                     GridDataItem item = e.Item as GridDataItem;
-                    if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString()) || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text))
+                    if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString() || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text)))
                     {
-                        item.Selected = true;
+                        // 1/23/2025 879: If item.Selected is on the outside of !IsPostBack, weird behavior occurs where extra rows are selected
+                        if (!IsPostBack)
+                        {
+                            item.Selected = true;
+                        }
                         item.Enabled = true;
                         item.BackColor = System.Drawing.Color.LightSkyBlue;
                     }
@@ -562,7 +568,7 @@ namespace ems_app.modules.popups
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -705,6 +711,34 @@ namespace ems_app.modules.popups
             }
 
             return subjectId;
+        }
+
+        protected void rgCreditRecommendations_SortCommand(object sender, GridSortCommandEventArgs e)
+        {
+            if (e.SortExpression == "Criteria")
+            {
+                if (Session["SortMethod"].ToString() == "")
+                {
+                    Session["SortMethod"] = "ASC";
+                }
+                else if (Session["SortMethod"].ToString() == "ASC")
+                {
+                    Session["SortMethod"] = "DESC";
+                }
+                else if (Session["SortMethod"].ToString() == "DESC")
+                {
+                    Session["SortMethod"] = "";
+                }
+                sqlCriteriaDetails.SelectParameters.Clear();
+
+                sqlCriteriaDetails.SelectParameters.Add("VeteranId", DbType.Int32, Session["VeteranID"].ToString());
+                sqlCriteriaDetails.SelectParameters.Add("SelectedCriteria", DbType.String, hfSelectedCriteria.Value);
+                sqlCriteriaDetails.SelectParameters.Add("ExcludeArticulationOverYears", DbType.String, hfExcludeArticulationOverYears.Value);
+                sqlCriteriaDetails.SelectParameters.Add("SortingMethod", DbType.String, Session["SortMethod"].ToString());
+
+                rgCreditRecommendations.DataBind();
+            }
+            
         }
     }
 }

@@ -130,16 +130,16 @@
             .section-to-print3 {
                 position: absolute;
                 left: 0px;
-                top: 600px;
+                top: 480px;
                 border-bottom: 0px solid black;
                 width: 100%;
             }
 
             .section-to-print_matrix {
                 position: absolute;
-                left: 120px;
-                top: 70px;
-                width: 100%;
+                right: 0;
+                top: 140px;
+                width: auto;
             }
 
                 .section-to-print_matrix, .section-to-print_matrix * {
@@ -219,12 +219,13 @@
 
         <div class="row" style="margin-bottom: 30px; margin-top: -30px">
             <div class="col">
-                <div class="section-to-print-title" style="width: 1030px; margin-top: 30px">
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-left:10px; margin-right: 20px;">Articulate:</label>
-                    <textarea readonly="readonly" id="txtATitle" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 425px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-                    <label style="font-weight: bolder; color: #203864; font-weight: bold; margin-right: 20px;">with</label>
-                    <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="margin-top: -15px; color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 430px; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
-
+                <div class="section-to-print-title">
+                    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: space-between; align-items: center;">
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">Articulate:</label>
+                        <textarea readonly="readonly" id="txtATitle" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; padding: 9px; margin-right: 12px; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                        <label style="font-weight: bolder; color: #203864; font-weight: bold;">with</label>
+                        <textarea readonly="readonly" type="text" id="txtACriteria" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; align-content: center; align-items: center; display: inline; width: 100%; height: 45px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 45px"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="col" style="display: grid;grid-template-columns: 1fr 1fr;gap: 10px;">                
@@ -259,14 +260,11 @@
                        <label id="lblCourse" runat="server" style="margin: 3px;"></label>
                     and the credit recommendation
                        <label id="lblCriteria2" runat="server" style="margin: 3px;"></label>
-                    is
                     <label id="lblResult" runat="server" style="margin: 3px;"></label>
                     Please see below for any notes associated with this action.
                 </span>
             </div>
-
         </div>
-
 
         <div class="container-fluid">
             <telerik:RadSplitter RenderMode="Lightweight" ID="RadSplitter1" runat="server" Height="700px" Width="100%" LiveResize="true" BorderStyle="None" BorderWidth="0px">
@@ -647,33 +645,7 @@
                     <uc:OtherCollegesNotes runat="server" ID="OtherCollegesNotes" />
                 </asp:Panel>
 
-                                    <div class="row" id="dcNotes" runat="server" style="padding: 10px 0; display: none;">
-                                        <div class="col-sm-6">
-                                            <h3 style="color: #203864">District Colleges Notes :</h3>
-                                        </div>
 
-                                        <asp:SqlDataSource ID="sqlNotes" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ( SELECT DISTINCT CONCAT (CASE WHEN A.Notes IS NULL OR A.Notes = '' THEN '' ELSE CONCAT('<b>Initiator Notes : </b>',A.Notes,'<BR/>') END , CASE WHEN A.Justification IS NULL OR A.Justification = '' THEN '' ELSE CONCAT('<b>Faculty Notes : </b>',A.Justification,'<BR/>') END ,CASE WHEN A.ArticulationOfficerNotes IS NULL OR A.ArticulationOfficerNotes = '' THEN '' ELSE CONCAT('<b>Articulation Officer Notes : </b>',A.ArticulationOfficerNotes,'<BR/>') END ) AS Notes, col.College FROM Articulation a JOIN Course_IssuedForm c ON a.outline_id = c.outline_id JOIN tblSubjects s ON c.subject_id = s.subject_id JOIN LookupColleges col ON A.CollegeID = col.CollegeID join mapcohort mc on col.college= mc.college_name  WHERE A.Id in (select value from [dbo].fn_split(@Articulations,',')) and A.ArticulationStatus = 1) A WHERE Notes <> '' ">
-                                            <SelectParameters>
-                                                <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
-                                                <asp:ControlParameter Name="CollegeID" ControlID="hvCollegeID" Type="Int32" PropertyName="Value" DefaultValue="0" />
-                                            </SelectParameters>
-                                        </asp:SqlDataSource>
-                                        <telerik:RadGrid ID="rgNotes" DataSourceID="sqlNotes" AllowPaging="True" Width="100%" runat="server" AutoGenerateColumns="False" AllowSorting="True" PageSize="10" AllowAutomaticInserts="false" AllowAutomaticUpdates="false" AllowAutomaticDeletes="false" EditItemStyle-BackColor="#ffff66" Skin="Metro" BorderStyle="None" HeaderStyle-Font-Bold="true" HeaderStyle-ForeColor="#203864">
-                                            <ClientSettings AllowDragToGroup="false">
-                                                <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
-                                            </ClientSettings>
-                                            <MasterTableView AutoGenerateColumns="false" CommandItemDisplay="Top">
-                                                <Columns>
-                                                    <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" DataField="Notes" UniqueName="Notes" AllowFiltering="false" ReadOnly="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn SortExpression="College" HeaderText="College" DataField="College" UniqueName="College" AllowFiltering="false" ReadOnly="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
-                                                    </telerik:GridBoundColumn>
-                                                </Columns>
-                                                <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
-                                            </MasterTableView>
-                                        </telerik:RadGrid>
-
-                                    </div>
 
                                     <div class="row" style="padding: 10px 0;">
 

@@ -1,6 +1,7 @@
 ﻿
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Office.Word;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
@@ -8,6 +9,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.PeerToPeer;
@@ -456,7 +458,7 @@ namespace ems_app.modules.cpl
             DataTable dt = new DataTable();
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM VeteranACECourse A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID AND COL.TestCollege = 0 ) ART) ArticulatedAt , (SELECT ISNULL(COUNT(*),0) FROM Articulation A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID) ArticulationCount, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
+                SqlCommand command = new SqlCommand($"SELECT E.*, dbo.CapitalizeWords(C.College) College, ( SELECT dbo.CapitalizeWords(STRING_AGG(ART.College, ', ')) FROM ( SELECT DISTINCT COL.College FROM ViewActiveArticulations A JOIN LookupColleges COL ON A.CollegeID = COL.CollegeID WHERE A.ExhibitID = E.ID AND COL.TestCollege = 0 ) ART) ArticulatedAt, CASE WHEN E.UpdatedBy IS NULL THEN CONCAT(U1.FirstName,' ', U1.LastName) ELSE CONCAT(U1.FirstName,' ', U1.LastName) END LastUpdated FROM [dbo].[ACEExhibit] E LEFT OUTER JOIN LookupColleges C ON E.CollegeID = C.CollegeID  LEFT OUTER JOIN TBLUSERS U1 ON E.CreatedBy = U1.UserID LEFT OUTER JOIN TBLUSERS U2 ON E.UpdatedBy = U2.UserID WHERE [id] = '{id}'", connection);
                 SqlDataAdapter adapter = new SqlDataAdapter();
                 adapter.SelectCommand = command;
                 connection.Open();
@@ -867,7 +869,7 @@ namespace ems_app.modules.cpl
         private void ValidateGenerationExhibitID()
         {
             rbUpdate.Enabled = false;
-            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(y => y[0]).ToList() : null;
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
             var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
@@ -880,7 +882,7 @@ namespace ems_app.modules.cpl
         private void GenerateExhibitID ()
         {
             rbUpdate.Enabled = false;
-            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
             {
@@ -1466,6 +1468,68 @@ namespace ems_app.modules.cpl
         {
             string changeRole = $"document.getElementById('lblUserName').innerText = '{Session["FirstName"]} {Session["LastName"]} - {Session["RoleName"]}';";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "updateLabel", changeRole, true);
+        }
+
+        protected void rcbRoles_OnSelectedIndexChanged(object sender, EventArgs e)
+        {
+            // request to articulate via add CR based on course titles way
+            if (hfWorkflow.Value == "3")
+            {
+                List<int> selectedSubjectIds = new List<int>();
+                List<int> selectedOutlineIds = new List<int>();
+                foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+                {
+                    int outline_id = Convert.ToInt32(course.Value);
+                    if (!selectedOutlineIds.Contains(outline_id))
+                    {
+                        selectedOutlineIds.Add(outline_id);
+                    }
+                    int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                    if (!selectedSubjectIds.Contains(subject_id))
+                    {
+                        selectedSubjectIds.Add(subject_id);
+                    }
+                }
+                string subjectIds = string.Join("-", selectedSubjectIds);
+                string outlineIds = string.Join("-", selectedOutlineIds);
+                rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
+                var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+            // request to articulate via review later from college course(s) articulated to this exhibit way
+            else if (hfWorkflow.Value == "1")
+            {
+                int outline_id = Convert.ToInt32(hfOutlineID.Value);
+                int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={outline_id}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
+                var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+            rbConfirmArticulate.Enabled = true;
+        }
+
+        private int GetSubjectIdFromOutlineId(int outlineId)
+        {
+            int subjectId = -1;
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("GetSubjectIdFromOutlineId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@OutlineID", outlineId));
+
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+                    if (result != null)
+                    {
+                        subjectId = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return subjectId;
         }
     }
 }

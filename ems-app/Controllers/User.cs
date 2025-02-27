@@ -321,5 +321,29 @@ namespace ems_app.Controllers
             var returnValue = Database.GetParameterValue(parameters, "@ReturnValue");
             return (int)returnValue;
         }
+
+        public static void DeleteFacultySubjects(int user_id)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "DELETE FROM  [dbo].[UserSubjects] WHERE UserID = @UserID";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@UserID", user_id);
+
+                    try
+                    {
+                        connection.Open();
+                        int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
     }
 }

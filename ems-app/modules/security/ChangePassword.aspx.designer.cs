@@ -87,24 +87,6 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.Label Label2;
 
         /// <summary>
-        /// hfUserID control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfUserID;
-
-        /// <summary>
-        /// hfCryptPwd control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfCryptPwd;
-
-        /// <summary>
         /// ChangePassword1 control.
         /// </summary>
         /// <remarks>

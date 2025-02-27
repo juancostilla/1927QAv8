@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
+﻿<%@ Page Title="" Language="C#" Async="true" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="Ambassador.aspx.cs" Inherits="ems_app.modules.settings.Ambassador" %>
 
 <%@ Register Src="~/UserControls/DataUpdateChoice.ascx" TagPrefix="uc" TagName="DataUploadChoice" %>
 <%@ Register Src="~/UserControls/CourseEdit.ascx" TagPrefix="uc" TagName="CourseEdit" %>
@@ -41,6 +41,10 @@
         .rwzFinish {
             display: none !important;
         }
+
+        .tbTextCenter {
+            text-align: center !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -48,6 +52,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:HiddenField ID="hfAmbassadorSetupID" runat="server" />
+    <asp:HiddenField ID="hfDomain" runat="server" />
     <div class="row d-flex justify-content-end">
         <telerik:RadLabel ID="RadLabel1" runat="server" Text="Show Tooltips" Width="100px"></telerik:RadLabel>
         <telerik:RadSwitch ID="rsTooltips" runat="server" Width="65px" AutoPostBack="true" Checked="true" OnCheckedChanged="rsTooltips_CheckedChanged">
@@ -61,7 +66,7 @@
         <WizardSteps>
             <telerik:RadWizardStep Title="Contact Log" StepType="Start" CssClass="additional-information">
                 <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="map-workflow">
                             <h2 id="legendMapWorkflow" style="font-size: 18px !important; padding: 10px 0;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
@@ -144,7 +149,7 @@
                             </div>
                         </fieldset>
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="veterans-resources">
                             <h2 id="legendVeteranResource" style="font-size: 18px !important; padding: 10px 0;" runat="server">Veterans Resource <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip2" TargetControlID="legendVeteranResource" runat="server" Text="These representatives are the heart of military CPL at your campus. These contacts know the veteran student population and understand the skill sets they possess upon enrollment. Regarding articulation, these MAP team members are a vital resource in translating military learning to course credits." Width="500px"></telerik:RadToolTip>
@@ -205,7 +210,7 @@
                         </fieldset>
 
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="institution-contacts">
                             <h2 id="legendInstitutionContacts" style="font-size: 18px !important; padding: 10px 0;" runat="server">Institution Contacts <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip3" TargetControlID="legendInstitutionContacts" runat="server" Text="Individuals who may not necessarily have an active role in using the MAP Application but are part of the MAP Team at their college to promote CPL for their institution. Some roles within the institution contacts may need view access only to keep track of the CPL credits being awarded at their institutions." Width="500px"></telerik:RadToolTip>
@@ -353,7 +358,7 @@
             <telerik:RadWizardStep Title="Set Up Workflow/Users" CssClass="workflow-configuration">
                 <div class="row">
                     <div class="col-12">
-                        <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
+                        <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID and s.[Order] < 4 order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
@@ -370,7 +375,23 @@
                         </p>
                         <asp:Panel ID="pnlSharedCurriculum" runat="server">
                             <p style="margin-left: 20px;">
-                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" />
+                                <asp:CheckBox runat="server" ID="chkAutoApproveByMajority" AutoPostBack="true" OnCheckedChanged="chkAutoApproveByMajority_CheckedChanged" onclick="return confirmCheckBoxChange(this);" ClientIDMode="Static" />
+                                <script type="text/javascript">
+                                    function confirmCheckBoxChange(ctrl) {
+                                        var checkbox = document.getElementById(ctrl.id);
+                                        var dialog_msg = '';
+                                        if (checkbox.checked) {
+                                            dialog_msg = 'This update will enforce a 50+1% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        } else {
+                                            dialog_msg = 'This update will enforce a 100% approval for your district, all sister colleges will be updated. Do you want to proceed ?';
+                                        }
+                                        if (confirm(dialog_msg)) {
+                                            __doPostBack(ctrl.id, '');
+                                        } else {
+                                            return false;
+                                        }
+                                    }
+                                </script>
                                 If your college is part of a district and a majority (50+1%) of campuses within your district approves an articulation, it can be automatically moved forward at your college. Check this box to apply this rule.
                             </p>
                             <p style="margin-left: 20px;">
@@ -398,14 +419,21 @@
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p style="display: block; display:flex; gap:5px; justify-content:start; align-items:center;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <div style="display:none;">
                                 <telerik:RadButton ID="rbProcessMajorityRulesAndNotify" runat="server" Text="Process Majority Rules And Notify" Width="180px" Primary="true" OnClick="rbProcessMajorityRulesAndNotify_Click" Visible="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                </div>
                             </p>
                         </asp:Panel>
 
-
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
-                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" OnNeedDataSource="RadGrid2_NeedDataSource" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
+                <asp:SqlDataSource ID="sqlGetUnreadMessages" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetUnreadMessages" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        <asp:ControlParameter ControlID="hfDomain" ConvertEmptyStringToNull="false" Name="Domain" PropertyName="Value" Type="String" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <telerik:RadGrid ID="RadGrid2" runat="server" AutoGenerateColumns="False" DataSourceID="sqlGetUnreadMessages" AllowPaging="True" PageSize="10" OnItemCreated="RadGrid2_ItemCreated" AllowFilteringByColumn="True">
                     <MasterTableView DataKeyNames="MessageID" HierarchyDefaultExpanded="false" AllowFilteringByColumn="True">
                         <Columns>
 <%--                            <telerik:GridTemplateColumn HeaderText="Select" UniqueName="SelectColumn">
@@ -448,10 +476,10 @@
                             <telerik:GridBoundColumn DataField="Criteria" HeaderText="Credit Recommendation" UniqueName="Criteria" AllowFiltering="True" />
                             <telerik:GridBoundColumn DataField="From_User" HeaderText="From User" UniqueName="From_User" Visible="false" />
                             <telerik:GridBoundColumn DataField="To_User" HeaderText="To User" UniqueName="To_User"  Visible="false" />
-                             
+                            <telerik:GridBoundColumn DataField="url" UniqueName="url" Visible="false" />                             
                             <telerik:GridTemplateColumn HeaderText="Articulation Detail" UniqueName="art_detail" AllowFiltering="False">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblArtDetail" runat="server" Text="Manual Text"></asp:Label>
+                                    <asp:HyperLink ID="linkViewDetails" runat="server" Text="View Details" Target="_blank"></asp:HyperLink>
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
                             
@@ -539,15 +567,61 @@
                             </MasterTableView>
                         </telerik:RadGrid>
                     </div>
-                    <div class="col-12 text-right">
+<%--                    <div class="col-12 text-right">
                         <telerik:RadLinkButton ID="RadLinkButton1" runat="server" Text="Add Users" Font-Bold="true" NavigateUrl="~/modules/security/Users.aspx" Target="_blank" CssClass="add-users"></telerik:RadLinkButton>
                         <telerik:RadLinkButton ID="RadLinkButton2" runat="server" Text="Configure Veteran Letter Template" Font-Bold="true" NavigateUrl="~/modules/settings/Templates.aspx" Target="_blank" CssClass="VeteranLetter" Visible="false"></telerik:RadLinkButton>
-                    </div>
+                    </div>--%>
                 </div>
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="College Data" ValidationGroup="CollegeSetup" CausesValidation="true" CssClass="college-setup">
                 <div class="row">
+                    <asp:SqlDataSource ID="sqlStudentCount" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spStudentHeadCount_List" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbStudentCount" Width="100%" CssClass="mb-2">
+                        <Items>
+                            <telerik:RadPanelItem Text="California Community College Student Count" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
+                                <HeaderTemplate>
+                                    <div class="d-flex justify-content-between align-items-center bg-light">
+                                        <div class="col-8">
+                                            California Community College Student Count
+                                        </div>
+                                        <div class="col-1">
+                                            <a class="rpExpandable">
+                                                <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </HeaderTemplate>
+                                <ContentTemplate>
+                                    <div style="padding: 10px 10px 0px 10px">
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <telerik:RadGrid runat="server" ID="rgStudentCount" DataSourceID="sqlStudentCount" OnItemCreated="rgStudentCount_ItemCreated" OnUpdateCommand="rgStudentCount_UpdateCommand" AllowAutomaticUpdates="false">
+                                                    <MasterTableView DataKeyNames="StudentHeadCountID, CurrentYear, LookupCatalogYearID" AutoGenerateColumns="false" EditMode="InPlace">
+                                                        <Columns>
+                                                            <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
 
+                                                            </telerik:GridBoundColumn>
+                                                            <telerik:GridNumericColumn HeaderText="Student Count" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits Calculator" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+
+                                                            </telerik:GridNumericColumn>
+                                                            <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>
+                                                        </Columns>
+                                                    </MasterTableView>
+                                                </telerik:RadGrid>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+                                        </div>
+                                    </div>
+                                </ContentTemplate>
+                            </telerik:RadPanelItem>
+                        </Items>
+                    </telerik:RadPanelBar>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                         <Items>
                             <telerik:RadPanelItem Text="Course Catalog" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
@@ -831,7 +905,7 @@
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
-                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
                                                     
@@ -844,10 +918,10 @@
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
-                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type *" UniqueName="AreaCreditType">
+                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -861,12 +935,15 @@
                                                                 SelectedValue='<%# Eval("AreaCreditTypeID") %>'
                                                                 OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                             <asp:CompareValidator runat="server" ID="Comparevalidator1" ValueToCompare="Select Area Credit Type"
+	                                                        Operator="NotEqual" ControlToValidate="rcbAreaCreditType" ErrorMessage="Area Credit Type is required"
+	                                                        Display="Dynamic" ForeColor="Red" />
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course *" UniqueName="CourseName">
+                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course" UniqueName="CourseName">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label4" runat="server" Text='<%# Eval("CourseName") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -883,9 +960,7 @@
                                                             InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
+                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                     </telerik:GridDropDownColumn>
                                                     
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
@@ -1151,7 +1226,7 @@
             console.log(initialValue);
 
             if (initialValue) {
-                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove " + sender.nextSibling.innerHTML + " from your workflow?")) {
+                if (confirm("You are attempting to bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to remove " + sender.nextSibling.innerHTML + " from your workflow and other district colleges with shared workflow?")) {
 
                     var grid = $find("<%= rgWorkflow.ClientID %>");
                     var masterTableView = grid.get_masterTableView();
@@ -1167,7 +1242,21 @@
 
                     sender.checked = false;
                 }
-            }
+            } else
+                if (confirm("You are attempting to turn off bypass " + sender.nextSibling.innerHTML + " approval. Are you sure you want to add " + sender.nextSibling.innerHTML + " to your workflow and other district colleges with shared workflow?")) {
+
+                    var grid = $find("<%= rgWorkflow.ClientID %>");
+                    var masterTableView = grid.get_masterTableView();
+                    var batchEditingManager = grid.get_batchEditingManager();
+                    var parentCell = $telerik.$(sender).closest("td")[0];
+                    var initialValue = sender.checked;
+                    sender.checked = !sender.checked;
+
+                    batchEditingManager.changeCellValue(parentCell, initialValue);
+                } else {
+
+                    sender.checked = false;
+                }
         }
 
         function validateEmail() {

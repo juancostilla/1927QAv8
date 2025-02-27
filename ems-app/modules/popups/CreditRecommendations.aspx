@@ -108,6 +108,10 @@
             border: 1px solid #ccc;
         }
 
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -158,9 +162,9 @@
                     </div>
                 </asp:Panel>
                 <div class="row">
-                    <div class="col-sm-3">
+                    <div class="col-lg-3 col-md-6 col-12">
                         <div id="pnlSelectCourse" runat="server">
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
@@ -183,7 +187,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <!-- Unit List Using College ID = 1 Norco by default -->
-                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units and unit_id <> 33 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND TRY_CONVERT(FLOAT, unit) <= @Units AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <%--<asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />--%>
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -236,7 +240,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                     </div>
-                    <div class="col-sm-5" style="margin-top: 100px">
+                    <div class="col-lg-5 col-md-6 col-12 mt-3" style="margin-top: 100px">
                         <div class="d-none" style="display: none;">
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                         </div>                        
@@ -246,13 +250,13 @@
                             <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                 <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                 <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
                             </ClientSettings>
                           <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                               <CommandItemSettings ShowExportToWordButton="False"
                                     ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
+                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" ClientDataKeyNames="CriteriaID" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
                                         <ParentTableRelation>
                                             <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
                                         </ParentTableRelation>
@@ -354,7 +358,7 @@
                         </div>
                        
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-lg-4 col-md-12 col-12 mt-3">
                         <div class="row">
                             <div class="col-7">
                                 <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
@@ -430,6 +434,7 @@
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script>
+        sessionStorage.removeItem('selectedItems');
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "ChildGridCriteria" || args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
@@ -441,9 +446,50 @@
             let selected = grid.get_selectedItems();
             document.getElementById('<%=tbSelectedItems.ClientID %>').value = selected.length;
         }
+
+        function ClientLoad(sender, args) {
+            let selectedItems = sessionStorage.getItem('selectedItems');
+
+            if (selectedItems == null || selectedItems == 'null') {
+                sessionStorage.setItem('selectedItems', 'null');
+            }
+            else {
+                restoreSelectedItems()
+            }
+        }
+
+        function SelectedIndexChanged(sender, args) {
+            var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
+            var selectedItems = [];
+
+            for (var i = 0; i < selected.length; i++) {
+                var item = selected[i];
+                var dataKeyValue = item.getDataKeyValue("CriteriaID");
+                selectedItems.push(dataKeyValue);
+            }
+            sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+        }
+
+        function restoreSelectedItems() {
+            var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
+            var sessionStorageSelectedItems = sessionStorage.getItem('selectedItems');
+            if (sessionStorageSelectedItems !== null && sessionStorageSelectedItems !== 'null') {
+                var selectedItems = JSON.parse(sessionStorageSelectedItems);
+                for (var i = 0; i < dataItems.length; i++) {
+                    var item = dataItems[i];
+                    if (selectedItems.includes(item.getDataKeyValue("CriteriaID"))) {
+                        item.set_selected(1);
+                    }
+                    else {
+                        item.set_selected(0);
+                    }
+                }
+            }
+        }
         
         function CloseModal() {
             // GetRadWindow().close();
+            sessionStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
             }, 0);
@@ -492,15 +538,15 @@
     var idcr = null;
     // Function to update tooltips for the expand/collapse icons
     function updateExpandCollapseTooltips() {
-        
+
         var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
 
-        
+
         expandCollapseButtons.forEach(function (button) {
             if (button.classList.contains('rgExpand')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             } else if (button.classList.contains('rgCollapse')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             }
         });
     }
@@ -515,62 +561,72 @@
         updateExpandCollapseTooltips();
     });
 
-    function setHighlightCR(element) {
-        const clickedText = element.textContent.trim().toLowerCase();
-        const creditReco = document.querySelectorAll("div.credit-rec");
-
-        setTimeout(() => {       
-            var change = false;
-            creditReco.forEach((td, index) => {
-                if (!change) {
-                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
-                    if (value === clickedText) {
-                        if (td.style.backgroundColor === "yellow") {
-                            td.style.backgroundColor = "";
-                            td.style.fontWeight = "";
-                            change = false;
-                        } else {
-                            td.style.backgroundColor = "yellow";
-                            td.style.fontWeight = "bold";
-                            change = true;
-                        }
-                    }
-                }
-            });   
-        }, 50);
+    function getNormalizedText(element) {
+        return Array.from(element.childNodes)
+            .map(node => node.textContent.trim()) // Get text without removing HTML elements
+            .join(" ") // Joining the complete text without losing structure
+            .replace(/\s+/g, " ") // Normalize spaces
+            .trim();
     }
 
-    function setValues(event) {
-        const tdElements = document.querySelectorAll("td.myClass");
+    function setHighlight(element) {
+        const clickedText = element.textContent.trim().toLowerCase();
+        const creditReco = document.querySelectorAll("li.credit-rec");
 
-        tdElements.forEach((td, index) => {
-            setHighlightCR(td);
+        creditReco.forEach(td => {
+            const value = getNormalizedText(td);
+            const valueToLowerCase = getNormalizedText(td).toLowerCase();
+
+            if (valueToLowerCase.endsWith(clickedText)) {
+                const isHighlighted = td.classList.toggle("highlighted");
+
+                if (isHighlighted) {
+                    // Highlight only the exact text within the div
+                    const highlightedText = value.replace(
+                        new RegExp(`(${clickedText})`, "gi"),
+                        '<span class="highlight">$1</span>'
+                    );
+                    td.innerHTML = highlightedText;
+
+                    td.innerHTML = highlightedText;
+                } else {
+                    td.style.fontWeight = "";
+                    td.textContent = clickedText;
+                }
+            }
         });
     }
 
-    document.body.addEventListener("click", function (event) {
+    function setHighlightCR(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
 
-        const enlace = event.target;
+        tdElements.forEach((td) => {
+            setHighlight(td);
+        });
+    }
 
-        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            const hrefValue = enlace.getAttribute('href');            
-            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
+    function adjustPopupSize(width, height) {        
+        var oWindow = window.frameElement.radWindow;
+        oWindow.setSize(width * 0.95, height * 0.95);
+        oWindow.center();
+    }
 
-            const match = hrefValue.match(regex);
-
-            if (match) {
-                const [_, id, description, flag] = match;
-                
-                if (id === idcr) {
-                    event.preventDefault();
-                }
-
-                idcr = id;
-                setValues(event);
-            }
+    // Detect if it is in a `RadWindow` and request size from the parent
+    document.addEventListener("DOMContentLoaded", function () {
+        // CreditRecommendations.aspx opened as a popup.
+        if (window !== window.parent) {
+            window.parent.postMessage("requestSize", "*");
         }
     });
+
+    // Receive size from home page (if applicable)
+    window.addEventListener("message", function (event) {
+        if (event.data.type === "resizePopup") {
+            adjustPopupSize(event.data.width, event.data.height);
+        }
+    }, false);
 </script>
+
 </body>
 </html>
 

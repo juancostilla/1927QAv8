@@ -111,7 +111,7 @@
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
         <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server" />
         <div class="row">
-            <div class="col-9">
+            <div class="col-12 col-md-9">
                 <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip2" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage2" SelectedIndex="0">
                     <Tabs>
                         <telerik:RadTab Text="College Roles"></telerik:RadTab>
@@ -154,73 +154,75 @@
                                 </div>
                             </div>
                         </div>
-                        <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" Width="100%">
-                            <ClientSettings EnablePostBackOnRowClick="true">
-                                <Selecting AllowRowSelect="true" />
-                                <ClientEvents OnFilterMenuShowing="FilteringMenu" />
-                                <Scrolling AllowScroll="true" ScrollHeight="550px" />
-                            </ClientSettings>
-                            <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
-                            </ExportSettings>
-                            <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
-                                <SortExpressions>
-                                    <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
-                                </SortExpressions>
-                                <Columns>
-                                    <telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="FirstName" FilterControlAltText="Filter FirstName column" HeaderText="First Name" SortExpression="FirstName" UniqueName="FirstName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="LastName" FilterControlAltText="Filter LastName column" HeaderText="Last Name" SortExpression="LastName" UniqueName="LastName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="80px" ReadOnly="true" FilterControlWidth="80px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridDateTimeColumn DataField="CreatedDate" DataType="System.DateTime" FilterControlAltText="Filter CreatedDate column" HeaderText="Created Date" SortExpression="CreatedDate" UniqueName="CreatedDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Created Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Exportable="false">
-                                        <HeaderStyle Width="130px" />
-                                    </telerik:GridDateTimeColumn>
-                                    <telerik:GridDateTimeColumn DataField="LastLoginDate" DataType="System.DateTime" FilterControlAltText="Filter LastLoginDate column" HeaderText="Last Login Date" SortExpression="LastLoginDate" UniqueName="LastLoginDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Last Login Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Display="false" Exportable="false">
-                                        <HeaderStyle Width="130px" />
-                                    </telerik:GridDateTimeColumn>
-                                    <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Main Role"
-                                        HeaderStyle-Width="100px" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
-                                        <FilterTemplate>
-                                            <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
-                                                DataValueField="RoleID" Height="150px" Width="100px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
-                                                runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
-                                                <Items>
-                                                    <telerik:RadComboBoxItem Text="All" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                            <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
-                                                <script type="text/javascript">
-                                                    function RoleIndexChanged(sender, args) {
-                                                        var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                        tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
-                                                    }
-                                                </script>
-                                            </telerik:RadScriptBlock>
-                                        </FilterTemplate>
-                                    </telerik:GridDropDownColumn>
-                                    <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Roles" HeaderText="Add. Roles" UniqueName="Roles" Display="true" Exportable="true" HeaderStyle-Width="80px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Subjects" HeaderText="Subjects" UniqueName="Subjects" Exportable="true" HeaderStyle-Width="80px">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridNumericColumn DataField="UserID" HeaderText="Subjects" UniqueName="UserID2" Exportable="true" HeaderStyle-Width="80px">
-                                    </telerik:GridNumericColumn>
-                                </Columns>
-                            </MasterTableView>
-                        </telerik:RadGrid>
+                        <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
+                            <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" Width="100%">
+                                <ClientSettings EnablePostBackOnRowClick="true">
+                                    <Selecting AllowRowSelect="true" />
+                                    <ClientEvents OnFilterMenuShowing="FilteringMenu" />
+                                    <%--<Scrolling AllowScroll="true" ScrollHeight="680px" />--%>
+                                </ClientSettings>
+                                <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
+                                </ExportSettings>
+                                <GroupingSettings CaseSensitive="false" />
+                                <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
+                                    <SortExpressions>
+                                        <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
+                                    </SortExpressions>
+                                    <Columns>
+                                        <telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="FirstName" FilterControlAltText="Filter FirstName column" HeaderText="First Name" SortExpression="FirstName" UniqueName="FirstName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="LastName" FilterControlAltText="Filter LastName column" HeaderText="Last Name" SortExpression="LastName" UniqueName="LastName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="80px" ReadOnly="true" FilterControlWidth="80px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridDateTimeColumn ReadOnly="true" DataField="CreatedDate" DataType="System.DateTime" FilterControlAltText="Filter CreatedDate column" HeaderText="Created Date" SortExpression="CreatedDate" UniqueName="CreatedDate" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="130px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false" HeaderStyle-Font-Underline="true" HeaderStyle-CssClass="grid-calendar">
+                                            <ItemStyle HorizontalAlign="Center" />
+                                        </telerik:GridDateTimeColumn>
+                                        <telerik:GridDateTimeColumn DataField="LastLoginDate" DataType="System.DateTime" FilterControlAltText="Filter LastLoginDate column" HeaderText="Last Login Date" SortExpression="LastLoginDate" UniqueName="LastLoginDate" DataFormatString="{0:MM/dd/yyyy}" FilterControlWidth="120px" FilterControlToolTip="Search by Last Login Date" PickerType="DatePicker" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Display="false" Exportable="false">
+                                            <HeaderStyle Width="130px" />
+                                        </telerik:GridDateTimeColumn>
+                                        <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Main Role"
+                                            HeaderStyle-Width="110px" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
+                                            <FilterTemplate>
+                                                <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
+                                                    DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
+                                                    <script type="text/javascript">
+                                                        function RoleIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </FilterTemplate>
+                                        </telerik:GridDropDownColumn>
+                                        <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="Roles" HeaderText="Add. Roles" UniqueName="Roles" Display="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="80px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridBoundColumn DataField="Subjects" HeaderText="Subjects" UniqueName="Subjects" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="80px">
+                                        </telerik:GridBoundColumn>
+                                        <telerik:GridNumericColumn DataField="UserID" HeaderText="Subjects" UniqueName="UserID2" Exportable="true" HeaderStyle-Width="80px" Visible="false">
+                                        </telerik:GridNumericColumn>
+                                    </Columns>
+                                </MasterTableView>
+                            </telerik:RadGrid>
+                        </div>
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
                 <br />
 
             </div>
-            <div class="col-3">
+            <div class="col-12 col-md-3">
                 <div class="panel-heading">
                 </div>
                 <div class="panel-body">

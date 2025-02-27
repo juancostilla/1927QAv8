@@ -13,6 +13,8 @@ using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
 using static ems_app.Controllers.User;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Control = System.Web.UI.Control;
 
 namespace ems_app.modules.security
 {
@@ -20,8 +22,10 @@ namespace ems_app.modules.security
     {
         NORCODataContext norco_db = new NORCODataContext();
         public static string userPasswordValue;
+        public static string userOldPassword;
         public static string userPasswordDots;
         static int _MenuID = 16;
+        string userToken = "";
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -125,31 +129,30 @@ namespace ems_app.modules.security
             if (e.CommandName == "RowClick")
             {
                 GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
                 Int32 userID = Convert.ToInt32(item["UserID"].Text);
                 UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
 
-                    //tbUserID.Text = p.UserID.ToString();
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
-                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    rchkSuperUser.Checked = p.SuperUser;
-                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                    rchkActive.Visible = true;
-                    rchkActive.Checked = GetActive(p.UserID);
-                    if (norco_db.GetStageOrderByRoleId(p.CollegeID,p.RoleID) != 4)
-                    {
-                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    }
+                //tbUserID.Text = p.UserID.ToString();
+                rtFirstName.Text = p.FirstName;
+                rtLastName.Text = p.LastName;
+                rtUserName.Text = p.UserName;
+                rtbEmail.Text = p.Email;
+                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+                rcbRoles.SelectedValue = p.RoleID.ToString();
+                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                rchkWelcome.Checked = p.Welcome;
+                rchkSuperUser.Checked = p.SuperUser;
+                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                rchkActive.Visible = true;
+                rchkActive.Checked = GetActive(p.UserID);
+                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
+                {
+                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                }
                 rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;
@@ -157,11 +160,11 @@ namespace ems_app.modules.security
                 {
                     pnlUserSubjects.Visible = true;
                 }
-                rbUpdate.Visible = true;                
+                rbUpdate.Visible = true;
                 rbSave.Visible = false;
                 hfUserID.Value = userID.ToString();
                 sqlUserSubjects.DataBind();
-                toggleUserRoles(userID);
+                toggleUserRoles(userID, isFaculty);
                 lblUserMessage.Text = string.Empty;
                 lblUserMessage.CssClass = string.Empty;
                 sqlRoles.DataBind();
@@ -174,6 +177,24 @@ namespace ems_app.modules.security
 
                 string JavaScript = "Reset_passwordChangedIndicator();";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+            }
+            if (e.CommandName == "Filter")
+            {
+                RadGrid grid = (RadGrid)sender;
+                var excludedColumns = new string[] {};
+                ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+                var filterPair = (Pair)e.CommandArgument;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
+                {
+                    FilterFunction = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterValue,
+                    ColumnPrefix = "u",
+                    ParameterLength = 300
+                };
+                filterAndSortBuilder.AddFilter(filter);
             }
         }
 
@@ -202,6 +223,7 @@ namespace ems_app.modules.security
         {
             try
             {
+                String oldPassword = userOldPassword;
                 userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
                 var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 if (updUser == 0)
@@ -217,8 +239,21 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
+                Logger.LogException(null,
+                  "User Data update",
+                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                  7,
+                  _MenuID,
+                  Int32.Parse(Session["UserID"].ToString()),
+                  null);
+
+
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
                 rgUsers.DataBind();
+                rgUserSubjects.Rebind();
             }
             catch (Exception ex)
             {
@@ -229,6 +264,7 @@ namespace ems_app.modules.security
 
         private string getUserPassword(string password)
         {
+            userOldPassword = password;
             userPasswordValue = password;
             userPasswordDots = Session["SuperUser"].ToString() == "False" ? "".Trim().PadRight(password.Length, '*') : userPasswordValue;
             return userPasswordDots;
@@ -239,7 +275,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("Recover your password");
+                sendCredentialsEmail("Map Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: Password Email Sent Successfully";
             }
@@ -250,28 +286,84 @@ namespace ems_app.modules.security
             }
         }
 
+        private string GenerateToken(int userId)
+        {
+            string generatedToken = "";
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (SqlCommand command = new SqlCommand("InsertUserTokenAndReturn", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int)).Value = userId;
+                        SqlParameter outputParam = new SqlParameter("@GeneratedToken", SqlDbType.VarChar, 30)
+                        {
+                            Direction = ParameterDirection.Output
+                        };
+                        command.Parameters.Add(outputParam);
+                        connection.Open();
+                        command.ExecuteNonQuery();
+                        generatedToken = outputParam.Value.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error generating token", ex);
+            }
+            return generatedToken;
+        }
+
         private void sendCredentialsEmail(string subject)
         {
+            if (Session["RoleName"].ToString() == "Ambassador")
+            {
+                userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
+            }
+            var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
-            var _body = GetEmailBody_Password();
+            var _body = String.Empty;
+            // 01/28/2025 - temporarily disable this code and use same code as "forgot password" until it can be fixed - ls
+            if (subject == "User Credentials")
+            {
+                _body = GetEmailBody_Password();
+            }
+            else {
+                _body = Controllers.User.GetUser(rtbEmail.Text);
+            }
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = rtbEmail.Text;
-            var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _cc = systemNotificationEmail;
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
 
+        // 01/28/2025 - temporarily disable this code until it can be fixed - ls
         private string GetEmailBody_Password()
         {
             var _body = "";
+            var firstName = rtFirstName.Text.Trim();
+            var lastName = rtLastName.Text.Trim();
             var userName = rtUserName.Text.Trim();
             var decryptedPwd = userPasswordValue;
             var siteName = HttpContext.Current.Request.Url.Host;
+            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
             var college = Session["College"].ToString().Trim();
             var roleName = rcbRoles.Text.Trim();
-            _body += $"<p>College : {college}</p><p>Role : {roleName}</p><p>Username : {userName}</p><p>Password : {decryptedPwd}</p>";
-            _body += $"<br /> <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a>";
+
+            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+            _body += $"<p>Dear {firstName + " " + lastName},</p>";
+            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+            _body += $"<p>College: {college}</p>";
+            _body += $"<p>Role: {roleName}</p>";
+            _body += $"<p>Username: {userName}</p>";
+            _body += $"<p>Temporary password: {decryptedPwd}</p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+            //_body += "<p>If you need any assistance, our support team is here to help:</p>";
+            //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
             return _body;
         }
 
@@ -300,6 +392,7 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        hfUserID.Value = insertUser.ToString();
                         sendCredentialsEmail("User Credentials");
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
@@ -401,12 +494,13 @@ namespace ems_app.modules.security
             rgUsers.DataBind();
         }
 
-        private void toggleUserRoles(int userID)
+        private void toggleUserRoles(int userID, bool isFaculty = false)
         {
+            pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1)
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1 || isFaculty==true)
                 {
                     pnlUserSubjects.Visible = true;
                 }
@@ -488,11 +582,6 @@ namespace ems_app.modules.security
             if (e.Exception == null && e.AffectedRows > 0)
             {
                 int id = (int)e.Command.Parameters["@InsertedID"].Value;
-                pnlUserSubjects.Visible = false;
-                if (GetRoleName(id) == "Faculty")
-                {
-                    pnlUserSubjects.Visible = true;
-                }
                 rgUserSubjects.DataBind();
             }
         }
@@ -521,6 +610,9 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
+                rgUserSubjects.Rebind();
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
         }
@@ -529,6 +621,10 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
+                rgUserSubjects.Rebind();
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
         }
@@ -566,6 +662,16 @@ namespace ems_app.modules.security
                     ddlCategory.DataBind();
                 }
             }
+        }
+
+        private void DeleteFacultySubjectsForNotFaculties(int userID)
+        {
+         
+            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0)
+            {
+                Controllers.User.DeleteFacultySubjects(userID);
+            }
+          
         }
     }
 }
