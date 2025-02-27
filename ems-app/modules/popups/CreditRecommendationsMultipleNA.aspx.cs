@@ -81,7 +81,7 @@ namespace ems_app.modules.popups
 
                 if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim())
+                    if (dataBoundItem["ID"].Text.Split(',').Contains(hfVeteranCreditRecommendationID.Value.Trim()))
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
