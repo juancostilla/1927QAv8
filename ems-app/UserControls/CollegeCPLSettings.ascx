@@ -151,17 +151,17 @@
         }
 </style>
 <div class="row">
-    <div class="col-3" style="border-right: 1px solid #c1c1c1;">
+    <div class="col-5 col-md-3" style="border-right: 1px solid #c1c1c1;">
         <div>
-            <asp:HiddenField ID="hfCollegeID" runat="server" />
-            <telerik:RadTabStrip RenderMode="Lightweight" ID="rtCollegeUI" runat="server" MultiPageID="RadMultiPage1">
-                <Tabs>
-                    <telerik:RadTab runat="server" Text="Settings" Selected="true" />
-                    <telerik:RadTab runat="server" Text="Contacts" />
-                    <telerik:RadTab runat="server" Text="Links" />
-                </Tabs>
-            </telerik:RadTabStrip>
-            <div class="p-4">
+                <asp:HiddenField ID="hfCollegeID" runat="server" />
+                <telerik:RadTabStrip RenderMode="Lightweight" ID="rtCollegeUI" runat="server" MultiPageID="RadMultiPage1">
+                    <Tabs>
+                        <telerik:RadTab runat="server" Text="Settings" Selected="true" />
+                        <telerik:RadTab runat="server" Text="Contacts" />
+                        <telerik:RadTab runat="server" Text="Links" />
+                    </Tabs>
+                </telerik:RadTabStrip>
+                <div class="p-4">
                 <telerik:RadMultiPage ID="RadMultiPage1" runat="server" SelectedIndex="0" Width="100%">
                     <telerik:RadPageView ID="Pageview1" runat="server">
                         <div class="row">
@@ -453,7 +453,7 @@
                         </telerik:RadGrid>
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
-            </div>
+                </div>
             <div class="row d-flex justify-content-center">
                 <telerik:RadLabel ID="rlMessage" runat="server" Text="" Visible="false" CssClass="p-4 mb-4" />
                 <asp:HiddenField ID="hfFilePath" runat="server" />
@@ -461,7 +461,7 @@
             </div>
         </div>
     </div>
-    <div class="col-9" style="padding-left: 10px !important;">
+    <div class="col-7 col-md-9" style="padding-left: 10px !important;">
         <asp:Literal runat="server" ID="CustomStyles" />
         <iframe
             id="inlineFramePreview"

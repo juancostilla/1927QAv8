@@ -72,7 +72,7 @@
                                     <li>Password hints : </li>
                                     <li>At least 1 special characters.</li>
                                     <li>At least 1 digit</li>
-                                    <li>At least 1 upper case character</li>
+                                    <li>At least 1 upper case letter</li>
                                 </ul>
                                 <asp:ChangePassword ID="ChangePassword1" runat="server" CssClass="m-3 password-section" TextBoxStyle-CssClass="form-control" CancelButtonStyle-CssClass="btn btn-secondary m-buttons" ChangePasswordButtonStyle-CssClass="btn btn-primary m-buttons" TitleTextStyle-ForeColor="#ffffff" ChangePasswordTitleText="" OnCancelButtonClick="ChangePassword1_CancelButtonClick" OnChangingPassword="ChangePassword1_ChangingPassword" LabelStyle-ForeColor="White" ValidatorTextStyle-ForeColor="Red" FailureTextStyle-BackColor="Red"
                                     RenderOuterTable="true" NewPasswordRegularExpression="(?=^.{8,25}$)(?=(?:.*?\d){1})(?=.*[a-z])(?=(?:.*?[A-Z]){1})(?=(?:.*?[!@#$%*()_+^&}{:;?.]){1})(?!.*\s)[0-9a-zA-Z!@#$%*()_+^&]*$" NewPasswordRegularExpressionErrorMessage="Password error, please follow password hint instructions" CancelDestinationPageUrl="~/modules/dashboard/Default.aspx">

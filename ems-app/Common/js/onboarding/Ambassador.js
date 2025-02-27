@@ -64,7 +64,7 @@ function AdditionalInformation() {
     }).start();
 }
 function Resources() {
-    introJs().setOptions({
+    /*introJs().setOptions({
         steps: [
             {
                 element: document.querySelector('#imgSignUp1'),
@@ -96,5 +96,5 @@ function Resources() {
                 position: 'top',
                 scrollTo: 'tooltip'
             }]
-    }).start();
+    }).start();*/
 }

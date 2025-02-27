@@ -143,5 +143,37 @@
                 }
             }
         </script>
+        <script type="text/javascript">
+            // List of popups to which sizing will be applied
+            var allowedPopups = ["modalPopup"];
+
+            function sendPopupSize() {
+                var screenWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+                var screenHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+
+                // Find all `iframe` in the page
+                var popups = document.querySelectorAll("iframe");
+
+                popups.forEach(function (popupIframe) {
+                    if (allowedPopups.includes(popupIframe.name) && popupIframe.contentWindow) {
+                        popupIframe.contentWindow.postMessage({
+                            type: "resizePopup",
+                            width: screenWidth,
+                            height: screenHeight
+                        }, "*");
+                    }
+                });
+            }
+
+            // Listen to size requests for any allowed popups
+            window.addEventListener("message", function (event) {
+                if (event.data === "requestSize") {
+                    sendPopupSize();
+                }
+            });
+
+            // Send the size to the open popups each time `resize` is done.
+            window.addEventListener("resize", sendPopupSize);
+        </script>
     </telerik:RadCodeBlock>
 </telerik:RadAjaxPanel>

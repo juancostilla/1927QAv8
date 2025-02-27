@@ -10,6 +10,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -17,16 +18,34 @@ namespace ems_app.modules.popups
     {
         NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {
+        {           
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+
+                // Get Source from the query string
+                string source = Request.QueryString["Source"];
+
+                // Set the Include MAP Exhibits checkbox based on the source
+                if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
+                {
+                    rsInclude.Checked = true;  // Check the checkbox for MAP
+                    
+                    // Manually trigger OnCheckedChanged event since it's not triggered automatically
+                    rsInclude_CheckedChanged(rsInclude, EventArgs.Empty);
+                }
+                else
+                {
+                    rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                }
+
+
                 // for the case where user creating articulation from homepage (course is already selected)
                 if (Session["SelectedCourse"].ToString() != "")
                 {
                     // get subject id from course outline id to be passed in
                     int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={Convert.ToInt32(Session["SelectedCourse"])}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
@@ -270,7 +289,42 @@ namespace ems_app.modules.popups
                                         {
                                             unit_id_selected = unit_id;
                                         }
-                                        articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, Convert.ToInt32(Request["CombinedCourse"]), unit_id_selected);
+
+
+                                        try
+                                        {
+                                            int selectedCourse = Convert.ToInt32(hfSelectedCourse?.Value ?? "0");
+                                            string aceID = exhibitItem["AceID"]?.Text ?? "NULL";
+                                            string teamRevd = exhibitItem["TeamRevd"]?.Text ?? "NULL";
+                                            string title = exhibitItem["Title"]?.Text ?? "NULL";
+                                            string notes = rtbNotes?.Text ?? "NULL";
+                                            int aceType = Convert.ToInt32(exhibitItem["AceType"]?.Text ?? "0");
+                                            int userID = Convert.ToInt32(Session["UserID"] ?? "0");
+                                            int collegeID = Convert.ToInt32(Session["CollegeID"] ?? "0");
+                                            int sourceID = Convert.ToInt32(Request["SourceID"]?.ToString() ?? "0");
+                                            int exhibitID = Convert.ToInt32(exhibitItem["ExhibitID"]?.Text ?? "0");
+                                            int criteriaID = Convert.ToInt32(exhibitItem["CriteriaID"]?.Text ?? "0");
+                                            string criteria = exhibitItem["Criteria"]?.Text ?? "NULL";
+                                            int roleID = Convert.ToInt32(Session["RoleID"] ?? "0");
+                                            int combinedCourse = Convert.ToInt32(Request["CombinedCourse"]?.ToString() ?? "0");
+
+                                            // Debug Log to Output Window
+                                            Debug.WriteLine($"hfSelectedCourse={selectedCourse}, aceID={aceID}, teamRevd={teamRevd}, title={title}, aceType={aceType}, userID={userID}, collegeID={collegeID}, sourceID={sourceID}, exhibitID={exhibitID}, criteriaID={criteriaID}, criteria={criteria}, roleID={roleID}, combinedCourse={combinedCourse}");
+
+                                            // Now safely call AddNewArticulation
+                                            articulation_id = Controllers.Articulation.AddNewArticulation(
+                                                package_id, selectedCourse, aceID, Convert.ToDateTime(teamRevd), title, notes, "", "", "",
+                                                aceType, userID, collegeID, false, sourceID, false, exhibitID, criteriaID, criteria,
+                                                file_name, file_description, bytes, roleID, signature, combinedCourse, unit_id_selected
+                                            );
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Debug.WriteLine($"Error: {ex.Message}");
+                                        }
+
+
+
                                         articulations.Add(articulation_id, 0);
                                         // Add articulation to Criteria Pckage
                                         Criteria.AddCriteriaPackageArticulation(package_id, articulation_id, Convert.ToInt32(Session["UserID"]), criteria_package_id);
@@ -392,7 +446,7 @@ namespace ems_app.modules.popups
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-
+                    
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
@@ -437,8 +491,12 @@ namespace ems_app.modules.popups
                 if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGridDetails")
                 {
                     GridDataItem item = e.Item as GridDataItem;
-                    item.Selected = true;
-                    tbSelectedItems.Text = "1";
+                    // 1683 Bug Fix - Only selects all if it is the first load
+                    if (!IsPostBack)
+                    {
+                        item.Selected = true;
+                        tbSelectedItems.Text = "1";
+                    }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
@@ -482,6 +540,7 @@ namespace ems_app.modules.popups
             if (rsInclude.Checked == true)
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
+
             }
             else
             {
@@ -499,7 +558,7 @@ namespace ems_app.modules.popups
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)

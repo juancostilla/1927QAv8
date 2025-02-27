@@ -238,35 +238,48 @@
                 <div id="pnlArticulationsInProcess" runat="server">
                 <div class="row" style="margin-bottom: 5px;">
                     <div class="col-sm-4  d-flex justify-content-start align-items-center gap-3" style="padding: 10px;">
-                        <telerik:RadLinkButton ID="rlbAdopt" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/popups/AdoptArticulations.aspx"  Target="_blank" Text="Adopt Articulations" ToolTip="The Adopt Articulations feature allows MAP Initiators to assume ownership of the articulations that have been made at other colleges using MAP. Once adoption takes place, you will be able to tailor the adoption according to your campus’ needs. These adoptions can be then processed through your campus’ workflow to further validate the articulations being made." Height="40px" Width="200px" ></telerik:RadLinkButton>
+                        <%--<telerik:RadLinkButton ID="rlbAdopt" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/popups/AdoptArticulations.aspx"  Target="_blank" Text="Adopt Articulations" ToolTip="The Adopt Articulations feature allows MAP Initiators to assume ownership of the articulations that have been made at other colleges using MAP. Once adoption takes place, you will be able to tailor the adoption according to your campus’ needs. These adoptions can be then processed through your campus’ workflow to further validate the articulations being made." Height="40px" Width="200px" ></telerik:RadLinkButton>--%>
                         <telerik:RadLinkButton ID="rlbStudentIntake" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/military/StudentList.aspx"  Target="_blank" Text="Student Intake" ToolTip="" Height="40px" Width="200px" ></telerik:RadLinkButton>
                     </div>
                     <div class="col-sm-8 text-right d-flex align-items-center justify-content-end gap-1" style="padding: 10px;">
-                        <asp:HiddenField ID="hfStageID" runat="server" />                    
-                            <telerik:RadLabel ID="rlShowDenied" runat="server" Text="View Only Denied Articulations">
-                            </telerik:RadLabel>
-                            <telerik:RadSwitch ID="rsShowDenied" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDenied_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" Value="true" />
-                                        <ToggleStateOff Text="No"  Value="false"/>
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
+                        <div class="row">
+
+                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-12">
+                                <asp:HiddenField ID="hfStageID" runat="server" />                    
+                                    <telerik:RadLabel ID="rlShowDenied" runat="server" Text="View Only Denied Articulations">
+                                    </telerik:RadLabel>
+                                    <telerik:RadSwitch ID="rsShowDenied" runat="server" Width="65px"  AutoPostBack="true" Checked="false" OnCheckedChanged="rsShowDenied_CheckedChanged">
+                                            <ToggleStates>
+                                                <ToggleStateOn Text="Yes" Value="true" />
+                                                <ToggleStateOff Text="No"  Value="false"/>
+                                            </ToggleStates>
+                                        </telerik:RadSwitch>
                         
-                       &nbsp;
-                        <telerik:RadComboBox ID="rblSort" runat="server" AutoPostBack="true" Width="250px" OnSelectedIndexChanged="rblSort_SelectedIndexChanged" RenderMode="Lightweight" Label="Sort Articulations by: " DropDownAutoWidth="Enabled">
-                            <Items>
-                                <telerik:RadComboBoxItem Value="0" Text="Subject" />
-                                <telerik:RadComboBoxItem Value="1" Text="Most Articulations" />
-                                <telerik:RadComboBoxItem Value="2" Text="Least amount of Articulations" />
-                                <telerik:RadComboBoxItem Value="3" Text="Most number of days awaiting to process" />
-                                <telerik:RadComboBoxItem Value="4" Text="Last Submitted/Updated" />
-                            </Items>
-                        </telerik:RadComboBox>
-                        <telerik:RadComboBox ID="RadComboBoxStageFilter" runat="server" AutoPostBack="true" Width="25%" DataSourceID="sqlStages" DataTextField="description" DataValueField="stage_id" AppendDataBoundItems="true" OnSelectedIndexChanged="RadComboBoxStageFilter_SelectedIndexChanged" RenderMode="Lightweight" Label="Filter By Stage: " DropDownAutoWidth="Enabled">
-                            <Items>
-                                <telerik:RadComboBoxItem Value="0" Text="All" Selected="true" />
-                            </Items>
-                        </telerik:RadComboBox>
+                               &nbsp;
+                            </div>
+
+                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-12">
+
+                                <telerik:RadComboBox ID="rblSort" runat="server" AutoPostBack="true" Width="100%" OnSelectedIndexChanged="rblSort_SelectedIndexChanged" RenderMode="Lightweight" Label="Sort Articulations by: " DropDownAutoWidth="Enabled">
+                                    <Items>
+                                        <telerik:RadComboBoxItem Value="0" Text="Subject" />
+                                        <telerik:RadComboBoxItem Value="1" Text="Most Articulations" />
+                                        <telerik:RadComboBoxItem Value="2" Text="Least amount of Articulations" />
+                                        <telerik:RadComboBoxItem Value="3" Text="Most number of days awaiting to process" />
+                                        <telerik:RadComboBoxItem Value="4" Text="Last Submitted/Updated" />
+                                    </Items>
+                                </telerik:RadComboBox>
+                            </div>
+
+                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-12">
+                                <telerik:RadComboBox ID="RadComboBoxStageFilter" runat="server" AutoPostBack="true" Width="100%" DataSourceID="sqlStages" DataTextField="description" DataValueField="stage_id" AppendDataBoundItems="true" OnSelectedIndexChanged="RadComboBoxStageFilter_SelectedIndexChanged" RenderMode="Lightweight" Label="Filter By Stage: " DropDownAutoWidth="Enabled">
+                                    <Items>
+                                        <telerik:RadComboBoxItem Value="0" Text="All" Selected="true" />
+                                    </Items>
+                                </telerik:RadComboBox>
+                                
+                            </div>
+                        </div>
                     </div>
                 </div>
                         <div class="row">
