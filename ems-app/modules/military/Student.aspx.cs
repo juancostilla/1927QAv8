@@ -768,7 +768,7 @@ namespace ems_app.modules.military
                 { "Branch", ddlBranch.SelectedText },
                 { "BranchID", ddlBranch.SelectedValue },
                 { "CollegeID", hfCollegeID.Value },
-                { "ACEIDs", "" },
+                { "ACEIDs", string.Empty },
                 { "MobilePhone", txtPhone.Text},
                 { "CatalogYear", ddlCatalogYear.SelectedValue },
                 { "TransferDestination", rtbTransferDestination.Text},

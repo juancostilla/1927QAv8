@@ -288,8 +288,8 @@ namespace ems_app.UserControls
                                             { "CollegeID", Session["CollegeID"].ToString() },
                                             { "ACEIDs", map_id },
                                             { "MobilePhone", phone},
-                                            { "CatalogYear", "" },
-                                            { "TransferDestination", ""},
+                                            { "CatalogYear", string.Empty },
+                                            { "TransferDestination", string.Empty },
                                             { "CreatedBy", Session["UserID"].ToString() },
                                             { "Notes", notes }
                                         };
@@ -355,8 +355,8 @@ namespace ems_app.UserControls
                                         { "CollegeID", Session["CollegeID"].ToString() },
                                         { "ACEIDs", map_id },
                                         { "MobilePhone", phone},
-                                        { "CatalogYear", null },
-                                        { "TransferDestination", null },
+                                        { "CatalogYear", string.Empty },
+                                        { "TransferDestination", string.Empty },
                                         { "CreatedBy", Session["UserID"].ToString() },
                                         { "Notes", "Student created by batch upload." }
                                     };

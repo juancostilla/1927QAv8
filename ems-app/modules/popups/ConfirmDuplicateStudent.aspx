@@ -49,66 +49,75 @@
                 </p>
             </div>
 
-            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" ClientDataKeyNames="StudentSessionID" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource">
-                <MasterTableView>
+            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" ClientDataKeyNames="StudentSessionID" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource" OnDetailTableDataBind="DuplicateStudentsGrid_DetailTableDataBind">
+                <MasterTableView DataKeyNames="StudentSessionID" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true">
                     <Columns>
-                        <telerik:GridTemplateColumn DataField="StudentSessionID" UniqueName="StudentSessionID" Display="false" HeaderStyle-Width="80px">
+                        <telerik:GridBoundColumn DataField="StudentSessionID" UniqueName="StudentSessionID" Display="false">
+                        </telerik:GridBoundColumn>
+                        <telerik:GridTemplateColumn>
                             <ItemTemplate>
-                                <asp:Label ID="lblStudentSessionID" runat="server" Text='<%# Eval("StudentSessionID") %>' />
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container">
-                            <ItemTemplate>
-                                <div class="student-info">
-                                    <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
-                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
-                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
-                                    <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
-                                    <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
-                                    <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
-                                    <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
-                                
-                                    <div id="existing-ace-ids" class="ace-ids">
-                                        First 3 ACE IDs on JST:<br />
-                                        <%# Eval("ExistingACEIds") %>
-                                    </div>
-                                </div>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-
-                        <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container">
-                            <ItemTemplate>
-                                <div class="student-info">
-                                    <p></p>
-                                    <p id="first-name">First name: <%# Eval("FirstName") %></p>
-                                    <p id="last-name">Last name: <%# Eval("LastName") %></p>
-                                    <p id="new-email">Email: <%# Eval("NewEmail") %></p>
-                                    <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
-                                    <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
-                                    <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
-                                
-                                    <div id="new-ace-ids" class="ace-ids">
-                                        First 3 ACE IDs on JST:<br />
-                                        <%# Eval("NewACEIds") %>
-                                    </div>
-                                </div>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-
-                        <telerik:GridTemplateColumn HeaderText="Action">
-                            <ItemTemplate>
-                                <div class="action-radio-group">
-                                    <telerik:RadRadioButtonList ID="ActionRadioList" runat="server" AutoPostBack="false" CssClass="action-options">
-                                        <Items>
-                                            <telerik:ButtonListItem Text="Cancel uploading new student" Value="cancel" />
-                                            <telerik:ButtonListItem Text="Overwrite existing student" Value="overwrite" />
-                                            <telerik:ButtonListItem Text="Create new profile" Value="create" />
-                                        </Items>
-                                    </telerik:RadRadioButtonList>
-                                </div>
-                            </ItemTemplate>
+                                <p><strong><%# Eval("FirstName") %> <%# Eval("LastName") %></strong></p>
+                                <div style="margin: 5px; text-align: left;">
+                                    <telerik:RadButton ID="rbCancelCreateStudent" runat="server" Text="Cancel" ToggleType="Radio" GroupName="FlipFlopToggle" ButtonType="StandardButton" AutoPostBack="false" Checked="true"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbCreateStudent" runat="server" Text="Create New Student" ToggleType="Radio" GroupName="FlipFlopToggle" ButtonType="StandardButton" AutoPostBack="false"></telerik:RadButton>
+                                </div>    
+                            </ItemTemplate>                  
                         </telerik:GridTemplateColumn>
                     </Columns>
+
+                    <DetailTables>
+                        <telerik:GridTableView DataKeyNames="VeteranID">
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
+                                
+                                <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="37.5%">
+                                    <ItemTemplate>
+                                        <div class="student-info">
+                                            <p>
+                                            <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                            <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                            <p id="new-email">Email: <%# Eval("NewEmail") %></p>
+                                            <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
+                                            <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
+                                            <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
+        
+                                            <div id="new-ace-ids" class="ace-ids">
+                                                First 3 ACE IDs on JST:<br />
+                                                <%# Eval("NewACEIds") %>
+                                            </div>
+                                        </div>      
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+
+                                <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="37.5%">
+                                    <ItemTemplate>
+                                        <div class="student-info">
+                                            <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
+                                            <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                            <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                            <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
+                                            <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
+                                            <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
+                                            <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
+        
+                                            <div id="existing-ace-ids" class="ace-ids">
+                                                First 3 ACE IDs on JST:<br />
+                                                <%# Eval("ExistingACEIds") %>
+                                            </div>
+                                        </div>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+
+                                <telerik:GridTemplateColumn HeaderText="Action" HeaderStyle-Width="25%">
+                                    <ItemTemplate>
+                                        <div style="text-align: center;">
+                                            <telerik:RadButton ID="rbOverwriteStudent" runat="server" Text="Overwrite Existing Student" ToggleType="CheckBox" ButtonType="StandardButton" AutoPostBack="false"></telerik:RadButton>
+                                        </div>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                            </Columns>
+                        </telerik:GridTableView>
+                    </DetailTables>
                 </MasterTableView>
             </telerik:RadGrid>
             
@@ -139,6 +148,18 @@
             window.parent.onbeforeunload = null;
             window.parent.location.href = `../military/Student.aspx?VeteranID=${studentHash}`;
         }
+
+        function toggleButtonClicked(sender, args) {
+            if (sender.get_checked()) {
+                // Apply a custom class or inline style when checked
+                sender.get_element().classList.add('checked-state');
+                sender.get_element().classList.remove('unchecked-state');
+            } else {
+                // Apply a custom class or inline style when unchecked
+                sender.get_element().classList.add('unchecked-state');
+                sender.get_element().classList.remove('checked-state');
+            }
+        }
     </script>
     <style>
         .action-options {
@@ -153,11 +174,11 @@
         }
         .footer-note {
             margin: 20px 0;
-            font-size: 0.9em;
+            font-size: 1em;
             color: #666;
         }
         .student-info p {
-            height: 20px !important;
+            height: 15px !important;
         }
         .student-info {
             text-align: start !important;
@@ -167,6 +188,14 @@
             text-align: left !important;
             vertical-align: top !important;
         }
+        .rbToggled {
+            background-color: #203864 !important;
+            color: white !important;
+        }
+        .warning-message {
+            padding: 10px 0 0 0;
+        }
+
     </style>
 </body>
 </html>
