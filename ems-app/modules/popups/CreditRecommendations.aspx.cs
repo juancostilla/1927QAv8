@@ -306,7 +306,7 @@ namespace ems_app.modules.popups
                                             int criteriaID = Convert.ToInt32(exhibitItem["CriteriaID"]?.Text ?? "0");
                                             string criteria = exhibitItem["Criteria"]?.Text ?? "NULL";
                                             int roleID = Convert.ToInt32(Session["RoleID"] ?? "0");
-                                            int combinedCourse = Convert.ToInt32(Request["CombinedCourse"]?.ToString() ?? "0");
+                                            int combinedCourse = 0;
 
                                             // Debug Log to Output Window
                                             Debug.WriteLine($"hfSelectedCourse={selectedCourse}, aceID={aceID}, teamRevd={teamRevd}, title={title}, aceType={aceType}, userID={userID}, collegeID={collegeID}, sourceID={sourceID}, exhibitID={exhibitID}, criteriaID={criteriaID}, criteria={criteria}, roleID={roleID}, combinedCourse={combinedCourse}");
