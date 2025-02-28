@@ -159,7 +159,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
 
-    <asp:HiddenField ID="hdnEncryptedVetID" runat="server" ClientIDMode="Static" />
+    
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
