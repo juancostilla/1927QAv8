@@ -52,6 +52,15 @@ namespace ems_app.modules.users
 
                 if (userData != null)
                 {
+                    // 1698 - if site is down, and user does not have system maintenance access, redirect to maintenance page
+                    if (Setting.GetSiteDown())
+                    {
+                        if (!userData.SystemMaintenanceAccess)
+                        {
+                            Response.Redirect("~/under-maintenance.html");
+                        }
+                    }
+
                     bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
                     DateTime.TryParse(implementationDateString, out DateTime implementationDate);
 
