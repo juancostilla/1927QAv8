@@ -26,5 +26,15 @@ namespace ems_app.Controllers
             var loginUrl = $"{baseUrl}/modules/security/Login.aspx";
             return loginUrl;
         }
+
+        public static bool GetSiteDown()
+        {
+            var siteDown = GetSetting("SiteDown");
+            if (siteDown == "1")
+            {
+                return true;
+            }
+            return false;
+        }
     }
 }
