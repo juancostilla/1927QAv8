@@ -30,11 +30,14 @@ namespace ems_app.modules.popups
                 {
                     // gather list of subjects selected
                     List<int> subjectIdList = new List<int>();
+                    List<int> outlineIdList = new List<int>();
                     Dictionary<int, int> articulations = (Dictionary<int, int>)Session["articulationList"];
                     var articulation_list = string.Join(", ", articulations.Select(art => art.Key));
                     List<string> course_list = new List<string>();
                     var articulationStageID = 0;
                     var isAreaCredit = false;
+                    var articulationStageOrder = 0;
+
                     foreach (var p in articulations)
                     {
                         var id = Convert.ToInt32(p.Key);
@@ -47,6 +50,10 @@ namespace ems_app.modules.popups
                         foreach (GetArticulationByIDResult item in articulation)
                         {
                             outline_id = item.outline_id;
+                            if (!outlineIdList.Contains(outline_id))
+                            {
+                                outlineIdList.Add(outline_id);
+                            }
                             // get subject id from course outline id 
                             int subject_id = GetSubjectIdFromOutlineId(outline_id);
                             // if not already in subject id list, add
@@ -59,6 +66,7 @@ namespace ems_app.modules.popups
                             var type = articulation_type == 1 ? "Course" : "Occupation";
                             // ls - use the articulation stage to calculate the next and previous stage; using the user's stage was not working properly if the user was acting as an ambassador. This assumes all articulations in a package will be in the same stage.
                             articulationStageID = item.ArticulationStage ?? 0;
+                            articulationStageOrder = item.Order ?? 1;
                             isAreaCredit = item.IsAreaCredit ?? false;
                             foreach (GetCourseInformationResult course in course_info)
                             {
@@ -82,10 +90,7 @@ namespace ems_app.modules.popups
                     var criteria_list = Request.QueryString["Criteria"] != null ? Request.QueryString["Criteria"].ToString() : "";
                     var package_courses = Request.QueryString["CriteriaPackageCourses"] != null ? Request.QueryString["CriteriaPackageCourses"].ToString() : "";
                     var firstStage = norco_db.GetMinimumStageId(college_id);
-                    if ((articulationStageID == 0 || Request["CreatePackage"] != null) && !isAreaCredit)
-                    {
-                        articulationStageID = firstStage ?? 0;
-                    }
+
                     //ls var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])), -1));
                     var previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, articulationStageID, -1));
                     if (previousStageID == 0)
@@ -96,8 +101,9 @@ namespace ems_app.modules.popups
                     //var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, user_stage_id));
                     //ls var nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"]))));
                     var nextStageID = 0;
-                    // for area credits, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
-                    if (isAreaCredit && Request["CreatePackage"] != null)
+
+                    // 1497 for area credits and bypassed new articulations, the articulation stage is already correct. This may be true for other types of articulations as well, and maybe we don't need to calculate the stage for any articulations. For now, just add logic for area credits.
+                    if (Request["CreatePackage"] != null && (isAreaCredit || articulationStageOrder != 1)) //
                     {
                         nextStageID = articulationStageID;
                     }
@@ -143,6 +149,13 @@ namespace ems_app.modules.popups
                             }
                         }
 
+                        // #1562 - do not allow denied articulations to move forward
+                        if (action == "MoveForward" && totalApproved == 0 && totalDenied > 0)
+                        {
+                            rwmNotify.RadAlert("Denied articulations cannot be moved forward. Please create a new articulation for the same credit recommendation.", 330, 180, "Denied Articulation", "CloseModalNoRefresh");
+                            return;
+                        }
+
                         // ls - when moving forward, approval has not happened yet, so we need to add one to the count for it to be accurate.  When package is first created, it starts as totalApproved = 1.
                         if (action == "MoveForward")
                         {
@@ -175,8 +188,8 @@ namespace ems_app.modules.popups
                             if ((totalApproved + totalDenied) < totalCourses)
                             {
                                 // we need to stay on the same stage until majority rule automatically approves, or if all colleges approve manually
-                                nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
-                                ViewState["NextStageID"] = nextStageID;
+                                //nextStageID = Convert.ToInt32(norco_db.GetStageIDByRoleId(college_id, Convert.ToInt32(Session["RoleID"])));
+                                //ViewState["NextStageID"] = nextStageID;
                                 if (action == "CriteriaPackage" && totalApproved > 1)
                                 {
                                     // when the package is first created, we need to send the first notification; after that, we need to wait
@@ -396,6 +409,7 @@ namespace ems_app.modules.popups
                             // when approving in initiator stage
                             if (Session["RoleName"].ToString() == "Initiator")
                             {
+                                string outlineIds = string.Join("-", outlineIdList);
                                 // Collect all subject IDs into a single comma-separated string
                                 string subjectIds = string.Join("-", subjectIdList);
                                 // Create a new RadWindow
@@ -407,7 +421,7 @@ namespace ems_app.modules.popups
                                     Modal = true,
                                     // auto popup when page is loaded
                                     VisibleOnPageLoad = true,
-                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}",
+                                    NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}",
                                     VisibleStatusbar = false,
                                     Behaviors = WindowBehaviors.Move | WindowBehaviors.Resize,
                                     KeepInScreenBounds = true,
@@ -433,7 +447,8 @@ namespace ems_app.modules.popups
                                 rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
                                 if (Request["CreatePackage"] != null && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
                                 {
-                                    rlStage.Text = "Initiator";
+                                    //rlStage.Text = "Initiator";
+                                    rlStage.Text = norco_db.GetRoleNameByStageId(articulationStageID);
                                 }
                                 labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";

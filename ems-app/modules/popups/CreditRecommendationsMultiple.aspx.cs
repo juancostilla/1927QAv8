@@ -9,6 +9,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Reporting;
 using Telerik.Web.UI;
 
 namespace ems_app.modules.popups
@@ -21,11 +22,14 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 var selectedcreditremmendation = Session["SelectedCriteriaText"];
-                Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
+                // code is not used - marked for deletion - ls 1/7/2025
+                //Session["SelectedCreditRemmendation"] = selectedcreditremmendation;
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
-                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
-                hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
-                hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                // code is not used - marked for deletion - ls 1/7/2025
+                //hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString();
+                //hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
+                //hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                Session["SortMethod"] = "";
 
                 hfSelectedCriteria.Value = selectedcreditremmendation.ToString();
                 hfAdvancedSarch.Value = selectedcreditremmendation.ToString();
@@ -299,13 +303,12 @@ namespace ems_app.modules.popups
                                             var articulationExists = CheckArticulationExists(Convert.ToInt32(hfSelectedCourse.Value), Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text));
                                             if (articulationExists == 0)
                                             {
-                                                if (Session["outline_id"] != null && Session["VeteranID"] != null)
+                                                int? unit_id_selected = null;
+                                                if (int.TryParse(hfUnitsID.Value, out int unit_id))
                                                 {
-                                                    var id = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(Session["VeteranID"]), Session["AceExhibitID"].ToString(), Convert.ToInt32(Session["UserID"].ToString()), Convert.ToInt32(hfSelectedCourse.Value), Session["criteria"].ToString(), Convert.ToInt32(hfUnitsID.Value), 9, "", 0);
+                                                    unit_id_selected = unit_id;
                                                 }
-
-
-                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature);
+                                                articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, 1, unit_id_selected);
                                                 articulations.Add(articulation_id, 0);
 
                                                 // Add articulation to Criteria Pckage
@@ -336,7 +339,7 @@ namespace ems_app.modules.popups
 
                             if (package_id != 0)
                             {
-                                AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
+                                AutoAdoptCriteriaPackage(package_id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]), Convert.ToInt32(Request["CombinedCourse"]));
                             }
                         }
                         else
@@ -359,7 +362,7 @@ namespace ems_app.modules.popups
             }
         }
 
-        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID)
+        public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID, int CombinedCourse)
         {
             SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
             conn.Open();
@@ -368,6 +371,7 @@ namespace ems_app.modules.popups
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", userID);
             cmd.Parameters.AddWithValue("RoleID", roleID);
+            cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
             conn.Close();
         }
@@ -482,9 +486,13 @@ namespace ems_app.modules.popups
                 {
 
                     GridDataItem item = e.Item as GridDataItem;
-                    if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString()) || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text))
+                    if (item["ExhibitID"].Text == Session["SelectedAceID"].ToString() && (item["Criteria"].Text == Session["SelectedCriteriaText"].ToString() || Session["SelectedCriteriaText"].ToString().Contains(item["Criteria"].Text)))
                     {
-                        item.Selected = true;
+                        // 1/23/2025 879: If item.Selected is on the outside of !IsPostBack, weird behavior occurs where extra rows are selected
+                        if (!IsPostBack)
+                        {
+                            item.Selected = true;
+                        }
                         item.Enabled = true;
                         item.BackColor = System.Drawing.Color.LightSkyBlue;
                     }
@@ -560,7 +568,7 @@ namespace ems_app.modules.popups
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
-            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}";
+            rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -703,6 +711,34 @@ namespace ems_app.modules.popups
             }
 
             return subjectId;
+        }
+
+        protected void rgCreditRecommendations_SortCommand(object sender, GridSortCommandEventArgs e)
+        {
+            if (e.SortExpression == "Criteria")
+            {
+                if (Session["SortMethod"].ToString() == "")
+                {
+                    Session["SortMethod"] = "ASC";
+                }
+                else if (Session["SortMethod"].ToString() == "ASC")
+                {
+                    Session["SortMethod"] = "DESC";
+                }
+                else if (Session["SortMethod"].ToString() == "DESC")
+                {
+                    Session["SortMethod"] = "";
+                }
+                sqlCriteriaDetails.SelectParameters.Clear();
+
+                sqlCriteriaDetails.SelectParameters.Add("VeteranId", DbType.Int32, Session["VeteranID"].ToString());
+                sqlCriteriaDetails.SelectParameters.Add("SelectedCriteria", DbType.String, hfSelectedCriteria.Value);
+                sqlCriteriaDetails.SelectParameters.Add("ExcludeArticulationOverYears", DbType.String, hfExcludeArticulationOverYears.Value);
+                sqlCriteriaDetails.SelectParameters.Add("SortingMethod", DbType.String, Session["SortMethod"].ToString());
+
+                rgCreditRecommendations.DataBind();
+            }
+            
         }
     }
 }

@@ -361,6 +361,31 @@ namespace ems_app.modules.settings
                 }
             }
             rgWorkflow.Rebind();
+
+            string bypassStageName;
+            switch(approvalStage)
+            {
+                case 1:
+                    bypassStageName = "Initiator";
+                    break;
+                case 2:
+                    bypassStageName = "Faculty";
+                    break;
+                case 3:
+                    bypassStageName = "Articulation Officer";
+                    break;
+                default:
+                    bypassStageName = "Unknown";
+                    break;
+            }
+
+            Logger.LogException(null,
+                      "Bypass Modified",
+                      bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
+                      4,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
@@ -1525,6 +1550,12 @@ namespace ems_app.modules.settings
             RadComboBox Combo = o as RadComboBox;
             RadComboBox coursesCombo = editedItem["CourseName"].FindControl("rcbCourses") as RadComboBox;
 
+            coursesCombo.Items.Clear();
+            RadComboBoxItem itemDefault = new RadComboBoxItem();
+            itemDefault.Text = "Select College Course";
+            itemDefault.Value = "0";
+            coursesCombo.Items.Add(itemDefault);
+
             coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), e.Value);
             coursesCombo.DataBind();
         }
@@ -1577,12 +1608,26 @@ namespace ems_app.modules.settings
         protected void RadGrid1_UpdateCommand(object source, GridCommandEventArgs e)
         {
             GridEditableItem editedItem = e.Item as GridEditableItem;
+            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
+            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
+            RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
+            RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
+
+            rfvTxtArea.Enabled = true;
+            rfvTxtAreaTitle.Enabled = true;
+
+            rfvTxtArea.Validate();
+            rfvTxtAreaTitle.Validate();
+            if (!Page.IsValid)
+            {
+                e.Canceled = true;
+                return;
+            }
+
             string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
             string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
             string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
-            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
-            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
-            string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+            string min_unit = "0";
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string transcript_code = " ";
             string link = " ";
@@ -1597,11 +1642,25 @@ namespace ems_app.modules.settings
         protected void RadGrid1_InsertCommand(object source, GridCommandEventArgs e)
         {
             GridEditableItem editedItem = e.Item as GridEditableItem;
-            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
-            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
             string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
             string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
-            string min_unit = (editedItem["Min_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+
+            RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
+            RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
+
+            rfvTxtArea.Enabled = true;
+            rfvTxtAreaTitle.Enabled = true;
+
+            rfvTxtArea.Validate();
+            rfvTxtAreaTitle.Validate();
+            if (!Page.IsValid)
+            {
+                e.Canceled = true;
+                return;
+            }
+            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
+            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
+            string min_unit = "0";
             string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
             string transcript_code = " ";
             string link = " ";
@@ -1973,7 +2032,7 @@ namespace ems_app.modules.settings
             }
 
         }
-
+     
         protected async void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
             int emails = await EmailProgram.ProcessMajorityRulesAndNotify();

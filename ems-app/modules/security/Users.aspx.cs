@@ -224,8 +224,28 @@ namespace ems_app.modules.security
             try
             {
                 String oldPassword = userOldPassword;
-                userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                userPasswordValue = rtPassword.Text;
+
+                int updUser =0;
+
+                if (Session["SuperUser"].ToString() == "False")
+                {
+                     updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
+                }
+                else
+                {
+                     updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                       
+                     Logger.LogException(null,
+                      "User Data update",
+                      "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                      7,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
+                }
+
                 if (updUser == 0)
 
                 {
@@ -240,13 +260,8 @@ namespace ems_app.modules.security
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
 
-                Logger.LogException(null,
-                  "User Data update",
-                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
-                  7,
-                  _MenuID,
-                  Int32.Parse(Session["UserID"].ToString()),
-                  null);
+
+            
 
 
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
