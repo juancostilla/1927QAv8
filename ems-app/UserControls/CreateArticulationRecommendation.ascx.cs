@@ -179,5 +179,12 @@ namespace ems_app.UserControls
         {
             divAdvancedSearch.Visible = (bool)rchkkAdvancedSearch.Checked;
         }
+
+        protected void racb_DataSourceSelect(object sender, AutoCompleteBoxDataSourceSelectEventArgs e)
+        {
+            var source = (SqlDataSource)e.DataSource;
+            var filterText = e.FilterString;
+            source.SelectParameters["FilterText"].DefaultValue = filterText;
+        }
     }
 }
