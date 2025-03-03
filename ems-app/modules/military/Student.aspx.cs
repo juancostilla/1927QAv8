@@ -1967,8 +1967,19 @@ namespace ems_app.modules.military
                                 HyperLink hp = new HyperLink();
                                 hp.Text = item.Replace(" ", ", ");
                                 hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
-                                //hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
-                                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+
+                                // Splitting 'Criteria' text and selecting based on counter
+                                string[] criteriaArray = dataBoundItem["CriteriaList"].Text.Split(',');
+                                string selectedCriteria = (counter < criteriaArray.Length) ? criteriaArray[counter].Trim() : "";
+
+                                // Splitting 'AceExhibitID' text and selecting based on counter
+                                string[] aceExhibitArray = dataBoundItem["AceExhibitID"].Text.Split(',');
+                                string selectedAceExhibit = (counter < aceExhibitArray.Length) ? aceExhibitArray[counter].Trim() : "";
+
+                                hp.ToolTip = selectedAceExhibit;
+                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}')";
+
+
                                 hp.Attributes.Add("onclick", "event.stopPropagation();");
                                 dataBoundItem["ExhibitLink"].Controls.Add(hp);
                                 counter++;
