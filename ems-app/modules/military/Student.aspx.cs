@@ -746,6 +746,45 @@ namespace ems_app.modules.military
             args.IsValid = ValidateStudentInformation(false);
         }
 
+        private void showDuplicateStudentPopup()
+        {
+            string cplIds = string.Empty;
+            
+            foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
+            {
+                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text + ", ";
+            }
+            if (cplIds.Length > 0)
+            {
+                cplIds = cplIds.Substring(0, cplIds.Length - 2);
+            }
+            var newStudents = new List<Dictionary<string, object>>();
+            var newStudentInfo = new Dictionary<string, object> {
+                { "FirstName", txtFirstName.Text } ,
+                { "LastName", txtLastName.Text },
+                { "Email", txtEmail.Text },
+                { "CPLIds", cplIds },
+                { "StudentID", txtID.Text },
+                { "Branch", ddlBranch.SelectedText },
+                { "BranchID", ddlBranch.SelectedValue },
+                { "CollegeID", hfCollegeID.Value },
+                { "ACEIDs", string.Empty },
+                { "MobilePhone", txtPhone.Text},
+                { "CatalogYear", ddlCatalogYear.SelectedValue },
+                { "TransferDestination", rtbTransferDestination.Text},
+                { "CreatedBy", hfUserID.Value },
+                { "Notes", txtNotes.Text },
+                { "DDLGoals", ddlGoals.CheckedItems },
+                { "DDLCPLType", ddlCPLType.CheckedItems},
+                { "RCBModelLearning", rcbModelLearning.CheckedItems },
+                { "DDLProgram", ddlProgram.CheckedItems }
+            };
+            newStudents.Add(newStudentInfo);
+            Session["NewStudents"] = newStudents;
+            var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+        }
+
         private bool IsNewStudent()
         {
             if (hfVeteranID.Value == "")
@@ -796,8 +835,9 @@ namespace ems_app.modules.military
                             {
                                 if (allowPopups)
                                 {
-                                    RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                    hfExistVeteran.Value = "1";
+                                    showDuplicateStudentPopup();
+                                    //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                                    //hfExistVeteran.Value = "1";
                                     hfDisplayingValidationPopup.Value = "1";
                                 }
                                 errorMessage = ValidationErrorMessageClickSaveToView;
@@ -811,10 +851,25 @@ namespace ems_app.modules.military
                 }
                 else
                 {
+                    // 855 - Made email a required input for manually creating a student
                     if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
                         lblerrorEmail.Visible = true;
                         errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                        if (string.IsNullOrWhiteSpace(txtEmail.Text.Trim()))
+                        {
+                            lblerrorEmail.Text = "* Required";
+                            if (allowPopups)
+                            {
+                                RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                                hfDisplayingValidationPopup.Value = "1";
+                            }
+                            errorMessage = ValidationErrorMessageClickSaveToView;
+                        }
+                        else
+                        {
+                            lblerrorEmail.Text = "Registered Email";
+                        }
                     }
                     else
                     {
@@ -838,7 +893,6 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "validating Student information", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
                 return false;
             }
-
         }
 
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
@@ -1168,7 +1222,7 @@ namespace ems_app.modules.military
             {
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {
-                    return false;
+                    return true;
                 }
                 query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
