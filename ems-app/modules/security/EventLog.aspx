@@ -90,6 +90,8 @@
                                     </telerik:GridBoundColumn>
                                      <telerik:GridBoundColumn DataField="Menu" FilterControlAltText="Filter Module column" HeaderText="Module" SortExpression="Menu" UniqueName="Menu" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="ActionTaken" FilterControlAltText="Filter Action Taken column" HeaderText="Action Taken" SortExpression="ActionTaken" UniqueName="ActionTaken" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Full Name column" HeaderText="First/Last Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
