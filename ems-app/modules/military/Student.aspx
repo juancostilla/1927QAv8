@@ -162,9 +162,12 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
 
+    
+
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -495,7 +498,7 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-                
+           
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
@@ -921,9 +924,9 @@
                     <telerik:RadLabel ID="rlEmail" runat="server" Font-Bold="true" Text="Email:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email (Required)" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
                     <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
-                    <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
+                    <%--<asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
                 </div>

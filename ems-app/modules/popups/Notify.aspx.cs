@@ -1193,6 +1193,9 @@ namespace ems_app.modules.popups
                             {
                                 notify_articulation_list = GetAutoAdoptedArticulationsList(articulation_list, (int)item.userid);
                             }
+                            else {
+                                notify_articulation_list = (string)item.articulation_list;
+                            }
                             var messageAction = action;
                             if ((bool)ViewState["DeniedMoveForward"])
                             {
@@ -1200,7 +1203,9 @@ namespace ems_app.modules.popups
                             }
                             if (action != "Adopt")
                             {
-                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                //Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, GetCriteriaPackageIDfromUser((int)item.userid, articulation_list), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
+                                //if (messageAction == "Denied") { totalDenied++; }
+                                Message.SendMessage(message, Convert.ToInt32(Session["UserID"]), from, (int)item.userid, item.email, mailSubject, notify_articulation_list, messageAction, (int)item.packageid, package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, Convert.ToInt32(Session["RoleID"]), item.ToRoleID ?? 0, item.IsCC);
                                 if (messageAction == "Denied") { totalDenied++; }
                             }
                         }
@@ -1306,7 +1311,7 @@ namespace ems_app.modules.popups
             int result = 0;
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                string fquery = $"select distinct CPA.PackageId, col.CollegeID from CriteriaPackageArticulation CPA inner join Articulation a ON CPA.ArticulationId = a.id inner join LookupColleges col ON  a.CollegeID = col.CollegeID inner join tblDistrictCollege dcol ON col.CollegeID = dcol.CollegeID where dcol.CollegeID = (select CollegeID from TBLUSERS where Active = 1 AND UserID = {userid}) AND a.ExhibitID in (select ExhibitID from Articulation where id in ({articula_id_list}))";
+                string fquery = $"select distinct CPA.PackageId, col.CollegeID from CriteriaPackageArticulation CPA inner join Articulation a ON CPA.ArticulationId = a.id inner join LookupColleges col ON  a.CollegeID = col.CollegeID inner join tblDistrictCollege dcol ON col.CollegeID = dcol.CollegeID where dcol.CollegeID = (select CollegeID from TBLUSERS where Active = 1 AND UserID = {userid}) AND CPA.ArticulationId in ({articula_id_list})";
                 SqlCommand command = new SqlCommand(fquery, connection);
                 connection.Open();
                 SqlDataReader reader = command.ExecuteReader();
