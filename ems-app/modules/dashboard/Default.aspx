@@ -552,7 +552,7 @@
 
         window.addEventListener("storage", function (event) {
             if (event.key === "closedTab") {
-                alert("Another tab has been closed. Reloading data...");
+                alert("Articulation successfully deleted");
                 location.reload();
             }
         });
