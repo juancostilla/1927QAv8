@@ -106,6 +106,12 @@
         #rgCreditRecommendations_GridHeader, #rgExhibits_GridHeader, #rgProgramGoals_GridHeader, #rgTransferDestinations_GridHeader {
             margin-right: 0px !important;
         }
+        /* restyle ddlArticulationOptions default message text */
+        span.rddlFakeInput.rddlDefaultMessage {
+            font-style: normal !important;
+            color: #455A64 !important;
+            opacity: 1 !important;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -163,9 +169,8 @@
                                         Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                         HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                     </telerik:RadToolTip>
-                                    <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
+                                    <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
                                         <Items>
-                                            <telerik:DropDownListItem Text="Articulate" Value="" />
                                             <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                             <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                         </Items>
