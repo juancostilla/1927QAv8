@@ -1903,7 +1903,7 @@ namespace ems_app.modules.military
                                 hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
 
                                 // Splitting 'Criteria' text and selecting based on counter
-                                string[] criteriaArray = dataBoundItem["CriteriaList"].Text.Split(',');
+                                string[] criteriaArray = dataBoundItem["Criteria"].Text.Split(',');
                                 string selectedCriteria = (counter < criteriaArray.Length) ? criteriaArray[counter].Trim() : "";
 
                                 // Splitting 'AceExhibitID' text and selecting based on counter
