@@ -113,7 +113,7 @@
             color: #455A64 !important;
             opacity: 1 !important;
         }
-        /* */
+        /* place temporary spacing above tables for consistency */
         .hide-toggles {
             visibility: hidden;
         }
