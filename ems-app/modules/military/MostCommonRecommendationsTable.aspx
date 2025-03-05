@@ -84,6 +84,7 @@
         }
         .autocomplete-filter {
             margin:5px auto !important;
+            margin-bottom: -50px !important;
         }
         .rddlItem {
             text-align: center;
