@@ -25,24 +25,24 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 List<string> creditRecommendationFilters = Session["SelectedCreditRecommendation"].ToString().Split('|').ToList();
                 foreach (string creditRecommendation in creditRecommendationFilters)
                 {
-                    UpdateAutoCompleteBox(creditRecommendation);
+                    UpdateAutoCompleteBox(racbSelectedCred, creditRecommendation);
                 }
             }
-            // import existing credit recommendation filters for the mcr table
+            // import existing exhibit filters for the industry certs table
             if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
             {
                 List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
                 foreach (string exhibit in exhibitFilters)
                 {
-                    UpdateExhibitAutoCompleteBox(exhibit);
+                    UpdateAutoCompleteBox(racbSelectedExhibit, exhibit);
                 }
             }
         }
     }
-    private void UpdateAutoCompleteBox(string value)
+    private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
     {
         bool alreadyExists = false;
-        foreach (AutoCompleteBoxEntry entry in racbSelectedCred.Entries)
+        foreach (AutoCompleteBoxEntry entry in racb.Entries)
         {
             if (entry.Text == value)
             {
@@ -56,27 +56,7 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
             newEntry.Text = value;
             newEntry.Value = value;
-            racbSelectedCred.Entries.Add(newEntry);
-        }
-    }
-    private void UpdateExhibitAutoCompleteBox(string value)
-    {
-        bool alreadyExists = false;
-        foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
-        {
-            if (entry.Text == value)
-            {
-                alreadyExists = true;
-                break;
-            }
-        }
-
-        if (!alreadyExists)
-        {
-            AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
-            newEntry.Text = value;
-            newEntry.Value = value;
-            racbSelectedExhibit.Entries.Add(newEntry);
+            racb.Entries.Add(newEntry);
         }
     }
     protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -221,6 +201,27 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rgExhibits_PreRender(object sender, EventArgs e)
+    {
+        // import existing exhibit filters for the industry certs table
+        if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+        {
+            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+
+            foreach (GridDataItem item in rgExhibits.Items)
+            {
+                string exhibit = item["Title"].Text;
+                if (exhibitFilters.Contains(exhibit))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
@@ -270,17 +271,17 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                         break;
                     case "Exhibit":
                         racbSelectedExhibit.Entries.Clear();
-                        // for the case there are no credit recommendations filters in the first place
+                        // for the case there are no exhibit filters in the first place
                         if (Session["SelectedExhibit"] == null || string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
                         {
                             Session["SelectedExhibit"] = item["Title"].Text;
                         }
-                        // for the case there are existing credit recommendations filters
+                        // for the case there are existing exhibit filters
                         else
                         {
-                            // get the current selected credit recommendations
+                            // get the current selected exhibits
                             List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
-                            // add the new selected credit recommendation to the list when it is not already in the list
+                            // add the new selected exhibit to the list when it is not already in the list
                             if (!exhibitFilters.Contains(item["Title"].Text))
                             {
                                 exhibitFilters.Add(item["Title"].Text);
@@ -294,27 +295,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 //rgStudents.Rebind();
                 string script = "window.parent.rebindStudentIntakeGrid();";
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-            }
-        }
-    }
-    protected void rgExhibits_PreRender(object sender, EventArgs e)
-    {
-        // import existing credit recommendation filters for the mcr table
-        if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
-        {
-            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
-
-            foreach (GridDataItem item in rgExhibits.Items)
-            {
-                string exhibit = item["Title"].Text;
-                if (exhibitFilters.Contains(exhibit))
-                {
-                    item.Selected = true;
-                }
-                else
-                {
-                    item.Selected = false;
-                }
             }
         }
     }

@@ -1415,6 +1415,7 @@ namespace ems_app.modules.military
         private void ClearAllFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
+            Session["SelectedExhibit"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -2050,12 +2051,13 @@ namespace ems_app.modules.military
             _TransferDestination.Value = string.Empty;
             //rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
-            _Exhibit.Value = string.Empty;
+            //_Exhibit.Value = string.Empty;
             //rgTransferDestinations.SelectedIndexes.Clear();
             //rgProgramGoals.SelectedIndexes.Clear();
             //rgCreditRecs.SelectedIndexes.Clear();
             //rgExhibits.SelectedIndexes.Clear();
             Session["SelectedCreditRecommendation"] = string.Empty;
+            Session["SelectedExhibit"] = string.Empty;
             //rgTransferDestinations.DataBind();
             //rgProgramGoals.DataBind();
             //rgCreditRecs.DataBind();
