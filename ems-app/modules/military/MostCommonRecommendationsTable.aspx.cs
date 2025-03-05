@@ -291,6 +291,11 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
     }
     protected void rgExhibits_PreRender(object sender, EventArgs e)
     {
+        // if user does not have initiator role, hide the action column in the most common cr table
+        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
+        {
+            rgExhibits.MasterTableView.GetColumn("ArticulateAction").Visible = false;
+        }
         // import existing exhibit filters for the industry certs table
         if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
         {
