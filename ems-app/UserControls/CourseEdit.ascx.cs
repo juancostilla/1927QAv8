@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Drawing.Diagrams;
+using System;
 using System.Collections;
 using System.Configuration;
 using System.Data;
@@ -17,7 +18,11 @@ namespace ems_app.UserControls
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            rgCourses.MasterTableView.CommandItemSettings.ShowAddNewRecordButton = false;
+            ShowAddNewRecordButton();
+            if (Session["FilterCourseSelected"] != null)
+            {
+                ValidateCourseFilter(Session["FilterCourseSelected"].ToString());
+            }   
         }
 
         public bool ReadOnly
@@ -51,27 +56,55 @@ namespace ems_app.UserControls
 
         protected void radCourseFilter_CheckedChanged(object sender, EventArgs e)
         {
+            ShowAddNewRecordButton();
+        }
+
+        private void ShowAddNewRecordButton()
+        {
+            string FilterStatusValue = "0";
             if (radCourseFilterAll.Checked)
             {
-                sqlCourses.SelectParameters["FilterStatus"].DefaultValue = "-1";
+                FilterStatusValue = "-1";
                 rgCourses.MasterTableView.CommandItemSettings.ShowAddNewRecordButton = false;
             }
             else if (radCourseFilterOfficial.Checked)
             {
-                sqlCourses.SelectParameters["FilterStatus"].DefaultValue = "0";
+                FilterStatusValue = "0";
                 rgCourses.MasterTableView.CommandItemSettings.ShowAddNewRecordButton = false;
             }
             else if (radCourseFilterElective.Checked)
             {
-                sqlCourses.SelectParameters["FilterStatus"].DefaultValue = "1";
+                FilterStatusValue = "1";
                 rgCourses.MasterTableView.CommandItemSettings.ShowAddNewRecordButton = true;
             }
             else if (radCourseFilterAreaCredit.Checked)
             {
-                sqlCourses.SelectParameters["FilterStatus"].DefaultValue = "2";
+                FilterStatusValue = "2";
                 rgCourses.MasterTableView.CommandItemSettings.ShowAddNewRecordButton = true;
             }
+
+            sqlCourses.SelectParameters["FilterStatus"].DefaultValue = FilterStatusValue;
+            Session["FilterCourseSelected"] = FilterStatusValue;
             rgCourses.Rebind();
+        }
+
+        private void ValidateCourseFilter(string FilterCourseSelected)
+        {
+            switch (FilterCourseSelected)
+            {
+                case "0":
+                    radCourseFilterOfficial.Checked = true;
+                    break;
+                case "1":
+                    radCourseFilterElective.Checked = true;
+                    break;
+                case "2":
+                    radCourseFilterAreaCredit.Checked = true;
+                    break;
+                default:
+                    radCourseFilterAll.Checked = true;
+                    break;
+            }
         }
 
         protected void rgCourses_ItemDataBound(object sender, GridItemEventArgs e)
