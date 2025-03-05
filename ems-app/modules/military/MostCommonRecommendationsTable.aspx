@@ -250,7 +250,7 @@
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
-            <telerik:RadGrid ID="rgTransferDestinations" runat="server" DataSourceID="sqlTransferDestinations" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
+            <telerik:RadGrid ID="rgTransferDestinations" runat="server" DataSourceID="sqlTransferDestinations" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgTransferDestinations_PreRender">
                 <ClientSettings>
                     <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
                 </ClientSettings>
@@ -268,6 +268,10 @@
                     </Columns>
                 </MasterTableView>
             </telerik:RadGrid>
+            <div class="autocomplete-filter">
+                <telerik:RadAutoCompleteBox ID="racbTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                </telerik:RadAutoCompleteBox>
+            </div>
         </div>
     </div>
     </form>

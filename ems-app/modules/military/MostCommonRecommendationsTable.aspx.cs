@@ -46,6 +46,15 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                     UpdateAutoCompleteBox(racbProgramGoal, programGoal);
                 }
             }
+            // import existing transfer destination filters for the transfer destination table
+            if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+            {
+                List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+                foreach (string transferDestination in transferDestinationFilters)
+                {
+                    UpdateAutoCompleteBox(racbTransferDestination, transferDestination);
+                }
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -173,6 +182,41 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         string script = "window.parent.rebindStudentIntakeGrid();";
         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
     }
+    protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string transferDestinationToRemove = e.Entry.Text;
+        if (racbTransferDestination.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+            {
+                if (entry.Value == transferDestinationToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbTransferDestination.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedTransferDestination"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedTransferDestination"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
     protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
     {
         // Get the reference to the RadDropDownList
@@ -286,6 +330,26 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rgTransferDestinations_PreRender(object sender, EventArgs e)
+    {
+        // import existing transfer destination filters for the transfer destination table
+        if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+        {
+            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+            foreach (GridDataItem item in rgTransferDestinations.Items)
+            {
+                string transferDestination = item["TransferDestination"].Text;
+                if (transferDestinationFilters.Contains(transferDestination))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
@@ -371,6 +435,26 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                                 programGoalFilters.Add(item["GoalDescription"].Text);
                             }
                             Session["SelectedProgramGoal"] = string.Join("|", programGoalFilters);
+                        }
+                        break;
+                    case "TransferDestination":
+                        racbProgramGoal.Entries.Clear();
+                        // for the case there are no transfer destination filters in the first place
+                        if (Session["SelectedTransferDestination"] == null || string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+                        {
+                            Session["SelectedTransferDestination"] = item["TransferDestination"].Text;
+                        }
+                        // for the case there are existing transfer destination filters
+                        else
+                        {
+                            // get the current selected transfer destinations
+                            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+                            // add the new selected transfer destination to the list when it is not already in the list
+                            if (!transferDestinationFilters.Contains(item["TransferDestination"].Text))
+                            {
+                                transferDestinationFilters.Add(item["TransferDestination"].Text);
+                            }
+                            Session["SelectedTransferDestination"] = string.Join("|", transferDestinationFilters);
                         }
                         break;
                     default:

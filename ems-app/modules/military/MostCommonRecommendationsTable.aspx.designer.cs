@@ -128,4 +128,13 @@ public partial class MostCommonRecommendationsTable
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadGrid rgTransferDestinations;
+
+    /// <summary>
+    /// racbTransferDestination control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadAutoCompleteBox racbTransferDestination;
 }

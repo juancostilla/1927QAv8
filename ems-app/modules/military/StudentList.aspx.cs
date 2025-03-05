@@ -1417,6 +1417,7 @@ namespace ems_app.modules.military
             Session["SelectedCreditRecommendation"] = string.Empty;
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
+            Session["SelectedTransferDestination"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -2060,6 +2061,7 @@ namespace ems_app.modules.military
             Session["SelectedCreditRecommendation"] = string.Empty;
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
+            Session["SelectedTransferDestination"] = string.Empty;
             //rgTransferDestinations.DataBind();
             //rgProgramGoals.DataBind();
             //rgCreditRecs.DataBind();
@@ -2330,7 +2332,7 @@ namespace ems_app.modules.military
                 new SqlParameter("_Counselor", GetBitParameterValue(_Counselor.Value)),
                 new SqlParameter("_Student", GetBitParameterValue(_Student.Value)),
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
-                new SqlParameter("_TransferDestination", GetVarcharParameterValue(_TransferDestination.Value)),
+                new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
                 new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
             };
