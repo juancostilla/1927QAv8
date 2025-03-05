@@ -18,6 +18,7 @@ using System.Web;
 using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Bibliography;
 
 namespace ems_app.modules.military
 {
@@ -1476,9 +1477,9 @@ namespace ems_app.modules.military
             rgStudents.MasterTableView.SortExpressions.Clear();
             rgStudents.Rebind();
             //rgCreditRecs.SelectedIndexes.Clear();
-            rgTransferDestinations.SelectedIndexes.Clear();
-            rgProgramGoals.SelectedIndexes.Clear();
-            rgExhibits.SelectedIndexes.Clear();
+            //rgTransferDestinations.SelectedIndexes.Clear();
+            //rgProgramGoals.SelectedIndexes.Clear();
+            //rgExhibits.SelectedIndexes.Clear();
         }
 
         //BATCH UPLOAD
@@ -1984,21 +1985,21 @@ namespace ems_app.modules.military
                     switch (e.CommandArgument.ToString())
                     {
                         case "TransferDestination":
-                            racbSelectedTransferDestination.Entries.Clear();
+                            //racbSelectedTransferDestination.Entries.Clear();
                             foreach (GridDataItem selectedItem in grid.SelectedItems)
                             {
                                 selectedFilters.Add(selectedItem["TransferDestination"].Text);
-                                UpdateAutoCompleteBox(selectedItem["TransferDestination"].Text, racbSelectedTransferDestination);
+                                //UpdateAutoCompleteBox(selectedItem["TransferDestination"].Text, racbSelectedTransferDestination);
                             }
                             _TransferDestination.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "ProgramGoal":
-                            racbProgramGoal.Entries.Clear();
-                            foreach (GridDataItem selectedItem in grid.SelectedItems)
-                            {
-                                selectedFilters.Add(selectedItem["GoalDescription"].Text);
-                                UpdateAutoCompleteBox(selectedItem["GoalDescription"].Text, racbProgramGoal);
-                            }
+                            //racbProgramGoal.Entries.Clear();
+                            //foreach (GridDataItem selectedItem in grid.SelectedItems)
+                            //{
+                            //    selectedFilters.Add(selectedItem["GoalDescription"].Text);
+                            //    UpdateAutoCompleteBox(selectedItem["GoalDescription"].Text, racbProgramGoal);
+                            //}
                             _ProgramGoals.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "CreditRecommendation":
@@ -2011,11 +2012,11 @@ namespace ems_app.modules.military
                             Session["SelectedCreditRecommendation"] = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
                         case "Exhibit":
-                            racbSelectedExhibit.Entries.Clear();
+                            //racbSelectedExhibit.Entries.Clear();
                             foreach (GridDataItem selectedItem in grid.SelectedItems)
                             {
                                 selectedFilters.Add(selectedItem["Title"].Text);
-                                UpdateAutoCompleteBox(selectedItem["Title"].Text, racbSelectedExhibit);
+                                //UpdateAutoCompleteBox(selectedItem["Title"].Text, racbSelectedExhibit);
                             }
                             _Exhibit.Value = string.Join("|", selectedFilters.Distinct().ToList());
                             break;
@@ -2047,22 +2048,22 @@ namespace ems_app.modules.military
         public void ResetFilters()
         {
             _TransferDestination.Value = string.Empty;
-            rgTransferDestinations.SelectedIndexes.Clear();
+            //rgTransferDestinations.SelectedIndexes.Clear();
             _ProgramGoals.Value = string.Empty;
             _Exhibit.Value = string.Empty;
-            rgTransferDestinations.SelectedIndexes.Clear();
-            rgProgramGoals.SelectedIndexes.Clear();
+            //rgTransferDestinations.SelectedIndexes.Clear();
+            //rgProgramGoals.SelectedIndexes.Clear();
             //rgCreditRecs.SelectedIndexes.Clear();
-            rgExhibits.SelectedIndexes.Clear();
+            //rgExhibits.SelectedIndexes.Clear();
             Session["SelectedCreditRecommendation"] = string.Empty;
-            rgTransferDestinations.DataBind();
-            rgProgramGoals.DataBind();
+            //rgTransferDestinations.DataBind();
+            //rgProgramGoals.DataBind();
             //rgCreditRecs.DataBind();
-            rgExhibits.DataBind();
-            racbProgramGoal.Entries.Clear();
-            racbSelectedTransferDestination.Entries.Clear();
+            //rgExhibits.DataBind();
+            //racbProgramGoal.Entries.Clear();
+            //racbSelectedTransferDestination.Entries.Clear();
             //racbSelectedCred.Entries.Clear();
-            racbSelectedExhibit.Entries.Clear();
+            //racbSelectedExhibit.Entries.Clear();
         }
 
         protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -2083,49 +2084,49 @@ namespace ems_app.modules.military
 
         protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            if (racbProgramGoal.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgProgramGoals);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbProgramGoal);
-                _ProgramGoals.Value = GetSelectedFilters(racbProgramGoal);
-            }
-            else
-            {
-                _ProgramGoals.Value = string.Empty;
-                rgProgramGoals.SelectedIndexes.Clear();
-            }
+            //if (racbProgramGoal.Entries.Count > 0)
+            //{
+            //    UpdateSelectedItems(e.Entry.Text, rgProgramGoals);
+            //    RemoveEntryFromAutoComplete(e.Entry.Text, racbProgramGoal);
+            //    _ProgramGoals.Value = GetSelectedFilters(racbProgramGoal);
+            //}
+            //else
+            //{
+            //    _ProgramGoals.Value = string.Empty;
+            //    rgProgramGoals.SelectedIndexes.Clear();
+            //}
             rgStudents.Rebind();
         }
 
         protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            if (racbSelectedTransferDestination.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgTransferDestinations);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedTransferDestination);
-                _TransferDestination.Value = GetSelectedFilters(racbSelectedTransferDestination);
-            }
-            else
-            {
-                _TransferDestination.Value = string.Empty;
-                rgTransferDestinations.SelectedIndexes.Clear();
-            }
+            //if (racbSelectedTransferDestination.Entries.Count > 0)
+            //{
+            //    UpdateSelectedItems(e.Entry.Text, rgTransferDestinations);
+            //    RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedTransferDestination);
+            //    _TransferDestination.Value = GetSelectedFilters(racbSelectedTransferDestination);
+            //}
+            //else
+            //{
+            //    _TransferDestination.Value = string.Empty;
+            //    rgTransferDestinations.SelectedIndexes.Clear();
+            //}
             rgStudents.Rebind();
         }
 
         protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
         {
-            if (racbSelectedExhibit.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgExhibits);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedExhibit);
-                _Exhibit.Value = GetSelectedFilters(racbSelectedExhibit);
-            }
-            else
-            {
-                _Exhibit.Value = string.Empty;
-                rgExhibits.SelectedIndexes.Clear();
-            }
+            //if (racbSelectedExhibit.Entries.Count > 0)
+            //{
+            //    //UpdateSelectedItems(e.Entry.Text, rgExhibits);
+            //    RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedExhibit);
+            //    _Exhibit.Value = GetSelectedFilters(racbSelectedExhibit);
+            //}
+            //else
+            //{
+            //    _Exhibit.Value = string.Empty;
+            //    //rgExhibits.SelectedIndexes.Clear();
+            //}
             rgStudents.Rebind();
         }
 
@@ -2327,7 +2328,7 @@ namespace ems_app.modules.military
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
                 new SqlParameter("_TransferDestination", GetVarcharParameterValue(_TransferDestination.Value)),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(_ProgramGoals.Value)),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(_Exhibit.Value))
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
             };
 
             // configure the output parameter that gets the total row count

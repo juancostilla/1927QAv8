@@ -28,6 +28,15 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                     UpdateAutoCompleteBox(creditRecommendation);
                 }
             }
+            // import existing credit recommendation filters for the mcr table
+            if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+            {
+                List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+                foreach (string exhibit in exhibitFilters)
+                {
+                    UpdateExhibitAutoCompleteBox(exhibit);
+                }
+            }
         }
     }
     private void UpdateAutoCompleteBox(string value)
@@ -48,6 +57,26 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             newEntry.Text = value;
             newEntry.Value = value;
             racbSelectedCred.Entries.Add(newEntry);
+        }
+    }
+    private void UpdateExhibitAutoCompleteBox(string value)
+    {
+        bool alreadyExists = false;
+        foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
+        {
+            if (entry.Text == value)
+            {
+                alreadyExists = true;
+                break;
+            }
+        }
+
+        if (!alreadyExists)
+        {
+            AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
+            newEntry.Text = value;
+            newEntry.Value = value;
+            racbSelectedExhibit.Entries.Add(newEntry);
         }
     }
     protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -80,6 +109,41 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         {
             //rgCreditRecs.SelectedIndexes.Clear();
             Session["SelectedCreditRecommendation"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
+    protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string creditRecommendationToRemove = e.Entry.Text;
+        if (racbSelectedExhibit.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
+            {
+                if (entry.Value == creditRecommendationToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbSelectedExhibit.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedExhibit"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedExhibit"] = "";
         }
         //rgStudents.Rebind();
         string script = "window.parent.rebindStudentIntakeGrid();";
@@ -174,7 +238,7 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
 
         return hasInitiatorRole;
     }
-    protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
+    protected void Filter_ItemCommand(object sender, GridCommandEventArgs e)
     {
         RadGrid grid = (RadGrid)sender;
         if (e.CommandName == "FilterArticulations")
@@ -204,12 +268,53 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                             Session["SelectedCreditRecommendation"] = string.Join("|", creditRecommendationFilters);
                         }
                         break;
+                    case "Exhibit":
+                        racbSelectedExhibit.Entries.Clear();
+                        // for the case there are no credit recommendations filters in the first place
+                        if (Session["SelectedExhibit"] == null || string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+                        {
+                            Session["SelectedExhibit"] = item["Title"].Text;
+                        }
+                        // for the case there are existing credit recommendations filters
+                        else
+                        {
+                            // get the current selected credit recommendations
+                            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+                            // add the new selected credit recommendation to the list when it is not already in the list
+                            if (!exhibitFilters.Contains(item["Title"].Text))
+                            {
+                                exhibitFilters.Add(item["Title"].Text);
+                            }
+                            Session["SelectedExhibit"] = string.Join("|", exhibitFilters);
+                        }
+                        break;
                     default:
                         break;
                 }
                 //rgStudents.Rebind();
                 string script = "window.parent.rebindStudentIntakeGrid();";
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            }
+        }
+    }
+    protected void rgExhibits_PreRender(object sender, EventArgs e)
+    {
+        // import existing credit recommendation filters for the mcr table
+        if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+        {
+            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+
+            foreach (GridDataItem item in rgExhibits.Items)
+            {
+                string exhibit = item["Title"].Text;
+                if (exhibitFilters.Contains(exhibit))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
             }
         }
     }
