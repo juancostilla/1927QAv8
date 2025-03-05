@@ -112,6 +112,10 @@
             color: #455A64 !important;
             opacity: 1 !important;
         }
+        /* */
+        .hide-toggles {
+            visibility: hidden;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -132,6 +136,9 @@
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
+            <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
+            <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" CssClass="hide-toggles">
+            </telerik:RadSwitch>
             <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
                 <ClientSettings>
                     <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
@@ -209,12 +216,19 @@
                     <PagerStyle PageSizeControlType="None" />
                     <Columns>
                         <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="Industry Certifications and Military Occupations" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="250px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                        <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="CPL Exhibit" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                             <ItemTemplate>
                                 <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
                             </ItemTemplate>
                         </telerik:GridTemplateColumn>
                         <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                        <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
+                            <HeaderStyle Width="100px" HorizontalAlign="Center"/>
+                            <ItemStyle HorizontalAlign="Center" />
+                            <ItemTemplate>
+                                <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate"></telerik:RadButton>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
                     </Columns>
                 </MasterTableView>
             </telerik:RadGrid>
@@ -229,6 +243,8 @@
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
+            <telerik:RadLabel ID="rlToggleProgramGoal" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
+            <telerik:RadSwitch ID="rsToggleProgramGoal" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
             <telerik:RadGrid ID="rgProgramGoals" runat="server" DataSourceID="sqlProgramGoals" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgProgramGoals_PreRender">
                 <ClientSettings>
                     <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
@@ -258,6 +274,8 @@
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
+            <telerik:RadLabel ID="rlToggleTranferDestination" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
+            <telerik:RadSwitch ID="rsToggleTranferDestination" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
             <telerik:RadGrid ID="rgTransferDestinations" runat="server" DataSourceID="sqlTransferDestinations" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgTransferDestinations_PreRender">
                 <ClientSettings>
                     <Scrolling AllowScroll="True" UseStaticHeaders="true"/>

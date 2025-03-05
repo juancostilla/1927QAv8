@@ -40,6 +40,24 @@ public partial class MostCommonRecommendationsTable
     protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
 
     /// <summary>
+    /// rlToggleCreditRecommendation control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleCreditRecommendation;
+
+    /// <summary>
+    /// rsToggleCreditRecommendation control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadSwitch rsToggleCreditRecommendation;
+
+    /// <summary>
     /// rgCreditRecommendations control.
     /// </summary>
     /// <remarks>
@@ -112,6 +130,24 @@ public partial class MostCommonRecommendationsTable
     protected global::System.Web.UI.WebControls.SqlDataSource sqlProgramGoals;
 
     /// <summary>
+    /// rlToggleProgramGoal control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleProgramGoal;
+
+    /// <summary>
+    /// rsToggleProgramGoal control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadSwitch rsToggleProgramGoal;
+
+    /// <summary>
     /// rgProgramGoals control.
     /// </summary>
     /// <remarks>
@@ -137,6 +173,24 @@ public partial class MostCommonRecommendationsTable
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::System.Web.UI.WebControls.SqlDataSource sqlTransferDestinations;
+
+    /// <summary>
+    /// rlToggleTranferDestination control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleTranferDestination;
+
+    /// <summary>
+    /// rsToggleTranferDestination control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadSwitch rsToggleTranferDestination;
 
     /// <summary>
     /// rgTransferDestinations control.
