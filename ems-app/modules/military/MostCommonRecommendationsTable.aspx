@@ -190,8 +190,16 @@
             <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
                 <SelectParameters>
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                    <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                 </SelectParameters>
             </asp:SqlDataSource>
+            <telerik:RadLabel ID="rlToggleStatewideCreditRecommendations" Text="Show All Records" runat="server"></telerik:RadLabel>
+            <telerik:RadSwitch ID="rsToggleStatewideCreditRecommendations" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleStatewideCreditRecommendations_CheckedChanged" Checked="false">
+                <ToggleStates>
+                    <ToggleStateOn Text="ON" />
+                    <ToggleStateOff Text="OFF" />
+                </ToggleStates>
+            </telerik:RadSwitch>
             <telerik:RadGrid ID="rgExhibits" runat="server" DataSourceID="sqlExhibits" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgExhibits_PreRender">
                 <ClientSettings>
                     <Scrolling AllowScroll="True" UseStaticHeaders="true"/>

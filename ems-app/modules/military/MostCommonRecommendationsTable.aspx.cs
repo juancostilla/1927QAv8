@@ -466,4 +466,10 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rsToggleStatewideCreditRecommendations_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isChecked = !(bool)rsToggleStatewideCreditRecommendations.Checked;
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
+        rgExhibits.DataBind();
+    }
 }
