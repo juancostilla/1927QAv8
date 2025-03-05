@@ -4050,6 +4050,12 @@ namespace ems_app.modules.military
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
                 }
+                RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
+                ddlDocumentType.Enabled = false;
+                if (DataBinder.Eval(dataItem.DataItem, "DocumentTypeID").ToString() == "10")
+                {
+                    ddlDocumentType.Enabled = true;
+                }
             }
         }
         protected void rgMilitaryCredits_SortCommand(object sender, GridSortCommandEventArgs e)
@@ -4141,5 +4147,42 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void ddlDocumenttype_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+        {
+            RadDropDownList ddlDocumentType = sender as RadDropDownList;
+            RadListViewDataItem item = ddlDocumentType.NamingContainer as RadListViewDataItem;
+
+            if (item != null)
+            {
+                int documentID = int.Parse(ddlDocumentType.DefaultMessage);
+                int documentTypeID = int.Parse(ddlDocumentType.SelectedValue);
+                UpdateStudentDocument(documentID, documentTypeID);
+                rlvDocuments.DataBind();
+            }
+        }
+
+        private void UpdateStudentDocument(int id, int documentTypeID)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET DocumentTypeID = @DocumentTypeID WHERE id = @id", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.Parameters.AddWithValue("@DocumentTypeID", documentTypeID);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Student Document ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
     }
 }

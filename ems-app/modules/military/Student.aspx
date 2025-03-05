@@ -1074,14 +1074,14 @@
                                             </div>
                                         </div>
                                         <div class="col-xxl-3 col-xl-6 col-lg-6 col-md-6 col-sm-6">
-                                            <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
-                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
+                                            <telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0" OnSelectedIndexChanged="ddlDocumenttype_SelectedIndexChanged" AutoPostBack="true"  DefaultMessage='<%#Bind("id") %>' 
+                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' >
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
                                                 </Items>
-                                            </telerik:RadDropDownList>--%>
-                                            <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
-                                        </div>                                     
+                                            </telerik:RadDropDownList>
+                                        </div>        
+                                        <asp:HiddenField ID="DocumentID" runat="server" Value='<%# Eval("id") %>' />
                                     </div>
                                 </fieldset>
                             </ItemTemplate>
