@@ -37,6 +37,15 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                     UpdateAutoCompleteBox(racbSelectedExhibit, exhibit);
                 }
             }
+            // import existing program goal filters for the program goal table
+            if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+            {
+                List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+                foreach (string programGoal in programGoalFilters)
+                {
+                    UpdateAutoCompleteBox(racbProgramGoal, programGoal);
+                }
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -124,6 +133,41 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         {
             //rgCreditRecs.SelectedIndexes.Clear();
             Session["SelectedExhibit"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
+    protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string programGoalToRemove = e.Entry.Text;
+        if (racbProgramGoal.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+            {
+                if (entry.Value == programGoalToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbProgramGoal.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedProgramGoal"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedProgramGoal"] = "";
         }
         //rgStudents.Rebind();
         string script = "window.parent.rebindStudentIntakeGrid();";
@@ -222,6 +266,26 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rgProgramGoals_PreRender(object sender, EventArgs e)
+    {
+        // import existing program goal filters for the program goal table
+        if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+        {
+            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+            foreach (GridDataItem item in rgProgramGoals.Items)
+            {
+                string programGoal = item["GoalDescription"].Text;
+                if (programGoalFilters.Contains(programGoal))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
@@ -287,6 +351,26 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                                 exhibitFilters.Add(item["Title"].Text);
                             }
                             Session["SelectedExhibit"] = string.Join("|", exhibitFilters);
+                        }
+                        break;
+                    case "ProgramGoal":
+                        racbProgramGoal.Entries.Clear();
+                        // for the case there are no program goal filters in the first place
+                        if (Session["SelectedProgramGoal"] == null || string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+                        {
+                            Session["SelectedProgramGoal"] = item["GoalDescription"].Text;
+                        }
+                        // for the case there are existing program goal filters
+                        else
+                        {
+                            // get the current selected program goals
+                            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+                            // add the new selected program goal to the list when it is not already in the list
+                            if (!programGoalFilters.Contains(item["GoalDescription"].Text))
+                            {
+                                programGoalFilters.Add(item["GoalDescription"].Text);
+                            }
+                            Session["SelectedProgramGoal"] = string.Join("|", programGoalFilters);
                         }
                         break;
                     default:
