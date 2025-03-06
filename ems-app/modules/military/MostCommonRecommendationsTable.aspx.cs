@@ -477,4 +477,12 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
         rgExhibits.DataBind();
     }
+    protected void rbExhibitArticulate_Click(object sender, EventArgs e)
+    {
+        var rbExhibitArticulate = (RadButton)sender;
+        var dataItem = (GridDataItem)rbExhibitArticulate.NamingContainer;
+        var exhibitName = dataItem["Title"].Text;
+        // TODO: pass this exhibit name to intermidiate page to articulate
+        System.Diagnostics.Debug.WriteLine(exhibitName);
+    }
 }

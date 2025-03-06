@@ -227,7 +227,7 @@
                             <HeaderStyle Width="100px" HorizontalAlign="Center"/>
                             <ItemStyle HorizontalAlign="Center" />
                             <ItemTemplate>
-                                <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate"></telerik:RadButton>
+                                <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click"></telerik:RadButton>
                             </ItemTemplate>
                         </telerik:GridTemplateColumn>
                     </Columns>
