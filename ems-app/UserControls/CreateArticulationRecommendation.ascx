@@ -45,7 +45,7 @@
                 <asp:Panel ID="pnlCreditRecommendations" runat="server">
                     <div class="row">
                         <div class="col-sm-11">
-                            <telerik:RadAutoCompleteBox ID="racbCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="FullCriteria" EmptyMessage="Search by credit recommendation(s) OR enter Exhibit ID(s) below." DataValueField="Criteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="Once you have selected a course (left), search one or more credit recommendation(s) that best apply to the selected course" CssClass="acbCriteria" BackColor="#ffffe0" IsCaseSensitive="false" OnClientEntryAdded="entryAdding" OnClientEntryRemoved="entryAdding"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbCriteria" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlCriteria" DataTextField="FullCriteria" EmptyMessage="Search by credit recommendation(s) OR enter Exhibit ID(s) below." DataValueField="Criteria" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="Once you have selected a course (left), search one or more credit recommendation(s) that best apply to the selected course" CssClass="acbCriteria" BackColor="#ffffe0" IsCaseSensitive="false" OnClientEntryAdded="entryAdding" OnClientEntryRemoved="entryAdding" OnDataSourceSelect="racb_DataSourceSelect"></telerik:RadAutoCompleteBox>
                         </div>
                         <div class="col-sm-1">
                             <div id="rcCondition" style="display: none;">
@@ -73,6 +73,7 @@
                             <asp:ControlParameter Name="OutlineIDs" ControlID="rcbCourses" PropertyName="SelectedValue" Type="String" ConvertEmptyStringToNull="true" />
                             <asp:SessionParameter Name="CollegeID" DbType="Int32" />
                             <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:Parameter Name="FilterText" DbType="String" DefaultValue="" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
@@ -85,11 +86,12 @@
             <div class="row p-2" style="margin-top: 10px !important;">
 
                 <div class="col-sm-10">
-                    <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0"></telerik:RadAutoCompleteBox>
+                    <telerik:RadAutoCompleteBox ID="racbAdvancedSearch" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaKey" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" OnDataSourceSelect="racb_DataSourceSelect"></telerik:RadAutoCompleteBox>
                     <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="SearchCriteriaAdvanced" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             <asp:ControlParameter Name="Source" ControlID="rcbSources" PropertyName="SelectedValue" Type="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:Parameter Name="FilterText" DbType="String" DefaultValue="" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:Label ID="lblAdvancedSearch" runat="server" CssClass="alert alert-warning" Text="Please Search by Exhibit ID or Keyword" Visible="false" />

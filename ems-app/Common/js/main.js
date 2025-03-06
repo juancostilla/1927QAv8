@@ -159,10 +159,128 @@ function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStar
     oWindow.set_visibleStatusbar(false);
 }
 
-function showExhibitInfo(id, valCriteria) {
+function showExhibitInfo(id, valCriteria, noshow) {
+    if (noshow && valCriteria != "") {
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        if (!prm.get_isInAsyncPostBack()) {
+            fetch("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null)
+                .then(response => response.text())
+                .then(data => {
+                    var exhibitDetailsDiv = document.getElementById('exhibitDetails');
+                    var defaultMessageDiv = document.getElementById('defaultMessage');
+                    exhibitDetailsDiv.style.display = 'block';
+                    defaultMessageDiv.style.display = 'none';
+
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = data;
+
+                    const h2Element = tempDiv.querySelector("#exhibitInfh2");
+                    const hrElement = tempDiv.querySelector("#exhibitInfhr");                    
+
+                    if (h2Element) {
+                        h2Element.style.display = "none";
+                    }
+
+                    if (hrElement) {
+                        hrElement.style.display = "none";
+                    }
+                    
+                    const ulElements = tempDiv.querySelectorAll('ul');                    
+                    ulElements.forEach(ul => {
+                        ul.style.listStylePosition = 'inside';
+                    });
+
+                    const listItems = tempDiv.querySelectorAll('ul li');               
+                    listItems.forEach(li => {
+                        let text = li.textContent.trim();
+                        li.textContent = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                    });
+
+                    const sourceContent = tempDiv.querySelector("#RadAjaxPanel1");
+                    
+                    if (sourceContent && exhibitDetailsDiv) {
+                        exhibitDetailsDiv.innerHTML = sourceContent.innerHTML;
+                    } else {
+                        exhibitDetailsDiv.innerHTML = "<p>The element with ID 'OccupationInformationControl' was not found.</p>";
+                    }           
+                    
+                    // Function to check if a <ul> contains only comments or blanks.
+                    function isUlEmpty(ul) {
+                        return Array.from(ul.childNodes).every(node =>
+                            node.nodeType === Node.COMMENT_NODE ||
+                            (node.nodeType === Node.TEXT_NODE && !node.nodeValue.trim())
+                        );
+                    }
+
+                    // Remove all empty <ul> (comments or blanks only).
+                    exhibitDetailsDiv.querySelectorAll("ul").forEach(ul => {
+                        if (isUlEmpty(ul)) {
+                            ul.remove();
+                        }
+                    });
+
+                    let count = 0;
+                    exhibitDetailsDiv.innerHTML = exhibitDetailsDiv.innerHTML.replace(
+                        /(<div[^>]*class=["']?section["']?[^>]*>)/g,
+                        function (match) {
+                            count++;
+                            return count === 1 ? match : "<br>" + match;
+                        }
+                    );
+
+                    // Select all div.credit-recs inside exhibitDetailsDiv
+                    document.querySelectorAll(".credit-recs").forEach(creditRecsDiv => {
+                        // Get all the div.credit-rec inside the creditRecsDiv
+                        let creditRecDivs = creditRecsDiv.querySelectorAll(".credit-rec");
+
+                        if (creditRecDivs.length > 0) {
+                            let ul = document.createElement("ul");
+                            ul.style.marginBottom = "0px";
+                            ul.style.listStylePosition = "inside";                            
+                            
+                            creditRecDivs.forEach(creditRecDiv => {
+
+                                // Remove the div with class “bullet
+                                let bulletDiv = creditRecDiv.querySelector(".bullet");
+                                if (bulletDiv) bulletDiv.remove();
+                                
+                                let textContent = creditRecDiv.textContent.trim();
+
+                                if (textContent) {                                    
+                                    let li = document.createElement("li");
+                                    li.classList.add("credit-rec");
+                                    li.textContent = textContent;
+                                    ul.appendChild(li);
+                                }
+
+                                // Delete the original div.credit-rec
+                                creditRecDiv.remove();
+                            });
+
+                            // Insert the ul inside creditRecsDiv
+                            creditRecsDiv.appendChild(ul);
+                        }
+                    });
+
+                    // Save the event that triggered showExhibitInfo
+                    const event = window.lastClickEvent || null;
+
+                    // Also check if setHighlightCR exists for execution after radopen - CreditRecommendations.aspx
+                    if (typeof window.setHighlightCR === "function") {
+                        setHighlightCR(event);
+                    }
+
+                })
+                .catch(error => {
+                    exhibitDetailsDiv.innerHTML = "<p>Error show Exhibit Details</p>";
+                });
+        }
+        return;
+    }
     if (valCriteria != "") {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null);
-        } else {
+    } else {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id, null);
     }
     var viewportWidth = window.innerWidth;
@@ -507,10 +625,16 @@ function HeaderFilteringMenu(sender, eventArgs) {
 
  */
 function OnClientShowHandler(sender, args) {
+        const modalName = sender._name;
+        const navigateUrl = sender._navigateUrl;
+
         var viewportWidth = window.innerWidth;
         var viewportHeight = window.innerHeight;
         var desiredWidth = viewportWidth * 0.8;
         var desiredHeight = viewportHeight * 0.8;
+        if (modalName == "modalPopup" && navigateUrl.includes("CreditRecommendations.aspx")) {
+            var desiredWidth = viewportWidth * 0.95;
+        }
         var minWidth = 1100; 
         var minHeight = 720; 
         sender.set_width(Math.max(minWidth, desiredWidth));

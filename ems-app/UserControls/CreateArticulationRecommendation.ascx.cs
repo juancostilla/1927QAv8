@@ -115,6 +115,7 @@ namespace ems_app.UserControls
                     Session["SelectedCriteria"] = string.Join("|", criteria);
                     Session["SelectedCriteriaText"] = string.Join("|", criteriaBadges);
                     Session["SelectedAceID"] = string.Join(",", aceIDs);
+                    Session["SelectedCriteriaID"] = null;
                     Session["SelectedConditionText"] = rcbCondition.SelectedItem.Text;
                     if (racbCriteria.Entries.Count > 1)
                     {
@@ -177,6 +178,13 @@ namespace ems_app.UserControls
         protected void rchkkAdvancedSearch_CheckedChanged(object sender, EventArgs e)
         {
             divAdvancedSearch.Visible = (bool)rchkkAdvancedSearch.Checked;
+        }
+
+        protected void racb_DataSourceSelect(object sender, AutoCompleteBoxDataSourceSelectEventArgs e)
+        {
+            var source = (SqlDataSource)e.DataSource;
+            var filterText = e.FilterString;
+            source.SelectParameters["FilterText"].DefaultValue = filterText;
         }
     }
 }

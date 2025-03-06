@@ -399,6 +399,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
+    <Content Include="modules\military\MostCommonRecommendationsTable.aspx" />
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
@@ -4622,6 +4623,13 @@
     <Compile Include="modules\military\MilitaryCredits.aspx.designer.cs">
       <DependentUpon>MilitaryCredits.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\military\MostCommonRecommendationsTable.aspx.cs">
+      <DependentUpon>MostCommonRecommendationsTable.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\military\MostCommonRecommendationsTable.aspx.designer.cs">
+      <DependentUpon>MostCommonRecommendationsTable.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\military\NewStudent.aspx.cs">
       <DependentUpon>NewStudent.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6993,7 +7001,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
