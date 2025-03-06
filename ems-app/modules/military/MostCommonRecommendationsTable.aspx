@@ -166,7 +166,7 @@
                         </telerik:GridTemplateColumn>
                         <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="105px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                         <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                            <HeaderStyle Width="100%" HorizontalAlign="Center"/>
+                            <HeaderStyle Width="200px" HorizontalAlign="Center"/>
                             <ItemTemplate>
                                 <div style="display:flex;align-items:center;">
                                     <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
