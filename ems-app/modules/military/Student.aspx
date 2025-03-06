@@ -158,6 +158,8 @@
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
+    
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -1057,9 +1059,9 @@
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
                                                 </Items>
-                                            </telerik:RadDropDownList>--%>
-                                            <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
-                                        </div>                                     
+                                            </telerik:RadDropDownList>
+                                        </div>        
+                                        <asp:HiddenField ID="DocumentID" runat="server" Value='<%# Eval("id") %>' />
                                     </div>
                                 </fieldset>
                             </ItemTemplate>
