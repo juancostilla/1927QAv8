@@ -156,8 +156,8 @@
         <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitStatus] ORDER BY RowOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-        <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
-        <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" Height="750px" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
+        <div class="row" style="width: 100%;">
+        <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
             </ExportSettings>
             <GroupingSettings CaseSensitive="false" />
@@ -193,10 +193,10 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="SourceName" UniqueName="SourceName" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" FilterControlWidth="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                         <FilterTemplate>
                             <telerik:RadComboBox ID="RadComboBoxStatus" DataSourceID="sqlStatus" DataTextField="Description"
-                                DataValueField="Description" Height="130px" Width="130px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
+                                DataValueField="Description" Height="130px" Width="90px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
                                 runat="server" OnClientSelectedIndexChanged="StatusIndexChanged" DropDownAutoWidth="Enabled">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="All" />
