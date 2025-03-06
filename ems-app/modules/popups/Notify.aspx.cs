@@ -109,7 +109,6 @@ namespace ems_app.modules.popups
                     }
                     else
                     {
-                        // 1703 - check if Area/bypass stage
                         nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
                     }
 
@@ -697,8 +696,7 @@ namespace ems_app.modules.popups
                 connection.Open();
                 try
                 {
-                    //cmd.CommandText = $"select s.id from stages s where s.[Order] = 3 and s.CollegeID = {college_id};";
-                    // 1703 - check for bypass stage
+                    //check for bypass stage
                     cmd.CommandText = $"select top 1 s.id from stages s where s.[Order] > 2 and s.CollegeID = {college_id} and s.BypassStage = 0 ORDER BY [order];";
                     exists = ((int)cmd.ExecuteScalar());
                 }
