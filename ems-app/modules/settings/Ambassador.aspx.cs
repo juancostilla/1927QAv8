@@ -87,6 +87,12 @@ namespace ems_app.modules.settings
                     rbProcessMajorityRulesAndNotify.Visible = true;
                 }
 
+                if (Session["activeStepIndexValue"] != null)
+                {
+                    int activeStepIndex = Int32.Parse(Session["activeStepIndexValue"].ToString());
+                    RadWizard1.ActiveStepIndex = activeStepIndex;
+                }
+
                 Logger.LogException(null,
                       "Access detected",
                       "",
@@ -580,6 +586,7 @@ namespace ems_app.modules.settings
         {
             int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
+            Session["activeStepIndexValue"] = activeStepIndex;
             //if (!ValidateEmail())
             //{
             //    RadWizard1.ActiveStepIndex = 0;
