@@ -526,7 +526,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -571,6 +571,7 @@ namespace ems_app.modules.military
                             }
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
+                            hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                         }
                     }
                     //Program Goals
@@ -3994,7 +3995,7 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
+            rlvDocuments.DataBind();
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
@@ -4052,7 +4053,7 @@ namespace ems_app.modules.military
                 }
                 RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
                 ddlDocumentType.Enabled = false;
-                if (DataBinder.Eval(dataItem.DataItem, "DocumentTypeID").ToString() == "10")
+                if (hfPotentialStudent.Value == "True")
                 {
                     ddlDocumentType.Enabled = true;
                 }
