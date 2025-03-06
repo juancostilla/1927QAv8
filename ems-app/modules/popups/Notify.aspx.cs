@@ -109,6 +109,7 @@ namespace ems_app.modules.popups
                     }
                     else
                     {
+                        // 1703 - check if Area/bypass stage
                         nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
                     }
 
@@ -393,7 +394,14 @@ namespace ems_app.modules.popups
                             }
                             else
                             {
-                                rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
+                                if (isAreaCredit)
+                                {
+                                    rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
+                                }
+                                else
+                                {
+                                    rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
+                                }
                             }
                             headerAction.InnerText = "Thank you for approving these articulations. Please forward to the next stage approver and check recipients to notify.";
                             hvStageIDToNotify.Value = nextStageID.ToString();
@@ -463,7 +471,8 @@ namespace ems_app.modules.popups
                             }
                             else if (Request["AreaCredit"] != null)
                             {
-                                rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
+                                //rlStage.Text = norco_db.GetRoleNameByStageId(GetAOStageID(Convert.ToInt32(Session["CollegeID"])));
+                                rlStage.Text = norco_db.GetRoleNameByStageId(articulationStageID);
 
                                 labelNotes.Text = "Add notes to articulation package:";
                                 headerAction.InnerText = "Thank you for creating these articulations. Please add any related notes and notify the next stage approver.";
@@ -688,7 +697,9 @@ namespace ems_app.modules.popups
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select s.id from stages s where s.[Order] = 3 and s.CollegeID = {college_id};";
+                    //cmd.CommandText = $"select s.id from stages s where s.[Order] = 3 and s.CollegeID = {college_id};";
+                    // 1703 - check for bypass stage
+                    cmd.CommandText = $"select top 1 s.id from stages s where s.[Order] > 2 and s.CollegeID = {college_id} and s.BypassStage = 0 ORDER BY [order];";
                     exists = ((int)cmd.ExecuteScalar());
                 }
                 finally
