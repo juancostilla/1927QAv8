@@ -24,6 +24,25 @@ namespace ems_app.Controllers
             }
             return (roleID, roleName);
         }
+
+        public static (int RolelID, string RoleName) GetInitiatorRoleData(int college_id)
+        {
+            var lookup = new Common.models.GenericLookup();
+            var minStageID = lookup.GetMinimumStageId_NoBypassCheck(college_id);
+
+            NORCODataContext db = new NORCODataContext();
+            var stageData = db.GetStageDataByID(college_id, minStageID).ToList();
+
+            int roleID = 0;
+            string roleName = "";
+            foreach (GetStageDataByIDResult item in stageData)
+            {
+                roleName = item.RoleName;
+                roleID = item.RoleId;
+            }
+            return (roleID, roleName);
+        }
+
         public static int InitiatorRoleIsAvailable(string userID)
         {
             const string connectionString = "NORCOConnectionString";

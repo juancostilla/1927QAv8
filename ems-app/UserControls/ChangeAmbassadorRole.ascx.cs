@@ -31,7 +31,8 @@ namespace ems_app.UserControls
 
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
+            //var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
+            var roleData = Role.GetInitiatorRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
             Session["rcRoleID"] = roleData.RolelID.ToString();
