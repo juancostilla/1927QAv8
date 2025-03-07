@@ -526,7 +526,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -571,6 +571,7 @@ namespace ems_app.modules.military
                             }
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
+                            hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                         }
                     }
                     //Program Goals
@@ -3994,7 +3995,7 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
+            rlvDocuments.DataBind();
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
@@ -4049,6 +4050,12 @@ namespace ems_app.modules.military
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
+                }
+                RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
+                ddlDocumentType.Enabled = false;
+                if (hfPotentialStudent.Value == "True")
+                {
+                    ddlDocumentType.Enabled = true;
                 }
             }
         }
@@ -4141,5 +4148,42 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void ddlDocumenttype_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+        {
+            RadDropDownList ddlDocumentType = sender as RadDropDownList;
+            RadListViewDataItem item = ddlDocumentType.NamingContainer as RadListViewDataItem;
+
+            if (item != null)
+            {
+                int documentID = int.Parse(ddlDocumentType.DefaultMessage);
+                int documentTypeID = int.Parse(ddlDocumentType.SelectedValue);
+                UpdateStudentDocument(documentID, documentTypeID);
+                rlvDocuments.DataBind();
+            }
+        }
+
+        private void UpdateStudentDocument(int id, int documentTypeID)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET DocumentTypeID = @DocumentTypeID WHERE id = @id", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.Parameters.AddWithValue("@DocumentTypeID", documentTypeID);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Student Document ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
     }
 }

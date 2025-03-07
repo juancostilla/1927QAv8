@@ -211,6 +211,20 @@ namespace ems_app.Common.models
                 return Convert.ToInt32(dtResult?.Rows?[0]["ServiceID"].ToString());
             else
                 return null;
-        } 
+        }
+
+        public int? GetMinimumStageId_NoBypassCheck(int collegeID)
+        {
+            var Parameters = new SqlParameter[]
+            {
+                new SqlParameter("@CollegeID", collegeID),
+            };
+
+            var dtResult = Database.ExecuteStoredProcedure("GetMinimumStageId_NoBypassCheck", Parameters);
+            if (dtResult.Rows.Count > 0)
+                return Convert.ToInt32(dtResult?.Rows?[0]["MinimumStageId"].ToString());
+            else
+                return null;
+        }
     }
 }
