@@ -234,6 +234,8 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
+                <telerik:RadWindow RenderMode="Lightweight" ID="rwSelectExhibitByTitle" runat="server" Title="Popup" Width="950px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/OcupationExhibitsStudents.aspx">
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
@@ -829,6 +831,14 @@ SA:  Standarized Assessment	">
         }
         function adjustIframeHeight(iframe) {
             iframe.style.height = iframe.contentWindow.document.body.scrollHeight + 'px';
+        }
+        function openRadWindowSelectExhibitByTitle(encodedTitle) {
+            var oWindow = $find("<%= rwSelectExhibitByTitle.ClientID %>");
+            if (oWindow) {
+                var url = "<%= ResolveUrl("~/modules/popups/OcupationExhibitsStudents.aspx") %>?Title=" + encodedTitle;
+                oWindow.set_navigateUrl(url); // Establece la URL correctamente
+                oWindow.show();
+            }
         }
     </script>
 </asp:Content>

@@ -411,6 +411,7 @@
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
+    <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
@@ -5019,6 +5020,13 @@
     </Compile>
     <Compile Include="modules\popups\ShowArticulations.aspx.designer.cs">
       <DependentUpon>ShowArticulations.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\OcupationExhibitsStudents.aspx.cs">
+      <DependentUpon>OcupationExhibitsStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\OcupationExhibitsStudents.aspx.designer.cs">
+      <DependentUpon>OcupationExhibitsStudents.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\ShowExhibit.aspx.cs">
       <DependentUpon>ShowExhibit.aspx</DependentUpon>
