@@ -16,11 +16,17 @@
 </div>
 <script type="text/javascript">
     function disableButtonsConfirm() {
-        var confirmBtn = document.getElementById("<%= btnConfirm.ClientID %>");
-        var cancelBtn = document.getElementById("<%= btnCancel.ClientID %>");
-        if (confirmBtn) confirmBtn.disabled = true;
-        if (cancelBtn) cancelBtn.disabled = true;
-        //console.log(confirmBtn)
+        var confirmBtn = $find("<%= btnConfirm.ClientID %>");
+        var cancelBtn = $find("<%= btnCancel.ClientID %>");
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.set_enabled(false);
+        }
+        if (cancelBtn) {
+            cancelBtn.disabled = true;
+            cancelBtn.set_enabled(false);
+        }
+        console.log(confirmBtn)
         __doPostBack('<%= btnConfirm.UniqueID %>', '');
     }
 </script>
