@@ -26,7 +26,6 @@
             cancelBtn.disabled = true;
             cancelBtn.set_enabled(false);
         }
-        console.log(confirmBtn)
         __doPostBack('<%= btnConfirm.UniqueID %>', '');
     }
 </script>
