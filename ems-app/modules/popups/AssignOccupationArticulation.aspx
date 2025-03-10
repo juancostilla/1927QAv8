@@ -201,7 +201,7 @@
                         <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
                         </telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeDelCurrentTab" Height="32px">
-                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+                            <ConfirmSettings ConfirmText="<br />Are you sure you would like to delete this articulation?" />  
 						</telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbClose" runat="server" Text=" Close" OnClientClicked="closeCurrentTab" Height="32px" AutoPostBack="false">
                         </telerik:RadButton>
