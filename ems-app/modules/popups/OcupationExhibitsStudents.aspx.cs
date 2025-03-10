@@ -57,5 +57,44 @@ namespace ems_app.modules.popups
                     break;
             }
         }
-    }    
+        protected void btnExpandAll_Click(object sender, EventArgs e)
+        {
+            // Recorremos todas las filas de la vista maestra
+            foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
+            {
+                item.Expanded = true;  // Expande la fila
+            }
+        }
+
+        protected void btnCollapseAll_Click(object sender, EventArgs e)
+        {
+            // Recorremos todas las filas de la vista maestra
+            foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
+            {
+                item.Expanded = false; // Colapsa la fila
+            }
+        }
+
+        protected void btnToggleAll_Click(object sender, EventArgs e)
+        {
+            // Si NO hay filas, no hacemos nada
+            if (rgExhibits.MasterTableView.Items.Count == 0)
+                return;
+
+            // Obtenemos el estado de la primera fila (si está expandida o no).
+            // Vamos a "invertir" ese estado en todas las filas.
+            bool filaEstaExpandida = rgExhibits.MasterTableView.Items[0].Expanded;
+            bool nuevoEstado = !filaEstaExpandida;
+
+            // Recorremos todas las filas y asignamos el nuevo estado
+            foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
+            {
+                item.Expanded = nuevoEstado;
+            }
+
+            // Cambiamos el texto del botón según el nuevo estado
+            btnToggleAll.Text = nuevoEstado ? "Collapse All" : "Expand All";
+        }
+
+    }
 }
