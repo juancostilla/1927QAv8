@@ -34,20 +34,42 @@ namespace ems_app.modules.popups
                 foreach (GridDataItem item in radGroupNA.MasterTableView.Items)
                 {
                     System.Web.UI.WebControls.CheckBox chkBoolean = item.FindControl("chkBoolean") as System.Web.UI.WebControls.CheckBox;
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                    // Split the ID values correctly
+                    string[] idValues = item["ID"].Text.Split(',');
+                    List<string> paramNames = new List<string>();
+                    List<SqlParameter> parameters = new List<SqlParameter>();
+
+                    for (int i = 0; i < idValues.Length; i++)
+                    {
+                        string paramName = "@id" + i;
+                        paramNames.Add(paramName);
+                        parameters.Add(new SqlParameter(paramName, SqlDbType.Int) { Value = int.Parse(idValues[i].Trim()) });
+                    }
+
+                    string inClause = string.Join(",", paramNames);
+                    string query = $"UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(@NaValue AS BIT) WHERE [VeteranId] = @VeteranId AND [Id] IN ({inClause})";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connection))
                     {
                         cmd.CommandType = CommandType.Text;
                         cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@id", item["ID"].Text);
                         cmd.Parameters.AddWithValue("@NaValue", chkBoolean.Checked ? 1 : 0);
+
+                        // Add each ID parameter to the command
+                        foreach (var param in parameters)
+                        {
+                            cmd.Parameters.Add(param);
+                        }
+
                         cmd.ExecuteNonQuery();
                     }
                 }
-
             }
 
             RadWindowManager3.RadAlert("Not Applicable Credit Recommendations have been updated.", 330, 180, "", "onRadAlertClose");
         }
+
 
         protected void radGroupNA_ItemDataBound(object sender, GridItemEventArgs e)
         {

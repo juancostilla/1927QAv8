@@ -108,6 +108,10 @@
             border: 1px solid #ccc;
         }
 
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -183,7 +187,7 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                         <!-- Unit List Using College ID = 1 Norco by default -->
-                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units and unit_id <> 33 ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND TRY_CONVERT(FLOAT, unit) <= @Units AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <%--<asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />--%>
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -447,7 +451,7 @@
             let selectedItems = sessionStorage.getItem('selectedItems');
 
             if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', JSON.stringify([]));
+                sessionStorage.setItem('selectedItems', 'null');
             }
             else {
                 restoreSelectedItems()
@@ -534,15 +538,15 @@
     var idcr = null;
     // Function to update tooltips for the expand/collapse icons
     function updateExpandCollapseTooltips() {
-        
+
         var expandCollapseButtons = document.querySelectorAll('.rgExpand, .rgCollapse');
 
-        
+
         expandCollapseButtons.forEach(function (button) {
             if (button.classList.contains('rgExpand')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             } else if (button.classList.contains('rgCollapse')) {
-                button.title = "Associated Exhibits";  
+                button.title = "Associated Exhibits";
             }
         });
     }
@@ -557,62 +561,52 @@
         updateExpandCollapseTooltips();
     });
 
-    function setHighlightCR(element) {
-        const clickedText = element.textContent.trim().toLowerCase();
-        const creditReco = document.querySelectorAll("div.credit-rec");
-
-        setTimeout(() => {       
-            var change = false;
-            creditReco.forEach((td, index) => {
-                if (!change) {
-                    const value = td.textContent.toLowerCase().replace("•", "").replace(/\s+/g, ' ').trim();
-                    if (value === clickedText) {
-                        if (td.style.backgroundColor === "yellow") {
-                            td.style.backgroundColor = "";
-                            td.style.fontWeight = "";
-                            change = false;
-                        } else {
-                            td.style.backgroundColor = "yellow";
-                            td.style.fontWeight = "bold";
-                            change = true;
-                        }
-                    }
-                }
-            });   
-        }, 50);
+    function getNormalizedText(element) {
+        return Array.from(element.childNodes)
+            .map(node => node.textContent.trim()) // Get text without removing HTML elements
+            .join(" ") // Joining the complete text without losing structure
+            .replace(/\s+/g, " ") // Normalize spaces
+            .trim();
     }
 
-    function setValues(event) {
-        const tdElements = document.querySelectorAll("td.myClass");
+    function setHighlight(element) {
+        const clickedText = element.textContent.trim().toLowerCase();
+        const creditReco = document.querySelectorAll("li.credit-rec");
 
-        tdElements.forEach((td, index) => {
-            setHighlightCR(td);
+        creditReco.forEach(td => {
+            const value = getNormalizedText(td);
+            const valueToLowerCase = getNormalizedText(td).toLowerCase();
+
+            if (valueToLowerCase.endsWith(clickedText)) {
+                const isHighlighted = td.classList.toggle("highlighted");
+
+                if (isHighlighted) {
+                    // Highlight only the exact text within the div
+                    const highlightedText = value.replace(
+                        new RegExp(`(${clickedText})`, "gi"),
+                        '<span class="highlight">$1</span>'
+                    );
+                    td.innerHTML = highlightedText;
+
+                    td.innerHTML = highlightedText;
+                } else {
+                    td.style.fontWeight = "";
+                    td.textContent = clickedText;
+                }
+            }
         });
     }
 
-    document.body.addEventListener("click", function (event) {
+    function setHighlightCR(event) {
+        const tdElements = document.querySelectorAll("td.myClass");
 
-        const enlace = event.target;
+        tdElements.forEach((td) => {
+            setHighlight(td);
+        });
+    }
 
-        if (enlace.tagName === 'A' && enlace.getAttribute('href')?.startsWith('javascript:showExhibitInfo')) {
-            const hrefValue = enlace.getAttribute('href');            
-            const regex = /showExhibitInfo\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/;
-
-            const match = hrefValue.match(regex);
-
-            if (match) {
-                const [_, id, description, flag] = match;
-                
-                if (id === idcr) {
-                    event.preventDefault();
-                }
-
-                idcr = id;
-                setValues(event);
-            }
-        }
-    });
 </script>
+
 </body>
 </html>
 

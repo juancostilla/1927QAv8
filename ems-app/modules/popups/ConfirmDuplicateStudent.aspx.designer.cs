@@ -94,22 +94,31 @@ public partial class ConfirmDuplicateStudent
     protected global::Telerik.Web.UI.RadGrid DuplicateStudentsGrid;
 
     /// <summary>
-    /// CancelButton control.
+    /// exactDuplicates control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadButton CancelButton;
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl exactDuplicates;
 
     /// <summary>
-    /// ApplyButton control.
+    /// rbCancel control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadButton ApplyButton;
+    protected global::Telerik.Web.UI.RadButton rbCancel;
+
+    /// <summary>
+    /// rbApply control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbApply;
 
     /// <summary>
     /// RadAjaxLoadingPanel1 control.

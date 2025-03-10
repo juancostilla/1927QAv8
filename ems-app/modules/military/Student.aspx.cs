@@ -95,6 +95,7 @@ namespace ems_app.modules.military
                              4,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
+                             null,
                              null);
                 }
 
@@ -106,7 +107,7 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException_Page(ex, "loading Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -116,29 +117,31 @@ namespace ems_app.modules.military
             lblModalNotesCharCount.Text = remainingCharacters + "/" + txtNotes2.MaxLength + " Characters Remain";
         }
 
-        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID) 
+        private static bool IsVeteranCollegeIDMatchingCurrentCollegeID(string veteranID, string collegeID)
         {
+
             int result = 0;
             bool res = false;
-                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
                 {
-                    SqlCommand cmd = connection.CreateCommand();
-                    connection.Open();
-                    try
-                    {
-                        cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
-                        result = ((int)cmd.ExecuteScalar());
+                    cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
+                    result = ((int)cmd.ExecuteScalar());
                 }
                 finally
-                    {
-                        connection.Close();
-                    }
+                {
+                    connection.Close();
                 }
-            if (result == Convert.ToInt32(collegeID) ) 
+            }
+            if (result == Convert.ToInt32(collegeID))
             {
                 res = true;
             }
             return res;
+
         }
         private static string EncryptVetID_SI(string veteranID)
         {
@@ -712,8 +715,8 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true,false);
-                        
+                        SaveNotification("Student updated successfully<br><br>", false, true, false);
+
                         Logger.LogException(null,
                              "Manually add Student",
                              "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
@@ -755,16 +758,29 @@ namespace ems_app.modules.military
             {
                 cplIds = cplIds.Substring(0, cplIds.Length - 2);
             }
-            var newStudentInfo = new List<string> {
-                txtFirstName.Text,
-                txtLastName.Text,
-                txtEmail.Text,
-                cplIds,
-                txtID.Text,
-                ddlBranch.SelectedText,
-                hfCollegeID.Value
+            var newStudents = new List<Dictionary<string, object>>();
+            var newStudentInfo = new Dictionary<string, object> {
+                { "FirstName", txtFirstName.Text } ,
+                { "LastName", txtLastName.Text },
+                { "Email", txtEmail.Text },
+                { "CPLIds", cplIds },
+                { "StudentID", txtID.Text },
+                { "Branch", ddlBranch.SelectedText },
+                { "BranchID", ddlBranch.SelectedValue },
+                { "CollegeID", hfCollegeID.Value },
+                { "ACEIDs", string.Empty },
+                { "MobilePhone", txtPhone.Text},
+                { "CatalogYear", ddlCatalogYear.SelectedValue },
+                { "TransferDestination", rtbTransferDestination.Text},
+                { "CreatedBy", hfUserID.Value },
+                { "Notes", txtNotes.Text },
+                { "DDLGoals", ddlGoals.CheckedItems },
+                { "DDLCPLType", ddlCPLType.CheckedItems},
+                { "RCBModelLearning", rcbModelLearning.CheckedItems },
+                { "DDLProgram", ddlProgram.CheckedItems }
             };
-            Session["NewStudent"] = newStudentInfo;
+            newStudents.Add(newStudentInfo);
+            Session["NewStudents"] = newStudents;
             var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
@@ -883,235 +899,249 @@ namespace ems_app.modules.military
 
         private void Save()
         {
-            int id = 0;
-
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            try
             {
-                connection.Open();
+                int id = 0;
 
-                //Information veteran
-                using (SqlCommand cmd = new SqlCommand("AddVeteran", connection))
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    connection.Open();
 
-                    cmd.Parameters.Add(new SqlParameter("@FirstName", txtFirstName.Text == "" ? null : txtFirstName.Text.Trim()));
+                    //Information veteran
+                    using (SqlCommand cmd = new SqlCommand("AddVeteran", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
-                    cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-                    cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
-                    cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ManuallyAdded", true);
-                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
-                    outParm.Direction = ParameterDirection.Output;
-                    cmd.Parameters.Add(outParm);
+                        cmd.Parameters.Add(new SqlParameter("@FirstName", txtFirstName.Text == "" ? null : txtFirstName.Text.Trim()));
 
-                    cmd.ExecuteNonQuery();
+                        cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                        cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
+                        cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
+                        cmd.Parameters.AddWithValue("@ManuallyAdded", true);
+                        var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                        outParm.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(outParm);
 
-                    id = Convert.ToInt32(outParm.Value);
-                    hfVeteranID.Value = id.ToString();
-                    encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+                        cmd.ExecuteNonQuery();
 
-                    btnNewStudent.Text = "Save";
-                    btnNewStudent.ToolTip = "";
-                    hfFirstName.Value = txtFirstName.Text.Trim();
-                    hfLastName.Value = txtLastName.Text.Trim();
-                    hfEmail.Value = txtEmail.Text.Trim();
+                        id = Convert.ToInt32(outParm.Value);
+                        hfVeteranID.Value = id.ToString();
+                        encrypVeteranID.Value = EncryptVetID_SI(id.ToString());
+
+                        btnNewStudent.Text = "Save";
+                        btnNewStudent.ToolTip = "";
+                        hfFirstName.Value = txtFirstName.Text.Trim();
+                        hfLastName.Value = txtLastName.Text.Trim();
+                        hfEmail.Value = txtEmail.Text.Trim();
+                    }
+
+                    //Program goals
+                    using (SqlCommand cmd = new SqlCommand("AddVeteranProgramGoal", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        var collection = ddlGoals.CheckedItems;
+                        cmd.Parameters.AddWithValue("@VeteranID", id);
+                        cmd.Parameters.AddWithValue("@LocalAAAS", collection.Any(x => x.Value == "0"));
+                        cmd.Parameters.AddWithValue("@ADT", collection.Any(x => x.Value == "1"));
+                        cmd.Parameters.AddWithValue("@CSU", collection.Any(x => x.Value == "2"));
+                        cmd.Parameters.AddWithValue("@UC", collection.Any(x => x.Value == "3"));
+                        cmd.Parameters.AddWithValue("@Certificate", collection.Any(x => x.Value == "4"));
+                        cmd.Parameters.AddWithValue("@Private", collection.Any(x => x.Value == "5"));
+                        cmd.Parameters.AddWithValue("@CareerAdvancement", collection.Any(x => x.Value == "6"));
+                        cmd.Parameters.AddWithValue("@Other", collection.Any(x => x.Value == "7"));
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    //CPL Type
+                    string ids = string.Empty;
+                    foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@CPLType", ids);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    //Learning Mode
+                    ids = string.Empty;
+                    foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@LearningMode", ids);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    //Program study
+                    ids = string.Empty;
+                    foreach (RadComboBoxItem item in ddlProgram.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranProgramStudy", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@ProgramStudy", ids);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    togglePanels(true);
+
                 }
-
-                //Program goals
-                using (SqlCommand cmd = new SqlCommand("AddVeteranProgramGoal", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    var collection = ddlGoals.CheckedItems;
-                    cmd.Parameters.AddWithValue("@VeteranID", id);
-                    cmd.Parameters.AddWithValue("@LocalAAAS", collection.Any(x => x.Value == "0"));
-                    cmd.Parameters.AddWithValue("@ADT", collection.Any(x => x.Value == "1"));
-                    cmd.Parameters.AddWithValue("@CSU", collection.Any(x => x.Value == "2"));
-                    cmd.Parameters.AddWithValue("@UC", collection.Any(x => x.Value == "3"));
-                    cmd.Parameters.AddWithValue("@Certificate", collection.Any(x => x.Value == "4"));
-                    cmd.Parameters.AddWithValue("@Private", collection.Any(x => x.Value == "5"));
-                    cmd.Parameters.AddWithValue("@CareerAdvancement", collection.Any(x => x.Value == "6"));
-                    cmd.Parameters.AddWithValue("@Other", collection.Any(x => x.Value == "7"));
-                    cmd.ExecuteNonQuery();
-                }
-
-                //CPL Type
-                string ids = string.Empty;
-                foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@CPLType", ids);
-                    cmd.ExecuteNonQuery();
-                }
-
-                //Learning Mode
-                ids = string.Empty;
-                foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@LearningMode", ids);
-                    cmd.ExecuteNonQuery();
-                }
-
-                //Program study
-                ids = string.Empty;
-                foreach (RadComboBoxItem item in ddlProgram.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranProgramStudy", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@ProgramStudy", ids);
-                    cmd.ExecuteNonQuery();
-                }
-
-                togglePanels(true);
-
             }
-
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Saving Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         private void Update(bool allowPopups = true)
         {
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            try
             {
-                connection.Open();
-
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteran", connection))
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    connection.Open();
 
-                    cmd.Parameters.Add(new SqlParameter("@FirstName", txtFirstName.Text == "" ? null : txtFirstName.Text.Trim()));
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteran", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@FirstName", txtFirstName.Text == "" ? null : txtFirstName.Text.Trim()));
+
+                        cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
 
 
-                    cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
-                    cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-                    cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
-                    cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
+                        cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                        cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
+                        cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
+                        cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
 
-                    cmd.ExecuteNonQuery();
-                    hfFirstName.Value = txtFirstName.Text.Trim();
-                    hfLastName.Value = txtLastName.Text.Trim();
-                    hfEmail.Value = txtEmail.Text.Trim();
+                        cmd.ExecuteNonQuery();
+                        hfFirstName.Value = txtFirstName.Text.Trim();
+                        hfLastName.Value = txtLastName.Text.Trim();
+                        hfEmail.Value = txtEmail.Text.Trim();
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand("UpdateveteranProgramGoal", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        var collection = ddlGoals.CheckedItems;
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@LocalAAAS", collection.Any(x => x.Value == "0"));
+                        cmd.Parameters.AddWithValue("@ADT", collection.Any(x => x.Value == "1"));
+                        cmd.Parameters.AddWithValue("@CSU", collection.Any(x => x.Value == "2"));
+                        cmd.Parameters.AddWithValue("@UC", collection.Any(x => x.Value == "3"));
+                        cmd.Parameters.AddWithValue("@Certificate", collection.Any(x => x.Value == "4"));
+                        cmd.Parameters.AddWithValue("@Private", collection.Any(x => x.Value == "5"));
+                        cmd.Parameters.AddWithValue("@CareerAdvancement", collection.Any(x => x.Value == "6"));
+                        cmd.Parameters.AddWithValue("@Other", collection.Any(x => x.Value == "7"));
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    string ids = string.Empty;
+
+                    foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@CPLType", ids);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    ids = string.Empty;
+                    foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@LearningMode", ids);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    ids = string.Empty;
+                    foreach (RadComboBoxItem item in ddlProgram.CheckedItems)
+                    {
+                        ids = ids + item.Value + ",";
+                    }
+                    if (ids.Length > 0)
+                    {
+                        ids = ids.Substring(0, ids.Length - 1);
+                    }
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranProgramStudy", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@ProgramStudy", ids);
+                        cmd.ExecuteNonQuery();
+                    }
                 }
 
-                using (SqlCommand cmd = new SqlCommand("UpdateveteranProgramGoal", connection))
+                if (allowPopups)
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    var collection = ddlGoals.CheckedItems;
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@LocalAAAS", collection.Any(x => x.Value == "0"));
-                    cmd.Parameters.AddWithValue("@ADT", collection.Any(x => x.Value == "1"));
-                    cmd.Parameters.AddWithValue("@CSU", collection.Any(x => x.Value == "2"));
-                    cmd.Parameters.AddWithValue("@UC", collection.Any(x => x.Value == "3"));
-                    cmd.Parameters.AddWithValue("@Certificate", collection.Any(x => x.Value == "4"));
-                    cmd.Parameters.AddWithValue("@Private", collection.Any(x => x.Value == "5"));
-                    cmd.Parameters.AddWithValue("@CareerAdvancement", collection.Any(x => x.Value == "6"));
-                    cmd.Parameters.AddWithValue("@Other", collection.Any(x => x.Value == "7"));
-                    cmd.ExecuteNonQuery();
+                    SaveNotification("Student updated successfully<br><br>", exists, false, true);
                 }
 
-                string ids = string.Empty;
-
-                foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@CPLType", ids);
-                    cmd.ExecuteNonQuery();
-                }
-
-                ids = string.Empty;
-                foreach (RadComboBoxItem item in rcbModelLearning.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@LearningMode", ids);
-                    cmd.ExecuteNonQuery();
-                }
-
-                ids = string.Empty;
-                foreach (RadComboBoxItem item in ddlProgram.CheckedItems)
-                {
-                    ids = ids + item.Value + ",";
-                }
-                if (ids.Length > 0)
-                {
-                    ids = ids.Substring(0, ids.Length - 1);
-                }
-                using (SqlCommand cmd = new SqlCommand("UpdateVeteranProgramStudy", connection))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                    cmd.Parameters.AddWithValue("@ProgramStudy", ids);
-                    cmd.ExecuteNonQuery();
-                }
             }
-
-            if (allowPopups)
+            catch (Exception ex)
             {
-                SaveNotification("Student updated successfully<br><br>", exists, false,true);
+                Logger.LogException_Popup(ex, "Updating Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
         private void SaveNotification(string message, bool exists, bool manually_added, bool updated = true)
@@ -1495,6 +1525,7 @@ namespace ems_app.modules.military
                                                                          3,
                                                                          _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
+                                                                         "Upload into document section of student profile",
                                                                          null);
                                                     }
                                                     else
@@ -1505,6 +1536,7 @@ namespace ems_app.modules.military
                                                                           3,
                                                                           _MenuID,
                                                                          Int32.Parse(Session["UserID"].ToString()),
+                                                                         "Upload into document section of student profile",
                                                                           null);
                                                     }
 
@@ -1587,7 +1619,7 @@ namespace ems_app.modules.military
                             byte[] fileByes = new byte[stream.Length];
                             stream.Read(fileByes, 0, fileByes.Length);
 
-                        
+
 
                             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
@@ -1618,6 +1650,7 @@ namespace ems_app.modules.military
                                                 3,
                                                 _MenuID,
                                                 Int32.Parse(Session["UserID"].ToString()),
+                                                "Upload into document section of student profile",
                                                 null);
                         }
                     }
@@ -1626,7 +1659,7 @@ namespace ems_app.modules.military
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogException_Popup(ex, "uploading Student document", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                    Logger.LogException_Popup(ex, "Upload into document section of student profile", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
                     rnStudent.Text = ex.ToString();
                     rnStudent.Show();
@@ -1752,7 +1785,7 @@ namespace ems_app.modules.military
                                     cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
                                     cmd.Parameters.AddWithValue("@AceID", c.AceID.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@TeamRevd", GetTeamRevd(Convert.ToInt32(hfVeteranID.Value), c.AceID));
-                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.'}));
+                                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@MilitaryCourseNumber", c.CourseNumber.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@CourseVersion", c.CourseVersion.Trim(new Char[] { ' ', '.' }));
                                     cmd.Parameters.AddWithValue("@Level", item.Level.Trim(new Char[] { ' ', '.' }));
@@ -2216,39 +2249,7 @@ namespace ems_app.modules.military
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
-                    if (dataBoundItem["Combined"].Text.Replace("&nbsp;", "").Trim().Length > 0)
-                    {
-
-                        ddlAction.Items.Clear();
-                        var optionsCombined = new List<DropDownListItem>
-                        {
-                            new DropDownListItem("ACTION", "0"),
-                            new DropDownListItem("View Details", "7"),
-                            new DropDownListItem("Add/Edit Notes", "8")
-
-                        };
-
-
-
-                        foreach (var opcion in optionsCombined)
-                        {
-                            if (ddlAction.FindItemByValue(opcion.Value) == null)
-                            {
-                                ddlAction.Items.Add(opcion);
-                            }
-                        }
-
-
-                        if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "True")
-                        {
-                            ddlAction.Items.Add(new DropDownListItem("Undo NA - Combine CR", "17"));
-                        }
-                        else if (dataBoundItem["DNA"].Text.Replace("&nbsp;", "").Trim() == "False")
-                        {
-                            ddlAction.Items.Add(new DropDownListItem("Combine CR Not Applicable (NA)", "16"));
-                        }
-
-                    }
+                    
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
@@ -2275,7 +2276,7 @@ namespace ems_app.modules.military
                             if (divExhibitMismatch != null)
                                 divExhibitMismatch.Style.Add("Display", "none");
                         }
-                        else 
+                        else
                         {
                             // get exhibit level exhibit mismatch tool tip element
                             RadToolTip exhibitLevelExhibitMismatchTooltip = (RadToolTip)dataBoundItem.FindControl("exhibitLevelExhibitMismatchTooltip");
@@ -2328,7 +2329,7 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                Logger.LogException_Popup(ex, "Military Credits", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException_Popup(ex, "Loading Military Credits list", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -2910,24 +2911,6 @@ namespace ems_app.modules.military
                             script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
-                        case "16": // Combine CR Not Applicable (NA)
-                            hfJSTOrder.Value = item["JSTOrder"].Text;
-                            ViewState["CourseType"] = item["CourseType"].Text;
-
-                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
-
-
-                            script = "function f(){$find(\"" + modalConfirmation.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            break;
-                        case "17": // Combine CR Not Applicable (NA)
-                            hfJSTOrder.Value = item["JSTOrder"].Text;
-                            ViewState["CourseType"] = item["CourseType"].Text;
-                            ViewState["VeteranCreditRecommendationIDList"] = item["VeteranCreditRecommendationIDList"].Text;
-
-                            script = "function f(){$find(\"" + modalConfirmationUndo.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            break;
                         default:
                             break;
                     }
@@ -3431,50 +3414,7 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void btnCombineCRNotApplicable(object sender, EventArgs e)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(1 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
-                    {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                rgMilitaryCredits.Rebind();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Popup(ex, "updating not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
-        protected void btnReverseCombineCRNotApplicable(object sender, EventArgs e)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = CAST(0 AS BIT) WHERE VeteranID = @VeteranID AND ID = @VeteranCreditRecommendationsID", connection))
-                    {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@VeteranCreditRecommendationsID", hfveteranEligibleID.Value);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                rgMilitaryCredits.Rebind();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Popup(ex, "reversing not applicable status", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
+        
         #endregion
         #endregion
 
@@ -3621,7 +3561,7 @@ namespace ems_app.modules.military
                 }
                 reader.Close();
             }
-             
+
             return result;
         }
         private bool ExistsJST(string id)
@@ -3846,7 +3786,7 @@ namespace ems_app.modules.military
                         unit_id = rbcUnits.SelectedValue;
                         note = radTextBoxNotes.Text;
                     }
-                    
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
                     if (result == -1)
@@ -4053,7 +3993,8 @@ namespace ems_app.modules.military
                         iconEye.Attributes["class"] = "fa fa-eye-slash";
                         btnDownload2.ToolTip = "Preview only availble for PDF files.";
                         iconEye.Style["color"] = "gray";
-                    } else
+                    }
+                    else
                     {
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
@@ -4072,7 +4013,7 @@ namespace ems_app.modules.military
 
                 GridSortExpression sortExpressionFound;
                 bool trySortExpression = tableView.SortExpressions.TryGetExpression(e.SortExpression, out sortExpressionFound);
-        
+
 
                 if (tableView.SortExpressions.Count == 0 || trySortExpression == false)
                 {
@@ -4099,41 +4040,47 @@ namespace ems_app.modules.military
             {
 
 
+
                 foreach (var fila in rgDuplicateRecs.Items)
                 {
 
                     GridDataItem item = (GridDataItem)fila;
 
-                    // finds RadRadioButton in the row
+                    // Buscar el control RadRadioButton en la fila
                     RadRadioButton rbDuplicateRec = (RadRadioButton)item.FindControl("rbDuplicateRec");
 
                     if (rbDuplicateRec != null)
                     {
+                        // Acceder a los atributos personalizados si los necesitas
                         string aceID = rbDuplicateRec.Attributes["data-aceid"];
                         string criteria = rbDuplicateRec.Attributes["data-criteria"];
                         string teamRevd = rbDuplicateRec.Attributes["data-teamrevd"];
                         string jstOrder = rbDuplicateRec.Attributes["data-jstorder"];
 
 
-                        bool isChecked = false;
+                        int isChecked = 1;
                         if (jstOrder == hfJSTOrder.Value)
                         {
-                            isChecked = true;
+                            isChecked = 0;
                         }
 
                         using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
                             connection.Open();
-                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + (isChecked == true ? 1 : 0) + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
+                            using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[VeteranCreditRecommendations] SET [DNA] = " + isChecked + " WHERE [VeteranId] = @VeteranId AND [Id] = @id", connection))
+
                             {
                                 cmd.CommandType = CommandType.Text;
                                 cmd.Parameters.AddWithValue("@VeteranId", hfVeteranID.Value);
                                 cmd.Parameters.AddWithValue("@id", jstOrder);
+
                                 cmd.ExecuteNonQuery();
                             }
                         }
 
-                       
+                        // Puedes hacer algo con el control, por ejemplo, imprimir en consola
+
                         System.Diagnostics.Debug.WriteLine($"Fila {item.ItemIndex}: AceID={aceID}, Criteria={criteria}, TeamRevd={teamRevd}, JSTOrder={jstOrder}");
                     }
                 }

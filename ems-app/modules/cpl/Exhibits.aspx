@@ -170,6 +170,11 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
+    <telerik:RadWindowManager runat="server" ID="RadWindowManager2">
+        <Windows>
+            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
+        </Windows>
+    </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
@@ -476,7 +481,7 @@
                                                             <div class="col-md-2 d-flex justify-content-end">Stage : </div>
                                                             <div class="col-md-10 d-flex align-items-center">
                                                                 <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbRoles" ErrorMessage="*" Display="Dynamic" ValidationGroup="RequestArticulateValidation" EnableClientScript="true" />
-                                                                <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="ID" Width="100%" RenderMode="Lightweight" ToolTip="Please select the role you would like to use as default" DropDownAutoWidth="Enabled" BorderStyle="None" EmptyMessage="Select a stage">
+                                                                <telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="ID" Width="100%" RenderMode="Lightweight" ToolTip="Please select the role you would like to use as default" DropDownAutoWidth="Enabled" BorderStyle="None" EmptyMessage="Select a stage" OnSelectedIndexChanged="rcbRoles_OnSelectedIndexChanged" AutoPostBack="true">
                                                                 </telerik:RadComboBox>
                                                             </div>
                                                         </div>
@@ -1098,6 +1103,18 @@
         function CancelChangeRole(sender, args) {
             var wnd = $find("<%= modalConfirm.ClientID %>");
             wnd.close();
+        }
+        function showModalRequest(sender, args) {
+            // X button clicked
+            if (args.get_argument() == null) {
+                // full refresh (not location.reload() since it presubmission popup again)
+                location.href = location.href;
+            }
+            // submit button in the articulation presubmission was pressed
+            else {
+                var wnd = $find("<%= modalRequestArticulate.ClientID %>");
+                wnd.show();
+            }
         }
     </script>
 </asp:Content>
