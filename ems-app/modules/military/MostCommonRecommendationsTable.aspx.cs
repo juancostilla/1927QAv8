@@ -477,6 +477,12 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
         rgExhibits.DataBind();
     }
+    protected void rsToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isChecked = !(bool)rsToggleCreditRecommendation.Checked;
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
+        rgCreditRecommendations.DataBind();
+    }
     protected void rbExhibitArticulate_Click(object sender, EventArgs e)
     {
         var rbExhibitArticulate = (RadButton)sender;
@@ -485,4 +491,5 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         // TODO: pass this exhibit name to intermidiate page to articulate
         System.Diagnostics.Debug.WriteLine(exhibitName);
     }
+
 }

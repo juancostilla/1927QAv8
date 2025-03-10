@@ -135,10 +135,15 @@
             <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
                 <SelectParameters>
                     <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                    <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                 </SelectParameters>
             </asp:SqlDataSource>
-            <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
-            <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" CssClass="hide-toggles">
+            <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server"></telerik:RadLabel>
+            <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleCreditRecommendation_CheckedChanged" Checked="false">
+                <ToggleStates>
+                    <ToggleStateOn Text="ON" />
+                    <ToggleStateOff Text="OFF" />
+                </ToggleStates>
             </telerik:RadSwitch>
             <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
                 <ClientSettings>
@@ -177,7 +182,7 @@
                                         Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                         HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                     </telerik:RadToolTip>
-                                    <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
+                                    <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate" Enabled='<%# DataBinder.Eval(Container.DataItem, "RecordCount") != DBNull.Value %>'>
                                         <Items>
                                             <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                             <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
