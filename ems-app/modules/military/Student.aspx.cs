@@ -781,30 +781,20 @@ namespace ems_app.modules.military
         // validate student information - for auto-saving, don't show the pop-ups. For normal saving, the pop-ups will display.
         private bool ValidateStudentInformation(bool allowPopups = true)
         {
-            lblErrorID.Visible = false;     // 05/29/2024 - ls - this label with message 'Registered ID' is never displayed because the student id is not being validated. Not sure if it should be validated, or if it can be removed.
-            lblerrorEmail.Visible = false;
-            lblAutoSaveInfo.Text = "";
-            lblAutoSaveInfo.Visible = false;
-
-            bool validated = false;
-            string errorMessage = "";
-
-            //Validate if it's update or new veteran
-            bool updated = !IsNewStudent();
-
-            if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+            try
             {
-                //if have email, validate exist in system
-                if (txtEmail.Text == "")
-                {
-                    if (allowPopups)
-                    {
-                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                        hfDisplayingValidationPopup.Value = "1";
-                    }
-                    errorMessage = ValidationErrorMessageClickSaveToView;
-                }
-                else
+                lblErrorID.Visible = false;     // 05/29/2024 - ls - this label with message 'Registered ID' is never displayed because the student id is not being validated. Not sure if it should be validated, or if it can be removed.
+                lblerrorEmail.Visible = false;
+                lblAutoSaveInfo.Text = "";
+                lblAutoSaveInfo.Visible = false;
+
+                bool validated = false;
+                string errorMessage = "";
+
+                //Validate if it's update or new veteran
+                bool updated = !IsNewStudent();
+
+                if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
                     if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
@@ -830,45 +820,36 @@ namespace ems_app.modules.military
                         }
                     }
                 }
-            }
-            else
-            {
-                // 855 - Made email a required input for manually creating a student
-                if (ExistEmail(txtEmail.Text.Trim(), updated))
+                else
                 {
-                    lblerrorEmail.Visible = true;
-                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-                    if (string.IsNullOrWhiteSpace(txtEmail.Text.Trim()))
+                    if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
-                        lblerrorEmail.Text = "* Required";
-                        if (allowPopups)
-                        {
-                            RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                            hfDisplayingValidationPopup.Value = "1";
-                        }
-                        errorMessage = ValidationErrorMessageClickSaveToView;
+                        lblerrorEmail.Visible = true;
+                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                     }
                     else
                     {
-                        lblerrorEmail.Text = "Registered Email";
+                        validated = true;
                     }
                 }
-                else
-                {
-                    validated = true;
-                }
-            }
 
-            if (!validated)
+                if (!validated)
+                {
+                    cvStudentInformation.ErrorMessage = errorMessage;
+                    if (errorMessage == ValidationErrorMessageForErrorsDisplayedOnScreen)
+                    {
+                        cvStudentInformation.Visible = true;
+                    }
+                }
+
+                return validated;
+            }
+            catch (Exception ex)
             {
-                cvStudentInformation.ErrorMessage = errorMessage;
-                if (errorMessage == ValidationErrorMessageForErrorsDisplayedOnScreen)
-                {
-                    cvStudentInformation.Visible = true;
-                }
+                Logger.LogException_Popup(ex, "validating Student information", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                return false;
             }
 
-            return validated;
         }
 
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
@@ -1184,7 +1165,7 @@ namespace ems_app.modules.military
             {
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {
-                    return true;
+                    return false;
                 }
                 query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }
