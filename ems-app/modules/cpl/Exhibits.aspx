@@ -839,7 +839,7 @@
                                                         <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                                                     </ColumnValidationSettings>
                                                 </telerik:GridDropDownColumn>
-                                                <telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Please add notes">
+                                                <telerik:GridBoundColumn DataField="Notes" HeaderText="Public Notes" UniqueName="Notes" EmptyDataText="Please add notes">
                                                 </telerik:GridBoundColumn>
                                                 <telerik:GridCheckBoxColumn UniqueName="ActiveCurrent" DataField="ActiveCurrent" HeaderText="Current / Active">
                                                 </telerik:GridCheckBoxColumn>
