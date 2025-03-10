@@ -49,7 +49,11 @@
                 </p>
             </div>
 
-            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" ClientDataKeyNames="StudentSessionID" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource" OnDetailTableDataBind="DuplicateStudentsGrid_DetailTableDataBind">
+            <div class="note" >
+                <div id="exactDuplicates" runat="server">Note: The following student(s) were exact duplicates and no new profile was created: </div>
+            </div>
+
+            <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" ClientDataKeyNames="StudentSessionID" AutoGenerateColumns="false" OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource" OnItemDataBound="DuplicateStudentsGrid_ItemDataBound" OnDetailTableDataBind="DuplicateStudentsGrid_DetailTableDataBind">
                 <MasterTableView DataKeyNames="StudentSessionID" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true">
                     <Columns>
                         <telerik:GridBoundColumn DataField="StudentSessionID" UniqueName="StudentSessionID" Display="false">
@@ -57,10 +61,6 @@
                         <telerik:GridTemplateColumn>
                             <ItemTemplate>
                                 <p><strong><%# Eval("FirstName") %> <%# Eval("LastName") %></strong></p>
-                                <div style="margin: 5px; text-align: left;">
-                                    <telerik:RadButton ID="rbCancelCreateStudent" runat="server" Text="Cancel" ToggleType="Radio" GroupName="FlipFlopToggle" ButtonType="StandardButton" AutoPostBack="false" Checked="true"></telerik:RadButton>
-                                    <telerik:RadButton ID="rbCreateStudent" runat="server" Text="Create New Student" ToggleType="Radio" GroupName="FlipFlopToggle" ButtonType="StandardButton" AutoPostBack="false"></telerik:RadButton>
-                                </div>    
                             </ItemTemplate>                  
                         </telerik:GridTemplateColumn>
                     </Columns>
@@ -69,49 +69,64 @@
                         <telerik:GridTableView DataKeyNames="VeteranID">
                             <Columns>
                                 <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
-                                
-                                <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="37.5%">
-                                    <ItemTemplate>
-                                        <div class="student-info">
-                                            <p>
-                                            <p id="first-name">First name: <%# Eval("FirstName") %></p>
-                                            <p id="last-name">Last name: <%# Eval("LastName") %></p>
-                                            <p id="new-email">Email: <%# Eval("NewEmail") %></p>
-                                            <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
-                                            <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
-                                            <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
-        
-                                            <div id="new-ace-ids" class="ace-ids">
-                                                First 3 ACE IDs on JST:<br />
-                                                <%# Eval("NewACEIds") %>
-                                            </div>
-                                        </div>      
-                                    </ItemTemplate>
-                                </telerik:GridTemplateColumn>
 
-                                <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="37.5%">
+                                <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="25%">
                                     <ItemTemplate>
                                         <div class="student-info">
-                                            <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
-                                            <p id="first-name">First name: <%# Eval("FirstName") %></p>
-                                            <p id="last-name">Last name: <%# Eval("LastName") %></p>
-                                            <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
-                                            <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
-                                            <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
-                                            <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
-        
-                                            <div id="existing-ace-ids" class="ace-ids">
-                                                First 3 ACE IDs on JST:<br />
-                                                <%# Eval("ExistingACEIds") %>
+                                            <div id="basic-info" class="basic-info">
+                                                <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
+                                                <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                                <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                                <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
+                                                <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
+                                                <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
+                                                <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
+                                            </div>
+                                            <div id="existing-ace-ids" class="basic-info ace-ids">
+                                                <p>First 3 ACE IDs on JST:<br /><%# Eval("ExistingACEIds") %></p>
                                             </div>
                                         </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
 
-                                <telerik:GridTemplateColumn HeaderText="Action" HeaderStyle-Width="25%">
+                                <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="25%">
                                     <ItemTemplate>
-                                        <div style="text-align: center;">
-                                            <telerik:RadButton ID="rbOverwriteStudent" runat="server" Text="Overwrite Existing Student" ToggleType="CheckBox" ButtonType="StandardButton" AutoPostBack="false"></telerik:RadButton>
+                                        <div class="student-info">
+                                            <div id="basic-info" class="basic-info">
+                                                <p>
+                                                <p id="first-name">First name: <%# Eval("FirstName") %></p>
+                                                <p id="last-name">Last name: <%# Eval("LastName") %></p>
+                                                <p id="new-email">Email: <%# Eval("NewEmail") %></p>
+                                                <p id="new-cpl-type">CPL Type: <%# Eval("NewCPLType") %></p>
+                                                <p id="new-student-id">Student ID: <%# Eval("NewStudentID") %></p>
+                                                <p id="new-branch">Branch: <%# Eval("NewBranch") %></p>
+                                            </div>
+                                            
+        
+                                            <div id="new-ace-ids" class="basic-info ace-ids">
+                                                <p>First 3 ACE IDs on JST:<br /><%# Eval("NewACEIds") %></p>
+                                            </div>
+                                        </div>      
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+
+                                <telerik:GridTemplateColumn HeaderText="" HeaderStyle-Width="25%">
+                                    <ItemTemplate>
+                                        <div id="RadioButtons" class="student-radio-buttons">
+                                            <div class="radio-item">
+                                                <div class="radio-label">Cancel uploading new student</div>
+                                                <asp:RadioButton runat="server" ID="CancelRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                            </div>
+
+                                            <div class="radio-item">
+                                                <div class="radio-label">Overwrite existing student with new student</div>
+                                                <asp:RadioButton runat="server" ID="OverwriteRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                            </div>
+
+                                            <div class="radio-item">
+                                                <div class="radio-label">Create new profile</div>
+                                                <asp:RadioButton runat="server" ID="CreateRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                            </div>
                                         </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
@@ -120,10 +135,6 @@
                     </DetailTables>
                 </MasterTableView>
             </telerik:RadGrid>
-            
-            <div class="footer-note" >
-                <div id="exactDuplicates" runat="server">Note: The following student(s) were exact duplicates and no new profile was created: </div>
-            </div>
 
             <div class="action-buttons">
                 <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
@@ -162,17 +173,12 @@
         }
     </script>
     <style>
-        .action-options {
-            display: flex;
-            flex-direction: row !important;
-            gap: 20px;
-            flex-wrap: wrap;
+        .action-buttons {
+            display: flex !important;
+            justify-content: flex-end !important;
+            padding: 0 20px !important;
         }
-        .action-options label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        .footer-note {
+        .note {
             margin: 20px 0;
             font-size: 1em;
             color: #666;
@@ -182,19 +188,34 @@
         }
         .student-info {
             text-align: start !important;
-            display: block !important;
+            display: flex !important;
         }
         .student-info-container {
             text-align: left !important;
             vertical-align: top !important;
+            padding: 0 !important;
         }
-        .rbToggled {
-            background-color: #203864 !important;
-            color: white !important;
+        .basic-info {
+            padding: 10px !important;
+        }
+        .ace-ids {
+            text-align: center !important;
+        }
+        .ace-ids p {
+            margin: 0 !important;
         }
         .warning-message {
             padding: 10px 0 0 0;
         }
+        .student-radio-buttons {
+            display: flex !important;
+            justify-content: center;
+            text-align: center;
+        }
+        .rgExpandCol {
+            display: none !important;
+        }
+
 
     </style>
 </body>

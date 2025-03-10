@@ -752,7 +752,9 @@ namespace ems_app.modules.military
             
             foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
             {
-                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text + ", ";
+                var startIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf("(");
+                var endIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf(")");
+                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text.Substring(startIndex + 1, endIndex - startIndex - 1) + ", ";
             }
             if (cplIds.Length > 0)
             {

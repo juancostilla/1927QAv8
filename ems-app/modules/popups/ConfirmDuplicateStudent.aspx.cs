@@ -40,6 +40,36 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         e.DetailTableView.DataSource = getExistingStudents(parentItem);
     }
 
+    protected void DuplicateStudentsGrid_ItemDataBound(object sender, GridItemEventArgs e)
+    {
+        if (e.Item is GridDataItem)
+        {
+            GridDataItem item = e.Item as GridDataItem;
+
+            // Find the radio buttons in this row
+            RadioButton radioButton1 = (RadioButton)item.FindControl("CancelRadioButton");
+            RadioButton radioButton2 = (RadioButton)item.FindControl("OverwriteRadioButton");
+            RadioButton radioButton3 = (RadioButton)item.FindControl("CreateRadioButton");
+
+            // Set the GroupName for each radio button, ensuring that they are grouped per master row
+            if (radioButton1 != null)
+            {
+                radioButton1.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+                Debug.WriteLine(radioButton1.GroupName);
+            }
+            if (radioButton2 != null)
+            {
+                radioButton2.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+                Debug.WriteLine(radioButton2.GroupName);
+            }
+            if (radioButton3 != null)
+            {
+                radioButton3.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+                Debug.WriteLine(radioButton3.GroupName);
+            }
+        }
+    }
+
     private DataTable getNewStudents()
     {
         var dt = new DataTable();
@@ -362,36 +392,46 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         foreach (GridDataItem item in DuplicateStudentsGrid.Items)
         {
             int sessionID;
-            if (item.HasChildItems)
-            {
-                sessionID = System.Convert.ToInt32(item["StudentSessionID"].Text);
-
-                var createStudentButton = item.FindControl("rbCreateStudent") as RadButton;
-                if (createStudentButton.Checked == true && !studentsWithActionTaken.Contains(sessionID))
-                {
-                    var veteranID = CreateStudent(sessionID);
-                    var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
-
-                    if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
-                    {
-                        ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
-                    }
-                }
-            }
-            else
+            if (!item.HasChildItems)
             {
                 sessionID = System.Convert.ToInt32(item.OwnerTableView.ParentItem["StudentSessionID"].Text);
 
-                var overwriteStudentButton = item.FindControl("rbOverwriteStudent") as RadButton;
-                if (overwriteStudentButton.Checked == true)
-                {
-                    var veteranID = UpdateStudent(sessionID);
-                    var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                var createRadioButton = (RadioButton)item.FindControl("CreateRadioButton");
+                var ovewriteRadioButton = (RadioButton)item.FindControl("OverwriteRadioButton");
+                var cancelRadioButton = (RadioButton)item.FindControl("CancelRadioButton");
 
-                    if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+
+                if (createRadioButton != null && createRadioButton.Checked)
+                {
+                    if (!studentsWithActionTaken.Contains(sessionID))
                     {
-                        ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        var veteranID = CreateStudent(sessionID);
+                        var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                        studentsWithActionTaken.Add(sessionID);
+
+                        if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        }
                     }
+                }
+                else if (ovewriteRadioButton != null && ovewriteRadioButton.Checked)
+                {
+                    if (!studentsWithActionTaken.Contains(sessionID))
+                    {
+                        var veteranID = UpdateStudent(sessionID);
+                        var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                        studentsWithActionTaken.Add(sessionID);
+
+                        if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        }
+                    }
+                }
+                else if (cancelRadioButton != null && cancelRadioButton.Checked)
+                {
+                    studentsWithActionTaken.Add(sessionID);
                 }
             }
         }
