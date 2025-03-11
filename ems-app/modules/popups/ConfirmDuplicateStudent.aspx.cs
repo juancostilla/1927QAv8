@@ -47,25 +47,22 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
             GridDataItem item = e.Item as GridDataItem;
 
             // Find the radio buttons in this row
-            RadioButton radioButton1 = (RadioButton)item.FindControl("CancelRadioButton");
-            RadioButton radioButton2 = (RadioButton)item.FindControl("OverwriteRadioButton");
-            RadioButton radioButton3 = (RadioButton)item.FindControl("CreateRadioButton");
+            var radioButton1 = (RadRadioButton)item.FindControl("CancelRadioButton");
+            var radioButton2 = (RadRadioButton)item.FindControl("OverwriteRadioButton");
+            var radioButton3 = (RadRadioButton)item.FindControl("CreateRadioButton");
 
             // Set the GroupName for each radio button, ensuring that they are grouped per master row
             if (radioButton1 != null)
             {
-                radioButton1.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
-                Debug.WriteLine(radioButton1.GroupName);
+                radioButton1.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
             }
             if (radioButton2 != null)
             {
-                radioButton2.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
-                Debug.WriteLine(radioButton2.GroupName);
+                radioButton2.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
             }
             if (radioButton3 != null)
             {
-                radioButton3.GroupName = "MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
-                Debug.WriteLine(radioButton3.GroupName);
+                radioButton3.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
             }
         }
     }
@@ -396,12 +393,12 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
             {
                 sessionID = System.Convert.ToInt32(item.OwnerTableView.ParentItem["StudentSessionID"].Text);
 
-                var createRadioButton = (RadioButton)item.FindControl("CreateRadioButton");
-                var ovewriteRadioButton = (RadioButton)item.FindControl("OverwriteRadioButton");
-                var cancelRadioButton = (RadioButton)item.FindControl("CancelRadioButton");
+                var createRadioButton = (RadRadioButton)item.FindControl("CreateRadioButton");
+                var ovewriteRadioButton = (RadRadioButton)item.FindControl("OverwriteRadioButton");
+                var cancelRadioButton = (RadRadioButton)item.FindControl("CancelRadioButton");
 
 
-                if (createRadioButton != null && createRadioButton.Checked)
+                if (createRadioButton != null && createRadioButton.Checked == true)
                 {
                     if (!studentsWithActionTaken.Contains(sessionID))
                     {
@@ -415,7 +412,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                         }
                     }
                 }
-                else if (ovewriteRadioButton != null && ovewriteRadioButton.Checked)
+                else if (ovewriteRadioButton != null && ovewriteRadioButton.Checked == true)
                 {
                     if (!studentsWithActionTaken.Contains(sessionID))
                     {
@@ -429,7 +426,7 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
                         }
                     }
                 }
-                else if (cancelRadioButton != null && cancelRadioButton.Checked)
+                else if (cancelRadioButton != null && cancelRadioButton.Checked == true)
                 {
                     studentsWithActionTaken.Add(sessionID);
                 }
@@ -456,6 +453,10 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         // add program study
         var student = (Session["NewStudents"] as List<Dictionary<string, object>>)[index];
         var studentID = 0;
+        if (string.IsNullOrWhiteSpace(student["BranchID"].ToString()))
+        {
+            student["BranchID"] = GetBranchID(student["Branch"].ToString()).ToString();
+        }
 
         // Student
         studentID = AddVeteran(
@@ -491,6 +492,35 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         return studentID;
     }
 
+
+    private int GetBranchID(string branchName)
+    {
+        var branchID = 7;
+        try
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand("SELECT id FROM LookupService WHERE Description like '" + branchName + "' or code like '" + branchName + "'", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        branchID = System.Convert.ToInt32(dt.Rows[0]["id"]);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
+        return branchID;
+    }
     private int UpdateStudent(int index)
     {
         // update student

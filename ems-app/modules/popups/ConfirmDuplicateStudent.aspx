@@ -115,17 +115,17 @@
                                         <div id="RadioButtons" class="student-radio-buttons">
                                             <div class="radio-item">
                                                 <div class="radio-label">Cancel uploading new student</div>
-                                                <asp:RadioButton runat="server" ID="CancelRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                                <telerik:RadRadioButton runat="server" ID="CancelRadioButton" AutoPostBack="false" OnClientClicked="toggleRadios"></telerik:RadRadioButton>
                                             </div>
 
                                             <div class="radio-item">
                                                 <div class="radio-label">Overwrite existing student with new student</div>
-                                                <asp:RadioButton runat="server" ID="OverwriteRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                                <telerik:RadRadioButton runat="server" ID="OverwriteRadioButton" AutoPostBack="false" OnClientClicked="toggleRadios"></telerik:RadRadioButton>
                                             </div>
 
                                             <div class="radio-item">
                                                 <div class="radio-label">Create new profile</div>
-                                                <asp:RadioButton runat="server" ID="CreateRadioButton" AutoPostBack="false"></asp:RadioButton>
+                                                <telerik:RadRadioButton runat="server" ID="CreateRadioButton" AutoPostBack="false" OnClientClicked="toggleRadios"></telerik:RadRadioButton>
                                             </div>
                                         </div>
                                     </ItemTemplate>
@@ -170,6 +170,20 @@
                 sender.get_element().classList.add('unchecked-state');
                 sender.get_element().classList.remove('checked-state');
             }
+        }
+
+        function toggleRadios(sender, args) {
+            var classList = sender._cssClass;
+            var classArray = classList.split(' ');
+            var selectedClass = classArray[1];
+            var radioGroup = $telerik.$("." + selectedClass);
+
+            radioGroup.each(function (index, element) {
+                var radioButton = element.control;
+                if (radioButton !== sender) {
+                    radioButton.set_checked(false);
+                }
+            })
         }
     </script>
     <style>
