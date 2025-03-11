@@ -11,6 +11,7 @@ using System.Data.SqlClient;
 using System.Configuration;
 using System.IO;
 using System.Collections;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -149,6 +150,9 @@ namespace ems_app.modules.popups
 
                 lblArticulationTitle.InnerText =  hvCourse.Value;
                 lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
+
+                // update ACE information labels
+                UpdateAceInformation();
 
                 //EligibilityControl.AceID = hvAceID.Value;
                 //EligibilityControl.TeamRevd = hvTeamRevd.Value;
@@ -738,6 +742,72 @@ namespace ems_app.modules.popups
             }
             return myDataTable;
         }
-        
+
+        private void UpdateAceInformation()
+        {
+            // grab specific data from ace criteria id
+            int criteriaID = Convert.ToInt32(hvCriteriaID.Value);
+            Dictionary<string, string> aceExhibitCriteria = GetACEExhibitCriteriaByCriteriaID(criteriaID);
+            // update specific labels with the provided specific data
+            if (aceExhibitCriteria.TryGetValue("MilitaryCourseNumber", out string militaryCourseNumber) && !string.IsNullOrEmpty(militaryCourseNumber))
+            {
+                lblMilitaryCourseNumber.InnerText = "Military Course Number: " + militaryCourseNumber;
+                lblMilitaryCourseNumber.Visible = true;
+            }
+            else
+            {
+                lblMilitaryCourseNumber.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("SkillLevel", out string skillLevel) && !string.IsNullOrEmpty(skillLevel))
+            {
+                lblSkillLevel.InnerText = "Skill Level: " + skillLevel;
+                lblSkillLevel.Visible = true;
+            }
+            else
+            {
+                lblSkillLevel.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("Level", out string level) && !string.IsNullOrEmpty(level))
+            {
+                lblLevel.InnerText = "Level: " + level;
+                lblLevel.Visible = true;
+            }
+            else
+            {
+                lblLevel.Visible = false;
+            }
+        }
+
+        public Dictionary<string, string> GetACEExhibitCriteriaByCriteriaID(int criteriaID)
+        {
+            Dictionary<string, string> resultDictionary = new Dictionary<string, string>();
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT aec.CourseNumber AS MilitaryCourseNumber, aec.SkillLevel, aec.[Level]
+            FROM ACEExhibitCriteria aec
+            WHERE aec.CriteriaID = @CriteriaID";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteriaID);
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            resultDictionary["MilitaryCourseNumber"] = reader["MilitaryCourseNumber"].ToString();
+                            resultDictionary["SkillLevel"] = reader["SkillLevel"].ToString();
+                            resultDictionary["Level"] = reader["Level"].ToString();
+                        }
+                    }
+                }
+            }
+
+            return resultDictionary;
+        }
     }
 }
