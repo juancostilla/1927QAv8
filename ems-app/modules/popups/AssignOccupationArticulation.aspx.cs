@@ -12,6 +12,8 @@ using System.Configuration;
 using System.IO;
 using System.Collections;
 using System.Diagnostics;
+using ems_app.Common.infrastructure;
+
 
 namespace ems_app.modules.popups
 {
@@ -21,6 +23,7 @@ namespace ems_app.modules.popups
 
         Dictionary<int, int> articulations = new Dictionary<int, int>();
 
+        static int _MenuID = 60;
         private void disableButtons()
         {
             rbAssign.Enabled = false;
@@ -35,155 +38,164 @@ namespace ems_app.modules.popups
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            try
             {
-                if (Session["Deleted"] != null)
+                if (!IsPostBack)
                 {
-                    if (Session["Deleted"].ToString() == "true")
+                    if (Session["Deleted"] != null)
                     {
-                        Response.Redirect("Close.aspx");
-                    }                  
-                }
-                tbID.Text = Request.QueryString["articulationId"];
-                hvOutlineID.Value = Request.QueryString["outline_id"];
-                hvUserStageID.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
-                hvUserID.Value = Session["UserID"].ToString();
-                hvCollegeID.Value = Session["CollegeID"].ToString();
-                hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
-                hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
-                hvOutlineID.Value = Request.QueryString["outline_id"];
-                hvAceID.Value = Request.QueryString["AceID"];
-                hvTitle.Value = Request.QueryString["Title"];
-                hvTeamRevd.Value = Request.QueryString["TeamRevd"];
-                hvFrom.Value = GlobalUtil.ReadSetting("SystemNotificationEmail");
-                hvCourse.Value = norco_db.GetCourseTitle(Convert.ToInt32(hvOutlineID.Value), null);
-                hvArticulationType.Value = "2";
-                hvExhibitID.Value = Request.QueryString["ExhibitID"];
-
-                hvIsArticulationOfficer.Value = Session["isArticulationOfficer"].ToString();
-                hvReviewArticulations.Value = Session["reviewArticulations"].ToString();
-
-                var course_info = norco_db.GetCourseInformation(Convert.ToInt32(hvOutlineID.Value));
-                foreach (GetCourseInformationResult item in course_info)
-                {
-                    hvSubject.Value = item.subject;
-                    hvCourseNumber.Value = item.course_number;
-                }
-
-                LoadArticulation();
-                hvUserArticulationStage.Value = hvArticulationStage.Value;
-
-                CourseInformationControl.OutlineID = Convert.ToInt32(hvOutlineID.Value);
-                CourseInformationControl.CollegeID = Convert.ToInt32(hvCollegeID.Value);
-
-                OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ExhibitID"]);
-                OccupationInformationControl.IsReadOnly = true;
-
-                ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
-                ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
-                ArticulationDocumentsViewer.ReadOnly = false;
-
-                ArticulationAuditLog.Visible = true;
-                ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
-
-                if (Request.QueryString["isReadOnly"] != null)
-                {
-                    rbArchive.Enabled = false;
-                    //rbDontArticulate.Enabled = false;
-                    disableButtons();
-                    if (Convert.ToBoolean(Request.QueryString["isReadOnly"]))
-                    {
-                        ArticulationDocumentsViewer.ReadOnly = true;
+                        if (Session["Deleted"].ToString() == "true")
+                        {
+                            Response.Redirect("Close.aspx");
+                        }
                     }
-                }
+                    tbID.Text = Request.QueryString["articulationId"];
+                    hvOutlineID.Value = Request.QueryString["outline_id"];
+                    hvUserStageID.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
+                    hvUserID.Value = Session["UserID"].ToString();
+                    hvCollegeID.Value = Session["CollegeID"].ToString();
+                    hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
+                    hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
+                    hvOutlineID.Value = Request.QueryString["outline_id"];
+                    hvAceID.Value = Request.QueryString["AceID"];
+                    hvTitle.Value = Request.QueryString["Title"];
+                    hvTeamRevd.Value = Request.QueryString["TeamRevd"];
+                    hvFrom.Value = GlobalUtil.ReadSetting("SystemNotificationEmail");
+                    hvCourse.Value = norco_db.GetCourseTitle(Convert.ToInt32(hvOutlineID.Value), null);
+                    hvArticulationType.Value = "2";
+                    hvExhibitID.Value = Request.QueryString["ExhibitID"];
 
-                bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value));
-                if (existNotes)
-                {
-                    OtherCollegesNotes.Subject = hvSubject.Value;
-                    OtherCollegesNotes.CourseNumber = hvCourseNumber.Value;
-                    OtherCollegesNotes.ExhibitID = hvExhibitID.Value;
-                    OtherCollegesNotes.CriteriaID = hvCriteriaID.Value;
-                    OtherCollegesNotes.CollegeID = Convert.ToInt32(hvCollegeID.Value);
-                    pnlOtherCollegesNotes.Visible = true;
-                }
+                    hvIsArticulationOfficer.Value = Session["isArticulationOfficer"].ToString();
+                    hvReviewArticulations.Value = Session["reviewArticulations"].ToString();
 
-                rbAdoptArticulation.Visible = false;
-                lblCollegeToAdopt.Visible = true;
-                if (Request.QueryString["AdoptArticulation"] != null )
-                {
-                    if (Convert.ToBoolean(Request.QueryString["AdoptArticulation"]))
+                    var course_info = norco_db.GetCourseInformation(Convert.ToInt32(hvOutlineID.Value));
+                    foreach (GetCourseInformationResult item in course_info)
+                    {
+                        hvSubject.Value = item.subject;
+                        hvCourseNumber.Value = item.course_number;
+                    }
+
+                    LoadArticulation();
+                    hvUserArticulationStage.Value = hvArticulationStage.Value;
+
+                    CourseInformationControl.OutlineID = Convert.ToInt32(hvOutlineID.Value);
+                    CourseInformationControl.CollegeID = Convert.ToInt32(hvCollegeID.Value);
+
+                    OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ExhibitID"]);
+                    OccupationInformationControl.IsReadOnly = true;
+
+                    ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
+                    ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
+                    ArticulationDocumentsViewer.ReadOnly = false;
+
+                    ArticulationAuditLog.Visible = true;
+                    ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
+
+                    if (Request.QueryString["isReadOnly"] != null)
                     {
                         rbArchive.Enabled = false;
-                        rbDontArticulate.Enabled = false;
-                        //var existSubject = norco_db.CheckSubjectExistInCollege(Convert.ToInt32(Request.QueryString["OtherCollegeID"]), hvSubject.Value, hvCourseNumber.Value);
-                        var existSubject = norco_db.CheckSubjectExistInCollege(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value);
-                        if (existSubject == true)
+                        //rbDontArticulate.Enabled = false;
+                        disableButtons();
+                        if (Convert.ToBoolean(Request.QueryString["isReadOnly"]))
                         {
-                            var exist = norco_db.CheckArticulationExistInCollege(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value));
-                            if (exist == false)
+                            ArticulationDocumentsViewer.ReadOnly = true;
+                        }
+                    }
+
+                    bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value));
+                    if (existNotes)
+                    {
+                        OtherCollegesNotes.Subject = hvSubject.Value;
+                        OtherCollegesNotes.CourseNumber = hvCourseNumber.Value;
+                        OtherCollegesNotes.ExhibitID = hvExhibitID.Value;
+                        OtherCollegesNotes.CriteriaID = hvCriteriaID.Value;
+                        OtherCollegesNotes.CollegeID = Convert.ToInt32(hvCollegeID.Value);
+                        pnlOtherCollegesNotes.Visible = true;
+                    }
+
+                    rbAdoptArticulation.Visible = false;
+                    lblCollegeToAdopt.Visible = true;
+                    if (Request.QueryString["AdoptArticulation"] != null)
+                    {
+                        if (Convert.ToBoolean(Request.QueryString["AdoptArticulation"]))
+                        {
+                            rbArchive.Enabled = false;
+                            rbDontArticulate.Enabled = false;
+                            //var existSubject = norco_db.CheckSubjectExistInCollege(Convert.ToInt32(Request.QueryString["OtherCollegeID"]), hvSubject.Value, hvCourseNumber.Value);
+                            var existSubject = norco_db.CheckSubjectExistInCollege(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value);
+                            if (existSubject == true)
                             {
-                                rbAdoptArticulation.Visible = true;
-                                rbAdoptArticulation.ToolTip = string.Format("Adopt articulation from {0}", Request.QueryString["CollegeName"]);
-                                hvOtherCollegeID.Value = Request.QueryString["OtherCollegeID"];
+                                var exist = norco_db.CheckArticulationExistInCollege(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value));
+                                if (exist == false)
+                                {
+                                    rbAdoptArticulation.Visible = true;
+                                    rbAdoptArticulation.ToolTip = string.Format("Adopt articulation from {0}", Request.QueryString["CollegeName"]);
+                                    hvOtherCollegeID.Value = Request.QueryString["OtherCollegeID"];
+                                }
+                                else
+                                {
+                                    lblAdopt.Visible = false;
+                                    //lblAdopt.Text = "Articulation already exist.";
+                                }
                             }
                             else
                             {
-                                lblAdopt.Visible = false;
-                                //lblAdopt.Text = "Articulation already exist.";
+                                lblAdopt.Visible = true;
+                                lblAdopt.Text = "Course does not exist.";
                             }
+                            lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Request.QueryString["CollegeName"]);
                         }
                         else
                         {
-                            lblAdopt.Visible = true;
-                            lblAdopt.Text = "Course does not exist.";
+                            lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Session["College"].ToString());
                         }
-                        lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Request.QueryString["CollegeName"]);
-                    } else
+                    }
+                    else
                     {
                         lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Session["College"].ToString());
                     }
-                } else
-                {
-                    lblCollegeToAdopt.InnerText = string.Format("College : {0} ", Session["College"].ToString());
-                }
 
-                lblArticulationTitle.InnerText =  hvCourse.Value;
-                lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
+                    lblArticulationTitle.InnerText = hvCourse.Value;
+                    lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
 
                 // update ACE information labels
                 UpdateAceInformation();
 
-                //EligibilityControl.AceID = hvAceID.Value;
-                //EligibilityControl.TeamRevd = hvTeamRevd.Value;
-                //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
-                //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
-                reAssignNotes.Enabled = false;
-                reJustification.Enabled = false;
-                reArticulationOfficer.Enabled = false;
-                rbDelete.Visible= false;
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
-                {
-                    rbDelete.Visible = true;
-                    rbDelete.Enabled = true;
+                    //EligibilityControl.AceID = hvAceID.Value;
+                    //EligibilityControl.TeamRevd = hvTeamRevd.Value;
+                    //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
+                    //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
+                    reAssignNotes.Enabled = false;
+                    reJustification.Enabled = false;
+                    reArticulationOfficer.Enabled = false;
+                    rbDelete.Visible = false;
+                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                            Session["RoleName"].ToString() == "Initiator" ||
+                            Convert.ToBoolean(Session["SuperUser"]) == true ||
+                            Session["RoleName"].ToString() == "Ambassador")
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
                 }
-            }
-            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                {
+                    reAssignNotes.Enabled = true;
+                    rbSaveInitiatorNotes.Visible = true;
+                    reJustification.Enabled = true;
+                    RadButton1.Visible = true;
+                    reArticulationOfficer.Enabled = true;
+                    RadButton2.Visible = true;
+                    ArticulationDocumentsViewer.ReadOnly = false;
+                    rbAssign.Visible = true;
+                    rbAssign.Enabled = true;
+                }
+            }         
+            catch (Exception ex)
             {
-                reAssignNotes.Enabled = true;
-                rbSaveInitiatorNotes.Visible= true;
-                reJustification.Enabled = true;
-                RadButton1.Visible= true;
-                reArticulationOfficer.Enabled= true;
-                RadButton2.Visible= true;
-                ArticulationDocumentsViewer.ReadOnly = false;
-                rbAssign.Visible= true;
-                rbAssign.Enabled= true;
+                Logger.LogException_Page(ex, "loading Assing Occupation Articulation Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
-        }
+}
 
         public void AssignArticulation()
         {
@@ -361,15 +373,21 @@ namespace ems_app.modules.popups
 
         protected void rbAssign_Click(object sender, EventArgs e)
         {
-
-            AssignArticulation();
-            LoadArticulation();
-            Response.Redirect(Request.RawUrl);
-            //If Initiator, submit to Faculty
-            //if (hvUserStageID.Value == hvFirstStage.Value)
-            //{
-            //    Submit(1);
-            //}
+            try
+            {
+                AssignArticulation();
+                LoadArticulation();
+                Response.Redirect(Request.RawUrl);
+                //If Initiator, submit to Faculty
+                //if (hvUserStageID.Value == hvFirstStage.Value)
+                //{
+                //    Submit(1);
+                //}
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Save Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbDelete_Click(object sender, EventArgs e)
@@ -388,6 +406,8 @@ namespace ems_app.modules.popups
             catch (Exception ex1)
             {
                 DisplayMessagesControl.DisplayMessage(true, ex1.Message.ToString());
+                Logger.LogException_Page(ex1, "Delete Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 throw;
             }
         }
@@ -430,6 +450,8 @@ namespace ems_app.modules.popups
             catch (Exception ex1)
             {
                 DisplayMessagesControl.DisplayMessage(true, ex1.Message.ToString());
+                Logger.LogException_Page(ex1, "Deny Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 throw;
             }
         }
@@ -524,6 +546,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Publish button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
         }
@@ -614,9 +638,16 @@ namespace ems_app.modules.popups
 
         protected void rbSubmitPrevious_Click(object sender, EventArgs e)
         {
-            Submit(-1);
-            pnlPrevious.Visible = false;
-            LoadArticulation();
+            try
+            {
+                Submit(-1);
+                pnlPrevious.Visible = false;
+                LoadArticulation();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Summit revious button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbCancel_Click(object sender, EventArgs e)
@@ -707,6 +738,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Adopt Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(false, ex.Message.ToString());
             }
 }
@@ -719,6 +752,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Archive button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(false, ex.Message.ToString());
             }
         }
