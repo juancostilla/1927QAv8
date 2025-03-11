@@ -14,6 +14,7 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.modules.popups
 {
@@ -527,6 +528,8 @@ namespace ems_app.modules.popups
                 catch (Exception ex)
                 {
                     //DisplayMessage(true, ex.ToString());
+                    Logger.LogException_Page(ex, "loading Notify Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 1, Convert.ToInt32(Session["UserID"]), null);
+
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
                 }
 
@@ -1276,6 +1279,7 @@ namespace ems_app.modules.popups
             {
                 //DisplayMessage(true, ex.ToString());
                 ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalError();", true);
+                Logger.LogException_Page(ex, "Notify Submit button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -1586,19 +1590,26 @@ namespace ems_app.modules.popups
 
         protected void rgArticulations_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            if (e.Item is GridGroupHeaderItem)
+            try
             {
-                GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;
+                if (e.Item is GridGroupHeaderItem)
                 {
-                    groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
+                    GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;
+                    {
+                        groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
+                    }
+                }
+                if (e.Item is GridDataItem)
+                {
+                    GridDataItem item = e.Item as GridDataItem;
+                    HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hp.Text = item["AceID"].Text;
                 }
             }
-            if (e.Item is GridDataItem)
+            catch (Exception ex)
             {
-                GridDataItem item = e.Item as GridDataItem;
-                HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
-                hp.Text = item["AceID"].Text;
+                Logger.LogException_Page(ex, "Articulations Grid Items loading", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
