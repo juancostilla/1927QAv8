@@ -21,6 +21,17 @@
             display:block !important;
             width:max-content !important;
         }
+        .exhibit-id-container {
+            position: relative;
+            display: inline-block;
+        }
+        .fa-info {
+            position: absolute;
+            top: 0;
+            right: -10px;
+            font-size: 10px;
+            cursor: pointer;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -453,8 +464,22 @@
                                             </telerik:GridDropDownColumn>
                                             <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                            </telerik:GridBoundColumn>
+                                            <%-- Put ui change here
+                                                select Title, CourseNumber, SkillLevel, Level
+                                                from Articulation ac
+                                                left join ACEExhibitCriteria ace on ac.CriteriaID = ace.criteriaID
+                                                where ac.id = 45079
+                                                use id field to link to articulation--%>
+                                            <telerik:GridTemplateColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                                <ItemTemplate>
+                                                    <div class="exhibit-id-container">
+                                                        <%# Eval("AceID") %>
+                                                        <i class="fa fa-info" title="Military Course: <%# Eval("CourseNumber") %> Skill Level: <%# Eval("SkillLevel") %> Level: <%# Eval("Level") %>"></i>
+                                                    </div>
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>
+                                            <%--<telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                            </telerik:GridBoundColumn>--%>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="Team<br/>Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
