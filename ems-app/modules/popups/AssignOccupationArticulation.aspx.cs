@@ -749,9 +749,35 @@ namespace ems_app.modules.popups
             int criteriaID = Convert.ToInt32(hvCriteriaID.Value);
             Dictionary<string, string> aceExhibitCriteria = GetACEExhibitCriteriaByCriteriaID(criteriaID);
             // update specific labels with the provided specific data
-            lblMilitaryCourseNumber.InnerText = "Military Course Number: " + (aceExhibitCriteria.TryGetValue("MilitaryCourseNumber", out string militaryCourseNumber) ? militaryCourseNumber : string.Empty);
-            lblSkillLevel.InnerText = "Skill Level: " + (aceExhibitCriteria.TryGetValue("SkillLevel", out string skillLevel) ? skillLevel : string.Empty);
-            lblLevel.InnerText = "Level: " + (aceExhibitCriteria.TryGetValue("Level", out string level) ? level : string.Empty);
+            if (aceExhibitCriteria.TryGetValue("MilitaryCourseNumber", out string militaryCourseNumber) && !string.IsNullOrEmpty(militaryCourseNumber))
+            {
+                lblMilitaryCourseNumber.InnerText = "Military Course Number: " + militaryCourseNumber;
+                lblMilitaryCourseNumber.Visible = true;
+            }
+            else
+            {
+                lblMilitaryCourseNumber.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("SkillLevel", out string skillLevel) && !string.IsNullOrEmpty(skillLevel))
+            {
+                lblSkillLevel.InnerText = "Skill Level: " + skillLevel;
+                lblSkillLevel.Visible = true;
+            }
+            else
+            {
+                lblSkillLevel.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("Level", out string level) && !string.IsNullOrEmpty(level))
+            {
+                lblLevel.InnerText = "Level: " + level;
+                lblLevel.Visible = true;
+            }
+            else
+            {
+                lblLevel.Visible = false;
+            }
         }
 
         public Dictionary<string, string> GetACEExhibitCriteriaByCriteriaID(int criteriaID)
