@@ -129,8 +129,8 @@
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridBoundColumn Display="false" SortExpression="CriteriaID" HeaderText="CriteriaID" DataField="CriteriaID" UniqueName="CriteriaID" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="80px">
                                                 </telerik:GridBoundColumn>
-                                                <%--<telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendation" DataField="Criteria" UniqueName="Criteria" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="200px">
-                                                </telerik:GridBoundColumn>--%>
+                                                <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" Display="false" ReadOnly="true">
+                                                </telerik:GridBoundColumn>
                                                 <telerik:GridTemplateColumn SortExpression="Criteria" HeaderText="Credit Recommendation" UniqueName="CriteriaColumn" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="200px">
                                                     <ItemTemplate>
                                                         <span style="cursor: pointer; color: blue; text-decoration: underline;"
