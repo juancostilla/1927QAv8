@@ -68,7 +68,7 @@
             </asp:SqlDataSource>--%>
             <div class="row">
                 <div class="col-lg-7 col-md-7 col-sm-7 col-12 col-xs-12">
-                    <telerik:RadButton runat="server" ID="btnToggleAll" Text="Expand All" Primary="true" CssClass="btn btn-primary" OnClick="btnToggleAll_Click" />
+                    <!--<telerik:RadButton runat="server" ID="btnToggleAll" Text="Expand All" Primary="true" CssClass="btn btn-primary" OnClick="btnToggleAll_Click" />-->
                     <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitle" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" ActiveItemStyle-BackColor="#99ccff">
                         <GroupingSettings CaseSensitive="false" />
                         <ClientSettings AllowColumnsReorder="false" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
@@ -119,7 +119,7 @@
                                                         <div style="display: flex; align-items: center;">
                                                             <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                                 <Items>
-                                                                    <telerik:DropDownListItem Text="Articulate" Value="" />
+                                                                    <!--<telerik:DropDownListItem Text="Articulate" Value="" />-->
                                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                                                 </Items>

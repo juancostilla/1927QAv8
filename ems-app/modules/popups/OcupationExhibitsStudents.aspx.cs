@@ -59,41 +59,41 @@ namespace ems_app.modules.popups
         }
         protected void btnExpandAll_Click(object sender, EventArgs e)
         {
-            // Recorremos todas las filas de la vista maestra
+            //loop into the rows in master view
             foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
             {
-                item.Expanded = true;  // Expande la fila
+                item.Expanded = true;  // Expand the rows
             }
         }
 
         protected void btnCollapseAll_Click(object sender, EventArgs e)
         {
-            // Recorremos todas las filas de la vista maestra
+            //loop into the rows in master view
             foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
             {
-                item.Expanded = false; // Colapsa la fila
+                item.Expanded = false; // Collapse the row
             }
         }
 
         protected void btnToggleAll_Click(object sender, EventArgs e)
         {
-            // Si NO hay filas, no hacemos nada
+           
             if (rgExhibits.MasterTableView.Items.Count == 0)
                 return;
 
-            // Obtenemos el estado de la primera fila (si está expandida o no).
-            // Vamos a "invertir" ese estado en todas las filas.
-            bool filaEstaExpandida = rgExhibits.MasterTableView.Items[0].Expanded;
-            bool nuevoEstado = !filaEstaExpandida;
+            // Get the state of the first row (whether it is expanded or not).
+            // Let's "invert" that state for all rows.
+            bool expandedRow = rgExhibits.MasterTableView.Items[0].Expanded;
+            bool newState = !expandedRow;
 
-            // Recorremos todas las filas y asignamos el nuevo estado
+            // We loop through all the rows and assign the new state
             foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
             {
-                item.Expanded = nuevoEstado;
+                item.Expanded = newState;
             }
 
-            // Cambiamos el texto del botón según el nuevo estado
-            btnToggleAll.Text = nuevoEstado ? "Collapse All" : "Expand All";
+            // We change the button text according to the new state
+            btnToggleAll.Text = newState ? "Collapse All" : "Expand All";
         }
 
     }
