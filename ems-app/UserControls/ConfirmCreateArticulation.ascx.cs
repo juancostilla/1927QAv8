@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Web.UI;
 
 namespace ems_app.UserControls
 {
@@ -24,6 +25,15 @@ namespace ems_app.UserControls
             set
             {
                 lblNote.Visible = value;
+            }
+        }
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (IsPostBack)
+            {
+                // hide gif icon when page is already loaded.
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "hideLoadingGif", "document.getElementById('loadingGif').style.display = 'none';", true);
             }
         }
 
