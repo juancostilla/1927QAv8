@@ -378,6 +378,7 @@ namespace ems_app.modules.popups
                         Session["RoleName"].ToString() == "Ambassador")
                 {
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
+                    DisplayMessage(false, "Articulation successfully deleted");
                 }
             }
             catch (Exception ex1)
@@ -386,7 +387,12 @@ namespace ems_app.modules.popups
                 throw;
             }
         }
-
+        private void DisplayMessage(bool isError, string text)
+        {
+            Label label = (isError) ? this.Label1 : this.Label2;
+            label.Text = text;
+            RadToolTip5.Show();
+        }
         public void DoNotArticulate()
         {
             if (hvArticulationStatus.Value == "2")

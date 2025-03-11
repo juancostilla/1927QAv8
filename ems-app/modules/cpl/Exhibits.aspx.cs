@@ -1448,7 +1448,8 @@ namespace ems_app.modules.cpl
         
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            var roleData = Role.GetInitiatorRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
             Session["rcRoleID"] = roleData.RolelID.ToString();

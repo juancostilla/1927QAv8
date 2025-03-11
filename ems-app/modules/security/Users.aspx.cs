@@ -259,9 +259,13 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
-
-
-            
+                Logger.LogException(null,
+                  "User Data update",
+                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                  7,
+                  _MenuID,
+                  Int32.Parse(Session["UserID"].ToString()),
+                  null);
 
 
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
@@ -291,7 +295,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("Recover your password");
+                sendCredentialsEmail("Map Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: Password Email Sent Successfully";
             }
@@ -337,42 +341,51 @@ namespace ems_app.modules.security
             {
                 userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
             }
+            var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var decryptedPwd = userPasswordValue;
             var _subject = subject;
+            var _body = String.Empty;
             // 01/28/2025 - temporarily disable this code and use same code as "forgot password" until it can be fixed - ls
-            //var _body = GetEmailBody_Password();
-            var _body = Controllers.User.GetUser(rtbEmail.Text);
+            if (subject == "User Credentials")
+            {
+                _body = GetEmailBody_Password();
+            }
+            else {
+                _body = Controllers.User.GetUser(rtbEmail.Text);
+            }
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
             var _to = rtbEmail.Text;
-            var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
+            var _cc = systemNotificationEmail;
             var _isBodyHtml = true;
             GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
         }
 
         // 01/28/2025 - temporarily disable this code until it can be fixed - ls
-        //private string GetEmailBody_Password()
-        //{        
-        //    var _body = "";
-        //    var firstName = rtFirstName.Text.Trim();
-        //    var lastName = rtLastName.Text.Trim();
-        //    var userName = rtUserName.Text.Trim();
-        //    var decryptedPwd = userPasswordValue;
-        //    var siteName = HttpContext.Current.Request.Url.Host;
-        //    //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
-        //    var college = Session["College"].ToString().Trim();
-        //    var roleName = rcbRoles.Text.Trim();
+        private string GetEmailBody_Password()
+        {
+            var _body = "";
+            var firstName = rtFirstName.Text.Trim();
+            var lastName = rtLastName.Text.Trim();
+            var userName = rtUserName.Text.Trim();
+            var decryptedPwd = userPasswordValue;
+            var siteName = HttpContext.Current.Request.Url.Host;
+            //var siteName = HttpContext.Current.Request.Url.Host + ":" + HttpContext.Current.Request.Url.Port;
+            var college = Session["College"].ToString().Trim();
+            var roleName = rcbRoles.Text.Trim();
 
-        //    // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
-        //    _body += $"<p>Dear {firstName + " " + lastName},</p>";
-        //    _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
-        //    _body += $"<p>College: {college}</p>";
-        //    _body += $"<p>Role: {roleName}</p>";
-        //    _body += $"<p>Username: {userName}</p>";
-        //    _body += $"<p>To customize your password and access your account, click <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
-        //    _body += "<p>If you need any assistance, our support team is here to help:</p>";
-        //    _body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
-        //    return _body;
-        //}
+            // Added by P.BERNAL on 12/10/2024: Updated email body format to match the new design, including all data in the ticket 1559 and a new text.
+            _body += $"<p>Dear {firstName + " " + lastName},</p>";
+            _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+            _body += $"<p>College: {college}</p>";
+            _body += $"<p>Role: {roleName}</p>";
+            _body += $"<p>Username: {userName}</p>";
+            _body += $"<p>Temporary password: {decryptedPwd}</p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
+            //_body += "<p>If you need any assistance, our support team is here to help:</p>";
+            //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
+            return _body;
+        }
 
         protected void rbSave_Click(object sender, EventArgs e)
         {

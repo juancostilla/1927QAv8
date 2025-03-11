@@ -29,12 +29,14 @@ namespace ems_app.modules.security
                 Session["TempUserData"] = userData;
                 Session["TokenStatus"] = true;
                 FormsAuthentication.SetAuthCookie(username, true);
-                Response.Redirect("~/modules/security/ChangePassword.aspx");
+                //Response.Redirect("~/modules/security/ChangePassword.aspx");
+                setTokenAsUsed(varToken, userData.UserID);
+                Response.Redirect("~/modules/security/Login.aspx");
                 return;
             }
             else
             {
-                Response.Redirect("~/modules/security/Login.aspx");
+                Response.Redirect("~/Down.htm");
                 return;
             }
         }
@@ -77,6 +79,21 @@ namespace ems_app.modules.security
                 throw new Exception("Error validating token", ex);
             }
             return isValid;
+        }
+
+        public static void setTokenAsUsed(string token, int userid)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[UserTokens] SET Status = 0 WHERE Token = @token AND UserID = @userid", connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("@token", token);
+                    cmd.Parameters.AddWithValue("@userid", userid);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
     }
 }
