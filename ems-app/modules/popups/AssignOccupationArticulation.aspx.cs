@@ -11,6 +11,7 @@ using System.Data.SqlClient;
 using System.Configuration;
 using System.IO;
 using System.Collections;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -149,6 +150,9 @@ namespace ems_app.modules.popups
 
                 lblArticulationTitle.InnerText =  hvCourse.Value;
                 lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
+
+                // update ACE information labels
+                UpdateAceInformation();
 
                 //EligibilityControl.AceID = hvAceID.Value;
                 //EligibilityControl.TeamRevd = hvTeamRevd.Value;
@@ -738,6 +742,46 @@ namespace ems_app.modules.popups
             }
             return myDataTable;
         }
-        
+
+        private void UpdateAceInformation()
+        {
+            // grab specific data from ace criteria id
+            int criteriaID = Convert.ToInt32(hvCriteriaID.Value);
+            Dictionary<string, string> aceExhibitCriteria = GetACEExhibitCriteriaByCriteriaID(criteriaID);
+            // update specific labels with the provided specific data
+            lblMilitaryCourseNumber.InnerText = "Military Course Number: " + (aceExhibitCriteria.TryGetValue("MilitaryCourseNumber", out string militaryCourseNumber) ? militaryCourseNumber : string.Empty);
+            lblSkillLevel.InnerText = "Skill Level: " + (aceExhibitCriteria.TryGetValue("SkillLevel", out string skillLevel) ? skillLevel : string.Empty);
+            lblLevel.InnerText = "Level: " + (aceExhibitCriteria.TryGetValue("Level", out string level) ? level : string.Empty);
+        }
+
+        public Dictionary<string, string> GetACEExhibitCriteriaByCriteriaID(int criteriaID)
+        {
+            Dictionary<string, string> resultDictionary = new Dictionary<string, string>();
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT aec.CourseNumber AS MilitaryCourseNumber, aec.SkillLevel, aec.[Level]
+            FROM ACEExhibitCriteria aec
+            WHERE aec.CriteriaID = @CriteriaID";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteriaID);
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            resultDictionary["MilitaryCourseNumber"] = reader["MilitaryCourseNumber"].ToString();
+                            resultDictionary["SkillLevel"] = reader["SkillLevel"].ToString();
+                            resultDictionary["Level"] = reader["Level"].ToString();
+                        }
+                    }
+                }
+            }
+
+            return resultDictionary;
+        }
     }
 }
