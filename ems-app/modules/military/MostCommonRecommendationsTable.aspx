@@ -184,7 +184,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate" Enabled='<%# DataBinder.Eval(Container.DataItem, "RecordCount") != DBNull.Value %>'>
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
