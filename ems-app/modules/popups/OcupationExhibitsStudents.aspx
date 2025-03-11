@@ -88,7 +88,7 @@
                                       Resizable="false" />--%>
                                 <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                                 </telerik:GridBoundColumn>
-                                <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit id instead of aceId" DataField="AceID" HeaderStyle-Width="120px" UniqueName="AceID" Display="true">
+                                <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit Id" DataField="AceID" HeaderStyle-Width="120px" UniqueName="AceID" Display="true">
                                 </telerik:GridBoundColumn>
                                 <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" EmptyDataText="">
                                 </telerik:GridBoundColumn>
