@@ -486,9 +486,25 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         //System.Diagnostics.Debug.WriteLine(exhibitName);
 
         // Encodes the value to avoid problems with spaces and special characters
-        string encodedTitle = HttpUtility.UrlEncode(exhibitName);
+        //string encodedTitle = HttpUtility.UrlEncode(exhibitName);
+        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
 
-        string script = $@"window.parent.openRadWindowSelectExhibitByTitle('{encodedTitle}');";
-        ScriptManager.RegisterStartupScript(this, this.GetType(), "OpenRadWindow", script, true);
+        //string script = $@"window.parent.openRadWindowSelectExhibitByTitle('{encodedTitle}');";
+        //ScriptManager.RegisterStartupScript(this, this.GetType(), "OpenRadWindow", script, true);
+
+        // Redirect url
+        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+        string secureUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
+        string script = $"window.open('{secureUrl}', '_blank');";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", script, true);
     }
+
+    protected string GetSecureUrl(object titleObj)
+    {
+        string exhibitName = Convert.ToString(titleObj);
+        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
+        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+        return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
+    }
+
 }

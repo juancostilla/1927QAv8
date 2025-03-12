@@ -399,6 +399,7 @@
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\military\MostCommonRecommendationsTable.aspx" />
+    <Content Include="modules\military\StudentListOcupationExhibit.aspx" />
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
@@ -4665,6 +4666,13 @@
     </Compile>
     <Compile Include="modules\military\OccupationsArticulation.aspx.designer.cs">
       <DependentUpon>OccupationsArticulation.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\military\StudentListOcupationExhibit.aspx.cs">
+      <DependentUpon>StudentListOcupationExhibit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\military\StudentListOcupationExhibit.aspx.designer.cs">
+      <DependentUpon>StudentListOcupationExhibit.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\military\Student.aspx.cs">
       <DependentUpon>Student.aspx</DependentUpon>

@@ -227,7 +227,9 @@
                             <HeaderStyle Width="125px" HorizontalAlign="Center"/>
                             <ItemStyle HorizontalAlign="Center" />
                             <ItemTemplate>
-                                <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click"></telerik:RadButton>
+                                <%--<telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click"></telerik:RadButton>--%>
+                                <asp:LinkButton runat="server" ID="lnkArticulate" Text="Articulate" OnClientClick='<%# "openChildTab(\"" + GetSecureUrl(Eval("Title")) + "\"); return false;" %>'
+                                    class="RadButton_Material rbButton rbRounded"/>
                             </ItemTemplate>
                         </telerik:GridTemplateColumn>
                     </Columns>
@@ -303,4 +305,9 @@
     </div>
     </form>
 </body>
+    <script type="text/javascript">
+        function openChildTab(url) {
+            window.open(url, "_blank");
+        }
+    </script>
 </html>
