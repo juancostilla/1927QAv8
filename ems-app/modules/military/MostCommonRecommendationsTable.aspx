@@ -107,6 +107,10 @@
         #rgCreditRecommendations_GridHeader, #rgExhibits_GridHeader, #rgProgramGoals_GridHeader, #rgTransferDestinations_GridHeader {
             margin-right: 0px !important;
         }
+        /* accounts for headers moving from removing the white space above scroll bar to center */
+        th.rgHeader a {
+            margin-right: 15px !important;
+        }
         /* restyle ddlArticulationOptions default message text */
         span.rddlFakeInput.rddlDefaultMessage {
             font-style: normal !important;
