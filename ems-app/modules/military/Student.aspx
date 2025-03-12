@@ -161,7 +161,7 @@
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
-
+    <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
     
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
@@ -501,7 +501,7 @@
            
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
-                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT = 'CPL' and iselective = 1)) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -1074,14 +1074,14 @@
                                             </div>
                                         </div>
                                         <div class="col-xxl-3 col-xl-6 col-lg-6 col-md-6 col-sm-6">
-                                            <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
-                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
+                                            <telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0" OnSelectedIndexChanged="ddlDocumenttype_SelectedIndexChanged" AutoPostBack="true"  DefaultMessage='<%#Bind("id") %>' 
+                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' >
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
                                                 </Items>
-                                            </telerik:RadDropDownList>--%>
-                                            <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
-                                        </div>                                     
+                                            </telerik:RadDropDownList>
+                                        </div>        
+                                        <asp:HiddenField ID="DocumentID" runat="server" Value='<%# Eval("id") %>' />
                                     </div>
                                 </fieldset>
                             </ItemTemplate>

@@ -24,90 +24,103 @@ namespace ems_app.modules.users
         }
         protected void Page_Load(object sender, EventArgs e)
         {
-            Session.Clear();
-            Session.Remove(".ASPXAUTH");
-            Session.Remove("ASP.NET_SessionId");
-            Session.Remove("_csrf");
-
-            if (!IsPostBack)
+            try
             {
-                this.Page.Title = GlobalUtil.ReadSetting("AppName");
-                lblAppName.Text = GlobalUtil.ReadSetting("AppName");
-                lblBussinesName.Text = GlobalUtil.ReadSetting("BusinessName");
+                Session.Clear();
+                Session.Remove(".ASPXAUTH");
+                Session.Remove("ASP.NET_SessionId");
+                Session.Remove("_csrf");
 
-                TextBox tb = (TextBox)Login1.FindControl("UserName");
-
-                if (Request["username"] != null)
+                if (!IsPostBack)
                 {
-                    tb.Text = Request["username"].ToString();
-                    Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
+                    this.Page.Title = GlobalUtil.ReadSetting("AppName");
+                    lblAppName.Text = GlobalUtil.ReadSetting("AppName");
+                    lblBussinesName.Text = GlobalUtil.ReadSetting("BusinessName");
+
+                    TextBox tb = (TextBox)Login1.FindControl("UserName");
+
+                    if (Request["username"] != null)
+                    {
+                        tb.Text = Request["username"].ToString();
+                        Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
+                    }
+                    divForgotPassword.Visible = false;
                 }
-                divForgotPassword.Visible = false;
+            }  
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "loading Login Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
-            string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
-            var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
-            if (authUser == 1)
-            {
-                Session["UserName"] = Login1.UserName;
-                UserData userData = Controllers.User.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-
-                if (userData != null)
+            //try { 
+                string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
+                var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
+                if (authUser == 1)
                 {
-                    // 1698 - if site is down, and user does not have system maintenance access, redirect to maintenance page
-                    if (Setting.GetSiteDown())
+                    Session["UserName"] = Login1.UserName;
+                    UserData userData = Controllers.User.GetUserDataByUserName(Login1.UserName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+
+                    if (userData != null)
                     {
-                        if (!userData.SystemMaintenanceAccess)
+                        // 1698 - if site is down, and user does not have system maintenance access, redirect to maintenance page
+                        if (Setting.GetSiteDown())
                         {
-                            Response.Redirect("~/under-maintenance.html");
+                            if (!userData.SystemMaintenanceAccess)
+                            {
+                                Response.Redirect("~/under-maintenance.html");
+                            }
                         }
+
+                        bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
+                        DateTime.TryParse(implementationDateString, out DateTime implementationDate);
+
+                        if ((enable2FATestingMode && (userData.Enable2FAForTesting ?? false)) || DateTime.Now >= implementationDate)
+                        {
+                            if ((userData.TwoFactorRememberThisDevice ?? false) && UserDeviceRecognized(userData))
+                            {
+                                CompleteLogin(userData);
+                                return;
+                            }
+
+                            Session["TempUserData"] = userData;
+                            if (!userData.TwoFactorAuthentication && userData.TwoFactorAuthenticationMethodID != TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
+                            {
+                                Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
+                                return;
+                            }
+                            else
+                            {
+                                Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
+                                return;
+                            }
+                        }
+                        CompleteLogin(userData);
                     }
-
-                    bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
-                    DateTime.TryParse(implementationDateString, out DateTime implementationDate);
-
-                    if ((enable2FATestingMode && (userData.Enable2FAForTesting ?? false)) || DateTime.Now >= implementationDate)
+                    else
                     {
-                        if ((userData.TwoFactorRememberThisDevice ?? false) && UserDeviceRecognized(userData))
-                        {
-                            CompleteLogin(userData);
-                            return;
-                        }
-
-                        Session["TempUserData"] = userData;
-                        if (!userData.TwoFactorAuthentication && userData.TwoFactorAuthenticationMethodID != TwoFactorAuthentication.TwoFactorAuthenticationMethod.AccountRecovery)
-                        {
-                            Response.Redirect("~/modules/security/SetupTwoFactor.aspx");
-                            return;
-                        }
-                        else
-                        {
-                            Response.Redirect("~/modules/security/TwoFactorVerify.aspx");
-                            return;
-                        }
+                        Login1.FailureText = "User not found.";
                     }
-                    CompleteLogin(userData);
                 }
                 else
                 {
-                    Login1.FailureText = "User not found.";
+                    if (authUser == -1)
+                    {
+                        Login1.FailureText = Resources.Messages.InvalidCredentials;
+                    }
+                    else
+                    {
+                        Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
+                    }
+                    Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]),"Login", null);
                 }
-            }
-            else
-            {
-                if (authUser == -1)
-                {
-                    Login1.FailureText = Resources.Messages.InvalidCredentials;
-                }
-                else
-                {
-                    Login1.FailureText = "<a href='mailto:mapadmin@mappingarticulatedpathways.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
-                }
-                Logger.LogException(null, $"The user {Login1.UserName} has tried to log in unsuccessfully", "Login failed. " + Logger.GetStandardErrorMessageEnding().ToString(), 1, 0, Convert.ToInt32(Session["UserID"]),"Login", null);
-            }
+            //}
+            //catch (Exception ex)
+            //{
+               // Logger.LogException_Page(ex, "User Authenticate button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
+           // }
         }
 
         protected void btnSend_Click(object sender, EventArgs e)
@@ -155,6 +168,8 @@ namespace ems_app.modules.users
             catch (Exception ex)
             {
                 lblRememberPassword.Text = ex.ToString();
+                Logger.LogException_Page(ex, "Send credentials button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
+
             }
             lblRememberPassword.Visible = true;
         }

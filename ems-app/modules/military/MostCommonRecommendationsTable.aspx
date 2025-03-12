@@ -107,6 +107,10 @@
         #rgCreditRecommendations_GridHeader, #rgExhibits_GridHeader, #rgProgramGoals_GridHeader, #rgTransferDestinations_GridHeader {
             margin-right: 0px !important;
         }
+        /* accounts for headers moving from removing the white space above scroll bar to center */
+        th.rgHeader a {
+            margin-right: 15px !important;
+        }
         /* restyle ddlArticulationOptions default message text */
         span.rddlFakeInput.rddlDefaultMessage {
             font-style: normal !important;
@@ -117,6 +121,50 @@
         .hide-toggles {
             visibility: hidden;
         }
+        /* styling for articulation status */
+        .badge {
+            font-weight: normal !important;
+            font-size: 13px;
+        }
+        .grid-badge {
+          display: inline-block;
+          font-size: 13px;
+          font-weight: normal;
+          padding: 3px 6px;
+          border: 2px solid transparent;
+          min-width: 10px;
+          line-height: 1;
+          color: #000;
+          text-align: center;
+          white-space: nowrap;
+          vertical-align: middle;
+          border-radius: 4px;
+          width:90px;
+        }
+        .grid-badge.grid-badge-success {
+          background-color: #02980a
+        }
+        .grid-badge.grid-badge-warning {
+          background-color: #ffd304
+        }
+        .grid-badge.grid-badge-danger {
+          background-color: #ce0202
+        }
+        .grid-badge.grid-badge-outlined {
+          background-color: transparent
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-success {
+          border-color: #02980a;
+          /*color: #1b7100;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-warning {
+          border-color: #ffd304;
+          /*color: #c69601;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-danger {
+          border-color: #ce0202;
+          /*color: #910000;*/
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -126,183 +174,189 @@
 </head>
 <body>
     <form id="form1" runat="server">
-    <telerik:RadScriptManager ID="RadScriptManager1" runat="server">
-        <Scripts>
-        </Scripts>
-    </telerik:RadScriptManager>
-    <div style="display:flex;gap:1rem;padding:1rem;">
-        <div style="flex:4;">
-            <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
-                <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                </SelectParameters>
-            </asp:SqlDataSource>
-            <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
-            <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" CssClass="hide-toggles">
-            </telerik:RadSwitch>
-            <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
-                <ClientSettings>
-                    <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
-                </ClientSettings>
-                <GroupingSettings CaseSensitive="false"/>
-                <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
-                    <PagerStyle PageSizeControlType="None" />
-                    <Columns>
-                        <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="250px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
-                            <ItemTemplate>
-                                <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="105px" AllowFiltering="false" SortExpression="CollegeRecordCount">
-                            <ItemTemplate>
-                                <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
-                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
-                                    TargetControlID="rlCollegeRecordCount" RelativeTo="Element" 
-                                    Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                                    HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCountString") %>'>
-                                </telerik:RadToolTip>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="105px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                            <HeaderStyle Width="200px" HorizontalAlign="Center"/>
-                            <ItemTemplate>
-                                <div style="display:flex;align-items:center;">
-                                    <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
-                                        <i class="fa-solid fa-star"></i>
-                                    </telerik:RadLabel>
-                                    <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
-                                        TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
-                                        Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                                        HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
-                                    </telerik:RadToolTip>
-                                    <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
-                                        <Items>
-                                            <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
-                                            <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
-                                        </Items>
-                                    </telerik:RadDropDownList>
-                                </div>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                    </Columns>
-                </MasterTableView>
-            </telerik:RadGrid>
-            <div class="autocomplete-filter">
-                <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                </telerik:RadAutoCompleteBox>
+        <telerik:RadScriptManager ID="RadScriptManager1" runat="server">
+            <Scripts>
+            </Scripts>
+        </telerik:RadScriptManager>
+        <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+        <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" >
+            <div style="display:flex;gap:1rem;padding:1rem;">
+                <div style="flex:5;">
+                    <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                            <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server"></telerik:RadLabel>
+                    <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleCreditRecommendation_CheckedChanged" Checked="false">
+                        <ToggleStates>
+                            <ToggleStateOn Text="ON" />
+                            <ToggleStateOff Text="OFF" />
+                        </ToggleStates>
+                    </telerik:RadSwitch>
+                    <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
+                        </ClientSettings>
+                        <GroupingSettings CaseSensitive="false"/>
+                        <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
+                            <PagerStyle PageSizeControlType="None" />
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridTemplateColumn DataField="CollegeRecordCount" UniqueName="CollegeRecordCount" HeaderText="College Count" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="105px" AllowFiltering="false" SortExpression="CollegeRecordCount">
+                                    <ItemTemplate>
+                                        <telerik:RadLabel ID="rlCollegeRecordCount" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
+                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegesImplementCreditRecommendation" runat="server" 
+                                            TargetControlID="rlCollegeRecordCount" RelativeTo="Element" 
+                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCountString") %>'>
+                                        </telerik:RadToolTip>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="105px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
+                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
+                                    <ItemTemplate>
+                                        <div style="display:flex;align-items:center;">
+                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
+                                                <%# DataBinder.Eval(Container.DataItem, "LowestActiveArticulationStatus") %>
+                                            </telerik:RadLabel>
+                                            <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
+                                                TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
+                                                Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                                HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
+                                            </telerik:RadToolTip>
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
+                                                <Items>
+                                                    <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
+                                                    <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
+                                                </Items>
+                                            </telerik:RadDropDownList>
+                                        </div>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <div class="autocomplete-filter">
+                        <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                        </telerik:RadAutoCompleteBox>
+                    </div>
+                </div>
+                <div style="flex:3;">
+                    <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                            <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadLabel ID="rlToggleStatewideCreditRecommendations" Text="Show All Records" runat="server"></telerik:RadLabel>
+                    <telerik:RadSwitch ID="rsToggleStatewideCreditRecommendations" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleStatewideCreditRecommendations_CheckedChanged" Checked="false">
+                        <ToggleStates>
+                            <ToggleStateOn Text="ON" />
+                            <ToggleStateOff Text="OFF" />
+                        </ToggleStates>
+                    </telerik:RadSwitch>
+                    <telerik:RadGrid ID="rgExhibits" runat="server" DataSourceID="sqlExhibits" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgExhibits_PreRender">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
+                        </ClientSettings>
+                        <GroupingSettings CaseSensitive="false"/>
+                        <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
+                            <PagerStyle PageSizeControlType="None" />
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="CPL Exhibit" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="75px" HeaderText="Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
+                                    <HeaderStyle Width="125px" HorizontalAlign="Center"/>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                    <ItemTemplate>
+                                        <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click"></telerik:RadButton>
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <div class="autocomplete-filter">
+                        <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting" Delimiter="|">
+                        </telerik:RadAutoCompleteBox>
+                    </div>
+                </div>
+                <div style="flex:2;">
+                    <asp:SqlDataSource ID="sqlProgramGoals" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetProgramGoalsSummary">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadLabel ID="rlToggleProgramGoal" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
+                    <telerik:RadSwitch ID="rsToggleProgramGoal" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
+                    <telerik:RadGrid ID="rgProgramGoals" runat="server" DataSourceID="sqlProgramGoals" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgProgramGoals_PreRender">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
+                        </ClientSettings>
+                        <GroupingSettings CaseSensitive="false"/>
+                        <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
+                            <PagerStyle PageSizeControlType="None" />
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="GoalDescription" UniqueName="GoalDescription" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="programGoalLink" HeaderText="Program Goal" DataField="GoalDescription" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="GoalDescription" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Program Goal' CommandName="FilterArticulations" CommandArgument="ProgramGoal" ID="lnkProgramGoal" Text='<%# DataBinder.Eval(Container, "DataItem.GoalDescription") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="Count" HeaderStyle-Width="75px" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <div class="autocomplete-filter">
+                        <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                        </telerik:RadAutoCompleteBox>
+                    </div>
+                </div>
+                <div style="flex:2;">
+                    <asp:SqlDataSource ID="sqlTransferDestinations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranTransferDestinationSummary" SelectCommandType="StoredProcedure">
+                        <SelectParameters>
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    <telerik:RadLabel ID="rlToggleTranferDestination" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
+                    <telerik:RadSwitch ID="rsToggleTranferDestination" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
+                    <telerik:RadGrid ID="rgTransferDestinations" runat="server" DataSourceID="sqlTransferDestinations" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgTransferDestinations_PreRender">
+                        <ClientSettings>
+                            <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
+                        </ClientSettings>
+                        <GroupingSettings CaseSensitive="false"/>
+                        <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
+                            <PagerStyle PageSizeControlType="None" />
+                            <Columns>
+                                <telerik:GridBoundColumn DataField="TransferDestination" UniqueName="TransferDestination" Display="false"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn UniqueName="TransferDestinationLink" HeaderText="Transfer Destination" DataField="TransferDestination" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="TransferDestination" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                    <ItemTemplate>
+                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by TransferDestination' CommandName="FilterArticulations" CommandArgument="TransferDestination" ID="lnkTransferDestination" Text='<%# DataBinder.Eval(Container, "DataItem.TransferDestination") %>' />
+                                    </ItemTemplate>
+                                </telerik:GridTemplateColumn>
+                                <telerik:GridBoundColumn DataField="Count" HeaderText="Count" UniqueName="Count" HeaderStyle-Width="75px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                            </Columns>
+                        </MasterTableView>
+                    </telerik:RadGrid>
+                    <div class="autocomplete-filter">
+                        <telerik:RadAutoCompleteBox ID="racbTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                        </telerik:RadAutoCompleteBox>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div style="flex:3;">
-            <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
-                <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                    <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
-                </SelectParameters>
-            </asp:SqlDataSource>
-            <telerik:RadLabel ID="rlToggleStatewideCreditRecommendations" Text="Show All Records" runat="server"></telerik:RadLabel>
-            <telerik:RadSwitch ID="rsToggleStatewideCreditRecommendations" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleStatewideCreditRecommendations_CheckedChanged" Checked="false">
-                <ToggleStates>
-                    <ToggleStateOn Text="ON" />
-                    <ToggleStateOff Text="OFF" />
-                </ToggleStates>
-            </telerik:RadSwitch>
-            <telerik:RadGrid ID="rgExhibits" runat="server" DataSourceID="sqlExhibits" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgExhibits_PreRender">
-                <ClientSettings>
-                    <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
-                </ClientSettings>
-                <GroupingSettings CaseSensitive="false"/>
-                <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
-                    <PagerStyle PageSizeControlType="None" />
-                    <Columns>
-                        <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="CPL Exhibit" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
-                            <ItemTemplate>
-                                <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="75px" HeaderText="Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
-                            <HeaderStyle Width="125px" HorizontalAlign="Center"/>
-                            <ItemStyle HorizontalAlign="Center" />
-                            <ItemTemplate>
-                                <%--<telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click"></telerik:RadButton>--%>
-                                <asp:LinkButton runat="server" ID="lnkArticulate" Text="Articulate" OnClientClick='<%# "openChildTab(\"" + GetSecureUrl(Eval("Title")) + "\"); return false;" %>'
-                                    class="RadButton_Material rbButton rbRounded"/>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                    </Columns>
-                </MasterTableView>
-            </telerik:RadGrid>
-            <div class="autocomplete-filter">
-                <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting" Delimiter="|">
-                </telerik:RadAutoCompleteBox>
-            </div>
-        </div>
-        <div style="flex:2;">
-            <asp:SqlDataSource ID="sqlProgramGoals" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetProgramGoalsSummary">
-                <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                </SelectParameters>
-            </asp:SqlDataSource>
-            <telerik:RadLabel ID="rlToggleProgramGoal" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
-            <telerik:RadSwitch ID="rsToggleProgramGoal" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
-            <telerik:RadGrid ID="rgProgramGoals" runat="server" DataSourceID="sqlProgramGoals" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgProgramGoals_PreRender">
-                <ClientSettings>
-                    <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
-                </ClientSettings>
-                <GroupingSettings CaseSensitive="false"/>
-                <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
-                    <PagerStyle PageSizeControlType="None" />
-                    <Columns>
-                        <telerik:GridBoundColumn DataField="GoalDescription" UniqueName="GoalDescription" Display="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn UniqueName="programGoalLink" HeaderText="Program Goal" DataField="GoalDescription" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="GoalDescription" HeaderStyle-Width="100px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
-                            <ItemTemplate>
-                                <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Program Goal' CommandName="FilterArticulations" CommandArgument="ProgramGoal" ID="lnkProgramGoal" Text='<%# DataBinder.Eval(Container, "DataItem.GoalDescription") %>' />
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridBoundColumn DataField="Count" HeaderStyle-Width="75px" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
-                    </Columns>
-                </MasterTableView>
-            </telerik:RadGrid>
-            <div class="autocomplete-filter">
-                <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                </telerik:RadAutoCompleteBox>
-            </div>
-        </div>
-        <div style="flex:2;">
-            <asp:SqlDataSource ID="sqlTransferDestinations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranTransferDestinationSummary" SelectCommandType="StoredProcedure">
-                <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                </SelectParameters>
-            </asp:SqlDataSource>
-            <telerik:RadLabel ID="rlToggleTranferDestination" Text="Show All Records" runat="server" CssClass="hide-toggles"></telerik:RadLabel>
-            <telerik:RadSwitch ID="rsToggleTranferDestination" runat="server" CssClass="hide-toggles"></telerik:RadSwitch>
-            <telerik:RadGrid ID="rgTransferDestinations" runat="server" DataSourceID="sqlTransferDestinations" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgTransferDestinations_PreRender">
-                <ClientSettings>
-                    <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
-                </ClientSettings>
-                <GroupingSettings CaseSensitive="false"/>
-                <MasterTableView AllowFilteringByColumn="true" AllowSorting="true">
-                    <PagerStyle PageSizeControlType="None" />
-                    <Columns>
-                        <telerik:GridBoundColumn DataField="TransferDestination" UniqueName="TransferDestination" Display="false"></telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn UniqueName="TransferDestinationLink" HeaderText="Transfer Destination" DataField="TransferDestination" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="TransferDestination" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
-                            <ItemTemplate>
-                                <asp:LinkButton runat="server" ToolTip='Click here to filter Students by TransferDestination' CommandName="FilterArticulations" CommandArgument="TransferDestination" ID="lnkTransferDestination" Text='<%# DataBinder.Eval(Container, "DataItem.TransferDestination") %>' />
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-                        <telerik:GridBoundColumn DataField="Count" HeaderText="Count" UniqueName="Count" HeaderStyle-Width="75px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
-                    </Columns>
-                </MasterTableView>
-            </telerik:RadGrid>
-            <div class="autocomplete-filter">
-                <telerik:RadAutoCompleteBox ID="racbTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                </telerik:RadAutoCompleteBox>
-            </div>
-        </div>
-    </div>
+        </telerik:RadAjaxPanel>
     </form>
 </body>
     <script type="text/javascript">
