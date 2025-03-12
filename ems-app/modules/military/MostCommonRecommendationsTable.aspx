@@ -117,6 +117,50 @@
         .hide-toggles {
             visibility: hidden;
         }
+        /* styling for articulation status */
+        .badge {
+            font-weight: normal !important;
+            font-size: 13px;
+        }
+        .grid-badge {
+          display: inline-block;
+          font-size: 13px;
+          font-weight: normal;
+          padding: 3px 6px;
+          border: 2px solid transparent;
+          min-width: 10px;
+          line-height: 1;
+          color: #000;
+          text-align: center;
+          white-space: nowrap;
+          vertical-align: middle;
+          border-radius: 4px;
+          width:90px;
+        }
+        .grid-badge.grid-badge-success {
+          background-color: #02980a
+        }
+        .grid-badge.grid-badge-warning {
+          background-color: #ffd304
+        }
+        .grid-badge.grid-badge-danger {
+          background-color: #ce0202
+        }
+        .grid-badge.grid-badge-outlined {
+          background-color: transparent
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-success {
+          border-color: #02980a;
+          /*color: #1b7100;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-warning {
+          border-color: #ffd304;
+          /*color: #c69601;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-danger {
+          border-color: #ce0202;
+          /*color: #910000;*/
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -133,7 +177,7 @@
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" >
             <div style="display:flex;gap:1rem;padding:1rem;">
-                <div style="flex:4;">
+                <div style="flex:5;">
                     <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -156,7 +200,7 @@
                             <PagerStyle PageSizeControlType="None" />
                             <Columns>
                                 <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                                <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="250px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                                     <ItemTemplate>
                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
                                     </ItemTemplate>
@@ -173,11 +217,11 @@
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="105px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                                    <HeaderStyle Width="200px" HorizontalAlign="Center"/>
+                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                     <ItemTemplate>
                                         <div style="display:flex;align-items:center;">
-                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "CollegeArticulateCourseAreaString")) ? "" : "hideStarIcon" %>'>
-                                                <i class="fa-solid fa-star"></i>
+                                            <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
+                                                <%# DataBinder.Eval(Container.DataItem, "LowestActiveArticulationStatus") %>
                                             </telerik:RadLabel>
                                             <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
                                                 TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
