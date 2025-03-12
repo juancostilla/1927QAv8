@@ -188,7 +188,7 @@
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All Records" runat="server"></telerik:RadLabel>
+                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All MAP Records" runat="server"></telerik:RadLabel>
                     <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleCreditRecommendation_CheckedChanged" Checked="false">
                         <ToggleStates>
                             <ToggleStateOn Text="ON" />
