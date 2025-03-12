@@ -345,8 +345,8 @@
                 <telerik:RadPanelItem Text="Existing Articulations" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
-                            <div class="col-5">
-                                Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:
+                            <div class="col-6">
+                                Filter students by most common credit recommendations, CPL exhibits, program goals, and transfer destinations below:
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
