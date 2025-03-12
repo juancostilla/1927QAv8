@@ -40,6 +40,31 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         e.DetailTableView.DataSource = getExistingStudents(parentItem);
     }
 
+    protected void DuplicateStudentsGrid_ItemDataBound(object sender, GridItemEventArgs e)
+    {
+        if (e.Item is GridDataItem)
+        {
+            GridDataItem item = e.Item as GridDataItem;
+
+            var radioButton1 = (RadRadioButton)item.FindControl("CancelRadioButton");
+            var radioButton2 = (RadRadioButton)item.FindControl("OverwriteRadioButton");
+            var radioButton3 = (RadRadioButton)item.FindControl("CreateRadioButton");
+
+            if (radioButton1 != null)
+            {
+                radioButton1.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+            }
+            if (radioButton2 != null)
+            {
+                radioButton2.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+            }
+            if (radioButton3 != null)
+            {
+                radioButton3.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
+            }
+        }
+    }
+
     private DataTable getNewStudents()
     {
         var dt = new DataTable();
@@ -362,36 +387,46 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         foreach (GridDataItem item in DuplicateStudentsGrid.Items)
         {
             int sessionID;
-            if (item.HasChildItems)
-            {
-                sessionID = System.Convert.ToInt32(item["StudentSessionID"].Text);
-
-                var createStudentButton = item.FindControl("rbCreateStudent") as RadButton;
-                if (createStudentButton.Checked == true && !studentsWithActionTaken.Contains(sessionID))
-                {
-                    var veteranID = CreateStudent(sessionID);
-                    var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
-
-                    if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
-                    {
-                        ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
-                    }
-                }
-            }
-            else
+            if (!item.HasChildItems)
             {
                 sessionID = System.Convert.ToInt32(item.OwnerTableView.ParentItem["StudentSessionID"].Text);
 
-                var overwriteStudentButton = item.FindControl("rbOverwriteStudent") as RadButton;
-                if (overwriteStudentButton.Checked == true)
-                {
-                    var veteranID = UpdateStudent(sessionID);
-                    var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                var createRadioButton = (RadRadioButton)item.FindControl("CreateRadioButton");
+                var ovewriteRadioButton = (RadRadioButton)item.FindControl("OverwriteRadioButton");
+                var cancelRadioButton = (RadRadioButton)item.FindControl("CancelRadioButton");
 
-                    if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+
+                if (createRadioButton != null && createRadioButton.Checked == true)
+                {
+                    if (!studentsWithActionTaken.Contains(sessionID))
                     {
-                        ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        var veteranID = CreateStudent(sessionID);
+                        var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                        studentsWithActionTaken.Add(sessionID);
+
+                        if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        }
                     }
+                }
+                else if (ovewriteRadioButton != null && ovewriteRadioButton.Checked == true)
+                {
+                    if (!studentsWithActionTaken.Contains(sessionID))
+                    {
+                        var veteranID = UpdateStudent(sessionID);
+                        var veteranIDEncrypted = EncryptVetID_SI(veteranID.ToString());
+                        studentsWithActionTaken.Add(sessionID);
+
+                        if ((Session["NewStudents"] as List<Dictionary<string, object>>).Count == 1)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalLoadNewStudent('{veteranIDEncrypted}');", true);
+                        }
+                    }
+                }
+                else if (cancelRadioButton != null && cancelRadioButton.Checked == true)
+                {
+                    studentsWithActionTaken.Add(sessionID);
                 }
             }
         }
@@ -416,6 +451,10 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         // add program study
         var student = (Session["NewStudents"] as List<Dictionary<string, object>>)[index];
         var studentID = 0;
+        if (string.IsNullOrWhiteSpace(student["BranchID"].ToString()))
+        {
+            student["BranchID"] = GetBranchID(student["Branch"].ToString()).ToString();
+        }
 
         // Student
         studentID = AddVeteran(
@@ -451,6 +490,35 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         return studentID;
     }
 
+
+    private int GetBranchID(string branchName)
+    {
+        var branchID = 7;
+        try
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand("SELECT id FROM LookupService WHERE Description like '" + branchName + "' or code like '" + branchName + "'", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        branchID = System.Convert.ToInt32(dt.Rows[0]["id"]);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
+        return branchID;
+    }
     private int UpdateStudent(int index)
     {
         // update student
