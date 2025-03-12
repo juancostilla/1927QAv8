@@ -46,12 +46,10 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
         {
             GridDataItem item = e.Item as GridDataItem;
 
-            // Find the radio buttons in this row
             var radioButton1 = (RadRadioButton)item.FindControl("CancelRadioButton");
             var radioButton2 = (RadRadioButton)item.FindControl("OverwriteRadioButton");
             var radioButton3 = (RadRadioButton)item.FindControl("CreateRadioButton");
 
-            // Set the GroupName for each radio button, ensuring that they are grouped per master row
             if (radioButton1 != null)
             {
                 radioButton1.CssClass = "RadioButton MasterGroup_" + item.OwnerTableView.ParentItem["StudentSessionID"].Text;
