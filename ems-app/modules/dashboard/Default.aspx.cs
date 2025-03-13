@@ -1,4 +1,5 @@
-﻿using ems_app.Common.infrastructure;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using ems_app.Common.infrastructure;
 using ems_app.modules.military;
 using System;
 using System.Collections;
@@ -680,6 +681,20 @@ namespace ems_app
             {
                 btnMoveForward.Visible = false;
                 btnDenied.Visible = false;
+
+            }
+
+            if (IsFacultyOrAO(userID))
+            {
+                GridCommandItem commandItem = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem).FirstOrDefault() as GridCommandItem;
+                if (commandItem != null)
+                {
+                    RadButton rbDelete = commandItem.FindControl("rbDelete") as RadButton;
+                    if (rbDelete != null)
+                    {
+                        rbDelete.Visible = false;
+                    }
+                }
             }
 
             btnDelete.Enabled = false;
@@ -874,6 +889,30 @@ namespace ems_app
             }
             return result;
         }
+
+        private bool IsFacultyOrAO(int userid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join[dbo].[ROLES] r ON ru.RoleID = r.RoleID where ru.userID = {userid} AND(r.RoleName in ('Faculty', 'Articulation Officer'))", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["total_roles"] > 0)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+        
 
         protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
