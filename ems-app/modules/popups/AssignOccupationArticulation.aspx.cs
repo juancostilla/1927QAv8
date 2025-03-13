@@ -169,6 +169,10 @@ namespace ems_app.modules.popups
                     reJustification.Enabled = false;
                     reArticulationOfficer.Enabled = false;
                     rbDelete.Visible = false;
+                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
+                    {
+                        rbDelete.Visible = false;
+                    }
                     if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
                             Session["RoleName"].ToString() == "Initiator" ||
                             Convert.ToBoolean(Session["SuperUser"]) == true ||
@@ -196,7 +200,28 @@ namespace ems_app.modules.popups
                 Logger.LogException_Page(ex, "loading Assing Occupation Articulation Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
 }
-
+        private bool IsFacultyOrAO(int userid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join[dbo].[ROLES] r ON ru.RoleID = r.RoleID where ru.userID = {userid} AND(r.RoleName in ('Faculty', 'Articulation Officer'))", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["total_roles"] > 0)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         public void AssignArticulation()
         {
             try
