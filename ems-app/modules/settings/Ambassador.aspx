@@ -45,6 +45,13 @@
         .tbTextCenter {
             text-align: center !important;
         }
+
+        .edit-column {
+            width: 30px !important;
+            min-width: 30px !important;
+            max-width: 30px !important;
+            overflow: hidden;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -66,7 +73,7 @@
         <WizardSteps>
             <telerik:RadWizardStep Title="Contact Log" StepType="Start" CssClass="additional-information">
                 <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="map-workflow">
                             <h2 id="legendMapWorkflow" style="font-size: 18px !important; padding: 10px 0;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
@@ -149,7 +156,7 @@
                             </div>
                         </fieldset>
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="veterans-resources">
                             <h2 id="legendVeteranResource" style="font-size: 18px !important; padding: 10px 0;" runat="server">Veterans Resource <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip2" TargetControlID="legendVeteranResource" runat="server" Text="These representatives are the heart of military CPL at your campus. These contacts know the veteran student population and understand the skill sets they possess upon enrollment. Regarding articulation, these MAP team members are a vital resource in translating military learning to course credits." Width="500px"></telerik:RadToolTip>
@@ -210,7 +217,7 @@
                         </fieldset>
 
                     </div>
-                    <div class="col-4">
+                    <div class="col-6 col-md-4">
                         <fieldset class="institution-contacts">
                             <h2 id="legendInstitutionContacts" style="font-size: 18px !important; padding: 10px 0;" runat="server">Institution Contacts <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
                             <telerik:RadToolTip ManualClose="true" ID="RadToolTip3" TargetControlID="legendInstitutionContacts" runat="server" Text="Individuals who may not necessarily have an active role in using the MAP Application but are part of the MAP Team at their college to promote CPL for their institution. Some roles within the institution contacts may need view access only to keep track of the CPL credits being awarded at their institutions." Width="500px"></telerik:RadToolTip>
@@ -419,10 +426,11 @@
                         <asp:Panel ID="pnlSendEmailButton" runat="server">
                             <p style="display: block; display:flex; gap:5px; justify-content:start; align-items:center;">
                                 <telerik:RadButton ID="RadButton1" runat="server" Text="Resend Email Notifications" Width="180px" Primary="true" OnClick="rbSend_Noti_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                <div style="display:none;">
                                 <telerik:RadButton ID="rbProcessMajorityRulesAndNotify" runat="server" Text="Process Majority Rules And Notify" Width="180px" Primary="true" OnClick="rbProcessMajorityRulesAndNotify_Click" Visible="false" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>
+                                </div>
                             </p>
                         </asp:Panel>
-
 
         <div class="row" style="margin-bottom: 15px !important">
             <div class="col-md-12">
@@ -601,13 +609,13 @@
                                                 <telerik:RadGrid runat="server" ID="rgStudentCount" DataSourceID="sqlStudentCount" OnItemCreated="rgStudentCount_ItemCreated" OnUpdateCommand="rgStudentCount_UpdateCommand" AllowAutomaticUpdates="false">
                                                     <MasterTableView DataKeyNames="StudentHeadCountID, CurrentYear, LookupCatalogYearID" AutoGenerateColumns="false" EditMode="InPlace">
                                                         <Columns>
+                                                            <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left" HeaderStyle-Width="30px" ItemStyle-Width="30px" HeaderStyle-CssClass="edit-column" ItemStyle-CssClass="edit-column"/>
                                                             <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
-
                                                             </telerik:GridBoundColumn>
-                                                            <telerik:GridNumericColumn HeaderText="Student Count" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits Calculator" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
-
+                                                            <telerik:GridNumericColumn HeaderText="Total service members enrolled" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
                                                             </telerik:GridNumericColumn>
-                                                            <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left"/>
+                                                            <telerik:GridNumericColumn HeaderText="Total service members in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentCPLtypeMilitaryCount" UniqueName="StudentCPLtypeMilitaryCount" MaxLength="10" ReadOnly="true">
+                                                            </telerik:GridNumericColumn>
                                                         </Columns>
                                                     </MasterTableView>
                                                 </telerik:RadGrid>
@@ -808,7 +816,7 @@
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select unit_id, CAST(unit AS decimal(18, 1)) AS unit, default_value, college_id, secondary_key from tblLookupUnits order by unit"></asp:SqlDataSource>
+                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, TRY_CONVERT(DECIMAL(10,1), unit) unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit)"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName' from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
@@ -904,7 +912,7 @@
                                                                 EmptyMessage="Please enter Area" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtArea" runat="server" ControlToValidate="txtArea"
-                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Area is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
                                                     
@@ -917,10 +925,10 @@
                                                                 EmptyMessage="Please enter Title" MaxLength="50">
                                                             </telerik:RadTextBox>
                                                             <asp:RequiredFieldValidator ID="rfvTxtAreaTitle" runat="server" ControlToValidate="txtTitle"
-                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                            ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type *" UniqueName="AreaCreditType">
+                                                    <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -934,12 +942,15 @@
                                                                 SelectedValue='<%# Eval("AreaCreditTypeID") %>'
                                                                 OnSelectedIndexChanged="rcbAreaCreditType_SelectedIndexChanged">
                                                                 <Items>
-                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="0" />
+                                                                    <telerik:RadComboBoxItem Text="Select Area Credit Type" Value="" />
                                                                 </Items>
                                                             </telerik:RadComboBox>
+                                                             <asp:CompareValidator runat="server" ID="Comparevalidator1" ValueToCompare="Select Area Credit Type"
+	                                                        Operator="NotEqual" ControlToValidate="rcbAreaCreditType" ErrorMessage="Area Credit Type is required"
+	                                                        Display="Dynamic" ForeColor="Red" />
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course *" UniqueName="CourseName">
+                                                    <telerik:GridTemplateColumn DataField="CourseName" HeaderText="Course" UniqueName="CourseName">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label4" runat="server" Text='<%# Eval("CourseName") %>'></asp:Label>
                                                         </ItemTemplate>
@@ -956,9 +967,7 @@
                                                             InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Min_Unit_id" SortExpression="Min_Unit_id" HeaderText="Min Units" DataField="Min_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Max Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
+                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                     </telerik:GridDropDownColumn>
                                                     
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">

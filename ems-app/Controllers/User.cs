@@ -45,6 +45,7 @@ namespace ems_app.Controllers
             public bool? TwoFactorRememberThisDevice { get; set; }
             public TwoFactorAuthentication.TwoFactorAuthenticationMethod? TwoFactorAuthenticationMethodID { get; set; }
             public bool IsTestCollege { get; set; }
+            public bool SystemMaintenanceAccess { get; set; }
         }
         public static int CheckPassword(string user_name, string pwd)
         {
@@ -208,7 +209,8 @@ namespace ems_app.Controllers
                 Enable2FAForTesting = GetSafeValue<bool>(reader, "Enable2FAForTesting"),
                 TwoFactorRememberThisDevice = GetSafeValue<bool>(reader, "TwoFactorRememberThisDevice"),
                 TwoFactorAuthenticationMethodID = (TwoFactorAuthentication.TwoFactorAuthenticationMethod?)GetSafeValue<int>(reader, "TwoFactorAuthenticationMethodID"),
-                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege")
+                IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege"),
+                SystemMaintenanceAccess = GetSafeValue<bool>(reader, "SystemMaintenanceAccess")
             };
         }
 
@@ -297,6 +299,28 @@ namespace ems_app.Controllers
             return UpdateUser(userData);
         }
 
+        public static int UpdateNotSuperUser(string userName,string firstName, string lastName, string email,
+                            int? roleID, int userID, bool? automaticNotify, bool? welcome, bool? superUser,
+                            bool? districtAdministrator, bool? Enable2FAForTesting)
+        {
+            var userData = new UserData
+            {
+                UserName = userName,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                RoleID = roleID,
+                UserID = userID,
+                AutomaticNotify = automaticNotify ?? false,
+                Welcome = welcome ?? false,
+                SuperUser = superUser ?? false,
+                DistrictAdministrator = districtAdministrator ?? false,
+                Enable2FAForTesting = Enable2FAForTesting
+            };
+
+            return UpdateNotSuperUser(userData);
+        }
+
         public static int UpdateUser(UserData userData)
         {
             var parameters = new SqlParameter[]
@@ -318,6 +342,30 @@ namespace ems_app.Controllers
             };
 
             Database.ExecuteStoredProcedure("UpdateUser", parameters);
+            var returnValue = Database.GetParameterValue(parameters, "@ReturnValue");
+            return (int)returnValue;
+        }
+
+        public static int UpdateNotSuperUser(UserData userData)
+        {
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("@UserName", userData.UserName),
+                new SqlParameter("@FirstName", userData.FirstName),
+                new SqlParameter("@LastName", userData.LastName),
+                new SqlParameter("@Email", userData.Email),
+                new SqlParameter("@RoleID", userData.RoleID),
+                new SqlParameter("@UserID", userData.UserID),
+                new SqlParameter("@AutomaticNotify", userData.AutomaticNotify),
+                new SqlParameter("@Welcome", userData.Welcome),
+                new SqlParameter("@SuperUser", userData.SuperUser),
+                new SqlParameter("@DistrictAdministrator", userData.DistrictAdministrator),
+                new SqlParameter("@Enable2FAForTesting", userData.Enable2FAForTesting),
+                new SqlParameter("@TwoFactorRememberThisDevice", userData.TwoFactorRememberThisDevice),
+                new SqlParameter("@ReturnValue", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue }
+            };
+
+            Database.ExecuteStoredProcedure("UpdateNotSuperUser", parameters);
             var returnValue = Database.GetParameterValue(parameters, "@ReturnValue");
             return (int)returnValue;
         }

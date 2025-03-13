@@ -869,7 +869,7 @@ namespace ems_app.modules.cpl
         private void ValidateGenerationExhibitID()
         {
             rbUpdate.Enabled = false;
-            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(y => y[0]).ToList() : null;
             var source = rcbSourceCode.SelectedValue == "" ? "" : GetSourceCode(Convert.ToInt32(rcbSourceCode.SelectedValue)).ToUpper();
             var type = rcbCPLType.SelectedValue == "" ? "" : GetCPLTypeCode(Convert.ToInt32(rcbCPLType.SelectedValue)).ToUpper();
             var learning = rcbModelLearning.SelectedValue == "" ? "" : GetModeofLearningCode(Convert.ToInt32(rcbModelLearning.SelectedValue)).ToUpper();
@@ -882,7 +882,7 @@ namespace ems_app.modules.cpl
         private void GenerateExhibitID ()
         {
             rbUpdate.Enabled = false;
-            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(' ').Select(y => y[0]).ToList() : null;
+            var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(y => y[0]).ToList() : null;
             var title_code = "";
             if (result != null)
             {
@@ -1434,7 +1434,8 @@ namespace ems_app.modules.cpl
         {
             if (Role.InitiatorRoleIsAvailable(Session["UserID"].ToString()) == 1)
             {
-                var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"])); ;
+                //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+                var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
                 lblMessage.InnerText = $"Articulations can only be made from the {roleData.RoleName.ToString()} role. Would you like to switch roles?";
             }
             else
@@ -1447,7 +1448,8 @@ namespace ems_app.modules.cpl
         
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
+            var roleData = Role.GetInitiatorRoleData(Convert.ToInt32(Session["CollegeID"]));
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
             Session["rcRoleID"] = roleData.RolelID.ToString();
@@ -1505,6 +1507,7 @@ namespace ems_app.modules.cpl
                 var script = "function f(){$find(\"" + rwArticulationPresubmission.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
+            rbConfirmArticulate.Enabled = true;
         }
 
         private int GetSubjectIdFromOutlineId(int outlineId)

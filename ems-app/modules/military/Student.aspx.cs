@@ -526,7 +526,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -571,6 +571,7 @@ namespace ems_app.modules.military
                             }
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
+                            hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                         }
                     }
                     //Program Goals
@@ -867,7 +868,6 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "validating Student information", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
                 return false;
             }
-
         }
 
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
@@ -1552,8 +1552,8 @@ namespace ems_app.modules.military
 
                                                     if (crSetToNA)
                                                     {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations that were previously articulated in MAP.</strong>";
-                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicate articulations for the veteran.";
+                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations.</strong>";
+                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veteran.";
                                                         rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
                                                     }
 
@@ -1996,8 +1996,19 @@ namespace ems_app.modules.military
                                 HyperLink hp = new HyperLink();
                                 hp.Text = item.Replace(" ", ", ");
                                 hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
-                                //hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
-                                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+
+                                // Splitting 'Criteria' text and selecting based on counter
+                                string[] criteriaArray = dataBoundItem["Criteria"].Text.Split(',');
+                                string selectedCriteria = (counter < criteriaArray.Length) ? criteriaArray[counter].Trim() : "";
+
+                                // Splitting 'AceExhibitID' text and selecting based on counter
+                                string[] aceExhibitArray = dataBoundItem["AceExhibitID"].Text.Split(',');
+                                string selectedAceExhibit = (counter < aceExhibitArray.Length) ? aceExhibitArray[counter].Trim() : "";
+
+                                hp.ToolTip = selectedAceExhibit;
+                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}')";
+
+
                                 hp.Attributes.Add("onclick", "event.stopPropagation();");
                                 dataBoundItem["ExhibitLink"].Controls.Add(hp);
                                 counter++;
@@ -2737,7 +2748,12 @@ namespace ems_app.modules.military
                                 //Session["SelectedAceID"] = item["AceExhibitID"].Text; Commented out on 10/17/23
                                 Session["SelectedAceID"] = item["AceID"].Text;
                                 //Session["UnitsAvailable"] = item["EligibleCredits"].Text;
-                                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8&AreaCredit=true";
+                                // Get the Source Type (MAP or ACE)
+                                string sourceType = item["Source"].Text.ToUpper();
+
+                                // Pass the Source parameter to the popup URL
+                                modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&AreaCredit=true&SourceID=8";
+
                                 script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -2895,7 +2911,7 @@ namespace ems_app.modules.military
                             }
                             break;
                         case "13": // NA
-                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["CreditRecommendationNormalized"].Text}";
+                            modalNAGroup.NavigateUrl = $"~/modules/popups/CreditRecommendationsMultipleNA.aspx?VeteranID={hfVeteranID.Value}&VeteranCreditRecommendationID={item["VeteranCreditRecommendationID"].Text}&AceID={item["AceID"].Text}&CreditRecommendation={item["Criteria"].Text}";
                             script = "function f(){$find(\"" + modalNAGroup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
@@ -2942,7 +2958,14 @@ namespace ems_app.modules.military
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
             Session["SelectedCriteriaID"] = item["CriteriaID"].Text;
-            modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=8";
+
+            // Get the Source (MAP or ACE)
+            string sourceType = item["Source"].Text.ToUpper(); // Assuming "Source" column contains MAP or ACE
+
+            // Set the popup URL with the Source parameter
+            modalPopup.NavigateUrl = $"~/modules/popups/CreditRecommendations.aspx?Source={sourceType}&SourceID=8";
+
+            // Show the popup
             var script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
@@ -3946,7 +3969,7 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
+            rlvDocuments.DataBind();
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
@@ -4001,6 +4024,12 @@ namespace ems_app.modules.military
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
+                }
+                RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
+                ddlDocumentType.Enabled = false;
+                if (hfPotentialStudent.Value == "True")
+                {
+                    ddlDocumentType.Enabled = true;
                 }
             }
         }
@@ -4093,5 +4122,42 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void ddlDocumenttype_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+        {
+            RadDropDownList ddlDocumentType = sender as RadDropDownList;
+            RadListViewDataItem item = ddlDocumentType.NamingContainer as RadListViewDataItem;
+
+            if (item != null)
+            {
+                int documentID = int.Parse(ddlDocumentType.DefaultMessage);
+                int documentTypeID = int.Parse(ddlDocumentType.SelectedValue);
+                UpdateStudentDocument(documentID, documentTypeID);
+                rlvDocuments.DataBind();
+            }
+        }
+
+        private void UpdateStudentDocument(int id, int documentTypeID)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET DocumentTypeID = @DocumentTypeID WHERE id = @id", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.Parameters.AddWithValue("@DocumentTypeID", documentTypeID);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Student Document ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
     }
 }

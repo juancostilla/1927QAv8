@@ -257,9 +257,9 @@
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
         <div class="row">
-            <div class="col-3">
+            <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
-            <div class="col-6" style="display:flex; justify-content:center; align-items:center; gap:5px;">
+            <div class="col-xl-6 col-md-10 col-sm-10" style="display:flex; justify-content:center; align-items:center; gap:5px;">
                 <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
                     <ContentTemplate>
                         <i class='fa fa-upload'></i> Upload CPL Docs 
@@ -276,7 +276,7 @@
                     </ContentTemplate>
                 </telerik:RadButton>
             </div>
-            <div class="col-3">
+            <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
         </div>
         <div class="row text-center" style="padding-top:10px !important;">
@@ -357,13 +357,14 @@
                     </HeaderTemplate>
                     <ContentTemplate>
                         <div class="row">
-                            <div class="col-5">
+                            <div class="col-xl-5 col-md-6 col-sm-6">
                                  <div id="mcrLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                                     <div class="lds-roller element"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+
                                 </div>
                                 <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="no" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
                             </div>
-                            <div class="col-3">
+                            <div class="col-xl-3 col-md-6 col-sm-6">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterExhibits" onkeyup="filterRadGrid('rgExhibits','txtFilterExhibits')" placeholder="Search by Industry Certifications and Military Occupations..." class="input-filter" />
                                 </div>
@@ -395,7 +396,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-2">
+                            <div class="col-xl-2 col-md-6 col-sm-6">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterProgramGoals" onkeyup="filterRadGrid('rgProgramGoals','txtFilterProgramGoals')" placeholder="Search by Program Goals..." class="input-filter" />
                                 </div>
@@ -427,7 +428,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-2">
+                            <div class="col-xl-2 col-md-6 col-sm-6">
                                 <div class="commandItemToolbar">
                                     <input type="text" id="txtFilterTransferDestinations" onkeyup="filterRadGrid('rgTransferDestinations','txtFilterTransferDestinations')" placeholder="Search by Transfer Destination..." class="input-filter" />
                                 </div>
@@ -516,9 +517,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             <MasterTableView>
                 <PagerStyle AlwaysVisible="true" PageSizes="int[] { 10,20,50 }" EnableAllOptionInPagerComboBox="true" />
             </MasterTableView>
-            <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
-                <Scrolling />
+            <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">                
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
+                <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
@@ -640,7 +641,7 @@ SA:  Standarized Assessment	">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
-                    <telerik:GridBoundColumn ReadOnly="true" DataField="Email" UniqueName="Email" HeaderStyle-Width="160px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
+                    <telerik:GridBoundColumn ReadOnly="true" DataField="Email" UniqueName="Email" HeaderStyle-Width="120px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="MobilePhone" UniqueName="MobilePhone" HeaderText="Phone" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Display="false" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                     </telerik:GridBoundColumn>

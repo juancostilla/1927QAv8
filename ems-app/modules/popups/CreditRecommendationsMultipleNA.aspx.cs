@@ -9,6 +9,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.Web.UI.HtmlControls;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -22,7 +23,7 @@ namespace ems_app.modules.popups
                 hfVeteranCreditRecommendationID.Value = Request["VeteranCreditRecommendationID"].ToString();
                 hfAceID.Value = Request["AceID"].ToString().Trim() == "" ? " " : Request["AceID"].ToString().Trim();
                 hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString().Trim() == "" ? " " : Request["CreditRecommendation"].ToString().Trim();
-
+                hfCriteriaID.Value = getCriteriaID(hfVeteranID.Value, hfVeteranCreditRecommendationID.Value);
             }
         }
 
@@ -80,19 +81,22 @@ namespace ems_app.modules.popups
 
                 if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim() )
+                    if (dataBoundItem["ID"].Text.Split(',').Contains(hfVeteranCreditRecommendationID.Value.Trim()))
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
-                    } else if ( dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text.ToUpper() == hfCreditRecommendation.Value.ToUpper() )
+                    }
+                    else if (dataBoundItem["CriteriaID"].Text == hfCriteriaID.Value.Trim())
                     {
+                        CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
+                        checkBox.Checked = true;
                         dataBoundItem.BackColor = System.Drawing.Color.LightSkyBlue;
                         dataBoundItem.Selected = true;
                     }
                 }
-                else if (dataBoundItem["AceID"].Text == hfAceID.Value.Trim() && dataBoundItem["CreditRecommendation"].Text == hfCreditRecommendation.Value)
+                else if (dataBoundItem["CriteriaID"].Text == hfCriteriaID.Value.Trim())
                 {
                     CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                     checkBox.Checked = true;
@@ -139,15 +143,15 @@ namespace ems_app.modules.popups
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
-                        {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                    {
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
@@ -219,13 +223,13 @@ namespace ems_app.modules.popups
 
                     if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text.Contains("Elective") || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
@@ -256,6 +260,32 @@ namespace ems_app.modules.popups
                     }
                 }
             }
+        }
+
+        protected string getCriteriaID(string veteranID, string creditRecommendationID)
+        {
+            string criteriaID = string.Empty;
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                //Program Study
+                using (SqlCommand command = new SqlCommand("SELECT CriteriaID FROM VeteranCreditRecommendations WHERE VeteranId = '" + veteranID + "' and id = '" + creditRecommendationID + "'", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        criteriaID = dt.Rows[0]["CriteriaID"].ToString();
+                    }
+                }
+            }
+
+                return criteriaID;
         }
     }
 }
