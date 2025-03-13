@@ -346,7 +346,7 @@
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
                             <div class="col-6">
-                                Filter students by most common credit recommendations, CPL exhibits, program goals, and transfer destinations below:
+                                Filter students by selecting the most common program goals, transfer destinations, credit recommendations and exhibits below
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
