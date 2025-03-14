@@ -316,12 +316,12 @@ namespace ems_app.modules.military
         {
             foreach (var item in txtSendEmail.Text.Split(';'))
             {
-                //if (!IsValidEmail(item.Trim()))
-                //{
-                //    rnMessages.Text = "Invalid email : " + item;
-                //    rnMessages.Show();
-                //    return;
-                //}
+                if (!IsValidEmail(item.Trim()))
+                {
+                    rnMessages.Text = "Invalid email : " + item;
+                    rnMessages.Show();
+                    return;
+                }
             }
 
             var reportProcessor = new Telerik.Reporting.Processing.ReportProcessor();
