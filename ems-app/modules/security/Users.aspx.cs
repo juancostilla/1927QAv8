@@ -208,7 +208,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("MAP user credentials");
+                sendCredentialsEmail("MAP Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: User credentials Sent Successfully";
             }
@@ -349,6 +349,7 @@ namespace ems_app.modules.security
             if (subject == "User Credentials")
             {
                 _body = GetEmailBody_Password();
+                _subject = "Your MAP Account Information"; 
             }
             else {
                 _body = Controllers.User.GetUser(rtbEmail.Text);
