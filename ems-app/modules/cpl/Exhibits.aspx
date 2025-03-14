@@ -527,6 +527,7 @@
                                         <GroupingSettings CaseSensitive="false" />
                                         <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                                             <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                                            <Scrolling AllowScroll="True" ScrollHeight=""/>
                                         </ClientSettings>
                                         <MasterTableView DataSourceID="sqlCoursesArticulated" DataKeyNames="ID, CollegeID" CommandItemDisplay="None" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HierarchyLoadMode="Client">
                                             <CommandItemSettings ShowExportToExcelButton="false" ShowRefreshButton="false" />
