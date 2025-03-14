@@ -12,6 +12,7 @@ using System.Data.SqlClient;
 using System.Data;
 using System.Text;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Threading;
 
 namespace ems_app.modules.users
 {
@@ -55,7 +56,8 @@ namespace ems_app.modules.users
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
         {
-            try { 
+            try
+            {
                 string implementationDateString = ConfigurationManager.AppSettings["TwoFactorAuthImplementationDate"];
                 var authUser = Controllers.User.CheckPassword(Login1.UserName, GlobalUtil.Encrypt(Login1.Password));
                 if (authUser == 1)
@@ -298,7 +300,7 @@ namespace ems_app.modules.users
             if (userData.SuperUser || userData.DistrictAdministrator)
             {
                 FormsAuthentication.SetAuthCookie(userData.UserName, false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {
