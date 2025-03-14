@@ -474,7 +474,7 @@
                                                 <ItemTemplate>
                                                     <div class="exhibit-id-container">
                                                         <%# Eval("AceID") %>
-                                                        <i class="fa fa-info" title="Military Course: <%# Eval("CourseNumber") %> Skill Level: <%# Eval("SkillLevel") %> Level: <%# Eval("Level") %>"></i>
+                                                        <i class="fa fa-info" data-html="true" title="Military Course: <%# Eval("CourseNumber") %> Skill Level: <%# Eval("SkillLevel") %> Level: <%# Eval("Level") %>"></i>
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
