@@ -19,8 +19,6 @@ namespace ems_app.modules.military
 
                 if (!string.IsNullOrEmpty(titleFromQuery))
                 {
-                    titleFromQuery = Server.UrlDecode(titleFromQuery);
-                    //litTitle.Text = titleFromQuery;
                     sqlVeteranExhibitByTitle.SelectParameters["Title"].DefaultValue = titleFromQuery;
                     sqlVeteranExhibitByTitle.DataBind();
                 }

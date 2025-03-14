@@ -44,18 +44,10 @@
     <telerik:RadAjaxPanel ID="RadAjaxPanelStudentList" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <asp:SqlDataSource ID="sqlVeteranExhibitByTitle" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetVeteranExhibitByTitle" SelectCommandType="StoredProcedure">
             <SelectParameters>
+                <asp:Parameter Name="Title" Type="String" />
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                <%--<asp:Parameter Name="CollegeID" Type="Int32" DefaultValue="1" />--%>
-                <asp:Parameter Name="Title" Type="String" DefaultValue="Basic Combat Training" />
             </SelectParameters>
         </asp:SqlDataSource>
-        <%--<asp:SqlDataSource ID="sqlVeteranExhibitsByExhibitId" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetVeteranExhibitsByExhibitId" SelectCommandType="StoredProcedure">
-                <SelectParameters>
-                    <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                    <asp:Parameter Name="ExhibitId" Type="Int32" DefaultValue="" />
-                    <asp:ControlParameter ControlID="lblID" PropertyName="Text" Type="String" Name="ExhibitID" />
-                </SelectParameters>
-            </asp:SqlDataSource>--%>
         <div class="row">
             <div class="col-lg-7 col-md-7 col-sm-7 col-12 col-xs-12">
                 <telerik:RadButton runat="server" ID="btnToggleAll" Text="Expand All" Primary="true" CssClass="btn btn-primary" OnClick="btnToggleAll_Click" />
