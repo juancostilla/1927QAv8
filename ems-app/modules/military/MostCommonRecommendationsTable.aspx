@@ -181,7 +181,7 @@
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" >
             <div style="display:flex;gap:1rem;padding:1rem;">
-                <div style="flex:5;">
+                <div style="flex:4;">
                     <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -254,7 +254,7 @@
                         </telerik:RadAutoCompleteBox>
                     </div>
                 </div>
-                <div style="flex:5;">
+                <div style="flex:4;">
                     <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -262,13 +262,26 @@
                             <asp:Parameter Name="FilterByStatewideCreditRecommendations" Type="Boolean" DefaultValue="false" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadLabel ID="rlToggleStatewideCreditRecommendations" Text="Show All Records" runat="server"></telerik:RadLabel>
-                    <telerik:RadSwitch ID="rsToggleStatewideCreditRecommendations" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleStatewideCreditRecommendations_CheckedChanged" Checked="false">
-                        <ToggleStates>
-                            <ToggleStateOn Text="ON" />
-                            <ToggleStateOff Text="OFF" />
-                        </ToggleStates>
-                    </telerik:RadSwitch>
+                    <div style="display:flex;gap:1rem;">
+                        <div>
+                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show All MAP Exhibits" runat="server"></telerik:RadLabel>
+                            <telerik:RadSwitch ID="rsToggleMapExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
+                        </div>
+                        <div>
+                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show Only Statewide Exhibits" runat="server"></telerik:RadLabel>
+                            <telerik:RadSwitch ID="rsToggleStatewideExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
+                                <ToggleStates>
+                                    <ToggleStateOn Text="ON" />
+                                    <ToggleStateOff Text="OFF" />
+                                </ToggleStates>
+                            </telerik:RadSwitch>
+                        </div>
+                    </div>
                     <telerik:RadGrid ID="rgExhibits" runat="server" DataSourceID="sqlExhibits" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgExhibits_PreRender">
                         <ClientSettings>
                             <Scrolling AllowScroll="True" UseStaticHeaders="true"/>

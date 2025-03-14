@@ -103,22 +103,40 @@ public partial class MostCommonRecommendationsTable
     protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
 
     /// <summary>
-    /// rlToggleStatewideCreditRecommendations control.
+    /// rlToggleMapExhibits control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlToggleStatewideCreditRecommendations;
+    protected global::Telerik.Web.UI.RadLabel rlToggleMapExhibits;
 
     /// <summary>
-    /// rsToggleStatewideCreditRecommendations control.
+    /// rsToggleMapExhibits control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadSwitch rsToggleStatewideCreditRecommendations;
+    protected global::Telerik.Web.UI.RadSwitch rsToggleMapExhibits;
+
+    /// <summary>
+    /// rlToggleStatewideExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleStatewideExhibits;
+
+    /// <summary>
+    /// rsToggleStatewideExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadSwitch rsToggleStatewideExhibits;
 
     /// <summary>
     /// rgExhibits control.
