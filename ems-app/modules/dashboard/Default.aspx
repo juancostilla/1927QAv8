@@ -474,7 +474,21 @@
                                                 <ItemTemplate>
                                                     <div class="exhibit-id-container">
                                                         <%# Eval("AceID") %>
-                                                        <i class="fa fa-info" data-html="true" title="Military Course: <%# Eval("CourseNumber") %> Skill Level: <%# Eval("SkillLevel") %> Level: <%# Eval("Level") %>"></i>
+                                                        <i class="fa fa-info" title="" onmouseover="
+                                                            this.title = ''
+                                                            if ('<%# Eval("CourseNumber") %>' !== 'null' && '<%# Eval("CourseNumber") %>' !== '')
+                                                            {
+                                                                this.title += 'Military Course Number: <%# Eval("CourseNumber") %>\n'
+                                                            }
+                                                            if ('<%# Eval("SkillLevel") %>' !== 'null' && '<%# Eval("SkillLevel") %>' !== '')
+                                                            {
+                                                                this.title += 'Skill Level: <%# Eval("SkillLevel") %>\n'
+                                                            }
+                                                            if ('<%# Eval("Level") %>' !== 'null' && '<%# Eval("Level") %>' !== '')
+                                                            {
+                                                                this.title += 'Level: <%# Eval("Level") %>'
+                                                            }
+                                                        "></i>
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
