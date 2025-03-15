@@ -1,27 +1,13 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="StudentListOcupationExhibit.aspx.cs" Inherits="ems_app.modules.military.StudentListOcupationExhibit" ValidateRequest="false" %>
 
-<%--<%@ Register Src="~/UserControls/ExhibitInformation.ascx" TagPrefix="uc" TagName="OccupationInformation"  %>--%>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Adopt Industry Certifications</title>
-    <!-- Bootstrap -->
-    <%--<link href="<%= this.ResolveUrl("~/Common/vendors/bootstrap/dist/css/bootstrap.min.css") %>" rel="stylesheet" />--%>
-    <!-- Font Awesome 6.2.1 -->
-    <%--<link href="<%= this.ResolveUrl("~/Common/vendors/fontawesome/css/all.css") %>" rel="stylesheet" />--%>
     <!-- FA styles for unicode icons -->
     <link href="<%= this.ResolveUrl("~/Common/styles/fontawesomeicons.css") %>" rel="stylesheet" />
     <!-- Custom Theme Style -->
     <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet" />
     <style>
-        /*hr {
-            border: none !important;
-            display: none !important;
-        }
-
-            hr:first-child, h2:first-child {
-                display: none !important;
-            }*/
-
         .hideStarIcon {
             visibility: hidden;
         }
@@ -61,20 +47,12 @@
                 <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitle" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" ActiveItemStyle-BackColor="#99ccff">
                     <GroupingSettings CaseSensitive="false" />
                     <ClientSettings AllowColumnsReorder="false" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
-                        <%--<Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>--%>
-                        <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
                     </ClientSettings>
                     <MasterTableView DataSourceID="sqlVeteranExhibitByTitle" DataKeyNames="ExhibitID" CommandItemDisplay="None" PageSize="10" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
 
-                        <CommandItemTemplate>
-                            <%--<telerik:RadButton runat="server" ID="btnToggleAll" Text="Expand All" OnClick="btnToggleAll_Click" />--%>
+                        <CommandItemTemplate>                            
                         </CommandItemTemplate>
                         <Columns>
-                            <%--<telerik:GridExpandColumn UniqueName="ExpandColumn"
-                                      ExpandImageUrl="~/Images/plus.gif"
-                                      CollapseImageUrl="~/Images/minus.gif"
-                                      HeaderStyle-Width="30px"
-                                      Resizable="false" />--%>
                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit Id" DataField="AceID" HeaderStyle-Width="120px" UniqueName="AceID" Display="true">
@@ -82,7 +60,7 @@
                             <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" EmptyDataText="">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="VersionNumber" HeaderText="Version Number" DataField="VersionNumber" UniqueName="VersionNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                            </telerik:GridBoundColumn>
+                            </telerik:GridBoundColumn>                            
                         </Columns>
                         <NestedViewTemplate>
                             <asp:Label ID="lblID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("ExhibitID") %>' runat="server" Visible="false" />
@@ -94,7 +72,6 @@
                                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                     </SelectParameters>
                                 </asp:SqlDataSource>
-                                <%--<h3 class="m-2">College Course(s) Articulated To This Exhibit</h3>--%>
                                 <telerik:RadGrid ID="rgCoursesArticulated" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitsByExhibitId" AllowFilteringByColumn="False" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%">
 
                                     <GroupingSettings CaseSensitive="false" />
@@ -129,8 +106,6 @@
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
 
-                                            <%--<telerik:GridBoundColumn SortExpression="ArticulationStatus" HeaderText="Articulation Status" DataField="ArticulationStatus" UniqueName="ArticulationStatus" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="80px">
-                                                </telerik:GridBoundColumn>--%>
                                             <telerik:GridTemplateColumn HeaderText="Articulation Status" UniqueName="ArticulateActions2" AllowFiltering="false" AllowSorting="false">
                                                 <HeaderStyle Width="60px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
@@ -147,6 +122,12 @@
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
+                                            <telerik:GridBoundColumn SortExpression="CourseNumber" HeaderText="Course Number" DataField="CourseNumber" UniqueName="CourseNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn SortExpression="Level" HeaderText="Level" DataField="Level" UniqueName="Level" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn SortExpression="SkillLevel" HeaderText="Skill Level" DataField="SkillLevel" UniqueName="SkillLevel" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
                                         </Columns>
                                     </MasterTableView>
                                 </telerik:RadGrid>
@@ -174,8 +155,6 @@
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <!-- jQuery -->
     <script src="<%= this.ResolveUrl("~/Common/vendors/jquery/dist/jquery.min.js") %>"></script>
-    <!-- Bootstrap -->
-    <%--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-U1DAWAznBHeqEIlVSCgzq+c9gqGAJn5c/t99JyeKa9xxaYpSvHU5awsuZVVFIhvj" crossorigin="anonymous"></script>--%>
     <!-- Custom Theme Scripts -->
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     <script type="text/javascript">
@@ -259,37 +238,16 @@
                         td.textContent = clickedText;
                     }
                 }
-
-                //if (valueToLowerCase.endsWith(clickedText)) {
-                //    const isHighlighted = td.classList.toggle("highlighted");
-
-                //    if (isHighlighted) {
-                //        // Highlight only the exact text within the div
-                //        const highlightedText = value.replace(
-                //            new RegExp(`(${clickedText})`, "gi"),
-                //            '<span class="highlight">$1</span>'
-                //        );
-                //        td.innerHTML = highlightedText;
-
-                //        td.innerHTML = highlightedText;
-                //    } else {
-                //        td.style.fontWeight = "";
-                //        td.textContent = clickedText;
-                //    }
-                //}
             });
         }
 
         function setHighlightCR(event) {
             const tdElements = document.querySelectorAll(".textCriteria");
-            //console.log(tdElements);
+            
             tdElements.forEach((td) => {
                 setHighlight(td);
             });
         }
     </script>
 </asp:Content>
-<%--</body>--%>
-<%--</html>--%>
-
 
