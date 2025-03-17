@@ -154,67 +154,37 @@ namespace ems_app.modules.popups
                 // update ACE information labels
                 UpdateAceInformation();
 
-                    //EligibilityControl.AceID = hvAceID.Value;
-                    //EligibilityControl.TeamRevd = hvTeamRevd.Value;
-                    //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
-                    //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
-                    reAssignNotes.Enabled = false;
-                    reJustification.Enabled = false;
-                    reArticulationOfficer.Enabled = false;
-                    rbDelete.Visible = false;
-                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
-                    {
-                        rbDelete.Visible = false;
-                    }
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                            Session["RoleName"].ToString() == "Initiator" ||
-                            Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            Session["RoleName"].ToString() == "Ambassador")
-                    {
-                        rbDelete.Visible = true;
-                        rbDelete.Enabled = true;
-                    }
-                }
-                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                //EligibilityControl.AceID = hvAceID.Value;
+                //EligibilityControl.TeamRevd = hvTeamRevd.Value;
+                //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
+                //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
+                reAssignNotes.Enabled = false;
+                reJustification.Enabled = false;
+                reArticulationOfficer.Enabled = false;
+                rbDelete.Visible= false;
+                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                        Session["RoleName"].ToString() == "Initiator" ||
+                        Convert.ToBoolean(Session["SuperUser"]) == true ||
+                        Session["RoleName"].ToString() == "Ambassador")
                 {
-                    reAssignNotes.Enabled = true;
-                    rbSaveInitiatorNotes.Visible = true;
-                    reJustification.Enabled = true;
-                    RadButton1.Visible = true;
-                    reArticulationOfficer.Enabled = true;
-                    RadButton2.Visible = true;
-                    ArticulationDocumentsViewer.ReadOnly = false;
-                    rbAssign.Visible = true;
-                    rbAssign.Enabled = true;
+                    rbDelete.Visible = true;
+                    rbDelete.Enabled = true;
                 }
-            }         
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading Assing Occupation Articulation Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
-}
-        private bool IsFacultyOrAO(int userid)
-        {
-            bool result = false;
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
             {
-                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join[dbo].[ROLES] r ON ru.RoleID = r.RoleID where ru.userID = {userid} AND(r.RoleName in ('Faculty', 'Articulation Officer'))", connection);
-                connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-                if (reader.HasRows)
-                {
-                    while (reader.Read())
-                    {
-                        if ((int)reader["total_roles"] > 0)
-                        {
-                            result = true;
-                        }
-                    }
-                }
-                reader.Close();
+                reAssignNotes.Enabled = true;
+                rbSaveInitiatorNotes.Visible= true;
+                reJustification.Enabled = true;
+                RadButton1.Visible= true;
+                reArticulationOfficer.Enabled= true;
+                RadButton2.Visible= true;
+                ArticulationDocumentsViewer.ReadOnly = false;
+                rbAssign.Visible= true;
+                rbAssign.Enabled= true;
             }
-            return result;
         }
+
         public void AssignArticulation()
         {
             try
