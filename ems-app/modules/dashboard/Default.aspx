@@ -468,12 +468,6 @@
                                             </telerik:GridDropDownColumn>
                                             <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <%-- Put ui change here
-                                                select Title, CourseNumber, SkillLevel, Level
-                                                from Articulation ac
-                                                left join ACEExhibitCriteria ace on ac.CriteriaID = ace.criteriaID
-                                                where ac.id = 45079
-                                                use id field to link to articulation--%>
                                             <telerik:GridTemplateColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                                                 <ItemTemplate>
                                                     <div class="exhibit-id-container">
