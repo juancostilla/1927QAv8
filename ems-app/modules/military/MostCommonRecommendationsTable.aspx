@@ -82,9 +82,13 @@
         .RadAutoCompleteBox_Material .racRemoveTokenLink {
             display: flex !important;
         }
-        .autocomplete-filter {
-            margin:5px auto !important;
-            margin-bottom: -50px !important;
+        /* fix ajax loading to include the filter autocomplete boxes */
+        #racbSelectedCred {
+            display: flex;
+            align-items:center !important;
+        }
+        label.racLabel {
+            margin-top: 10px !important;
         }
         .rddlItem {
             text-align: center;
@@ -249,10 +253,8 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <div class="autocomplete-filter">
-                        <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter : " TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                        </telerik:RadAutoCompleteBox>
-                    </div>
+                    <telerik:RadAutoCompleteBox ID="racbSelectedCred" Label="Filter:" TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" Delimiter="|" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedCred_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
                 </div>
                 <div style="flex:4;">
                     <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
@@ -332,10 +334,8 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <div class="autocomplete-filter">
-                        <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting" Delimiter="|">
-                        </telerik:RadAutoCompleteBox>
-                    </div>
+                    <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" TextSettings-SelectionMode="Multiple" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting" Delimiter="|">
+                    </telerik:RadAutoCompleteBox>
                 </div>
                 <div style="flex:1;">
                     <asp:SqlDataSource ID="sqlProgramGoals" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetProgramGoalsSummary">
@@ -363,10 +363,8 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <div class="autocomplete-filter">
-                        <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                        </telerik:RadAutoCompleteBox>
-                    </div>
+                    <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
                 </div>
                 <div style="flex:1;">
                     <asp:SqlDataSource ID="sqlTransferDestinations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranTransferDestinationSummary" SelectCommandType="StoredProcedure">
@@ -394,10 +392,8 @@
                             </Columns>
                         </MasterTableView>
                     </telerik:RadGrid>
-                    <div class="autocomplete-filter">
-                        <telerik:RadAutoCompleteBox ID="racbTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                        </telerik:RadAutoCompleteBox>
-                    </div>
+                    <telerik:RadAutoCompleteBox ID="racbTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
+                    </telerik:RadAutoCompleteBox>
                 </div>
             </div>
         </telerik:RadAjaxPanel>
