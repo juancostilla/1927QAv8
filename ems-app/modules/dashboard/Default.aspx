@@ -21,10 +21,6 @@
             display:block !important;
             width:max-content !important;
         }
-/*        .exhibit-id-container {
-            position: relative;
-            display: inline-block;
-        }*/
         .fa-circle-info {
             cursor: pointer;
         }
