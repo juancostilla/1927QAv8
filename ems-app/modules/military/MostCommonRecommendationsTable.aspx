@@ -169,6 +169,9 @@
           border-color: #ce0202;
           /*color: #910000;*/
         }
+        #racbSelectedCred, #racbSelectedExhibit, #racbProgramGoal, #racbTransferDestination {
+            margin: 5px 0px -10px 0px !important;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
