@@ -291,7 +291,7 @@
                                             <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                    <%--<div class="row">
                                         <div class="col-sm-6">
                                             <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
                                         </div>
@@ -315,6 +315,30 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-sm-6">
+                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
+                                        </div>
+                                    </div>--%>
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6">
+                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
+                                        </div>
+                                        <div class="col-4 col-lg-6">
+                                            <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page"></telerik:RadCheckBox>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6">
+                                            <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help"></telerik:RadCheckBox>
+                                        </div>
+                                        <div class="col-6 col-lg-6">
+                                            <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district"></telerik:RadCheckBox>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center justify-content-center text-center">
+                                        <div class="col-6 col-lg-6 d-flex justify-content-center">
+                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
+                                        </div>
+                                        <div class="col-6 col-lg-6">
                                             <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
                                         </div>
                                     </div>

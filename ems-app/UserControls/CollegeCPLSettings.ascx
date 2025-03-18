@@ -159,7 +159,7 @@
     }
 </style>
 <div class="row">
-    <div class="col-5 col-md-3" style="border-right: 1px solid #c1c1c1;">
+    <div class="col-5 col-md-4" style="border-right: 1px solid #c1c1c1;">
         <div>
             <asp:HiddenField ID="hfCollegeID" runat="server" />
             <asp:HiddenField ID="hfUserID" runat="server" />
@@ -517,7 +517,7 @@
             </div>
         </div>
     </div>
-    <div class="col-7 col-md-9" style="padding-left: 10px !important;">
+    <div class="col-7 col-md-7" style="padding-left: 10px !important;">
         <asp:Literal runat="server" ID="CustomStyles" />
         <iframe
             id="inlineFramePreview"

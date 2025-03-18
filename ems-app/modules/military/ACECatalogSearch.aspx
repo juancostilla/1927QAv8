@@ -43,13 +43,13 @@
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct s.[Order],r.RoleName from Stages s join ROLES r on s.RoleId = r.RoleID order by s.[Order]">
     </asp:SqlDataSource>
     <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-12">
+        <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12">
             <telerik:RadAutoCompleteBox ID="racbAceExhibit" Label="Search by Exhibit ID's" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="20" DropDownHeight="200" DataSourceID="sqlACECatalog" DataTextField="Description" EmptyMessage="Search..." DataValueField="ID" ClientIDMode="Static" AllowCustomEntry="true" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="This filter allows you to select/search exhibits that have existing articulations only..." BackColor="LightYellow"></telerik:RadAutoCompleteBox>
         </div>
-        <div class="col-lg-10 col-md-6 col-sm-12" style="display: none">
+        <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12" style="display: none">
             <telerik:RadAutoCompleteBox ID="racbACECriteria" Label="Search by Credit Recommendation" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="20" DropDownHeight="200" DataSourceID="sqlACECriteria" DataTextField="Criteria" EmptyMessage="Search..." DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="true" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip=""></telerik:RadAutoCompleteBox>
         </div>
-        <div class="col-lg-6 col-md-6 col-sm-12">
+        <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12">
             <%--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--%>
             <telerik:RadLabel ID="RadLabel7" runat="server" Text="District College : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
             <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
@@ -57,7 +57,8 @@
                     <telerik:RadComboBoxItem Value="" Text="ALL DISTRICT" />
                 </Items>
             </telerik:RadComboBox>
-            <%--&nbsp;&nbsp;&nbsp;&nbsp;--%>        
+        </div>
+        <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12">
             <telerik:RadButton ID="rbSearch" runat="server" Text="Search" AutoPostBack="true" Primary="true" OnClick="rbSearch_Click"></telerik:RadButton>
             <telerik:RadButton ID="rbClear" runat="server" Text="Clear" AutoPostBack="true" Primary="false" OnClick="rbClear_Click"></telerik:RadButton>
         </div>
