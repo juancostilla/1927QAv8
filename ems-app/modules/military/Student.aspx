@@ -1267,21 +1267,23 @@
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
-                        <div style="float:left;"> 
-                            <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                        </div>
-                        <div style="float:right;">
-                            <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
-                            </telerik:RadButton>
+                        <div class="row">
+                            <div class="col-11" style="float:left;"> 
+                                <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                            </div>
+                            <div class="col-1" style="float:right;">
+                                <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
+                                </telerik:RadButton>
+                            </div>
                         </div>
                     </div>
                 </CommandItemTemplate>

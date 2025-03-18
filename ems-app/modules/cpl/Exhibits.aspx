@@ -204,14 +204,14 @@
             </div>
             <div class="container">
                 <div class="row" style="border-bottom: 1px solid #ccc;">
-                    <div class="col-3 d-flex">
+                    <div class="col-4 d-flex">
                         <telerik:RadLabel ID="rlArticulatedAt" runat="server" Text="Articulated at:" Font-Size="Small" Font-Bold="false" Width="120px"></telerik:RadLabel>
                         <telerik:RadTextBox Enabled="false" ID="rtArticulatedAt" CssClass="mb-3 remove-border" runat="server" Width="100%" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
-                    <div class="col-1" style="display: flex; justify-content: end;">
+                    <div class="col-5" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="RadLabel14" runat="server" Text="Collaborative:" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed." Font-Size="Small" Font-Bold="false" Width="110px"></telerik:RadLabel>
-                    </div>
-                    <div class="col-3 d-flex align-content-center">
+                    <%--</div>
+                    <div class="col-3 d-flex align-content-center">--%>
                         <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="200px" CheckBoxes="true" ToolTip="If the exhibit was developed through collaboration of subject matter experts from diverse institutions, please check all that apply and add notes to clarify as needed.">
                         </telerik:RadComboBox>
@@ -237,7 +237,7 @@
                     </div>
                 </div>
                 <div class="row" style="margin-top: 10px !important;">
-                    <div class="col-4 d-flex">
+                    <div class="col-4 col-lg-4 d-flex">
                         <telerik:RadLabel ID="RadLabel7" runat="server" Text="Source : " Font-Size="Small" Font-Bold="false" Width="110px"></telerik:RadLabel>
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbSourceCode" ErrorMessage="*" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlSource" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ACEExhibitSource where CPLSource = 1 ORDER BY id"></asp:SqlDataSource>
@@ -247,12 +247,12 @@
                             </Items>
                         </telerik:RadComboBox>
                     </div>
-                    <div class="col-1">
+                    <div class="col-4 col-lg-1">
                         <div style="display: flex; justify-content: end;">
                             <telerik:RadLabel ID="RadLabel1" runat="server" Text="Type : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                         </div>
                     </div>
-                    <div class="col-2 d-flex align-items-center">
+                    <div class="col-2 col-lg-2">
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbCPLType" ErrorMessage="<i class='fa fa-times-circle' title='Select a CPL Type' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlCPLType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CONCAT(CPLTypeDescription, ' (', CPLTypeCode, ')')  AS CPLTypeDescription, CreatedBy, CreatedOn, Active, SortOrder, CPLTypeCode FROM [CPLType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbCPLType" DataSourceID="sqlCPLType" CssClass="mb-3" DataTextField="CPLTypeDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a CPL Type" AutoPostBack="true" OnSelectedIndexChanged="ExhibitID_SelectedIndexChanged">
@@ -261,10 +261,10 @@
                             </Items>
                         </telerik:RadComboBox>
                     </div>
-                    <div class="col-1" style="display: flex; justify-content: end;">
+                    <div class="col-3 col-lg-1" style="display: flex; justify-content: end;">
                         <telerik:RadLabel ID="RadLabel2" runat="server" Text="Learning Mode : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                     </div>
-                    <div class="col-2 d-flex align-items-center">
+                    <div class="col-4 col-lg-2">
                         <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rcbModelLearning" ErrorMessage="<i class='fa fa-times-circle' title='Select a Model of Learning' aria-hidden='true'></i>" Font-Bold="true" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
                         <asp:SqlDataSource ID="sqlModelLearning" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLModeofLearning] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                         <telerik:RadComboBox ID="rcbModelLearning" DataSourceID="sqlModelLearning" CssClass="mb-3" DataTextField="CPLModeofLearningDescription" DataValueField="id" runat="server" Width="100%" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a Model of Learning" AutoPostBack="true" OnSelectedIndexChanged="ExhibitID_SelectedIndexChanged">
@@ -273,7 +273,7 @@
                             </Items>
                         </telerik:RadComboBox>
                     </div>
-                    <div class="col-2" style="display: flex; justify-content: end;">
+                    <div class="col-4 col-lg-2" style="display: flex; justify-content: end;">
                         <div id="divCPLStatus" runat="server">
                             <telerik:RadLabel ID="RadLabel17" runat="server" Text="Status : " Width="70px" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
                             <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitStatus] ORDER BY RowOrder"></asp:SqlDataSource>
@@ -288,35 +288,45 @@
                  <div id="divHideBtnUniformTitle" hidden="hidden">
                    <asp:Button ID="btnHideOnChange" runat="server" Text="" onclick="rtUniformTitle_TextChanged"/>
                 </div>
-                <div class="col-12 d-flex align-items-center">
-                    <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
-                    <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="<i class='fa fa-times-circle' title='Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
-                    <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px"  runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true" CausesValidation="true" ValidationGroup="ExhibitValidation"></telerik:RadTextBox>
-                 </div>
-                <div class="col-12" style="display: flex;">
-                    <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
-                    <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
-                    
-                    &nbsp;&nbsp;&nbsp;&nbsp;<telerik:RadLabel ID="RadLabel11" runat="server" Font-Size="Small" Font-Bold="false" Text=" Start Date : "></telerik:RadLabel>
-                    <telerik:RadDatePicker ID="rtStartDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
-                    
-                    &nbsp;&nbsp;&nbsp;&nbsp;<telerik:RadLabel ID="RadLabel12" runat="server" Font-Size="Small" Font-Bold="false" Text="End Date : "></telerik:RadLabel>
-                    <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
-                    <telerik:RadNumericTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ></telerik:RadNumericTextBox>
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <telerik:RadLabel ID="RadLabel8" runat="server" Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <telerik:RadLabel ID="rlAceID" runat="server" Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
-                    <telerik:RadLabel ID="RadLabel9" runat="server" Font-Size="Small" Font-Bold="true" Text="Exhibit ID : "></telerik:RadLabel>
-                    <telerik:RadLabel ID="rlExhibitID" runat="server" Font-Size="Small" Text=""></telerik:RadLabel>
-                    <telerik:RadTextBox ID="rtAceID" Font-Bold="true" Enabled="false" runat="server" Width="170px" ClientIDMode="Static"></telerik:RadTextBox>
-                    <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
+                <div class="row">
+                    <div class="col-12 d-flex align-items-center">
+                        <telerik:RadLabel ID="RadLabel5" runat="server" Text="Exhibit Title : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>
+                        <asp:RequiredFieldValidator runat="server" ForeColor="Red" ControlToValidate="rtUniformTitle" ErrorMessage="<i class='fa fa-times-circle' title='Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID' aria-hidden='true'></i>" Display="Dynamic" ValidationGroup="ExhibitValidation" EnableClientScript="true" />
+                        <telerik:RadTextBox ID="rtUniformTitle" LabelWidth="100px"  runat="server" Width="100%" ClientIDMode="Static" ToolTip="The initials of the  first four words will be used to construct the Exhibit ID" AutoPostBack="true" OnTextChanged="rtUniformTitle_TextChanged" EmptyMessage="Please enter exhibit title here; the initials of the  first four words will be used to construct the Exhibit ID" EmptyMessageStyle-Font-Italic="true" CausesValidation="true" ValidationGroup="ExhibitValidation"></telerik:RadTextBox>
+                    </div>
+                </div>
+                <div class="row" style="display: flex;">
+                    <div class="col-2 col-lg-2">
+                        <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
+                        <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
+                    </div>
+                    <div class="col-2 col-lg-2">
+                        <telerik:RadLabel ID="RadLabel11" runat="server" Font-Size="Small" Font-Bold="false" Text=" Start Date : "></telerik:RadLabel>
+                        <telerik:RadDatePicker ID="rtStartDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
+                    </div>
+                    <div class="col-2 col-lg-2">
+                        <telerik:RadLabel ID="RadLabel12" runat="server" Font-Size="Small" Font-Bold="false" Text="End Date : "></telerik:RadLabel>
+                        <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
+                    </div>
+                    <div class="col-1 col-lg-1">
+                        <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
+                        <telerik:RadNumericTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ></telerik:RadNumericTextBox>
+                    </div>
+                    <div class="col-1 col-lg-1">
+                        <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
+                        <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
+                    </div>
+                    <div class="col-1 col-lg-1">
+                        <telerik:RadLabel ID="RadLabel8" runat="server" Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
+                        <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
+                    </div>
+                    <div class="col-3 col-lg-3">
+                        <telerik:RadLabel ID="rlAceID" runat="server" Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
+                        <telerik:RadLabel ID="RadLabel9" runat="server" Font-Size="Small" Font-Bold="true" Text="Exhibit ID : "></telerik:RadLabel>
+                        <telerik:RadLabel ID="rlExhibitID" runat="server" Font-Size="Small" Text=""></telerik:RadLabel>
+                        <telerik:RadTextBox ID="rtAceID" Font-Bold="true" Enabled="false" runat="server" Width="170px" ClientIDMode="Static"></telerik:RadTextBox>
+                        <telerik:RadToolTip ID="RadToolTip1" TargetControlID="rlAceID" runat="server" Text="Source - Type - Learning Mode Code - Uniform Title Code - Version - Revision" Width="310px"></telerik:RadToolTip>
+                    </div>
                 </div>
                 <div class="col-12 d-flex">
                     <telerik:RadLabel ID="RadLabel6" runat="server" Text="Notes : " Font-Size="Small" Font-Bold="false" Width="100px"></telerik:RadLabel>

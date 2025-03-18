@@ -55,7 +55,8 @@
                     <telerik:RadComboBoxItem Value="" Text="ALL DISTRICT" />
                 </Items>
             </telerik:RadComboBox>
-            <%--&nbsp;&nbsp;&nbsp;&nbsp;--%>        
+        </div>
+        <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12">
             <telerik:RadButton ID="rbSearch" runat="server" Text="Search" AutoPostBack="true" Primary="true" OnClick="rbSearch_Click"></telerik:RadButton>
             <telerik:RadButton ID="rbClear" runat="server" Text="Clear" AutoPostBack="true" Primary="false" OnClick="rbClear_Click"></telerik:RadButton>
         </div>
