@@ -44,7 +44,8 @@
         </div>
         <div class="row">
             <div class="col-lg-7 col-md-7 col-sm-7 col-12 col-xs-12">
-                <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitle" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" ActiveItemStyle-BackColor="#99ccff">
+                <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitle" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" 
+                    ActiveItemStyle-BackColor="#99ccff" OnPreRender="rgExhibits_PreRender">
                     <GroupingSettings CaseSensitive="false" />
                     <ClientSettings AllowColumnsReorder="false" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                     </ClientSettings>
@@ -80,12 +81,12 @@
                                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" ReadOnly="true">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                                                <HeaderStyle Width="60px" HorizontalAlign="Center" />
+                                                <HeaderStyle Width="110px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
-                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="Articulate" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
+                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                             <Items>
-                                                                <telerik:DropDownListItem Text="Articulate" Value="" />
+                                                                <telerik:DropDownListItem Text="" Value="" />
                                                                 <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                                 <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                                             </Items>

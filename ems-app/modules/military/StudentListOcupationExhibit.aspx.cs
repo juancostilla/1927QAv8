@@ -14,7 +14,6 @@ namespace ems_app.modules.military
         {
             if (!IsPostBack)
             {
-                //Session["SelectedOccupation"] = "";
                 string titleFromQuery = Request.QueryString["Title"];
 
                 if (!string.IsNullOrEmpty(titleFromQuery))
@@ -22,7 +21,18 @@ namespace ems_app.modules.military
                     sqlVeteranExhibitByTitle.SelectParameters["Title"].DefaultValue = titleFromQuery;
                     sqlVeteranExhibitByTitle.DataBind();
                 }
+                ExpandItem(true);
+                ViewState["IsExpanded"] = true; // save status in ViewState
+                btnToggleAll.Text = "Collapse All";
+
             }
+            
+        }
+        protected void rgExhibits_PreRender(object sender, EventArgs e)
+        {
+            bool isExpanded = ViewState["IsExpanded"] != null && (bool)ViewState["IsExpanded"];
+            ExpandItem(isExpanded);
+
         }
 
         protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
@@ -57,40 +67,36 @@ namespace ems_app.modules.military
         }
         protected void btnExpandAll_Click(object sender, EventArgs e)
         {
-            //loop into the rows in master view
-            foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
-            {
-                item.Expanded = true;  // Expand the rows
-            }
+            ExpandItem(true);
+            ViewState["IsExpanded"] = true; // save status in ViewState
+            btnToggleAll.Text = "Collapse All";
         }
-
         protected void btnCollapseAll_Click(object sender, EventArgs e)
         {
-            //loop into the rows in master view
+            ExpandItem(false);
+            ViewState["IsExpanded"] = false;
+            btnToggleAll.Text = "Expand All";
+        }
+
+        private void ExpandItem(bool expand)
+        {
             foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
             {
-                item.Expanded = false; // Collapse the row
+                item.Expanded = expand;
             }
         }
 
         protected void btnToggleAll_Click(object sender, EventArgs e)
         {
-           
+
             if (rgExhibits.MasterTableView.Items.Count == 0)
                 return;
 
-            // Get the state of the first row (whether it is expanded or not).
-            // Let's "invert" that state for all rows.
-            bool expandedRow = rgExhibits.MasterTableView.Items[0].Expanded;
-            bool newState = !expandedRow;
+            bool isExpanded = ViewState["IsExpanded"] != null && (bool)ViewState["IsExpanded"];
+            bool newState = !isExpanded; // Invert state
 
-            // We loop through all the rows and assign the new state
-            foreach (GridDataItem item in rgExhibits.MasterTableView.Items)
-            {
-                item.Expanded = newState;
-            }
-
-            // We change the button text according to the new state
+            ExpandItem(newState);
+            ViewState["IsExpanded"] = newState;
             btnToggleAll.Text = newState ? "Collapse All" : "Expand All";
         }
     }
