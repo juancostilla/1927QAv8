@@ -84,9 +84,10 @@
                                                 <HeaderStyle Width="110px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
-                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" EmptyMessage="" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
+                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="Articulate"
+                                                            OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                             <Items>
-                                                                <telerik:DropDownListItem Text="" Value="" />
+                                                            
                                                                 <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                                 <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                                             </Items>
