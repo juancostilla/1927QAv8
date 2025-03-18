@@ -1087,6 +1087,7 @@
                                                 <ClientSettings>
                                                     <Selecting AllowRowSelect="True" />
                                                     <ClientEvents />
+                                                    <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
                                                 </ClientSettings>
                                                 <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlPrograms" CommandItemDisplay="Top" PageSize="10" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowAddNewRecordButton="false" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" AllowFilteringByColumn="false" CommandItemSettings-ShowExportToExcelButton="true" AllowPaging="true" CommandItemSettings-ExportToExcelText="Export to Excel" EditMode="Batch">
                                                     <NoRecordsTemplate>
