@@ -381,7 +381,7 @@ namespace ems_app.modules.security
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
             _body += $"<p>Temporary password: {decryptedPwd}</p>";
-            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
             //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
             //_body += "<p>If you need any assistance, our support team is here to help:</p>";
             //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
