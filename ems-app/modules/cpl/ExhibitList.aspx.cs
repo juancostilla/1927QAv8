@@ -23,35 +23,27 @@ namespace ems_app.modules.cpl
         static int _MenuID = 67;
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
+            if (!IsPostBack)
             {
-                if (!IsPostBack)
+                hfCollegeID.Value = Session["CollegeID"].ToString();
+                BindColleges(Session["CollegeID"].ToString());
+                BindExhibits(false);
+                if (rgCPLExhibits.MasterTableView.Items.Count > 0)
                 {
-                    hfCollegeID.Value = Session["CollegeID"].ToString();
-                    BindColleges(Session["CollegeID"].ToString());
-                    BindExhibits(false);
-                    if (rgCPLExhibits.MasterTableView.Items.Count > 0)
-                    {
-                        rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-                    }
-                    else
-                    {
-                        rcbColleges.SelectedValue = "";
-                    }
-                    BindExhibits(true);
-
-                    Logger.LogException(null,
-                              "Access detected",
-                              "",
-                              4,
-                              _MenuID,
-                              Int32.Parse(Session["UserID"].ToString()),
-                              null);
+                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                } else
+                {
+                    rcbColleges.SelectedValue = "";
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading ExibitList Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                BindExhibits(true);
+
+                Logger.LogException(null,
+                          "Access detected",
+                          "",
+                          4,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
             }
         }
         private void BindColleges(string selectedValue)
@@ -143,8 +135,6 @@ namespace ems_app.modules.cpl
             }
             catch (Exception msg)
             {
-                Logger.LogException_Page(msg, "CPLExhibits Item Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 rnMessage.Text = msg.Message;
                 rnMessage.Title = "Error";
                 rnMessage.Show();
@@ -226,8 +216,6 @@ namespace ems_app.modules.cpl
             }
             catch (Exception msg)
             {
-                Logger.LogException_Page(msg, "Create a New Version button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 rnMessage.Text = msg.Message;
                 rnMessage.Title = "Error";
                 rnMessage.Show();
@@ -260,8 +248,6 @@ namespace ems_app.modules.cpl
             }
             catch (Exception msg)
             {
-                Logger.LogException_Page(msg, "Create a Revision button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 rnMessage.Text = msg.Message;
                 rnMessage.Title = "Error";
                 rnMessage.Show();
@@ -369,48 +355,34 @@ namespace ems_app.modules.cpl
 
         protected void rbDelete_Click(object sender, EventArgs e)
         {
-            try
-            {
-                DeleteCPLExhibit(hfSelectedExhibitID.Value);
-                rgCPLExhibits.DataBind();
-                rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully deleted.";
-                rnMessage.Title = "Delete Exhibit";
-                rnMessage.Show();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Delete button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
+            DeleteCPLExhibit(hfSelectedExhibitID.Value);
+            rgCPLExhibits.DataBind();
+            rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully deleted.";
+            rnMessage.Title = "Delete Exhibit";
+            rnMessage.Show();
         }
 
         protected void rbClone_Click(object sender, EventArgs e)
         {
-            try
+            var id = CloneCPLExhibit(hfSelectedExhibitID.Value, Session["UserID"].ToString(), Session["CollegeID"].ToString());
+            rnMessage.Title = "Clone Exhibit";
+            if (id == 0)
             {
-                var id = CloneCPLExhibit(hfSelectedExhibitID.Value, Session["UserID"].ToString(), Session["CollegeID"].ToString());
-                rnMessage.Title = "Clone Exhibit";
-                if (id == 0)
-                {
-                    rnLiteral.Text = $"Exhibit already exists.";
-                }
-                else
-                {
-                    rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully cloned.";
-                    HyperLink lnkClonedExhibit = new HyperLink();
-                    lnkClonedExhibit.Text = $"Click here to view cloned Exhibit";
-                    var url = $"Exhibits.aspx?ID={id}";
-                    lnkClonedExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
-                    lnkClonedExhibit.Target = "_blank";
-                    rnMessage.ContentContainer.Controls.Add(lnkClonedExhibit);
-                    rgCPLExhibits.DataBind();
-                }
-                rnMessage.Show();
-            } 
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Clone button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                rnLiteral.Text = $"Exhibit already exists.";
             }
-}
+            else
+            {
+                rnLiteral.Text = $"Exhibit {hfSelectedAceID.Value} successfully cloned.";
+                HyperLink lnkClonedExhibit = new HyperLink();
+                lnkClonedExhibit.Text = $"Click here to view cloned Exhibit";
+                var url = $"Exhibits.aspx?ID={id}";
+                lnkClonedExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}");
+                lnkClonedExhibit.Target = "_blank";
+                rnMessage.ContentContainer.Controls.Add(lnkClonedExhibit);
+                rgCPLExhibits.DataBind();
+            }
+            rnMessage.Show();
+        }
 
         protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
         {

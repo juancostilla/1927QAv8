@@ -26,121 +26,115 @@ namespace ems_app.modules.notifications
         }
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
+
+            if (!IsPostBack)
             {
-                if (!IsPostBack)
+
+                string MessageID = DecryptDB(Request["MessageID"]);
+                string Action = DecryptDB(Request["Action"]);
+                string user = DecryptDB(Request["AceID"]);
+                string TeamRevd = DecryptDB(Request["TeamRevd"]);
+                string ActionTaken = DecryptDB(Request["ActionTaken"]);
+                string ReadOnly = Request["ReadOnly"];
+
+                Session["actionTaken"] = "";
+                string url = "";
+                string href = "";
+                string url_parameters = "";                   
+                string Criteria2 = "";
+                //string host = "http://localhost:49573";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+
+                if (ReadOnly == "true")
                 {
+                    Session["ViewMessageDetails"] = "true";
+                    url = $"{host}/modules/Notifications/ViewMessageDetails.aspx";
+                    url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
+                    href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
+                    Response.Redirect(href);
+                }
 
-                    string MessageID = DecryptDB(Request["MessageID"]);
-                    string Action = DecryptDB(Request["Action"]);
-                    string user = DecryptDB(Request["AceID"]);
-                    string TeamRevd = DecryptDB(Request["TeamRevd"]);
-                    string ActionTaken = DecryptDB(Request["ActionTaken"]);
-                    string ReadOnly = Request["ReadOnly"];
+                var authUser = CheckPassword(user, TeamRevd);
+                if (authUser == 1)
+                {
+                    var userData = norco_db.GetUserDataByUserName(user, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
 
-                    Session["actionTaken"] = "";
-                    string url = "";
-                    string href = "";
-                    string url_parameters = "";
-                    string Criteria2 = "";
-                    //string host = "http://localhost:49573";
-                    string host = GlobalUtil.GetDatabaseSetting("SiteName");
-
-                    if (ReadOnly == "true")
+                    foreach (GetUserDataByUserNameResult p in userData)
                     {
-                        Session["ViewMessageDetails"] = "true";
-                        url = $"{host}/modules/Notifications/ViewMessageDetails.aspx";
-                        url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
-                        href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
-                        Response.Redirect(href);
+                        Session["UserID"] = p.UserID;
+                        Session["LastName"] = p.LastName;
+                        Session["FirstName"] = p.FirstName;
+                        Session["UserName"] = p.UserName;
+                        Session["CollegeID"] = p.CollegeID;
+                        Session["College"] = p.College;
+                        Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
+                        Session["RoleID"] = p.RoleID;
+                        Session["RoleName"] = p.RoleName;
+                        Session["StyleSheet"] = p.StyleSheet;
+                        Session["isAdministrator"] = p.isAdministrator;
+                        Session["reviewArticulations"] = p.reviewArticulations;
+                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                        Session["PendingDataIntake"] = p.PendingDataIntake;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                        Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
+                        Session["CollegeLogo"] = p.CollegeLogo;
+                        Session["OnBoarding"] = p.Welcome.ToString();
+                        Session["SuperUser"] = p.SuperUser;
+                        Session["DistrictAdministrator"] = p.DistrictAdministrator;
+                        Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
+                        Session["SystemNotificationUpdate"] = true;
+                        Session["SystemNotificationAlert"] = true;
+
+                        Session["MessageID"] = MessageID;
+                        Session["TotalDenied"] = 0;
                     }
 
-                    var authUser = CheckPassword(user, TeamRevd);
-                    if (authUser == 1)
+
+                    FormsAuthentication.SetAuthCookie(user, false);
+                    if (Action == "ViewExhi")
                     {
-                        var userData = norco_db.GetUserDataByUserName(user, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                        //string Criteria = Decrypt(Request["Criteria"]);
+                        //string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
 
-                        foreach (GetUserDataByUserNameResult p in userData)
-                        {
-                            Session["UserID"] = p.UserID;
-                            Session["LastName"] = p.LastName;
-                            Session["FirstName"] = p.FirstName;
-                            Session["UserName"] = p.UserName;
-                            Session["CollegeID"] = p.CollegeID;
-                            Session["College"] = p.College;
-                            Session["CollegeAbbreviation"] = GetCollegeAbbreviation(Convert.ToInt32(p.CollegeID));
-                            Session["RoleID"] = p.RoleID;
-                            Session["RoleName"] = p.RoleName;
-                            Session["StyleSheet"] = p.StyleSheet;
-                            Session["isAdministrator"] = p.isAdministrator;
-                            Session["reviewArticulations"] = p.reviewArticulations;
-                            Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                            Session["PendingDataIntake"] = p.PendingDataIntake;
-                            Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                            Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID);
-                            Session["CollegeLogo"] = p.CollegeLogo;
-                            Session["OnBoarding"] = p.Welcome.ToString();
-                            Session["SuperUser"] = p.SuperUser;
-                            Session["DistrictAdministrator"] = p.DistrictAdministrator;
-                            Session["ChangedPassword"] = CheckChangedPassword((int)p.UserID);
-                            Session["SystemNotificationUpdate"] = true;
-                            Session["SystemNotificationAlert"] = true;
+                        string Criteria = DecryptDB(Request["Criteria"]);
+                        string CriteriaPackageID = DecryptDB(Request["CriteriaPackageID"]);
 
-                            Session["MessageID"] = MessageID;
-                            Session["TotalDenied"] = 0;
-                        }
+                        url = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={Criteria}&CriteriaPackageID={CriteriaPackageID}";
 
-
-                        FormsAuthentication.SetAuthCookie(user, false);
-                        if (Action == "ViewExhi")
-                        {
-                            //string Criteria = Decrypt(Request["Criteria"]);
-                            //string CriteriaPackageID = Decrypt(Request["CriteriaPackageID"]);
-
-                            string Criteria = DecryptDB(Request["Criteria"]);
-                            string CriteriaPackageID = DecryptDB(Request["CriteriaPackageID"]);
-
-                            url = $"{host}/modules/Notifications/Exhibits.aspx?Criteria={Criteria}&CriteriaPackageID={CriteriaPackageID}";
-
-                            //string urlhref = $"{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
-                            href = $"{url}";
-                        }
-                        else
-                        {
-                            if (Request["Criteria"] != null)
-                            {
-                                Criteria2 = DecryptDB(Request["Criteria"]);
-                            }
-
-                            Session["ViewMessageDetails"] = "false";
-                            //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
-                            url = $"{host}/modules/Notifications/Confirm_o.aspx";
-                            url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
-                            href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
-                        }
-
-                        Response.Redirect(href);
-
+                        //string urlhref = $"{host}modules/Notifications/Exhibits.aspx?Criteria={reader.GetString(0)}&CriteriaPackageID={criteria_package_id}";
+                        href = $"{url}";
                     }
                     else
                     {
-                        if (authUser == -1)
+                        if (Request["Criteria"] != null)
                         {
-                            //Login1.FailureText = Resources.Messages.InvalidCredentials;
-                            FailureText.Text = "<h3 class='d-flex justify-content-start' style='font-weight:normal;color:darkblue !important;'>This link has expired, please log into MAP below</h3>";
+                            Criteria2 = DecryptDB(Request["Criteria"]);
                         }
-                        else
-                        {
-                            //Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
-                        }
+
+                        Session["ViewMessageDetails"] = "false";
+                        //string url = $"{host}/modules/Notifications/Confirm_o.aspx";
+                        url = $"{host}/modules/Notifications/Confirm_o.aspx";
+                        url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
+                        href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
                     }
 
+                    Response.Redirect(href);
 
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading Email Access Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
+                else
+                {
+                    if (authUser == -1)
+                    {
+                        //Login1.FailureText = Resources.Messages.InvalidCredentials;
+                        FailureText.Text = "<h3 class='d-flex justify-content-start' style='font-weight:normal;color:darkblue !important;'>This link has expired, please log into MAP below</h3>";
+                    }
+                    else
+                    {
+                        //Login1.FailureText = "<a href='mailto:mapadmin@militaryarticulationplatform.org' style='font-weight:normal;color:darkblue !important;'>Your account has been deactivated. If you feel this is an error, please contact MAP Support.</a>";
+                    }
+                }
+
+
             }
         }
         private string Decrypt(string cipherText)
@@ -223,17 +217,10 @@ namespace ems_app.modules.notifications
 
         protected void Login_Click(object sender, EventArgs e)
         {
-            try
-            {
-                string href = "";
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
-                href = $"{host}/modules/security/Login.aspx";
-                Response.Redirect(href);
-            }            
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Email access Login button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
-            }
+            string href = "";
+            string host = GlobalUtil.GetDatabaseSetting("SiteName");
+            href = $"{host}/modules/security/Login.aspx";
+            Response.Redirect(href);
         }
 
         protected void btnSend_Click(object sender, EventArgs e)
