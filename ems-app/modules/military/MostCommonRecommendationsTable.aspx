@@ -299,6 +299,11 @@
                                 <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="CPL Exhibit" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="200px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                                     <ItemTemplate>
                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkExhibit" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
+                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttExhibitStats" runat="server" 
+                                            TargetControlID="lnkExhibit" RelativeTo="Element" 
+                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.ExhibitStatsString") %>'>
+                                        </telerik:RadToolTip>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridTemplateColumn DataField="CollegeRecordCount" HeaderStyle-Width="75px" HeaderText="College Count" UniqueName="CollegeCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="CollegeRecordCount">
