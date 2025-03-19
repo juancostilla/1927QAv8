@@ -164,6 +164,7 @@
             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
                 <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
+                <Scrolling AllowScroll="True" ScrollHeight=""/>
             </ClientSettings>
             <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerBind">
                 <CommandItemTemplate>
