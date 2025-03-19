@@ -16,6 +16,50 @@
             background-color: yellow;
             font-weight: bold;
         }
+        /* styling for articulation status */
+        .badge {
+            font-weight: normal !important;
+            font-size: 13px;
+        }
+        .grid-badge {
+          display: inline-block;
+          font-size: 13px;
+          font-weight: normal;
+          padding: 3px 6px;
+          border: 2px solid transparent;
+          min-width: 10px;
+          line-height: 1;
+          color: #000;
+          text-align: center;
+          white-space: nowrap;
+          vertical-align: middle;
+          border-radius: 4px;
+          width:105px;
+        }
+        .grid-badge.grid-badge-success {
+          background-color: #02980a
+        }
+        .grid-badge.grid-badge-warning {
+          background-color: #ffd304
+        }
+        .grid-badge.grid-badge-danger {
+          background-color: #ce0202
+        }
+        .grid-badge.grid-badge-outlined {
+          background-color: transparent
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-success {
+          border-color: #02980a;
+          /*color: #1b7100;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-warning {
+          border-color: #ffd304;
+          /*color: #c69601;*/
+        }
+        .grid-badge.grid-badge-outlined.grid-badge-danger {
+          border-color: #ce0202;
+          /*color: #910000;*/
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -112,15 +156,14 @@
                                                 <HeaderStyle Width="60px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
-                                                        <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server" CssClass='<%# !Convert.IsDBNull(DataBinder.Eval(Container.DataItem, "ArticulateCourseString")) && !string.IsNullOrEmpty((string)DataBinder.Eval(Container.DataItem, "ArticulateCourseString")) ? "" : "hideStarIcon" %>'>
-                                                            <i class="fa-solid fa-star"></i>
+                                                        <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
+                                                            <%# DataBinder.Eval(Container.DataItem, "LowestActiveArticulationStatus") %>
                                                         </telerik:RadLabel>
-                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server"
-                                                            TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element"
-                                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver"
-                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# "Course(s): " + DataBinder.Eval(Container, "DataItem.ArticulateCourseString") %>'>
+                                                        <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeArticulateCreditRecommendation" runat="server" 
+                                                            TargetControlID="rlCollegeArticulateCreditRecommendation" RelativeTo="Element" 
+                                                            Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
+                                                            HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                                         </telerik:RadToolTip>
-                                                        <telerik:RadLabel ID="rlArticulationStatus" runat="server" Text='<%# DataBinder.Eval(Container.DataItem, "ArticulationStatus") %>' CssClass="ml-2" />
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
