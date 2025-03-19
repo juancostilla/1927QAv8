@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,6 +31,14 @@ namespace ems_app.modules.popups
                 
             }
 
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
         }
 
         private void DisplayMessage(bool isError, string text)

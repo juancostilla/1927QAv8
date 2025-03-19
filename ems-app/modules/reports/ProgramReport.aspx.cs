@@ -2,6 +2,8 @@
 {
     using System;
     using Telerik.ReportViewer.Html5.WebForms;
+    using ems_app.Controllers;
+    using System.Web;
 
     public partial class ProgramReport : System.Web.UI.Page
     {
@@ -34,6 +36,14 @@
                     msg.InnerText = ex.Message.ToString();
                 }
 
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
     }
