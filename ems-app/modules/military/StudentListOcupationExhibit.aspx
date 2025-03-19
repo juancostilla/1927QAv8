@@ -187,10 +187,10 @@
                     Exhibit Information
                 </div>
                 <div class="text-center mt-2" id="defaultMessage">
-                    Click an exhibit title to view this information
+                    Click a credit recommendation to view this information
                 </div>
                 <div class="text-center scrollable-div" id="exhibitDetails">
-                    show info exhibit
+
                 </div>
             </div>
         </div>
