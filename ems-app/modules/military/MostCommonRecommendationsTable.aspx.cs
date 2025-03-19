@@ -12,6 +12,8 @@ using Telerik.Web.UI;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Linq;
+using System.Web.Configuration;
+using ems_app.Controllers;
 
 public partial class MostCommonRecommendationsTable : System.Web.UI.Page 
 {
@@ -28,6 +30,14 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                     UpdateAutoCompleteBox(creditRecommendation);
                 }
             }
+        }
+    }
+
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
         }
     }
     private void UpdateAutoCompleteBox(string value)

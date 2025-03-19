@@ -13,6 +13,7 @@ using System.Diagnostics;
 using ems_app.Common.models;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Telerik.Windows.Documents.Spreadsheet.Model;
+using ems_app.Controllers;
 
 public partial class EditSystemNotification : System.Web.UI.Page 
 {
@@ -77,6 +78,13 @@ public partial class EditSystemNotification : System.Web.UI.Page
         }
     }
 
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
     protected void rdtpNotificationDate_OnSelectedDateChanged(object sender, EventArgs e)
     {
         Page.Validate("vgEditNotification");

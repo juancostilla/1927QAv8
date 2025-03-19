@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Win32;
+using ems_app.Controllers;
 
 public partial class ArticulationPresubmission : System.Web.UI.Page 
 {
@@ -56,6 +57,14 @@ public partial class ArticulationPresubmission : System.Web.UI.Page
             ToggleElementsBasedOnBypassStages(subjectIds, manuallySkipFaculty, manuallySkipArticulationOfficer);
             // handles shared curriculum popup with outline (course) ids
             HandleSharedCurriculum(outlineIds, manuallySkipFaculty, manuallySkipArticulationOfficer);
+        }
+    }
+
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
         }
     }
 

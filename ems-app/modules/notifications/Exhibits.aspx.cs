@@ -16,6 +16,9 @@ using System.Reflection;
 using System.Windows.Controls;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Web.Configuration;
+using System.Web.Security;
+using ems_app.Controllers;
 
 namespace ems_app.modules.notifications
 {
@@ -28,6 +31,14 @@ namespace ems_app.modules.notifications
                 lblTitle.Text = Request["Criteria"];
 
 
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
 

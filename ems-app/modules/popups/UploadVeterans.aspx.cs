@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -23,7 +24,13 @@ namespace ems_app.modules.popups
                 rcbCampaigns.SelectedValue = Request["CampaignId"];
             }
         }
-
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         protected void btnImport_Click(object sender, EventArgs e)
         {
             if (rauUploadFile.UploadedFiles.Count > 0)
