@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -32,6 +33,13 @@ namespace ems_app.modules.settings
             }
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         protected void rgCreditRecommendations_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;

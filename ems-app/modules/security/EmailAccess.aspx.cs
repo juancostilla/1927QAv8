@@ -7,16 +7,14 @@ using System.Configuration;
 using System.Data;
 using System.IO;
 using System.Text;
+using ems_app.Controllers;
+using System.Web;
 
 namespace ems_app.modules.users
 {
     public partial class EmailAccess : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
-        protected void Page_Init(object sender, EventArgs e)
-        {
-
-        }
         protected void Page_Load(object sender, EventArgs e)
         {
 
@@ -103,6 +101,14 @@ namespace ems_app.modules.users
                 }
 
 
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
         private string Decrypt(string cipherText)

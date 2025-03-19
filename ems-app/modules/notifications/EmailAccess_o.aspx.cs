@@ -7,15 +7,22 @@ using System.Data;
 using System.IO;
 using System.Text;
 using ems_app.Common.infrastructure;
+using System.Web.Configuration;
+using System.Web;
+using ems_app.Controllers;
 
 namespace ems_app.modules.notifications
 {
     public partial class EmailAccess_o : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
+
         protected void Page_Init(object sender, EventArgs e)
         {
-
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
         }
         protected void Page_Load(object sender, EventArgs e)
         {
