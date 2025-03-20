@@ -446,7 +446,7 @@
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
     </script>
-   <!-- Start of LiveChat (www.livechatinc.com) code -->
+    <!-- Start of LiveChat (www.livechatinc.com) code -->
   <%--  <script type="text/javascript">
 
         window.__lc = window.__lc || {};
@@ -462,9 +462,7 @@
     powered by <a href="https://www.livechatinc.com/?welcome" rel="noopener nofollow" target="_blank">LiveChat</a>
     </noscript>--%>
     <!-- End of LiveChat code -->
-     
-    <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
-    <%--
+     <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
     <script>
   function initFreshChat() {
     window.fcWidget.init({
@@ -479,13 +477,6 @@
   function initiateCall(){initialize(document,"Freshchat-js-sdk")}
   window.addEventListener?window.addEventListener("load",initiateCall,!1):
   window.attachEvent("load",initiateCall,!1);
-    </script>
-    --%>
-    <!-- End of FreshChat code -->
-    
-    <!-- Start of HubSpot Embed Code -->
-    <script type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/242161468.js"></script>
-    <!-- End of HubSpot Embed Code -->
 
         document.onreadystatechange = function () {
             var state = document.readyState;
