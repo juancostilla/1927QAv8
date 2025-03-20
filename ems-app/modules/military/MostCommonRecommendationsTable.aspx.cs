@@ -229,6 +229,9 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         Session["SelectedCourseText"] = "";
         Session["SelectedCriteria"] = creditRecommendation;
         Session["SelectedCriteriaText"] = creditRecommendation;
+        Session["SelectedAceID"] = "";
+        Session["SelectedAceExhibitID"] = "";
+        Session["SelectedCriteriaID"] = "";
         // handle selected action
         switch (ddl.SelectedValue)
         {
