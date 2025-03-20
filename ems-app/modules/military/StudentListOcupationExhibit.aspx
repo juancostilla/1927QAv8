@@ -34,7 +34,7 @@
           white-space: nowrap;
           vertical-align: middle;
           border-radius: 4px;
-          width:105px;
+          width:125px;
         }
         .grid-badge.grid-badge-success {
           background-color: #02980a
