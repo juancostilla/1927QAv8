@@ -490,16 +490,8 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         var rbExhibitArticulate = (RadButton)sender;
         var dataItem = (GridDataItem)rbExhibitArticulate.NamingContainer;
         var exhibitName = dataItem["Title"].Text;
-        // TODO: pass this exhibit name to intermidiate page to articulate
-        //System.Diagnostics.Debug.WriteLine(exhibitName);
-
         // Encodes the value to avoid problems with spaces and special characters
-        //string encodedTitle = HttpUtility.UrlEncode(exhibitName);
         string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
-
-        //string script = $@"window.parent.openRadWindowSelectExhibitByTitle('{encodedTitle}');";
-        //ScriptManager.RegisterStartupScript(this, this.GetType(), "OpenRadWindow", script, true);
-
         // Redirect url
         var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
         string secureUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
