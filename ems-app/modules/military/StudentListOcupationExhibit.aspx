@@ -151,7 +151,12 @@
                                                     </span>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-
+                                            <telerik:GridBoundColumn SortExpression="CourseNumber" HeaderText="Course Number" DataField="CourseNumber" UniqueName="CourseNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn SortExpression="Level" HeaderText="Level" DataField="Level" UniqueName="Level" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn SortExpression="SkillLevel" HeaderText="Skill Level" DataField="SkillLevel" UniqueName="SkillLevel" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            </telerik:GridBoundColumn>
                                             <telerik:GridTemplateColumn HeaderText="Articulation Status" UniqueName="ArticulateActions2" AllowFiltering="false" AllowSorting="false">
                                                 <HeaderStyle Width="60px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
@@ -167,12 +172,6 @@
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                            <telerik:GridBoundColumn SortExpression="CourseNumber" HeaderText="Course Number" DataField="CourseNumber" UniqueName="CourseNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="Level" HeaderText="Level" DataField="Level" UniqueName="Level" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="SkillLevel" HeaderText="Skill Level" DataField="SkillLevel" UniqueName="SkillLevel" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                            </telerik:GridBoundColumn>
                                         </Columns>
                                     </MasterTableView>
                                 </telerik:RadGrid>
