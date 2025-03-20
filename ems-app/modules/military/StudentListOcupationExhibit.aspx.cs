@@ -47,6 +47,10 @@ namespace ems_app.modules.military
             Session["SelectedCourseText"] = "";
             Session["SelectedCriteria"] = creditRecommendation;
             Session["SelectedCriteriaText"] = creditRecommendation;
+
+            Session["SelectedAceExhibitID"] = dataItem["ExhibitID"].Text;
+            Session["SelectedCriteriaID"] = dataItem["CriteriaID"].Text;
+
             // handle selected action
             switch (ddl.SelectedValue)
             {
