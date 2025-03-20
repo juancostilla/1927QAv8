@@ -48,6 +48,28 @@ namespace ems_app.modules.military
             Session["SelectedCriteria"] = creditRecommendation;
             Session["SelectedCriteriaText"] = creditRecommendation;
 
+            // Traverse up the hierarchy to find the GridNestedViewItem
+            var nestedViewItem = dataItem.NamingContainer as GridNestedViewItem;
+            if (nestedViewItem == null)
+            {
+                var parent = dataItem.NamingContainer;
+                while (parent != null && !(parent is GridNestedViewItem))
+                {
+                    parent = parent.NamingContainer;
+                }
+                nestedViewItem = parent as GridNestedViewItem;
+            }
+
+            if (nestedViewItem != null)
+            {
+                // Get the parent GridDataItem (row of the main grid)
+                var parentDataItem = (GridDataItem)nestedViewItem.ParentItem;
+                // Get the value of the AceID data field from the parent row
+                var aceID = parentDataItem["AceID"].Text;
+
+                Session["SelectedAceID"] = aceID;
+            }
+
             Session["SelectedAceExhibitID"] = dataItem["ExhibitID"].Text;
             Session["SelectedCriteriaID"] = dataItem["CriteriaID"].Text;
 
