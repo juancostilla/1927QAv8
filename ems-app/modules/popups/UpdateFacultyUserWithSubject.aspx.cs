@@ -13,6 +13,7 @@ using System.Diagnostics;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Linq;
+using ems_app.Controllers;
 
 public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page 
 {
@@ -24,7 +25,13 @@ public partial class UpdateFacultyUserWithSubject : System.Web.UI.Page
             rcbCollegeUsers.DataBind();
         }
     }
-
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
     private string GetSubjectName(int subject_id)
     {
         string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;

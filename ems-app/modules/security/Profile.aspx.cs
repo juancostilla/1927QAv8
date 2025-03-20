@@ -14,139 +14,113 @@ namespace ems_app.modules.security
         static int _MenuID = 19;
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
+            if (!IsPostBack)
             {
-                if (!IsPostBack)
+                String userName = User.Identity.Name;
+                UserData p = Controllers.User.GetUserDataByUserName(userName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+
+                rtFirstName.Text = p.FirstName;
+                rtLastName.Text = p.LastName;
+                rtUserName.Text = p.UserName;
+                rtbEmail.Text = p.Email;
+                rcbRoles.SelectedValue = p.RoleID.ToString();
+                rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                rchkWelcome.Checked = p.Welcome;
+                hfUserID.Value = p.UserID.ToString();
+                hfCryptPwd.Value = p.Password;
+
+                // two-factor authentication
+                lbl2FAStatus.Text = p.TwoFactorAuthentication ? "Enabled" : "Disabled";
+                lbl2FAStatus.CssClass = p.TwoFactorAuthentication ? "text-success" : "text-danger";
+                if (p.TwoFactorActivationDate.HasValue)
                 {
-                    String userName = User.Identity.Name;
-                    UserData p = Controllers.User.GetUserDataByUserName(userName, Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    hfUserID.Value = p.UserID.ToString();
-                    hfCryptPwd.Value = p.Password;
-
-                    // two-factor authentication
-                    lbl2FAStatus.Text = p.TwoFactorAuthentication ? "Enabled" : "Disabled";
-                    lbl2FAStatus.CssClass = p.TwoFactorAuthentication ? "text-success" : "text-danger";
-                    if (p.TwoFactorActivationDate.HasValue)
-                    {
-                        lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd hh:mm tt");
-                    }
-                    else
-                    {
-                        lbl2FAActivationDate.Text = "Not activated";
-                    }
-                    if (p.TwoFactorAuthenticationMethodID != null)
-                    {
-                        switch (p.TwoFactorAuthenticationMethodID)
-                        {
-                            case TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email:
-                                lbl2FAAuthenticationMethod.Text = "Email";
-                                break;
-                            case TwoFactorAuthentication.TwoFactorAuthenticationMethod.AuthenticatorApp:
-                                lbl2FAAuthenticationMethod.Text = "Authenticator App";
-                                break;
-                        }
-                    }
-                    // Show/Hide 2FA Management Section
-                    if (p.TwoFactorAuthentication)
-                    {
-                        div2FAManagement.Visible = true;
-                    }
-
-                    hfOnBoarding.Value = Session["OnBoarding"].ToString();
+                    lbl2FAActivationDate.Text = p.TwoFactorActivationDate.Value.ToString("yyyy-MM-dd hh:mm tt");
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading Profile Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                else
+                {
+                    lbl2FAActivationDate.Text = "Not activated";
+                }
+                if (p.TwoFactorAuthenticationMethodID != null)
+                {
+                    switch (p.TwoFactorAuthenticationMethodID)
+                    {
+                        case TwoFactorAuthentication.TwoFactorAuthenticationMethod.Email:
+                            lbl2FAAuthenticationMethod.Text = "Email";
+                            break;
+                        case TwoFactorAuthentication.TwoFactorAuthenticationMethod.AuthenticatorApp:
+                            lbl2FAAuthenticationMethod.Text = "Authenticator App";
+                            break;
+                    }
+                }
+                // Show/Hide 2FA Management Section
+                if (p.TwoFactorAuthentication)
+                {
+                    div2FAManagement.Visible = true;
+                }
+
+                hfOnBoarding.Value = Session["OnBoarding"].ToString();
             }
         }
 
         protected void ChangePassword1_ChangingPassword(object sender, LoginCancelEventArgs e)
         {
-            try
+            if (!ChangePassword1.CurrentPassword.Equals(ChangePassword1.NewPassword, StringComparison.CurrentCultureIgnoreCase))
             {
-                if (!ChangePassword1.CurrentPassword.Equals(ChangePassword1.NewPassword, StringComparison.CurrentCultureIgnoreCase))
+                String userName = User.Identity.Name;
+                var updatePwd = norco_db.UpdatePassword(userName, GlobalUtil.Encrypt(ChangePassword1.NewPassword), GlobalUtil.Encrypt(ChangePassword1.CurrentPassword));
+                Logger.LogException(null,
+              "User Data update",
+              "Old Password: " + ChangePassword1.CurrentPassword + ", New Password: " + ChangePassword1.NewPassword,
+              7,
+              _MenuID,
+              Int32.Parse(Session["UserID"].ToString()),
+              null);
+                var checkUser = 0;
+                foreach (UpdatePasswordResult up in updatePwd)
                 {
-                    String userName = User.Identity.Name;
-                    var updatePwd = norco_db.UpdatePassword(userName, GlobalUtil.Encrypt(ChangePassword1.NewPassword), GlobalUtil.Encrypt(ChangePassword1.CurrentPassword));
-                    Logger.LogException(null,
-                  "User Data update",
-                  "Old Password: " + ChangePassword1.CurrentPassword + ", New Password: " + ChangePassword1.NewPassword,
-                  7,
-                  _MenuID,
-                  Int32.Parse(Session["UserID"].ToString()),
-                  null);
-                    var checkUser = 0;
-                    foreach (UpdatePasswordResult up in updatePwd)
-                    {
-                        checkUser = Convert.ToInt32(up.CheckUser);
-                    }
-                    if (checkUser == 1)
-                    {
-                        lblMessage.CssClass = "text-success";
-                        lblMessage.Text = Resources.Messages.PasswordUpdated;
-                    }
-                    else
-                    {
-                        lblMessage.CssClass = "text-danger";
-                        lblMessage.Text = Resources.Messages.PasswordMismatch;
-                    }
+                    checkUser = Convert.ToInt32(up.CheckUser);
+                }
+                if (checkUser == 1)
+                {
+                    lblMessage.CssClass = "text-success";
+                    lblMessage.Text = Resources.Messages.PasswordUpdated;
                 }
                 else
                 {
                     lblMessage.CssClass = "text-danger";
-                    lblMessage.Text = Resources.Messages.PasswordEquals;
+                    lblMessage.Text = Resources.Messages.PasswordMismatch;
                 }
-
-                e.Cancel = true;
             }
-            catch (Exception ex)
+            else
             {
-                Logger.LogException_Page(ex, "Change Password button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                lblMessage.CssClass = "text-danger";
+                lblMessage.Text = Resources.Messages.PasswordEquals;
             }
+
+            e.Cancel = true;
         }
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try { 
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], null);
-                Session["OnBoarding"] = rchkWelcome.Checked;
-                lblUserMessage.CssClass = "text-success";
-                lblUserMessage.Text = Resources.Messages.UserUpdated;
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Update button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
+            
+            var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], null);
+            Session["OnBoarding"] = rchkWelcome.Checked;
+            lblUserMessage.CssClass = "text-success";
+            lblUserMessage.Text = Resources.Messages.UserUpdated;
         }
 
         protected void btnReset2FA_Click(object sender, EventArgs e)
         {
-            try
-            {
-                int userID = (int)Session["UserID"];
-                TwoFactorAuthentication.DeactivateTwoFactor(userID);
-                var userData = Controllers.User.GetUserDataById(userID);
-                // sign user out of MAP and set temp session variables required by the two factor verify page
-                FormsAuthentication.SignOut();
-                SessionManager.ClearUserSession();
-                Session["UserName"] = userData.UserName;
-                Session["TempUserData"] = userData;
-                // redirect to the two factor verify page with a flag set which will show the recovery email pop-up
-                Response.Redirect("~/modules/security/TwoFactorVerify.aspx?profilerecovery=1", false);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Reset Two-Factor Authentication button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
+            int userID = (int)Session["UserID"];
+            TwoFactorAuthentication.DeactivateTwoFactor(userID);
+            var userData = Controllers.User.GetUserDataById(userID);
+            // sign user out of MAP and set temp session variables required by the two factor verify page
+            FormsAuthentication.SignOut();
+            SessionManager.ClearUserSession();
+            Session["UserName"] = userData.UserName;
+            Session["TempUserData"] = userData;
+            // redirect to the two factor verify page with a flag set which will show the recovery email pop-up
+            Response.Redirect("~/modules/security/TwoFactorVerify.aspx?profilerecovery=1", false);
         }
 
     }
