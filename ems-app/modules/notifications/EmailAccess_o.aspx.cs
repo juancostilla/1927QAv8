@@ -17,13 +17,6 @@ namespace ems_app.modules.notifications
     {
         NORCODataContext norco_db = new NORCODataContext();
 
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
-            {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
-            }
-        }
         protected void Page_Load(object sender, EventArgs e)
         {
 
