@@ -278,7 +278,7 @@
                             </telerik:RadSwitch>
                         </div>
                         <div>
-                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show Only Statewide Exhibits" runat="server"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show my students with statewide exhibits" runat="server"></telerik:RadLabel>
                             <telerik:RadSwitch ID="rsToggleStatewideExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
                                 <ToggleStates>
                                     <ToggleStateOn Text="ON" />
