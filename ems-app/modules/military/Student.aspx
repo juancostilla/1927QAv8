@@ -1230,7 +1230,26 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" Height="100%" OnPreRender="rgMilitaryCredits_OnPreRender">
+        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;">
+            <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
+            <div>Articulation not yet initiated with the credit recommendation.</div>
+            <div style="padding:0px 5px;">
+                <div><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
+                <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:yellow;"></i></div>
+            </div>
+            <div>This credit recommendation was parsed from the JST. It is not an exact match to what is extracted from ACE Military Guide. Character misalignment. Must manually add the credit recommendation and set this one to NA.</div>
+            <div style="padding:0px 15px;"><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
+            <div>The exhibit ID/source are showing a different CPL type(s) and Learning mode(s) than what the student has assigned. Please hover over this icon to see which type (s)/mode(s) need to be added.</div>
+            <div style="padding:0px 15px;"><i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 2em;color:yellow;text-shadow:1px;"></i></div>
+            <div>Articulation pending action.</div>
+            <div style="padding:0px 15px;">
+                <span style="color: gray; font-size: 1.5em;"><strong>NA</strong></span>
+            </div>
+            <div>NA Not applicable to the student's education plan.</div>
+            <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
+            <div>Articulation implemented.</div>
+        </div>
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
