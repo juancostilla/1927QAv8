@@ -58,12 +58,12 @@
                     <ContentTemplate>
                         <div class="rwDialogPopup radconfirm">
                             <div class="rwDialogText text-center">
-                                <p>This Exhibit has existing articulations, Do you want to Create a New Version or make a Revision ?</p>
+                                <p>This exhibit has existing articulations attached. There are limited fields you can update. Please reach out to customer support if further assistance is needed.</p>
                             </div>
                             <div style="margin-top: 10px;" class="text-center">
-                                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmNewVersion_OK" Text="Create a New Version" OnClick="rbConfirmNewVersion_OK_Click">
+                                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmNewVersion_OK" Text="Create a New Version" OnClick="rbConfirmNewVersion_OK_Click" Visible="false">
                                 </telerik:RadButton>
-                                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmRevision_OK" Text="Create a Revision" OnClick="rbConfirmRevision_OK_Click">
+                                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbConfirmRevision_OK" Text="Create a Revision" OnClick="rbConfirmRevision_OK_Click" Visible="false">
                                 </telerik:RadButton>
                                 <telerik:RadLinkButton RenderMode="Lightweight" runat="server" ID="rbViewExhibit" Text="View" Target="_blank" OnClientClicked="OnClientClicked">
                                 </telerik:RadLinkButton>
@@ -164,6 +164,7 @@
             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
                 <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
+                <Scrolling AllowScroll="True" ScrollHeight=""/>
             </ClientSettings>
             <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerBind">
                 <CommandItemTemplate>

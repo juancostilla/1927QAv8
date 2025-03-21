@@ -128,8 +128,9 @@ namespace ems_app.modules.users
                 else
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
-                    var _subject = "Recover your password";
-                    
+                    //var _subject = "Recover your password";
+                    var _subject = "MAP Account Recovery Information";
+
                     //var _body = Controllers.User.GetUser(rtbUsername.Text);
                     var _body = GetEmailBody_Password(rtbUsername.Text);
                     
@@ -283,7 +284,7 @@ namespace ems_app.modules.users
             if (userData.SuperUser || userData.DistrictAdministrator)
             {
                 FormsAuthentication.SetAuthCookie(userData.UserName, false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {

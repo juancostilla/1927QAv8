@@ -22,10 +22,11 @@ namespace ems_app.modules.popups
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                rsInclude.Checked = true;
 
                 // Get Source from the query string
                 string source = Request.QueryString["Source"];
-
+                
                 // Set the Include MAP Exhibits checkbox based on the source
                 if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
                 {
@@ -36,7 +37,9 @@ namespace ems_app.modules.popups
                 }
                 else
                 {
-                    rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP") {
+                        rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    }
                 }
 
 
@@ -110,8 +113,16 @@ namespace ems_app.modules.popups
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
+            
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         public void toggleCourse()
         {
             if (hfSelectedCourse.Value == "")

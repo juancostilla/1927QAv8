@@ -21,6 +21,17 @@
             display:block !important;
             width:max-content !important;
         }
+        .fa-circle-info {
+            cursor: pointer;
+        }
+        .exhibit-id-container {
+            display: flex;
+            align-items: end;
+        }
+
+        .exhibit-id-container label {
+            margin-right: 4px;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -453,8 +464,17 @@
                                             </telerik:GridDropDownColumn>
                                             <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                            </telerik:GridBoundColumn>
+                                            <telerik:GridTemplateColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                                <ItemTemplate>
+                                                    <div class="exhibit-id-container">
+                                                        <label><%# Eval("AceID") %></label>
+                                                        <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa-regular fa-circle-info'></i>" data-field1='<%# Eval("CourseNumber") %>' data-field2='<%# Eval("SkillLevel") %>' data-field3='<%# Eval("Level") %>'/>
+                                                        <telerik:RadToolTip ManualClose="false" ID="rttExhibitID" TargetControlID="iconInitiator" runat="server" Text="." Width="300px" Position="MiddleRight" OnClientShow="bindExhibitPopup"></telerik:RadToolTip>
+                                                    </div>
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>
+                                            <%--<telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                            </telerik:GridBoundColumn>--%>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="Team<br/>Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
@@ -585,6 +605,49 @@
                     }
                 }
             }, false);
+
+        function bindExhibitPopup(sender, args) {
+            var label = sender.get_targetControl();
+            var courseNumber = label.getAttribute('data-field1');
+            var skillLevel = label.getAttribute('data-field2');
+            var level = label.getAttribute('data-field3');
+
+            var greatestLength = 0;
+
+            var tooltipText = '';
+            if (courseNumber !== 'null' && courseNumber !== '') {
+                var temp = `Military Course Number: ${courseNumber}\n`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            if (skillLevel !== 'null' && skillLevel !== '')
+            {
+                var temp = `Skill Level: ${skillLevel}\n`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            if (level !== 'null' && level !== '')
+            {
+                var temp = `Level: ${level}`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            // dynamically change width
+            sender.set_width(`${greatestLength * 6.75}px`);
+            sender.set_text(tooltipText);
+
+            if (!tooltipText || tooltipText.trim() === "") {
+                // Cancel showing the tooltip if there is nothing to display
+                sender.hide();
+                return false;
+            }
+        }
 
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();

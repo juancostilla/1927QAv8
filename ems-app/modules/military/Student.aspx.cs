@@ -753,7 +753,9 @@ namespace ems_app.modules.military
             
             foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
             {
-                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text + ", ";
+                var startIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf("(");
+                var endIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf(")");
+                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text.Substring(startIndex + 1, endIndex - startIndex - 1) + ", ";
             }
             if (cplIds.Length > 0)
             {
@@ -813,64 +815,36 @@ namespace ems_app.modules.military
 
                 if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
-                    //if have email, validate exist in system
-                    if (txtEmail.Text == "")
-                    {
-                        if (allowPopups)
-                        {
-                            RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                            hfDisplayingValidationPopup.Value = "1";
-                        }
-                        errorMessage = ValidationErrorMessageClickSaveToView;
-                    }
-                    else
-                    {
-                        if (ExistEmail(txtEmail.Text.Trim(), updated))
-                        {
-                            lblerrorEmail.Visible = true;
-                            errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-                        }
-                        else
-                        {
-                            if (hfExistVeteran.Value == "")
-                            {
-                                if (allowPopups)
-                                {
-                                    showDuplicateStudentPopup();
-                                    //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                    //hfExistVeteran.Value = "1";
-                                    hfDisplayingValidationPopup.Value = "1";
-                                }
-                                errorMessage = ValidationErrorMessageClickSaveToView;
-                            }
-                            else
-                            {
-                                validated = true;
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    // 855 - Made email a required input for manually creating a student
                     if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
                         lblerrorEmail.Visible = true;
                         errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-                        if (string.IsNullOrWhiteSpace(txtEmail.Text.Trim()))
+                    }
+                    else
+                    {
+                        if (hfExistVeteran.Value == "")
                         {
-                            lblerrorEmail.Text = "* Required";
                             if (allowPopups)
                             {
-                                RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
+                                showDuplicateStudentPopup();
+                                //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                                //hfExistVeteran.Value = "1";
                                 hfDisplayingValidationPopup.Value = "1";
                             }
                             errorMessage = ValidationErrorMessageClickSaveToView;
                         }
                         else
                         {
-                            lblerrorEmail.Text = "Registered Email";
+                            validated = true;
                         }
+                    }
+                }
+                else
+                {
+                    if (ExistEmail(txtEmail.Text.Trim(), updated))
+                    {
+                        lblerrorEmail.Visible = true;
+                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                     }
                     else
                     {
@@ -1223,7 +1197,7 @@ namespace ems_app.modules.military
             {
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {
-                    return true;
+                    return false;
                 }
                 query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE [Email] = '" + email + "' AND [CollegeID] = " + hfCollegeID.Value;
             }

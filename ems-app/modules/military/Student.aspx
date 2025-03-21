@@ -164,6 +164,10 @@
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
     
 
+    
+
+    
+
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
@@ -501,7 +505,7 @@
            
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
-                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT = 'CPL' and iselective = 1)) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -924,7 +928,7 @@
                     <telerik:RadLabel ID="rlEmail" runat="server" Font-Bold="true" Text="Email:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email (Required)" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
                     <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
                     <%--<asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
@@ -1257,27 +1261,29 @@
         <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
-                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
             </ClientSettings>
             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">                
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
-                        <div style="float:left;"> 
-                            <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                        </div>
-                        <div style="float:right;">
-                            <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
-                            </telerik:RadButton>
+                        <div class="row">
+                            <div class="col-11" style="float:left;"> 
+                                <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                            </div>
+                            <div class="col-1" style="float:right;">
+                                <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
+                                </telerik:RadButton>
+                            </div>
                         </div>
                     </div>
                 </CommandItemTemplate>

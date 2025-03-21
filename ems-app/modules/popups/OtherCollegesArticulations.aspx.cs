@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office.Drawing;
+using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,6 +41,14 @@ namespace ems_app.modules.popups
                 AdoptArticulationsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 AdoptArticulationsViewer.OnlyImplemented = true;
                 AdoptArticulationsViewer.BySubjectCourseCIDNumber = false;
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
 
