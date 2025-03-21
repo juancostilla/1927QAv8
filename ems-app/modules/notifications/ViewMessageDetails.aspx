@@ -376,7 +376,7 @@
 
                     <div class="section-to-print2">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-8">
                                 <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false"  RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
@@ -384,7 +384,7 @@
                                         <%--<ClientEvents OnRowDblClick="RowDblClickHighlightCriteria" OnRowContextMenu="demo.RowContextMenu" />--%>
                                         <ClientEvents OnRowContextMenu="demo.RowContextMenu" />
                                     </ClientSettings>
-                                    <MasterTableView Name="ParentGrid" Width="140%" DataSourceID="sqlFacultyReviewArticulations" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" EnableHierarchyExpandAll="false" HierarchyDefaultExpanded="false" HierarchyLoadMode="Client" DataKeyNames="id" AlternatingItemStyle-BorderWidth="0px" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1" ItemStyle-BorderColor="#f1f1f1" AlternatingItemStyle-BorderColor="#f1f1f1" ItemStyle-ForeColor="Black" AlternatingItemStyle-ForeColor="Black" HeaderStyle-Font-Bold="true" HeaderStyle-Height="40px" HeaderStyle-ForeColor="#203864" HeaderStyle-Font-Size="16px" HeaderStyle-BorderWidth="1px" EnableHeaderContextMenu="true" AllowPaging="false">
+                                    <MasterTableView Name="ParentGrid" Width="140%" DataSourceID="sqlFacultyReviewArticulations" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" EnableHierarchyExpandAll="false" HierarchyDefaultExpanded="false" HierarchyLoadMode="Client" DataKeyNames="id" AlternatingItemStyle-BorderWidth="0px" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1" ItemStyle-BorderColor="#f1f1f1" AlternatingItemStyle-BorderColor="#f1f1f1" ItemStyle-ForeColor="Black" AlternatingItemStyle-ForeColor="Black" HeaderStyle-Font-Bold="true" HeaderStyle-Height="40px" HeaderStyle-ForeColor="#203864" HeaderStyle-Font-Size="16px" HeaderStyle-BorderWidth="1px" EnableHeaderContextMenu="true" AllowPaging="false" AllowResizeToFit="False">
                                         <CommandItemTemplate>
                                             <div class="commandItems" style="padding: 5px;">
                                                 <div class="row">
@@ -449,7 +449,7 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="AceID" HeaderText="ACE ID" DataField="AceID" UniqueName="AceID" HeaderStyle-Width="90px" FilterControlWidth="80px" AllowFiltering="false" Display="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black">
+                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Exhibit Title" SortExpression="Title" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" ItemStyle-ForeColor="Black" HeaderStyle-Width="12%" ItemStyle-Width="12%">
                                                 <ItemTemplate>
                                                     <asp:HyperLink NavigateUrl="javascript:showExhibit();" runat="server" ID="hlExhibit" Text="" Font-Underline="true" HeaderStyle-BorderColor="#203864" ForeColor="Blue"></asp:HyperLink>
                                                 </ItemTemplate>
@@ -480,20 +480,25 @@
                                             <telerik:RadToolTip ManualClose="true" ID="RadToolTipAO" TargetControlID="btnRadToolTipAO" runat="server" Width="800px" Title="Articulation Officer Notes" RelativeTo="Element" Position="MiddleRight" HideEvent="LeaveTargetAndToolTip" Text='<%# DataBinder.Eval(Container, "DataItem.ArticulationOfficerNotes") %>'></telerik:RadToolTip>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>--%>
-                                            <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">
+                                            <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="13%" ItemStyle-Width="13%">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblAceIDExhibit" runat="server" />
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                            <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White">
+
+                                            <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="2%" ItemStyle-Width="2%">
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
-                                            <telerik:GridBoundColumn DataField="course_number" UniqueName="course_number" HeaderText="Course Number" HeaderStyle-Width="40px" FilterControlWidth="40px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" Display="true">
+
+                                            <telerik:GridBoundColumn DataField="course_number" HeaderText="Course Number" SortExpression="CourseNumber" UniqueName="course_number" AutoPostBackOnFilter="true" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="2%" ItemStyle-Width="2%">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="level" UniqueName="level" HeaderText="Level" HeaderStyle-Width="15px" FilterControlWidth="15px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" Display="true">
+
+                                            <telerik:GridBoundColumn DataField="level" UniqueName="level" HeaderText="Level" FilterControlWidth="15px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ItemStyle-HorizontalAlign="Center" ShowSortIcon="true" AllowSorting="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="2%" ItemStyle-Width="2%" Display="true">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" HeaderStyle-Width="35px" FilterControlWidth="35px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" Display="true">
+                                            
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" FilterControlWidth="35px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="30%" ItemStyle-Width="30%" Display="true">
                                             </telerik:GridBoundColumn>
+
                                             <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="false" FilterControlWidth="50px" ReadOnly="true" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" Display="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" HeaderStyle-BorderColor="#203864" DataField="Title" UniqueName="Title" AutoPostBackOnFilter="true" ShowFilterIcon="true" CurrentFilterFunction="Contains" AllowFiltering="false" Display="false">
