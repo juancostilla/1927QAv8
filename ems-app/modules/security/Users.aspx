@@ -319,10 +319,10 @@
                                         </div>
                                     </div>--%>
                                     <div class="row">
-                                        <div class="col-6 col-lg-6">
+                                        <div class="col-6 col-lg-6 d-flex align-items-center">
                                             <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
                                         </div>
-                                        <div class="col-4 col-lg-6">
+                                        <div class="col-6 col-lg-6 d-flex align-items-center">
                                             <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page"></telerik:RadCheckBox>
                                         </div>
                                     </div>
@@ -335,7 +335,7 @@
                                         </div>
                                     </div>
                                     <div class="row align-items-center justify-content-center text-center">
-                                        <div class="col-6 col-lg-6 d-flex justify-content-center">
+                                        <div class="col-6 col-lg-6 d-flex align-items-center">
                                             <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
                                         </div>
                                         <div class="col-6 col-lg-6">
