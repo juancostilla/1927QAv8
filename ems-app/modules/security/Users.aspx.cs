@@ -28,64 +28,57 @@ namespace ems_app.modules.security
         string userToken = "";
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
+            if (!IsPostBack)
             {
-                if (!IsPostBack)
+                pnlSubjects.Visible = false;
+                rcbSubjectsFilter.DataBind();
+                hvFilterByFacultySubject.Value = "0";
+                Session["ApplicationID"] = GlobalUtil.ReadSetting("AppID");
+                //tbUserID.Style.Add("display", "none");
+                setNewUser();
+                foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
                 {
-                    pnlSubjects.Visible = false;
-                    rcbSubjectsFilter.DataBind();
-                    hvFilterByFacultySubject.Value = "0";
-                    Session["ApplicationID"] = GlobalUtil.ReadSetting("AppID");
-                    //tbUserID.Style.Add("display", "none");
-                    setNewUser();
-                    foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
-                    {
-                        itm.Checked = true;
-                    }
-                    hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
-                    sqlUsers.DataBind();
-                    rgUsers.DataBind();
-                    toggleUserRoles(Convert.ToInt32(Session["UserID"]));
+                    itm.Checked = true;
+                }
+                hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
+                sqlUsers.DataBind();
+                rgUsers.DataBind();
+                toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-
-                    if (Session["CollegeID"].ToString() != "1")
+                
+                if (Session["CollegeID"].ToString() != "1")
+                {
+                    rchkSuperUser.Visible = false;
+                    rchkDistrictAdministrator.Visible = false;
+                }
+                else
+                {
+                    if ((bool)Session["SuperUser"])
                     {
-                        rchkSuperUser.Visible = false;
-                        rchkDistrictAdministrator.Visible = false;
+                        rchkSuperUser.Visible = true;
+                        rchkDistrictAdministrator.Visible = true;
+                        rtPassword.Enabled = true;
                     }
                     else
                     {
-                        if ((bool)Session["SuperUser"])
-                        {
-                            rchkSuperUser.Visible = true;
-                            rchkDistrictAdministrator.Visible = true;
-                            rtPassword.Enabled = true;
-                        }
-                        else
-                        {
-                            rtPassword.Enabled = false;
-                        }
-                        if ((bool)Session["DistrictAdministrator"])
-                        {
-                            rchkDistrictAdministrator.Visible = true;
-                        }
+                        rtPassword.Enabled = false;
                     }
-
-                    // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
-                    rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
-
-                    Logger.LogException(null,
-                           "Access detected",
-                           "",
-                           4,
-                           _MenuID,
-                           Int32.Parse(Session["UserID"].ToString()),
-                           null);
+                    if ((bool)Session["DistrictAdministrator"])
+                    {
+                        rchkDistrictAdministrator.Visible = true;
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading User Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
             }
         }
 
@@ -132,95 +125,82 @@ namespace ems_app.modules.security
         }
         protected void rgUsers_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
-            try
+
+            if (e.CommandName == "RowClick")
             {
-                if (e.CommandName == "RowClick")
+                GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
+                sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
+                Int32 userID = Convert.ToInt32(item["UserID"].Text);
+                UserData p = Controllers.User.GetUserDataById(userID);
+                bool isFaculty = false;
+
+                //tbUserID.Text = p.UserID.ToString();
+                rtFirstName.Text = p.FirstName;
+                rtLastName.Text = p.LastName;
+                rtUserName.Text = p.UserName;
+                rtbEmail.Text = p.Email;
+                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+                rcbRoles.SelectedValue = p.RoleID.ToString();
+                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                rchkWelcome.Checked = p.Welcome;
+                rchkSuperUser.Checked = p.SuperUser;
+                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                rchkActive.Visible = true;
+                rchkActive.Checked = GetActive(p.UserID);
+                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
                 {
-                    GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
-                    Int32 userID = Convert.ToInt32(item["UserID"].Text);
-                    UserData p = Controllers.User.GetUserDataById(userID);
-                    bool isFaculty = false;
-
-                    //tbUserID.Text = p.UserID.ToString();
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
-                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    rchkSuperUser.Checked = p.SuperUser;
-                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                    rchkActive.Visible = true;
-                    rchkActive.Checked = GetActive(p.UserID);
-                    if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
-                    {
-                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    }
-                    rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
-
-                    pnlUserSubjects.Visible = false;
-                    if (isFaculty)
-                    {
-                        pnlUserSubjects.Visible = true;
-                    }
-                    rbUpdate.Visible = true;
-                    rbSave.Visible = false;
-                    hfUserID.Value = userID.ToString();
-                    sqlUserSubjects.DataBind();
-                    toggleUserRoles(userID, isFaculty);
-                    lblUserMessage.Text = string.Empty;
-                    lblUserMessage.CssClass = string.Empty;
-                    sqlRoles.DataBind();
-                    sqlAdditionalRoles.DataBind();
-                    rcbRoles.DataBind();
-                    rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
-                    rbResend.Visible = (bool)Session["SuperUser"];
-                    rtPassword.Enabled = (bool)Session["SuperUser"];
-                    rgUserSubjects.DataBind();
-
-                    string JavaScript = "Reset_passwordChangedIndicator();";
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                 }
-                if (e.CommandName == "Filter")
+                rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+
+                pnlUserSubjects.Visible = false;
+                if (isFaculty)
                 {
-                    RadGrid grid = (RadGrid)sender;
-                    var excludedColumns = new string[] { };
-                    ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
-                    var filterPair = (Pair)e.CommandArgument;
-                    var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
-                    var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
-                    var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
-                    {
-                        FilterFunction = filterPair.First.ToString(),
-                        ColumnName = filterPair.Second.ToString(),
-                        Value = filterValue,
-                        ColumnPrefix = "u",
-                        ParameterLength = 300
-                    };
-                    filterAndSortBuilder.AddFilter(filter);
+                    pnlUserSubjects.Visible = true;
                 }
+                rbUpdate.Visible = true;
+                rbSave.Visible = false;
+                hfUserID.Value = userID.ToString();
+                sqlUserSubjects.DataBind();
+                toggleUserRoles(userID, isFaculty);
+                lblUserMessage.Text = string.Empty;
+                lblUserMessage.CssClass = string.Empty;
+                sqlRoles.DataBind();
+                sqlAdditionalRoles.DataBind();
+                rcbRoles.DataBind();
+                rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                rbResend.Visible = (bool)Session["SuperUser"];
+                rtPassword.Enabled = (bool)Session["SuperUser"];
+                rgUserSubjects.DataBind();
+
+                string JavaScript = "Reset_passwordChangedIndicator();";
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
             }
-            catch (Exception ex)
+            if (e.CommandName == "Filter")
             {
-                Logger.LogException_Page(ex, "Click/Filter User Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                RadGrid grid = (RadGrid)sender;
+                var excludedColumns = new string[] {};
+                ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+                var filterPair = (Pair)e.CommandArgument;
+                var filterValue = grid.MasterTableView.GetColumn(filterPair.Second.ToString()).CurrentFilterValue.ToString();
+                var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
+                var filter = new RadGridFilterAndSortSqlBuilder.RadGridFilter()
+                {
+                    FilterFunction = filterPair.First.ToString(),
+                    ColumnName = filterPair.Second.ToString(),
+                    Value = filterValue,
+                    ColumnPrefix = "u",
+                    ParameterLength = 300
+                };
+                filterAndSortBuilder.AddFilter(filter);
             }
         }
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try
-            {
-                updateUserData();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Update user button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
+            updateUserData();
         }
 
         protected void rbResend_Click(object sender, EventArgs e)
@@ -234,8 +214,6 @@ namespace ems_app.modules.security
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Resend Email button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
@@ -399,7 +377,7 @@ namespace ems_app.modules.security
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
             _body += $"<p>Temporary password: {decryptedPwd}</p>";
-            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
             //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
             //_body += "<p>If you need any assistance, our support team is here to help:</p>";
             //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
@@ -449,8 +427,6 @@ namespace ems_app.modules.security
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
@@ -649,38 +625,24 @@ namespace ems_app.modules.security
 
         protected void rgUserRoles_ItemInserted(object sender, GridInsertedEventArgs e)
         {
-            try
+            if (e.Exception == null)
             {
-                if (e.Exception == null)
-                {
-                    rgUserSubjects.Rebind();
-                    bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
-                    toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
-                    rgUsers.Rebind();
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Add new Adicional Role button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                rgUserSubjects.Rebind();
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
+                rgUsers.Rebind();
             }
         }
 
         protected void rgUserRoles_ItemDeleted(object sender, GridDeletedEventArgs e)
         {
-            try
+            if (e.Exception == null)
             {
-                if (e.Exception == null)
-                {
-                    DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
-                    rgUserSubjects.Rebind();
-                    bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
-                    toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
-                    rgUsers.Rebind();
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Delete new Adicional Role button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
+                rgUserSubjects.Rebind();
+                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
+                rgUsers.Rebind();
             }
         }
 

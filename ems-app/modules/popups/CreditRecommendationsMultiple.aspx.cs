@@ -106,6 +106,13 @@ namespace ems_app.modules.popups
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         public void toggleCourse()
         {
             if (hfSelectedCourse.Value == "")

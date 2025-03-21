@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml.Drawing.Diagrams;
-using ems_app.Common.infrastructure;
 using System;
 using System.Collections;
 using System.Configuration;
@@ -16,7 +15,7 @@ namespace ems_app.UserControls
     public partial class CourseEdit : System.Web.UI.UserControl
     {
         private bool _readOnly;
-        static int _MenuID = 63;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             ShowAddNewRecordButton();
@@ -246,61 +245,48 @@ namespace ems_app.UserControls
 
         private void InsertCourse(int collegeId, int userId, int subjectId, string courseNumber, string courseTitle, int? unitId, string comments, string catalogDescription, int? topsCodeId, int courseType)
         {
-            try
+            using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                conn.Open();
+                using (var cmd = new SqlCommand("InsertCourse", conn))
                 {
-                    conn.Open();
-                    using (var cmd = new SqlCommand("InsertCourse", conn))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("subject_id", subjectId));
-                        cmd.Parameters.Add(new SqlParameter("course_number", courseNumber));
-                        cmd.Parameters.Add(new SqlParameter("course_title", courseTitle));
-                        cmd.Parameters.Add(new SqlParameter("unit_id", unitId));
-                        cmd.Parameters.Add(new SqlParameter("comments", comments));
-                        cmd.Parameters.Add(new SqlParameter("college_id", collegeId));
-                        cmd.Parameters.Add(new SqlParameter("author_user_id", userId));
-                        cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogDescription));
-                        cmd.Parameters.Add(new SqlParameter("topscode_id", topsCodeId));
-                        cmd.Parameters.Add(new SqlParameter("course_type", courseType));
-                        ConvertNullToDbNull(cmd.Parameters);
-                        cmd.ExecuteNonQuery();
-                    }
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("subject_id", subjectId));
+                    cmd.Parameters.Add(new SqlParameter("course_number", courseNumber));
+                    cmd.Parameters.Add(new SqlParameter("course_title", courseTitle));
+                    cmd.Parameters.Add(new SqlParameter("unit_id", unitId));
+                    cmd.Parameters.Add(new SqlParameter("comments", comments));
+                    cmd.Parameters.Add(new SqlParameter("college_id", collegeId));
+                    cmd.Parameters.Add(new SqlParameter("author_user_id", userId));
+                    cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogDescription));
+                    cmd.Parameters.Add(new SqlParameter("topscode_id", topsCodeId));
+                    cmd.Parameters.Add(new SqlParameter("course_type", courseType));
+                    ConvertNullToDbNull(cmd.Parameters);
+                    cmd.ExecuteNonQuery();
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Insert Course button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
         private void UpdateCourse(int outlineId, int subjectId, string courseNumber, string courseTitle, int? unitId, string comments, string catalogDescription, int? topsCodeId, int userId)
         {
-            try { 
-                using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    conn.Open();
-                    using (var cmd = new SqlCommand("UpdateCourse", conn))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("outline_id", outlineId));
-                        cmd.Parameters.Add(new SqlParameter("subject_id", subjectId));
-                        cmd.Parameters.Add(new SqlParameter("course_number", courseNumber));
-                        cmd.Parameters.Add(new SqlParameter("course_title", courseTitle));
-                        cmd.Parameters.Add(new SqlParameter("unit_id", unitId));
-                        cmd.Parameters.Add(new SqlParameter("comments", comments));
-                        cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogDescription));
-                        cmd.Parameters.Add(new SqlParameter("topscode_id", topsCodeId));
-                        cmd.Parameters.Add(new SqlParameter("UserID", userId));
-                        ConvertNullToDbNull(cmd.Parameters);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-            }
-            catch (Exception ex)
+            using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                Logger.LogException_Page(ex, "Updating Course button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                conn.Open();
+                using (var cmd = new SqlCommand("UpdateCourse", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("outline_id", outlineId));
+                    cmd.Parameters.Add(new SqlParameter("subject_id", subjectId));
+                    cmd.Parameters.Add(new SqlParameter("course_number", courseNumber));
+                    cmd.Parameters.Add(new SqlParameter("course_title", courseTitle));
+                    cmd.Parameters.Add(new SqlParameter("unit_id", unitId));
+                    cmd.Parameters.Add(new SqlParameter("comments", comments));
+                    cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogDescription));
+                    cmd.Parameters.Add(new SqlParameter("topscode_id", topsCodeId));
+                    cmd.Parameters.Add(new SqlParameter("UserID", userId));
+                    ConvertNullToDbNull(cmd.Parameters);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 

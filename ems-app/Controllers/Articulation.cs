@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 using System.Linq;
 using System.Web;
 
@@ -108,7 +109,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("RoleID", role_id));
                     cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.Parameters.AddWithValue("@CombinedCourse", combinedcourse);
-                    cmd.Parameters.AddWithValue("@unit_id_selected", unit_id_selected);
+                    cmd.Parameters.AddWithValue("@unit_id_selected", unit_id_selected ?? SqlInt32.Null);
                     cmd.Parameters.Add("@Id", SqlDbType.Int);
                     cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
                     cmd.ExecuteNonQuery();

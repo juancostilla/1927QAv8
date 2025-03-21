@@ -6,6 +6,7 @@ using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.UI.WebControls;
+using ems_app.Controllers;
 
 namespace ems_app.modules.security
 {
@@ -33,6 +34,13 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         protected void ChangePassword1_ChangingPassword(object sender, LoginCancelEventArgs e)
         {
             var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID"))).FirstOrDefault();

@@ -29,6 +29,13 @@ public partial class ConfirmDuplicateStudent : System.Web.UI.Page
     
     }
 
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
     protected void DuplicateStudentsGrid_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
     {
         DuplicateStudentsGrid.DataSource = getNewStudents();
