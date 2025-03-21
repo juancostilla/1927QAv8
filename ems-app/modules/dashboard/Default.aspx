@@ -537,6 +537,14 @@
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
 
+
+        window.addEventListener("storage", function (event) {
+            if (event.key === "closedTab") {
+                alert("Articulation successfully deleted");
+                location.reload();
+            }
+        });
+
         // Get all elements with "ARTICULATIONS WITHOUT CREDIT RECOMMENDATIONS" and change the font color to red
         var elements = document.querySelectorAll(".rgGroupHeader");
         elements.forEach(function (element) {
