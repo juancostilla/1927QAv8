@@ -1263,11 +1263,11 @@
             <div>Articulation not yet initiated with the credit recommendation.</div>
             <div style="padding:0px 5px;">
                 <div><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
-                <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:yellow;"></i></div>
+                <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:orange;"></i></div>
             </div>
-            <div>This credit recommendation was parsed from the JST. It is not an exact match to what is extracted from ACE Military Guide. Character misalignment. Must manually add the credit recommendation and set this one to NA.</div>
+            <div style="width:360px;">This credit recommendation was parsed from the JST. It is not an exact match to what is extracted from ACE Military Guide. Character misalignment. Must manually add the credit recommendation and set this one to NA.</div>
             <div style="padding:0px 15px;"><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
-            <div>The exhibit ID/source are showing a different CPL type(s) and Learning mode(s) than what the student has assigned. Please hover over this icon to see which type (s)/mode(s) need to be added.</div>
+            <div style="width:360px;">The exhibit ID/source are showing a different CPL type(s) and Learning mode(s) than what the student has assigned. Please hover over this icon to see which type (s)/mode(s) need to be added.</div>
             <div style="padding:0px 15px;"><i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 2em;color:yellow;text-shadow:1px;"></i></div>
             <div>Articulation pending action.</div>
             <div style="padding:0px 15px;">
