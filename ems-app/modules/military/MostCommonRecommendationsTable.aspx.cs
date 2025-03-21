@@ -25,15 +25,42 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 List<string> creditRecommendationFilters = Session["SelectedCreditRecommendation"].ToString().Split('|').ToList();
                 foreach (string creditRecommendation in creditRecommendationFilters)
                 {
-                    UpdateAutoCompleteBox(creditRecommendation);
+                    UpdateAutoCompleteBox(racbSelectedCred, creditRecommendation);
+                }
+            }
+            // import existing exhibit filters for the industry certs table
+            if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+            {
+                List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+                foreach (string exhibit in exhibitFilters)
+                {
+                    UpdateAutoCompleteBox(racbSelectedExhibit, exhibit);
+                }
+            }
+            // import existing program goal filters for the program goal table
+            if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+            {
+                List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+                foreach (string programGoal in programGoalFilters)
+                {
+                    UpdateAutoCompleteBox(racbProgramGoal, programGoal);
+                }
+            }
+            // import existing transfer destination filters for the transfer destination table
+            if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+            {
+                List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+                foreach (string transferDestination in transferDestinationFilters)
+                {
+                    UpdateAutoCompleteBox(racbTransferDestination, transferDestination);
                 }
             }
         }
     }
-    private void UpdateAutoCompleteBox(string value)
+    private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
     {
         bool alreadyExists = false;
-        foreach (AutoCompleteBoxEntry entry in racbSelectedCred.Entries)
+        foreach (AutoCompleteBoxEntry entry in racb.Entries)
         {
             if (entry.Text == value)
             {
@@ -47,7 +74,7 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             AutoCompleteBoxEntry newEntry = new AutoCompleteBoxEntry();
             newEntry.Text = value;
             newEntry.Value = value;
-            racbSelectedCred.Entries.Add(newEntry);
+            racb.Entries.Add(newEntry);
         }
     }
     protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
@@ -85,6 +112,111 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         string script = "window.parent.rebindStudentIntakeGrid();";
         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
     }
+    protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string creditRecommendationToRemove = e.Entry.Text;
+        if (racbSelectedExhibit.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
+            {
+                if (entry.Value == creditRecommendationToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbSelectedExhibit.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbSelectedExhibit.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedExhibit"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedExhibit"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
+    protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string programGoalToRemove = e.Entry.Text;
+        if (racbProgramGoal.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+            {
+                if (entry.Value == programGoalToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbProgramGoal.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedProgramGoal"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedProgramGoal"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
+    protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    {
+        string transferDestinationToRemove = e.Entry.Text;
+        if (racbTransferDestination.Entries.Count > 0)
+        {
+            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+            AutoCompleteBoxEntry entryToRemove = null;
+            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+            {
+                if (entry.Value == transferDestinationToRemove)
+                {
+                    entryToRemove = entry;
+                    break;
+                }
+            }
+            if (entryToRemove != null)
+            {
+                racbTransferDestination.Entries.Remove(entryToRemove);
+            }
+            List<string> filters = new List<string>();
+            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+            {
+                filters.Add(entry.Value);
+            }
+            Session["SelectedTransferDestination"] = string.Join("|", filters.Distinct().ToList());
+        }
+        else
+        {
+            //rgCreditRecs.SelectedIndexes.Clear();
+            Session["SelectedTransferDestination"] = "";
+        }
+        //rgStudents.Rebind();
+        string script = "window.parent.rebindStudentIntakeGrid();";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    }
     protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
     {
         // Get the reference to the RadDropDownList
@@ -97,6 +229,9 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         Session["SelectedCourseText"] = "";
         Session["SelectedCriteria"] = creditRecommendation;
         Session["SelectedCriteriaText"] = creditRecommendation;
+        Session["SelectedAceID"] = "";
+        Session["SelectedAceExhibitID"] = "";
+        Session["SelectedCriteriaID"] = "";
         // handle selected action
         switch (ddl.SelectedValue)
         {
@@ -157,6 +292,72 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rgExhibits_PreRender(object sender, EventArgs e)
+    {
+        // if user does not have initiator role, hide the action column in the most common cr table
+        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
+        {
+            rgExhibits.MasterTableView.GetColumn("ArticulateAction").Visible = false;
+        }
+        // import existing exhibit filters for the industry certs table
+        if (Session["SelectedExhibit"] != null && !string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+        {
+            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+
+            foreach (GridDataItem item in rgExhibits.Items)
+            {
+                string exhibit = item["Title"].Text;
+                if (exhibitFilters.Contains(exhibit))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
+    protected void rgProgramGoals_PreRender(object sender, EventArgs e)
+    {
+        // import existing program goal filters for the program goal table
+        if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+        {
+            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+            foreach (GridDataItem item in rgProgramGoals.Items)
+            {
+                string programGoal = item["GoalDescription"].Text;
+                if (programGoalFilters.Contains(programGoal))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
+    protected void rgTransferDestinations_PreRender(object sender, EventArgs e)
+    {
+        // import existing transfer destination filters for the transfer destination table
+        if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+        {
+            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+            foreach (GridDataItem item in rgTransferDestinations.Items)
+            {
+                string transferDestination = item["TransferDestination"].Text;
+                if (transferDestinationFilters.Contains(transferDestination))
+                {
+                    item.Selected = true;
+                }
+                else
+                {
+                    item.Selected = false;
+                }
+            }
+        }
+    }
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
@@ -174,7 +375,7 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
 
         return hasInitiatorRole;
     }
-    protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
+    protected void Filter_ItemCommand(object sender, GridCommandEventArgs e)
     {
         RadGrid grid = (RadGrid)sender;
         if (e.CommandName == "FilterArticulations")
@@ -204,6 +405,66 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                             Session["SelectedCreditRecommendation"] = string.Join("|", creditRecommendationFilters);
                         }
                         break;
+                    case "Exhibit":
+                        racbSelectedExhibit.Entries.Clear();
+                        // for the case there are no exhibit filters in the first place
+                        if (Session["SelectedExhibit"] == null || string.IsNullOrEmpty(Session["SelectedExhibit"].ToString()))
+                        {
+                            Session["SelectedExhibit"] = item["Title"].Text;
+                        }
+                        // for the case there are existing exhibit filters
+                        else
+                        {
+                            // get the current selected exhibits
+                            List<string> exhibitFilters = Session["SelectedExhibit"].ToString().Split('|').ToList();
+                            // add the new selected exhibit to the list when it is not already in the list
+                            if (!exhibitFilters.Contains(item["Title"].Text))
+                            {
+                                exhibitFilters.Add(item["Title"].Text);
+                            }
+                            Session["SelectedExhibit"] = string.Join("|", exhibitFilters);
+                        }
+                        break;
+                    case "ProgramGoal":
+                        racbProgramGoal.Entries.Clear();
+                        // for the case there are no program goal filters in the first place
+                        if (Session["SelectedProgramGoal"] == null || string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+                        {
+                            Session["SelectedProgramGoal"] = item["GoalDescription"].Text;
+                        }
+                        // for the case there are existing program goal filters
+                        else
+                        {
+                            // get the current selected program goals
+                            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+                            // add the new selected program goal to the list when it is not already in the list
+                            if (!programGoalFilters.Contains(item["GoalDescription"].Text))
+                            {
+                                programGoalFilters.Add(item["GoalDescription"].Text);
+                            }
+                            Session["SelectedProgramGoal"] = string.Join("|", programGoalFilters);
+                        }
+                        break;
+                    case "TransferDestination":
+                        racbProgramGoal.Entries.Clear();
+                        // for the case there are no transfer destination filters in the first place
+                        if (Session["SelectedTransferDestination"] == null || string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+                        {
+                            Session["SelectedTransferDestination"] = item["TransferDestination"].Text;
+                        }
+                        // for the case there are existing transfer destination filters
+                        else
+                        {
+                            // get the current selected transfer destinations
+                            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+                            // add the new selected transfer destination to the list when it is not already in the list
+                            if (!transferDestinationFilters.Contains(item["TransferDestination"].Text))
+                            {
+                                transferDestinationFilters.Add(item["TransferDestination"].Text);
+                            }
+                            Session["SelectedTransferDestination"] = string.Join("|", transferDestinationFilters);
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -213,4 +474,40 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
+    protected void rsToggleExhibits_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isMapExhibitsChecked = !(bool)rsToggleMapExhibits.Checked;
+        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
+        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
+        rgExhibits.DataBind();
+    }
+    protected void rsToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isChecked = !(bool)rsToggleCreditRecommendation.Checked;
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
+        rgCreditRecommendations.DataBind();
+    }
+    protected void rbExhibitArticulate_Click(object sender, EventArgs e)
+    {
+        var rbExhibitArticulate = (RadButton)sender;
+        var dataItem = (GridDataItem)rbExhibitArticulate.NamingContainer;
+        var exhibitName = dataItem["Title"].Text;
+        // Encodes the value to avoid problems with spaces and special characters
+        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
+        // Redirect url
+        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+        string secureUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
+        string script = $"window.open('{secureUrl}', '_blank');";
+        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", script, true);
+    }
+
+    protected string GetSecureUrl(object titleObj)
+    {
+        string exhibitName = Convert.ToString(titleObj);
+        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
+        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+        return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
+    }
+
 }
