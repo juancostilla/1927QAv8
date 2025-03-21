@@ -693,4 +693,28 @@
             location.reload(true);
         }
     </script>
+    <script type="text/javascript">
+        function adjustGridWidth() {
+            var grid = document.getElementById("<%= rgArticulationCourses.ClientID %>"); // Obtener RadGrid
+            if (!grid) return;
+
+            var detailTables = document.querySelectorAll(".rgDetailTable"); // Todas las tablas de detalle
+            var maxWidth = grid.clientWidth; // Ancho actual del RadGrid
+
+            detailTables.forEach(function (table) {
+                var tableWidth = table.scrollWidth; // Obtener el ancho total del GridTableView
+                if (tableWidth > maxWidth) {
+                    maxWidth = tableWidth + 50; // Aseguramos un margen extra
+                }
+            });
+
+            grid.style.minWidth = maxWidth + "px"; // Expandimos el RadGrid dinámicamente
+        }
+
+        // Ajustar el ancho al cargar la página
+        window.addEventListener("load", adjustGridWidth);
+
+        // Ajustar el ancho cuando la ventana se redimensiona
+        window.addEventListener("resize", adjustGridWidth);
+    </script>
 </asp:Content>
