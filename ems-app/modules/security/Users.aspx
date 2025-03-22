@@ -338,7 +338,7 @@
                                         <div class="col-6 col-lg-6 d-flex align-items-center">
                                             <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
                                         </div>
-                                        <div class="col-6 col-lg-6">
+                                        <div class="col-6 col-lg-6 d-flex align-items-center">
                                             <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
                                         </div>
                                     </div>
