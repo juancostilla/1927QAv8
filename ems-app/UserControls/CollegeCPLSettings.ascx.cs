@@ -33,6 +33,7 @@ namespace ems_app.UserControls
             if (!IsPostBack)
             {
                 hfCollegeID.Value = CollegeID.ToString();
+                hfUserID.Value = Session["UserID"].ToString();
                 LoadUIConfig(CollegeID);
             }
         }
@@ -312,19 +313,138 @@ namespace ems_app.UserControls
             }
         }
 
-        protected void rgLinks_ItemDataBound(object sender, GridItemEventArgs e)
+        protected void rgCPLContacts_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == "UpdateOrder")
+            {
+                // Parse the indexes from the command argument
+                string[] indexes = e.CommandArgument.ToString().Split(';');
+                int sourceIndex = int.Parse(indexes[0]);
+                int destinationIndex = int.Parse(indexes[1]);
+
+                UpdateContactOrder(sourceIndex, destinationIndex);
+
+                // Rebind the grid
+                rgCPLContacts.Rebind();
+            }
+        }
+
+        protected void rgCPLContacts_ItemDataBound(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem)
             {
                 GridDataItem item = e.Item as GridDataItem;
-                ElasticButton btnEdit = (ElasticButton)item["EditCommandColumn"].Controls[0];
-                ImageButton btnDelete = (ImageButton)item["DeleteColumn"].Controls[0];
-                if (item["Default"].Text == "True")
+                // Add a CSS class to make the row draggable
+                item.CssClass += " rgDrag";
+            }
+        }
+
+        private void UpdateContactOrder(int sourceIndex, int destinationIndex)
+        {
+            int collegeID = Convert.ToInt32(hfCollegeID.Value);
+            int userID = Convert.ToInt32(hfUserID.Value);
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+
+                // Get all contacts for the college, ordered by ContactOrder
+                SqlCommand cmdGetContacts = new SqlCommand(
+                    "SELECT Id, ContactOrder FROM [dbo].[CPLContact] WHERE CollegeID = @CollegeID ORDER BY ContactOrder",
+                    conn);
+                cmdGetContacts.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                // Store all contact IDs and their current order
+                List<KeyValuePair<int, int>> contacts = new List<KeyValuePair<int, int>>();
+
+                using (SqlDataReader reader = cmdGetContacts.ExecuteReader())
                 {
-                    btnDelete.Visible = false;
-                    btnEdit.Visible = false;
+                    while (reader.Read())
+                    {
+                        contacts.Add(new KeyValuePair<int, int>(
+                            reader.GetInt32(0), // Id
+                            reader.GetInt32(1)  // ContactOrder
+                        ));
+                    }
+                }
+
+                // If source index is less than destination index, move down
+                if (sourceIndex < destinationIndex)
+                {
+                    // Get the contact that was moved
+                    var movedContact = contacts[sourceIndex];
+
+                    // Remove it from its current position
+                    contacts.RemoveAt(sourceIndex);
+
+                    // Insert it at the destination position
+                    contacts.Insert(destinationIndex, movedContact);
+                }
+                else // Move up
+                {
+                    // Get the contact that was moved
+                    var movedContact = contacts[sourceIndex];
+
+                    // Remove it from its current position
+                    contacts.RemoveAt(sourceIndex);
+
+                    // Insert it at the destination position
+                    contacts.Insert(destinationIndex, movedContact);
+                }
+
+                // Update all contact orders based on their new positions
+                using (SqlCommand cmdUpdateOrder = new SqlCommand(
+                    "UPDATE [dbo].[CPLContact] SET ContactOrder = @ContactOrder, UpdatedBy = @UserID, UpdatedOn = GETDATE() WHERE Id = @Id",
+                    conn))
+                {
+                    cmdUpdateOrder.Parameters.Add("@ContactOrder", SqlDbType.Int);
+                    cmdUpdateOrder.Parameters.Add("@UserID", SqlDbType.Int);
+                    cmdUpdateOrder.Parameters.Add("@Id", SqlDbType.Int);
+
+                    for (int i = 0; i < contacts.Count; i++)
+                    {
+                        cmdUpdateOrder.Parameters["@ContactOrder"].Value = i + 1;
+                        cmdUpdateOrder.Parameters["@UserID"].Value = userID;
+                        cmdUpdateOrder.Parameters["@Id"].Value = contacts[i].Key;
+                        cmdUpdateOrder.ExecuteNonQuery();
+                    }
                 }
             }
+        }
+
+        protected void rgCPLLinks_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = e.Item as GridDataItem;
+                ImageButton btnEdit = (ImageButton)item["EditCommandColumn"].Controls[0];
+                btnEdit.Visible = false;
+                if (item["isCCC"].Text == "True")
+                {
+                    btnEdit.Visible = true;
+                }
+            }
+        }
+
+        protected void rgCPLContacts_RowDrop(object sender, GridDragDropEventArgs e)
+        {
+            int sourceIndex = e.DraggedItems[0].ItemIndex;
+            int destinationIndex = e.DestDataItem.ItemIndex;
+
+            // Get the source and destination data items
+            GridDataItem sourceItem = rgCPLContacts.Items[sourceIndex];
+            GridDataItem destinationItem = rgCPLContacts.Items[destinationIndex];
+
+            // Retrieve the ContactOrder values
+            int sourceContactOrder = Convert.ToInt32(sourceItem["ContactOrder"].Text);
+            int destinationContactOrder = Convert.ToInt32(destinationItem["ContactOrder"].Text);
+
+            //UpdateContactOrder(sourceIndex, destinationIndex);
+            UpdateContactOrder(sourceIndex, destinationIndex);
+
+            // Rebind the grid
+            rgCPLContacts.Rebind();
+
         }
     }
 }
