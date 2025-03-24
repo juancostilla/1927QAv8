@@ -266,12 +266,12 @@
                     </telerik:RadAutoCompleteBox>
                 </div>
                 <div style="flex:4;">
-                    <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
+                    <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
-                            <asp:Parameter Name="FilterCPLTypeID" DbType="Int32" ConvertEmptyStringToNull="true" DefaultValue=""/>
-                            <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" DefaultValue=""/>
+                            <asp:Parameter Name="FilterCPLTypeID" DbType="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource ID="sqlExhibitCPLTypeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CPLTypeDescription FROM CPLType WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
