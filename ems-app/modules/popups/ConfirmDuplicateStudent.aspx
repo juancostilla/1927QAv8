@@ -73,17 +73,18 @@
                                 <telerik:GridTemplateColumn HeaderText="Existing student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="25%">
                                     <ItemTemplate>
                                         <div class="student-info">
-                                            <div id="basic-info" class="basic-info">
-                                                <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
+                                            <div class="basic-info">
                                                 <p id="first-name">First name: <%# Eval("FirstName") %></p>
                                                 <p id="last-name">Last name: <%# Eval("LastName") %></p>
                                                 <p id="existing-email">Email: <%# Eval("ExistingEmail") %></p>
                                                 <p id="existing-cpl-type">CPL Type: <%# Eval("ExistingCPLType") %></p>
                                                 <p id="existing-student-id">Student ID: <%# Eval("ExistingStudentID") %></p>
                                                 <p id="existing-branch">Branch: <%# Eval("ExistingBranch") %></p>
+                                                <p id="date-created">Date created: <%# Eval("ExistingDateCreated") %></p>
                                             </div>
-                                            <div id="existing-ace-ids" class="basic-info ace-ids">
-                                                <p>First 3 ACE IDs on JST:<br /><%# Eval("ExistingACEIds") %></p>
+                                            <div class="ace-id-container" style="<%# string.IsNullOrEmpty(Eval("ExistingACEIds").ToString()) ? "display:none !important;" : "" %>">
+                                                <p>First 3 ACE IDs on JST:</p>
+                                                <p class="ace-ids"><%# Eval("ExistingACEIds") %></p>
                                             </div>
                                         </div>
                                     </ItemTemplate>
@@ -92,8 +93,7 @@
                                 <telerik:GridTemplateColumn HeaderText="Newly uploaded student(s)" ItemStyle-CssClass="student-info-container" HeaderStyle-Width="25%">
                                     <ItemTemplate>
                                         <div class="student-info">
-                                            <div id="basic-info" class="basic-info">
-                                                <p>
+                                            <div class="basic-info">
                                                 <p id="first-name">First name: <%# Eval("FirstName") %></p>
                                                 <p id="last-name">Last name: <%# Eval("LastName") %></p>
                                                 <p id="new-email">Email: <%# Eval("NewEmail") %></p>
@@ -103,8 +103,9 @@
                                             </div>
                                             
         
-                                            <div id="new-ace-ids" class="basic-info ace-ids">
-                                                <p>First 3 ACE IDs on JST:<br /><%# Eval("NewACEIds") %></p>
+                                            <div class="ace-id-container" style="<%# string.IsNullOrEmpty(Eval("NewACEIds").ToString()) ? "display:none !important;" : "" %>">
+                                                <p>First 3 ACE IDs on JST:</p>
+                                                <p class="ace-ids"><%# Eval("NewACEIds") %></p>
                                             </div>
                                         </div>      
                                     </ItemTemplate>
@@ -198,7 +199,7 @@
             color: #666;
         }
         .student-info p {
-            height: 15px !important;
+            width: auto !important;
         }
         .student-info {
             text-align: start !important;
@@ -209,13 +210,10 @@
             vertical-align: top !important;
             padding: 0 !important;
         }
-        .basic-info {
-            padding: 10px !important;
-        }
-        .ace-ids {
+        .ace-id-container {
             text-align: center !important;
         }
-        .ace-ids p {
+        .ace-ids {
             margin: 0 !important;
         }
         .warning-message {
