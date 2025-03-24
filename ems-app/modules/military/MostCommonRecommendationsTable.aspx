@@ -173,7 +173,7 @@
             margin: 5px 0px -10px 0px !important;
         }
         /* to vertically center the mccr radio button toggle to the label */
-        #rrblToggleCreditRecommendation {
+        #rrblToggleCreditRecommendation, #rrblToggleMapExhibits {
             margin: auto 0px !important;
         }
     </style>
@@ -274,9 +274,14 @@
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <div style="display:flex;gap:1rem;">
-                        <div>
-                            <telerik:RadRadioButton runat="server" ID="rrbToggleMapExhibits" Text="Show exhibits for All Colleges" OnCheckedChanged="rrbToggleMapExhibits_CheckedChanged">
-                            </telerik:RadRadioButton>
+                        <div style="display:flex;">
+                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show exhibits for " runat="server"></telerik:RadLabel>
+                            <telerik:RadRadioButtonList runat="server" ID="rrblToggleMapExhibits" Direction="Horizontal" OnSelectedIndexChanged="rrblToggleMapExhibits_SelectedIndexChanged">
+                                <Items>
+                                    <telerik:ButtonListItem Text="My College" Selected="true" Value="1" />
+                                    <telerik:ButtonListItem Text="All Colleges" Value="0"/>
+                                </Items>
+                            </telerik:RadRadioButtonList>
                         </div>
                         <div>
                             <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show my students with statewide exhibits" runat="server"></telerik:RadLabel>

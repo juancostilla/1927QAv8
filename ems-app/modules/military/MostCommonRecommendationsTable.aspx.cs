@@ -476,9 +476,8 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
     }
     protected void rsToggleExhibits_CheckedChanged(object sender, EventArgs e)
     {
-        bool isMapExhibitsChecked = !(bool)rrbToggleMapExhibits.Checked;
         bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
-        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
         sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
         rgExhibits.DataBind();
     }
@@ -504,17 +503,17 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
     }
 
-    protected void rrbToggleMapExhibits_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isMapExhibitsChecked = !(bool)rrbToggleMapExhibits.Checked;
-        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
-        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
-        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
-        rgExhibits.DataBind();
-    }
     protected void rrblToggleCreditRecommendation_SelectedIndexChanged(object sender, EventArgs e)
     {
         sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleCreditRecommendation.SelectedValue == "1").ToString();
         rgCreditRecommendations.DataBind();
+    }
+
+    protected void rrblToggleMapExhibits_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
+        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
+        rgExhibits.DataBind();
     }
 }
