@@ -195,13 +195,8 @@
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show all MAP credit recommendations" runat="server"></telerik:RadLabel>
-                    <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleCreditRecommendation_CheckedChanged" Checked="false">
-                        <ToggleStates>
-                            <ToggleStateOn Text="ON" />
-                            <ToggleStateOff Text="OFF" />
-                        </ToggleStates>
-                    </telerik:RadSwitch>
+                    <telerik:RadRadioButton runat="server" ID="rrbToggleCreditRecommendation" Text="Show credit recommendations for All Colleges" OnCheckedChanged="rrbToggleCreditRecommendation_CheckedChanged">
+                    </telerik:RadRadioButton>
                     <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
                         <ClientSettings>
                             <Scrolling AllowScroll="True" UseStaticHeaders="true"/>

@@ -482,12 +482,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
         rgExhibits.DataBind();
     }
-    protected void rsToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isChecked = !(bool)rsToggleCreditRecommendation.Checked;
-        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
-        rgCreditRecommendations.DataBind();
-    }
     protected void rbExhibitArticulate_Click(object sender, EventArgs e)
     {
         var rbExhibitArticulate = (RadButton)sender;
@@ -510,4 +504,10 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
     }
 
+    protected void rrbToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isChecked = !(bool)rrbToggleCreditRecommendation.Checked;
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
+        rgCreditRecommendations.DataBind();
+    }
 }
