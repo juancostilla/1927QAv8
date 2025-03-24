@@ -105,6 +105,9 @@
                     <p id="lblCollegeToAdopt" runat="server"></p>
                     <p id="lblArticulationTitle" runat="server"></p>
                     <p id="lblExhibit" runat="server"></p>
+                    <p id="lblMilitaryCourseNumber" runat="server"></p>
+                    <p id="lblSkillLevel" runat="server"></p>
+                    <p id="lblLevel" runat="server"></p>
                     <asp:SqlDataSource ID="sqlCriteria" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT  ac.CriteriaID, aec.CRiteria FROM [Articulation] ac left outer join AceExhibitCriteria aec on ac.CriteriaID = aec.CriteriaID  WHERE ac.ID = @ArticulationID">
                         <SelectParameters>
                             <asp:ControlParameter Name="ArticulationID" ControlID="hvId" PropertyName="Value" Type="Int32" />

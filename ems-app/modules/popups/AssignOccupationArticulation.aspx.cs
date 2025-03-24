@@ -11,6 +11,7 @@ using System.Data.SqlClient;
 using System.Configuration;
 using System.IO;
 using System.Collections;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -150,37 +151,65 @@ namespace ems_app.modules.popups
                 lblArticulationTitle.InnerText =  hvCourse.Value;
                 lblExhibit.InnerText = $"{hvAceID.Value} {hvTitle.Value}";
 
-                //EligibilityControl.AceID = hvAceID.Value;
-                //EligibilityControl.TeamRevd = hvTeamRevd.Value;
-                //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
-                //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
-                reAssignNotes.Enabled = false;
-                reJustification.Enabled = false;
-                reArticulationOfficer.Enabled = false;
-                rbDelete.Visible= false;
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
-                {
-                    rbDelete.Visible = true;
-                    rbDelete.Enabled = true;
-                }
-            }
-            if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
-            {
-                reAssignNotes.Enabled = true;
-                rbSaveInitiatorNotes.Visible= true;
-                reJustification.Enabled = true;
-                RadButton1.Visible= true;
-                reArticulationOfficer.Enabled= true;
-                RadButton2.Visible= true;
-                ArticulationDocumentsViewer.ReadOnly = false;
-                rbAssign.Visible= true;
-                rbAssign.Enabled= true;
-            }
-        }
+                // update ACE information labels
+                UpdateAceInformation();
 
+                    //EligibilityControl.AceID = hvAceID.Value;
+                    //EligibilityControl.TeamRevd = hvTeamRevd.Value;
+                    //EligibilityControl.ArticulationStage = Convert.ToInt32(hvUserStageID.Value);
+                    //EligibilityControl.OutlineID = Convert.ToInt32(tbID.Text);
+                    reAssignNotes.Enabled = false;
+                    reJustification.Enabled = false;
+                    reArticulationOfficer.Enabled = false;
+                    rbDelete.Visible = false;
+                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
+                    {
+                        rbDelete.Visible = false;
+                    }
+                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                            Session["RoleName"].ToString() == "Initiator" ||
+                            Convert.ToBoolean(Session["SuperUser"]) == true ||
+                            Session["RoleName"].ToString() == "Ambassador")
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                }
+                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                {
+                    reAssignNotes.Enabled = true;
+                    rbSaveInitiatorNotes.Visible = true;
+                    reJustification.Enabled = true;
+                    RadButton1.Visible = true;
+                    reArticulationOfficer.Enabled = true;
+                    RadButton2.Visible = true;
+                    ArticulationDocumentsViewer.ReadOnly = false;
+                    rbAssign.Visible = true;
+                    rbAssign.Enabled = true;
+                }
+            }         
+        private bool IsFacultyOrAO(int userid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join[dbo].[ROLES] r ON ru.RoleID = r.RoleID where ru.userID = {userid} AND(r.RoleName in ('Faculty', 'Articulation Officer'))", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["total_roles"] > 0)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
         public void AssignArticulation()
         {
             try
@@ -738,6 +767,72 @@ namespace ems_app.modules.popups
             }
             return myDataTable;
         }
-        
+
+        private void UpdateAceInformation()
+        {
+            // grab specific data from ace criteria id
+            int criteriaID = Convert.ToInt32(hvCriteriaID.Value);
+            Dictionary<string, string> aceExhibitCriteria = GetACEExhibitCriteriaByCriteriaID(criteriaID);
+            // update specific labels with the provided specific data
+            if (aceExhibitCriteria.TryGetValue("MilitaryCourseNumber", out string militaryCourseNumber) && !string.IsNullOrEmpty(militaryCourseNumber))
+            {
+                lblMilitaryCourseNumber.InnerText = "Military Course Number: " + militaryCourseNumber;
+                lblMilitaryCourseNumber.Visible = true;
+            }
+            else
+            {
+                lblMilitaryCourseNumber.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("SkillLevel", out string skillLevel) && !string.IsNullOrEmpty(skillLevel))
+            {
+                lblSkillLevel.InnerText = "Skill Level: " + skillLevel;
+                lblSkillLevel.Visible = true;
+            }
+            else
+            {
+                lblSkillLevel.Visible = false;
+            }
+
+            if (aceExhibitCriteria.TryGetValue("Level", out string level) && !string.IsNullOrEmpty(level))
+            {
+                lblLevel.InnerText = "Level: " + level;
+                lblLevel.Visible = true;
+            }
+            else
+            {
+                lblLevel.Visible = false;
+            }
+        }
+
+        public Dictionary<string, string> GetACEExhibitCriteriaByCriteriaID(int criteriaID)
+        {
+            Dictionary<string, string> resultDictionary = new Dictionary<string, string>();
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT aec.CourseNumber AS MilitaryCourseNumber, aec.SkillLevel, aec.[Level]
+            FROM ACEExhibitCriteria aec
+            WHERE aec.CriteriaID = @CriteriaID";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CriteriaID", criteriaID);
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            resultDictionary["MilitaryCourseNumber"] = reader["MilitaryCourseNumber"].ToString();
+                            resultDictionary["SkillLevel"] = reader["SkillLevel"].ToString();
+                            resultDictionary["Level"] = reader["Level"].ToString();
+                        }
+                    }
+                }
+            }
+
+            return resultDictionary;
+        }
     }
 }
