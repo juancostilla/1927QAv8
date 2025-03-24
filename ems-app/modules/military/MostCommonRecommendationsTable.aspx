@@ -270,9 +270,12 @@
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
-                            <asp:Parameter Name="FilterByStatewideCreditRecommendations" Type="Boolean" DefaultValue="false" />
+                            <asp:Parameter Name="FilterCPLTypeID" DbType="Int32" ConvertEmptyStringToNull="true" DefaultValue=""/>
+                            <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" DefaultValue=""/>
                         </SelectParameters>
                     </asp:SqlDataSource>
+                    <asp:SqlDataSource ID="sqlExhibitCPLTypeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CPLTypeDescription FROM CPLType WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+                    <asp:SqlDataSource ID="SqlExhibitCollaborativeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, [Description] FROM CPLCollaborative WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                     <div style="display:flex;gap:1rem;">
                         <div style="display:flex;">
                             <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show exhibits for " runat="server"></telerik:RadLabel>
@@ -283,14 +286,21 @@
                                 </Items>
                             </telerik:RadRadioButtonList>
                         </div>
-                        <div>
-                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show my students with statewide exhibits" runat="server"></telerik:RadLabel>
-                            <telerik:RadSwitch ID="rsToggleStatewideExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                        <div style="display:flex;">
+                            <telerik:RadLabel ID="rlExhibitCPLTypeList" Text="CPL Type: " runat="server"></telerik:RadLabel>
+                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCPLTypeList" DataSourceID="sqlExhibitCPLTypeList" DataTextField="CPLTypeDescription" DataValueField="ID" DefaultMessage=" " OnSelectedIndexChanged="rddlExhibitCPLTypeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true">
+                                <Items>
+                                    <telerik:DropDownListItem Text="" Value="" />
+                                </Items>
+                            </telerik:RadDropDownList>
+                        </div>
+                        <div style="display:flex;">
+                            <telerik:RadLabel ID="rlExhibitCollaborativeList" Text="Collaborative: " runat="server"></telerik:RadLabel>
+                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCollaborativeList" DataSourceID="SqlExhibitCollaborativeList" DataTextField="Description" DataValueField="ID" DefaultMessage=" " OnSelectedIndexChanged="rddlExhibitCollaborativeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true"> 
+                                <Items>
+                                    <telerik:DropDownListItem Text="" Value="" />
+                                </Items>
+                            </telerik:RadDropDownList>
                         </div>
                     </div>
                     <telerik:RadGrid ID="rgExhibits" runat="server" DataSourceID="sqlExhibits" AutoGenerateColumns="false" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px" OnItemCommand="Filter_ItemCommand" OnPreRender="rgExhibits_PreRender">

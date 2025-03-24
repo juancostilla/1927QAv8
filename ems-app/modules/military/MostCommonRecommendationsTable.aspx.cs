@@ -474,13 +474,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
-    protected void rsToggleExhibits_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
-        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
-        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
-        rgExhibits.DataBind();
-    }
     protected void rbExhibitArticulate_Click(object sender, EventArgs e)
     {
         var rbExhibitArticulate = (RadButton)sender;
@@ -511,9 +504,43 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
 
     protected void rrblToggleMapExhibits_SelectedIndexChanged(object sender, EventArgs e)
     {
-        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
+        UpdateCPLExhibitFilters();
+    }
+
+    protected void rddlExhibitCPLTypeList_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+    {
+        UpdateCPLExhibitFilters();
+    }
+
+    protected void rddlExhibitCollaborativeList_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+    {
+        UpdateCPLExhibitFilters();
+    }
+
+    private void UpdateCPLExhibitFilters()
+    {
+        // get state of my college or all colleges radio button list
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
-        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
+        // get selected value of the exhibit cpl type dropdown list
+        int selectedValue;
+        if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedValue))
+        {
+            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = selectedValue.ToString();
+        }
+        else
+        {
+            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = null;
+        }
+        // get selected value of exhibit collaborative dropdown list
+        int selectedCollaborativeValue;
+        if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedCollaborativeValue))
+        {
+            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = selectedCollaborativeValue.ToString();
+        }
+        else
+        {
+            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = null;
+        }
         rgExhibits.DataBind();
     }
 }
