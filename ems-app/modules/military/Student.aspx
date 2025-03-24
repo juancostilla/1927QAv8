@@ -1054,7 +1054,7 @@
                                             </div>
                                         </div>
                                         <div class="col-3">
-                                            <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
+                                            <telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
                                                 AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
