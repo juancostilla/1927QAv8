@@ -58,13 +58,22 @@ public partial class MostCommonRecommendationsTable
     protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
 
     /// <summary>
-    /// rrbToggleCreditRecommendation control.
+    /// rlToggleCreditRecommendation control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadRadioButton rrbToggleCreditRecommendation;
+    protected global::Telerik.Web.UI.RadLabel rlToggleCreditRecommendation;
+
+    /// <summary>
+    /// rrblToggleCreditRecommendation control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadRadioButtonList rrblToggleCreditRecommendation;
 
     /// <summary>
     /// rgCreditRecommendations control.

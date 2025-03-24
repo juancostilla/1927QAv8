@@ -504,13 +504,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
     }
 
-    protected void rrbToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isChecked = !(bool)rrbToggleCreditRecommendation.Checked;
-        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
-        rgCreditRecommendations.DataBind();
-    }
-
     protected void rrbToggleMapExhibits_CheckedChanged(object sender, EventArgs e)
     {
         bool isMapExhibitsChecked = !(bool)rrbToggleMapExhibits.Checked;
@@ -518,5 +511,10 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
         sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
         rgExhibits.DataBind();
+    }
+    protected void rrblToggleCreditRecommendation_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleCreditRecommendation.SelectedValue == "1").ToString();
+        rgCreditRecommendations.DataBind();
     }
 }

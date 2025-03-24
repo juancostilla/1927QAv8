@@ -172,6 +172,10 @@
         #racbSelectedCred, #racbSelectedExhibit, #racbProgramGoal, #racbTransferDestination {
             margin: 5px 0px -10px 0px !important;
         }
+        /* to vertically center the mccr radio button toggle to the label */
+        #rrblToggleCreditRecommendation {
+            margin: auto 0px !important;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -195,8 +199,15 @@
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadRadioButton runat="server" ID="rrbToggleCreditRecommendation" Text="Show credit recommendations for All Colleges" OnCheckedChanged="rrbToggleCreditRecommendation_CheckedChanged">
-                    </telerik:RadRadioButton>
+                    <div style="display:flex;">
+                        <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show credit recommendations for " runat="server"></telerik:RadLabel>
+                        <telerik:RadRadioButtonList runat="server" ID="rrblToggleCreditRecommendation" OnSelectedIndexChanged="rrblToggleCreditRecommendation_SelectedIndexChanged" Direction="Horizontal">
+                            <Items>
+                                <telerik:ButtonListItem Text="My College" Selected="true" Value="1" />
+                                <telerik:ButtonListItem Text="All Colleges" Value="0"/>
+                            </Items>
+                        </telerik:RadRadioButtonList>
+                    </div>
                     <telerik:RadGrid ID="rgCreditRecommendations" runat="server" DataSourceID="sqlCreditRecommendations" AutoGenerateColumns="false" OnPreRender="rgCreditRecs_OnPreRender" OnItemCommand="Filter_ItemCommand" AllowFilteringByColumn="true" AllowMultiRowSelection="true" AllowPaging="true" PageSize="100" Height="315px">
                         <ClientSettings>
                             <Scrolling AllowScroll="True" UseStaticHeaders="true"/>
