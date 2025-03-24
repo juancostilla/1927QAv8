@@ -94,22 +94,13 @@ public partial class MostCommonRecommendationsTable
     protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
 
     /// <summary>
-    /// rlToggleMapExhibits control.
+    /// rrbToggleMapExhibits control.
     /// </summary>
     /// <remarks>
     /// Auto-generated field.
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel rlToggleMapExhibits;
-
-    /// <summary>
-    /// rsToggleMapExhibits control.
-    /// </summary>
-    /// <remarks>
-    /// Auto-generated field.
-    /// To modify move field declaration from designer file to code-behind file.
-    /// </remarks>
-    protected global::Telerik.Web.UI.RadSwitch rsToggleMapExhibits;
+    protected global::Telerik.Web.UI.RadRadioButton rrbToggleMapExhibits;
 
     /// <summary>
     /// rlToggleStatewideExhibits control.

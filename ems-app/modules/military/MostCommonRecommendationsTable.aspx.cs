@@ -476,7 +476,7 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
     }
     protected void rsToggleExhibits_CheckedChanged(object sender, EventArgs e)
     {
-        bool isMapExhibitsChecked = !(bool)rsToggleMapExhibits.Checked;
+        bool isMapExhibitsChecked = !(bool)rrbToggleMapExhibits.Checked;
         bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
         sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
@@ -509,5 +509,14 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         bool isChecked = !(bool)rrbToggleCreditRecommendation.Checked;
         sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
         rgCreditRecommendations.DataBind();
+    }
+
+    protected void rrbToggleMapExhibits_CheckedChanged(object sender, EventArgs e)
+    {
+        bool isMapExhibitsChecked = !(bool)rrbToggleMapExhibits.Checked;
+        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
+        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
+        rgExhibits.DataBind();
     }
 }

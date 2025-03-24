@@ -264,13 +264,8 @@
                     </asp:SqlDataSource>
                     <div style="display:flex;gap:1rem;">
                         <div>
-                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show all MAP exhibits" runat="server"></telerik:RadLabel>
-                            <telerik:RadSwitch ID="rsToggleMapExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
-                                <ToggleStates>
-                                    <ToggleStateOn Text="ON" />
-                                    <ToggleStateOff Text="OFF" />
-                                </ToggleStates>
-                            </telerik:RadSwitch>
+                            <telerik:RadRadioButton runat="server" ID="rrbToggleMapExhibits" Text="Show exhibits for All Colleges" OnCheckedChanged="rrbToggleMapExhibits_CheckedChanged">
+                            </telerik:RadRadioButton>
                         </div>
                         <div>
                             <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show my students with statewide exhibits" runat="server"></telerik:RadLabel>
