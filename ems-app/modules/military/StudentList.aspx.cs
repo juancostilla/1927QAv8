@@ -60,10 +60,6 @@ namespace ems_app.modules.military
                     {
                         Session["PotentialStudent"] = 0;
                     }
-                    if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
-                    {
-                        //UpdateAutoCompleteBox(Session["SelectedCreditRecommendation"].ToString(), racbSelectedCred);
-                    }
                     RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
@@ -1341,20 +1337,12 @@ namespace ems_app.modules.military
             }
         }
 
-        protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
-        {
-            RadGrid grid = (RadGrid)sender;
-
-            if (e.CommandName == "RowClick")
-            {
-                GridDataItem itemDetail = (GridDataItem)e.Item;
-                Session["SelectedCreditRecommendation"] = itemDetail["CreditRecommendation"].Text;
-                rgStudents.Rebind();
-            }
-        }
         private void ClearAllFilters()
         {
             Session["SelectedCreditRecommendation"] = string.Empty;
+            Session["SelectedExhibit"] = string.Empty;
+            Session["SelectedProgramGoal"] = string.Empty;
+            Session["SelectedTransferDestination"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -1363,9 +1351,6 @@ namespace ems_app.modules.military
             _Counselor.Value = "";
             _Student.Value = "";
             _Transcribed.Value = "";
-            _TransferDestination.Value = "";
-            _ProgramGoals.Value = "";
-            _Exhibit.Value = "";
             foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
             {
                 var publicUploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
@@ -1417,9 +1402,9 @@ namespace ems_app.modules.military
             rgStudents.MasterTableView.SortExpressions.Clear();
             rgStudents.Rebind();
             //rgCreditRecs.SelectedIndexes.Clear();
-            rgTransferDestinations.SelectedIndexes.Clear();
-            rgProgramGoals.SelectedIndexes.Clear();
-            rgExhibits.SelectedIndexes.Clear();
+            //rgTransferDestinations.SelectedIndexes.Clear();
+            //rgProgramGoals.SelectedIndexes.Clear();
+            //rgExhibits.SelectedIndexes.Clear();
         }
 
         //BATCH UPLOAD
@@ -1902,64 +1887,6 @@ namespace ems_app.modules.military
                 control.Attributes["class"] = String.Join(" ", classList);
             }
         }
-
-        protected void Filter_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
-        {
-            List<string> selectedFilters = new List<string>();
-            RadGrid grid = (RadGrid)sender;
-            if (e.CommandName == "FilterArticulations")
-            {
-                var item = e.Item as GridDataItem;
-                if (item != null)
-                {
-                    selectedFilters.Clear();
-                    item.Selected = true;
-                    switch (e.CommandArgument.ToString())
-                    {
-                        case "TransferDestination":
-                            racbSelectedTransferDestination.Entries.Clear();
-                            foreach (GridDataItem selectedItem in grid.SelectedItems)
-                            {
-                                selectedFilters.Add(selectedItem["TransferDestination"].Text);
-                                UpdateAutoCompleteBox(selectedItem["TransferDestination"].Text, racbSelectedTransferDestination);
-                            }
-                            _TransferDestination.Value = string.Join("|", selectedFilters.Distinct().ToList());
-                            break;
-                        case "ProgramGoal":
-                            racbProgramGoal.Entries.Clear();
-                            foreach (GridDataItem selectedItem in grid.SelectedItems)
-                            {
-                                selectedFilters.Add(selectedItem["GoalDescription"].Text);
-                                UpdateAutoCompleteBox(selectedItem["GoalDescription"].Text, racbProgramGoal);
-                            }
-                            _ProgramGoals.Value = string.Join("|", selectedFilters.Distinct().ToList());
-                            break;
-                        case "CreditRecommendation":
-                            //racbSelectedCred.Entries.Clear();
-                            foreach (GridDataItem selectedItem in grid.SelectedItems)
-                            {
-                                selectedFilters.Add(selectedItem["CreditRecommendation"].Text);
-                                //UpdateAutoCompleteBox(selectedItem["CreditRecommendation"].Text, racbSelectedCred);
-                            }
-                            Session["SelectedCreditRecommendation"] = string.Join("|", selectedFilters.Distinct().ToList());
-                            break;
-                        case "Exhibit":
-                            racbSelectedExhibit.Entries.Clear();
-                            foreach (GridDataItem selectedItem in grid.SelectedItems)
-                            {
-                                selectedFilters.Add(selectedItem["Title"].Text);
-                                UpdateAutoCompleteBox(selectedItem["Title"].Text, racbSelectedExhibit);
-                            }
-                            _Exhibit.Value = string.Join("|", selectedFilters.Distinct().ToList());
-                            break;
-                        default:
-                            break;
-                    }
-                    rgStudents.Rebind();
-                }
-            }
-        }
-
         private void AddEntryAndSelectItem(string value, RadAutoCompleteBox racb)
         {
             racb.Entries.Clear();
@@ -1979,87 +1906,10 @@ namespace ems_app.modules.military
 
         public void ResetFilters()
         {
-            _TransferDestination.Value = string.Empty;
-            rgTransferDestinations.SelectedIndexes.Clear();
-            _ProgramGoals.Value = string.Empty;
-            _Exhibit.Value = string.Empty;
-            rgTransferDestinations.SelectedIndexes.Clear();
-            rgProgramGoals.SelectedIndexes.Clear();
-            //rgCreditRecs.SelectedIndexes.Clear();
-            rgExhibits.SelectedIndexes.Clear();
             Session["SelectedCreditRecommendation"] = string.Empty;
-            rgTransferDestinations.DataBind();
-            rgProgramGoals.DataBind();
-            //rgCreditRecs.DataBind();
-            rgExhibits.DataBind();
-            racbProgramGoal.Entries.Clear();
-            racbSelectedTransferDestination.Entries.Clear();
-            //racbSelectedCred.Entries.Clear();
-            racbSelectedExhibit.Entries.Clear();
-        }
-
-        protected void racbSelectedCred_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-        {
-            //if (racbSelectedCred.Entries.Count > 0)
-            //{
-            //    //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
-            //    RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedCred);
-            //    Session["SelectedCreditRecommendation"] = GetSelectedFilters(racbSelectedCred);
-            //}
-            //else
-            //{
-            //    //rgCreditRecs.SelectedIndexes.Clear();
-            //    Session["SelectedCreditRecommendation"] = string.Empty;
-            //}
-            rgStudents.Rebind();
-        }
-
-        protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-        {
-            if (racbProgramGoal.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgProgramGoals);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbProgramGoal);
-                _ProgramGoals.Value = GetSelectedFilters(racbProgramGoal);
-            }
-            else
-            {
-                _ProgramGoals.Value = string.Empty;
-                rgProgramGoals.SelectedIndexes.Clear();
-            }
-            rgStudents.Rebind();
-        }
-
-        protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-        {
-            if (racbSelectedTransferDestination.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgTransferDestinations);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedTransferDestination);
-                _TransferDestination.Value = GetSelectedFilters(racbSelectedTransferDestination);
-            }
-            else
-            {
-                _TransferDestination.Value = string.Empty;
-                rgTransferDestinations.SelectedIndexes.Clear();
-            }
-            rgStudents.Rebind();
-        }
-
-        protected void racbSelectedExhibit_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-        {
-            if (racbSelectedExhibit.Entries.Count > 0)
-            {
-                UpdateSelectedItems(e.Entry.Text, rgExhibits);
-                RemoveEntryFromAutoComplete(e.Entry.Text, racbSelectedExhibit);
-                _Exhibit.Value = GetSelectedFilters(racbSelectedExhibit);
-            }
-            else
-            {
-                _Exhibit.Value = string.Empty;
-                rgExhibits.SelectedIndexes.Clear();
-            }
-            rgStudents.Rebind();
+            Session["SelectedExhibit"] = string.Empty;
+            Session["SelectedProgramGoal"] = string.Empty;
+            Session["SelectedTransferDestination"] = string.Empty;
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
@@ -2258,9 +2108,9 @@ namespace ems_app.modules.military
                 new SqlParameter("_Counselor", GetBitParameterValue(_Counselor.Value)),
                 new SqlParameter("_Student", GetBitParameterValue(_Student.Value)),
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
-                new SqlParameter("_TransferDestination", GetVarcharParameterValue(_TransferDestination.Value)),
-                new SqlParameter("_ProgramGoal", GetVarcharParameterValue(_ProgramGoals.Value)),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(_Exhibit.Value))
+                new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
+                new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
             };
 
             // configure the output parameter that gets the total row count

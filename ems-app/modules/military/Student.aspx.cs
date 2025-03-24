@@ -518,7 +518,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -563,6 +563,7 @@ namespace ems_app.modules.military
                             }
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
+                            hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                         }
                     }
                     //Program Goals
@@ -1901,8 +1902,19 @@ namespace ems_app.modules.military
                                 HyperLink hp = new HyperLink();
                                 hp.Text = item.Replace(" ", ", ");
                                 hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
-                                //hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
-                                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+
+                                // Splitting 'Criteria' text and selecting based on counter
+                                string[] criteriaArray = dataBoundItem["Criteria"].Text.Split(',');
+                                string selectedCriteria = (counter < criteriaArray.Length) ? criteriaArray[counter].Trim() : "";
+
+                                // Splitting 'AceExhibitID' text and selecting based on counter
+                                string[] aceExhibitArray = dataBoundItem["AceExhibitID"].Text.Split(',');
+                                string selectedAceExhibit = (counter < aceExhibitArray.Length) ? aceExhibitArray[counter].Trim() : "";
+
+                                hp.ToolTip = selectedAceExhibit;
+                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}')";
+
+
                                 hp.Attributes.Add("onclick", "event.stopPropagation();");
                                 dataBoundItem["ExhibitLink"].Controls.Add(hp);
                                 counter++;
@@ -3782,7 +3794,7 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
+            rlvDocuments.DataBind();
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
@@ -3837,6 +3849,12 @@ namespace ems_app.modules.military
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
+                }
+                RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
+                ddlDocumentType.Enabled = false;
+                if (hfPotentialStudent.Value == "True")
+                {
+                    ddlDocumentType.Enabled = true;
                 }
             }
         }

@@ -143,17 +143,26 @@
     .RadInputDisabled a, .RadInputDisabled .riTextBox, .RadComboBox .rcbDisabled, .RadInput_Material .riDisabled, .RadInput_Disabled_Material, .RadComboBox .rcbEmptyMessage, .RadComboBox_Material .p-icon::before, .RadInput_Material .riEmpty, .RadInput_Empty_Material {
         color: #c1c1c1 !important;
     }
+
     .RadGrid .rgEditPopup {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-        }
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+    }
+
+    .custom-item-template {
+        padding:10px;
+    }
+    .RadGrid_Metro .rgDrag {
+        background-image : none !important;
+    }
 </style>
 <div class="row">
     <div class="col-3" style="border-right: 1px solid #c1c1c1;">
         <div>
             <asp:HiddenField ID="hfCollegeID" runat="server" />
+            <asp:HiddenField ID="hfUserID" runat="server" />
             <telerik:RadTabStrip RenderMode="Lightweight" ID="rtCollegeUI" runat="server" MultiPageID="RadMultiPage1">
                 <Tabs>
                     <telerik:RadTab runat="server" Text="Settings" Selected="true" />
@@ -168,7 +177,7 @@
                             <div class="col-4">Logo (jpg, gif, png, or webp)</div>
                             <div class="col-8">
                                 <telerik:RadAsyncUpload ID="RadUpload" runat="server" OnFileUploaded="RadUpload_FileUploaded"
-                                    AllowedFileExtensions=".jpg,.jpeg,.png,.gif, .webp" 
+                                    AllowedFileExtensions=".jpg,.jpeg,.png,.gif, .webp"
                                     TargetFolder="~/Common/images/college-logos" OverwriteExistingFiles="true" />
                             </div>
                             <div class="col-4">Custom URL Name</div>
@@ -178,7 +187,8 @@
                                 </telerik:RadTextBox>
                             </div>
                             <div class="col-12">
-                                URL : <asp:HyperLink ID="hlCustomUrl" CssClass="alert alert-light" runat="server" Target="_blank"></asp:HyperLink>
+                                URL :
+                                <asp:HyperLink ID="hlCustomUrl" CssClass="alert alert-light" runat="server" Target="_blank"></asp:HyperLink>
                             </div>
                             <div class="col-4 d-flex align-items-center">Hide Logo</div>
                             <div class="col-8">
@@ -301,7 +311,7 @@
                                     Table Row Background Color
                                 </div>
                                 <div class="col-2">
-                                    <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableRowBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV" >
+                                    <telerik:RadColorPicker RenderMode="Lightweight" runat="server" ID="rcpTableRowBackgroundColor" ShowIcon="true" Preset="Web216" ShowEmptyColor="true" PaletteModes="HSV">
                                     </telerik:RadColorPicker>
                                 </div>
                                 <div class="col-4 d-flex align-items-center">
@@ -334,7 +344,7 @@
                             <div class="col-8">
                                 <telerik:RadTextBox ID="rtbEmail" runat="server" Width="100%"></telerik:RadTextBox>
                             </div>
-                            <div style="display:none;">
+                            <div style="display: none;">
                                 <div class="col-4">Phone Number</div>
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbPhoneNumber" runat="server" Width="100%"></telerik:RadTextBox>
@@ -345,51 +355,90 @@
                                 <telerik:RadTextBox ID="rtbWebsite" runat="server" Width="100%"></telerik:RadTextBox>
                             </div>
                         </div>
-                        <div style="padding: 20px 0px;">
-                            <h2>CPL Contacts</h2>
-                        </div>
-                        <asp:SqlDataSource ID="sqlCPLContacts" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ViewCPLContacts] WHERE CollegeID = @CollegeID" UpdateCommand="UpsertCPLContact" UpdateCommandType="StoredProcedure">
+                        <h2 style="padding: 20px 0px;">CPL Contacts</h2>
+                        <asp:SqlDataSource ID="sqlCPLContactType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [dbo].[CPLContactType]" />
+                        <asp:SqlDataSource ID="sqlCPLContacts" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT C.*, T.Description FROM [dbo].[CPLContact] C JOIN CPLContactType T ON C.ContactTypeId = T.Id WHERE C.CollegeID = @CollegeID ORDER BY C.ContactOrder" UpdateCommand="UPDATE [dbo].[CPLContact] SET [ContactTypeId] = @ContactTypeId, [ContactName] = @ContactName, [ContactEmail] = @ContactEmail, [UpdatedBy] = @UserId  WHERE Id = @Id" InsertCommand="INSERT INTO [dbo].[CPLContact] ([ContactTypeId], [ContactName], [ContactEmail], [ContactOrder], [CreationDate], [CreatedBy], [CollegeID]) VALUES (@ContactTypeId, @ContactName, @ContactEmail, (SELECT ISNULL(MAX([ContactOrder]),0)+1 FROM [dbo].[CPLContact] WHERE CollegeID = @CollegeID), GETDATE(), @UserID, @CollegeID);" DeleteCommand="DELETE FROM [dbo].[CPLContact] WHERE Id = @Id">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                             </SelectParameters>
                             <UpdateParameters>
-                                <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
-                                <asp:Parameter Name="ContactType" Type="String" />
-                                <asp:Parameter Name="Name" Type="String" />
-                                <asp:Parameter Name="Email" Type="String" />
+                                <asp:Parameter Name="Id" Type="Int32" />
+                                <asp:Parameter Name="ContactTypeId" Type="Int32" />
+                                <asp:Parameter Name="ContactName" Type="String" />
+                                <asp:Parameter Name="ContactEmail" Type="String" />
+                                <asp:Parameter Name="ContactOrder" Type="Int32" />
+                                <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UserID" Type="Int32" />
                             </UpdateParameters>
+                            <InsertParameters>
+                                <asp:Parameter Name="ContactTypeId" Type="Int32" />
+                                <asp:Parameter Name="ContactName" Type="String" />
+                                <asp:Parameter Name="ContactEmail" Type="String" />
+                                <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
+                                <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UserID" Type="Int32" />
+                            </InsertParameters>
+                            <DeleteParameters>
+                                <asp:Parameter Name="Id" Type="Int32" />
+                            </DeleteParameters>
                         </asp:SqlDataSource>
-                        <telerik:RadGrid ID="rgCPLContacts" runat="server" DataSourceID="sqlCPLContacts" AllowAutomaticUpdates="true" Skin="Material">
+                        <telerik:RadGrid ID="rgCPLContacts" runat="server" DataSourceID="sqlCPLContacts" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" AllowAutomaticInserts="true" Skin="Metro" OnItemCommand="rgCPLContacts_ItemCommand" OnItemDataBound="rgCPLContacts_ItemDataBound" OnRowDrop="rgCPLContacts_RowDrop">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups"></GroupingSettings>
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="CollegeID,ContactType" DataSourceID="sqlCPLContacts" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="None" ShowHeader="false">
+                            <ClientSettings  AllowRowsDragDrop="true" ReorderColumnsOnClient="false">
+                                <ClientEvents  />
+                                <Selecting AllowRowSelect="true" />
+                                <Scrolling AllowScroll="true" UseStaticHeaders="true" />
+                            </ClientSettings>
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="Id" DataSourceID="sqlCPLContacts" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="Top" ShowHeader="false">
                                 <Columns>
+                                    <telerik:GridBoundColumn DataField="Id" Display="False" ReadOnly="True" UniqueName="Id">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="CollegeID" Display="False" ReadOnly="True" UniqueName="CollegeID">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="Description" Display="False" ReadOnly="True" UniqueName="Description">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="ContactOrder" Display="False" ReadOnly="True" UniqueName="ContactOrder">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn UniqueName="ContactTemplate">
                                         <ItemTemplate>
                                             <div class="custom-item-template">
                                                 <div class="item-row">
-                                                    <strong><%# Eval("ContactType") %></strong>
+                                                    <strong><%# Eval("Description") %></strong>
                                                 </div>
                                                 <div class="item-row">
-                                                    <%# Eval("Name") %>
+                                                    <%# Eval("ContactName") %>
                                                 </div>
                                                 <div class="item-row">
-                                                    <%# Eval("Email") %>
+                                                    <%# Eval("ContactEmail") %>
                                                 </div>
                                             </div>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridBoundColumn DataField="CollegeID" Display="False" ReadOnly="True" UniqueName="CollegeID">
+                                    <telerik:GridDropDownColumn DataField="ContactTypeID" FilterControlAltText="Filter ContactTypeID column" HeaderText="Type" SortExpression="ContactTypeID" UniqueName="ContactTypeID" DataSourceID="sqlCPLContactType" ListTextField="Description" ListValueField="Id" HeaderStyle-Width="150px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true" Display="false">
+                                        <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                        </ColumnValidationSettings>
+                                    </telerik:GridDropDownColumn>
+                                    <telerik:GridBoundColumn DataField="ContactName" HeaderText="Name" UniqueName="Name" Display="false">
+                                        <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                        </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn HeaderText="Contact Type" DataField="ContactType" ReadOnly="True" UniqueName="ContactType" Display="False">
+                                    <telerik:GridBoundColumn DataField="ContactEmail" HeaderText="Email" UniqueName="Email" Display="False">
+                                        <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                        </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Name" HeaderText="Name" UniqueName="Name" Display="False">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Email" HeaderText="Email" UniqueName="Email" Display="False">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit">
+                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit" HeaderStyle-Width="10%">
                                     </telerik:GridEditCommandColumn>
+                                    <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this contact ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn" Visible="true">
+                                        <HeaderStyle Width="10%" />
+                                    </telerik:GridButtonColumn>
+                                    <telerik:GridTemplateColumn HeaderText="" UniqueName="DragHandle" HeaderStyle-Width="30px">
+                                        <ItemTemplate>
+                                            <span class="k-icon k-i-handler-drag" style="cursor: move;"></span>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
                                 </Columns>
-                                <EditFormSettings EditColumn-ButtonType="PushButton" FormTableButtonRowStyle-CssClass="btn" CaptionFormatString="CPL Contact: {0}" CaptionDataField="ContactType" FormCaptionStyle-Font-Bold="true" PopUpSettings-ShowCaptionInEditForm="true" ColumnNumber="2" EditColumn-CancelText="Cancel" EditColumn-UpdateText="Save">
+                                <EditFormSettings EditColumn-ButtonType="PushButton" FormTableButtonRowStyle-CssClass="btn" CaptionFormatString="CPL Contact: {0}" CaptionDataField="Description" FormCaptionStyle-Font-Bold="true" PopUpSettings-ShowCaptionInEditForm="true" ColumnNumber="2" EditColumn-CancelText="Cancel" EditColumn-UpdateText="Save">
                                     <PopUpSettings Height="260px" Modal="True" Width="400px" ScrollBars="None" KeepInScreenBounds="true" OverflowPosition="Center" />
                                 </EditFormSettings>
                             </MasterTableView>
@@ -416,8 +465,8 @@
                                 <asp:Parameter Name="Id" Type="Int32" />
                             </DeleteParameters>
                         </asp:SqlDataSource>
-                        <h2>Links</h2>
-                        <telerik:RadGrid ID="rgCPLLinks" runat="server" DataSourceID="sqlLinks" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" AllowAutomaticInserts="true" Skin="Material" OnItemDataBound="rgLinks_ItemDataBound" Width="100%">
+                        <h2 style="padding: 0px 0px 20px;">Links</h2>
+                        <telerik:RadGrid ID="rgCPLLinks" runat="server" DataSourceID="sqlLinks" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" AllowAutomaticInserts="true" Skin="Material" Width="100%" OnItemDataBound="rgCPLLinks_ItemDataBound">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups"></GroupingSettings>
                             <MasterTableView AutoGenerateColumns="False" DataKeyNames="Id" DataSourceID="sqlLinks" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="Top" ShowHeader="false" CommandItemSettings-AddNewRecordText="Add new link">
                                 <Columns>
@@ -435,14 +484,22 @@
                                     <telerik:GridBoundColumn HeaderText="Default" DataField="Default" ReadOnly="True" UniqueName="Default" Display="False">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="LinkText" HeaderText="Link Text" UniqueName="LinkText" Display="False">
+                                        <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                        </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="LinkUrl" HeaderText="Link Url" UniqueName="LinkUrl" Display="False">
+                                        <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                        </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Tooltip" HeaderText="Tooltip" UniqueName="Tooltip" Display="False">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit" HeaderStyle-Width="10%">
+                                    <telerik:GridBoundColumn DataField="isCCC" Display="False" ReadOnly="True" UniqueName="isCCC">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridEditCommandColumn ButtonType="ImageButton" UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit" HeaderStyle-Width="10%">
                                     </telerik:GridEditCommandColumn>
-                                    <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this link ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
+                                    <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this link ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn" Visible="true">
                                         <HeaderStyle Width="10%" />
                                     </telerik:GridButtonColumn>
                                 </Columns>
@@ -480,5 +537,5 @@
         if (!/^[a-zA-Z-]$/.test(keyChar) || keyChar === '.') {
             eventArgs.set_cancel(true);
         }
-    } 
+    }
 </script>
