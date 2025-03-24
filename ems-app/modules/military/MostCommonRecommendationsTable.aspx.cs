@@ -525,20 +525,20 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         // get state of my college or all colleges radio button list
         sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
         // get selected value of the exhibit cpl type dropdown list
-        int selectedValue;
-        if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedValue))
+        int selectedExhibitCPLTypeID;
+        if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedExhibitCPLTypeID))
         {
-            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = selectedValue.ToString();
+            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = selectedExhibitCPLTypeID.ToString();
         }
         else
         {
             sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = null;
         }
         // get selected value of exhibit collaborative dropdown list
-        int selectedCollaborativeValue;
-        if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedCollaborativeValue))
+        int selectedExhibitCollaborativeID;
+        if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedExhibitCollaborativeID))
         {
-            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = selectedCollaborativeValue.ToString();
+            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = selectedExhibitCollaborativeID.ToString();
         }
         else
         {
