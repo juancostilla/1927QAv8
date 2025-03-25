@@ -844,7 +844,7 @@
                     <telerik:RadLabel ID="rlname" runat="server" Font-Bold="true" Text="First Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfFirstName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" Display="Dynamic" ValidationGroup="StudentInformation" ControlToValidate="txtFirstName" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -852,7 +852,7 @@
                     <telerik:RadLabel ID="rlID" runat="server" Font-Bold="true" Text="ID #:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4" onkeyup="validateInput(this);"></asp:TextBox>
                     <asp:Label ID="lblErrorID" runat="server" Text="Registered ID" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfidn" runat="server" ClientIDMode="Static" />
                     <%--<asp:RequiredFieldValidator ID="rfvID" runat="server" Display="Dynamic" ControlToValidate="txtID" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
@@ -883,7 +883,7 @@
                     <telerik:RadLabel ID="rlLastName" runat="server" Font-Bold="true" Text="Last Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfLastName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvLastName" runat="server" Display="Dynamic" ControlToValidate="txtLastName" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -958,6 +958,19 @@
                 </div>
                 <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="rtbTransferDestination" CssClass="form-control" placeholder="" Width="100%" MaxLength="150" BackColor="#ffffe0" TabIndex="10"></asp:TextBox>
+                </div>
+            </div>
+            <div class="row">
+                   <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
+                       <telerik:RadLabel ID="RadLabel2" runat="server" Font-Bold="true" Text="Is Test Student:"></telerik:RadLabel>
+                   </div>
+                <div class="col-md-2 col-sm-4">
+                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server"  Checked="false">
+                        <ToggleStates>
+                            <ToggleStateOn Text="ON" />
+                            <ToggleStateOff Text="OFF" />
+                        </ToggleStates>
+                    </telerik:RadSwitch>
                 </div>
             </div>
             <%--                 <div class="row">
@@ -1990,6 +2003,26 @@
 
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
+
+        function convertToCamelCase(inputElement) {
+            let value = inputElement.value;
+            let camelCaseValue = value
+                .split(' ')   
+                .map((word, index) => { 
+                    if (index === 0) {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    } else {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    }
+                })
+                .join('');                          
+
+            inputElement.value = camelCaseValue;
+        }
+
+        function validateInput(inputElement) {
+            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
+        }
     </script>
 
 </asp:Content>
