@@ -58,6 +58,11 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                     UpdateAutoCompleteBox(racbTransferDestination, transferDestination);
                 }
             }
+            // load mccr filters
+            if (Session["FilterByCollegeMCCR"] != null && !string.IsNullOrEmpty(Session["FilterByCollegeMCCR"].ToString()))
+            {
+                rrblToggleCreditRecommendation.SelectedValue = Session["FilterByCollegeMCCR"].ToString() == "True" ? "1" : "0";
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -501,7 +506,8 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
 
     protected void rrblToggleCreditRecommendation_SelectedIndexChanged(object sender, EventArgs e)
     {
-        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleCreditRecommendation.SelectedValue == "1").ToString();
+        Session["FilterByCollegeMCCR"] = (rrblToggleCreditRecommendation.SelectedValue == "1").ToString();
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = Session["FilterByCollegeMCCR"].ToString();
         rgCreditRecommendations.DataBind();
     }
 

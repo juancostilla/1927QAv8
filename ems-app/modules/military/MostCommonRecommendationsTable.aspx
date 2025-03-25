@@ -196,7 +196,7 @@
                     <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="spVeteransCreditRecommendationsSummary" SelectCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                            <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
+                            <asp:SessionParameter Name="FilterByCollege" SessionField="FilterByCollegeMCCR" DbType="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <div style="display:flex;">

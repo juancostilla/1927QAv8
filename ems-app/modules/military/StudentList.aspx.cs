@@ -1403,6 +1403,7 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -1978,6 +1979,7 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
