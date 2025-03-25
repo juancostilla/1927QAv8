@@ -269,7 +269,7 @@
                     <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                            <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
+                            <asp:SessionParameter Name="FilterByCollege" SessionField="FilterByCollegeCPLExhibits" DbType="Boolean" DefaultValue="true" />
                             <asp:Parameter Name="FilterCPLTypeID" DbType="Int32" ConvertEmptyStringToNull="true" />
                             <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" />
                         </SelectParameters>

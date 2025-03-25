@@ -63,6 +63,11 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             {
                 rrblToggleCreditRecommendation.SelectedValue = Session["FilterByCollegeMCCR"].ToString() == "True" ? "1" : "0";
             }
+            // load cpl exhibit filters
+            if (Session["FilterByCollegeCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterByCollegeCPLExhibits"].ToString()))
+            {
+                rrblToggleMapExhibits.SelectedValue = Session["FilterByCollegeCPLExhibits"].ToString() == "True" ? "1" : "0";
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -529,7 +534,8 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
     private void UpdateCPLExhibitFilters()
     {
         // get state of my college or all colleges radio button list
-        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
+        Session["FilterByCollegeCPLExhibits"] = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = Session["FilterByCollegeCPLExhibits"].ToString();
         // get selected value of the exhibit cpl type dropdown list
         int selectedExhibitCPLTypeID;
         if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedExhibitCPLTypeID))
