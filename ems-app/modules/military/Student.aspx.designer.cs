@@ -1770,7 +1770,25 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.TextBox rtbTransferDestination;
 
         /// <summary>
-        /// pnlStudentDocuments control.
+        /// Control RadLabel2.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel RadLabel2;
+
+        /// <summary>
+        /// Control rsToggleTestStudent.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadSwitch rsToggleTestStudent;
+
+        /// <summary>
+        /// Control pnlStudentDocuments.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.

@@ -518,7 +518,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent, isnull(V.IsTestStudent, 0) as IsTestStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -564,6 +564,8 @@ namespace ems_app.modules.military
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
                             hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
+                            rsToggleTestStudent.Checked = bool.Parse(dt.Rows[0].ItemArray[16].ToString());
+                          
                         }
                     }
                     //Program Goals
@@ -869,22 +871,22 @@ namespace ems_app.modules.military
 
                     cmd.Parameters.Add(new SqlParameter("@FirstName", txtFirstName.Text == "" ? null : txtFirstName.Text.Trim()));
 
-                    cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
-                    cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
-                    cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
-                    cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-                    cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
-                    cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ManuallyAdded", true);
-                    var outParm = new SqlParameter("@ID", SqlDbType.Int);
-                    outParm.Direction = ParameterDirection.Output;
-                    cmd.Parameters.Add(outParm);
-
-                    cmd.ExecuteNonQuery();
+                        cmd.Parameters.Add(new SqlParameter("@LastName", txtLastName.Text == "" ? null : txtLastName.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@StudentID", txtID.Text == "" ? null : txtID.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@MobilePhone", txtPhone.Text == "" ? null : txtPhone.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@Email", txtEmail.Text == "" ? null : txtEmail.Text.Trim()));
+                        cmd.Parameters.Add(new SqlParameter("@ServiceID", ddlBranch.SelectedValue == "" ? null : ddlBranch.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
+                        cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                        cmd.Parameters.AddWithValue("@CreatedBy", hfUserID.Value);
+                        cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
+                        cmd.Parameters.AddWithValue("@ManuallyAdded", true);
+                        var outParm = new SqlParameter("@ID", SqlDbType.Int);
+                        outParm.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(outParm);
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
+                        cmd.ExecuteNonQuery();
 
                     id = Convert.ToInt32(outParm.Value);
                     hfVeteranID.Value = id.ToString();
@@ -998,17 +1000,17 @@ namespace ems_app.modules.military
                     cmd.Parameters.Add(new SqlParameter("@CatalogYear", ddlCatalogYear.SelectedValue == "" ? null : ddlCatalogYear.SelectedValue));
 
 
-                    cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
-                    cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
-                    cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
-                    cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
-
-                    cmd.ExecuteNonQuery();
-                    hfFirstName.Value = txtFirstName.Text.Trim();
-                    hfLastName.Value = txtLastName.Text.Trim();
-                    hfEmail.Value = txtEmail.Text.Trim();
-                }
+                        cmd.Parameters.Add(new SqlParameter("@TransferDestination", rtbTransferDestination.Text == "" ? null : rtbTransferDestination.Text.Trim()));
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                        cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
+                        cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
+                        cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
+                        cmd.ExecuteNonQuery();
+                        hfFirstName.Value = txtFirstName.Text.Trim();
+                        hfLastName.Value = txtLastName.Text.Trim();
+                        hfEmail.Value = txtEmail.Text.Trim();
+                    }
 
                 using (SqlCommand cmd = new SqlCommand("UpdateveteranProgramGoal", connection))
                 {
