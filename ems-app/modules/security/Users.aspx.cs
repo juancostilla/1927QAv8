@@ -259,9 +259,13 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
-
-
-            
+                Logger.LogException(null,
+                  "User Data update",
+                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                  7,
+                  _MenuID,
+                  Int32.Parse(Session["UserID"].ToString()),
+                  null);
 
 
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));

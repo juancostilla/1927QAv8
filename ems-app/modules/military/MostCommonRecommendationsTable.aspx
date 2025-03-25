@@ -195,7 +195,7 @@
                             <asp:Parameter Name="FilterByCollege" Type="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show All MAP Credit Recommendations" runat="server"></telerik:RadLabel>
+                    <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show all MAP credit recommendations" runat="server"></telerik:RadLabel>
                     <telerik:RadSwitch ID="rsToggleCreditRecommendation" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleCreditRecommendation_CheckedChanged" Checked="false">
                         <ToggleStates>
                             <ToggleStateOn Text="ON" />
@@ -269,7 +269,7 @@
                     </asp:SqlDataSource>
                     <div style="display:flex;gap:1rem;">
                         <div>
-                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show All MAP Exhibits" runat="server"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show all MAP exhibits" runat="server"></telerik:RadLabel>
                             <telerik:RadSwitch ID="rsToggleMapExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
                                 <ToggleStates>
                                     <ToggleStateOn Text="ON" />
@@ -278,7 +278,7 @@
                             </telerik:RadSwitch>
                         </div>
                         <div>
-                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show Only Statewide Exhibits" runat="server"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlToggleStatewideExhibits" Text="Show my students with statewide exhibits" runat="server"></telerik:RadLabel>
                             <telerik:RadSwitch ID="rsToggleStatewideExhibits" runat="server" AutoPostBack="true" OnCheckedChanged="rsToggleExhibits_CheckedChanged" Checked="false">
                                 <ToggleStates>
                                     <ToggleStateOn Text="ON" />
