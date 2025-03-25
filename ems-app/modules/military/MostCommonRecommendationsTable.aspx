@@ -271,7 +271,7 @@
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                             <asp:SessionParameter Name="FilterByCollege" SessionField="FilterByCollegeCPLExhibits" DbType="Boolean" DefaultValue="true" />
                             <asp:SessionParameter Name="FilterCPLTypeID" SessionField="FilterCPLTypeIDCPLExhibits" DbType="Int32" ConvertEmptyStringToNull="true" />
-                            <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:SessionParameter Name="FilterCPLCollaborativeID" SessionField="FilterCPLCollaborativeIDCPLExhibits" DbType="Int32" ConvertEmptyStringToNull="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource ID="sqlExhibitCPLTypeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CPLTypeDescription FROM CPLType WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>

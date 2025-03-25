@@ -72,6 +72,10 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             {
                 rddlExhibitCPLTypeList.SelectedValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
             }
+            if (Session["FilterCPLCollaborativeIDCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterCPLCollaborativeIDCPLExhibits"].ToString()))
+            {
+                rddlExhibitCollaborativeList.SelectedValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -556,11 +560,13 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         int selectedExhibitCollaborativeID;
         if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedExhibitCollaborativeID))
         {
-            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = selectedExhibitCollaborativeID.ToString();
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = selectedExhibitCollaborativeID.ToString();
+            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
         }
         else
         {
-            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = null;
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = "";
+            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
         }
         rgExhibits.DataBind();
     }
