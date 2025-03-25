@@ -270,7 +270,7 @@
                         <SelectParameters>
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
                             <asp:SessionParameter Name="FilterByCollege" SessionField="FilterByCollegeCPLExhibits" DbType="Boolean" DefaultValue="true" />
-                            <asp:Parameter Name="FilterCPLTypeID" DbType="Int32" ConvertEmptyStringToNull="true" />
+                            <asp:SessionParameter Name="FilterCPLTypeID" SessionField="FilterCPLTypeIDCPLExhibits" DbType="Int32" ConvertEmptyStringToNull="true" />
                             <asp:Parameter Name="FilterCPLCollaborativeID" DbType="Int32" ConvertEmptyStringToNull="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>

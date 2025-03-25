@@ -68,6 +68,10 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             {
                 rrblToggleMapExhibits.SelectedValue = Session["FilterByCollegeCPLExhibits"].ToString() == "True" ? "1" : "0";
             }
+            if (Session["FilterCPLTypeIDCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterCPLTypeIDCPLExhibits"].ToString()))
+            {
+                rddlExhibitCPLTypeList.SelectedValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
+            }
         }
     }
     private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
@@ -540,11 +544,13 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         int selectedExhibitCPLTypeID;
         if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedExhibitCPLTypeID))
         {
-            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = selectedExhibitCPLTypeID.ToString();
+            Session["FilterCPLTypeIDCPLExhibits"] = selectedExhibitCPLTypeID.ToString();
+            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
         }
         else
         {
-            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = null;
+            Session["FilterCPLTypeIDCPLExhibits"] = "";
+            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
         }
         // get selected value of exhibit collaborative dropdown list
         int selectedExhibitCollaborativeID;
