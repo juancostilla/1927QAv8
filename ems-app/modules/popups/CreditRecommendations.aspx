@@ -112,6 +112,9 @@
             background-color: yellow;
             font-weight: bold;
         }
+        #rgCreditRecommendations_GridHeader{
+            margin-right: 0px !important;
+        }
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -269,7 +272,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-lg-7 col-md-6 col-12 mt-3" style="padding: 0px !important">
+                            <div class="col-lg-7 col-md-6 col-12 mt-3" style="padding: 5px !important">
                                 <div class="d-none" style="display: none;">
                                     <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                                 </div>                        
@@ -387,7 +390,7 @@
                                 </div>
                        
                             </div>
-                            <div class="col-lg-5 col-md-12 col-12 mt-3" style="padding: 0px !important">                                
+                            <div class="col-lg-5 col-md-12 col-12 mt-3" style="padding: 5px !important">                                
                                 <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server" CssClass="hidden-label"></telerik:RadLabel>
                                 <div class="text-center p-2" style="background: #F1F1F1; color: #455A64; font-size: 18px; border: 1px solid #CFD8DC; z-index: 9999;">
                                     Exhibit Information

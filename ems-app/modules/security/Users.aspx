@@ -29,6 +29,24 @@
         .role-tooltip label {
             margin-right: 4px;
         }
+        .rad-checkbox {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px; /* Espaciado entre checkbox y texto */
+        }
+
+        .rad-checkbox input {
+            width: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+        }
+
+        .RadCheckBox {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -319,26 +337,26 @@
                                         </div>
                                     </div>--%>
                                     <div class="row">
-                                        <div class="col-6 col-lg-6 d-flex align-items-center">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
                                         </div>
-                                        <div class="col-6 col-lg-6 d-flex align-items-center">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page"></telerik:RadCheckBox>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-6 col-lg-6">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help"></telerik:RadCheckBox>
                                         </div>
-                                        <div class="col-6 col-lg-6">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district"></telerik:RadCheckBox>
                                         </div>
                                     </div>
-                                    <div class="row align-items-center justify-content-center text-center">
-                                        <div class="col-6 col-lg-6 d-flex align-items-center">
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
                                         </div>
-                                        <div class="col-6 col-lg-6 d-flex align-items-center">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
                                             <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
                                         </div>
                                     </div>
