@@ -261,34 +261,34 @@
             <div class="col-3">
             </div>
             <div class="col-6" style="display:flex; justify-content:center; align-items:center; gap:5px;">
-                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
                     <ContentTemplate>
-                        <i class='fa fa-upload'></i> Upload CPL Docs 
+                        <i class='fa fa-upload'></i> Upload JSTs 
                     </ContentTemplate>
                 </telerik:RadButton>		   
-                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" Width="200px" ID="RadButton1" Primary="true" Text="" Target="_blank" NavigateUrl="../military/Student.aspx?VeteranID=0" >
+                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" Width="220px" ID="RadButton1" Primary="true" Text="" Target="_blank" NavigateUrl="../military/Student.aspx?VeteranID=0" >
                     <ContentTemplate>
                         <i class='fa fa-plus-square-o'></i> Manually Add Student 
                     </ContentTemplate>
                 </telerik:RadLinkButton>
-                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
                     <ContentTemplate>
-                        <i class='fa fa-user-plus'></i> Batch Student Upload 
+                        <i class='fa fa-user-plus'></i> Upload Multiple Students 
                     </ContentTemplate>
                 </telerik:RadButton>
             </div>
             <div class="col-3">
             </div>
         </div>
-        <div class="row text-center" style="padding-top:10px !important;">
-            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
-        </div>
+        <%--<div class="row text-center" style="padding-top:10px !important;">
+            <p style="margin-bottom: 0px;">MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
+        </div>--%>
         <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
             <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
             <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
         </div>
 							 
-        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 40px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
+        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
 			  
             <div class="row">
                 <div class="col-12">
@@ -309,22 +309,20 @@
             </div>
             <div class="row">
                 <div class="col-12 d-flex justify-content-center align-items-end">
-                    <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUploadCPLDoc" OnClick="rbCloseUploadCPLDoc_Click" Text="Cancel" Width="80px"></telerik:RadButton>
+                    <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUploadCPLDoc" OnClick="rbCloseUploadCPLDoc_Click" Text="Cancel" Width="100px"></telerik:RadButton>
                 </div>
             </div>
         </div>
         <br />
         <!-- BATCH UPLOAD -->
-        <div id="pnlUpload" runat="server" style="display:flex; margin-top: 20px; width:50%; margin:0 auto;">
+        <div id="pnlUpload" runat="server" style="display:flex; margin-top: 20px; width:100%; margin:0 auto;">
             <div class="row">
-            <div class="col-10">
-                <div runat="server">
-                    <uc1:UploadStudents runat="server" ID="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
-                </div>
-            </div>
-            <div class="col-2 d-flex justify-content-end align-items-end">
-                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="60px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
-            </div>
+                    <div runat="server">
+                        <uc1:UploadStudents runat="server" ID="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
+                    </div>
+                    <div style="display:flex; justify-content: center; margin-bottom: 5px; margin-top: 15px;">
+                        <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="80px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
+                    </div>
             </div>
         </div>
         <br />

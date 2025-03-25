@@ -84,7 +84,7 @@ namespace ems_app.modules.military
                     ucUploadStudents.DeleteAndReplaceWarning = false;
                     pnlUpload.Style["display"] = "none";
                     pnlUploadCPLDoc.Style["display"] = "none";
-                    rbCloseUpload.Visible = false;
+                    //rbCloseUpload.Visible = false;
                     // populate filters to reflect session variables, which could be passed from other pages
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
@@ -1713,7 +1713,7 @@ namespace ems_app.modules.military
         {
             pnlUpload.Style["display"] = "block";
             pnlUploadCPLDoc.Style["display"] = "none";
-            rbCloseUpload.Visible = true;
+            //rbCloseUpload.Visible = true;
             ucUploadStudents.ShowPanel = true;
             //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1722,7 +1722,7 @@ namespace ems_app.modules.military
         protected void rbCloseUpload_Click(object sender, EventArgs e)
         {
             pnlUpload.Style["display"] = "none";
-            rbCloseUpload.Visible = false;
+            //rbCloseUpload.Visible = false;
         }
         //BATCH UPLOAD
 
