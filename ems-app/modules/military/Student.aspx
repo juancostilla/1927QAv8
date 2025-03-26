@@ -1250,7 +1250,6 @@
             <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
             <div>Articulation not yet initiated<br /> with the credit<br /> recommendation.</div>
             <div style="padding:0px 5px;">
-                <div><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
                 <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:orange;"></i></div>
             </div>
             <div>This credit recommendation was parsed from the JST. It is<br /> not an exact match to what is extracted from ACE Military<br /> Guide. Character misalignment. Must manually add the credit<br /> recommendation and set this one to NA.</div>
@@ -1261,7 +1260,7 @@
             <div style="padding:0px 15px;">
                 <span style="color: gray; font-size: 1.5em;"><strong>NA</strong></span>
             </div>
-            <div>NA Not applicable to the <br />student's education plan.</div>
+            <div>Not applicable to the <br />student's education plan.</div>
             <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
             <div>Articulation <br />implemented.</div>
         </div>
