@@ -234,6 +234,8 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
+                <telerik:RadWindow RenderMode="Lightweight" ID="rwSelectExhibitByTitle" runat="server" Title="Popup" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/OcupationExhibitsStudents.aspx">
+            </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
@@ -260,38 +262,39 @@
             <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
             <div class="col-xl-6 col-md-10 col-sm-10" style="display:flex; justify-content:center; align-items:center; gap:5px;">
-                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
                     <ContentTemplate>
-                        <i class='fa fa-upload'></i> Upload CPL Docs 
+                        <i class='fa fa-upload'></i> Upload JSTs 
                     </ContentTemplate>
                 </telerik:RadButton>		   
-                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" Width="200px" ID="RadButton1" Primary="true" Text="" Target="_blank" NavigateUrl="../military/Student.aspx?VeteranID=0" >
+                <telerik:RadLinkButton RenderMode="Lightweight" runat="server" Width="220px" ID="RadButton1" Primary="true" Text="" Target="_blank" NavigateUrl="../military/Student.aspx?VeteranID=0" >
                     <ContentTemplate>
                         <i class='fa fa-plus-square-o'></i> Manually Add Student 
                     </ContentTemplate>
                 </telerik:RadLinkButton>
-                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="200px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
                     <ContentTemplate>
-                        <i class='fa fa-user-plus'></i> Batch Student Upload 
+                        <i class='fa fa-user-plus'></i> Upload Multiple Students 
                     </ContentTemplate>
                 </telerik:RadButton>
             </div>
             <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
         </div>
-        <div class="row text-center" style="padding-top:10px !important;">
-            <p>MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
-        </div>
+        <%--<div class="row text-center" style="padding-top:10px !important;">
+            <p style="margin-bottom: 0px;">MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
+        </div>--%>
         <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
             <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
             <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
         </div>
 							 
-        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 40px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
+        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
 			  
             <div class="row">
                 <div class="col-12">
-                    <p style="font-weight:bold; width:100%; text-align:center;" >To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
+                    <p style="font-weight:bold; width:100%; text-align:center;" >MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a><br />
+                        To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
@@ -303,22 +306,20 @@
             </div>
             <div class="row">
                 <div class="col-12 d-flex justify-content-center align-items-end">
-                    <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUploadCPLDoc" OnClick="rbCloseUploadCPLDoc_Click" Text="Cancel" Width="80px"></telerik:RadButton>
+                    <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUploadCPLDoc" OnClick="rbCloseUploadCPLDoc_Click" Text="Cancel" Width="100px"></telerik:RadButton>
                 </div>
             </div>
         </div>
         <br />
         <!-- BATCH UPLOAD -->
-        <div id="pnlUpload" runat="server" style="display:flex; margin-top: 20px; width:50%; margin:0 auto;">
+        <div id="pnlUpload" runat="server" style="display:flex; margin-top: 20px; width:100%; margin:0 auto;">
             <div class="row">
-            <div class="col-10">
-                <div runat="server">
-                    <uc1:UploadStudents runat="server" ID="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
-                </div>
-            </div>
-            <div class="col-2 d-flex justify-content-end align-items-end">
-                <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="60px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
-            </div>
+                    <div runat="server">
+                        <uc1:UploadStudents runat="server" ID="ucUploadStudents" OnFileUploaded="UploadStudents_FileUploaded" />
+                    </div>
+                    <div style="display:flex; justify-content: center; margin-bottom: 5px; margin-top: 15px;">
+                        <telerik:RadButton RenderMode="Lightweight" runat="server" ID="rbCloseUpload" Text="Close" Width="80px" OnClick="rbCloseUpload_Click"></telerik:RadButton>
+                    </div>
             </div>
         </div>
         <br />
@@ -343,8 +344,8 @@
                 <telerik:RadPanelItem Text="Existing Articulations" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
-                            <div class="col-5">
-                                Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:
+                            <div class="col-6">
+                                Filter students by selecting the most common credit recommendations, exhibits, program goals, and transfer destinations below
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
@@ -356,110 +357,11 @@
                         </div>
                     </HeaderTemplate>
                     <ContentTemplate>
-                        <div class="row">
-                            <div class="col-xl-5 col-md-6 col-sm-6">
-                                 <div id="mcrLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                                    <div class="lds-roller element"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
-
-                                </div>
-                                <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="no" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
+                        <div style="width:100%;height:100%;">
+                            <div id="mcrLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                <div class="lds-roller element"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
                             </div>
-                            <div class="col-xl-3 col-md-6 col-sm-6">
-                                <div class="commandItemToolbar">
-                                    <input type="text" id="txtFilterExhibits" onkeyup="filterRadGrid('rgExhibits','txtFilterExhibits')" placeholder="Search by Industry Certifications and Military Occupations..." class="input-filter" />
-                                </div>
-                                <asp:SqlDataSource ID="sqlExhibits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranExhibits" SelectCommandType="StoredProcedure">
-                                    <SelectParameters>
-                                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                                    </SelectParameters>
-                                </asp:SqlDataSource>
-                                <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgExhibits" runat="server" AutoGenerateColumns="false" DataSourceID="sqlExhibits" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
-                                        <ClientSettings>
-                                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
-                                        </ClientSettings>
-                                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
-                                            <Columns>
-                                                <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn UniqueName="TitleLink" HeaderText="Industry Certifications and Military Occupations" DataField="Title" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title">
-                                                    <ItemTemplate>
-                                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                                <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
-                                            </Columns>
-                                        </MasterTableView>
-                                    </telerik:RadGrid>
-                                    <div class="autocomplete-filter">
-                                        <telerik:RadAutoCompleteBox ID="racbSelectedExhibit" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedExhibit_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                                        </telerik:RadAutoCompleteBox>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-2 col-md-6 col-sm-6">
-                                <div class="commandItemToolbar">
-                                    <input type="text" id="txtFilterProgramGoals" onkeyup="filterRadGrid('rgProgramGoals','txtFilterProgramGoals')" placeholder="Search by Program Goals..." class="input-filter" />
-                                </div>
-                                <asp:SqlDataSource ID="sqlProgramGoals" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="GetProgramGoalsSummary">
-                                    <SelectParameters>
-                                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                                    </SelectParameters>
-                                </asp:SqlDataSource>
-                                <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgProgramGoals" runat="server" AutoGenerateColumns="false" DataSourceID="sqlProgramGoals" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
-                                        <ClientSettings>
-                                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
-                                        </ClientSettings>
-                                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
-                                            <Columns>
-                                                <telerik:GridBoundColumn DataField="GoalDescription" UniqueName="GoalDescription" Display="false"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn UniqueName="programGoalLink" HeaderText="Program Goal" DataField="GoalDescription" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="GoalDescription">
-                                                    <ItemTemplate>
-                                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Program Goal' CommandName="FilterArticulations" CommandArgument="ProgramGoal" ID="lnkProgramGoal" Text='<%# DataBinder.Eval(Container, "DataItem.GoalDescription") %>' />
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                                <telerik:GridBoundColumn DataField="Count" HeaderStyle-Width="70px" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right"></telerik:GridBoundColumn>
-                                            </Columns>
-                                        </MasterTableView>
-                                    </telerik:RadGrid>
-                                    <div class="autocomplete-filter">
-                                        <telerik:RadAutoCompleteBox ID="racbProgramGoal" Label="" EmptyMessage="" runat="server" BorderStyle="None" Width="100%" OnEntryRemoved="racbProgramGoal_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                                        </telerik:RadAutoCompleteBox>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-2 col-md-6 col-sm-6">
-                                <div class="commandItemToolbar">
-                                    <input type="text" id="txtFilterTransferDestinations" onkeyup="filterRadGrid('rgTransferDestinations','txtFilterTransferDestinations')" placeholder="Search by Transfer Destination..." class="input-filter" />
-                                </div>
-                                <asp:SqlDataSource ID="sqlTransferDestinations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetVeteranTransferDestinationSummary" SelectCommandType="StoredProcedure">
-                                    <SelectParameters>
-                                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
-                                    </SelectParameters>
-                                </asp:SqlDataSource>
-                                <div class="table-responsive">
-                                    <telerik:RadGrid ID="rgTransferDestinations" runat="server" AutoGenerateColumns="false" DataSourceID="sqlTransferDestinations" Width="100%" OnItemCommand="Filter_ItemCommand" ClientIDMode="Static" Height="270px" AllowSorting="True" AllowMultiRowSelection="true">
-                                        <ClientSettings>
-                                            <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="230px" />
-                                        </ClientSettings>
-                                        <MasterTableView ShowFooter="false" CommandItemDisplay="None" GridLines="Horizontal" AllowFilteringByColumn="false">
-                                            <Columns>
-                                                <telerik:GridBoundColumn DataField="TransferDestination" UniqueName="TransferDestination" Display="false"></telerik:GridBoundColumn>
-                                                <telerik:GridTemplateColumn UniqueName="TransferDestinationLink" HeaderText="Transfer Destination" DataField="TransferDestination" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="TransferDestination">
-                                                    <ItemTemplate>
-                                                        <asp:LinkButton runat="server" ToolTip='Click here to filter Students by TransferDestination' CommandName="FilterArticulations" CommandArgument="TransferDestination" ID="lnkTransferDestination" Text='<%# DataBinder.Eval(Container, "DataItem.TransferDestination") %>' />
-                                                    </ItemTemplate>
-                                                </telerik:GridTemplateColumn>
-                                                <telerik:GridBoundColumn DataField="Count" HeaderText="Count" UniqueName="Count" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"></telerik:GridBoundColumn>
-                                            </Columns>
-                                        </MasterTableView>
-                                    </telerik:RadGrid>
-                                    <div class="autocomplete-filter">
-                                        <telerik:RadAutoCompleteBox ID="racbSelectedTransferDestination" Label="" EmptyMessage="" runat="server" BorderWidth="0" BorderStyle="None" Width="100%" OnEntryRemoved="racbSelectedTransferDestination_EntryRemoved" OnClientRequesting="onClientItemsRequesting">
-                                        </telerik:RadAutoCompleteBox>
-                                    </div>
-                                </div>
-                            </div>
+                            <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="yes" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
                         </div>
                     </ContentTemplate>
                 </telerik:RadPanelItem>
@@ -928,6 +830,14 @@ SA:  Standarized Assessment	">
         }
         function adjustIframeHeight(iframe) {
             iframe.style.height = iframe.contentWindow.document.body.scrollHeight + 'px';
+        }
+        function openRadWindowSelectExhibitByTitle(encodedTitle) {
+            var oWindow = $find("<%= rwSelectExhibitByTitle.ClientID %>");
+            if (oWindow) {
+                var url = "<%= ResolveUrl("~/modules/popups/OcupationExhibitsStudents.aspx") %>?Title=" + encodedTitle;
+                oWindow.set_navigateUrl(url); // Establece la URL correctamente
+                oWindow.show();
+            }
         }
     </script>
 </asp:Content>

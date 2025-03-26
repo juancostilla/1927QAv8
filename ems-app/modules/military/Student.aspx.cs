@@ -526,7 +526,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent, isnull(V.IsTestStudent, 0) as IsTestStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -572,6 +572,8 @@ namespace ems_app.modules.military
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
                             hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
+                            rsToggleTestStudent.Checked = bool.Parse(dt.Rows[0].ItemArray[16].ToString());
+                          
                         }
                     }
                     //Program Goals
@@ -930,7 +932,7 @@ namespace ems_app.modules.military
                         var outParm = new SqlParameter("@ID", SqlDbType.Int);
                         outParm.Direction = ParameterDirection.Output;
                         cmd.Parameters.Add(outParm);
-
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
                         cmd.ExecuteNonQuery();
 
                         id = Convert.ToInt32(outParm.Value);
@@ -1056,7 +1058,7 @@ namespace ems_app.modules.military
                         cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
                         cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
                         cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
-
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
                         cmd.ExecuteNonQuery();
                         hfFirstName.Value = txtFirstName.Text.Trim();
                         hfLastName.Value = txtLastName.Text.Trim();
