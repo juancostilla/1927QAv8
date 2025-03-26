@@ -199,7 +199,7 @@
                             <asp:SessionParameter Name="FilterByCollege" SessionField="FilterByCollegeMCCR" DbType="Boolean" DefaultValue="true" />
                         </SelectParameters>
                     </asp:SqlDataSource>
-                    <div style="display:flex;">
+                    <div style="display:flex;margin-bottom:5px;">
                         <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show credit recommendations for " runat="server"></telerik:RadLabel>
                         <telerik:RadRadioButtonList runat="server" ID="rrblToggleCreditRecommendation" OnSelectedIndexChanged="rrblToggleCreditRecommendation_SelectedIndexChanged" Direction="Horizontal">
                             <Items>
@@ -276,7 +276,7 @@
                     </asp:SqlDataSource>
                     <asp:SqlDataSource ID="sqlExhibitCPLTypeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, CPLTypeDescription FROM CPLType WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                     <asp:SqlDataSource ID="SqlExhibitCollaborativeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, [Description] FROM CPLCollaborative WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-                    <div style="display:flex;gap:1rem;">
+                    <div style="display:flex;gap:1rem;margin-bottom:5px;">
                         <div style="display:flex;">
                             <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show exhibits for " runat="server"></telerik:RadLabel>
                             <telerik:RadRadioButtonList runat="server" ID="rrblToggleMapExhibits" Direction="Horizontal" OnSelectedIndexChanged="rrblToggleMapExhibits_SelectedIndexChanged">
