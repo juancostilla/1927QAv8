@@ -345,7 +345,7 @@
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
                             <div class="col-6">
-                                Filter students by selecting the most common credit recommendations, exhibits, program goals, and transfer destinations below
+                                Filter students by selecting the most common credit recommendations, and/or exhibits
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
