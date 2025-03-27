@@ -18,26 +18,28 @@ namespace ems_app.modules.popups
     {
         NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {           
+        {
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
                 rsInclude.Checked = true;
+                Session["FirstTime"] = true;
 
                 // Get Source from the query string
                 string source = Request.QueryString["Source"];
-                
+
                 // Set the Include MAP Exhibits checkbox based on the source
                 if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
                 {
                     rsInclude.Checked = true;  // Check the checkbox for MAP
-                    
+
                     // Manually trigger OnCheckedChanged event since it's not triggered automatically
                     rsInclude_CheckedChanged(rsInclude, EventArgs.Empty);
                 }
                 else
                 {
-                    if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP") {
+                    if (!string.IsNullOrEmpty(source) && source.ToUpper() == "ACE")
+                    {
                         rsInclude.Checked = false; // Uncheck the checkbox for ACE
                     }
                 }
@@ -107,6 +109,26 @@ namespace ems_app.modules.popups
                 {
                     var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                }
+            }
+            else {
+                if (!(bool)Session["FirstTime"]) {
+                
+                        string script2 = @"
+                        function simulateHeaderCheckboxClick() {
+                            var grid = $find('" + rgCreditRecommendations.ClientID + @"');
+                            var detailTable = grid.get_detailTables()[0];
+                            
+                            if (!detailTable) return;                                
+                            var headerRow = detailTable.get_element().querySelector("".rgCheck"");
+                            var headerCheckbox = headerRow.querySelector(""input[type='checkbox']"");
+                            headerCheckbox.click(); 
+                        }
+                        Sys.Application.add_load(simulateHeaderCheckboxClick);";
+
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "simulateHeaderCheckboxClick", script2, true);
+                    
+
                 }
             }
 
@@ -541,10 +563,10 @@ namespace ems_app.modules.popups
 
         protected void rsInclude_CheckedChanged(object sender, EventArgs e)
         {
+            Session["FirstTime"] = false;
             if (rsInclude.Checked == true)
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
-
             }
             else
             {
