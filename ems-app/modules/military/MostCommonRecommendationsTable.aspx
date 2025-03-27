@@ -176,6 +176,9 @@
         #rrblToggleCreditRecommendation, #rrblToggleMapExhibits {
             margin: auto 0px !important;
         }
+        .rddlList .rddlItem {
+            text-align: left !important;
+        }
     </style>
     <script>
         function onClientItemsRequesting(sender, eventArgs) {
@@ -250,7 +253,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="ACTION">
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="ACTION" CssClass="left-align-options">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />

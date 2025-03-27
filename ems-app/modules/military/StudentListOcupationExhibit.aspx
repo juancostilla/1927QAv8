@@ -131,7 +131,7 @@
                                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" ReadOnly="true">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                                                <HeaderStyle Width="110px" HorizontalAlign="Center" />
+                                                <HeaderStyle Width="150px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
                                                         <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="ACTION"
