@@ -250,7 +250,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="Articulate">
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="ACTION">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
@@ -288,17 +288,17 @@
                         </div>
                         <div style="display:flex;">
                             <telerik:RadLabel ID="rlExhibitCPLTypeList" Text="CPL Type: " runat="server"></telerik:RadLabel>
-                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCPLTypeList" DataSourceID="sqlExhibitCPLTypeList" DataTextField="CPLTypeDescription" DataValueField="ID" DefaultMessage=" " OnSelectedIndexChanged="rddlExhibitCPLTypeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true">
+                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCPLTypeList" DataSourceID="sqlExhibitCPLTypeList" DataTextField="CPLTypeDescription" DataValueField="ID" OnSelectedIndexChanged="rddlExhibitCPLTypeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true">
                                 <Items>
-                                    <telerik:DropDownListItem Text="" Value="" />
+                                    <telerik:DropDownListItem Text="All" Value="" />
                                 </Items>
                             </telerik:RadDropDownList>
                         </div>
                         <div style="display:flex;">
                             <telerik:RadLabel ID="rlExhibitCollaborativeList" Text="Collaborative: " runat="server"></telerik:RadLabel>
-                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCollaborativeList" DataSourceID="SqlExhibitCollaborativeList" DataTextField="Description" DataValueField="ID" DefaultMessage=" " OnSelectedIndexChanged="rddlExhibitCollaborativeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true"> 
+                            <telerik:RadDropDownList runat="server" ID="rddlExhibitCollaborativeList" DataSourceID="SqlExhibitCollaborativeList" DataTextField="Description" DataValueField="ID" OnSelectedIndexChanged="rddlExhibitCollaborativeList_SelectedIndexChanged" AutoPostBack="true" AppendDataBoundItems="true"> 
                                 <Items>
-                                    <telerik:DropDownListItem Text="" Value="" />
+                                    <telerik:DropDownListItem Text="All" Value="" />
                                 </Items>
                             </telerik:RadDropDownList>
                         </div>

@@ -60,6 +60,12 @@
           border-color: #ce0202;
           /*color: #910000;*/
         }
+        /* restyle ddlArticulationOptions default message text */
+        span.rddlFakeInput.rddlDefaultMessage {
+            font-style: normal !important;
+            color: #455A64 !important;
+            opacity: 1 !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -128,10 +134,9 @@
                                                 <HeaderStyle Width="110px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
-                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="Articulate"
+                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="ACTION"
                                                             OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                             <Items>
-                                                            
                                                                 <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                                 <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                                             </Items>
