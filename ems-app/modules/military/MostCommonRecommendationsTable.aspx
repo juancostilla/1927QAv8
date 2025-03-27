@@ -239,7 +239,7 @@
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridBoundColumn DataField="RecordCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="RecordCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                                    <HeaderStyle Width="300px" HorizontalAlign="Center"/>
+                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                     <ItemTemplate>
                                         <div style="display:flex;align-items:center;">
                                             <telerik:RadLabel ID="rlCollegeArticulateCreditRecommendation" runat="server">
@@ -334,7 +334,7 @@
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
-                                    <HeaderStyle Width="300px" HorizontalAlign="Center"/>
+                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
                                     <ItemStyle HorizontalAlign="Center" />
                                     <ItemTemplate>
                                         <div style="display:flex;align-items:center;">
