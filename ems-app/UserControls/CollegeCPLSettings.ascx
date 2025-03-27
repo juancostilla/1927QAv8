@@ -157,13 +157,16 @@
     .RadGrid_Metro .rgDrag {
         background-image : none !important;
     }
+    .RadGrid_Metro .rgInput, .RadGrid_Metro .rgEditRow > td > [type="text"], .RadGrid_Metro .rgEditForm td > [type="text"], .RadGrid_Metro .rgBatchContainer > [type="text"], .RadGrid_Metro .rgFilterBox, .RadComboBox_Metro .rcbReadOnly {
+        background-color: lightyellow !important;
+    }
 </style>
 <div class="row">
     <div class="col-5 col-md-4" style="border-right: 1px solid #c1c1c1;">
         <div>
             <asp:HiddenField ID="hfCollegeID" runat="server" />
             <asp:HiddenField ID="hfUserID" runat="server" />
-            <telerik:RadTabStrip RenderMode="Lightweight" ID="rtCollegeUI" runat="server" MultiPageID="RadMultiPage1">
+            <telerik:RadTabStrip RenderMode="Lightweight" ID="rtCollegeUI" runat="server" MultiPageID="RadMultiPage1" OnTabClick="rtCollegeUI_TabClick">
                 <Tabs>
                     <telerik:RadTab runat="server" Text="Settings" Selected="true" />
                     <telerik:RadTab runat="server" Text="Contacts" />
@@ -387,7 +390,7 @@
                                 <Selecting AllowRowSelect="true" />
                                 <Scrolling AllowScroll="true" UseStaticHeaders="true" />
                             </ClientSettings>
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="Id" DataSourceID="sqlCPLContacts" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="Top" ShowHeader="false">
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="Id" DataSourceID="sqlCPLContacts" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="Top" ShowHeader="false" CommandItemSettings-AddNewRecordText="Add new contact">
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="Id" Display="False" ReadOnly="True" UniqueName="Id">
                                     </telerik:GridBoundColumn>
@@ -412,7 +415,7 @@
                                             </div>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridDropDownColumn DataField="ContactTypeID" FilterControlAltText="Filter ContactTypeID column" HeaderText="Type" SortExpression="ContactTypeID" UniqueName="ContactTypeID" DataSourceID="sqlCPLContactType" ListTextField="Description" ListValueField="Id" HeaderStyle-Width="150px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true" Display="false">
+                                    <telerik:GridDropDownColumn DataField="ContactTypeID" FilterControlAltText="Filter ContactTypeID column" HeaderText="CPL Contact" SortExpression="ContactTypeID" UniqueName="ContactTypeID" DataSourceID="sqlCPLContactType" ListTextField="Description" ListValueField="Id" HeaderStyle-Width="150px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true" Display="false">
                                         <ColumnValidationSettings EnableRequiredFieldValidation="true">
                                             <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                                         </ColumnValidationSettings>
@@ -424,7 +427,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ContactEmail" HeaderText="Email" UniqueName="Email" Display="False">
                                         <ColumnValidationSettings EnableRequiredFieldValidation="true">
-                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                            <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Static" />
                                         </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
                                     <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit" HeaderStyle-Width="10%">
@@ -434,7 +437,7 @@
                                     </telerik:GridButtonColumn>
                                     <telerik:GridTemplateColumn HeaderText="" UniqueName="DragHandle" HeaderStyle-Width="30px">
                                         <ItemTemplate>
-                                            <span class="k-icon k-i-handler-drag" style="cursor: move;"></span>
+                                            <span style="cursor: move; font-size:24px;margin-top: -20px !important;position: absolute;">&equiv;</span>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>
                                 </Columns>
