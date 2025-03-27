@@ -111,7 +111,11 @@
                             <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" EmptyDataText="">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="VersionNumber" HeaderText="Version Number" DataField="VersionNumber" UniqueName="VersionNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                            </telerik:GridBoundColumn>                            
+                            </telerik:GridBoundColumn>           
+                            <telerik:GridBoundColumn SortExpression="CPLType" HeaderText="CPL Type" DataField="CPLType" UniqueName="CPLType" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>  
+                            <telerik:GridBoundColumn SortExpression="Collaborative" HeaderText="Collaborative" DataField="Collaborative" UniqueName="Collaborative" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>  
                         </Columns>
                         <NestedViewTemplate>
                             <asp:Label ID="lblID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("ExhibitID") %>' runat="server" Visible="false" />
