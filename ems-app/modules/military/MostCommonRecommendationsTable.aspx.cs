@@ -549,25 +549,23 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedExhibitCPLTypeID))
         {
             Session["FilterCPLTypeIDCPLExhibits"] = selectedExhibitCPLTypeID.ToString();
-            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
         }
         else
         {
             Session["FilterCPLTypeIDCPLExhibits"] = "";
-            sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
         }
+        sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
         // get selected value of exhibit collaborative dropdown list
         int selectedExhibitCollaborativeID;
         if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedExhibitCollaborativeID))
         {
             Session["FilterCPLCollaborativeIDCPLExhibits"] = selectedExhibitCollaborativeID.ToString();
-            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
         }
         else
         {
             Session["FilterCPLCollaborativeIDCPLExhibits"] = "";
-            sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
         }
+        sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
         rgExhibits.DataBind();
     }
 }
