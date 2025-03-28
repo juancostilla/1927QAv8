@@ -296,31 +296,33 @@
                     </div>
                 </div>
                 <div class="row" style="display: flex;">
-                    <div class="col-2 col-lg-2">
+                    <div class="col-4 col-lg-3">
                         <telerik:RadLabel ID="RadLabel10" runat="server" Width="90px" Font-Size="Small" Font-Bold="false" Text="Review Date : "></telerik:RadLabel>
                         <telerik:RadDatePicker ID="rtbTeamRevd" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     </div>
-                    <div class="col-2 col-lg-2">
+                    <div class="col-4 col-lg-3">
                         <telerik:RadLabel ID="RadLabel11" runat="server" Font-Size="Small" Font-Bold="false" Text=" Start Date : "></telerik:RadLabel>
                         <telerik:RadDatePicker ID="rtStartDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
                     </div>
-                    <div class="col-2 col-lg-2">
+                    <div class="col-4 col-lg-3">
                         <telerik:RadLabel ID="RadLabel12" runat="server" Font-Size="Small" Font-Bold="false" Text="End Date : "></telerik:RadLabel>
                         <telerik:RadDatePicker ID="rtEndDate" runat="server" Width="145px" Font-Size="Small" Font-Bold="false"></telerik:RadDatePicker>
-                    </div>
-                    <div class="col-1 col-lg-1">
+                    </div> 
+                </div>
+                <div class="row" style="display: flex;">
+                    <div class="col-3 col-lg-3">
                         <telerik:RadLabel ID="RadLabel3" runat="server" Font-Size="Small" Font-Bold="false" Text="Estimated Hours : "></telerik:RadLabel>
                         <telerik:RadNumericTextBox ID="rtEstimatedHours" runat="server" Width="70px" ClientIDMode="Static" ></telerik:RadNumericTextBox>
                     </div>
-                    <div class="col-1 col-lg-1">
+                    <div class="col-2 col-lg-3">
                         <telerik:RadLabel ID="RadLabel4" runat="server" Font-Size="Small" Font-Bold="false" Text="Version : "></telerik:RadLabel>
                         <telerik:RadTextBox ID="rtVersion" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
-                    <div class="col-1 col-lg-1">
+                    <div class="col-3 col-lg-2">
                         <telerik:RadLabel ID="RadLabel8" runat="server" Font-Size="Small" Font-Bold="false" Text="Revision : "></telerik:RadLabel>
                         <telerik:RadTextBox ID="rtRevision" Enabled="false" runat="server" Width="70px" ClientIDMode="Static"></telerik:RadTextBox>
                     </div>
-                    <div class="col-3 col-lg-3">
+                    <div class="col-4 col-lg-4">
                         <telerik:RadLabel ID="rlAceID" runat="server" Font-Size="Medium" Font-Bold="false" Text="<i class='fa fa-question-circle'></i>"></telerik:RadLabel>
                         <telerik:RadLabel ID="RadLabel9" runat="server" Font-Size="Small" Font-Bold="true" Text="Exhibit ID : "></telerik:RadLabel>
                         <telerik:RadLabel ID="rlExhibitID" runat="server" Font-Size="Small" Text=""></telerik:RadLabel>
