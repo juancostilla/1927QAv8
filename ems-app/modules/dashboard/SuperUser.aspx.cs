@@ -1,28 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using static ems_app.Controllers.User;
+using ems_app.Controllers;
 
 namespace ems_app.modules.dashboard
 {
     public partial class SuperUser : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!Page.IsPostBack)
             {
                 lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
-
+                
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
-                var userData = norco_db.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID"))).LastOrDefault();
+                UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
+                // #1752 - clear sesssion variables when user switches colleges to prevent page-specific settings from carrying over to the new college
+                SessionManager.ClearUserSession();
+                SessionManager.InitializeUserSession(userData);
                 Session["RoleID"] = userData.RoleID;
                 Session["CollegeID"] = userData.CollegeID;
                 Session["College"] = userData.College;
