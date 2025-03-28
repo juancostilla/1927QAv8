@@ -267,9 +267,9 @@ namespace ems_app.modules.security
                   Int32.Parse(Session["UserID"].ToString()),
                   null);
 
-
-                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
                 bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
                 rgUsers.DataBind();
@@ -642,9 +642,9 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
-                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
-                rgUserSubjects.Rebind();
                 bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value),isFaculty);
+                rgUserSubjects.Rebind();
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
@@ -685,10 +685,10 @@ namespace ems_app.modules.security
             }
         }
 
-        private void DeleteFacultySubjectsForNotFaculties(int userID)
+        private void DeleteFacultySubjectsForNotFaculties(int userID, bool isFaculty)
         {
          
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0)
+            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0 && isFaculty == false)
             {
                 Controllers.User.DeleteFacultySubjects(userID);
             }
