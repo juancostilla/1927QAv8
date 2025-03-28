@@ -53,6 +53,7 @@ namespace ems_app.UserControls
             {
                 ViewState["ErrorCount"] = 0;
                 ViewState["CancelUpload"] = false;
+                ViewState["RowNumError"] = null;
                 InitializeLocalDataTable();
             }
             else
@@ -186,6 +187,9 @@ namespace ems_app.UserControls
 
         protected void rauUploadFile_FileUploaded(object sender, Telerik.Web.UI.FileUploadedEventArgs e)
         {
+            ViewState["RowNumError"] = null;
+            _rowNumError = new List<string>();
+
             // Read uploaded file and write it to DataTable
             StreamReader sr = new StreamReader(e.File.InputStream);
             // Get Coloumns and initialize row number column
@@ -206,7 +210,7 @@ namespace ems_app.UserControls
 
             for (int i = 0; i < csvArray.Length; i++)
             {
-                csvArray[i] = csvArray[i].Replace("*", "");
+                csvArray[i] = csvArray[i].Replace("*", "").Replace("ProgramControlNumber", "ProgramOfStudy");
             }
             foreach (string dc in csvArray)
             {
@@ -243,7 +247,7 @@ namespace ems_app.UserControls
             {
                 rowNumberArray[0] = j.ToString();
                 csvArray = rowNumberArray.Concat(sr.ReadLine().Split(',')).ToArray();
-                if (csvArray.Length == dt.Columns.Count && !csvArray[1].ToString().Contains("Key:"))
+                if (csvArray.Length == dt.Columns.Count && !csvArray[1].ToString().Contains("Key:") && !csvArray.Skip(1).All(string.IsNullOrEmpty))
                 {
                     row = dt.NewRow();
                     row.ItemArray = csvArray;
@@ -253,6 +257,15 @@ namespace ems_app.UserControls
             }
 
             sr.Close();
+
+            // Add leading zeros to ProgramControlNumber
+            foreach (DataRow dtRow in dt.Rows)
+            {
+                if (dtRow["ProgramOfStudy"] != DBNull.Value)
+                {
+                    dtRow["ProgramOfStudy"] = dtRow["ProgramOfStudy"].ToString().PadLeft(5, '0');
+                }
+            }
 
             // Save the DataTable to the ViewState for later use
             ViewState["LocalDataTable"] = dt;
@@ -317,12 +330,6 @@ namespace ems_app.UserControls
                     dataBoundItem["LearningMode"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (string.IsNullOrEmpty(dataBoundItem["Notes"].Text) || dataBoundItem["Notes"].Text == "&nbsp;")
-                {
-                    dataBoundItem["Notes"].ForeColor = System.Drawing.Color.Red;
-                    dataBoundItem["Notes"].BackColor = System.Drawing.Color.LightSalmon;
-                    errorInRow = true;
-                }
                 if (!_cplYearAllowed.Contains(dataBoundItem["CPLPlanYear"].Text) || string.IsNullOrEmpty(dataBoundItem["CPLPlanYear"].Text) || dataBoundItem["CPLPlanYear"].Text == "&nbsp;")
                 {
                     dataBoundItem["CPLPlanYear"].ForeColor = System.Drawing.Color.Red;
@@ -348,8 +355,6 @@ namespace ems_app.UserControls
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-
-
                 if (errorInRow)
                 {
                     dataBoundItem["#"].ForeColor = System.Drawing.Color.Red;
@@ -498,7 +503,16 @@ namespace ems_app.UserControls
 
                 ViewState["LocalDataTable"] = null;
                 ViewState["ErrorCount"] = 0;
+
+                // Refresh student list table
+                RefreshStudentList();
             }
+        }
+
+        public void RefreshStudentList()
+        {
+            modules.military.StudentList studentList = this.Page as modules.military.StudentList;
+            studentList.RebindStudentList();
         }
 
         protected void rbUploadRadGridDataCancel_Click(object sender, EventArgs e)
@@ -507,6 +521,7 @@ namespace ems_app.UserControls
             ViewState["CancelUpload"] = true;
             ViewState["LocalDataTable"] = null;
             ViewState["ErrorCount"] = 0;
+            ViewState["RowNumError"] = null;
 
             rgStudentUpload.DataSource = null;
             rgStudentUpload.DataBind();

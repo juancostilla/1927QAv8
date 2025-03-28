@@ -271,7 +271,7 @@
                         <i class='fa fa-plus-square-o'></i> Manually Add Student 
                     </ContentTemplate>
                 </telerik:RadLinkButton>
-                <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
+                <telerik:RadButton RenderMode="Lightweight" runat="server" Style="white-space: nowrap;" Width="240px" ID="rbUpload" Primary="true" Text="" OnClick="rbUpload_Click" ToolTip="Click here to upload a .csv file listing the students to be loaded into MAP. Further instructions will follow after clicking this button.">
                     <ContentTemplate>
                         <i class='fa fa-user-plus'></i> Upload Multiple Students 
                     </ContentTemplate>
