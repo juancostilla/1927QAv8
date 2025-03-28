@@ -1702,7 +1702,6 @@ namespace ems_app.modules.military
         protected void rbCloseUpload_Click(object sender, EventArgs e)
         {
             pnlUpload.Style["display"] = "none";
-            //rbCloseUpload.Visible = false;
         }
         //BATCH UPLOAD
 
@@ -2435,6 +2434,11 @@ namespace ems_app.modules.military
                     // Default logic or do nothing
                     break;
             }
+        }
+
+        public void RebindStudentList()
+        {
+            rgStudents.Rebind();
         }
     }
 }
