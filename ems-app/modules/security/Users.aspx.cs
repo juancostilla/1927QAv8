@@ -208,7 +208,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("MAP user credentials");
+                sendCredentialsEmail("MAP Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: User credentials Sent Successfully";
             }
@@ -349,6 +349,7 @@ namespace ems_app.modules.security
             if (subject == "User Credentials")
             {
                 _body = GetEmailBody_Password();
+                _subject = "Your MAP Account Information"; 
             }
             else {
                 _body = Controllers.User.GetUser(rtbEmail.Text);
@@ -380,7 +381,7 @@ namespace ems_app.modules.security
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
             _body += $"<p>Temporary password: {decryptedPwd}</p>";
-            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
             //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
             //_body += "<p>If you need any assistance, our support team is here to help:</p>";
             //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
