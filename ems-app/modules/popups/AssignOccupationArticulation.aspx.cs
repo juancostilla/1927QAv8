@@ -187,7 +187,8 @@ namespace ems_app.modules.popups
                     rbAssign.Visible = true;
                     rbAssign.Enabled = true;
             }
-}
+            Session["HighlightedCriteriaID"] = hvCriteriaID.Value;
+        }
         private bool IsFacultyOrAO(int userid)
         {
             bool result = false;

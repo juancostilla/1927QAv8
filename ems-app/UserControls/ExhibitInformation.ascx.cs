@@ -289,6 +289,7 @@ namespace ems_app.UserControls
                     {
                         if (reader.Read())
                         {
+                            relatedOutcomesSection.Visible = true;
                             lblRelatedOutcomes.Text = reader["RelatedOutcome"].ToString();
                         }
                         else
