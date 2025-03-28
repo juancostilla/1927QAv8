@@ -270,7 +270,7 @@
             </telerik:RadGrid>
         </div>
         <div id="relatedOutcomesSection" runat="server">
-            <h2>Related Outcomes</h2>
+            <h1>Related Outcomes</h1>
             <asp:Label ID="lblRelatedOutcomes" runat="server" />
         </div>
     </div>

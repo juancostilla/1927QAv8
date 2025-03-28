@@ -279,7 +279,7 @@ function showExhibitInfo(id, valCriteria, criteriaID, noshow) {
         return;
     }
     if (valCriteria != "") {
-        var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria) + escape(criteriaID), null);
+        var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria) + "&HighlightedCriteriaID=" + escape(criteriaID), null);
     } else {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id, null);
     }
