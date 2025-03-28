@@ -159,12 +159,12 @@ function showExhibit(valEntityType, valAceId, valTeamRevd, valCriteria, cellStar
     oWindow.set_visibleStatusbar(false);
 }
 
-function showExhibitInfo(id, valCriteria, noshow) {
+function showExhibitInfo(id, valCriteria, criteriaID, noshow) {
     if (noshow && valCriteria != "") {
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         if (!prm.get_isInAsyncPostBack()) {
-            fetch("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null)
+            fetch("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria) + "&HighlightedCriteriaID=" + escape(criteriaID), null)
                 .then(response => response.text())
                 .then(data => {
                     var exhibitDetailsDiv = document.getElementById('exhibitDetails');
@@ -279,7 +279,7 @@ function showExhibitInfo(id, valCriteria, noshow) {
         return;
     }
     if (valCriteria != "") {
-            var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria), null);
+        var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id + "&AdvancedSearch=" + escape(valCriteria) + escape(criteriaID), null);
     } else {
             var oWindow = window.radopen("../popups/ShowExhibit.aspx?ID=" + id, null);
     }

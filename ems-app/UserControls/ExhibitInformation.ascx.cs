@@ -9,6 +9,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.IO;
+using System.Diagnostics;
 
 namespace ems_app.UserControls
 {
@@ -18,7 +19,8 @@ namespace ems_app.UserControls
 
         public int ExhibitID
         {
-            get {
+            get
+            {
                 if (ViewState["ExhibitID"] != null)
                 { _exhibit_id = Int32.Parse(ViewState["ExhibitID"].ToString()); };
                 return _exhibit_id;
@@ -34,6 +36,7 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
+                LoadRelatedOutcomesSection();
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     connection.Open();
@@ -52,7 +55,7 @@ namespace ems_app.UserControls
                                 documents.Visible = false;
                                 evidenceCompetency.Visible = false;
                             }
-                            
+
                         }
                     }
                 }
@@ -264,5 +267,38 @@ namespace ems_app.UserControls
             }
         }
 
+        private void LoadRelatedOutcomesSection()
+        {
+            // guard clause to hide related outcomes section if highlighted criteria ID is not set
+            if (Session["HighlightedCriteriaID"] == null || string.IsNullOrEmpty(Session["HighlightedCriteriaID"].ToString()))
+            {
+                relatedOutcomesSection.Visible = false;
+                return;
+            }
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            string storedProcedure = "GetRelatedOutcomesCriteriaID";
+            int criteriaID = Convert.ToInt32(Session["HighlightedCriteriaID"]);
+            using (var connection = new SqlConnection(connectionString))
+            {
+                using (var command = new SqlCommand(storedProcedure, connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@CriteriaID", criteriaID);
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            lblRelatedOutcomes.Text = reader["RelatedOutcome"].ToString();
+                        }
+                        else
+                        {
+                            relatedOutcomesSection.Visible = false;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
     }
 }

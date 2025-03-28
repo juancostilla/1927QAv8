@@ -92,7 +92,6 @@
             </telerik:RadGrid>
 
         </div>
-        <br />
         <div id="evidenceCompetency" runat="server">
             <h2>Evidence of Competency</h2>
             <br />
@@ -269,6 +268,10 @@
                     <EditFormSettings ColumnNumber="2" FormMainTableStyle-CellPadding="5" FormTableStyle-CellPadding="5" EditColumn-ButtonType="ImageButton"></EditFormSettings>
                 </MasterTableView>
             </telerik:RadGrid>
+        </div>
+        <div id="relatedOutcomesSection" runat="server">
+            <h2>Related Outcomes</h2>
+            <asp:Label ID="lblRelatedOutcomes" runat="server" />
         </div>
     </div>
 </div>
