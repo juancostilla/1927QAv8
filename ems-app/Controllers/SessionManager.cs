@@ -15,6 +15,7 @@ namespace ems_app.Controllers
         {
             NORCODataContext norco_db = new NORCODataContext();
             HttpContext.Current.Session["UserID"] = userData.UserID;
+            HttpContext.Current.Session["UserName"] = userData.UserName;
             HttpContext.Current.Session["LastName"] = userData.LastName;
             HttpContext.Current.Session["FirstName"] = userData.FirstName;
             HttpContext.Current.Session["CollegeID"] = userData.CollegeID;
