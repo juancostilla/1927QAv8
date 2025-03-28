@@ -259,6 +259,7 @@ namespace ems_app.modules.settings
                     string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
                     //string dateReceived = ((DataRowView)item.DataItem)["Received"].ToString();
                     string dateReceived = Convert.ToDateTime(((DataRowView)item.DataItem)["Received"]).ToString("MM/dd/yyyy");
+                    string dateEmailSentAt = DBNull.Value.Equals(((DataRowView)item.DataItem)["EmailSentAt"]) ? null : Convert.ToDateTime(((DataRowView)item.DataItem)["EmailSentAt"]).ToString("MM/dd/yyyy h:mm tt");
                     Image imgStatus = (Image)item.FindControl("imgStatus");
                     if (imgStatus != null) {
                         if (isSentValue == "True")
@@ -266,7 +267,7 @@ namespace ems_app.modules.settings
                             //item.BackColor = System.Drawing.Color.LightGreen;
                             imgStatus.ImageUrl = "~/Common/images/green_envelope.png";
                             imgStatus.AlternateText = "Sent";
-                            imgStatus.ToolTip = "Successfully sent on " + dateReceived;
+                            imgStatus.ToolTip = "Successfully sent on " + (dateEmailSentAt == null? dateReceived : dateEmailSentAt);
                         }
                         else if (isSentValue == "False")
                         {

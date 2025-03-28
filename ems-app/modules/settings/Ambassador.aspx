@@ -468,11 +468,11 @@
                             </telerik:GridTemplateColumn>--%>
                             
 
-<telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
-    <ItemTemplate>
-        <asp:Image ID="imgStatus" runat="server" Width="20px" />
-    </ItemTemplate>
-</telerik:GridTemplateColumn>
+                            <telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
+                                <ItemTemplate>
+                                    <asp:Image ID="imgStatus" runat="server" Width="20px" />
+                                </ItemTemplate>
+                            </telerik:GridTemplateColumn>
 
 
                             <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" Visible="false" />
