@@ -345,7 +345,7 @@
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
                             <div class="col-6">
-                                Filter students by selecting the most common credit recommendations, exhibits, program goals, and transfer destinations below
+                                Filter students by selecting the most common credit recommendations, and/or exhibits
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
@@ -361,7 +361,7 @@
                             <div id="mcrLoadingIcon" class="container-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                                 <div class="lds-roller element"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
                             </div>
-                            <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="100%" frameborder="0" scrolling="yes" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
+                            <iframe title="Credit Recommendations" src="MostCommonRecommendationsTable.aspx" width="100%" height="425" frameborder="0" scrolling="yes" onload="hideLoadingIcon(); adjustIframeHeight(this);"></iframe>
                         </div>
                     </ContentTemplate>
                 </telerik:RadPanelItem>

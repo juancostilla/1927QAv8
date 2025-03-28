@@ -36,6 +36,12 @@ namespace ems_app.UserControls
                 hfUserID.Value = Session["UserID"].ToString();
                 LoadUIConfig(CollegeID);
             }
+            if (Session["SelectedTabIndex"] != null)
+            {
+                int selectedIndex = (int)Session["SelectedTabIndex"];
+                rtCollegeUI.SelectedIndex = selectedIndex;
+                RadMultiPage1.SelectedIndex = selectedIndex;
+            }
         }
 
         public class UIConfig
@@ -471,6 +477,14 @@ namespace ems_app.UserControls
             // Rebind the grid
             rgCPLContacts.Rebind();
 
+        }
+
+        protected void rtCollegeUI_TabClick(object sender, RadTabStripEventArgs e)
+        {
+            int tabIndex = e.Tab.Index;
+            Session["SelectedTabIndex"] = tabIndex;
+            rtCollegeUI.SelectedIndex = tabIndex;
+            RadMultiPage1.SelectedIndex = tabIndex;
         }
     }
 }

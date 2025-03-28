@@ -62,7 +62,6 @@ namespace ems_app.modules.military
                     {
                         Session["PotentialStudent"] = 0;
                     }
-                    RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
@@ -890,7 +889,6 @@ namespace ems_app.modules.military
                 }
                 loadingDiv.Style["display"] = "none";
                 pnlUploadCPLDoc.Style["display"] = "none";
-                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
             }
             catch (Exception ex)
             {
@@ -1403,6 +1401,10 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
+            Session["FilterByCollegeCPLExhibits"] = string.Empty;
+            Session["FilterCPLTypeIDCPLExhibits"] = string.Empty;
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -1671,7 +1673,6 @@ namespace ems_app.modules.military
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
             rgStudents.Rebind();
-            RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
 
         }
 
@@ -1978,6 +1979,10 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
+            Session["FilterByCollegeCPLExhibits"] = string.Empty;
+            Session["FilterCPLTypeIDCPLExhibits"] = string.Empty;
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = string.Empty;
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)
