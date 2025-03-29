@@ -270,14 +270,13 @@ namespace ems_app.UserControls
         private void LoadRelatedOutcomesSection()
         {
             // guard clause to hide related outcomes section if highlighted criteria ID is not set
-            if (Session["HighlightedCriteriaID"] == null || string.IsNullOrEmpty(Session["HighlightedCriteriaID"].ToString()))
+            if (Session["HighlightedCriteriaID"] == null || !int.TryParse(Session["HighlightedCriteriaID"].ToString(), out int criteriaID))
             {
                 relatedOutcomesSection.Visible = false;
                 return;
             }
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             string storedProcedure = "GetRelatedOutcomesCriteriaID";
-            int criteriaID = Convert.ToInt32(Session["HighlightedCriteriaID"]);
             using (var connection = new SqlConnection(connectionString))
             {
                 using (var command = new SqlCommand(storedProcedure, connection))
