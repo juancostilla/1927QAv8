@@ -36,6 +36,10 @@
                 </table>
             </FooterTemplate>
         </asp:Repeater>
+        <div id="relatedOutcomesSection" runat="server">
+            <h1>Related Outcomes</h1>
+            <asp:Label ID="lblRelatedOutcomes" runat="server" />
+        </div>
         <div id="creditRecommendations" runat="server">
             <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END CRType, aec.CriteriaID, aec.Criteria, DBO.Get_Value_IssuedFromProperties(CIF.IssuedFormID, 'CIDNumber') AS CIDNumber, aec.Notes FROM [ACEExhibitCriteria] aec INNER JOIN course_issuedform CIF ON CIF.outline_id = aec.OutlineID LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE aec.ExhibitID = @ExhibitID" DeleteCommand="DELETE FROM [ACEExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ACEExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
                 <SelectParameters>
@@ -263,10 +267,7 @@
                 </MasterTableView>
             </telerik:RadGrid>
         </div>
-        <div id="relatedOutcomesSection" runat="server">
-            <h1>Related Outcomes</h1>
-            <asp:Label ID="lblRelatedOutcomes" runat="server" />
-        </div>
+        
     </div>
 </div>
     <script>

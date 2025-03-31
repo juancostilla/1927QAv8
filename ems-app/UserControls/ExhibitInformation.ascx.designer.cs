@@ -69,6 +69,24 @@ namespace ems_app.UserControls
         protected global::System.Web.UI.WebControls.Repeater rptCurrentVerion;
 
         /// <summary>
+        /// relatedOutcomesSection control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl relatedOutcomesSection;
+
+        /// <summary>
+        /// lblRelatedOutcomes control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRelatedOutcomes;
+
+        /// <summary>
         /// creditRecommendations control.
         /// </summary>
         /// <remarks>
@@ -220,23 +238,5 @@ namespace ems_app.UserControls
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgCPLExhibitDocs;
-
-        /// <summary>
-        /// relatedOutcomesSection control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl relatedOutcomesSection;
-
-        /// <summary>
-        /// lblRelatedOutcomes control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRelatedOutcomes;
     }
 }
