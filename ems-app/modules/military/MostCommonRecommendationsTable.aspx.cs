@@ -12,6 +12,9 @@ using Telerik.Web.UI;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Linq;
+using System.Data.Entity;
+using System.Text;
+using System.Diagnostics;
 
 public partial class MostCommonRecommendationsTable : System.Web.UI.Page 
 {
@@ -38,22 +41,40 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 }
             }
             // import existing program goal filters for the program goal table
-            if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
-            {
-                List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
-                foreach (string programGoal in programGoalFilters)
-                {
-                    UpdateAutoCompleteBox(racbProgramGoal, programGoal);
-                }
-            }
+            //if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+            //{
+            //    List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+            //    foreach (string programGoal in programGoalFilters)
+            //    {
+            //        UpdateAutoCompleteBox(racbProgramGoal, programGoal);
+            //    }
+            //}
             // import existing transfer destination filters for the transfer destination table
-            if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+            //if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+            //{
+            //    List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+            //    foreach (string transferDestination in transferDestinationFilters)
+            //    {
+            //        UpdateAutoCompleteBox(racbTransferDestination, transferDestination);
+            //    }
+            //}
+            // load mccr filters
+            if (Session["FilterByCollegeMCCR"] != null && !string.IsNullOrEmpty(Session["FilterByCollegeMCCR"].ToString()))
             {
-                List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
-                foreach (string transferDestination in transferDestinationFilters)
-                {
-                    UpdateAutoCompleteBox(racbTransferDestination, transferDestination);
-                }
+                rrblToggleCreditRecommendation.SelectedValue = Session["FilterByCollegeMCCR"].ToString() == "True" ? "1" : "0";
+            }
+            // load cpl exhibit filters
+            if (Session["FilterByCollegeCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterByCollegeCPLExhibits"].ToString()))
+            {
+                rrblToggleMapExhibits.SelectedValue = Session["FilterByCollegeCPLExhibits"].ToString() == "True" ? "1" : "0";
+            }
+            if (Session["FilterCPLTypeIDCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterCPLTypeIDCPLExhibits"].ToString()))
+            {
+                rddlExhibitCPLTypeList.SelectedValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
+            }
+            if (Session["FilterCPLCollaborativeIDCPLExhibits"] != null && !string.IsNullOrEmpty(Session["FilterCPLCollaborativeIDCPLExhibits"].ToString()))
+            {
+                rddlExhibitCollaborativeList.SelectedValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
             }
         }
     }
@@ -147,76 +168,76 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         string script = "window.parent.rebindStudentIntakeGrid();";
         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
     }
-    protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-    {
-        string programGoalToRemove = e.Entry.Text;
-        if (racbProgramGoal.Entries.Count > 0)
-        {
-            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
-            AutoCompleteBoxEntry entryToRemove = null;
-            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
-            {
-                if (entry.Value == programGoalToRemove)
-                {
-                    entryToRemove = entry;
-                    break;
-                }
-            }
-            if (entryToRemove != null)
-            {
-                racbProgramGoal.Entries.Remove(entryToRemove);
-            }
-            List<string> filters = new List<string>();
-            foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
-            {
-                filters.Add(entry.Value);
-            }
-            Session["SelectedProgramGoal"] = string.Join("|", filters.Distinct().ToList());
-        }
-        else
-        {
-            //rgCreditRecs.SelectedIndexes.Clear();
-            Session["SelectedProgramGoal"] = "";
-        }
-        //rgStudents.Rebind();
-        string script = "window.parent.rebindStudentIntakeGrid();";
-        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-    }
-    protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
-    {
-        string transferDestinationToRemove = e.Entry.Text;
-        if (racbTransferDestination.Entries.Count > 0)
-        {
-            //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
-            AutoCompleteBoxEntry entryToRemove = null;
-            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
-            {
-                if (entry.Value == transferDestinationToRemove)
-                {
-                    entryToRemove = entry;
-                    break;
-                }
-            }
-            if (entryToRemove != null)
-            {
-                racbTransferDestination.Entries.Remove(entryToRemove);
-            }
-            List<string> filters = new List<string>();
-            foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
-            {
-                filters.Add(entry.Value);
-            }
-            Session["SelectedTransferDestination"] = string.Join("|", filters.Distinct().ToList());
-        }
-        else
-        {
-            //rgCreditRecs.SelectedIndexes.Clear();
-            Session["SelectedTransferDestination"] = "";
-        }
-        //rgStudents.Rebind();
-        string script = "window.parent.rebindStudentIntakeGrid();";
-        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-    }
+    //protected void racbProgramGoal_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    //{
+    //    string programGoalToRemove = e.Entry.Text;
+    //    if (racbProgramGoal.Entries.Count > 0)
+    //    {
+    //        //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+    //        AutoCompleteBoxEntry entryToRemove = null;
+    //        foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+    //        {
+    //            if (entry.Value == programGoalToRemove)
+    //            {
+    //                entryToRemove = entry;
+    //                break;
+    //            }
+    //        }
+    //        if (entryToRemove != null)
+    //        {
+    //            racbProgramGoal.Entries.Remove(entryToRemove);
+    //        }
+    //        List<string> filters = new List<string>();
+    //        foreach (AutoCompleteBoxEntry entry in racbProgramGoal.Entries)
+    //        {
+    //            filters.Add(entry.Value);
+    //        }
+    //        Session["SelectedProgramGoal"] = string.Join("|", filters.Distinct().ToList());
+    //    }
+    //    else
+    //    {
+    //        //rgCreditRecs.SelectedIndexes.Clear();
+    //        Session["SelectedProgramGoal"] = "";
+    //    }
+    //    //rgStudents.Rebind();
+    //    string script = "window.parent.rebindStudentIntakeGrid();";
+    //    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    //}
+    //protected void racbSelectedTransferDestination_EntryRemoved(object sender, AutoCompleteEntryEventArgs e)
+    //{
+    //    string transferDestinationToRemove = e.Entry.Text;
+    //    if (racbTransferDestination.Entries.Count > 0)
+    //    {
+    //        //UpdateSelectedItems(e.Entry.Text, rgCreditRecs);
+    //        AutoCompleteBoxEntry entryToRemove = null;
+    //        foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+    //        {
+    //            if (entry.Value == transferDestinationToRemove)
+    //            {
+    //                entryToRemove = entry;
+    //                break;
+    //            }
+    //        }
+    //        if (entryToRemove != null)
+    //        {
+    //            racbTransferDestination.Entries.Remove(entryToRemove);
+    //        }
+    //        List<string> filters = new List<string>();
+    //        foreach (AutoCompleteBoxEntry entry in racbTransferDestination.Entries)
+    //        {
+    //            filters.Add(entry.Value);
+    //        }
+    //        Session["SelectedTransferDestination"] = string.Join("|", filters.Distinct().ToList());
+    //    }
+    //    else
+    //    {
+    //        //rgCreditRecs.SelectedIndexes.Clear();
+    //        Session["SelectedTransferDestination"] = "";
+    //    }
+    //    //rgStudents.Rebind();
+    //    string script = "window.parent.rebindStudentIntakeGrid();";
+    //    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+    //}
     protected void ddlArticulationOptions_OnSelectedIndexChanged(object sender, EventArgs e)
     {
         // Get the reference to the RadDropDownList
@@ -318,46 +339,46 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
-    protected void rgProgramGoals_PreRender(object sender, EventArgs e)
-    {
-        // import existing program goal filters for the program goal table
-        if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
-        {
-            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
-            foreach (GridDataItem item in rgProgramGoals.Items)
-            {
-                string programGoal = item["GoalDescription"].Text;
-                if (programGoalFilters.Contains(programGoal))
-                {
-                    item.Selected = true;
-                }
-                else
-                {
-                    item.Selected = false;
-                }
-            }
-        }
-    }
-    protected void rgTransferDestinations_PreRender(object sender, EventArgs e)
-    {
-        // import existing transfer destination filters for the transfer destination table
-        if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
-        {
-            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
-            foreach (GridDataItem item in rgTransferDestinations.Items)
-            {
-                string transferDestination = item["TransferDestination"].Text;
-                if (transferDestinationFilters.Contains(transferDestination))
-                {
-                    item.Selected = true;
-                }
-                else
-                {
-                    item.Selected = false;
-                }
-            }
-        }
-    }
+    //protected void rgProgramGoals_PreRender(object sender, EventArgs e)
+    //{
+    //    // import existing program goal filters for the program goal table
+    //    if (Session["SelectedProgramGoal"] != null && !string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+    //    {
+    //        List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+    //        foreach (GridDataItem item in rgProgramGoals.Items)
+    //        {
+    //            string programGoal = item["GoalDescription"].Text;
+    //            if (programGoalFilters.Contains(programGoal))
+    //            {
+    //                item.Selected = true;
+    //            }
+    //            else
+    //            {
+    //                item.Selected = false;
+    //            }
+    //        }
+    //    }
+    //}
+    //protected void rgTransferDestinations_PreRender(object sender, EventArgs e)
+    //{
+    //    // import existing transfer destination filters for the transfer destination table
+    //    if (Session["SelectedTransferDestination"] != null && !string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+    //    {
+    //        List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+    //        foreach (GridDataItem item in rgTransferDestinations.Items)
+    //        {
+    //            string transferDestination = item["TransferDestination"].Text;
+    //            if (transferDestinationFilters.Contains(transferDestination))
+    //            {
+    //                item.Selected = true;
+    //            }
+    //            else
+    //            {
+    //                item.Selected = false;
+    //            }
+    //        }
+    //    }
+    //}
     private bool CheckUserHasInitiatorRole(int userID)
     {
         bool hasInitiatorRole = false;
@@ -425,46 +446,46 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                             Session["SelectedExhibit"] = string.Join("|", exhibitFilters);
                         }
                         break;
-                    case "ProgramGoal":
-                        racbProgramGoal.Entries.Clear();
-                        // for the case there are no program goal filters in the first place
-                        if (Session["SelectedProgramGoal"] == null || string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
-                        {
-                            Session["SelectedProgramGoal"] = item["GoalDescription"].Text;
-                        }
-                        // for the case there are existing program goal filters
-                        else
-                        {
-                            // get the current selected program goals
-                            List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
-                            // add the new selected program goal to the list when it is not already in the list
-                            if (!programGoalFilters.Contains(item["GoalDescription"].Text))
-                            {
-                                programGoalFilters.Add(item["GoalDescription"].Text);
-                            }
-                            Session["SelectedProgramGoal"] = string.Join("|", programGoalFilters);
-                        }
-                        break;
-                    case "TransferDestination":
-                        racbProgramGoal.Entries.Clear();
-                        // for the case there are no transfer destination filters in the first place
-                        if (Session["SelectedTransferDestination"] == null || string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
-                        {
-                            Session["SelectedTransferDestination"] = item["TransferDestination"].Text;
-                        }
-                        // for the case there are existing transfer destination filters
-                        else
-                        {
-                            // get the current selected transfer destinations
-                            List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
-                            // add the new selected transfer destination to the list when it is not already in the list
-                            if (!transferDestinationFilters.Contains(item["TransferDestination"].Text))
-                            {
-                                transferDestinationFilters.Add(item["TransferDestination"].Text);
-                            }
-                            Session["SelectedTransferDestination"] = string.Join("|", transferDestinationFilters);
-                        }
-                        break;
+                    //case "ProgramGoal":
+                    //    racbProgramGoal.Entries.Clear();
+                    //    // for the case there are no program goal filters in the first place
+                    //    if (Session["SelectedProgramGoal"] == null || string.IsNullOrEmpty(Session["SelectedProgramGoal"].ToString()))
+                    //    {
+                    //        Session["SelectedProgramGoal"] = item["GoalDescription"].Text;
+                    //    }
+                    //    // for the case there are existing program goal filters
+                    //    else
+                    //    {
+                    //        // get the current selected program goals
+                    //        List<string> programGoalFilters = Session["SelectedProgramGoal"].ToString().Split('|').ToList();
+                    //        // add the new selected program goal to the list when it is not already in the list
+                    //        if (!programGoalFilters.Contains(item["GoalDescription"].Text))
+                    //        {
+                    //            programGoalFilters.Add(item["GoalDescription"].Text);
+                    //        }
+                    //        Session["SelectedProgramGoal"] = string.Join("|", programGoalFilters);
+                    //    }
+                    //    break;
+                    //case "TransferDestination":
+                    //    racbProgramGoal.Entries.Clear();
+                    //    // for the case there are no transfer destination filters in the first place
+                    //    if (Session["SelectedTransferDestination"] == null || string.IsNullOrEmpty(Session["SelectedTransferDestination"].ToString()))
+                    //    {
+                    //        Session["SelectedTransferDestination"] = item["TransferDestination"].Text;
+                    //    }
+                    //    // for the case there are existing transfer destination filters
+                    //    else
+                    //    {
+                    //        // get the current selected transfer destinations
+                    //        List<string> transferDestinationFilters = Session["SelectedTransferDestination"].ToString().Split('|').ToList();
+                    //        // add the new selected transfer destination to the list when it is not already in the list
+                    //        if (!transferDestinationFilters.Contains(item["TransferDestination"].Text))
+                    //        {
+                    //            transferDestinationFilters.Add(item["TransferDestination"].Text);
+                    //        }
+                    //        Session["SelectedTransferDestination"] = string.Join("|", transferDestinationFilters);
+                    //    }
+                    //    break;
                     default:
                         break;
                 }
@@ -473,20 +494,6 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
         }
-    }
-    protected void rsToggleExhibits_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isMapExhibitsChecked = !(bool)rsToggleMapExhibits.Checked;
-        bool isStateWideExhibitsChecked = (bool)rsToggleStatewideExhibits.Checked;
-        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = isMapExhibitsChecked.ToString();
-        sqlExhibits.SelectParameters["FilterByStatewideCreditRecommendations"].DefaultValue = isStateWideExhibitsChecked.ToString();
-        rgExhibits.DataBind();
-    }
-    protected void rsToggleCreditRecommendation_CheckedChanged(object sender, EventArgs e)
-    {
-        bool isChecked = !(bool)rsToggleCreditRecommendation.Checked;
-        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = isChecked.ToString();
-        rgCreditRecommendations.DataBind();
     }
     protected void rbExhibitArticulate_Click(object sender, EventArgs e)
     {
@@ -510,4 +517,55 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
         return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
     }
 
+    protected void rrblToggleCreditRecommendation_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        Session["FilterByCollegeMCCR"] = (rrblToggleCreditRecommendation.SelectedValue == "1").ToString();
+        sqlCreditRecommendations.SelectParameters["FilterByCollege"].DefaultValue = Session["FilterByCollegeMCCR"].ToString();
+        rgCreditRecommendations.DataBind();
+    }
+
+    protected void rrblToggleMapExhibits_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        UpdateCPLExhibitFilters();
+    }
+
+    protected void rddlExhibitCPLTypeList_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+    {
+        UpdateCPLExhibitFilters();
+    }
+
+    protected void rddlExhibitCollaborativeList_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+    {
+        UpdateCPLExhibitFilters();
+    }
+
+    private void UpdateCPLExhibitFilters()
+    {
+        // get state of my college or all colleges radio button list
+        Session["FilterByCollegeCPLExhibits"] = (rrblToggleMapExhibits.SelectedValue == "1").ToString();
+        sqlExhibits.SelectParameters["FilterByCollege"].DefaultValue = Session["FilterByCollegeCPLExhibits"].ToString();
+        // get selected value of the exhibit cpl type dropdown list
+        int selectedExhibitCPLTypeID;
+        if (int.TryParse(rddlExhibitCPLTypeList.SelectedValue, out selectedExhibitCPLTypeID))
+        {
+            Session["FilterCPLTypeIDCPLExhibits"] = selectedExhibitCPLTypeID.ToString();
+        }
+        else
+        {
+            Session["FilterCPLTypeIDCPLExhibits"] = "";
+        }
+        sqlExhibits.SelectParameters["FilterCPLTypeID"].DefaultValue = Session["FilterCPLTypeIDCPLExhibits"].ToString();
+        // get selected value of exhibit collaborative dropdown list
+        int selectedExhibitCollaborativeID;
+        if (int.TryParse(rddlExhibitCollaborativeList.SelectedValue, out selectedExhibitCollaborativeID))
+        {
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = selectedExhibitCollaborativeID.ToString();
+        }
+        else
+        {
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = "";
+        }
+        sqlExhibits.SelectParameters["FilterCPLCollaborativeID"].DefaultValue = Session["FilterCPLCollaborativeIDCPLExhibits"].ToString();
+        rgExhibits.DataBind();
+    }
 }
