@@ -1737,6 +1737,7 @@
             $('#btnAdjustCredit').click();
         }
         function OnClientCloseHandler(sender, args) {
+            sessionStorage.removeItem('selectedItems');
             $('#btnUpdateGrid').trigger('click');
         }
         function OnClientCloseExclude(sender, args) {
