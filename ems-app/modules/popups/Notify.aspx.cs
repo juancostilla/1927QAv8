@@ -210,8 +210,8 @@ namespace ems_app.modules.popups
                         {
                             if (!(bool)ViewState["WaitingForApproval"])
                             {
-                                // if the majority denied, or it's a single college workflow, it needs to go back to the first stage
-                                if (totalDenied > totalApproved || !(bool)ViewState["DistrictWorkflow"])
+                                // if at least 50% of the colleges denied, or it's a single college workflow, it needs to go back to the first stage
+                                if (((double)totalDenied / (double)totalCourses) >= 0.50 || !(bool)ViewState["DistrictWorkflow"])
                                 {
                                     ViewState["NextStageID"] = firstStage ?? 0;
                                     ViewState["NextOrder"] = 1;
