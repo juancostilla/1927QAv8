@@ -132,6 +132,53 @@ namespace ems_app.modules.cpl
                 {
                     grid.ExportToExcel();
                 }
+
+                if (e.CommandName == RadGrid.FilterCommandName)
+                {
+                    string filterValue = string.Empty;
+
+                    GridBoundColumn titleCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("Title");
+                    GridBoundColumn AceIDCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("AceID");
+                    if (titleCol != null && !string.IsNullOrEmpty(titleCol.CurrentFilterValue))
+                    {
+                        filterValue = titleCol.CurrentFilterValue.ToLower().Replace("-", "").Replace(" ", "");
+
+                        // Redirect this to the keyword search logic
+                        rtbKeyword.Text = filterValue;
+
+                        // Schedule keyword clear in 5 seconds
+                        string clearScript = @"
+                        setTimeout(function() {
+                            var rtb = document.getElementById('" + rtbKeyword.ClientID + @"');
+                            if (rtb) {
+                                rtb.value = '';
+                            }
+                        }, 2000);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "ClearKeywordDelayed", clearScript, true);
+                    }
+
+                    if (AceIDCol != null && !string.IsNullOrEmpty(AceIDCol.CurrentFilterValue))
+                    {
+                        filterValue = AceIDCol.CurrentFilterValue.ToLower().Replace("-", "").Replace(" ", "");
+
+                        // Redirect this to the keyword search logic
+                        rtbKeyword.Text = filterValue;
+
+                        // Schedule keyword clear in 5 seconds
+                        string clearScript = @"
+                        setTimeout(function() {
+                            var rtb = document.getElementById('" + rtbKeyword.ClientID + @"');
+                            if (rtb) {
+                                rtb.value = '';
+                            }
+                        }, 2000);";
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "ClearKeywordDelayed", clearScript, true);
+
+                    }
+
+                    BindExhibits(true);
+                    e.Canceled = true; // Prevent Telerik's default filtering
+                }
             }
             catch (Exception msg)
             {
@@ -474,5 +521,8 @@ namespace ems_app.modules.cpl
             rgCPLExhibits.MasterTableView.ClearSelectedItems();
 
         }
+
+        
+
     }
 }
