@@ -242,7 +242,146 @@
                                         </telerik:RadPanelItem>
                                     </Items>
                                 </telerik:RadPanelBar>
-
+                                                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
+                                    <Items>
+                                        <telerik:RadPanelItem Text="MAP Privacy Notice" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                                            <HeaderTemplate>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                        Privacy Notice
+                                                    </div>
+                                                    <div class="col-1">
+                                                        <a class="rpExpandable">
+                                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </HeaderTemplate>
+                                            <ContentTemplate>
+                                                <div style="padding: 10px;overflow-y:auto;height:300px;">
+													<p style="text-align: left;">Mapping Articulated Pathways (MAP)</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Last Updated: 02/28/2025</p>
+													<p style="text-align: left;">INTRODUCTION</p>
+													<p style="text-align: left;">This Privacy Notice explains how ITPI ("We","Us") collects, uses, shares, and protects personal data when you use our Azure-hosted application Mapping Articulated Pathways ("The Application"). We are committed to protecting your privacy and handling your data in an open and transparent manner.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">INFORMATION WE COLLECT</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Information You Provide to Us</p>
+													<ul style="text-align: left;">
+														<li>Account information (name, email address, contact details).</li>
+														<li>Profile and role information you choose to add to your account.</li>
+														<li>Content and data you upload, provide, or create while using the Application.</li>
+														<li>Communication data when you contact our support team.</li>
+													</ul>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Information We Collect Automatically</p>
+													<p style="text-align: left;"></p>
+													<ul style="text-align: left;">
+														<li>Usage data (features accessed, buttons clicked, actions taken).</li>
+														<li>Log data (IP address, browser type, device information).</li>
+														<li>Performance data (crash reports, load times).</li>
+														<li>Session variables and similar tracking technologies.</li>
+													</ul>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">HOW WE USE YOUR INFORMATION</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">We use your personal data for the following purposes:</p>
+													<ul style="text-align: left;">
+														<li>Providing and maintaining the Application and its functionalities.</li>
+														<li>Improving and optimizing the Application's performance and user experience.</li>
+														<li>Detecting and preventing security incidents and protecting against malicious activities.</li>
+														<li>Communicating with you about the Application, including updates and support.</li>
+														<li>Complying with legal obligations and enforcing our terms.</li>
+													</ul>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">DATA STORAGE AND RETENTION</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Azure Data Centers:</p>
+													<p style="text-align: left;">Your data is stored in Microsoft Azure data centers located in "West US and East US".</p>
+													<p style="text-align: left;">Data Retention:</p>
+													<p style="text-align: left;">We retain your personal data for as long as necessary to fulfill the purposes described in this notice, unless a longer retention period is required by law. When data is no longer needed, it is securely deleted or anonymized.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">DATA SHARING AND DISCLOSURE</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">We may share your information with:</p>
+													<ul style="text-align: left;">
+														<li>Microsoft as our cloud service provider (subject to appropriate safeguards).</li>
+														<li>Third-party service providers who help us operate our Application (e.g., analytics, customer support).</li>
+														<li>Law enforcement agencies or other public authorities when required by law.</li>
+													</ul>
+													<p style="text-align: left;">We do not sell your personal data to third parties.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">INTERNATIONAL DATA TRANSFERS</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">We do not transfer your personal data outside USA or the regions where our Azure data centers are located, we implement appropriate safeguards in accordance with applicable data protection laws, including:</p>
+													<ul style="text-align: left;">
+														<li>Standard Contractual Clauses approved by the state of California.</li>
+														<li>Data Transfer Impact Assessments.</li>
+														<li>Additional technical and organizational measures as necessary.</li>
+													</ul>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">YOUR PRIVACY RIGHTS</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Depending on your location, you may have the following rights regarding your personal data:</p>
+													<ul style="text-align: left;">
+														<li>Access and obtain a copy of your data.</li>
+														<li>Correct inaccurate data.</li>
+														<li>Delete your personal data.</li>
+														<li>Data portability (receive your data n a structured, commonly used format).</li>
+														<li>Withdraw consent (where processing is based on consent).</li>
+														<li>Exercise such other rights and choices as may be afforded to you under applicable US state privacy laws and regulations.</li>
+													</ul>
+													<p style="text-align: left;">To exercise these rights, please contact us using the details provided in the Contact Us Section.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">DATA SECURITY</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">The security, integrity, and confidentiality of your data are extremely important to us. We have implemented technical, administrative, and physical security measures that are designed to protect your information from unauthorized access, disclosure, use, and modification. We regularly review our security procedures to consider appropriate new technology and methods, including:</p>
+													<ul style="text-align: left;">
+														<li>Encryption of data in transit and at rest.</li>
+														<li>Access controls and authentication mechanisms.</li>
+														<li>Regular security assessments and audits.</li>
+														<li>Microsoft Azure's comprehensive security controls.</li>
+														<li>Withdraw consent (where processing is based on consent).</li>
+														<li>Staff training on data protection and security.</li>
+													</ul>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">CHILDREN'S PRIVACY</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">The Application is not intended for use by children under the age of 16. We do not knowingly collect personal data from children.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">CHANGES TO THIS PRIVACY NOTICE</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">We may update this Privacy Notice periodically to reflect changes in our practices or legal requirements. We will notify you of any material changes through the Application or via email.</p>
+													<p style="text-align: left;"></p> 
+													<p style="text-align: left;">AZURE-SPECIFIC PRIVACY INFORMATION</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">Microsoft as a Data Processor.</p>
+													<p style="text-align: left;">Microsoft acts as a data processor for any personal data processed through our Azure-hosted Application. For information about Microsoft's data processing activities and compliance commitments, please visit Microsoft's Trust Center(https://www.microsoft.com/en-us/trust-center).</p>
+													<p style="text-align: left;">Azure Monitoring and Diagnostics.</p>
+													<p style="text-align: left;">The Application uses Azure monitoring and diagnostic services to maintain performance and security. These services collect technical data about the Application's operation that may include limited personal data such as IP addresses>.</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">CONTACT US</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">If you have questions or concerns about this Privacy Notice or our privacy practices, please contact:</p>
+													<p style="text-align: left;">Data Protection Contact:</p>
+													<p style="text-align: left;">Alex Campos</p>
+													<p style="text-align: left;">ITPI - Chief Technology Officer.</p>
+													<p style="text-align: left;">Email: alex.campos@theinfotechpartners.com</p>
+													<p style="text-align: left;">Address: PO Box 292 </p>
+													<p style="text-align: left;">Highland, CA 92346</p>
+													<p style="text-align: left;"></p>
+													<p style="text-align: left;">MAP Project Manager:</p>
+													<p style="text-align: left;">Calvin Gloria</p>
+													<p style="text-align: left;">Veterans Resource Center</p>
+													<p style="text-align: left;">Email: Calvin.Gloria@norcocollege.edu</p>
+													<p style="text-align: left;">Address: 2001 Third Street</p>
+													<p style="text-align: left;">Norco, CA 92860</p>
+                                                </div>
+                                            </ContentTemplate>
+                                        </telerik:RadPanelItem>
+                                    </Items>
+                                </telerik:RadPanelBar>
                             </div>
                         </div>
                     </div>
