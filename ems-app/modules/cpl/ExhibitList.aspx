@@ -157,6 +157,7 @@
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <div class="row" style="width: 100%;">
+    
         <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
             </ExportSettings>
@@ -233,7 +234,7 @@
                         </FilterTemplate>
                     </telerik:GridDropDownColumn>
                     <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="110px" EmptyDataText="">
-                    </telerik:GridBoundColumn>
+                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn SortExpression="AceID" HeaderText="MAP ID" DataField="AceID" UniqueName="AceID" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="110px">
                     </telerik:GridBoundColumn>
                     <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="TeamRevd Date" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
