@@ -503,6 +503,8 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.AddWithValue("@CollaborativeNotes", rtCollaborativeNotes.Text == "" ? null : rtCollaborativeNotes.Text);
                     cmd.Parameters.AddWithValue("@RevisedBy", rtbRevisedBy.Text == "" ? null : rtbRevisedBy.Text);
                     cmd.Parameters.AddWithValue("@IsPrivate", rsIsPrivate.Checked);
+                    // default to 1 (status of 1 for exhibit means Draft, 2 for Historical, and 0 for Active)
+                    cmd.Parameters.AddWithValue("@Status", rcbStatus.SelectedValue == "" ? "1" : rcbStatus.SelectedValue);
                     var outParm = new SqlParameter("@ID", SqlDbType.Int);
                     outParm.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(outParm);
