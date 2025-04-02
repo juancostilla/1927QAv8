@@ -570,6 +570,17 @@ namespace ems_app
                 }
             }
 
+            if (e.Item is GridCommandItem cmdItem)
+            {
+                RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+                if (btnDelete != null)
+                {
+                    if (IsFacultyOrAO())
+                        btnDelete.Visible = false;
+                    else
+                        btnDelete.Visible = true;
+                }
+            }
         }
 
 
@@ -620,11 +631,16 @@ namespace ems_app
                 }
 
             }
-            
-			if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
+
+            if (IsFacultyOrAO())
+                btnDelete.Visible = false;
+            else
+                btnDelete.Visible = true;
+
+            if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
             {
                 btnDelete.Visible = false;
-            }
+            }            
 			
         }
 
@@ -688,18 +704,18 @@ namespace ems_app
 
             }
 
-            if (IsFacultyOrAO(userID))
-            {
-                GridCommandItem commandItem = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem).FirstOrDefault() as GridCommandItem;
-                if (commandItem != null)
-                {
-                    RadButton rbDelete = commandItem.FindControl("rbDelete") as RadButton;
-                    if (rbDelete != null)
-                    {
-                        rbDelete.Visible = false;
-                    }
-                }
-            }
+            //if (IsFacultyOrAO(userID))
+            //{
+            //    GridCommandItem commandItem = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem).FirstOrDefault() as GridCommandItem;
+            //    if (commandItem != null)
+            //    {
+            //        RadButton rbDelete = commandItem.FindControl("rbDelete") as RadButton;
+            //        if (rbDelete != null)
+            //        {
+            //            rbDelete.Visible = false;
+            //        }
+            //    }
+            //}
 
             btnDelete.Enabled = false;
             if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
@@ -709,6 +725,12 @@ namespace ems_app
                 btnDelete.Enabled = true;
 
             }
+
+            if (IsFacultyOrAO())
+                btnDelete.Visible = false;
+            else
+                btnDelete.Visible = true;
+
             RadButton return_button = (RadButton)cmdItem.FindControl("btnReturn");
             return_button.Visible = false;
             RadButton approve_button = (RadButton)cmdItem.FindControl("btnMoveForward");
@@ -934,6 +956,11 @@ namespace ems_app
             rgArticulationCourses.DataBind();
             rgArticulationCourses.MasterTableView.ClearSelectedItems();
 
+        }
+
+        private bool IsFacultyOrAO()
+        {
+            return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
         }
     }
 }

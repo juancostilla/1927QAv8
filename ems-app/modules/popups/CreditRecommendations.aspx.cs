@@ -476,7 +476,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                     
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
@@ -530,7 +530,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                 }
             }

@@ -42,13 +42,6 @@ namespace ems_app.modules.security
             }
         }
 
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
-            {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
-            }
-        }
         public bool IsTokenValid(string token)
         {
             bool isValid = false;

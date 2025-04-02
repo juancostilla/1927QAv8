@@ -155,7 +155,7 @@
                                             <telerik:GridTemplateColumn SortExpression="Criteria" HeaderText="Credit Recommendation" UniqueName="CriteriaColumn" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="200px">
                                                 <ItemTemplate>
                                                     <span style="cursor: pointer; color: blue; text-decoration: underline;"
-                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', 'noshow')">
+                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', '<%# Eval("CriteriaID") %>', 'noshow')">
                                                         <%# Eval("Criteria") %>
                                                     </span>
                                                 </ItemTemplate>
