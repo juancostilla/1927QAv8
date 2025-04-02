@@ -584,7 +584,7 @@
                                 <asp:Panel ID="pnlNotes" runat="server">
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Initiator Notes :</h3>
+                                            <h3 style="color: #203864">Initiator Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAInitiatorNotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>
@@ -593,7 +593,7 @@
                                     </div>
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Faculty Notes :</h3>
+                                            <h3 style="color: #203864">Faculty Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAFacultyNotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>
@@ -602,7 +602,7 @@
                                     </div>
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Articulation Officer Notes :</h3>
+                                            <h3 style="color: #203864">Articulation Officer Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAAONotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>
