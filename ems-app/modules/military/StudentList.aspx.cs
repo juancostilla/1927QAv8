@@ -19,6 +19,7 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Bibliography;
+using System.Runtime.CompilerServices;
 
 namespace ems_app.modules.military
 {
@@ -2208,22 +2209,6 @@ namespace ems_app.modules.military
             }
         }
 
-        public static DataSet ExecuteStoredProcedureDataSet(string storedProcedureName, SqlParameter[] parameters)
-        {
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            using (SqlCommand cmd = new SqlCommand(storedProcedureName, conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                if (parameters != null)
-                    cmd.Parameters.AddRange(parameters);
-
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataSet ds = new DataSet();
-                da.Fill(ds);
-                return ds;
-            }
-        }
-
         // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
@@ -2297,6 +2282,7 @@ namespace ems_app.modules.military
                 new SqlParameter("CollegeID", (int)Session["CollegeID"]),
                 new SqlParameter("PageNumber", pageNumber),
                 new SqlParameter("PageSize", pageSize),
+                totalRowCountParam,
                 new SqlParameter("SortExpression", sqlSort),
                 new SqlParameter("FilterSql", outputFilter?.FilterSql),
                 new SqlParameter("FilterParameterDefinitions", outputFilter?.ParameterDefinitions),
@@ -2314,45 +2300,30 @@ namespace ems_app.modules.military
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
                 new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString())),
-                totalRowCountParam
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
             };
 
-            DataTable dtStudents = new DataTable();
             double totalEligible = 0;
             double totalCreditsInReview = 0;
             double totalApplied = 0;
             double totalTranscribed = 0;
 
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            using (SqlCommand cmd = new SqlCommand("GetStudentList", conn))
+            var studentListResults = Database.GetDataSet(CommandType.StoredProcedure, "GetStudentList", parameters);
+
+            // Second result set: total eligible credits
+            if (studentListResults.Tables.Count > 1 && studentListResults.Tables[1].Rows.Count > 0)
             {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddRange(parameters.ToArray());
+                var totals = studentListResults.Tables[1].Rows[0];
+                totalEligible = DbNullToDouble(totals["TotalEligibleCredits"]);
+                totalCreditsInReview = DbNullToDouble(totals["TotalCreditsInReview"]);
+                totalApplied = DbNullToDouble(totals["TotalAppliedCredits"]);
+                totalTranscribed = DbNullToDouble(totals["TotalTranscribedCredits"]);
+            }
 
-                conn.Open();
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    // First result set: student list
-                    dtStudents.Load(reader);
-
-                    // Second result set: total eligible credits
-                    if (reader.NextResult() && reader.Read())
-                    {
-
-                        if (!reader.IsDBNull(0)) totalEligible = reader.GetDouble(0);
-                        if (!reader.IsDBNull(1)) totalCreditsInReview = reader.GetDouble(1);
-                        if (!reader.IsDBNull(2)) totalApplied = reader.GetDouble(2);
-                        if (!reader.IsDBNull(3)) totalTranscribed = reader.GetDouble(3);
-                    }
-                }
-
-                // Retrieve total row count for Telerik paging
-                if (!cancelCustomPaging && totalRowCountParam.Value != DBNull.Value)
-                {
-                    rgStudents.VirtualItemCount = Convert.ToInt32(totalRowCountParam.Value);
-                }
+            // Retrieve total row count for Telerik paging
+            if (!cancelCustomPaging)
+            {
+                rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
             }
 
             // Store footer total for use in grid
@@ -2362,7 +2333,7 @@ namespace ems_app.modules.military
             ViewState["TranscribedCreditsTotal"] = totalTranscribed;
 
             // Bind grid data
-            rgStudents.DataSource = dtStudents;
+            rgStudents.DataSource = studentListResults.Tables[0];
         }
 
         private string GetVarcharParameterValue(string value)
@@ -2400,6 +2371,15 @@ namespace ems_app.modules.military
             {
                 throw new InvalidOperationException("The value " + value + " does not contain a boolean value");
             }
+        }
+
+        private double DbNullToDouble(object value)
+        {
+            if (value == DBNull.Value)
+            {
+                return 0;
+            }
+            return (double)(value);
         }
 
         private string GetFilterSortColumnPrefix(string columnName)
