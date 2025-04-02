@@ -1107,8 +1107,8 @@ namespace ems_app.modules.military
 
                 sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
-                    int result = sqlVeteran.Insert();
-                    _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+                int result = sqlVeteran.Insert();
+                _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
                     UpdateVeteranCPLType(_VeteranID, "1");
                     UpdateVeteranLearningMode(_VeteranID, "1");
@@ -1168,55 +1168,7 @@ namespace ems_app.modules.military
             catch (Exception ex)
             {
 
-        private void UpdateVeteranCPLType(int veteranID, string cplType)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-
-                        cmd.Parameters.AddWithValue("@VeteranID", veteranID);
-                        cmd.Parameters.AddWithValue("@CPLType", cplType);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-
-                Logger.LogException_Page(ex, "Update Veteran CPL Type", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
-            }
-        }
-
-        private void UpdateVeteranLearningMode(int veteranID, string learningMode)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
-                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-
-                        cmd.Parameters.AddWithValue("@VeteranID", veteranID);
-                        cmd.Parameters.AddWithValue("@LearningMode", learningMode);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-
                 Logger.LogException_Page(ex, "Update Veteran Learning Mode", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
-            }
-        }
 
             }
         }
