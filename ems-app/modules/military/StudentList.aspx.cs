@@ -1445,6 +1445,33 @@ namespace ems_app.modules.military
                     HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconTranscribed");
                     myITag?.Style.Add("color", "green");
                 }
+
+                if (e.Item is GridFooterItem footerItem)
+                {
+                    if (ViewState["EligibleCreditsTotal"] != null)
+                    {
+                        double totalEligible = (double)ViewState["EligibleCreditsTotal"];
+                        footerItem["EligibleCredits"].Text = $"Total: {totalEligible:0.0}";
+                    }
+
+                    if (ViewState["CreditsInReviewTotal"] != null)
+                    {
+                        double totalReview = (double)ViewState["CreditsInReviewTotal"];
+                        footerItem["CreditsInReview"].Text = $"Total: {totalReview:0.0}";
+                    }
+
+                    if (ViewState["AppliedCreditsTotal"] != null)
+                    {
+                        double totalApplied = (double)ViewState["AppliedCreditsTotal"];
+                        footerItem["AppliedCredits"].Text = $"Total: {totalApplied:0.0}";
+                    }
+
+                    if (ViewState["TranscribedCreditsTotal"] != null)
+                    {
+                        double totalTranscribed = (double)ViewState["TranscribedCreditsTotal"];
+                        footerItem["TranscribedCredits"].Text = $"Total: {totalTranscribed:0.0}";
+                    }
+                }
             }
         }
 
@@ -1977,6 +2004,37 @@ namespace ems_app.modules.military
                         transcribedToggle.Checked = (bool)ViewState["rsTranscribed"];
                     }
                 }
+
+                if (ViewState["EligibleCreditsTotal"] != null)
+                {
+                    double total = Convert.ToDouble(ViewState["EligibleCreditsTotal"]);
+                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                    if (footerItem != null)
+                    {
+                        footerItem["EligibleCredits"].Text = $"{total:N1}";
+                    }
+                }
+
+                if (ViewState["CreditsInReviewTotal"] != null)
+                {
+                    double total = Convert.ToDouble(ViewState["CreditsInReviewTotal"]);
+                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                    footerItem["CreditsInReview"].Text = $"{total:N1}";
+                }
+
+                if (ViewState["AppliedCreditsTotal"] != null)
+                {
+                    double total = Convert.ToDouble(ViewState["AppliedCreditsTotal"]);
+                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                    footerItem["AppliedCredits"].Text = $"{total:N1}";
+                }
+
+                if (ViewState["TranscribedCreditsTotal"] != null)
+                {
+                    double total = Convert.ToDouble(ViewState["TranscribedCreditsTotal"]);
+                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                    footerItem["TranscribedCredits"].Text = $"{total:N1}";
+                }
             }
         }
 
@@ -2150,6 +2208,22 @@ namespace ems_app.modules.military
             }
         }
 
+        public static DataSet ExecuteStoredProcedureDataSet(string storedProcedureName, SqlParameter[] parameters)
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (SqlCommand cmd = new SqlCommand(storedProcedureName, conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                if (parameters != null)
+                    cmd.Parameters.AddRange(parameters);
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+                return ds;
+            }
+        }
+
         // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
@@ -2211,13 +2285,18 @@ namespace ems_app.modules.military
                 rgStudents.MasterTableView.FilterExpression = "";
             }
 
+            SqlParameter totalRowCountParam = new SqlParameter("TotalRowCount", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.InputOutput,
+                Value = 0
+            };
+
             // configure the parameters to be passed into the stored procedure
             var parameters = new SqlParameter[]
             {
                 new SqlParameter("CollegeID", (int)Session["CollegeID"]),
                 new SqlParameter("PageNumber", pageNumber),
                 new SqlParameter("PageSize", pageSize),
-                new SqlParameter("TotalRowCount", 0),
                 new SqlParameter("SortExpression", sqlSort),
                 new SqlParameter("FilterSql", outputFilter?.FilterSql),
                 new SqlParameter("FilterParameterDefinitions", outputFilter?.ParameterDefinitions),
@@ -2235,23 +2314,55 @@ namespace ems_app.modules.military
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
                 new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString())),
+                totalRowCountParam
             };
 
-            // configure the output parameter that gets the total row count
-            var totalRowCountParam = Array.Find(parameters, p => p.ParameterName == "TotalRowCount");
-            totalRowCountParam.Direction = ParameterDirection.InputOutput;
-            totalRowCountParam.DbType = DbType.Int32;
+            DataTable dtStudents = new DataTable();
+            double totalEligible = 0;
+            double totalCreditsInReview = 0;
+            double totalApplied = 0;
+            double totalTranscribed = 0;
 
-            // execute the stored procedure and assign the data source
-            var studentList = Database.ExecuteStoredProcedure("GetStudentList", parameters);
-            rgStudents.DataSource = studentList;
-
-            if (!cancelCustomPaging)
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (SqlCommand cmd = new SqlCommand("GetStudentList", conn))
             {
-                // set the virtual item count to the total row count; needed for paging
-                rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddRange(parameters.ToArray());
+
+                conn.Open();
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    // First result set: student list
+                    dtStudents.Load(reader);
+
+                    // Second result set: total eligible credits
+                    if (reader.NextResult() && reader.Read())
+                    {
+
+                        if (!reader.IsDBNull(0)) totalEligible = reader.GetDouble(0);
+                        if (!reader.IsDBNull(1)) totalCreditsInReview = reader.GetDouble(1);
+                        if (!reader.IsDBNull(2)) totalApplied = reader.GetDouble(2);
+                        if (!reader.IsDBNull(3)) totalTranscribed = reader.GetDouble(3);
+                    }
+                }
+
+                // Retrieve total row count for Telerik paging
+                if (!cancelCustomPaging && totalRowCountParam.Value != DBNull.Value)
+                {
+                    rgStudents.VirtualItemCount = Convert.ToInt32(totalRowCountParam.Value);
+                }
             }
+
+            // Store footer total for use in grid
+            ViewState["EligibleCreditsTotal"] = totalEligible;
+            ViewState["CreditsInReviewTotal"] = totalCreditsInReview;
+            ViewState["AppliedCreditsTotal"] = totalApplied;
+            ViewState["TranscribedCreditsTotal"] = totalTranscribed;
+
+            // Bind grid data
+            rgStudents.DataSource = dtStudents;
         }
 
         private string GetVarcharParameterValue(string value)
