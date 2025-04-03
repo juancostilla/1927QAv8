@@ -285,6 +285,51 @@ namespace ems_app.modules.popups
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCoursesSLOs;
 
         /// <summary>
+        /// rvSelectedItems control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RangeValidator rvSelectedItems;
+
+        /// <summary>
+        /// rlExclude control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlExclude;
+
+        /// <summary>
+        /// rsExclude control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadSwitch rsExclude;
+
+        /// <summary>
+        /// rlInclude control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadLabel rlInclude;
+
+        /// <summary>
+        /// rsInclude control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadSwitch rsInclude;
+
+        /// <summary>
         /// tbSelectedItems control.
         /// </summary>
         /// <remarks>
@@ -346,51 +391,6 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadProgressArea RadProgressArea1;
-
-        /// <summary>
-        /// rvSelectedItems control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RangeValidator rvSelectedItems;
-
-        /// <summary>
-        /// rlExclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel rlExclude;
-
-        /// <summary>
-        /// rsExclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadSwitch rsExclude;
-
-        /// <summary>
-        /// rlInclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadLabel rlInclude;
-
-        /// <summary>
-        /// rsInclude control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadSwitch rsInclude;
 
         /// <summary>
         /// rlSelectedCRiteria control.

@@ -245,69 +245,69 @@
                             <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
                         </div>                        
 
-                        <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
-                            <GroupingSettings CollapseAllTooltip="Collapse all groups" />
-                            <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
-                                <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
-                                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
-                            </ClientSettings>
-                          <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
-                              <CommandItemSettings ShowExportToWordButton="False"
-                                    ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
-                                <DetailTables>
-                                    <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" ClientDataKeyNames="CriteriaID" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
-                                        <ParentTableRelation>
-                                            <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
-                                        </ParentTableRelation>
+                                <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
+                                    <GroupingSettings CollapseAllTooltip="Collapse all groups" />
+                                    <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
+                                        <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
+                                        <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                                        <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
+                                    </ClientSettings>
+                                  <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
+                                      <CommandItemSettings ShowExportToWordButton="False"
+                                            ShowAddNewRecordButton="False" ShowRefreshButton="False" ShowExportToExcelButton="True" />
+                                        <DetailTables>
+                                            <telerik:GridTableView Name="ChildGridDetails" DataKeyNames="Criteria" ClientDataKeyNames="CriteriaID" DataSourceID="sqlCriteriaDetails" Width="100%" runat="server" CommandItemDisplay="None" AllowFilteringByColumn="false" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" AllowAutomaticUpdates="True" HierarchyLoadMode="Client" AllowSorting="true" AllowMultiColumnSorting="true" HierarchyDefaultExpanded="true">
+                                                <ParentTableRelation>
+                                                    <telerik:GridRelationFields DetailKeyField="Criteria" MasterKeyField="Criteria"></telerik:GridRelationFields>
+                                                </ParentTableRelation>
+                                                <Columns>
+                                                    <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>                                           
+                                                    <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
+                                                    <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="105px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false" HeaderStyle-Width="80px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="AceTypeDesc" UniqueName="AceTypeDesc" Display="true" HeaderText="Source" HeaderStyle-Width="50px">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
+                                                        HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
+                                                    </telerik:GridDateTimeColumn>
+                                                    <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
+                                                    <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
+                                                    <telerik:GridDateTimeColumn DataField="VersionNumber" UniqueName="VersionNumber" HeaderText="Version" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                                    <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" EnableHeaderContextMenu="false">
+                                                    </telerik:GridBoundColumn>
+                                                    <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true" HeaderStyle-Width="250px">
+                                                    </telerik:GridBoundColumn>
+                                                    <%--<telerik:GridBoundColumn DataField="ExhibitDisplay" HeaderText="Exhibit Display" SortExpression="ExhibitDisplay" UniqueName="ExhibitDisplay" HeaderStyle-Font-Bold="true" Display="false">
+                                                    </telerik:GridBoundColumn>--%>
+                                                    <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" HeaderStyle-Width="250px" >
+                                                        <ItemTemplate>
+                                                            <asp:HyperLink runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
+                                                        </ItemTemplate>
+                                                    </telerik:GridTemplateColumn>   
+                                                    <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                                    <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                                    <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
+                                                </Columns>
+                                            </telerik:GridTableView>
+                                        </DetailTables>
                                         <Columns>
-                                            <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>                                           
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="EntityType" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Occupation" UniqueName="Occupation" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="Criteria" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Criteria" UniqueName="SelectedCriteria" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
-                                            <telerik:GridBoundColumn DataField="AceID" HeaderText="Exhibit ID" SortExpression="AceID" UniqueName="AceID" HeaderStyle-Font-Bold="true" HeaderStyle-Width="105px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceType" UniqueName="AceType" Display="false" HeaderStyle-Width="80px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="AceTypeDesc" UniqueName="AceTypeDesc" Display="true" HeaderText="Source" HeaderStyle-Width="50px">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" DataFormatString="{0:MM/dd/yyyy}"
-                                                HeaderText="Team Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" HeaderStyle-Font-Bold="true" HeaderStyle-Width="90px" AllowFiltering="true" CurrentFilterFunction="GreaterThan" AutoPostBackOnFilter="false" FilterControlWidth="80px">
-                                            </telerik:GridDateTimeColumn>
-                                            <telerik:GridDateTimeColumn DataField="StartDate" UniqueName="StartDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
-                                            <telerik:GridDateTimeColumn DataField="EndDate" UniqueName="EndDate" Display="false" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-Width="80px" />
-                                            <telerik:GridDateTimeColumn DataField="VersionNumber" UniqueName="VersionNumber" HeaderText="Version" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
-                                            <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" EnableHeaderContextMenu="false">
-                                            </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn DataField="Title" Display="false" HeaderText="Title" SortExpression="Title" UniqueName="Title" HeaderStyle-Font-Bold="true" HeaderStyle-Width="250px">
-                                            </telerik:GridBoundColumn>
-                                            <%--<telerik:GridBoundColumn DataField="ExhibitDisplay" HeaderText="Exhibit Display" SortExpression="ExhibitDisplay" UniqueName="ExhibitDisplay" HeaderStyle-Font-Bold="true" Display="false">
-                                            </telerik:GridBoundColumn>--%>
-                                            <telerik:GridTemplateColumn UniqueName="ExhibitLink" HeaderText="Title" SortExpression="Title" HeaderStyle-Width="250px" >
+                                            <telerik:GridTemplateColumn UniqueName="Condition" HeaderText="" HeaderStyle-Width="95px" Display="false">
                                                 <ItemTemplate>
-                                                    <asp:HyperLink runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>
-                                                </ItemTemplate>
-                                            </telerik:GridTemplateColumn>   
-                                            <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" HeaderText="Course Num" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
-                                            <telerik:GridBoundColumn DataField="Level" UniqueName="Level" HeaderText="Level" AllowFiltering="false" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
-                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" AllowFiltering="false" HeaderStyle-Width="100px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" />
-                                        </Columns>
-                                    </telerik:GridTableView>
-                                </DetailTables>
-                                <Columns>
-                                    <telerik:GridTemplateColumn UniqueName="Condition" HeaderText="" HeaderStyle-Width="95px" Display="false">
-                                        <ItemTemplate>
-                                            <telerik:RadComboBox ID="rcbCondition" runat="server" Width="80px" DropDownAutoWidth="Enabled" ToolTip="Use the & / Or condition to indicate the credit recommendations relationship that justifies this articulation" Font-Bold="true">
-                                                <Items>
+                                                    <telerik:RadComboBox ID="rcbCondition" runat="server" Width="80px" DropDownAutoWidth="Enabled" ToolTip="Use the & / Or condition to indicate the credit recommendations relationship that justifies this articulation" Font-Bold="true">
+                                                        <Items>
                                                     
                                                     <telerik:RadComboBoxItem Value="1" Text="&" />
                                                     <telerik:RadComboBoxItem Value="2" Text="Or" />
@@ -435,7 +435,7 @@
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     
     <script>
-        sessionStorage.removeItem('selectedItems');
+        sessionStorage.setItem('selectedItems', JSON.stringify(null));
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "ChildGridCriteria" || args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
@@ -448,18 +448,11 @@
             document.getElementById('<%=tbSelectedItems.ClientID %>').value = selected.length;
         }
 
-        function ClientLoad(sender, args) {
-            let selectedItems = sessionStorage.getItem('selectedItems');
-
-            if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', 'null');
-            }
-            else {
-                restoreSelectedItems()
-            }
+        function SelectedIndexChanged(sender, args) {
+            StoreSelectedItems();
         }
 
-        function SelectedIndexChanged(sender, args) {
+        function StoreSelectedItems() {
             var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
             var selectedItems = [];
 
@@ -469,6 +462,15 @@
                 selectedItems.push(dataKeyValue);
             }
             sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+        }
+
+        function SelectAllItems() {
+            var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
+
+            for (var i = 0; i < dataItems.length; i++) {
+                var item = dataItems[i];
+                item.set_selected(1);
+            }
         }
 
         function restoreSelectedItems() {
@@ -490,7 +492,6 @@
 
         function CloseModal() {
             // GetRadWindow().close();
-            sessionStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
             }, 0);
@@ -499,23 +500,23 @@
             args.get_gridDataItem().set_selected(!args.get_gridDataItem().get_selected());
         }
         function GridCreated(sender, eventArgs) {
-            ////gets the main table scrollArea HTLM element  
+            ////gets the main table scrollArea HTLM element
             //var scrollArea = document.getElementById(sender.get_element().id + "_GridData");
             ////var row = sender.get_masterTableView().get_selectedItems()[0];
             //var MasterTable = sender.get_masterTableView();
             //var row = MasterTable.get_dataItems()[0];
             //var selectedItem = row.get_nestedViews()[0].get_selectedItems()[0];
 
-            ////if the position of the selected row is below the viewable grid area  
+            ////if the position of the selected row is below the viewable grid area
             //if (selectedItem) {
             //    if ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) + selectedItem.get_element().offsetHeight + 20 > scrollArea.offsetHeight) {
-            //        //scroll down to selected row  
+            //        //scroll down to selected row
             //        scrollArea.scrollTop = scrollArea.scrollTop + ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) +
             //            selectedItem.get_element().offsetHeight - scrollArea.offsetHeight) + selectedItem.get_element().offsetHeight;
             //    }
-            //    //if the position of the the selected row is above the viewable grid area  
+            //    //if the position of the the selected row is above the viewable grid area
             //    else if ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) < 0) {
-            //        //scroll the selected row to the top  
+            //        //scroll the selected row to the top
             //        scrollArea.scrollTop = selectedItem.get_element().offsetTop;
             //    }
             //}
@@ -555,6 +556,11 @@
     // Execute the function after the grid has been created
     function GridCreated(sender, args) {
         updateExpandCollapseTooltips();
+        if (sessionStorage.getItem('selectedItems') == 'null') {
+            SelectAllItems();
+            StoreSelectedItems();
+        }
+        restoreSelectedItems();
     }
 
     // Ensure tooltips are updated whenever the page or partial postback is loaded
