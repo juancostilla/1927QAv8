@@ -1967,8 +1967,25 @@
             var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
             oWnd.close();
         }
+        function convertToCamelCase(inputElement) {
+            let value = inputElement.value;
+            let camelCaseValue = value
+                .split(' ')   
+                .map((word, index) => { 
+                    if (index === 0) {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    } else {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    }
+                })
+                .join('');                          
 
-  
+            inputElement.value = camelCaseValue;
+        }
+
+        function validateInput(inputElement) {
+            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
+        }
 
     </script>
 
@@ -2004,25 +2021,6 @@
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
 
-        function convertToCamelCase(inputElement) {
-            let value = inputElement.value;
-            let camelCaseValue = value
-                .split(' ')   
-                .map((word, index) => { 
-                    if (index === 0) {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    } else {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    }
-                })
-                .join('');                          
-
-            inputElement.value = camelCaseValue;
-        }
-
-        function validateInput(inputElement) {
-            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
-        }
     </script>
 
 </asp:Content>

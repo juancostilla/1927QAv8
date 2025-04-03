@@ -17,8 +17,6 @@ using Newtonsoft.Json;
 using System.Web;
 using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Bibliography;
 
 namespace ems_app.modules.military
 {
