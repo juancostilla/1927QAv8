@@ -17,6 +17,7 @@ namespace ems_app.modules.popups
     public partial class CreditRecommendations : System.Web.UI.Page
     {
         NORCODataContext db = new NORCODataContext(); 
+        private int SourceVal = 0;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -26,7 +27,19 @@ namespace ems_app.modules.popups
                 Session["FirstTime"] = true;
 
                 // Get Source from the query string
-                string source = Request.QueryString["Source"];
+                //string source = Request.QueryString["Source"];
+                int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
+
+                string source = "";
+                if (SourceNum == 4)
+                {
+                    source = "MAP";
+                }
+                else if (SourceNum == 1)
+                {
+                    source = "ACE";
+                }
+                SourceVal = SourceNum;
 
                 // Set the Include MAP Exhibits checkbox based on the source
                 if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
@@ -112,13 +125,16 @@ namespace ems_app.modules.popups
                 }
             }
             else {
-                if (!(bool)Session["FirstTime"]) {
-                
-                        string script2 = @"
+                int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
+                SourceVal = SourceNum;
+                if (!(bool)Session["FirstTime"])
+                {
+
+                    string script2 = @"
                         function simulateHeaderCheckboxClick() {
                             var grid = $find('" + rgCreditRecommendations.ClientID + @"');
                             var detailTable = grid.get_detailTables()[0];
-                            
+
                             if (!detailTable) return;                                
                             var headerRow = detailTable.get_element().querySelector("".rgCheck"");
                             var headerCheckbox = headerRow.querySelector(""input[type='checkbox']"");
@@ -126,12 +142,9 @@ namespace ems_app.modules.popups
                         }
                         Sys.Application.add_load(simulateHeaderCheckboxClick);";
 
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "simulateHeaderCheckboxClick", script2, true);
-                    
-
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "simulateHeaderCheckboxClick", script2, true);
                 }
             }
-
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
@@ -569,7 +582,7 @@ namespace ems_app.modules.popups
 
         protected void rsInclude_CheckedChanged(object sender, EventArgs e)
         {
-            Session["FirstTime"] = false;
+            //Session["FirstTime"] = false;
             if (rsInclude.Checked == true)
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
@@ -577,6 +590,10 @@ namespace ems_app.modules.popups
             else
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
+                Session["FirstTime"] = false;
+            }
+            if (SourceVal == 4) {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = SourceVal.ToString();
             }
 
             // Rebind the RadGrid to update the displayed exhibits

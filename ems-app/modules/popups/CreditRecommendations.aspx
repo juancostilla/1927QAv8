@@ -282,7 +282,7 @@
                                     <ClientSettings EnableAlternatingItems="false" Scrolling-UseStaticHeaders="true">
                                         <Selecting AllowRowSelect="true" EnableDragToSelectRows="true" UseClientSelectColumnOnly="true" />
                                         <Scrolling AllowScroll="True" UseStaticHeaders="True" />
-                                        <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting" OnTableCreated="ClientLoad"/>
+                                        <ClientEvents OnGridCreated="GridCreated" OnRowClick="toggleSelection" OnRowDblClick="RowDblClickHighlightCriteria" OnRowSelected="RowSelected" OnRowDeselected="RowSelected" OnRowSelecting="RowSelecting"/>
                                     </ClientSettings>
                                   <MasterTableView Name="Master" DataKeyNames="Criteria" DataSourceID="sqlCriteriaGroup" HierarchyLoadMode="Client" CommandItemDisplay="None" AllowFilteringByColumn="false" ItemStyle-Font-Bold="true" AlternatingItemStyle-Font-Bold="true" HierarchyDefaultExpanded="true" >
                                       <CommandItemSettings ShowExportToWordButton="False"
@@ -446,7 +446,7 @@
     <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
     
     <script>
-        sessionStorage.removeItem('selectedItems');
+        sessionStorage.setItem('selectedItems', JSON.stringify(null));
         function RowSelecting(sender, args) {
             if (args.get_tableView().get_name() == "ChildGridCriteria" || args.get_tableView().get_name() == "Master") {
                 args.set_cancel(true)
@@ -459,18 +459,11 @@
             document.getElementById('<%=tbSelectedItems.ClientID %>').value = selected.length;
         }
 
-        function ClientLoad(sender, args) {
-            let selectedItems = sessionStorage.getItem('selectedItems');
-
-            if (selectedItems == null || selectedItems == 'null') {
-                sessionStorage.setItem('selectedItems', 'null');
-            }
-            else {
-                restoreSelectedItems()
-            }
+        function SelectedIndexChanged(sender, args) {
+            StoreSelectedItems();
         }
 
-        function SelectedIndexChanged(sender, args) {
+        function StoreSelectedItems() {
             var selected = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_selectedItems();
             var selectedItems = [];
 
@@ -480,6 +473,15 @@
                 selectedItems.push(dataKeyValue);
             }
             sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
+        }
+
+        function SelectAllItems() {
+            var dataItems = $find("<%=rgCreditRecommendations.ClientID%>").get_detailTables()[0].get_dataItems();
+
+            for (var i = 0; i < dataItems.length; i++) {
+                var item = dataItems[i];
+                item.set_selected(1);
+            }
         }
 
         function restoreSelectedItems() {
@@ -501,7 +503,6 @@
 
         function CloseModal() {
             // GetRadWindow().close();
-            sessionStorage.removeItem('selectedItems');
             setTimeout(function () {
                 GetRadWindow().close();
             }, 0);
@@ -510,23 +511,23 @@
             args.get_gridDataItem().set_selected(!args.get_gridDataItem().get_selected());
         }
         function GridCreated(sender, eventArgs) {
-            ////gets the main table scrollArea HTLM element  
+            ////gets the main table scrollArea HTLM element
             //var scrollArea = document.getElementById(sender.get_element().id + "_GridData");
             ////var row = sender.get_masterTableView().get_selectedItems()[0];
             //var MasterTable = sender.get_masterTableView();
             //var row = MasterTable.get_dataItems()[0];
             //var selectedItem = row.get_nestedViews()[0].get_selectedItems()[0];
 
-            ////if the position of the selected row is below the viewable grid area  
+            ////if the position of the selected row is below the viewable grid area
             //if (selectedItem) {
             //    if ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) + selectedItem.get_element().offsetHeight + 20 > scrollArea.offsetHeight) {
-            //        //scroll down to selected row  
+            //        //scroll down to selected row
             //        scrollArea.scrollTop = scrollArea.scrollTop + ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) +
             //            selectedItem.get_element().offsetHeight - scrollArea.offsetHeight) + selectedItem.get_element().offsetHeight;
             //    }
-            //    //if the position of the the selected row is above the viewable grid area  
+            //    //if the position of the the selected row is above the viewable grid area
             //    else if ((selectedItem.get_element().offsetTop - scrollArea.scrollTop) < 0) {
-            //        //scroll the selected row to the top  
+            //        //scroll the selected row to the top
             //        scrollArea.scrollTop = selectedItem.get_element().offsetTop;
             //    }
             //}
@@ -566,6 +567,11 @@
     // Execute the function after the grid has been created
     function GridCreated(sender, args) {
         updateExpandCollapseTooltips();
+        if (sessionStorage.getItem('selectedItems') == 'null') {
+            SelectAllItems();
+            StoreSelectedItems();
+        }
+        restoreSelectedItems();
     }
 
     // Ensure tooltips are updated whenever the page or partial postback is loaded

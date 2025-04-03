@@ -618,24 +618,6 @@ namespace ems_app.modules.notifications
         protected global::System.Web.UI.HtmlControls.HtmlInputHidden hvExhibitID;
 
         /// <summary>
-        /// RadMenu1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadContextMenu RadMenu1;
-
-        /// <summary>
-        /// RadMenuAdopt control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadContextMenu RadMenuAdopt;
-
-        /// <summary>
         /// RadPaneRight control.
         /// </summary>
         /// <remarks>
