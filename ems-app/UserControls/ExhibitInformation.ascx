@@ -36,7 +36,10 @@
                 </table>
             </FooterTemplate>
         </asp:Repeater>
-        <br />
+        <div id="relatedOutcomesSection" runat="server">
+            <h1>Related Outcomes</h1>
+            <asp:Label ID="lblRelatedOutcomes" runat="server" />
+        </div>
         <div id="creditRecommendations" runat="server">
             <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END CRType, aec.CriteriaID, aec.Criteria, DBO.Get_Value_IssuedFromProperties(CIF.IssuedFormID, 'CIDNumber') AS CIDNumber, aec.Notes FROM [ACEExhibitCriteria] aec INNER JOIN course_issuedform CIF ON CIF.outline_id = aec.OutlineID LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE aec.ExhibitID = @ExhibitID" DeleteCommand="DELETE FROM [ACEExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ACEExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
                 <SelectParameters>
@@ -92,10 +95,8 @@
             </telerik:RadGrid>
 
         </div>
-        <br />
         <div id="evidenceCompetency" runat="server">
             <h2>Evidence of Competency</h2>
-            <br />
             <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitEvidence] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
             <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLEvidenceCompetency] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[CPLEvidenceCompetency] ([ExhibitID] ,[CollegeID] ,[ExhibitEvidenceID], [Notes], [ActiveCurrent], [CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@ExhibitEvidenceID , @Notes, @ActiveCurrent, @CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLEvidenceCompetency]  SET [ExhibitEvidenceID] = @ExhibitEvidenceID, [Notes] = @Notes, ActiveCurrent = @ActiveCurrent, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLEvidenceCompetency] WHERE ID = @ID" DeleteCommandType="Text">
                 <SelectParameters>
@@ -155,10 +156,8 @@
                 </MasterTableView>
             </telerik:RadGrid>
         </div>
-        <br />
         <div id="rubricItems" runat="server">
             <h2>Rubric Items</h2>
-            <br />
             <asp:SqlDataSource ID="sqlRubricItems" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CPLRubric WHERE ExhibitID = @ExhibitID AND CollegeID = @CollegeID" InsertCommand="INSERT INTO [dbo].[CPLRubric] ([ExhibitID] ,[CollegeID] ,[Rubric] ,[ScoreRange] ,[MinScore] ,[CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@Rubric ,@ScoreRange ,@MinScore ,@CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLRubric]  SET [Rubric] = @Rubric, [ScoreRange] = @ScoreRange ,[MinScore] = @MinScore, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLRubric] WHERE ID = @ID" DeleteCommandType="Text">
                 <SelectParameters>
                     <asp:SessionParameter SessionField="CollegeID" Name="CollegeID" Type="Int32" />
@@ -214,9 +213,7 @@
             </telerik:RadGrid>
         </div>
         <div id="documents" runat="server">
-            <br />
             <h2>Documents</h2>
-            <br />
             <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [CPLExhibitDocuments] WHERE id = @id" DeleteCommandType="Text" SelectCommand="SELECT ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ad.CreatedBy FROM [CPLExhibitDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where (ad.CPLExhibitID = @ExhibitID)">
                 <SelectParameters>
                     <asp:Parameter Name="ExhibitID" Type="Int32" />
@@ -270,6 +267,7 @@
                 </MasterTableView>
             </telerik:RadGrid>
         </div>
+        
     </div>
 </div>
     <script>

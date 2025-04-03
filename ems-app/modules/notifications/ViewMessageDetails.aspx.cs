@@ -462,7 +462,7 @@ namespace ems_app.modules.notifications
                 string textTitleRep = textTitle.Replace('\'', ' ');
                 string Criteria = DecryptDB(Request["Criteria"]);
 
-                hp.NavigateUrl = $"javascript:showExhibitInfo({exhibitID}, '{Criteria}')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo({exhibitID}, '{Criteria}','{dataBoundItem["CriteriaID"].Text}')";
 
                 hp.Text = dataBoundItem["Title"].Text;
                 //hpAceID.NavigateUrl = $"javascript:showExhibit('{dataBoundItem["EntityType"].Text}','{dataBoundItem["AceID"].Text}','{dataBoundItem["TeamRevd"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["StartDate"].Text}','{dataBoundItem["EndDate"].Text}','{textTitleRep}')";

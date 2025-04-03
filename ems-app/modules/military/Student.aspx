@@ -809,16 +809,16 @@
                 <div class="col-1 d-flex justify-content-end align-items-center">
                     <telerik:RadLabel ID="rlname" runat="server" Font-Bold="true" Text="First Name:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
-                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1"></asp:TextBox>
+                <div class="col-md-2 col-sm-4">
+                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfFirstName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" Display="Dynamic" ValidationGroup="StudentInformation" ControlToValidate="txtFirstName" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
                 <div class="col-1 d-flex justify-content-end align-items-center">
                     <telerik:RadLabel ID="rlID" runat="server" Font-Bold="true" Text="ID #:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
-                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4"></asp:TextBox>
+                <div class="col-md-2 col-sm-4">
+                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4" onkeyup="validateInput(this);"></asp:TextBox>
                     <asp:Label ID="lblErrorID" runat="server" Text="Registered ID" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfidn" runat="server" ClientIDMode="Static" />
                     <%--<asp:RequiredFieldValidator ID="rfvID" runat="server" Display="Dynamic" ControlToValidate="txtID" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
@@ -848,8 +848,8 @@
                 <div class="col-1 d-flex justify-content-end align-items-center">
                     <telerik:RadLabel ID="rlLastName" runat="server" Font-Bold="true" Text="Last Name:"></telerik:RadLabel>
                 </div>
-                <div class="col-2">
-                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2"></asp:TextBox>
+                <div class="col-md-2 col-sm-4">
+                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfLastName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvLastName" runat="server" Display="Dynamic" ControlToValidate="txtLastName" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -924,6 +924,19 @@
                 </div>
                 <div class="col-2">
                     <asp:TextBox runat="server" ID="rtbTransferDestination" CssClass="form-control" placeholder="" Width="100%" MaxLength="150" BackColor="#ffffe0" TabIndex="10"></asp:TextBox>
+                </div>
+            </div>
+            <div class="row">
+                   <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
+                       <telerik:RadLabel ID="RadLabel2" runat="server" Font-Bold="true" Text="Is Test Student:"></telerik:RadLabel>
+                   </div>
+                <div class="col-md-2 col-sm-4">
+                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server"  Checked="false">
+                        <ToggleStates>
+                            <ToggleStateOn Text="ON" />
+                            <ToggleStateOff Text="OFF" />
+                        </ToggleStates>
+                    </telerik:RadSwitch>
                 </div>
             </div>
             <%--                 <div class="row">
@@ -1237,7 +1250,6 @@
             <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
             <div>Articulation not yet initiated<br /> with the credit<br /> recommendation.</div>
             <div style="padding:0px 5px;">
-                <div><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
                 <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:orange;"></i></div>
             </div>
             <div>This credit recommendation was parsed from the JST. It is<br /> not an exact match to what is extracted from ACE Military<br /> Guide. Character misalignment. Must manually add the credit<br /> recommendation and set this one to NA.</div>
@@ -1248,7 +1260,7 @@
             <div style="padding:0px 15px;">
                 <span style="color: gray; font-size: 1.5em;"><strong>NA</strong></span>
             </div>
-            <div>NA Not applicable to the <br />student's education plan.</div>
+            <div>Not applicable to the <br />student's education plan.</div>
             <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
             <div>Articulation <br />implemented.</div>
         </div>
@@ -1922,5 +1934,25 @@
             var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
             oWnd.close();
         }
+        function convertToCamelCase(inputElement) {
+            let value = inputElement.value;
+            let camelCaseValue = value
+                .split(' ')   
+                .map((word, index) => { 
+                    if (index === 0) {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    } else {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    }
+                })
+                .join('');                          
+
+            inputElement.value = camelCaseValue;
+        }
+
+        function validateInput(inputElement) {
+            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
+        }
+
     </script>
 </asp:Content>

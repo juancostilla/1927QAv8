@@ -60,7 +60,6 @@ namespace ems_app.modules.military
                     {
                         Session["PotentialStudent"] = 0;
                     }
-                    RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
@@ -869,7 +868,6 @@ namespace ems_app.modules.military
                 }
                 loadingDiv.Style["display"] = "none";
                 pnlUploadCPLDoc.Style["display"] = "none";
-                RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
             }
             catch (Exception ex)
             {
@@ -1111,9 +1109,61 @@ namespace ems_app.modules.military
 
                 int result = sqlVeteran.Insert();
                 _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+
+                UpdateVeteranCPLType(_VeteranID, "1");
+                UpdateVeteranLearningMode(_VeteranID, "1");
             }
         }
 
+        private void UpdateVeteranCPLType(int veteranID, string cplType)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranCPLType", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                        cmd.Parameters.AddWithValue("@CPLType", cplType);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Logger.LogException_Page(ex, "Update Veteran CPL Type", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+            }
+        }
+
+        private void UpdateVeteranLearningMode(int veteranID, string learningMode)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UpdateVeteranLearningMode", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                        cmd.Parameters.AddWithValue("@LearningMode", learningMode);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                Logger.LogException_Page(ex, "Update Veteran Learning Mode", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+            }
+        }
 
         private DateTime GetTeamRevd(int VeteranID, string AceID)
         {
@@ -1343,6 +1393,10 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
+            Session["FilterByCollegeCPLExhibits"] = string.Empty;
+            Session["FilterCPLTypeIDCPLExhibits"] = string.Empty;
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = string.Empty;
             Session["PotentialStudent"] = 0;
             Session["CPLSearchUpload"] = 0;
             _Uploaded.Value = "";
@@ -1611,7 +1665,6 @@ namespace ems_app.modules.military
         protected void UploadStudents_FileUploaded(object sender, EventArgs e)
         {
             rgStudents.Rebind();
-            RadPanelBar1.Visible = CollegeHaveVeterans(Convert.ToInt32(Session["CollegeID"]));
 
         }
 
@@ -1910,6 +1963,10 @@ namespace ems_app.modules.military
             Session["SelectedExhibit"] = string.Empty;
             Session["SelectedProgramGoal"] = string.Empty;
             Session["SelectedTransferDestination"] = string.Empty;
+            Session["FilterByCollegeMCCR"] = string.Empty;
+            Session["FilterByCollegeCPLExhibits"] = string.Empty;
+            Session["FilterCPLTypeIDCPLExhibits"] = string.Empty;
+            Session["FilterCPLCollaborativeIDCPLExhibits"] = string.Empty;
         }
 
         protected void rbCloseUploadCPLDoc_Click(object sender, EventArgs e)

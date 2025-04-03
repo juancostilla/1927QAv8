@@ -60,6 +60,12 @@
           border-color: #ce0202;
           /*color: #910000;*/
         }
+        /* restyle ddlArticulationOptions default message text */
+        span.rddlFakeInput.rddlDefaultMessage {
+            font-style: normal !important;
+            color: #455A64 !important;
+            opacity: 1 !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -105,7 +111,11 @@
                             <telerik:GridBoundColumn SortExpression="Title" HeaderText="Exhibit Title" DataField="Title" HeaderStyle-Width="120px" UniqueName="Title" AutoPostBackOnFilter="true" EmptyDataText="">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="VersionNumber" HeaderText="Version Number" DataField="VersionNumber" UniqueName="VersionNumber" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                            </telerik:GridBoundColumn>                            
+                            </telerik:GridBoundColumn>           
+                            <telerik:GridBoundColumn SortExpression="CPLType" HeaderText="CPL Type" DataField="CPLType" UniqueName="CPLType" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>  
+                            <telerik:GridBoundColumn SortExpression="Collaborative" HeaderText="Collaborative" DataField="Collaborative" UniqueName="Collaborative" EmptyDataText="" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>  
                         </Columns>
                         <NestedViewTemplate>
                             <asp:Label ID="lblID" Font-Bold="true" Font-Italic="true" Text='<%# Eval("ExhibitID") %>' runat="server" Visible="false" />
@@ -125,13 +135,12 @@
                                             <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" ReadOnly="true">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridTemplateColumn HeaderText="Actions" UniqueName="ArticulateActions" AllowFiltering="false" AllowSorting="false">
-                                                <HeaderStyle Width="110px" HorizontalAlign="Center" />
+                                                <HeaderStyle Width="150px" HorizontalAlign="Center" />
                                                 <ItemTemplate>
                                                     <div style="display: flex; align-items: center;">
-                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="Articulate"
+                                                        <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" DefaultMessage="ACTION"
                                                             OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight">
                                                             <Items>
-                                                            
                                                                 <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                                 <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
                                                             </Items>
@@ -146,7 +155,7 @@
                                             <telerik:GridTemplateColumn SortExpression="Criteria" HeaderText="Credit Recommendation" UniqueName="CriteriaColumn" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="200px">
                                                 <ItemTemplate>
                                                     <span style="cursor: pointer; color: blue; text-decoration: underline;"
-                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', 'noshow')">
+                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', '<%# Eval("CriteriaID") %>', 'noshow')">
                                                         <%# Eval("Criteria") %>
                                                     </span>
                                                 </ItemTemplate>

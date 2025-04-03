@@ -1597,7 +1597,7 @@ namespace ems_app.modules.popups
             {
                 GridDataItem item = e.Item as GridDataItem;
                 HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}','{item["CriteriaID"].Text}')";
                 hp.Text = item["AceID"].Text;
             }
         }
