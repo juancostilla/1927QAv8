@@ -17,26 +17,44 @@ namespace ems_app.modules.popups
     public partial class CreditRecommendations : System.Web.UI.Page
     {
         NORCODataContext db = new NORCODataContext(); 
+        private int SourceVal = 0;
         protected void Page_Load(object sender, EventArgs e)
-        {           
+        {
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                rsInclude.Checked = true;
+                Session["FirstTime"] = true;
 
                 // Get Source from the query string
-                string source = Request.QueryString["Source"];
+                //string source = Request.QueryString["Source"];
+                int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
+
+                string source = "";
+                if (SourceNum == 4)
+                {
+                    source = "MAP";
+                }
+                else if (SourceNum == 1)
+                {
+                    source = "ACE";
+                }
+                SourceVal = SourceNum;
 
                 // Set the Include MAP Exhibits checkbox based on the source
                 if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
                 {
                     rsInclude.Checked = true;  // Check the checkbox for MAP
-                    
+
                     // Manually trigger OnCheckedChanged event since it's not triggered automatically
                     rsInclude_CheckedChanged(rsInclude, EventArgs.Empty);
                 }
                 else
                 {
-                    rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    if (!string.IsNullOrEmpty(source) && source.ToUpper() == "ACE")
+                    {
+                        rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    }
                 }
 
 
@@ -106,10 +124,31 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            else {
+                int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
+                SourceVal = SourceNum;
+                if (!(bool)Session["FirstTime"])
+                {
 
+                    string script2 = @"
+                        function simulateHeaderCheckboxClick() {
+                            var grid = $find('" + rgCreditRecommendations.ClientID + @"');
+                            var detailTable = grid.get_detailTables()[0];
+
+                            if (!detailTable) return;                                
+                            var headerRow = detailTable.get_element().querySelector("".rgCheck"");
+                            var headerCheckbox = headerRow.querySelector(""input[type='checkbox']"");
+                            headerCheckbox.click(); 
+                        }
+                        Sys.Application.add_load(simulateHeaderCheckboxClick);";
+
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "simulateHeaderCheckboxClick", script2, true);
+                }
+            }
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
+            
         }
 
         public void toggleCourse()
@@ -444,7 +483,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                     
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
@@ -498,7 +537,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                 }
             }
@@ -537,14 +576,18 @@ namespace ems_app.modules.popups
 
         protected void rsInclude_CheckedChanged(object sender, EventArgs e)
         {
+            //Session["FirstTime"] = false;
             if (rsInclude.Checked == true)
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
-
             }
             else
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
+                Session["FirstTime"] = false;
+            }
+            if (SourceVal == 4) {
+                sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = SourceVal.ToString();
             }
 
             // Rebind the RadGrid to update the displayed exhibits

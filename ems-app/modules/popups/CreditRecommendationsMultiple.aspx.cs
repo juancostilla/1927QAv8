@@ -497,7 +497,7 @@ namespace ems_app.modules.popups
                         item.BackColor = System.Drawing.Color.LightSkyBlue;
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}','{item["CriteriaID"].Text}')";
                     hp.Text = item["Title"].Text;
                     //if (Session["SelectedAceID"] != null)
                     //{
