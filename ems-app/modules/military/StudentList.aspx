@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="StudentList.aspx.cs" Inherits="ems_app.modules.military.StudentList" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="StudentList.aspx.cs" Inherits="ems_app.modules.military.StudentList" Async="true" %>
 
 <%@ Register Src="~/UserControls/UploadStudents.ascx" TagPrefix="uc1" TagName="UploadStudents" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
@@ -535,11 +535,11 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
@@ -839,6 +839,20 @@ SA:  Standarized Assessment	">
                 oWindow.show();
             }
         }
+
+        function updateStudentListFooters(eligibleCreditsTotal) {
+            alert('here');
+             <%--var grid = $find('<%=rgStudents.ClientID%>');
+             var tableView = grid.get_masterTableView();
+             var footerRow = tableView.getElement().querySelector('.rgFooter');
+             if (footerRow) {
+                 // update the footer cell for Eligible Credits  
+                 var eligibleCreditsCell = footerRow.querySelector('td[aria-describedby="rgStudents_EligibleCredits"]');
+                 if (eligibleCreditsCell) {
+                     eligibleCreditsCell.innerHTML = eligibleCreditsTotal;
+                 }
+             }--%>
+        }
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
@@ -939,6 +953,8 @@ SA:  Standarized Assessment	">
         function OnClientCloseDuplicateStudent(sender, args) {
             location.href = location.href;
         }
+
+        
 
     </script>
 </asp:Content>

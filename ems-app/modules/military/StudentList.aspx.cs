@@ -17,6 +17,8 @@ using Newtonsoft.Json;
 using System.Web;
 using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
+using System.Threading.Tasks;
+using System.Web.Services;
 
 namespace ems_app.modules.military
 {
@@ -35,7 +37,15 @@ namespace ems_app.modules.military
             public String EndDate { get; set; }
         }
 
-        protected void Page_Load(object sender, EventArgs e)
+        private enum StudentListResultsetType
+        {
+            Details,
+            Totals
+        }
+
+       
+
+        protected async void Page_Load(object sender, EventArgs e)
         {
             Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
@@ -73,14 +83,20 @@ namespace ems_app.modules.military
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
                 }
-
+                //RegisterAsyncTask(new PageAsyncTask(GetStudentListTotalsAsync));
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "loading Student List Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-
         }
+
+        protected async void Page_PreRender(object sender, EventArgs e)
+        {
+            // DO NOT add await to this statement. It will block the page from loading.
+            GetStudentListTotalsAsync();
+        }
+
         private static string EncryptVetID_SI(string veteranID)
         {
             string cipherVetID = "";
@@ -1443,33 +1459,6 @@ namespace ems_app.modules.military
                     HtmlGenericControl myITag = (HtmlGenericControl)dataItem.FindControl("linkIconTranscribed");
                     myITag?.Style.Add("color", "green");
                 }
-
-                if (e.Item is GridFooterItem footerItem)
-                {
-                    if (ViewState["EligibleCreditsTotal"] != null)
-                    {
-                        double totalEligible = (double)ViewState["EligibleCreditsTotal"];
-                        footerItem["EligibleCredits"].Text = $"Total: {totalEligible:0.0}";
-                    }
-
-                    if (ViewState["CreditsInReviewTotal"] != null)
-                    {
-                        double totalReview = (double)ViewState["CreditsInReviewTotal"];
-                        footerItem["CreditsInReview"].Text = $"Total: {totalReview:0.0}";
-                    }
-
-                    if (ViewState["AppliedCreditsTotal"] != null)
-                    {
-                        double totalApplied = (double)ViewState["AppliedCreditsTotal"];
-                        footerItem["AppliedCredits"].Text = $"Total: {totalApplied:0.0}";
-                    }
-
-                    if (ViewState["TranscribedCreditsTotal"] != null)
-                    {
-                        double totalTranscribed = (double)ViewState["TranscribedCreditsTotal"];
-                        footerItem["TranscribedCredits"].Text = $"Total: {totalTranscribed:0.0}";
-                    }
-                }
             }
         }
 
@@ -2002,37 +1991,6 @@ namespace ems_app.modules.military
                         transcribedToggle.Checked = (bool)ViewState["rsTranscribed"];
                     }
                 }
-
-                if (ViewState["EligibleCreditsTotal"] != null)
-                {
-                    double total = Convert.ToDouble(ViewState["EligibleCreditsTotal"]);
-                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
-                    if (footerItem != null)
-                    {
-                        footerItem["EligibleCredits"].Text = $"{total:N1}";
-                    }
-                }
-
-                if (ViewState["CreditsInReviewTotal"] != null)
-                {
-                    double total = Convert.ToDouble(ViewState["CreditsInReviewTotal"]);
-                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
-                    footerItem["CreditsInReview"].Text = $"{total:N1}";
-                }
-
-                if (ViewState["AppliedCreditsTotal"] != null)
-                {
-                    double total = Convert.ToDouble(ViewState["AppliedCreditsTotal"]);
-                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
-                    footerItem["AppliedCredits"].Text = $"{total:N1}";
-                }
-
-                if (ViewState["TranscribedCreditsTotal"] != null)
-                {
-                    double total = Convert.ToDouble(ViewState["TranscribedCreditsTotal"]);
-                    GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
-                    footerItem["TranscribedCredits"].Text = $"{total:N1}";
-                }
             }
         }
 
@@ -2209,6 +2167,17 @@ namespace ems_app.modules.military
         // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
+            GetStudentList(StudentListResultsetType.Details);
+        }
+
+        private async Task GetStudentListTotalsAsync()
+        {
+            await Task.Run(() => GetStudentList(StudentListResultsetType.Totals));
+        }
+
+        
+        private void GetStudentList(StudentListResultsetType resultsetType)
+        {
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
             bool deleteRadgridSort = true;
@@ -2297,40 +2266,60 @@ namespace ems_app.modules.military
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
                 new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString())),
+                new SqlParameter("GetTotals", resultsetType == StudentListResultsetType.Totals ? true : false),
             };
 
-            double totalEligible = 0;
-            double totalCreditsInReview = 0;
-            double totalApplied = 0;
-            double totalTranscribed = 0;
-
-            var studentListResults = Database.GetDataSet(CommandType.StoredProcedure, "GetStudentList", parameters);
-
-            // Second result set: total eligible credits
-            if (studentListResults.Tables.Count > 1 && studentListResults.Tables[1].Rows.Count > 0)
-            {
-                var totals = studentListResults.Tables[1].Rows[0];
-                totalEligible = DbNullToDouble(totals["TotalEligibleCredits"]);
-                totalCreditsInReview = DbNullToDouble(totals["TotalCreditsInReview"]);
-                totalApplied = DbNullToDouble(totals["TotalAppliedCredits"]);
-                totalTranscribed = DbNullToDouble(totals["TotalTranscribedCredits"]);
-            }
+            var studentListResults = Database.ExecuteStoredProcedure("GetStudentList", parameters);
 
             // Retrieve total row count for Telerik paging
-            if (!cancelCustomPaging)
+            if (!cancelCustomPaging && resultsetType == StudentListResultsetType.Details)
             {
                 rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
             }
 
-            // Store footer total for use in grid
-            ViewState["EligibleCreditsTotal"] = totalEligible;
-            ViewState["CreditsInReviewTotal"] = totalCreditsInReview;
-            ViewState["AppliedCreditsTotal"] = totalApplied;
-            ViewState["TranscribedCreditsTotal"] = totalTranscribed;
+            if (resultsetType == StudentListResultsetType.Details)
+            {
+                // Bind grid data
+                rgStudents.DataSource = studentListResults;
+            }
+            else if (resultsetType == StudentListResultsetType.Totals && !cancelCustomPaging)
+            {
+                double totalEligibleCredits = 0;
+                double totalCreditsInReview = 0;
+                double TotalAppliedCredits = 0;
+                double totalTranscribedCredits = 0;
 
-            // Bind grid data
-            rgStudents.DataSource = studentListResults.Tables[0];
+                if (studentListResults.Rows.Count > 0)
+                {
+                    var totalsRow = studentListResults.Rows[0];
+                    totalEligibleCredits = DbNullToDouble(totalsRow["TotalEligibleCredits"]);
+                    totalCreditsInReview = DbNullToDouble(totalsRow["TotalCreditsInReview"]);
+                    TotalAppliedCredits = DbNullToDouble(totalsRow["TotalAppliedCredits"]);
+                    totalTranscribedCredits = DbNullToDouble(totalsRow["TotalTranscribedCredits"]);
+                }
+
+                // Set footer values
+                //GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                //if (footerItem != null)
+                //{
+                //    footerItem["EligibleCredits"].Text = $"{totalEligibleCredits:N1}";
+                //    footerItem["CreditsInReview"].Text = $"{totalCreditsInReview:N1}";
+                //    footerItem["AppliedCredits"].Text = $"{TotalAppliedCredits:N1}";
+                //    footerItem["TranscribedCredits"].Text = $"{totalTranscribedCredits:N1}";
+                //}
+
+                // register a startup script to update the footer values
+                //var script = $"function f(){{var footerItem = $find('{rgStudents.ClientID}').get_masterTableView().getDataItems()[0].get_element().querySelector('.rgFooter');" +
+                //                $"footerItem.querySelector('.EligibleCredits').innerText = '{totalEligibleCredits:N1}';" +
+                //                $"footerItem.querySelector('.CreditsInReview').innerText = '{totalCreditsInReview:N1}';" +
+                //                $"footerItem.querySelector('.AppliedCredits').innerText = '{TotalAppliedCredits:N1}';" +
+                //                $"footerItem.querySelector('.TranscribedCredits').innerText = '{totalTranscribedCredits:N1}';}};";
+                //                //+
+                //                //"Sys.Application.add_load(f);";
+                var script = $"updateStudentListFooters(100);";
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "UpdateFooters", script, true);
+            }
         }
 
         private string GetVarcharParameterValue(string value)
@@ -2437,5 +2426,7 @@ namespace ems_app.modules.military
         {
             rgStudents.Rebind();
         }
+
+        
     }
 }
