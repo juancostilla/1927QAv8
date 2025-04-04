@@ -307,8 +307,8 @@
         }
     </script>
     <link rel="stylesheet" href="<%= this.ResolveUrl("~/Common/js/Guiders-JS-master/guiders.css") %>" type="text/css" />
-    <!-- Functions needed to load before everything to accomodate the MCR iframe -->
-    <asp:ContentPlaceHolder ID="cphStudentIntakeMostCommonRecommendations" runat="server"></asp:ContentPlaceHolder>
+    <!-- Functions needed to load before everything -->
+    <asp:ContentPlaceHolder ID="cphScriptsHead" runat="server"></asp:ContentPlaceHolder>
 </head>
 <body>
     <div id="load" class="container-loading">
@@ -346,7 +346,7 @@
                 </telerik:RadWindow>
             </Windows>
         </telerik:RadWindowManager>
-        <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
+        <telerik:RadScriptManager ID="RadScriptManager1" runat="server" EnablePageMethods="true" EnablePartialRendering="true"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
             <header>
