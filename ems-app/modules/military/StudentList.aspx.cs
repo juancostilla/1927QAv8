@@ -17,6 +17,8 @@ using Newtonsoft.Json;
 using System.Web;
 using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
+using System.Threading.Tasks;
+using System.Web.Services;
 
 namespace ems_app.modules.military
 {
@@ -33,6 +35,38 @@ namespace ems_app.modules.military
             public DateTime TeamRevd { get; set; }
             public String StartDate { get; set; }
             public String EndDate { get; set; }
+        }
+
+        // #1757 - class used to return the student list totals to the client (javascript)
+        public class StudentListTotals
+        {
+            public string EligibleCredits { get; set; }
+            public string CreditsInReview { get; set; }
+            public string AppliedCredits { get; set; }
+            public string TranscribedCredits { get; set; }
+        }
+
+        // #1757 - class used to store the sql parameters and other related data; for getting the totals, this is serialized to JSON and stored in a hidden field for later use.
+        private class StudentListQueryInfo
+        {
+            public SqlParameter[] Parameters { get; set; }
+            public bool CancelCustomPaging { get; set; } = false;
+            public bool DeleteRadGridSort { get; set; } = false;
+            public SerializableParameter[] SerializableParameters { get; set; }
+        }
+
+        // #1757 - class use to serialize sql parameters. The SqlParameter class was not outputting most of the fields when it was serialized to JSON.
+        private class SerializableParameter
+        {
+            public string ParameterName { get; set; }
+            public object Value { get; set; }
+        }
+
+        // #1757 - enum used when getting the student list query info to determine which type of resultset to return.
+        private enum StudentListResultsetType
+        {
+            Details,
+            Totals
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -73,14 +107,13 @@ namespace ems_app.modules.military
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
                 }
-
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "loading Student List Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-
         }
+
         private static string EncryptVetID_SI(string veteranID)
         {
             string cipherVetID = "";
@@ -1976,6 +2009,26 @@ namespace ems_app.modules.military
                     }
                 }
             }
+
+            // #1757 - get the query info for the totals and store it in hidden field; it will be used on the client side to get the totals and update the footer via ajax
+            var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Totals);
+            // we can't serialize the sql parameters, so we can remove them; they are stored in the serialized sql parameter array
+            queryInfo.Parameters = null;
+            var queryInfoJson = JsonConvert.SerializeObject(queryInfo);
+            hfStudentListTotalsQueryInfo.Value = queryInfoJson;
+
+            if (!queryInfo.CancelCustomPaging)
+            {
+                // clear footer values
+                GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
+                if (footerItem != null)
+                {
+                    footerItem["EligibleCredits"].Text = "Loading";
+                    footerItem["CreditsInReview"].Text = "Loading";
+                    footerItem["AppliedCredits"].Text = "Loading";
+                    footerItem["TranscribedCredits"].Text = "Loading";
+                }
+            }
         }
 
         protected void ClearGridFilters()
@@ -2151,9 +2204,104 @@ namespace ems_app.modules.military
         // #1457 - student list optimization - implementing NeedDataSource is required to use custom paging in order to only return the current page's records
         protected void rgStudents_NeedDataSource(object sender, GridNeedDataSourceEventArgs e)
         {
+            GetStudentListDetails();
+        }
+        
+        // #1757 - this method is used to get the students displayed in the eligible credits table
+        private void GetStudentListDetails()
+        {
+            var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Details);
+            var studentListDetails = Database.ExecuteStoredProcedure("GetStudentList", queryInfo.Parameters);
+
+            // retrieve the TotalRowCount parameter from the parameters collection
+            var totalRowCountParam = queryInfo.Parameters.FirstOrDefault(p => p.ParameterName == "TotalRowCount");
+
+            // Retrieve total row count for Telerik paging
+            if (!queryInfo.CancelCustomPaging)
+            {
+                rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+            }
+
+            // if there is no sort in the UI, radgrid may still have a sort expression listed.  Clear sort expressions so default sort expression in SP will apply.
+            if (queryInfo.DeleteRadGridSort)
+            {
+                if (rgStudents.MasterTableView.SortExpressions.Count > 0)
+                {
+                    rgStudents.MasterTableView.SortExpressions.Clear();
+                }
+            }
+
+            if (queryInfo.CancelCustomPaging)
+            {
+                rgStudents.AllowCustomPaging = false;
+            }
+            else
+            {
+                rgStudents.AllowCustomPaging = true;
+                // clear filter expression to prevent telerik from managing the filtering
+                rgStudents.MasterTableView.FilterExpression = "";
+            }
+
+            // Bind grid data
+            rgStudents.DataSource = studentListDetails;
+        }
+
+        // #1757 - This web method is called async using ajax from the client side after the page is loaded to get the totals in the footer of the eligible credits table.
+        // The parameter queryInfoJson is a JSON string that represents a StudentListQueryInfo object, which is stored in a hidden field when the page is rendered.
+        // The method needs to be public and static to work as a web method. Because it's static, it cannot reference any instance members, which is why we need to retrieve the sql parameters when the page is available and store them in a hidden field.
+        [WebMethod]
+        public static StudentListTotals GetStudentListTotals(string queryInfoJson)
+        {
+            // deserialize the JSON string into a StudentListQueryInfo object
+            var queryInfo = JsonConvert.DeserializeObject<StudentListQueryInfo>(queryInfoJson);
+
+            var parameters = new SqlParameter[queryInfo.SerializableParameters.Length];
+            for (int i = 0; i < queryInfo.SerializableParameters.Length; i++)
+            {
+                var serializableParameter = queryInfo.SerializableParameters[i];
+                parameters[i] = new SqlParameter(serializableParameter.ParameterName, serializableParameter.Value);
+            }
+
+            var studentListTotalsResults = Database.ExecuteStoredProcedure("GetStudentList", parameters);
+
+            if (!queryInfo.CancelCustomPaging)
+            {
+                double totalEligibleCredits = 0;
+                double totalCreditsInReview = 0;
+                double TotalAppliedCredits = 0;
+                double totalTranscribedCredits = 0;
+
+                if (studentListTotalsResults.Rows.Count > 0)
+                {
+                    var totalsRow = studentListTotalsResults.Rows[0];
+                    totalEligibleCredits = DbNullToDouble(totalsRow["TotalEligibleCredits"]);
+                    totalCreditsInReview = DbNullToDouble(totalsRow["TotalCreditsInReview"]);
+                    TotalAppliedCredits = DbNullToDouble(totalsRow["TotalAppliedCredits"]);
+                    totalTranscribedCredits = DbNullToDouble(totalsRow["TotalTranscribedCredits"]);
+                }
+
+                var studentListTotals = new StudentListTotals
+                {
+                    EligibleCredits = totalEligibleCredits.ToString("N1"),
+                    CreditsInReview = totalCreditsInReview.ToString("N1"),
+                    AppliedCredits = TotalAppliedCredits.ToString("N1"),
+                    TranscribedCredits = totalTranscribedCredits.ToString("N1")
+                };
+
+                return studentListTotals;
+            }
+
+            return null;
+        }
+
+        // #1757 - this method is called to get the query parameters and related information; used by both the student list details and totals
+        private StudentListQueryInfo GetStudentListQueryInfo(StudentListResultsetType resultsetType)
+        {
+            var queryInfo = new StudentListQueryInfo();
+
             var filterAndSortBuilder = (RadGridFilterAndSortSqlBuilder)ViewState["FilterAndSortBuilder"];
             var outputFilter = filterAndSortBuilder.BuildFilter();
-            bool deleteRadgridSort = true;
+            queryInfo.DeleteRadGridSort = true;
             // get the sort expressions as a sql statement
             filterAndSortBuilder.ClearSorts();
             foreach (GridSortExpression sortExpression in rgStudents.MasterTableView.SortExpressions)
@@ -2168,16 +2316,7 @@ namespace ems_app.modules.military
                 {
                     sort.ColumnPrefix = GetFilterSortColumnPrefix(sort.ColumnName);
                     filterAndSortBuilder.AddSort(sort);
-                    deleteRadgridSort = false;
-                }
-            }
-
-            // if there is no sort in the UI, radgrid may still have a sort expression listed.  Clear sort expressions so default sort expression in SP will apply.
-            if (deleteRadgridSort)
-            {
-                if (rgStudents.MasterTableView.SortExpressions.Count > 0)
-                {
-                    rgStudents.MasterTableView.SortExpressions.Clear();
+                    queryInfo.DeleteRadGridSort = false;
                 }
             }
 
@@ -2185,29 +2324,31 @@ namespace ems_app.modules.military
 
             // for calculated columns returned by fn_GetEligibleCredits, if the user wants to filter or sort on these, we need to return the entire resultset.
             // this is done by cancelling the custom paging, returning the entire resultset, and allowing Telerik to manage the sorting and paging.
-            var cancelCustomPaging = false;
+            queryInfo.CancelCustomPaging = false;
             if (filterAndSortBuilder.FilterContainsExcludedColumn() || filterAndSortBuilder.SortContainsExcludedColumn())
             {
-                cancelCustomPaging = true;
+                queryInfo.CancelCustomPaging = true;
             }
 
             int pageNumber;
             int pageSize;
-            if (cancelCustomPaging)
+            if (queryInfo.CancelCustomPaging)
             {
                 pageNumber = 1;
                 pageSize = 1000000;
                 sqlSort = null;
-                rgStudents.AllowCustomPaging = false;
             }
             else
             {
                 pageNumber = rgStudents.CurrentPageIndex + 1;
                 pageSize = rgStudents.PageSize;
-                rgStudents.AllowCustomPaging = true;
-                // clear filter expression to prevent telerik from managing the filtering
-                rgStudents.MasterTableView.FilterExpression = "";
             }
+
+            SqlParameter totalRowCountParam = new SqlParameter("TotalRowCount", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.InputOutput,
+                Value = 0
+            };
 
             // configure the parameters to be passed into the stored procedure
             var parameters = new SqlParameter[]
@@ -2215,7 +2356,7 @@ namespace ems_app.modules.military
                 new SqlParameter("CollegeID", (int)Session["CollegeID"]),
                 new SqlParameter("PageNumber", pageNumber),
                 new SqlParameter("PageSize", pageSize),
-                new SqlParameter("TotalRowCount", 0),
+                totalRowCountParam,
                 new SqlParameter("SortExpression", sqlSort),
                 new SqlParameter("FilterSql", outputFilter?.FilterSql),
                 new SqlParameter("FilterParameterDefinitions", outputFilter?.ParameterDefinitions),
@@ -2233,23 +2374,25 @@ namespace ems_app.modules.military
                 new SqlParameter("_Transcribed", GetBitParameterValue(_Transcribed.Value)),
                 new SqlParameter("_TransferDestination", GetVarcharParameterValue(Session["SelectedTransferDestination"]?.ToString())),
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
-                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString()))
+                new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString())),
+                new SqlParameter("GetTotals", resultsetType == StudentListResultsetType.Totals ? true : false),
             };
 
-            // configure the output parameter that gets the total row count
-            var totalRowCountParam = Array.Find(parameters, p => p.ParameterName == "TotalRowCount");
-            totalRowCountParam.Direction = ParameterDirection.InputOutput;
-            totalRowCountParam.DbType = DbType.Int32;
+            queryInfo.Parameters = parameters;
 
-            // execute the stored procedure and assign the data source
-            var studentList = Database.ExecuteStoredProcedure("GetStudentList", parameters);
-            rgStudents.DataSource = studentList;
-
-            if (!cancelCustomPaging)
+            // convert parameters into serializable parameters
+            queryInfo.SerializableParameters = new SerializableParameter[parameters.Length];
+            for (int i = 0; i < parameters.Length; i++)
             {
-                // set the virtual item count to the total row count; needed for paging
-                rgStudents.VirtualItemCount = (int)totalRowCountParam.Value;
+                var parameter = parameters[i];
+                queryInfo.SerializableParameters[i] = new SerializableParameter
+                {
+                    ParameterName = parameter.ParameterName,
+                    Value = parameter.Value
+                };
             }
+
+            return queryInfo;
         }
 
         private string GetVarcharParameterValue(string value)
@@ -2287,6 +2430,15 @@ namespace ems_app.modules.military
             {
                 throw new InvalidOperationException("The value " + value + " does not contain a boolean value");
             }
+        }
+
+        private static double DbNullToDouble(object value)
+        {
+            if (value == DBNull.Value)
+            {
+                return 0;
+            }
+            return (double)(value);
         }
 
         private string GetFilterSortColumnPrefix(string columnName)
@@ -2347,5 +2499,7 @@ namespace ems_app.modules.military
         {
             rgStudents.Rebind();
         }
+
+        
     }
 }
