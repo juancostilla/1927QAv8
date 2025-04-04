@@ -261,7 +261,7 @@
                                     </telerik:RadSwitch>
                                 </div>
                                 <div class="col-12 d-flex justify-content-end" style="padding: 0px !important">
-                                    <telerik:RadLabel ID="rlInclude" runat="server" Text="All Exhibits (Including MAP Exhibits)"></telerik:RadLabel>
+                                    <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
                                     <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
                                         <ToggleStates>
                                             <ToggleStateOn Text="Yes" />
