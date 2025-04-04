@@ -37,6 +37,7 @@ namespace ems_app.modules.military
             public String EndDate { get; set; }
         }
 
+        // #1757 - class used to return the student list totals to the client (javascript)
         public class StudentListTotals
         {
             public string EligibleCredits { get; set; }
@@ -45,6 +46,7 @@ namespace ems_app.modules.military
             public string TranscribedCredits { get; set; }
         }
 
+        // #1757 - class used to store the sql parameters and other related data; for getting the totals, this is serialized to JSON and stored in a hidden field for later use.
         private class StudentListQueryInfo
         {
             public SqlParameter[] Parameters { get; set; }
@@ -53,12 +55,14 @@ namespace ems_app.modules.military
             public SerializableParameter[] SerializableParameters { get; set; }
         }
 
+        // #1757 - class use to serialize sql parameters. The SqlParameter class was not outputting most of the fields when it was serialized to JSON.
         private class SerializableParameter
         {
             public string ParameterName { get; set; }
             public object Value { get; set; }
         }
 
+        // #1757 - enum used when getting the student list query info to determine which type of resultset to return.
         private enum StudentListResultsetType
         {
             Details,
@@ -2019,10 +2023,10 @@ namespace ems_app.modules.military
                 GridFooterItem footerItem = rgStudents.MasterTableView.GetItems(GridItemType.Footer)[0] as GridFooterItem;
                 if (footerItem != null)
                 {
-                    footerItem["EligibleCredits"].Text = "Calculating";
-                    footerItem["CreditsInReview"].Text = "Calculating";
-                    footerItem["AppliedCredits"].Text = "Calculating";
-                    footerItem["TranscribedCredits"].Text = "Calculating";
+                    footerItem["EligibleCredits"].Text = "Loading";
+                    footerItem["CreditsInReview"].Text = "Loading";
+                    footerItem["AppliedCredits"].Text = "Loading";
+                    footerItem["TranscribedCredits"].Text = "Loading";
                 }
             }
         }
@@ -2203,6 +2207,7 @@ namespace ems_app.modules.military
             GetStudentListDetails();
         }
         
+        // #1757 - this method is used to get the students displayed in the eligible credits table
         private void GetStudentListDetails()
         {
             var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Details);
@@ -2241,6 +2246,9 @@ namespace ems_app.modules.military
             rgStudents.DataSource = studentListDetails;
         }
 
+        // #1757 - This web method is called async using ajax from the client side after the page is loaded to get the totals in the footer of the eligible credits table.
+        // The parameter queryInfoJson is a JSON string that represents a StudentListQueryInfo object, which is stored in a hidden field when the page is rendered.
+        // The method needs to be public and static to work as a web method. Because it's static, it cannot reference any instance members, which is why we need to retrieve the sql parameters when the page is available and store them in a hidden field.
         [WebMethod]
         public static StudentListTotals GetStudentListTotals(string queryInfoJson)
         {
@@ -2285,7 +2293,8 @@ namespace ems_app.modules.military
 
             return null;
         }
-        
+
+        // #1757 - this method is called to get the query parameters and related information; used by both the student list details and totals
         private StudentListQueryInfo GetStudentListQueryInfo(StudentListResultsetType resultsetType)
         {
             var queryInfo = new StudentListQueryInfo();
