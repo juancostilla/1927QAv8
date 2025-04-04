@@ -1110,7 +1110,7 @@
             <div class="col-xl-4 col-md-6 col-sm-6">
                 <h3 class="m-2"><b>Note Concerning Student Plan :</b></h3>
                 <div class="student-box">
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit."></telerik:RadTextBox><br />
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit." ValidateRequestMode="Disabled"></telerik:RadTextBox><br />
                 </div>
             </div>
             <div class="col-xl-4 col-md-6 col-sm-6">
