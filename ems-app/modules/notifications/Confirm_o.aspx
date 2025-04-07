@@ -586,32 +586,6 @@
                     <input type="hidden" id="hvTitle" name="hvTitle" runat="server" />
                     <input type="hidden" id="hvCriteriaPackageID" name="hvCriteriaPackageID" runat="server" />
                     <input type="hidden" id="hvExhibitID" name="hvExhibitID" runat="server" />
-                    <telerik:RadContextMenu ID="RadMenu1" runat="server" OnItemClick="RadMenu1_ItemClick" EnableRoundedCorners="true" EnableShadows="true">
-                        <Items>
-                            <telerik:RadMenuItem Text="Approve" Value="MoveForward">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Archive" Value="Archive">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Deny" Value="Denied">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Edit Articulation" Value="Edit">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Return" Value="Return">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View Articulation" Value="View">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View Exhibit" Value="ViewExhibit">
-                            </telerik:RadMenuItem>
-                        </Items>
-                    </telerik:RadContextMenu>
-                    <telerik:RadContextMenu ID="RadMenuAdopt" runat="server" OnItemClick="RadMenu1_ItemClick" EnableRoundedCorners="true" EnableShadows="true">
-                        <Items>
-                            <telerik:RadMenuItem Text="Adopt" Value="Adopt">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View" Value="View">
-                            </telerik:RadMenuItem>
-                        </Items>
-                    </telerik:RadContextMenu>
                 </telerik:RadPane>
 
 
