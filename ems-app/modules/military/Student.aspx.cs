@@ -98,6 +98,7 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+                rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
             {
