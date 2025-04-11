@@ -27,10 +27,10 @@ namespace ems_app.modules.popups
                 Session["FirstTime"] = true;
 
                 // Get Source from the query string
-                //string source = Request.QueryString["Source"];
+                string source = "";
+                source = Request.QueryString["Source"];
                 int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
 
-                string source = "";
                 if (SourceNum == 4)
                 {
                     source = "MAP";
