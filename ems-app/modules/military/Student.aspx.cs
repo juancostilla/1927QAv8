@@ -196,6 +196,7 @@ namespace ems_app.modules.military
             }
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
+            rgMilitaryCredits.Rebind();
         }
 
         public void togglePanels(bool enable)
