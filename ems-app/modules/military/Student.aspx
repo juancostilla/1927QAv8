@@ -965,7 +965,7 @@
                        <telerik:RadLabel ID="RadLabel2" runat="server" Font-Bold="true" Text="Is Test Student:"></telerik:RadLabel>
                    </div>
                 <div class="col-md-2 col-sm-4">
-                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server"  Checked="false">
+                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server" Checked="false" AutoPostBack="false">
                         <ToggleStates>
                             <ToggleStateOn Text="ON" />
                             <ToggleStateOff Text="OFF" />
@@ -1110,7 +1110,7 @@
             <div class="col-xl-4 col-md-6 col-sm-6">
                 <h3 class="m-2"><b>Note Concerning Student Plan :</b></h3>
                 <div class="student-box">
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit."></telerik:RadTextBox><br />
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit." ValidateRequestMode="Disabled"></telerik:RadTextBox><br />
                 </div>
             </div>
             <div class="col-xl-4 col-md-6 col-sm-6">
@@ -1737,6 +1737,7 @@
             $('#btnAdjustCredit').click();
         }
         function OnClientCloseHandler(sender, args) {
+            sessionStorage.removeItem('selectedItems');
             $('#btnUpdateGrid').trigger('click');
         }
         function OnClientCloseExclude(sender, args) {
@@ -1966,8 +1967,25 @@
             var oWnd = document.getElementById('<%= modalViewFile.ClientID %>');
             oWnd.close();
         }
+        function convertToCamelCase(inputElement) {
+            let value = inputElement.value;
+            let camelCaseValue = value
+                .split(' ')   
+                .map((word, index) => { 
+                    if (index === 0) {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    } else {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    }
+                })
+                .join('');                          
 
-  
+            inputElement.value = camelCaseValue;
+        }
+
+        function validateInput(inputElement) {
+            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
+        }
 
     </script>
 
@@ -2003,25 +2021,6 @@
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
 
-        function convertToCamelCase(inputElement) {
-            let value = inputElement.value;
-            let camelCaseValue = value
-                .split(' ')   
-                .map((word, index) => { 
-                    if (index === 0) {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    } else {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    }
-                })
-                .join('');                          
-
-            inputElement.value = camelCaseValue;
-        }
-
-        function validateInput(inputElement) {
-            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
-        }
     </script>
 
 </asp:Content>

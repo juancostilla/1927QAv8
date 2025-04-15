@@ -363,7 +363,7 @@
                     <!-- <telerik:RadLabel ID="rlMessage" runat="server"></telerik:RadLabel> -->
                     <asp:HiddenField ID="hfOutlineID" runat="server" />
                     <asp:SqlDataSource runat="server" ID="sqlFacultyReviewArticulations" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                        SelectCommand="SELECT ac.ExhibitID, [dbo].[CourseExistInCollege] (@CollegeID,sub.subject,cif.course_number) AS 'CourseExists', [dbo].[CheckArticulationExistInCollege](@CollegeID,sub.subject,cif.course_number, ac.AceID, ac.TeamRevd) AS 'ArticulationExists', [dbo].[GetArticulationMatrix](ac.id) 'Matrix', ac.id, ac.LastSubmittedOn as LastSubmitted, (SELECT STUFF((SELECT ', ' + criteria FROM (select ArticulationID, ArticulationType, Criteria from ArticulationCriteria join tblLookupConditions con on ConditionID = con.id) a where a.ArticulationID = ac.ArticulationID	and a.ArticulationType = ac.ArticulationType FOR XML PATH('')) ,1,1,'')) AS SelectedCriteria, sub.subject , cif.course_number , cif.course_title, case when ac.ArticulationType = 1 then 'ACE Course' else 'Occupation' end as 'ArticulationTypeName', ac.ArticulationID, ac.ArticulationType articulation_type, ac.outline_id, ac.AceID, cc.Exhibit, ac.Title, ac.TeamRevd, ac.CreatedOn, cc.Occupation , ac.outline_id, s.RoleID, ac.id, ac.ArticulationType, ac.ArticulationStatus, ac.ArticulationStage ,  case when ( ac.Notes = '' or ac.Notes is null) and (ac.Justification = '' or ac.Justification is null)  and (ac.ArticulationOfficerNotes = '' or ac.ArticulationOfficerNotes is null) then '' else CONCAT('Initiator Notes : ', ISNULL(NULLIF(ac.Notes, ''), 'None') , ' - Faculty Notes : ', ISNULL(NULLIF(ac.Justification, ''), 'None'), ' - Articulation Office Notes : ', ISNULL(NULLIF(ac.ArticulationOfficerNotes, ''), 'None') ) end as ArticulationNotes,  ISNULL(NULLIF(ac.Notes, ''), 'None') as Notes, ISNULL(NULLIF(ac.Justification, ''), 'None') as Justification,ISNULL(NULLIF(ac.ArticulationOfficerNotes, ''), 'None') as  ArticulationOfficerNotes,  ac.ArticulationType as 'articulation_type', ac.ArticulationStatus as 'status_id', ac.ArticulationStage as 'stage_id', cc.Exhibit,   concat(mu.firstname , ', ' , mu.lastname) as 'FullName' , cc.Occupation, ac.ModifiedBy, ac.Articulate, ac.CollegeID, c.CollegeAbbreviation as 'ArticulationCollege', STUFF((SELECT ',' + Criteria FROM ArticulationCriteria a where a.ArticulationID = ac.ArticulationID and a.ArticulationType =ac.ArticulationType FOR XML PATH('') ), 1, 1, '') Criteria, acc.Level, acc.SkillLevel FROM Articulation ac LEFT OUTER JOIN AceExhibit cc on ac.ExhibitID = cc.ID LEFT OUTER JOIN ACEExhibitCriteria acc ON ac.CriteriaID = acc.CriteriaID LEFT OUTER JOIN tblusers u on ac.CreatedBy = u.userid LEFT OUTER JOIN TBLUSERS mu on ac.LastSubmittedBy = mu.UserID LEFT OUTER JOIN Stages s on ac.ArticulationStage = s.Id LEFT OUTER JOIN Course_IssuedForm cif on ac.outline_id = cif.outline_id LEFT OUTER JOIN tblsubjects sub ON cif.subject_id = sub.subject_id LEFT OUTER JOIN LookupColleges C ON ac.CollegeID = C.CollegeID WHERE ac.id in (select value from [dbo].fn_split(@Articulations,',')) ORDER BY ac.LastSubmittedOn DESC">
+                        SelectCommand="SELECT ac.ExhibitID, [dbo].[CourseExistInCollege] (@CollegeID,sub.subject,cif.course_number) AS 'CourseExists', [dbo].[CheckArticulationExistInCollege](@CollegeID,sub.subject,cif.course_number, ac.AceID, ac.TeamRevd) AS 'ArticulationExists', [dbo].[GetArticulationMatrix](ac.id) 'Matrix', ac.id, ac.LastSubmittedOn as LastSubmitted, (SELECT STUFF((SELECT ', ' + criteria FROM (select ArticulationID, ArticulationType, Criteria from ArticulationCriteria join tblLookupConditions con on ConditionID = con.id) a where a.ArticulationID = ac.ArticulationID	and a.ArticulationType = ac.ArticulationType FOR XML PATH('')) ,1,1,'')) AS SelectedCriteria, sub.subject , cif.course_number , cif.course_title, case when ac.ArticulationType = 1 then 'ACE Course' else 'Occupation' end as 'ArticulationTypeName', ac.ArticulationID, ac.ArticulationType articulation_type, ac.outline_id, ac.AceID, ac.CriteriaID, cc.Exhibit, ac.Title, ac.TeamRevd, ac.CreatedOn, cc.Occupation , ac.outline_id, s.RoleID, ac.id, ac.ArticulationType, ac.ArticulationStatus, ac.ArticulationStage ,  case when ( ac.Notes = '' or ac.Notes is null) and (ac.Justification = '' or ac.Justification is null)  and (ac.ArticulationOfficerNotes = '' or ac.ArticulationOfficerNotes is null) then '' else CONCAT('Initiator Notes : ', ISNULL(NULLIF(ac.Notes, ''), 'None') , ' - Faculty Notes : ', ISNULL(NULLIF(ac.Justification, ''), 'None'), ' - Articulation Office Notes : ', ISNULL(NULLIF(ac.ArticulationOfficerNotes, ''), 'None') ) end as ArticulationNotes,  ISNULL(NULLIF(ac.Notes, ''), 'None') as Notes, ISNULL(NULLIF(ac.Justification, ''), 'None') as Justification,ISNULL(NULLIF(ac.ArticulationOfficerNotes, ''), 'None') as  ArticulationOfficerNotes,  ac.ArticulationType as 'articulation_type', ac.ArticulationStatus as 'status_id', ac.ArticulationStage as 'stage_id', cc.Exhibit,   concat(mu.firstname , ', ' , mu.lastname) as 'FullName' , cc.Occupation, ac.ModifiedBy, ac.Articulate, ac.CollegeID, c.CollegeAbbreviation as 'ArticulationCollege', STUFF((SELECT ',' + Criteria FROM ArticulationCriteria a where a.ArticulationID = ac.ArticulationID and a.ArticulationType =ac.ArticulationType FOR XML PATH('') ), 1, 1, '') Criteria, acc.Level, acc.SkillLevel FROM Articulation ac LEFT OUTER JOIN AceExhibit cc on ac.ExhibitID = cc.ID LEFT OUTER JOIN ACEExhibitCriteria acc ON ac.CriteriaID = acc.CriteriaID LEFT OUTER JOIN tblusers u on ac.CreatedBy = u.userid LEFT OUTER JOIN TBLUSERS mu on ac.LastSubmittedBy = mu.UserID LEFT OUTER JOIN Stages s on ac.ArticulationStage = s.Id LEFT OUTER JOIN Course_IssuedForm cif on ac.outline_id = cif.outline_id LEFT OUTER JOIN tblsubjects sub ON cif.subject_id = sub.subject_id LEFT OUTER JOIN LookupColleges C ON ac.CollegeID = C.CollegeID WHERE ac.id in (select value from [dbo].fn_split(@Articulations,',')) ORDER BY ac.LastSubmittedOn DESC">
                         <SelectParameters>
                             <asp:ControlParameter Name="Articulations" ControlID="hfArticulations" Type="String" PropertyName="Value" DefaultValue="" />
                             <asp:ControlParameter Name="CollegeID" ControlID="hvCollegeID" Type="Int32" PropertyName="Value" DefaultValue="0" />
@@ -387,7 +387,7 @@
 
                     <div class="section-to-print2">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-10">
                                 <asp:HiddenField ID="hiddenFieldTrue" runat="server" />
                                 <telerik:RadGrid ID="rgFacultyReviewArticulations" Skin="Metro" BorderStyle="None" runat="server" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlFacultyReviewArticulations" AllowFilteringByColumn="false" AllowPaging="false" GroupingSettings-CaseSensitive="false" OnItemCommand="rgFacultyReviewArticulations_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgFacultyReviewArticulations_ItemDataBound" AllowMultiRowSelection="true" OnPreRender="rgFacultyReviewArticulations_PreRender" SelectedItemStyle-BorderStyle="None" SelectedItemStyle-ForeColor="Black">
                                     <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="false" EnableAlternatingItems="false">
@@ -395,7 +395,7 @@
                                         <%--<ClientEvents OnRowDblClick="RowDblClickHighlightCriteria" OnRowContextMenu="demo.RowContextMenu" />--%>
                                         <ClientEvents OnRowContextMenu="demo.RowContextMenu" />
                                     </ClientSettings>
-                                    <MasterTableView Name="ParentGrid" Width="140%" DataSourceID="sqlFacultyReviewArticulations" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" EnableHierarchyExpandAll="false" HierarchyDefaultExpanded="false" HierarchyLoadMode="Client" DataKeyNames="id" AlternatingItemStyle-BorderWidth="0px" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1" ItemStyle-BorderColor="#f1f1f1" AlternatingItemStyle-BorderColor="#f1f1f1" ItemStyle-ForeColor="Black" AlternatingItemStyle-ForeColor="Black" HeaderStyle-Font-Bold="true" HeaderStyle-Height="40px" HeaderStyle-ForeColor="#203864" HeaderStyle-Font-Size="16px" HeaderStyle-BorderWidth="1px" EnableHeaderContextMenu="true" AllowPaging="false">
+                                    <MasterTableView Name="ParentGrid" Width="110%" DataSourceID="sqlFacultyReviewArticulations" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="false" AllowMultiColumnSorting="true" EnableHierarchyExpandAll="false" HierarchyDefaultExpanded="false" HierarchyLoadMode="Client" DataKeyNames="id" AlternatingItemStyle-BorderWidth="0px" ItemStyle-BackColor="#f1f1f1" AlternatingItemStyle-BackColor="#f1f1f1" ItemStyle-BorderColor="#f1f1f1" AlternatingItemStyle-BorderColor="#f1f1f1" ItemStyle-ForeColor="Black" AlternatingItemStyle-ForeColor="Black" HeaderStyle-Font-Bold="true" HeaderStyle-Height="40px" HeaderStyle-ForeColor="#203864" HeaderStyle-Font-Size="16px" HeaderStyle-BorderWidth="1px" EnableHeaderContextMenu="true" AllowPaging="false">
                                         <CommandItemTemplate>
                                             <div class="commandItems" style="padding: 5px;">
                                                 <div class="row">
@@ -491,7 +491,7 @@
                                             <telerik:RadToolTip ManualClose="true" ID="RadToolTipAO" TargetControlID="btnRadToolTipAO" runat="server" Width="800px" Title="Articulation Officer Notes" RelativeTo="Element" Position="MiddleRight" HideEvent="LeaveTargetAndToolTip" Text='<%# DataBinder.Eval(Container, "DataItem.ArticulationOfficerNotes") %>'></telerik:RadToolTip>
                                         </ItemTemplate>
                                     </telerik:GridTemplateColumn>--%>
-                                          <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="13%" ItemStyle-Width="13%">
+                                          <telerik:GridTemplateColumn UniqueName="AceIDExhibitLink" HeaderText="ID" SortExpression="AceID" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="30%" ItemStyle-Width="30%">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblAceIDExhibit" runat="server" />
                                                 </ItemTemplate>
@@ -501,13 +501,13 @@
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
 
-                                            <telerik:GridBoundColumn DataField="course_number" HeaderText="Course Number" SortExpression="CourseNumber" UniqueName="course_number" AutoPostBackOnFilter="true" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="2%" ItemStyle-Width="2%">
+                                            <telerik:GridBoundColumn DataField="course_number" HeaderText="Course Number" SortExpression="CourseNumber" UniqueName="course_number" AutoPostBackOnFilter="true" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderWidth="1px" AllowFiltering="false" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="20%" ItemStyle-Width="20%">
                                             </telerik:GridBoundColumn>
 
-                                            <telerik:GridBoundColumn DataField="level" UniqueName="level" HeaderText="Level" FilterControlWidth="15px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ItemStyle-HorizontalAlign="Center" ShowSortIcon="true" AllowSorting="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="2%" ItemStyle-Width="2%" Display="true">
+                                            <telerik:GridBoundColumn DataField="level" UniqueName="level" HeaderText="Level" FilterControlWidth="15px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ItemStyle-HorizontalAlign="Center" ShowSortIcon="true" AllowSorting="true" HeaderStyle-BorderWidth="1px" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="12%" ItemStyle-Width="12%" Display="true">
                                             </telerik:GridBoundColumn>
                                             
-                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" FilterControlWidth="35px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="30%" ItemStyle-Width="30%" Display="true">
+                                            <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" HeaderText="Skill Level" FilterControlWidth="35px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="true" AllowFiltering="false" ShowSortIcon="true" AllowSorting="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-BorderColor="#203864" ItemStyle-BorderWidth="1px" ItemStyle-BorderColor="White" HeaderStyle-Width="12%" ItemStyle-Width="12%" Display="true">
                                             </telerik:GridBoundColumn>
 
 
@@ -543,7 +543,7 @@
                                             <telerik:GridBoundColumn DataField="ArticulationStatus" UniqueName="ArticulationStatus" Display="false"></telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="ArticulationType" UniqueName="ArticulationType" Display="false"></telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="ArticulationType" UniqueName="EntityType" Display="false"></telerik:GridBoundColumn>
-
+                                            <telerik:GridBoundColumn DataField="CriteriaID" UniqueName="CriteriaID" Display="false"></telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="StartDate" DataType="System.DateTime" UniqueName="StartDate" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-BorderColor="#203864" Display="false">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn DataField="EndDate" DataType="System.DateTime" UniqueName="EndDate" DataFormatString="{0:MM/dd/yyyy}" HeaderStyle-BorderColor="#203864" Display="false">
@@ -586,32 +586,6 @@
                     <input type="hidden" id="hvTitle" name="hvTitle" runat="server" />
                     <input type="hidden" id="hvCriteriaPackageID" name="hvCriteriaPackageID" runat="server" />
                     <input type="hidden" id="hvExhibitID" name="hvExhibitID" runat="server" />
-                    <telerik:RadContextMenu ID="RadMenu1" runat="server" OnItemClick="RadMenu1_ItemClick" EnableRoundedCorners="true" EnableShadows="true">
-                        <Items>
-                            <telerik:RadMenuItem Text="Approve" Value="MoveForward">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Archive" Value="Archive">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Deny" Value="Denied">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Edit Articulation" Value="Edit">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="Return" Value="Return">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View Articulation" Value="View">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View Exhibit" Value="ViewExhibit">
-                            </telerik:RadMenuItem>
-                        </Items>
-                    </telerik:RadContextMenu>
-                    <telerik:RadContextMenu ID="RadMenuAdopt" runat="server" OnItemClick="RadMenu1_ItemClick" EnableRoundedCorners="true" EnableShadows="true">
-                        <Items>
-                            <telerik:RadMenuItem Text="Adopt" Value="Adopt">
-                            </telerik:RadMenuItem>
-                            <telerik:RadMenuItem Text="View" Value="View">
-                            </telerik:RadMenuItem>
-                        </Items>
-                    </telerik:RadContextMenu>
                 </telerik:RadPane>
 
 
@@ -622,7 +596,7 @@
                                 <asp:Panel ID="pnlNotes" runat="server">
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Initiator Notes :</h3>
+                                            <h3 style="color: #203864">Initiator Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAInitiatorNotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>
@@ -631,7 +605,7 @@
                                     </div>
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Faculty Notes :</h3>
+                                            <h3 style="color: #203864">Faculty Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAFacultyNotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>
@@ -640,7 +614,7 @@
                                     </div>
                                     <div class="row" style="padding: 10px 0;">
                                         <div class="col-sm-3">
-                                            <h3 style="color: #203864">Articulation Officer Notes :</h3>
+                                            <h3 style="color: #203864">Articulation Officer Notes&nbsp;:</h3>
                                         </div>
                                         <div class="col-sm-6">
                                             <textarea readonly="readonly" id="txtAAONotes" runat="server" style="color: #203864; font-weight: bold; background-color: #d9d9d9; font-size: 13px; display: inline; padding: 9px; margin-right: 12px; width: 350px; height: 70px; word-wrap: break-word; border: hidden; max-height: 70px; min-height: 70px"></textarea>

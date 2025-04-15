@@ -174,7 +174,12 @@ namespace ems_app.modules.popups
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
                     }
-                }
+
+                if (IsFacultyOrAO())
+                    rbDelete.Visible = false;
+                else
+                    rbDelete.Visible = true;
+            }
                 if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
                 {
                     reAssignNotes.Enabled = true;
@@ -187,7 +192,8 @@ namespace ems_app.modules.popups
                     rbAssign.Visible = true;
                     rbAssign.Enabled = true;
             }
-}
+            Session["HighlightedCriteriaID"] = hvCriteriaID.Value;
+        }
         private bool IsFacultyOrAO(int userid)
         {
             bool result = false;
@@ -833,6 +839,11 @@ namespace ems_app.modules.popups
             }
 
             return resultDictionary;
+        }
+
+        private bool IsFacultyOrAO()
+        {
+            return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
         }
     }
 }

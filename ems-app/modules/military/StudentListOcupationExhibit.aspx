@@ -73,9 +73,9 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-    <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1000px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
+    <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1000px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?Source=MAP" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
     </telerik:RadWindow>
-    <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1000px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
+    <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1000px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?Source=MAP&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
     </telerik:RadWindow>
     <telerik:RadAjaxPanel ID="RadAjaxPanelStudentList" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <asp:SqlDataSource ID="sqlVeteranExhibitByTitle" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetVeteranExhibitByTitle" SelectCommandType="StoredProcedure">
@@ -155,7 +155,7 @@
                                             <telerik:GridTemplateColumn SortExpression="Criteria" HeaderText="Credit Recommendation" UniqueName="CriteriaColumn" AllowFiltering="false" EnableHeaderContextMenu="false" HeaderStyle-Width="200px">
                                                 <ItemTemplate>
                                                     <span style="cursor: pointer; color: blue; text-decoration: underline;"
-                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', 'noshow')">
+                                                        onclick="setValueCriteriaToSpan('<%# Eval("Criteria") %>');showExhibitInfo('<%# Eval("ExhibitID") %>', '<%# Eval("Criteria") %>', '<%# Eval("CriteriaID") %>', 'noshow')">
                                                         <%# Eval("Criteria") %>
                                                     </span>
                                                 </ItemTemplate>

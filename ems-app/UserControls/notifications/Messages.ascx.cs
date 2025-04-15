@@ -313,7 +313,7 @@ namespace ems_app.UserControls.notifications
                 var articulation_exist = dataBoundItem["ArticulationExists"].Text;
                 HyperLink hp = (HyperLink)dataBoundItem.FindControl("hlExhibit");
                 hp.Text = dataBoundItem["AceID"].Text;
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["ExhibitID"].Text}','{dataBoundItem["SelectedCriteria"].Text}')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["ExhibitID"].Text}','{dataBoundItem["SelectedCriteria"].Text}','{dataBoundItem["CriteriaID"].Text}')";
                 //if (course_exist == "False")
                 //{
                 //    CheckBox chkbx = (CheckBox)dataBoundItem["ClientSelectColumn"].Controls[0];

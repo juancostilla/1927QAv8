@@ -14,13 +14,8 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using System.Windows.Controls.Primitives;
 using System.Diagnostics;
-using System.Xml;
 using System.Text;
-using System.Security.Cryptography;
-using ems_app.modules.messages;
 
 namespace ems_app.modules.military
 {
@@ -104,6 +99,7 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+                rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
             {
@@ -203,6 +199,7 @@ namespace ems_app.modules.military
             }
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
+            rgMilitaryCredits.Rebind();
         }
 
         public void togglePanels(bool enable)
@@ -1985,7 +1982,7 @@ namespace ems_app.modules.military
                             HyperLink hp = new HyperLink();
                             hp.Text = dataBoundItem["AceID"].Text;
                             hp.ToolTip = dataBoundItem["AceExhibit"].Text;
-                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}')";
+                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}','{dataBoundItem["CriteriaID"].Text}')";
                             hp.Attributes.Add("onclick", "event.stopPropagation();");
                             dataBoundItem["ExhibitLink"].Controls.Add(hp);
                         }
@@ -2008,7 +2005,7 @@ namespace ems_app.modules.military
                                 string selectedAceExhibit = (counter < aceExhibitArray.Length) ? aceExhibitArray[counter].Trim() : "";
 
                                 hp.ToolTip = selectedAceExhibit;
-                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}')";
+                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}','{dataBoundItem["CriteriaID"].Text}')";
 
 
                                 hp.Attributes.Add("onclick", "event.stopPropagation();");

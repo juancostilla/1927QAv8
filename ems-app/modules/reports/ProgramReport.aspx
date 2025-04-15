@@ -25,6 +25,7 @@
     <form runat="server">
         <label id="msg" runat="server"></label>
         <telerik:ReportViewer
+			PersistSession="false"
             ID="reportViewer1" 
 			Width="99%"
 			Height="98%"

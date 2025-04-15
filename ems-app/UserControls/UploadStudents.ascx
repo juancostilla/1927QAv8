@@ -44,10 +44,10 @@
 <asp:Panel runat="server" ID="pnlUpload"  CssClass="mt-2 ms-2">
     <asp:Panel runat="server" id="pnlDeleteAndReplaceWarning" Visible="false" CssClass="alert alert-warning">PLEASE NOTE: Existing data will be replaced with the uploaded data.</asp:Panel>
     <div style="text-align: center;">
-        <p style="font-size: 14px; font-weight: bold;">Tips for Batch Student Upload:</p>
+        <p style="font-size: 14px; font-weight: bold;">Tips for uploading multiple students:</p>
         <p>Upload must match the sample file format and type (.csv)<br />
             To include multiple CPL Types, Learning Modes, Program Goals or Exhibit IDs, use the same field and seperate with a semicolon<br />
-            To enter program of study please use the academic program ID found on COCI
+            To enter program of study please use the academic program control number found on COCI
         </p>
     <p style="font-size: 18px; font-weight: bold;">Sample File: <asp:HyperLink runat="server" ID="lnkSampleFile"><i class="fa fa-download" style="color:black !important;" title=" Click to download sample file"></i></asp:HyperLink></p>
     </div>
@@ -75,12 +75,10 @@
             </asp:Panel>
             <telerik:RadGrid ID="rgStudentUpload" runat="server" Skin="Material" AutoGenerateColumns="false" Width="100%" OnItemDataBound="rgStudentUpload_ItemDataBound"
                  OnBatchEditCommand="rgStudentUpload_BatchEditCommand" OnDataBound="rgStudentUpload_DataBound">
-                <MasterTableView AllowPaging="false">
-                </MasterTableView>
                 <ClientSettings AllowKeyboardNavigation="true" ClientEvents-OnKeyPress="CheckKey">
-                    <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="true" ScrollHeight="500px" />
+                    <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="false" ScrollHeight="500px"/>
                 </ClientSettings>
-                <MasterTableView ShowFooter="false" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowCancelChangesButton="false" GridLines="Both" AllowFilteringByColumn="false" EditMode="Batch" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC">
+                <MasterTableView ShowFooter="false" AllowPaging="false" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowCancelChangesButton="false" GridLines="Both" AllowFilteringByColumn="false" EditMode="Batch" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC">
                     <BatchEditingSettings EditType="Cell" />
                     <Columns>
                         <telerik:GridBoundColumn UniqueName="#" DataField="#" HeaderStyle-Width="100px" ItemStyle-Width="100px" HeaderText="#" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
@@ -162,7 +160,7 @@ Other
 Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
 
                         </telerik:GridBoundColumn>
-                        <telerik:GridTemplateColumn HeaderText="Program of Study" DefaultInsertValue="" HeaderStyle-Width="200px" ItemStyle-Width="100px" UniqueName="ProgramOfStudy" DataField="ProgramOfStudy" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                        <telerik:GridTemplateColumn HeaderText="Program Control Number" DefaultInsertValue="" HeaderStyle-Width="200px" ItemStyle-Width="100px" UniqueName="ProgramOfStudy" DataField="ProgramOfStudy" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                             <ItemTemplate>
                                 <%# Eval("ProgramOfStudy") %>
                             </ItemTemplate>
@@ -174,7 +172,7 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
                         <telerik:GridBoundColumn UniqueName="TransferDestination" DataField="TransferDestination" HeaderStyle-Width="200px" ItemStyle-Width="100px" HeaderText="Transfer Destiniation" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
 
                         </telerik:GridBoundColumn>
-                        <telerik:GridBoundColumn UniqueName="Notes" DataField="Notes" HeaderStyle-Width="200px" ItemStyle-Width="100px" HeaderText="Notes*" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                        <telerik:GridBoundColumn UniqueName="Notes" DataField="Notes" HeaderStyle-Width="200px" ItemStyle-Width="100px" HeaderText="Notes" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                         
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn UniqueName="MAPExhibitID" DataField="MAPExhibitID" HeaderStyle-Width="200px" ItemStyle-Width="100px" HeaderText="MAP Exhibit ID" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">

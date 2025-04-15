@@ -534,13 +534,6 @@ namespace ems_app.modules.popups
             }
         }
 
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
-            {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
-            }
-        }
         public static int GetTotalCoursesInDistrict(int collegeId, string subject, string courseNumber)
         {
             const string connectionString = "NORCOConnectionString";
@@ -1605,7 +1598,7 @@ namespace ems_app.modules.popups
             {
                 GridDataItem item = e.Item as GridDataItem;
                 HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}','{item["CriteriaID"].Text}')";
                 hp.Text = item["AceID"].Text;
             }
         }
