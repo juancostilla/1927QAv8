@@ -1118,7 +1118,6 @@
         <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
             <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
                 <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-                <b>CPL Type / Learning Mode Mismatch</b>
             </asp:Label>
             <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
                 TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
