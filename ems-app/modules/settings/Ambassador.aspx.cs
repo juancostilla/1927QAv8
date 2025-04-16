@@ -27,123 +27,137 @@ namespace ems_app.modules.settings
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["RoleName"].ToString() != "Ambassador")
+            try
             {
-                _readOnly = true;
+                if (Session["RoleName"].ToString() != "Ambassador")
+                {
+                    _readOnly = true;
+                }
+
+                if (!IsPostBack)
+                {
+                    hfDomain.Value = GlobalUtil.GetDatabaseSetting("SiteName");
+                    //hfDomain.Value = "http://localhost:49573";
+                    rpbPrograms.CollapseAllItems();
+                    rpbSLOs.CollapseAllItems();
+                    rpbCrossListed.CollapseAllItems();
+                    GetContactLog();
+
+                    rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
+
+                    ViewState["ContactInfoSaved"] = false;
+
+                    InitializeCollegeLevelCheckboxes();
+                    InitializeChkEmailNotifTrigger();
+                    toggleSharedCurriculum(chkSharedCurriculum.Checked);
+                    ducCourses.SampleFilePath = "~/Common/sampleFiles/CoursesSample.csv?v=3";
+                    ducSLOs.SampleFilePath = "~/Common/sampleFiles/StudentLearningOutcomesSample.csv?v=0";
+                    ducSLOs.EditChoiceVisible = false;
+                    ducSLOs.DeleteAndReplaceWarning = true;
+                    ducCrossListed.SampleFilePath = "~/Common/sampleFiles/CrossListedFamiliesSample.csv?v=0";
+                    ducCrossListed.EditChoiceVisible = false;
+                    ducCrossListed.DeleteAndReplaceWarning = true;
+                    ducExistingArticulations.SampleFilePath = "~/Common/sampleFiles/ExistingArticulationsSample.csv?v=1";
+                    ducExistingArticulations.EditChoiceVisible = false;
+                    ducPrograms.SampleFilePath = "~/Common/sampleFiles/ProgramsSample.csv?v=0";
+
+                    if (_readOnly)
+                    {
+                        MakeFormReadOnly();
+                    }
+
+                    //get COCI LastUpdatedOn dates for College Data tab
+                    DataTable dt = GlobalUtil.GetCOCILastUpdatedOn(System.Convert.ToInt32(Session["CollegeID"]));
+                    if (dt.Rows.Count > 0)
+                    {
+                        DataRow dr = dt.Rows[0];
+                        if (dr["CatalogDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblCatalogDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["CatalogDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        if (dr["StudentLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblStudentLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["StudentLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        if (dr["ProgramDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblProgramDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        // label below is hidden - SHOW LABEL WHEN PLO RECORDS ARE FIXED -
+                        if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                    }
+                    RadGrid2.Rebind();
+                    CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+
+                    if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
+                    {
+                        rbProcessMajorityRulesAndNotify.Visible = true;
+                    }
+
+                    if (Session["activeStepIndexValue"] != null)
+                    {
+                        int activeStepIndex = Int32.Parse(Session["activeStepIndexValue"].ToString());
+                        RadWizard1.ActiveStepIndex = activeStepIndex;
+                    }
+
+                    Logger.LogException(null,
+                          "Access detected",
+                          "",
+                          4,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
+                }
             }
-
-            if (!IsPostBack)
+            catch (Exception ex)
             {
-                hfDomain.Value = GlobalUtil.GetDatabaseSetting("SiteName");
-                //hfDomain.Value = "http://localhost:49573";
-                rpbPrograms.CollapseAllItems();
-                rpbSLOs.CollapseAllItems();
-                rpbCrossListed.CollapseAllItems();
-                GetContactLog();
-
-                rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
-
-                ViewState["ContactInfoSaved"] = false;
-
-                InitializeCollegeLevelCheckboxes();
-                InitializeChkEmailNotifTrigger();
-                toggleSharedCurriculum(chkSharedCurriculum.Checked);
-                ducCourses.SampleFilePath = "~/Common/sampleFiles/CoursesSample.csv?v=3";
-                ducSLOs.SampleFilePath = "~/Common/sampleFiles/StudentLearningOutcomesSample.csv?v=0";
-                ducSLOs.EditChoiceVisible = false;
-                ducSLOs.DeleteAndReplaceWarning = true;
-                ducCrossListed.SampleFilePath = "~/Common/sampleFiles/CrossListedFamiliesSample.csv?v=0";
-                ducCrossListed.EditChoiceVisible = false;
-                ducCrossListed.DeleteAndReplaceWarning = true;
-                ducExistingArticulations.SampleFilePath = "~/Common/sampleFiles/ExistingArticulationsSample.csv?v=1";
-                ducExistingArticulations.EditChoiceVisible = false;
-                ducPrograms.SampleFilePath = "~/Common/sampleFiles/ProgramsSample.csv?v=0";
-
-                if (_readOnly)
-                {
-                    MakeFormReadOnly();
-                }
-
-                //get COCI LastUpdatedOn dates for College Data tab
-                DataTable dt = GlobalUtil.GetCOCILastUpdatedOn(System.Convert.ToInt32(Session["CollegeID"]));
-                if (dt.Rows.Count > 0)
-                {
-                    DataRow dr = dt.Rows[0];
-                    if (dr["CatalogDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblCatalogDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["CatalogDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    if (dr["StudentLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblStudentLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["StudentLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    if (dr["ProgramDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblProgramDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    // label below is hidden - SHOW LABEL WHEN PLO RECORDS ARE FIXED -
-                    if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                }
-                RadGrid2.Rebind();
-                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
-
-                if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
-                {
-                    rbProcessMajorityRulesAndNotify.Visible = true;
-                }
-
-                if (Session["activeStepIndexValue"] != null)
-                {
-                    int activeStepIndex = Int32.Parse(Session["activeStepIndexValue"].ToString());
-                    RadWizard1.ActiveStepIndex = activeStepIndex;
-                }
-
-                Logger.LogException(null,
-                      "Access detected",
-                      "",
-                      4,
-                      _MenuID,
-                      Int32.Parse(Session["UserID"].ToString()),
-                      null);
+                Logger.LogException_Page(ex, "loading Ambassador Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
         private void GetContactLog()
         {
-            DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
-            if (dtAdditionalInformation != null)
+            try
             {
-                if (dtAdditionalInformation.Rows.Count > 0)
+                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+                if (dtAdditionalInformation != null)
                 {
-                    foreach (DataRow row in dtAdditionalInformation.Rows)
+                    if (dtAdditionalInformation.Rows.Count > 0)
                     {
-                        rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
-                        rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                        rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
-                        rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
-                        rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
-                        rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
-                        rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
-                        rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
-                        rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
-                        rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
-                        rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
-                        rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
-                        rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
-                        rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
-                        rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
-                        rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
-                        rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
-                        rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
-                        rtbVPAA.Text = row["VPAA"].ToString();
-                        rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
-                        rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
-                        rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
-                        rtbCEO.Text = row["CEO"].ToString();
-                        rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
-                        rtbITContact.Text = row["IT_CONTACT"].ToString();
-                        rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
-                        rtbStatus.Text = row["STATUS"].ToString();
-                        rtbVeterans.Text = row["VETERANS"].ToString();
-                        rtbVPSS.Text = row["VPSS"].ToString();
-                        rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+                        foreach (DataRow row in dtAdditionalInformation.Rows)
+                        {
+                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+                            rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+                            rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
+                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+                            rtbVPAA.Text = row["VPAA"].ToString();
+                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+                            rtbCEO.Text = row["CEO"].ToString();
+                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+                            rtbITContact.Text = row["IT_CONTACT"].ToString();
+                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+                            rtbStatus.Text = row["STATUS"].ToString();
+                            rtbVeterans.Text = row["VETERANS"].ToString();
+                            rtbVPSS.Text = row["VPSS"].ToString();
+                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Getting Contag Log Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -339,80 +353,93 @@ namespace ems_app.modules.settings
         }
         protected void cbBypass_OnCheckChanged(object sender, EventArgs e)
         {
-            var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
-            // Find the parent GridDataItem
-            GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
-            // Retrieve the specific approval stage
-            int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
-            // get bypass stage checked status for the specific approval stage
-            bool isChecked = (bool)bypassCheckbox.Checked;
-            // update approval stage's bypass stage
-            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            try
             {
-                using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
+                var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
+                // Find the parent GridDataItem
+                GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
+                // Retrieve the specific approval stage
+                int approvalStage = bypassCheckboxContainer.ItemIndex + 1;
+                // get bypass stage checked status for the specific approval stage
+                bool isChecked = (bool)bypassCheckbox.Checked;
+                // update approval stage's bypass stage
+                string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+                using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
-                    cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
-                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
-
-                    try
+                    using (SqlCommand cmd = new SqlCommand("UpdateAmbassadorBypassStage", connection))
                     {
-                        connection.Open();
-                        cmd.ExecuteNonQuery();
-                    }
-                    catch (Exception ex)
-                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        // Add parameters to the command
+                        cmd.Parameters.AddWithValue("@BypassStage", isChecked ? 1 : 0);
+                        cmd.Parameters.AddWithValue("@ApprovalStage", approvalStage);
+                        cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
 
+                        try
+                        {
+                            connection.Open();
+                            cmd.ExecuteNonQuery();
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
                     }
                 }
-            }
-            rgWorkflow.Rebind();
+                rgWorkflow.Rebind();
 
-            string bypassStageName;
-            switch(approvalStage)
+                string bypassStageName;
+                switch (approvalStage)
+                {
+                    case 1:
+                        bypassStageName = "Initiator";
+                        break;
+                    case 2:
+                        bypassStageName = "Faculty";
+                        break;
+                    case 3:
+                        bypassStageName = "Articulation Officer";
+                        break;
+                    default:
+                        bypassStageName = "Unknown";
+                        break;
+                }
+
+                Logger.LogException(null,
+                          "Bypass Modified",
+                          bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
+                          4,
+                          _MenuID,
+                          Int32.Parse(Session["UserID"].ToString()),
+                          null);
+            }
+            catch (Exception ex)
             {
-                case 1:
-                    bypassStageName = "Initiator";
-                    break;
-                case 2:
-                    bypassStageName = "Faculty";
-                    break;
-                case 3:
-                    bypassStageName = "Articulation Officer";
-                    break;
-                default:
-                    bypassStageName = "Unknown";
-                    break;
+                Logger.LogException_Page(ex, "Bypass Modify check button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-
-            Logger.LogException(null,
-                      "Bypass Modified",
-                      bypassStageName + (isChecked ? " bypass turned on" : " bypass turned off"),
-                      4,
-                      _MenuID,
-                      Int32.Parse(Session["UserID"].ToString()),
-                      null);
         }
 
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
-            if (sender is RadTextBox)
+            try { 
+                if (sender is RadTextBox)
+                {
+                    RadTextBox tb = (RadTextBox)sender;
+                    var tableField = getFieldNameByTextBoxID(tb.ID);
+                    var newTexttoChange = tb.Text;
+                    try
+                    {
+                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
+                        ViewState["ContactInfoSaved"] = true;
+                    }
+                        catch (Exception ex)
+                    {
+                        HandleException(ex);
+                    }
+                }
+            }
+            catch (Exception ex)
             {
-                RadTextBox tb = (RadTextBox)sender;
-                var tableField = getFieldNameByTextBoxID(tb.ID);
-                var newTexttoChange = tb.Text;
-                try
-                {
-                    UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                    ViewState["ContactInfoSaved"] = true;
-                }
-                    catch (Exception ex)
-                {
-                    HandleException(ex);
-                }
+                Logger.LogException_Page(ex, "Changing Iniciator text box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
         private bool ValidateEmail()
@@ -694,39 +721,46 @@ namespace ems_app.modules.settings
         //Modified by Pedro B. /20/2023
         protected async void rbSend_Noti_Click(object sender, EventArgs e)
         {
-            List<int> selectedMessageIDs = new List<int>();
-
-            foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
+            try
             {
-                CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
-                if (chkSelect != null && chkSelect.Checked)
+                List<int> selectedMessageIDs = new List<int>();
+
+                foreach (GridDataItem dataItem in RadGrid2.MasterTableView.Items)
                 {
-                    //int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
-                    int messageID = Convert.ToInt32(dataItem.GetDataKeyValue("MessageID"));
-                    selectedMessageIDs.Add(messageID);
+                    CheckBox chkSelect = (CheckBox)dataItem.FindControl("chkSelect");
+                    if (chkSelect != null && chkSelect.Checked)
+                    {
+                        //int messageID = System.Convert.ToInt32(dataItem["MessageID"].Text);
+                        int messageID = Convert.ToInt32(dataItem.GetDataKeyValue("MessageID"));
+                        selectedMessageIDs.Add(messageID);
+                    }
                 }
+                await ProcessSelectedMessages(selectedMessageIDs);
+
+                RadGrid2.Rebind();
+
+                //int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
+
+                //if (emails != -1)
+                //{
+                //    if (emails > 0)
+                //    {
+                //        ShowNotification("Success message!", "Your email message was sent successfully.");
+                //    }
+                //    else
+                //    {
+                //        ShowNotification("Info message!", "You don't have any pending messages to send.");
+                //    }
+                //}
+                //else
+                //{
+                //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
+                //}
             }
-            await ProcessSelectedMessages(selectedMessageIDs);
-
-            RadGrid2.Rebind();
-
-            //int emails = EmailProgram.Send_Email_Notif((int)Session["CollegeId"]);
-
-            //if (emails != -1)
-            //{
-            //    if (emails > 0)
-            //    {
-            //        ShowNotification("Success message!", "Your email message was sent successfully.");
-            //    }
-            //    else
-            //    {
-            //        ShowNotification("Info message!", "You don't have any pending messages to send.");
-            //    }
-            //}
-            //else
-            //{
-            //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
-            //}
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Resend Email Notification Button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
         private async Task ProcessSelectedMessages(List<int> messageIDs)
         {
@@ -757,25 +791,32 @@ namespace ems_app.modules.settings
         }
         protected void rgPrograms_BatchEditCommand(object sender, GridBatchEditingEventArgs e)
         {
-            foreach (GridBatchEditingCommand command in e.Commands)
+            try
             {
-                if ((command.Type == GridBatchEditingCommandType.Update))
+                foreach (GridBatchEditingCommand command in e.Commands)
                 {
-                    Hashtable newValues = command.NewValues;
-                    Hashtable oldValues = command.OldValues;
-                    int issuedFormId = (int)newValues["issuedformid"];
-                    string programDescription = newValues["ProgramDescription"]?.ToString() ?? string.Empty;
-                    string socCode = newValues["SocCode"]?.ToString() ?? string.Empty;
+                    if ((command.Type == GridBatchEditingCommandType.Update))
+                    {
+                        Hashtable newValues = command.NewValues;
+                        Hashtable oldValues = command.OldValues;
+                        int issuedFormId = (int)newValues["issuedformid"];
+                        string programDescription = newValues["ProgramDescription"]?.ToString() ?? string.Empty;
+                        string socCode = newValues["SocCode"]?.ToString() ?? string.Empty;
 
-                    try
-                    {
-                        UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"], socCode);
-                    }
-                    catch (Exception ex)
-                    {
-                        HandleException(ex);
+                        try
+                        {
+                            UpdateProgram(issuedFormId, programDescription, (int)Session["UserID"], socCode);
+                        }
+                        catch (Exception ex)
+                        {
+                            HandleException(ex);
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Updating Program in Program Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
         public void UpdateCourse(int outlineID, string catalogDescription, int userID)
@@ -864,6 +905,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Course File Upload in College Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 ducCourses.ErrorMessage = "The following error occurred: " + ex.Message;
             }
         }
@@ -942,6 +985,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "SLO File Upload in College Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 ducSLOs.ErrorMessage = "The following error occurred: " + ex.Message;
             }
         }
@@ -1027,6 +1072,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Cross List File Upload in College Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 ducCrossListed.ErrorMessage = "The following error occurred: " + ex.Message;
             }
         }
@@ -1125,6 +1172,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Existing Articulations File Upload in College Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 ducExistingArticulations.ErrorMessage = "The following error occurred: " + ex.Message;
             }
         }
@@ -1189,6 +1238,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Programs File Upload in College Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 ducPrograms.ErrorMessage = "The following error occurred: " + ex.Message;
             }
         }
@@ -1341,6 +1392,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Auto Approve by Majority check box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
 
@@ -1360,6 +1413,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Auto Publish check box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
 
@@ -1380,6 +1435,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Allow Email Notification check box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
         }
@@ -1409,6 +1466,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Shared Curriculum check box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
         }
@@ -1532,6 +1591,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Auto Adopt Articulations check box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
         }
@@ -1550,6 +1611,8 @@ namespace ems_app.modules.settings
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Allow Faculty Notification check", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 HandleException(ex);
             }
         }
@@ -1592,147 +1655,167 @@ namespace ems_app.modules.settings
 
         protected void RadGrid1_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+            try
             {
-                GridEditableItem editedItem = e.Item as GridEditableItem;
+                if (e.Item is GridEditableItem && e.Item.IsInEditMode)
+                {
+                    GridEditableItem editedItem = e.Item as GridEditableItem;
 
-                if (e.Item.OwnerTableView.IsItemInserted)
-                {
-                    RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
-                    RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
-                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
-                    coursesCombo.DataBind();
+                    if (e.Item.OwnerTableView.IsItemInserted)
+                    {
+                        RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
+                        RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
+                        coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
+                        coursesCombo.DataBind();
+                    }
+                    else
+                    {
+                        DataRowView dataSourceRow = (DataRowView)e.Item.DataItem;
+                        RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
+                        RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
+                        coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
+                        coursesCombo.DataBind();
+                        coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
+                    }
                 }
-                else
-                {
-                    DataRowView dataSourceRow = (DataRowView)e.Item.DataItem;
-                    RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
-                    RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
-                    coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
-                    coursesCombo.DataBind();
-                    coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
-                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Loading Dropdowns in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
         protected void RadGrid1_UpdateCommand(object source, GridCommandEventArgs e)
         {
-            GridEditableItem editedItem = e.Item as GridEditableItem;
-            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
-            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
-            RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
-            RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
-
-            rfvTxtArea.Enabled = true;
-            rfvTxtAreaTitle.Enabled = true;
-
-            rfvTxtArea.Validate();
-            rfvTxtAreaTitle.Validate();
-            if (!Page.IsValid)
+            try
             {
-                e.Canceled = true;
-                return;
+                GridEditableItem editedItem = e.Item as GridEditableItem;
+                string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
+                string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
+                RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
+                RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
+
+                rfvTxtArea.Enabled = true;
+                rfvTxtAreaTitle.Enabled = true;
+
+                rfvTxtArea.Validate();
+                rfvTxtAreaTitle.Validate();
+                if (!Page.IsValid)
+                {
+                    e.Canceled = true;
+                    return;
+                }
+
+                string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
+                string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
+                string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
+                string min_unit = "0";
+                string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+                string transcript_code = " ";
+                string link = " ";
+                string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
+                string cpl_units = "0";
+                bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
+                string query = $"Update DefaultAreaEGlobalCredit SET Area='{area}', Title='{title}', AreaCreditTypeID={area_credit}, Outline_id={outline_id}, Min_Unit_id = {min_unit}, Max_Unit_id = {max_unit}, TranscriptCode = '{transcript_code}', Link = '{link}', Notes = '{notes}', CPLUnitLimit = {cpl_units}, WaiveAreaERequirement = '{waive_area}' Where ID={ID}";
+
+                sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
+                sqlDefaultAreaEGlobalCredit.Update();
             }
-
-            string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
-            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
-            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
-            string min_unit = "0";
-            string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = " ";
-            string link = " ";
-            string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = "0";
-            bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
-            string query = $"Update DefaultAreaEGlobalCredit SET Area='{area}', Title='{title}', AreaCreditTypeID={area_credit}, Outline_id={outline_id}, Min_Unit_id = {min_unit}, Max_Unit_id = {max_unit}, TranscriptCode = '{transcript_code}', Link = '{link}', Notes = '{notes}', CPLUnitLimit = {cpl_units}, WaiveAreaERequirement = '{waive_area}' Where ID={ID}";
-
-            sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
-            sqlDefaultAreaEGlobalCredit.Update();
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Updating Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
         protected void RadGrid1_InsertCommand(object source, GridCommandEventArgs e)
         {
-            GridEditableItem editedItem = e.Item as GridEditableItem;
-            string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
-            string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
-
-            RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
-            RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
-
-            rfvTxtArea.Enabled = true;
-            rfvTxtAreaTitle.Enabled = true;
-
-            rfvTxtArea.Validate();
-            rfvTxtAreaTitle.Validate();
-            if (!Page.IsValid)
+            try
             {
-                e.Canceled = true;
-                return;
-            }
-            string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
-            string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
-            string min_unit = "0";
-            string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
-            string transcript_code = " ";
-            string link = " ";
-            string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
-            string cpl_units = "0";
-            bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
-            string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
+                GridEditableItem editedItem = e.Item as GridEditableItem;
+                string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
+                string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
 
+                RequiredFieldValidator rfvTxtArea = (RequiredFieldValidator)editedItem.FindControl("rfvTxtArea");
+                RequiredFieldValidator rfvTxtAreaTitle = (RequiredFieldValidator)editedItem.FindControl("rfvTxtAreaTitle");
 
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                const string statement = "INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES (@Area, @Title, @AreaCredit, @OutlineID, @MinUnit, @MaxUnit, @TranscriptCode, @Link, @Notes, @CPLUnits, @WaiveArea,@CollegeID)";
+                rfvTxtArea.Enabled = true;
+                rfvTxtAreaTitle.Enabled = true;
 
-                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                rfvTxtArea.Validate();
+                rfvTxtAreaTitle.Validate();
+                if (!Page.IsValid)
                 {
-                    cmd.Parameters.AddWithValue("@Area", area);
-                    cmd.Parameters.AddWithValue("@Title", title);
-                    cmd.Parameters.AddWithValue("@AreaCredit", area_credit);
-                    cmd.Parameters.AddWithValue("@OutlineID", outline_id);
-                    cmd.Parameters.AddWithValue("@MinUnit", min_unit);
-                    cmd.Parameters.AddWithValue("@MaxUnit", max_unit);
-                    cmd.Parameters.AddWithValue("@TranscriptCode", transcript_code);
-                    cmd.Parameters.AddWithValue("@Link", link);
-                    cmd.Parameters.AddWithValue("@Notes", notes);
-                    cmd.Parameters.AddWithValue("@CPLUnits", cpl_units);
-                    cmd.Parameters.AddWithValue("@WaiveArea", waive_area);
-                    cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
-                    try
+                    e.Canceled = true;
+                    return;
+                }
+                string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
+                string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
+                string min_unit = "0";
+                string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+                string transcript_code = " ";
+                string link = " ";
+                string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
+                string cpl_units = "0";
+                bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
+                string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
+
+
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    const string statement = "INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES (@Area, @Title, @AreaCredit, @OutlineID, @MinUnit, @MaxUnit, @TranscriptCode, @Link, @Notes, @CPLUnits, @WaiveArea,@CollegeID)";
+
+                    using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
                     {
-                        connection.Open();
-                        cmd.ExecuteScalar();
+                        cmd.Parameters.AddWithValue("@Area", area);
+                        cmd.Parameters.AddWithValue("@Title", title);
+                        cmd.Parameters.AddWithValue("@AreaCredit", area_credit);
+                        cmd.Parameters.AddWithValue("@OutlineID", outline_id);
+                        cmd.Parameters.AddWithValue("@MinUnit", min_unit);
+                        cmd.Parameters.AddWithValue("@MaxUnit", max_unit);
+                        cmd.Parameters.AddWithValue("@TranscriptCode", transcript_code);
+                        cmd.Parameters.AddWithValue("@Link", link);
+                        cmd.Parameters.AddWithValue("@Notes", notes);
+                        cmd.Parameters.AddWithValue("@CPLUnits", cpl_units);
+                        cmd.Parameters.AddWithValue("@WaiveArea", waive_area);
+                        cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                        try
+                        {
+                            connection.Open();
+                            cmd.ExecuteScalar();
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
                     }
-                    catch (Exception ex)
+                }
+
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMil";
+
+                    using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = spStatement })
                     {
-                        throw;
+                        cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                        cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                        cmd.Parameters.AddWithValue("@outline_id", outline_id);
+                        cmd.Parameters.AddWithValue("@AreaCreditTypeID", area_credit);
+
+                        try
+                        {
+                            connection.Open();
+                            cmd.ExecuteNonQuery();
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
                     }
                 }
             }
-
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            catch (Exception ex)
             {
-                const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMil";
-
-                using (var cmd = new SqlCommand() { Connection = connection, CommandType=CommandType.StoredProcedure, CommandText = spStatement })
-                {
-                    cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
-                    cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
-                    cmd.Parameters.AddWithValue("@outline_id", outline_id);
-                    cmd.Parameters.AddWithValue("@AreaCreditTypeID", area_credit);
-
-                    try
-                    {
-                        connection.Open();
-                        cmd.ExecuteNonQuery();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
-                }
+                Logger.LogException_Page(ex, "Inserting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
-        
         }
         protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
@@ -2085,41 +2168,48 @@ namespace ems_app.modules.settings
 
         protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
         {
-            var editableItem = ((GridEditableItem)e.Item);
-            var studentHeadCountId = editableItem.GetDataKeyValue("StudentHeadCountID");
-            var studentHeadCount = (editableItem["StudentHeadCount"].Controls[0] as RadNumericTextBox).Text;
-            var currentYear = editableItem.GetDataKeyValue("LookupCatalogYearID");
-
-            if (studentHeadCountId != System.DBNull.Value)
+            try
             {
-                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                var editableItem = ((GridEditableItem)e.Item);
+                var studentHeadCountId = editableItem.GetDataKeyValue("StudentHeadCountID");
+                var studentHeadCount = (editableItem["StudentHeadCount"].Controls[0] as RadNumericTextBox).Text;
+                var currentYear = editableItem.GetDataKeyValue("LookupCatalogYearID");
+
+                if (studentHeadCountId != System.DBNull.Value)
                 {
-                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Update", conn);
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        SqlCommand cmd = new SqlCommand("spStudentHeadCount_Update", conn);
 
-                    cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    conn.Open();
+                        conn.Open();
 
-                    cmd.Parameters.AddWithValue("@StudentHeadCountID", (int)studentHeadCountId);
-                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
-                    int count = cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@StudentHeadCountID", (int)studentHeadCountId);
+                        cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                        int count = cmd.ExecuteNonQuery();
+                    }
+                }
+                else
+                {
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        SqlCommand cmd = new SqlCommand("spStudentHeadCount_Insert", conn);
+
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        conn.Open();
+
+                        cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
+                        cmd.Parameters.AddWithValue("@CatalogYear", (int)currentYear);
+                        cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                        int count = cmd.ExecuteNonQuery();
+                    }
                 }
             }
-            else
+            catch (Exception ex)
             {
-                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    SqlCommand cmd = new SqlCommand("spStudentHeadCount_Insert", conn);
-
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    conn.Open();
-
-                    cmd.Parameters.AddWithValue("@StudentHeadCount", Int32.Parse(studentHeadCount));
-                    cmd.Parameters.AddWithValue("@CatalogYear", (int)currentYear);
-                    cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
-                    int count = cmd.ExecuteNonQuery();
-                }
+                Logger.LogException_Page(ex, "Updating Student count in Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
     }
