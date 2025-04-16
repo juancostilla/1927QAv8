@@ -442,7 +442,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </MasterTableView>
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">                
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
-                <Scrolling AllowScroll="True" ScrollHeight=""/>
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
