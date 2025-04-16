@@ -11,6 +11,7 @@ using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Diagnostics;
 using ems_app.Common.models;
+using ems_app.Controllers;
 
 public partial class CreateSystemNotification : System.Web.UI.Page 
 {
@@ -23,6 +24,14 @@ public partial class CreateSystemNotification : System.Web.UI.Page
             {
                 rrblMaintenanceDescription.SelectedIndex = 1; // Select the second option
             }
+        }
+    }
+
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
         }
     }
 

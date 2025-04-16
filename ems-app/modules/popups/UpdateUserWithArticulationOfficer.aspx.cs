@@ -11,7 +11,7 @@ using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
 using System.Diagnostics;
-
+using ems_app.Controllers;
 public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page 
 {
     protected void Page_Load(object sender, EventArgs e)
@@ -21,7 +21,13 @@ public partial class UpdateUserWithArticulationOfficer : System.Web.UI.Page
 
         }
     }
-
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
     protected void rbAssignExistingUserArticulationOfficer_Click(object sender, EventArgs e)
     {
         if (int.TryParse(rcbUsersWithoutArticulationOfficer.SelectedValue, out int selectedUserId))

@@ -8,6 +8,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.ReportViewer.Html5.WebForms;
+using ems_app.Controllers;
 
 namespace ems_app.modules.reports
 {
@@ -47,6 +48,14 @@ namespace ems_app.modules.reports
             catch (Exception ex)
             {
                 msg.InnerText = ex.Message.ToString();
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
     }
