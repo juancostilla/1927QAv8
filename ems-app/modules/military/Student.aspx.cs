@@ -98,7 +98,6 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
-                rgMilitaryCredits.Rebind();
             }
             catch (Exception ex)
             {
@@ -766,56 +765,30 @@ namespace ems_app.modules.military
             //Validate if it's update or new veteran
             bool updated = !IsNewStudent();
 
-            if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
-            {
-                //if have email, validate exist in system
-                if (txtEmail.Text == "")
+                if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
-                    if (allowPopups)
+
+                    if (hfExistVeteran.Value == "")
                     {
-                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                        hfDisplayingValidationPopup.Value = "1";
-                    }
-                    errorMessage = ValidationErrorMessageClickSaveToView;
-                }
-                else
-                {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
-                    {
-                        lblerrorEmail.Visible = true;
-                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                        if (allowPopups)
+                        {
+                            showDuplicateStudentPopup();
+                            //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                            //hfExistVeteran.Value = "1";
+                            hfDisplayingValidationPopup.Value = "1";
+                        }
+                        errorMessage = ValidationErrorMessageClickSaveToView;
                     }
                     else
                     {
-                        if (hfExistVeteran.Value == "")
-                        {
-                            if (allowPopups)
-                            {
-                                RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                hfExistVeteran.Value = "1";
-                                hfDisplayingValidationPopup.Value = "1";
-                            }
-                            errorMessage = ValidationErrorMessageClickSaveToView;
-                        }
-                        else
-                        {
-                            validated = true;
-                        }
+                        validated = true;
+
                     }
-                }
-            }
-            else
-            {
-                if (ExistEmail(txtEmail.Text.Trim(), updated))
-                {
-                    lblerrorEmail.Visible = true;
-                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 }
                 else
                 {
                     validated = true;
                 }
-            }
 
             if (!validated)
             {
