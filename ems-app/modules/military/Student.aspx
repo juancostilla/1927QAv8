@@ -112,7 +112,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
-    <p class="h2" runat="server">Student Intake</p>
+    <p class="h2" runat="server">Student/CPL Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
@@ -1144,7 +1144,6 @@
         <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
             <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
                 <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-                <b>CPL Type / Learning Mode Mismatch</b>
             </asp:Label>
             <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
                 TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
