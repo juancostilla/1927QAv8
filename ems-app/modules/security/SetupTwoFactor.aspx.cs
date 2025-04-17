@@ -18,14 +18,6 @@ namespace ems_app.modules.users
                 }
             }
         }
-
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
-            {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
-            }
-        }
         protected void rbTwoFactorAuthenticationMethodEmail_Click(object sender, EventArgs e)
         {
             try

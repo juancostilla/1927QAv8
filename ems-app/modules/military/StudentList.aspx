@@ -192,7 +192,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
-    <p class="h2" runat="server">Student Intake</p>
+    <p class="h2" runat="server">Student/CPL Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
@@ -230,9 +230,9 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
+            <telerik:RadWindow RenderMode="Lightweight" ID="createCourseCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?Source=MAP" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?SourceID=3&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
+            <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?Source=MAP&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
             </telerik:RadWindow>
                 <telerik:RadWindow RenderMode="Lightweight" ID="rwSelectExhibitByTitle" runat="server" Title="Popup" Width="1100px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/OcupationExhibitsStudents.aspx">
             </telerik:RadWindow>
@@ -255,6 +255,7 @@
         <asp:HiddenField ID="hfCatalogYear" runat="server" Value="" />
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
         <asp:HiddenField ID="hfStudentID" runat="server" />
+        <asp:HiddenField ID="hfStudentListTotalsQueryInfo" runat="server" />
         <div class="row text-center">
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
@@ -421,7 +422,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </MasterTableView>
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">                
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
-                <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
@@ -535,11 +536,11 @@ SA:  Standarized Assessment	">
                     </telerik:GridTemplateColumn>
                     <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:### ##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
@@ -810,7 +811,7 @@ SA:  Standarized Assessment	">
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 </asp:Content>
-<asp:Content ID="mostCommonCreditRecommendationIframe" ContentPlaceHolderID="cphStudentIntakeMostCommonRecommendations" runat="server">
+<asp:Content ID="mostCommonCreditRecommendationIframe" ContentPlaceHolderID="cphScriptsHead" runat="server">
     <!-- Attached to main.Master page to preload necessary scripts for the mcr iframe so it is available -->
     <script>
         function openCreateCourseCreditRecommendationArticulation() {
@@ -938,6 +939,65 @@ SA:  Standarized Assessment	">
 
         function OnClientCloseDuplicateStudent(sender, args) {
             location.href = location.href;
+        }
+
+        // #1757 - call function to get the footers when the page loads
+        $(document).ready(function () {
+            getStudentListFooters();
+        });
+
+        // #1757 - call function to get the footers on partial postbacks
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(getStudentListFooters);
+
+        // #1757 - use ajax to call web method in page to get the totals for the footer
+        function getStudentListFooters() {
+            //console.log(JSON.stringify($('#<%=hfStudentListTotalsQueryInfo.ClientID%>').val()));
+            $.ajax({
+                type: "POST",
+                url: "<%= ResolveUrl("~/modules/military/StudentList.aspx/GetStudentListTotals") %>",
+                async: true,
+                data: '{ queryInfoJson: ' + JSON.stringify($("#<%=hfStudentListTotalsQueryInfo.ClientID%>").val()) + '}',
+                contentType: "application/json",
+                dataType: "json",
+                success: function (response) {
+                    var studentListTotals = response.d;
+                    updateStudentListFooters(studentListTotals);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching student list totals:", error);
+                    // set the footer values to blank
+                    const emptyStudentListTotals = {
+                        EligibleCredits: "Error",
+                        CreditsInReview: "Error",
+                        AppliedCredits: "Error",
+                        TranscribedCredits: "Error"
+                    };
+                    updateStudentListFooters(emptyStudentListTotals);
+                }
+            });
+        }
+
+        // #1757 - update the footer of the grid with the totals
+        function updateStudentListFooters(studentListTotals) {
+            // if the value is null, it means we should not update the totals as they will be calculated by the radgrid
+            if (studentListTotals == null) {
+                return;
+            }
+
+            var masterTableView = $find('<%=rgStudents.ClientID%>').get_masterTableView();
+            var footer = $(masterTableView.get_element()).find(".rgFooter")[0];
+            
+            var cellEligibleCredits = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "EligibleCredits");
+            $(cellEligibleCredits).text(studentListTotals.EligibleCredits);
+
+            var cellCreditsInReview = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "CreditsInReview");
+            $(cellCreditsInReview).text(studentListTotals.CreditsInReview);
+
+            var cellAppliedCredits = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "AppliedCredits");
+            $(cellAppliedCredits).text(studentListTotals.AppliedCredits);
+
+            var cellTranscribedCredits = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "TranscribedCredits");
+            $(cellTranscribedCredits).text(studentListTotals.TranscribedCredits);
         }
 
     </script>

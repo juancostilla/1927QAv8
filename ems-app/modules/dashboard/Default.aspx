@@ -220,7 +220,7 @@
                     <asp:HiddenField ID="hfShowDenied" runat="server" ClientIDMode="Static" Value="" />
                     <asp:HiddenField ID="hfAceIDs" runat="server" ClientIDMode="Static" Value="" />
                     <div class="row m-5 d-flex justify-content-center" id="panelVCRStaff" runat="server" visible="false">
-                        <telerik:RadLinkButton CssClass="m-5" Primary="true" Width="200px" ID="rlbGoStudentIntake" runat="server" Text="Go to Student Intake" NavigateUrl="~/modules/military/StudentList.aspx"></telerik:RadLinkButton>
+                        <telerik:RadLinkButton CssClass="m-5" Primary="true" Width="200px" ID="rlbGoStudentIntake" runat="server" Text="Go to Student/CPL Intake" NavigateUrl="~/modules/military/StudentList.aspx"></telerik:RadLinkButton>
                     </div>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                         <Items>
@@ -250,7 +250,7 @@
                 <div class="row" style="margin-bottom: 5px;">
                     <div class="col-sm-4  d-flex justify-content-start align-items-center gap-3" style="padding: 10px;">
                         <%--<telerik:RadLinkButton ID="rlbAdopt" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/popups/AdoptArticulations.aspx"  Target="_blank" Text="Adopt Articulations" ToolTip="The Adopt Articulations feature allows MAP Initiators to assume ownership of the articulations that have been made at other colleges using MAP. Once adoption takes place, you will be able to tailor the adoption according to your campus’ needs. These adoptions can be then processed through your campus’ workflow to further validate the articulations being made." Height="40px" Width="200px" ></telerik:RadLinkButton>--%>
-                        <telerik:RadLinkButton ID="rlbStudentIntake" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/military/StudentList.aspx"  Target="_blank" Text="Student Intake" ToolTip="" Height="40px" Width="200px" ></telerik:RadLinkButton>
+                        <telerik:RadLinkButton ID="rlbStudentIntake" runat="server" Primary="true" CssClass="btn btn-primary mt-1" NavigateUrl="~/modules/military/StudentList.aspx"  Target="_blank" Text="Student/CPL Intake" ToolTip="" Height="40px" Width="200px" ></telerik:RadLinkButton>
                     </div>
                     <div class="col-sm-8 text-right d-flex align-items-center justify-content-end gap-1" style="padding: 10px;">
                         <div class="row">

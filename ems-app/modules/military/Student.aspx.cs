@@ -14,13 +14,8 @@ using RadGrid = Telerik.Web.UI.RadGrid;
 using RadLabel = Telerik.Web.UI.RadLabel;
 using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using System.Windows.Controls.Primitives;
 using System.Diagnostics;
-using System.Xml;
 using System.Text;
-using System.Security.Cryptography;
-using ems_app.modules.messages;
 
 namespace ems_app.modules.military
 {
@@ -203,6 +198,7 @@ namespace ems_app.modules.military
             }
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
+            rgMilitaryCredits.Rebind();
         }
 
         public void togglePanels(bool enable)
@@ -817,41 +813,27 @@ namespace ems_app.modules.military
 
                 if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
+
+                    if (hfExistVeteran.Value == "")
                     {
-                        lblerrorEmail.Visible = true;
-                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-                    }
-                    else
-                    {
-                        if (hfExistVeteran.Value == "")
+                        if (allowPopups)
                         {
-                            if (allowPopups)
-                            {
-                                showDuplicateStudentPopup();
-                                //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                //hfExistVeteran.Value = "1";
-                                hfDisplayingValidationPopup.Value = "1";
-                            }
-                            errorMessage = ValidationErrorMessageClickSaveToView;
+                            showDuplicateStudentPopup();
+                            //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                            //hfExistVeteran.Value = "1";
+                            hfDisplayingValidationPopup.Value = "1";
                         }
-                        else
-                        {
-                            validated = true;
-                        }
-                    }
-                }
-                else
-                {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
-                    {
-                        lblerrorEmail.Visible = true;
-                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                        errorMessage = ValidationErrorMessageClickSaveToView;
                     }
                     else
                     {
                         validated = true;
+
                     }
+                }
+                else
+                {
+                    validated = true;
                 }
 
                 if (!validated)
