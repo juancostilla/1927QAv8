@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,13 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         protected void rbProceed_Click(object sender, EventArgs e)
         {
             try

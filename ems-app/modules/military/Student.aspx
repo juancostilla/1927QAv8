@@ -931,7 +931,7 @@
                        <telerik:RadLabel ID="RadLabel2" runat="server" Font-Bold="true" Text="Is Test Student:"></telerik:RadLabel>
                    </div>
                 <div class="col-md-2 col-sm-4">
-                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server"  Checked="false">
+                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server" Checked="false" AutoPostBack="false">
                         <ToggleStates>
                             <ToggleStateOn Text="ON" />
                             <ToggleStateOff Text="OFF" />
@@ -1704,6 +1704,7 @@
             $('#btnAdjustCredit').click();
         }
         function OnClientCloseHandler(sender, args) {
+            sessionStorage.removeItem('selectedItems');
             $('#btnUpdateGrid').trigger('click');
         }
         function OnClientCloseExclude(sender, args) {

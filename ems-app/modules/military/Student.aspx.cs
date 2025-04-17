@@ -195,6 +195,7 @@ namespace ems_app.modules.military
             }
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
+            rgMilitaryCredits.Rebind();
         }
 
         public void togglePanels(bool enable)
@@ -766,25 +767,6 @@ namespace ems_app.modules.military
 
             if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
             {
-                //if have email, validate exist in system
-                if (txtEmail.Text == "")
-                {
-                    if (allowPopups)
-                    {
-                        RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                        hfDisplayingValidationPopup.Value = "1";
-                    }
-                    errorMessage = ValidationErrorMessageClickSaveToView;
-                }
-                else
-                {
-                    if (ExistEmail(txtEmail.Text.Trim(), updated))
-                    {
-                        lblerrorEmail.Visible = true;
-                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
-                    }
-                    else
-                    {
                         if (hfExistVeteran.Value == "")
                         {
                             if (allowPopups)
@@ -799,21 +781,11 @@ namespace ems_app.modules.military
                         {
                             validated = true;
                         }
-                    }
-                }
-            }
-            else
-            {
-                if (ExistEmail(txtEmail.Text.Trim(), updated))
-                {
-                    lblerrorEmail.Visible = true;
-                    errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 }
                 else
                 {
                     validated = true;
                 }
-            }
 
             if (!validated)
             {
