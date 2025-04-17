@@ -64,6 +64,8 @@ namespace TelerikPDF
             int transcriptCount = 0;
             bool foundName = false;
             bool foundSSL = false;
+            bool foundRedactedSSL = false;
+            int redactedSSLCount = 0;
             this.ErrorMessage = "";
             this.InputStream = fileStream;
             var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
@@ -82,15 +84,26 @@ namespace TelerikPDF
                     TextFragment fragment = item as TextFragment;
                     if (fragment != null)
                     {
+                        //if name found, then not an image and redactable
                         if (fragment.Text.ToString().ToLower() == "name:")
                         {
                             foundName = true;
                         }
+
+                        //check for redacted SSN, if found then redactable
+                        if (fragment.Text.ToString() == "XXX-XX-XXXX")
+                        {
+                            foundRedactedSSL = true;
+                            redactedSSLCount++;
+                        }
+
+                        // check for SSN, if found then SSL not redacted
                         var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
                         if (matchSSN != "")
                         {
                             foundSSL = true;
                         }
+
                         //scan for multi JST's instead of SSL
                         if (fragment.Text.ToString().ToLower() == "military courses")
                         {
@@ -104,10 +117,14 @@ namespace TelerikPDF
 
             if (foundName)
             {
-                if (foundSSL)
+                if (foundRedactedSSL)
+                    return 3;
+                else if (foundSSL)
                     return 2;
                 else
-                    return 3;
+                {
+                    return 1;   // found name but can't find SSL/redactedSSL so can't be redacted
+                }
             }
             else if (maxPageContent > 5)
                 return 1;
