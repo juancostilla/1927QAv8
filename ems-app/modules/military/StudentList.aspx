@@ -988,7 +988,7 @@ SA:  Standarized Assessment	">
 
             var masterTableView = $find('<%=rgStudents.ClientID%>').get_masterTableView();
             var footer = $(masterTableView.get_element()).find(".rgFooter")[0];
-            
+
             var cellEligibleCredits = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "EligibleCredits");
             $(cellEligibleCredits).text(studentListTotals.EligibleCredits);
 
