@@ -10,6 +10,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
+using ems_app.Controllers;
 
 namespace ems_app.modules.popups
 {
@@ -74,6 +75,14 @@ namespace ems_app.modules.popups
                     Session["SelectedCourseTitle"] = string.Join(" ", Request.QueryString["Title"].ToString());
                 }
                 hfAdvancedSearch.Value = Session["SelectedCourseTitle"].ToString();
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
 

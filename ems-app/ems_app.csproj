@@ -399,9 +399,11 @@
     </Content>
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\military\MostCommonRecommendationsTable.aspx" />
+    <Content Include="modules\military\StudentListOcupationExhibit.aspx" />
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\ConfirmDuplicateStudent.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
@@ -410,6 +412,7 @@
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
+    <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
@@ -4664,6 +4667,13 @@
     <Compile Include="modules\military\OccupationsArticulation.aspx.designer.cs">
       <DependentUpon>OccupationsArticulation.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\military\StudentListOcupationExhibit.aspx.cs">
+      <DependentUpon>StudentListOcupationExhibit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\military\StudentListOcupationExhibit.aspx.designer.cs">
+      <DependentUpon>StudentListOcupationExhibit.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\military\Student.aspx.cs">
       <DependentUpon>Student.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4824,6 +4834,13 @@
     </Compile>
     <Compile Include="modules\popups\ConfirmDownloadExhibit.aspx.designer.cs">
       <DependentUpon>ConfirmDownloadExhibit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.designer.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
@@ -5011,6 +5028,13 @@
     </Compile>
     <Compile Include="modules\popups\ShowArticulations.aspx.designer.cs">
       <DependentUpon>ShowArticulations.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\OcupationExhibitsStudents.aspx.cs">
+      <DependentUpon>OcupationExhibitsStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\OcupationExhibitsStudents.aspx.designer.cs">
+      <DependentUpon>OcupationExhibitsStudents.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\ShowExhibit.aspx.cs">
       <DependentUpon>ShowExhibit.aspx</DependentUpon>

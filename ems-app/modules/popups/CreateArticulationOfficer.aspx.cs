@@ -15,6 +15,7 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
+using ems_app.Controllers;
 public class CollegeArticulationRole
 {
     public int RoleID { get; set; }
@@ -27,6 +28,14 @@ public partial class CreateArticulationOfficer : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
 
+    }
+
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
     }
     private string autoGeneratePassword()
     {

@@ -526,7 +526,7 @@ namespace ems_app.modules.military
                     connection.Open();
 
                     //Information veteran
-                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
+                    using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent, isnull(V.IsTestStudent, 0) as IsTestStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
@@ -571,6 +571,9 @@ namespace ems_app.modules.military
                             }
                             hfNeedsFurtherReview.Value = dt.Rows[0].ItemArray[12].ToString();
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
+                            hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
+                            rsToggleTestStudent.Checked = bool.Parse(dt.Rows[0].ItemArray[16].ToString());
+                          
                         }
                     }
                     //Program Goals
@@ -750,6 +753,47 @@ namespace ems_app.modules.military
             args.IsValid = ValidateStudentInformation(false);
         }
 
+        private void showDuplicateStudentPopup()
+        {
+            string cplIds = string.Empty;
+            
+            foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
+            {
+                var startIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf("(");
+                var endIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf(")");
+                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text.Substring(startIndex + 1, endIndex - startIndex - 1) + ", ";
+            }
+            if (cplIds.Length > 0)
+            {
+                cplIds = cplIds.Substring(0, cplIds.Length - 2);
+            }
+            var newStudents = new List<Dictionary<string, object>>();
+            var newStudentInfo = new Dictionary<string, object> {
+                { "FirstName", txtFirstName.Text } ,
+                { "LastName", txtLastName.Text },
+                { "Email", txtEmail.Text },
+                { "CPLIds", cplIds },
+                { "StudentID", txtID.Text },
+                { "Branch", ddlBranch.SelectedText },
+                { "BranchID", ddlBranch.SelectedValue },
+                { "CollegeID", hfCollegeID.Value },
+                { "ACEIDs", string.Empty },
+                { "MobilePhone", txtPhone.Text},
+                { "CatalogYear", ddlCatalogYear.SelectedValue },
+                { "TransferDestination", rtbTransferDestination.Text},
+                { "CreatedBy", hfUserID.Value },
+                { "Notes", txtNotes.Text },
+                { "DDLGoals", ddlGoals.CheckedItems },
+                { "DDLCPLType", ddlCPLType.CheckedItems},
+                { "RCBModelLearning", rcbModelLearning.CheckedItems },
+                { "DDLProgram", ddlProgram.CheckedItems }
+            };
+            newStudents.Add(newStudentInfo);
+            Session["NewStudents"] = newStudents;
+            var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+        }
+
         private bool IsNewStudent()
         {
             if (hfVeteranID.Value == "")
@@ -777,39 +821,27 @@ namespace ems_app.modules.military
 
                 if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
-                    //if have email, validate exist in system
-                    if (txtEmail.Text == "")
+                    if (ExistEmail(txtEmail.Text.Trim(), updated))
                     {
-                        if (allowPopups)
-                        {
-                            RadWindowManager1.RadAlert("You must enter an email for the new student!", 400, 200, "Missing Email", "callBackFn", "myAlertImage.png");
-                            hfDisplayingValidationPopup.Value = "1";
-                        }
-                        errorMessage = ValidationErrorMessageClickSaveToView;
+                        lblerrorEmail.Visible = true;
+                        errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                     }
                     else
                     {
-                        if (ExistEmail(txtEmail.Text.Trim(), updated))
+                        if (hfExistVeteran.Value == "")
                         {
-                            lblerrorEmail.Visible = true;
-                            errorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
+                            if (allowPopups)
+                            {
+                                showDuplicateStudentPopup();
+                                //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
+                                //hfExistVeteran.Value = "1";
+                                hfDisplayingValidationPopup.Value = "1";
+                            }
+                            errorMessage = ValidationErrorMessageClickSaveToView;
                         }
                         else
                         {
-                            if (hfExistVeteran.Value == "")
-                            {
-                                if (allowPopups)
-                                {
-                                    RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
-                                    hfExistVeteran.Value = "1";
-                                    hfDisplayingValidationPopup.Value = "1";
-                                }
-                                errorMessage = ValidationErrorMessageClickSaveToView;
-                            }
-                            else
-                            {
-                                validated = true;
-                            }
+                            validated = true;
                         }
                     }
                 }
@@ -842,7 +874,6 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "validating Student information", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
                 return false;
             }
-
         }
 
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
@@ -905,7 +936,7 @@ namespace ems_app.modules.military
                         var outParm = new SqlParameter("@ID", SqlDbType.Int);
                         outParm.Direction = ParameterDirection.Output;
                         cmd.Parameters.Add(outParm);
-
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
                         cmd.ExecuteNonQuery();
 
                         id = Convert.ToInt32(outParm.Value);
@@ -1031,7 +1062,7 @@ namespace ems_app.modules.military
                         cmd.Parameters.AddWithValue("@UpdatedBy", hfUserID.Value);
                         cmd.Parameters.AddWithValue("@Notes", txtNotes.Text.Trim());
                         cmd.Parameters.AddWithValue("@ID", hfVeteranID.Value);
-
+                        cmd.Parameters.AddWithValue("@IsTestStudent", rsToggleTestStudent.Checked);
                         cmd.ExecuteNonQuery();
                         hfFirstName.Value = txtFirstName.Text.Trim();
                         hfLastName.Value = txtLastName.Text.Trim();
@@ -1958,7 +1989,7 @@ namespace ems_app.modules.military
                             HyperLink hp = new HyperLink();
                             hp.Text = dataBoundItem["AceID"].Text;
                             hp.ToolTip = dataBoundItem["AceExhibit"].Text;
-                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}')";
+                            hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["CreditRecommendationNormalized"].Text}','{dataBoundItem["CriteriaID"].Text}')";
                             hp.Attributes.Add("onclick", "event.stopPropagation();");
                             dataBoundItem["ExhibitLink"].Controls.Add(hp);
                         }
@@ -1971,8 +2002,19 @@ namespace ems_app.modules.military
                                 HyperLink hp = new HyperLink();
                                 hp.Text = item.Replace(" ", ", ");
                                 hp.ToolTip = dataBoundItem["AceExhibit"].Text.Split('|')[counter];
-                                //hp.NavigateUrl = $"javascript:showExhibitInfo('{item.Trim()}','{dataBoundItem["Criteria"].Text}')";
-                                hp.NavigateUrl = $"javascript:showExhibitInfo('{dataBoundItem["AceExhibitID"].Text}','{dataBoundItem["Criteria"].Text}')";
+
+                                // Splitting 'Criteria' text and selecting based on counter
+                                string[] criteriaArray = dataBoundItem["Criteria"].Text.Split(',');
+                                string selectedCriteria = (counter < criteriaArray.Length) ? criteriaArray[counter].Trim() : "";
+
+                                // Splitting 'AceExhibitID' text and selecting based on counter
+                                string[] aceExhibitArray = dataBoundItem["AceExhibitID"].Text.Split(',');
+                                string selectedAceExhibit = (counter < aceExhibitArray.Length) ? aceExhibitArray[counter].Trim() : "";
+
+                                hp.ToolTip = selectedAceExhibit;
+                                hp.NavigateUrl = $"javascript:showExhibitInfo('{selectedAceExhibit}','{selectedCriteria}','{dataBoundItem["CriteriaID"].Text}')";
+
+
                                 hp.Attributes.Add("onclick", "event.stopPropagation();");
                                 dataBoundItem["ExhibitLink"].Controls.Add(hp);
                                 counter++;
@@ -3933,7 +3975,7 @@ namespace ems_app.modules.military
                     }
                 }
             }
-
+            rlvDocuments.DataBind();
         }
 
         protected void btnConfirmCPLDoc_Click(object sender, EventArgs e)
@@ -3988,6 +4030,12 @@ namespace ems_app.modules.military
                         string url = $"'/modules/popups/ViewDocument.aspx?VeteranID={veteranID}'";
                         btnDownload2.OnClientClick = $"javascript:openPopupWindow({url}, 1100, 700, true); return false;";
                     }
+                }
+                RadDropDownList ddlDocumentType = dataItem.FindControl("ddlDocumentType") as RadDropDownList;
+                ddlDocumentType.Enabled = false;
+                if (hfPotentialStudent.Value == "True")
+                {
+                    ddlDocumentType.Enabled = true;
                 }
             }
         }
@@ -4080,5 +4128,42 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        protected void ddlDocumenttype_SelectedIndexChanged(object sender, DropDownListEventArgs e)
+        {
+            RadDropDownList ddlDocumentType = sender as RadDropDownList;
+            RadListViewDataItem item = ddlDocumentType.NamingContainer as RadListViewDataItem;
+
+            if (item != null)
+            {
+                int documentID = int.Parse(ddlDocumentType.DefaultMessage);
+                int documentTypeID = int.Parse(ddlDocumentType.SelectedValue);
+                UpdateStudentDocument(documentID, documentTypeID);
+                rlvDocuments.DataBind();
+            }
+        }
+
+        private void UpdateStudentDocument(int id, int documentTypeID)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE VeteranDocuments SET DocumentTypeID = @DocumentTypeID WHERE id = @id", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.Parameters.AddWithValue("@DocumentTypeID", documentTypeID);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Student Document ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
     }
 }

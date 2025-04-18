@@ -1,4 +1,5 @@
-﻿using ems_app.Common.infrastructure;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using ems_app.Common.infrastructure;
 using ems_app.modules.military;
 using System;
 using System.Collections;
@@ -569,6 +570,17 @@ namespace ems_app
                 }
             }
 
+            if (e.Item is GridCommandItem cmdItem)
+            {
+                RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+                if (btnDelete != null)
+                {
+                    if (IsFacultyOrAO())
+                        btnDelete.Visible = false;
+                    else
+                        btnDelete.Visible = true;
+                }
+            }
         }
 
 
@@ -619,11 +631,16 @@ namespace ems_app
                 }
 
             }
-            
-			if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
+
+            if (IsFacultyOrAO())
+                btnDelete.Visible = false;
+            else
+                btnDelete.Visible = true;
+
+            if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
             {
                 btnDelete.Visible = false;
-            }
+            }            
 			
         }
 
@@ -684,7 +701,21 @@ namespace ems_app
             {
                 btnMoveForward.Visible = false;
                 btnDenied.Visible = false;
+
             }
+
+            //if (IsFacultyOrAO(userID))
+            //{
+            //    GridCommandItem commandItem = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem).FirstOrDefault() as GridCommandItem;
+            //    if (commandItem != null)
+            //    {
+            //        RadButton rbDelete = commandItem.FindControl("rbDelete") as RadButton;
+            //        if (rbDelete != null)
+            //        {
+            //            rbDelete.Visible = false;
+            //        }
+            //    }
+            //}
 
             btnDelete.Enabled = false;
             if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
@@ -694,6 +725,12 @@ namespace ems_app
                 btnDelete.Enabled = true;
 
             }
+
+            if (IsFacultyOrAO())
+                btnDelete.Visible = false;
+            else
+                btnDelete.Visible = true;
+
             RadButton return_button = (RadButton)cmdItem.FindControl("btnReturn");
             return_button.Visible = false;
             RadButton approve_button = (RadButton)cmdItem.FindControl("btnMoveForward");
@@ -879,6 +916,30 @@ namespace ems_app
             return result;
         }
 
+        private bool IsFacultyOrAO(int userid)
+        {
+            bool result = false;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand command = new SqlCommand($"select count(ru.RoleID) as total_roles from ROLES_USER ru inner join[dbo].[ROLES] r ON ru.RoleID = r.RoleID where ru.userID = {userid} AND(r.RoleName in ('Faculty', 'Articulation Officer'))", connection);
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.HasRows)
+                {
+                    while (reader.Read())
+                    {
+                        if ((int)reader["total_roles"] > 0)
+                        {
+                            result = true;
+                        }
+                    }
+                }
+                reader.Close();
+            }
+            return result;
+        }
+        
+
         protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 720;
@@ -895,6 +956,11 @@ namespace ems_app
             rgArticulationCourses.DataBind();
             rgArticulationCourses.MasterTableView.ClearSelectedItems();
 
+        }
+
+        private bool IsFacultyOrAO()
+        {
+            return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
         }
     }
 }

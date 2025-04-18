@@ -1,7 +1,9 @@
-﻿using System;
+﻿using SendGrid;
+using System;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
+using System.Web.SessionState;
 using static ems_app.Controllers.User;
 
 namespace ems_app.Controllers
@@ -13,6 +15,7 @@ namespace ems_app.Controllers
         {
             NORCODataContext norco_db = new NORCODataContext();
             HttpContext.Current.Session["UserID"] = userData.UserID;
+            HttpContext.Current.Session["UserName"] = userData.UserName;
             HttpContext.Current.Session["LastName"] = userData.LastName;
             HttpContext.Current.Session["FirstName"] = userData.FirstName;
             HttpContext.Current.Session["CollegeID"] = userData.CollegeID;
@@ -61,6 +64,31 @@ namespace ems_app.Controllers
             HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
             cookie2.Expires = DateTime.Now.AddYears(-1);
             HttpContext.Current.Response.Cookies.Add(cookie2);
+        }
+
+        public static void SignOutAndGoToLoginPage(bool goToHomePageOnLogin, HttpSessionState session,HttpResponse httpResponse )
+        {
+            FormsAuthentication.SignOut();
+            session.Abandon();
+
+            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
+            cookie1.Expires = DateTime.Now.AddYears(-1);
+            httpResponse.Cookies.Add(cookie1);
+
+            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
+            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
+            cookie2.Expires = DateTime.Now.AddYears(-1);
+            httpResponse.Cookies.Add(cookie2);
+
+            if (goToHomePageOnLogin)
+            {
+                httpResponse.Redirect("/modules/security/Login.aspx", true);
+            }
+            else
+            {
+                FormsAuthentication.RedirectToLoginPage();
+                httpResponse.End();
+            }
         }
     }
 }

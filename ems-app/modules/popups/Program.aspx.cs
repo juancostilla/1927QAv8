@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -44,6 +45,13 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         public void ClearInputs(ControlCollection ctrls)
         {
             foreach (Control ctrl in ctrls)

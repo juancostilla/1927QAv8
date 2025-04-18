@@ -15,6 +15,7 @@ using ems_app;
 using ems_app.Utility;
 using System.Collections.Generic;
 using System.Linq;
+using ems_app.Controllers;
 
 public class CollegeFacultyRole
 {
@@ -51,6 +52,13 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         }
     }
 
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
     protected void rcbSubjectIds_OnSelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
     {
         foreach (RadComboBoxItem item in rcbSubjectIds.CheckedItems)

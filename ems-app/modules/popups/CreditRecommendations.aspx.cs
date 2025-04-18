@@ -18,10 +18,12 @@ namespace ems_app.modules.popups
     {
         NORCODataContext db = new NORCODataContext(); 
         protected void Page_Load(object sender, EventArgs e)
-        {           
+        {
             if (!IsPostBack)
             {
                 hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                rsInclude.Checked = true;
+                Session["FirstTime"] = true;
 
                 // Get Source from the query string
                 string source = Request.QueryString["Source"];
@@ -30,13 +32,16 @@ namespace ems_app.modules.popups
                 if (!string.IsNullOrEmpty(source) && source.ToUpper() == "MAP")
                 {
                     rsInclude.Checked = true;  // Check the checkbox for MAP
-                    
+
                     // Manually trigger OnCheckedChanged event since it's not triggered automatically
                     rsInclude_CheckedChanged(rsInclude, EventArgs.Empty);
                 }
                 else
                 {
-                    rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    if (!string.IsNullOrEmpty(source) && source.ToUpper() == "ACE")
+                    {
+                        rsInclude.Checked = false; // Uncheck the checkbox for ACE
+                    }
                 }
 
 
@@ -106,12 +111,39 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
+            else {
+                if (!(bool)Session["FirstTime"]) {
+                
+                        string script2 = @"
+                        function simulateHeaderCheckboxClick() {
+                            var grid = $find('" + rgCreditRecommendations.ClientID + @"');
+                            var detailTable = grid.get_detailTables()[0];
+                            
+                            if (!detailTable) return;                                
+                            var headerRow = detailTable.get_element().querySelector("".rgCheck"");
+                            var headerCheckbox = headerRow.querySelector(""input[type='checkbox']"");
+                            headerCheckbox.click(); 
+                        }
+                        Sys.Application.add_load(simulateHeaderCheckboxClick);";
+
+                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "simulateHeaderCheckboxClick", script2, true);
+                    
+
+                }
+            }
 
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
+            
         }
-
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         public void toggleCourse()
         {
             if (hfSelectedCourse.Value == "")
@@ -306,7 +338,7 @@ namespace ems_app.modules.popups
                                             int criteriaID = Convert.ToInt32(exhibitItem["CriteriaID"]?.Text ?? "0");
                                             string criteria = exhibitItem["Criteria"]?.Text ?? "NULL";
                                             int roleID = Convert.ToInt32(Session["RoleID"] ?? "0");
-                                            int combinedCourse = Convert.ToInt32(Request["CombinedCourse"]?.ToString() ?? "0");
+                                            int combinedCourse = 0;
 
                                             // Debug Log to Output Window
                                             Debug.WriteLine($"hfSelectedCourse={selectedCourse}, aceID={aceID}, teamRevd={teamRevd}, title={title}, aceType={aceType}, userID={userID}, collegeID={collegeID}, sourceID={sourceID}, exhibitID={exhibitID}, criteriaID={criteriaID}, criteria={criteria}, roleID={roleID}, combinedCourse={combinedCourse}");
@@ -444,7 +476,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                     
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
@@ -498,7 +530,7 @@ namespace ems_app.modules.popups
                         tbSelectedItems.Text = "1";
                     }
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', 'noshow')";
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
                 }
             }
@@ -537,10 +569,10 @@ namespace ems_app.modules.popups
 
         protected void rsInclude_CheckedChanged(object sender, EventArgs e)
         {
+            Session["FirstTime"] = false;
             if (rsInclude.Checked == true)
             {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = null;
-
             }
             else
             {

@@ -10,6 +10,9 @@ using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Diagnostics;
+using System.Web.Configuration;
+using System.Web.Security;
+using ems_app.Controllers;
 
 namespace ems_app.modules.popups
 {
@@ -24,6 +27,14 @@ namespace ems_app.modules.popups
                 hfAceID.Value = Request["AceID"].ToString().Trim() == "" ? " " : Request["AceID"].ToString().Trim();
                 hfCreditRecommendation.Value = Request["CreditRecommendation"].ToString().Trim() == "" ? " " : Request["CreditRecommendation"].ToString().Trim();
                 hfCriteriaID.Value = getCriteriaID(hfVeteranID.Value, hfVeteranCreditRecommendationID.Value);
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
 
@@ -81,7 +92,7 @@ namespace ems_app.modules.popups
 
                 if (hfVeteranCreditRecommendationID.Value.Trim() != "")
                 {
-                    if (dataBoundItem["ID"].Text == hfVeteranCreditRecommendationID.Value.Trim() )
+                    if (dataBoundItem["ID"].Text.Split(',').Contains(hfVeteranCreditRecommendationID.Value.Trim()))
                     {
                         CheckBox checkBox = dataBoundItem.FindControl("chkBoolean") as CheckBox;
                         checkBox.Checked = true;
@@ -143,15 +154,15 @@ namespace ems_app.modules.popups
                     HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                     HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
-                        {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                    if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                    {
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
@@ -223,13 +234,13 @@ namespace ems_app.modules.popups
 
                     if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text.Contains("Elective") || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                     {
-                            if (divOther != null)
-                                divOther.Style.Add("Display", "none");
-                            if (divNull != null)
-                                divNull.Style.Add("Display", "none");
-                            if (divNA != null)
-                                divNA.Style.Add("Display", "none");
-                        }
+                        if (divOther != null)
+                            divOther.Style.Add("Display", "none");
+                        if (divNull != null)
+                            divNull.Style.Add("Display", "none");
+                        if (divNA != null)
+                            divNA.Style.Add("Display", "none");
+                    }
                     else if (dataBoundItem["RoleName"].Text == "DO NOT ARTICULATE")
                     {
                         if (divImplementation != null)
@@ -287,5 +298,8 @@ namespace ems_app.modules.popups
 
                 return criteriaID;
         }
+
     }
+
+
 }

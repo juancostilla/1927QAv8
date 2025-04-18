@@ -208,7 +208,7 @@ namespace ems_app.modules.security
             try
             {
                 updateUserData();
-                sendCredentialsEmail("MAP user credentials");
+                sendCredentialsEmail("MAP Account Recovery Information");
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Message: User credentials Sent Successfully";
             }
@@ -224,8 +224,28 @@ namespace ems_app.modules.security
             try
             {
                 String oldPassword = userOldPassword;
-                userPasswordValue = userPasswordDots != rtPassword.Text ? rtPassword.Text : userPasswordValue;
-                var updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                userPasswordValue = rtPassword.Text;
+
+                int updUser =0;
+
+                if (Session["SuperUser"].ToString() == "False")
+                {
+                     updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
+                }
+                else
+                {
+                     updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                       
+                     Logger.LogException(null,
+                      "User Data update",
+                      "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
+                      7,
+                      _MenuID,
+                      Int32.Parse(Session["UserID"].ToString()),
+                      null);
+                }
+
                 if (updUser == 0)
 
                 {
@@ -247,9 +267,9 @@ namespace ems_app.modules.security
                   Int32.Parse(Session["UserID"].ToString()),
                   null);
 
-
-                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
                 bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
                 rgUsers.DataBind();
@@ -329,6 +349,7 @@ namespace ems_app.modules.security
             if (subject == "User Credentials")
             {
                 _body = GetEmailBody_Password();
+                _subject = "Your MAP Account Information"; 
             }
             else {
                 _body = Controllers.User.GetUser(rtbEmail.Text);
@@ -360,7 +381,7 @@ namespace ems_app.modules.security
             _body += $"<p>Role: {roleName}</p>";
             _body += $"<p>Username: {userName}</p>";
             _body += $"<p>Temporary password: {decryptedPwd}</p>";
-            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>here.</a></p>";
+            _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
             //_body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/Login.aspx'>Click here to Sign into MAP</a></p>";
             //_body += "<p>If you need any assistance, our support team is here to help:</p>";
             //_body += "<p>Chelsea.marada@theinfotechpartners.com</p>";
@@ -621,9 +642,9 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
-                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value));
-                rgUserSubjects.Rebind();
                 bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value),isFaculty);
+                rgUserSubjects.Rebind();
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUsers.Rebind();
             }
@@ -664,10 +685,10 @@ namespace ems_app.modules.security
             }
         }
 
-        private void DeleteFacultySubjectsForNotFaculties(int userID)
+        private void DeleteFacultySubjectsForNotFaculties(int userID, bool isFaculty)
         {
          
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0)
+            if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 0 && isFaculty == false)
             {
                 Controllers.User.DeleteFacultySubjects(userID);
             }

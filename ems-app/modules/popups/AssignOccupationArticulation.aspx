@@ -105,6 +105,9 @@
                     <p id="lblCollegeToAdopt" runat="server"></p>
                     <p id="lblArticulationTitle" runat="server"></p>
                     <p id="lblExhibit" runat="server"></p>
+                    <p id="lblMilitaryCourseNumber" runat="server"></p>
+                    <p id="lblSkillLevel" runat="server"></p>
+                    <p id="lblLevel" runat="server"></p>
                     <asp:SqlDataSource ID="sqlCriteria" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT  ac.CriteriaID, aec.CRiteria FROM [Articulation] ac left outer join AceExhibitCriteria aec on ac.CriteriaID = aec.CriteriaID  WHERE ac.ID = @ArticulationID">
                         <SelectParameters>
                             <asp:ControlParameter Name="ArticulationID" ControlID="hvId" PropertyName="Value" Type="Int32" />
@@ -136,6 +139,14 @@
                     <telerik:RadToolTip RenderMode="Lightweight" runat="server" ID="RadToolTip1" Width="300px" ShowEvent="onmouseover"
                         RelativeTo="Element" Animation="Resize" TargetControlID="tooltipArticulationDetails" IsClientID="true" Skin="Material"
                         HideEvent="LeaveTargetAndToolTip" Position="TopRight" Text="The Articulation Details Screen allows the User to view the articulation's course details, exhibit, notes & audit trail.">
+                    </telerik:RadToolTip>
+                    <telerik:RadToolTip runat="server" ID="RadToolTip5" Width="480px" Height="100px" OffsetX="-50" OffsetY="-50" IsClientID="false" EnableViewState="true" ShowCallout="false" RenderInPageRoot="true" RelativeTo="BrowserWindow" ContentScrolling="Auto" Position="BottomRight" Animation="Fade" HideEvent="ManualClose">
+                        <p id="divMsgs" runat="server">
+                            <asp:Label ID="Label1" runat="server" EnableViewState="true" Font-Bold="True">
+                            </asp:Label>
+                            <asp:Label ID="Label2" runat="server" EnableViewState="true" Font-Bold="True">
+                            </asp:Label>
+                        </p>
                     </telerik:RadToolTip>
                     <div style="display: none !important;">
                         <telerik:RadButton runat="server" ID="btnPublish" CssClass="radButtonFontAwesome" ButtonType="StandardButton" Text="Publish" Enabled="false" OnClick="btnPublish_Click">
@@ -192,8 +203,8 @@
                     <div class="col-6 d-flex justify-content-center ">
                         <telerik:RadButton ID="rbAssign" runat="server" Text=" Save Articulation" OnClick="rbAssign_Click" Visible="false" Primary="true" Height="32px" >
                         </telerik:RadButton> &nbsp; &nbsp;
-                        <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeCurrentTab" Height="32px">
-                            <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation?" />
+                        <telerik:RadButton ID="rbDelete" runat="server" Text=" Delete" CssClass="delete" OnClick="rbDelete_Click" OnClientClicked="closeDelCurrentTab" Height="32px">
+                            <ConfirmSettings ConfirmText="<br />Are you sure you would like to delete this articulation?" />  
 						</telerik:RadButton> &nbsp; &nbsp;
                         <telerik:RadButton ID="rbClose" runat="server" Text=" Close" OnClientClicked="closeCurrentTab" Height="32px" AutoPostBack="false">
                         </telerik:RadButton>
@@ -535,6 +546,14 @@
         }
 
         function closeCurrentTab() {
+            const currentWindow = window.open('', '_self');
+            currentWindow.close();
+        }
+
+        function closeDelCurrentTab() {
+            window.addEventListener("beforeunload", function () {
+                localStorage.setItem("closedTab", Date.now());
+            });
             const currentWindow = window.open('', '_self');
             currentWindow.close();
         }

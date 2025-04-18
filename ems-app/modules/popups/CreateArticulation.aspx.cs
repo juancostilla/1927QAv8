@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -36,6 +37,13 @@ namespace ems_app.modules.popups
             }
         }
 
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
         protected void rbCreate_Click(object sender, EventArgs e)
         {
             int articulation_id = 0;

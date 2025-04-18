@@ -1,5 +1,7 @@
-﻿using System;
+﻿using ems_app.Controllers;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -25,9 +27,23 @@ namespace ems_app.modules.popups
                         Session["SelectedOccupation"] = HttpUtility.UrlDecode(Request.QueryString["Title"].Replace("'", "\'"));
                     }
                 }
+                // store highlighted credit recommendation ID (for related outcomes)
+                if (Request.QueryString["HighlightedCriteriaID"] != null)
+                {
+                    Debug.WriteLine(Request.QueryString["HighlightedCriteriaID"]);
+                    Session["HighlightedCriteriaID"] = Request.QueryString["HighlightedCriteriaID"];
+                }
 
                 OccupationInformationControl.ExhibitID = Convert.ToInt32(Request["ID"]);
                 OccupationInformationControl.IsReadOnly = true ;
+            }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            {
+                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
             }
         }
     }

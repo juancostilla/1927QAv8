@@ -57,6 +57,15 @@ namespace ems_app.modules.users
 
                 if (userData != null)
                 {
+                    // 1698 - if site is down, and user does not have system maintenance access, redirect to maintenance page
+                    if (Setting.GetSiteDown())
+                    {
+                        if (!userData.SystemMaintenanceAccess)
+                        {
+                            Response.Redirect("~/under-maintenance.html");
+                        }
+                    }
+
                     bool enable2FATestingMode = bool.Parse(ConfigurationManager.AppSettings["Enable2FATestingMode"] ?? "false");
                     DateTime.TryParse(implementationDateString, out DateTime implementationDate);
 
@@ -119,8 +128,9 @@ namespace ems_app.modules.users
                 else
                 {
                     var decryptedPwd = GlobalUtil.Decrypt(pwd);
-                    var _subject = "Recover your password";
-                    
+                    //var _subject = "Recover your password";
+                    var _subject = "MAP Account Recovery Information";
+
                     //var _body = Controllers.User.GetUser(rtbUsername.Text);
                     var _body = GetEmailBody_Password(rtbUsername.Text);
                     
@@ -274,7 +284,7 @@ namespace ems_app.modules.users
             if (userData.SuperUser || userData.DistrictAdministrator)
             {
                 FormsAuthentication.SetAuthCookie(userData.UserName, false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx");
+                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {

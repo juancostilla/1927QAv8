@@ -161,10 +161,17 @@
     <asp:HiddenField ID="hfDisplayingValidationPopup" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
+    
+
+    
+
+    
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -495,10 +502,10 @@
                      </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-                
+           
             <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
-                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT LIKE '%CPL%')) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
+                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT = 'CPL' and iselective = 1)) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
                             <asp:ControlParameter Name="CollegeID" ControlID="hfCollegeID" PropertyName="value" Type="Int32" />
                             <asp:ControlParameter Name="Units" ControlID="hfUnits" PropertyName="value" Type="Double" />
@@ -639,9 +646,9 @@
                     <div class="row">
                         <div class="col" style="text-align: center">
                             <p>
-                                <h5>Duplicate records detected; further attention needed.<br />
-                                    The Credit Recommendations and Exhibits you selected contain multiple instances. <br />
-                                    To proceed, please select one of the records to set to 'NA' and try again.</h5>
+                                <h5>Duplicate records were detected<br /><br />
+                                    Please select the one you would like to articulate with. The remaining <br />
+                                    duplicate(s) will be set to Not Applicable.</h5>
                             </p>
                         </div>
                         <asp:SqlDataSource ID="sqlrgDuplicateRecs" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" CancelSelectOnNullParameter="false"  
@@ -837,7 +844,7 @@
                     <telerik:RadLabel ID="rlname" runat="server" Font-Bold="true" Text="First Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfFirstName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" Display="Dynamic" ValidationGroup="StudentInformation" ControlToValidate="txtFirstName" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -845,7 +852,7 @@
                     <telerik:RadLabel ID="rlID" runat="server" Font-Bold="true" Text="ID #:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtID" CssClass="form-control" placeholder="Enter ID" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="4" onkeyup="validateInput(this);"></asp:TextBox>
                     <asp:Label ID="lblErrorID" runat="server" Text="Registered ID" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfidn" runat="server" ClientIDMode="Static" />
                     <%--<asp:RequiredFieldValidator ID="rfvID" runat="server" Display="Dynamic" ControlToValidate="txtID" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
@@ -876,7 +883,7 @@
                     <telerik:RadLabel ID="rlLastName" runat="server" Font-Bold="true" Text="Last Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2" onkeyup="convertToCamelCase(this)"></asp:TextBox>
                     <asp:HiddenField ID="hfLastName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvLastName" runat="server" Display="Dynamic" ControlToValidate="txtLastName" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -923,7 +930,7 @@
                 <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="txtEmail" CssClass="form-control" placeholder="Enter email" Width="100%" MaxLength="300" BackColor="#ffffe0" TabIndex="3"></asp:TextBox>
                     <asp:RegularExpressionValidator ID="revEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ErrorMessage="Invalid Email Format" ForeColor="Red" Font-Size="X-Small" ValidationExpression="\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="StudentInformation"></asp:RegularExpressionValidator>
-                    <%-- <asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
+                    <%--<asp:RequiredFieldValidator ID="rfvEmail" runat="server" Display="Dynamic" ControlToValidate="txtEmail" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>--%>
                     <asp:Label ID="lblerrorEmail" runat="server" Text="Registered Email" ForeColor="Red" Font-Size="X-Small" Visible="false"></asp:Label>
                     <asp:HiddenField ID="hfEmail" runat="server" ClientIDMode="Static" />
                 </div>
@@ -951,6 +958,19 @@
                 </div>
                 <div class="col-md-2 col-sm-4">
                     <asp:TextBox runat="server" ID="rtbTransferDestination" CssClass="form-control" placeholder="" Width="100%" MaxLength="150" BackColor="#ffffe0" TabIndex="10"></asp:TextBox>
+                </div>
+            </div>
+            <div class="row">
+                   <div class="col-md-1 col-sm-2 d-flex justify-content-end align-items-center text-right">
+                       <telerik:RadLabel ID="RadLabel2" runat="server" Font-Bold="true" Text="Is Test Student:"></telerik:RadLabel>
+                   </div>
+                <div class="col-md-2 col-sm-4">
+                    <telerik:RadSwitch ID="rsToggleTestStudent" runat="server"  Checked="false">
+                        <ToggleStates>
+                            <ToggleStateOn Text="ON" />
+                            <ToggleStateOff Text="OFF" />
+                        </ToggleStates>
+                    </telerik:RadSwitch>
                 </div>
             </div>
             <%--                 <div class="row">
@@ -1071,14 +1091,14 @@
                                             </div>
                                         </div>
                                         <div class="col-xxl-3 col-xl-6 col-lg-6 col-md-6 col-sm-6">
-                                            <%--<telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0"
-                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' OnClientDropDownOpening="OnClientDropDownOpening" Enabled="false">
+                                            <telerik:RadDropDownList ID="ddlDocumenttype" DataSourceID="sqlDocumentType" DataTextField="documenttypeDescription" DataValueField="documenttypeid" runat="server" Width="100%" BackColor="#ffffe0" OnSelectedIndexChanged="ddlDocumenttype_SelectedIndexChanged" AutoPostBack="true"  DefaultMessage='<%#Bind("id") %>' 
+                                                AppendDataBoundItems="true" SelectedValue='<%#Bind("DocumentTypeID") %>' >
                                                 <Items>
                                                     <telerik:DropDownListItem Text="" Value="0" />
                                                 </Items>
-                                            </telerik:RadDropDownList>--%>
-                                            <span style="font-size: 1em;"><%# Eval("DocumentTypeDescription") %></span>
-                                        </div>                                     
+                                            </telerik:RadDropDownList>
+                                        </div>        
+                                        <asp:HiddenField ID="DocumentID" runat="server" Value='<%# Eval("id") %>' />
                                     </div>
                                 </fieldset>
                             </ItemTemplate>
@@ -1251,30 +1271,51 @@
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
         <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
+
+        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;">
+            <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
+            <div>Articulation not yet initiated<br /> with the credit<br /> recommendation.</div>
+            <div style="padding:0px 5px;">
+                <div><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:orange;"></i></div>
+            </div>
+            <div>This credit recommendation was parsed from the JST. It is<br /> not an exact match to what is extracted from ACE Military<br /> Guide. Character misalignment. Must manually add the credit<br /> recommendation and set this one to NA.</div>
+            <div style="padding:0px 15px;"><i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
+            <div>The exhibit ID/source are showing a different CPL type(s)<br /> and Learning mode(s) than what the student has <br />assigned. Please hover over this icon to see which <br />type (s)/mode(s) need to be added.</div>
+            <div style="padding:0px 15px;"><i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 2em;color:yellow;text-shadow:1px;"></i></div>
+            <div>Articulation pending action.</div>
+            <div style="padding:0px 15px;">
+                <span style="color: gray; font-size: 1.5em;"><strong>NA</strong></span>
+            </div>
+            <div>Not applicable to the <br />student's education plan.</div>
+            <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
+            <div>Articulation <br />implemented.</div>
+        </div>
         <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
-                <Scrolling AllowScroll="True" UseStaticHeaders="True" />
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
             </ClientSettings>
             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">                
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
-                        <div style="float:left;"> 
-                            <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                            <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
-                            </telerik:RadButton>
-                        </div>
-                        <div style="float:right;">
-                            <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
-                            </telerik:RadButton>
+                        <div class="row">
+                            <div class="col-11" style="float:left;"> 
+                                <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitACE" CommandName="ExhibitACE" Text="ADD/REMOVE ACE CREDIT RECOMMENDATION" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnExhibitCPL" CommandName="ExhibitCPL" Text="ADD/REMOVE MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                                <telerik:RadButton runat="server" ID="btnNewExhibit" CommandName="NewExhibit" Text="CREATE NEW MAP EXHIBIT" ToolTip=""  Font-Bold="true">
+                                </telerik:RadButton>
+                            </div>
+                            <div class="col-1" style="float:right;">
+                                <telerik:RadButton runat="server" ID="btnRefresh" CommandName="Refresh" Text="REFRESH" ToolTip="">
+                                </telerik:RadButton>
+                            </div>
                         </div>
                     </div>
                 </CommandItemTemplate>
@@ -1961,6 +2002,26 @@
 
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
+
+        function convertToCamelCase(inputElement) {
+            let value = inputElement.value;
+            let camelCaseValue = value
+                .split(' ')   
+                .map((word, index) => { 
+                    if (index === 0) {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    } else {
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
+                    }
+                })
+                .join('');                          
+
+            inputElement.value = camelCaseValue;
+        }
+
+        function validateInput(inputElement) {
+            inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
+        }
     </script>
 
 </asp:Content>

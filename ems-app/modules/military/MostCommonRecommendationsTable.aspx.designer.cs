@@ -31,6 +31,24 @@ public partial class MostCommonRecommendationsTable
     protected global::Telerik.Web.UI.RadScriptManager RadScriptManager1;
 
     /// <summary>
+    /// RadAjaxLoadingPanel1 control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadAjaxLoadingPanel RadAjaxLoadingPanel1;
+
+    /// <summary>
+    /// RadAjaxPanel1 control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadAjaxPanel RadAjaxPanel1;
+
+    /// <summary>
     /// sqlCreditRecommendations control.
     /// </summary>
     /// <remarks>
@@ -38,6 +56,24 @@ public partial class MostCommonRecommendationsTable
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::System.Web.UI.WebControls.SqlDataSource sqlCreditRecommendations;
+
+    /// <summary>
+    /// rlToggleCreditRecommendation control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleCreditRecommendation;
+
+    /// <summary>
+    /// rrblToggleCreditRecommendation control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadRadioButtonList rrblToggleCreditRecommendation;
 
     /// <summary>
     /// rgCreditRecommendations control.
@@ -56,4 +92,103 @@ public partial class MostCommonRecommendationsTable
     /// To modify move field declaration from designer file to code-behind file.
     /// </remarks>
     protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedCred;
+
+    /// <summary>
+    /// sqlExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibits;
+
+    /// <summary>
+    /// sqlExhibitCPLTypeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sqlExhibitCPLTypeList;
+
+    /// <summary>
+    /// SqlExhibitCollaborativeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource SqlExhibitCollaborativeList;
+
+    /// <summary>
+    /// rlToggleMapExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlToggleMapExhibits;
+
+    /// <summary>
+    /// rrblToggleMapExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadRadioButtonList rrblToggleMapExhibits;
+
+    /// <summary>
+    /// rlExhibitCPLTypeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlExhibitCPLTypeList;
+
+    /// <summary>
+    /// rddlExhibitCPLTypeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadDropDownList rddlExhibitCPLTypeList;
+
+    /// <summary>
+    /// rlExhibitCollaborativeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlExhibitCollaborativeList;
+
+    /// <summary>
+    /// rddlExhibitCollaborativeList control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadDropDownList rddlExhibitCollaborativeList;
+
+    /// <summary>
+    /// rgExhibits control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadGrid rgExhibits;
+
+    /// <summary>
+    /// racbSelectedExhibit control.
+    /// </summary>
+    /// <remarks>
+    /// Auto-generated field.
+    /// To modify move field declaration from designer file to code-behind file.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadAutoCompleteBox racbSelectedExhibit;
 }

@@ -21,6 +21,17 @@
             display:block !important;
             width:max-content !important;
         }
+        .fa-circle-info {
+            cursor: pointer;
+        }
+        .exhibit-id-container {
+            display: flex;
+            align-items: end;
+        }
+
+        .exhibit-id-container label {
+            margin-right: 4px;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -453,8 +464,17 @@
                                             </telerik:GridDropDownColumn>
                                             <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false">
                                             </telerik:GridBoundColumn>
-                                            <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                            </telerik:GridBoundColumn>
+                                            <telerik:GridTemplateColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                                <ItemTemplate>
+                                                    <div class="exhibit-id-container">
+                                                        <label><%# Eval("AceID") %></label>
+                                                        <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa-regular fa-circle-info'></i>" data-field1='<%# Eval("CourseNumber") %>' data-field2='<%# Eval("SkillLevel") %>' data-field3='<%# Eval("Level") %>'/>
+                                                        <telerik:RadToolTip ManualClose="false" ID="rttExhibitID" TargetControlID="iconInitiator" runat="server" Text="." Width="300px" Position="MiddleRight" OnClientShow="bindExhibitPopup"></telerik:RadToolTip>
+                                                    </div>
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>
+                                            <%--<telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                            </telerik:GridBoundColumn>--%>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="Team<br/>Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
@@ -550,6 +570,14 @@
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
 
+
+        window.addEventListener("storage", function (event) {
+            if (event.key === "closedTab") {
+                alert("Articulation successfully deleted");
+                location.reload();
+            }
+        });
+
         // Get all elements with "ARTICULATIONS WITHOUT CREDIT RECOMMENDATIONS" and change the font color to red
         var elements = document.querySelectorAll(".rgGroupHeader");
         elements.forEach(function (element) {
@@ -577,6 +605,49 @@
                     }
                 }
             }, false);
+
+        function bindExhibitPopup(sender, args) {
+            var label = sender.get_targetControl();
+            var courseNumber = label.getAttribute('data-field1');
+            var skillLevel = label.getAttribute('data-field2');
+            var level = label.getAttribute('data-field3');
+
+            var greatestLength = 0;
+
+            var tooltipText = '';
+            if (courseNumber !== 'null' && courseNumber !== '') {
+                var temp = `Military Course Number: ${courseNumber}\n`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            if (skillLevel !== 'null' && skillLevel !== '')
+            {
+                var temp = `Skill Level: ${skillLevel}\n`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            if (level !== 'null' && level !== '')
+            {
+                var temp = `Level: ${level}`;
+                if (greatestLength <= temp.length) {
+                    greatestLength = temp.length;
+                }
+                tooltipText += temp;
+            }
+            // dynamically change width
+            sender.set_width(`${greatestLength * 6.75}px`);
+            sender.set_text(tooltipText);
+
+            if (!tooltipText || tooltipText.trim() === "") {
+                // Cancel showing the tooltip if there is nothing to display
+                sender.hide();
+                return false;
+            }
+        }
 
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
@@ -621,5 +692,29 @@
         function refreshInProcess() {
             location.reload(true);
         }
+    </script>
+    <script type="text/javascript">
+        function adjustGridWidth() {
+            var grid = document.getElementById("<%= rgArticulationCourses.ClientID %>"); // Obtener RadGrid
+            if (!grid) return;
+
+            var detailTables = document.querySelectorAll(".rgDetailTable"); // Todas las tablas de detalle
+            var maxWidth = grid.clientWidth; // Ancho actual del RadGrid
+
+            detailTables.forEach(function (table) {
+                var tableWidth = table.scrollWidth; // Obtener el ancho total del GridTableView
+                if (tableWidth > maxWidth) {
+                    maxWidth = tableWidth + 50; // Aseguramos un margen extra
+                }
+            });
+
+            grid.style.minWidth = maxWidth + "px"; // Expandimos el RadGrid dinámicamente
+        }
+
+        // Ajustar el ancho al cargar la página
+        window.addEventListener("load", adjustGridWidth);
+
+        // Ajustar el ancho cuando la ventana se redimensiona
+        window.addEventListener("resize", adjustGridWidth);
     </script>
 </asp:Content>

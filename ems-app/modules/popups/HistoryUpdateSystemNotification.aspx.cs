@@ -12,12 +12,21 @@ using Telerik.Web.UI;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
 using System.Diagnostics;
+using ems_app.Controllers;
 
 public partial class HistoryUpdateSystemNotification : System.Web.UI.Page 
 {
     protected void Page_Load(object sender, EventArgs e)
     {
 
+    }
+
+    protected void Page_Init(object sender, EventArgs e)
+    {
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
     }
 
     protected void rgUpdates_ItemCommand(object sender, GridCommandEventArgs e)
