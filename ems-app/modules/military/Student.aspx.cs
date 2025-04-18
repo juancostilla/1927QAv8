@@ -606,6 +606,10 @@ namespace ems_app.modules.military
                             {
                                 ddlGoals.Items[6].Checked = true;
                             }
+                            if (dt.Rows[0].ItemArray[8].ToString() == "True")
+                            {
+                                ddlGoals.Items[7].Checked = true;
+                            }
                         }
                     }
                     //CPL Type

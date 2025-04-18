@@ -261,7 +261,7 @@ namespace ems_app.UserControls
             // Add leading zeros to ProgramControlNumber
             foreach (DataRow dtRow in dt.Rows)
             {
-                if (dtRow["ProgramOfStudy"] != DBNull.Value)
+                if (dtRow["ProgramOfStudy"] != DBNull.Value && !string.IsNullOrEmpty(dtRow["ProgramOfStudy"].ToString()))
                 {
                     dtRow["ProgramOfStudy"] = dtRow["ProgramOfStudy"].ToString().PadLeft(5, '0');
                 }
@@ -304,12 +304,6 @@ namespace ems_app.UserControls
                 {
                     dataBoundItem["FirstName"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["FirstName"].BackColor = System.Drawing.Color.LightSalmon;
-                    errorInRow = true;
-                }
-                if (string.IsNullOrEmpty(dataBoundItem["StudentID"].Text) || dataBoundItem["StudentID"].Text == "&nbsp;")
-                {
-                    dataBoundItem["StudentID"].ForeColor = System.Drawing.Color.Red;
-                    dataBoundItem["StudentID"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
                 else if (string.IsNullOrEmpty(dataBoundItem["Email"].Text) || dataBoundItem["Email"].Text == "&nbsp;" || !dataBoundItem["Email"].Text.Contains("@"))
