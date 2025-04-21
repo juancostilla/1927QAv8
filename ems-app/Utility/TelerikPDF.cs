@@ -66,6 +66,7 @@ namespace TelerikPDF
             bool foundSSL = false;
             bool foundRedactedSSL = false;
             int redactedSSLCount = 0;
+            bool foundImagePage = false;
             this.ErrorMessage = "";
             this.InputStream = fileStream;
             var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
@@ -74,6 +75,11 @@ namespace TelerikPDF
 
             foreach (var page in this.PdfDocument.Pages)
             {
+                if (page.Content.Count == 1)
+                {
+                    foundImagePage = true;
+                }
+
                 if (page.Content.Count > maxPageContent)
                 {
                     maxPageContent = page.Content.Count;
@@ -91,7 +97,7 @@ namespace TelerikPDF
                         }
 
                         //check for redacted SSN, if found then redactable
-                        if (fragment.Text.ToString() == "XXX-XX-XXXX")
+                        if (fragment.Text.ToString() == "XXXXXXXXXXX" | fragment.Text.ToString() == "XXX-XX-XXXX")
                         {
                             foundRedactedSSL = true;
                             redactedSSLCount++;
@@ -115,7 +121,7 @@ namespace TelerikPDF
             //reset pointer to beginning
             fileStream.Seek(0, SeekOrigin.Begin);
 
-            if (foundName)
+            if (foundName & !foundImagePage)
             {
                 if (foundRedactedSSL)
                     return 3;
