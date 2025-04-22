@@ -4,8 +4,11 @@
     .role-dropdown .p-icon:before, .role-dropdown .rcbInput, .role-dropdown .rcbEmptyMessage {
         color:#ffffff !important; 
     }
+    #navbarNavDropdown {
+        background: none !important;
+    }
 </style>
-<div class="navbar" id="navbarNavDropdown" style="display:none">
+<div class="navbar" id="navbarNavDropdown">
     <ul class="navbar-nav">
         <li class="nav-item">
             <asp:HyperLink ID="hlkTickets" runat="server" Visible="false">
