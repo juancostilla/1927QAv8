@@ -731,7 +731,6 @@ namespace ems_app.modules.military
                     }
                     hfHasChanges.Value = "0";
                 }
-                divWarningExhibitMismatch.Style["display"] = "none";
                 GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
             }
@@ -2383,52 +2382,6 @@ namespace ems_app.modules.military
                         studentLearningModes.Remove(exhibitLearningMode);
                     }
                 }
-            }
-            // show warning message to student of mismatch (shows student does not have exhibits for their CPL type(s)/Learning Mode(s)
-            if (studentCplTypes.Count > 0 || studentLearningModes.Count > 0)
-            {
-                divWarningExhibitMismatch.Style.Remove("display");
-                // Construct the HTML content
-                var studentLevelExhibitMismatchTooltipContent = new StringBuilder();
-                studentLevelExhibitMismatchTooltipContent.Append("The student has the following CPL Type(s) or Learning Mode(s) selected but no matching exhibits have been added:\r\n");
-
-                // for leftover cpl types
-                if (studentCplTypes.Count > 0)
-                {
-                    // gets string value of cpl type based of cpl type value
-                    List<string> cplTypeNames = new List<string>();
-                    foreach (int type in studentCplTypes)
-                    {
-                        var item = ddlCPLType.Items.FindItemByValue(type.ToString());
-                        if (item != null)
-                        {
-                            cplTypeNames.Add(item.Text);
-                        }
-                    }
-                    studentLevelExhibitMismatchTooltipContent.Append("<li>CPL Type(s): ");
-                    studentLevelExhibitMismatchTooltipContent.Append(string.Join(", ", cplTypeNames));
-                    studentLevelExhibitMismatchTooltipContent.Append("</li>");
-
-                }
-                // for leftover learning modes
-                if (studentLearningModes.Count > 0)
-                {
-                    // gets string value of learning mode based of learning mode value
-                    List<string> learningModeNames = new List<string>();
-                    foreach (int mode in studentLearningModes)
-                    {
-                        var item = rcbModelLearning.Items.FindItemByValue(mode.ToString());
-                        if (item != null)
-                        {
-                            learningModeNames.Add(item.Text);
-                        }
-                    }
-                    studentLevelExhibitMismatchTooltipContent.Append("<li>Learning Mode(s): ");
-                    studentLevelExhibitMismatchTooltipContent.Append(string.Join(", ", learningModeNames));
-                    studentLevelExhibitMismatchTooltipContent.Append("</li>");
-                }
-                // Set the HTML content of the RadToolTip
-                studentLevelExhibitMismatchTooltip.Text = studentLevelExhibitMismatchTooltipContent.ToString();
             }
         }
 
