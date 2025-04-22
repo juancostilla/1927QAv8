@@ -15,6 +15,8 @@ using System.Linq;
 using System.Data.Entity;
 using System.Text;
 using System.Diagnostics;
+using System.Web.Configuration;
+using ems_app.Controllers;
 
 public partial class MostCommonRecommendationsTable : System.Web.UI.Page 
 {
@@ -78,9 +80,17 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
             }
         }
     }
-    private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
+
+    protected void Page_Init(object sender, EventArgs e)
     {
-        bool alreadyExists = false;
+        if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+        {
+            SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+        }
+    }
+private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
+{
+    bool alreadyExists = false;
         foreach (AutoCompleteBoxEntry entry in racb.Entries)
         {
             if (entry.Text == value)
