@@ -216,8 +216,8 @@ namespace ems_app.modules.popups
                         // #1747 - modify logic to check for denied by majority rule even if this college approved
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
-                            // if at least 50% of the colleges denied, or it's a single college workflow, it needs to be denied
-                            if (((double)totalDenied / (double)totalCourses) >= 0.50 || !(bool)ViewState["DistrictWorkflow"])
+                            // if at least 50% of the colleges denied, it needs to be denied
+                            if (((double)totalDenied / (double)totalCourses) >= 0.50 & (bool)ViewState["DistrictWorkflow"])
                             {
                                 ViewState["NextStageID"] = firstStage ?? 0;
                                 ViewState["NextOrder"] = 1;
@@ -225,7 +225,15 @@ namespace ems_app.modules.popups
                             }
                             else if (action == "Denied")
                             {
-                                ViewState["DeniedMoveForward"] = true;
+                                if (!(bool)ViewState["DistrictWorkflow"])
+                                {
+                                    ViewState["NextStageID"] = firstStage ?? 0;
+                                    ViewState["NextOrder"] = 1;
+                                }
+                                else
+                                {
+                                    ViewState["DeniedMoveForward"] = true;
+                                }
                             }
                         }
                     }
