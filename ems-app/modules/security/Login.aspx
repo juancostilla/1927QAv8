@@ -47,7 +47,7 @@
     </style>
 </head>
 
-<body class="login d-flex justify-content-center align-items-center">
+<body class="login d-flex justify-content-center align-items-start">
     <form id="form1" runat="server">
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>

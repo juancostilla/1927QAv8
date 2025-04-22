@@ -5,7 +5,7 @@
         color:#ffffff !important; 
     }
 </style>
-<div class="navbar" id="navbarNavDropdown">
+<div class="navbar" id="navbarNavDropdown" style="display:none">
     <ul class="navbar-nav">
         <li class="nav-item">
             <asp:HyperLink ID="hlkTickets" runat="server" Visible="false">
