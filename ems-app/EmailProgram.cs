@@ -252,7 +252,7 @@ namespace ems_app
                 {
                     while (readerMain1.Read())
                     {
-                        string ArticulationItems = (string)readerMain1["Articulations"];
+                        string ArticulationItems = readerMain1["Articulations"].ToString();
                         var articulations = ArticulationItems.Split(',');
                         int larts = articulations.Length;
                         foreach (string articulation in articulations)
@@ -321,7 +321,7 @@ namespace ems_app
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[Messages] SET IsSent = 1 WHERE MessageID = @Id", connection))
+                using (SqlCommand cmd = new SqlCommand("UPDATE [dbo].[Messages] SET IsSent = 1, EmailSentAt = dbo.ReturnPSTDate(GETDATE()) WHERE MessageID = @Id", connection))
                 {
                     cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("@Id", msgid);

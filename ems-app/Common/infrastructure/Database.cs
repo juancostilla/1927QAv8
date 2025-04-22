@@ -51,6 +51,48 @@ namespace ems_app.Common.infrastructure
             return dataTable;
         }
 
+        public static DataSet GetDataSet(CommandType commandType, string commandText, SqlParameter[] parameters)
+        {
+            return GetDataSet(commandType, commandText, parameters, 300);
+        }
+
+        public static DataSet GetDataSet(CommandType commandType, string commandText, SqlParameter[] parameters, int commandTimeoutSeconds)
+        {
+#if DEBUG
+            Debug.WriteLine(string.Format($"Command Type: {commandType}; Command: {commandText} {GetParameterList(parameters)}"));
+            var sw = new Stopwatch();
+            sw.Start();
+#endif
+            ConvertNullToDbNull(parameters);
+            DataSet dataSet = new DataSet();
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+            using (SqlConnection cn = new SqlConnection(connectionString))
+            {
+                cn.Open();
+                using (SqlCommand cmd = new SqlCommand())
+                {
+                    cmd.Connection = cn;
+                    cmd.CommandType = commandType;
+                    cmd.CommandText = commandText;
+                    cmd.CommandTimeout = commandTimeoutSeconds;
+                    if (parameters != null)
+                    {
+                        cmd.Parameters.AddRange(parameters);
+                    }
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                    {
+                        da.Fill(dataSet);
+                    }
+                }
+            }
+
+#if DEBUG
+            sw.Stop();
+            Debug.WriteLine("Execution time: " + sw.ElapsedMilliseconds);
+#endif
+            return dataSet;
+        }
+
         public static Object GetParameterValue(SqlParameter[] parameters, string parameterName)
         {
             var parameter = Array.Find(parameters, p => p.ParameterName == parameterName);
@@ -103,11 +145,11 @@ namespace ems_app.Common.infrastructure
             {
                 if (p.Value == null)
                 {
-                    output.AppendFormat("{0} = NULL, ", p.ParameterName);
+                    output.Append($"@{p.ParameterName} = NULL, ");
                 }
                 else
                 {
-                    output.AppendFormat("{0} = '{1}', ", p.ParameterName, p.Value);
+                    output.Append($"@{p.ParameterName} = '{p.Value}', ");
                 }
             }
             output.Remove(output.Length - 2, 2);

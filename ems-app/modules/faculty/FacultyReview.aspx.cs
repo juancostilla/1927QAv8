@@ -87,13 +87,6 @@ namespace ems_app.modules.faculty
 
         }
 
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
-            {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
-            }
-        }
         private void DisplayMessage(bool isError, string text)
         {
             Label label = (isError) ? this.Label1 : this.Label2;
