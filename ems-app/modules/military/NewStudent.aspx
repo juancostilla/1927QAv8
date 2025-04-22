@@ -47,7 +47,7 @@
     <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" EnableShadow="true">
     </telerik:RadWindowManager>
-    <h1 class="title">Student Intake</h1>
+    <h1 class="title">Student/CPL Intake</h1>
     <div class="PageCenter">
         <br />
         <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>

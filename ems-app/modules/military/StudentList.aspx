@@ -192,7 +192,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
-    <p class="h2" runat="server">Student Intake</p>
+    <p class="h2" runat="server">Student/CPL Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
@@ -422,7 +422,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </MasterTableView>
             <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">                
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
-                <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
+                <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
@@ -986,7 +986,7 @@ SA:  Standarized Assessment	">
 
             var masterTableView = $find('<%=rgStudents.ClientID%>').get_masterTableView();
             var footer = $(masterTableView.get_element()).find(".rgFooter")[0];
-            
+
             var cellEligibleCredits = masterTableView._getCellByFooterColumnUniqueNameFromTableRowElement(footer, "EligibleCredits");
             $(cellEligibleCredits).text(studentListTotals.EligibleCredits);
 
