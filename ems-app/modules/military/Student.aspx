@@ -1115,16 +1115,6 @@
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
         </div>
-        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
-            <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
-                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-            </asp:Label>
-            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
-                TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
-                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                HideEvent="LeaveTargetAndToolTip" CssClass="scrollable-tooltip">
-            </telerik:RadToolTip>
-        </div>
         <!-- SAVE STUDENT -->
         <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
                 <telerik:RadButton ID="btnNewStudent" runat="server" Text="Save" CssClass="btn" Width="200px" OnClick="btnNewStudent_Click" ValidationGroup="StudentInformation" BackColor="#203864" ForeColor="White" BorderStyle="Solid" AutoPostBack="true" BorderColor="White" ClientIDMode="Static" />
