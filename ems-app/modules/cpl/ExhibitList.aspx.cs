@@ -87,7 +87,9 @@ namespace ems_app.modules.cpl
                     }
                     else
                     {
-                        if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador")
+                        string status = String.IsNullOrWhiteSpace(itemDetail["StatusDesc"].Text) ? String.Empty : itemDetail["StatusDesc"].Text;
+                        bool editExhibitDraft_AmbInitiator = (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && status == "Draft";
+                        if ((Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") || editExhibitDraft_AmbInitiator)
                         {
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
                         } else
