@@ -349,6 +349,18 @@ namespace ems_app.UserControls
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
+                var dataItem = dataBoundItem.DataItem as DataRowView;
+                if (dataItem != null)
+                {
+                    string programOfStudy = dataItem["ProgramOfStudy"].ToString().Trim();
+
+                    if (!programOfStudy.All(char.IsDigit) && !string.IsNullOrEmpty(programOfStudy) && programOfStudy != "&nbsp;") // Check if it's a string
+                    {
+                        dataBoundItem["ProgramOfStudy"].ForeColor = System.Drawing.Color.Red;
+                        dataBoundItem["ProgramOfStudy"].BackColor = System.Drawing.Color.LightSalmon;
+                        errorInRow = true;
+                    }
+                }
                 if (errorInRow)
                 {
                     dataBoundItem["#"].ForeColor = System.Drawing.Color.Red;
@@ -364,7 +376,7 @@ namespace ems_app.UserControls
                     {
                         _rowNumError.RemoveAt(0);
                     }
-                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rows that contain errors: " + String.Join(", ", _rowNumError);
+                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Row(s) that contain errors: " + String.Join(", ", _rowNumError);
 
                     if (pnlStudentListError != null)
                         pnlStudentListError.Visible = true;

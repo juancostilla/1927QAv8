@@ -166,6 +166,9 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
                             </ItemTemplate>
                             <EditItemTemplate>
                                 <telerik:RadDropDownList RenderMode="Lightweight" runat="server" ID="ProgramOfStudy" DataValueField="ProgramOfStudy" DataTextField="ProgramOfStudy" DataSourceID="sqlCollegeProgramOfStudy">
+                                    <Items>
+                                        <telerik:DropDownListItem Text="Select Value" Value="" />
+                                    </Items>
                                 </telerik:RadDropDownList>
                             </EditItemTemplate>
                         </telerik:GridTemplateColumn>
