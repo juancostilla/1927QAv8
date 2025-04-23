@@ -1019,7 +1019,12 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = {veteranID} AND AceID = '{aceID}' AND CreditRecommendation = '{creditRecommendation}'  AND MilitaryCourseNumber = '{courseNumber}'  AND Level = '{level}') THEN 1 ELSE 0 END AS Result;";
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = @VeteranID AND AceID = @AceID AND CreditRecommendation = @CreditRecommendation  AND MilitaryCourseNumber = @CourseNumber  AND Level = @Level) THEN 1 ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                    cmd.Parameters.AddWithValue("@AceID", aceID);
+                    cmd.Parameters.AddWithValue("@CreditRecommendation", creditRecommendation);
+                    cmd.Parameters.AddWithValue("@CourseNumber", courseNumber);
+                    cmd.Parameters.AddWithValue("@Level", level);
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1042,7 +1047,8 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.Parameters.AddWithValue("@ID", ID); 
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -1610,7 +1616,9 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = {veteran_id} AND ExhibitID = {exhibit_id}) THEN 1 ELSE 0 END AS Result;";
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = @Veteran_id AND ExhibitID = @Exhibit_id) THEN 1 ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@Veteran_id", veteran_id);
+                    cmd.Parameters.AddWithValue("@Exhibit_id", exhibit_id); 
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
