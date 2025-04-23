@@ -109,7 +109,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
-    <p class="h2" runat="server">Student Intake</p>
+    <p class="h2" runat="server">Student/CPL Intake</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <style>
@@ -1085,7 +1085,7 @@
             </div>
             <div class="col-4">
                 <div class="student-box">
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit."></telerik:RadTextBox><br />
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtNotes" Width="100%" Height="200px" TextMode="MultiLine" Resize="None" EmptyMessage="Example: Student requested appeal the decision to set the credit recommendation for 3 Hours Communication, which was listed as Not Applicable. Student is seeking course credit." ValidateRequestMode="Disabled"></telerik:RadTextBox><br />
                 </div>
             </div>
             <div class="col-4">
@@ -1114,17 +1114,6 @@
             <b>Opt Out</b>
             <telerik:RadSwitch runat="server" ID="rsbOptOut" Checked="false" AutoPostBack="true" OnCheckedChanged="rsbOptOut_CheckedChanged">
             </telerik:RadSwitch>
-        </div>
-        <div id="divWarningExhibitMismatch" runat="server" class="col-8 text-left" style="color: red; display: none;">
-            <asp:Label ID="lblStudentLevelExhibitMismatch" runat="server">
-                <i class="fa-solid fa-not-equal" aria-hidden="true" style="font-size: 2em;"></i>
-                <b>CPL Type / Learning Mode Mismatch</b>
-            </asp:Label>
-            <telerik:RadToolTip RenderMode="Lightweight" ID="studentLevelExhibitMismatchTooltip" runat="server" 
-                TargetControlID="lblStudentLevelExhibitMismatch" RelativeTo="Element" 
-                Position="TopCenter" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
-                HideEvent="LeaveTargetAndToolTip" CssClass="scrollable-tooltip">
-            </telerik:RadToolTip>
         </div>
         <!-- SAVE STUDENT -->
         <div class="col-3 text-right" style="margin-left: auto; text-align: right;">
