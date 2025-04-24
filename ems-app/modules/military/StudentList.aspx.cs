@@ -879,7 +879,7 @@ namespace ems_app.modules.military
                     {
                         if (unreadable.Count == 1)
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted.</strong><br/>" +
+                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted because of formatting irregularities.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithUnreadablePDF)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
@@ -888,7 +888,7 @@ namespace ems_app.modules.military
                         }
                         else
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted.</strong><br/>" +
+                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST files could not be redacted because of formatting irregularities.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithUnreadablePDF)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The students were created and the credit recommendations were uploaded but the JST's were not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
