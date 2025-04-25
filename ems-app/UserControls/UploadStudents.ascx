@@ -25,7 +25,7 @@
 </style>
 <div style="display: flex !important; justify-content: center !important;">
     <asp:Panel runat="server" ID="pnlSuccess" CssClass="alert alert-success" style="text-align: center; font-weight: bold; font-size: 18px; width: 50%;">
-            <pre style="white-space:pre-wrap; margin-top: 1em;"><asp:Label ID="lblSuccessMessage" style="text-align: center;" runat="server"></asp:Label></pre>
+            <pre style="white-space:pre-wrap; margin-top: 1em;"><asp:Label ID="lblSuccessMessage" style="text-align: center;  font-family: 'Roboto', 'Noto', sans-serif !important;" runat="server"></asp:Label></pre>
     </asp:Panel>
     <asp:Panel runat="server" ID="pnlError" CssClass="alert alert-danger" style="text-align: center; font-weight: bold; font-size: 18px;  width: 50%;"><pre style="white-space:pre-wrap"><asp:Label ID="lblErrorMessage" runat="server"></asp:Label></pre></asp:Panel>
     <asp:Panel runat="server" ID="pnlWarning" CssClass="alert alert-warning"><pre style="white-space:pre-wrap"><asp:Label ID="lblWarningMessage" runat="server"></asp:Label></pre></asp:Panel>
@@ -34,8 +34,7 @@
     </asp:Panel>
 </div>
 
-
-<asp:SqlDataSource ID="sqlCollegeProgramOfStudy" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT DISTINCT CAST([description] AS VARCHAR(100)) AS ProgramOfStudy FROM Program_IssuedForm WHERE college_id = @CollegeID AND [status] IN (0, 1) AND ([description] IS NOT NULL OR CAST([description] AS varchar(100)) <> '') ORDER BY ProgramOfStudy">
+<asp:SqlDataSource ID="sqlCollegeProgramOfStudy" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select CAST([description] AS VARCHAR(100)) AS ProgramOfStudy, program + ' - ' + cast(coalesce(tblLookupDegreeType.short_degree,'') as varchar(50))  + ' - ' + cast(coalesce(description,'') as varchar(50)) AS Program from Program_IssuedForm LEFT join tblLookupDegreeType ON Program_IssuedForm.degree_id = tblLookupDegreeType.degree_id where Program_IssuedForm.college_id=@CollegeId and Program_IssuedForm.status = 0 and program_id IS NOT NULL and CAST([description] AS VARCHAR(100)) <> '' order by program" >
     <SelectParameters>
         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
     </SelectParameters>
@@ -76,6 +75,7 @@
             <telerik:RadGrid ID="rgStudentUpload" runat="server" Skin="Material" AutoGenerateColumns="false" Width="100%" OnItemDataBound="rgStudentUpload_ItemDataBound"
                  OnBatchEditCommand="rgStudentUpload_BatchEditCommand" OnDataBound="rgStudentUpload_DataBound">
                 <ClientSettings AllowKeyboardNavigation="true" ClientEvents-OnKeyPress="CheckKey">
+                    <ClientEvents OnBatchEditOpening="onBatchEditOpening" OnBatchEditClosed="onBatchEditClosed" />
                     <Scrolling AllowScroll="true" UseStaticHeaders="true" SaveScrollPosition="false" ScrollHeight="500px"/>
                 </ClientSettings>
                 <MasterTableView ShowFooter="false" AllowPaging="false" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-ShowCancelChangesButton="false" GridLines="Both" AllowFilteringByColumn="false" EditMode="Batch" AlternateRowColor="true" AlternatingItemStyle-BackColor="#CFD8DC">
@@ -162,14 +162,11 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
                         </telerik:GridBoundColumn>
                         <telerik:GridTemplateColumn HeaderText="Program Control Number" DefaultInsertValue="" HeaderStyle-Width="200px" ItemStyle-Width="100px" UniqueName="ProgramOfStudy" DataField="ProgramOfStudy" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                             <ItemTemplate>
-                                <%# Eval("ProgramOfStudy") %>
+                                <asp:Label ID="lblProgramOfStudy" runat="server" Text='<%#Eval("ProgramOfStudy") %>'></asp:Label>
                             </ItemTemplate>
                             <EditItemTemplate>
-                                <telerik:RadDropDownList RenderMode="Lightweight" runat="server" ID="ProgramOfStudy" DataValueField="ProgramOfStudy" DataTextField="ProgramOfStudy" DataSourceID="sqlCollegeProgramOfStudy">
-                                    <Items>
-                                        <telerik:DropDownListItem Text="Select Value" Value="" />
-                                    </Items>
-                                </telerik:RadDropDownList>
+                                <telerik:RadComboBox runat="server" ID="rcbProgramOfStudy" CheckedItemsTexts="DisplayAllInInput" CheckBoxes="true" DataValueField="ProgramOfStudy" DataTextField="Program" DataSourceID="sqlCollegeProgramOfStudy">
+                                </telerik:RadComboBox>
                             </EditItemTemplate>
                         </telerik:GridTemplateColumn>
                         <telerik:GridBoundColumn UniqueName="TransferDestination" DataField="TransferDestination" HeaderStyle-Width="200px" ItemStyle-Width="100px" HeaderText="Transfer Destiniation" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
@@ -213,6 +210,63 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
         if (e.stopPropagation) {
             e.stopPropagation();
             e.preventDefault();
+        }
+    }
+    function onBatchEditOpening(sender, args) {
+        var columnName = args.get_column().get_uniqueName();
+        if (columnName === "ProgramOfStudy") {
+            // Get the cell being edited
+            var cell = args.get_cell();
+
+            // Retrieve the value of the cell
+            var selectedValues = args.get_value ? args.get_value().split(";") : cell.innerText.split(";");
+
+            // Find the RadComboBox in the cell
+            var rcbID = $("[id$='rcbProgramOfStudy']").attr("id");
+            
+            var comboBox = document.querySelector("#" + rcbID);
+            if (comboBox) {
+                var comboBoxControl = $find(comboBox.id); // Get the RadComboBox control
+                if (comboBoxControl) {
+                    // Clear previous selections
+                    var checkedItems = comboBoxControl.get_checkedItems();
+                    for (var i = 0; i < checkedItems.length; i++) {
+                        checkedItems[i].set_checked(false);
+                    }
+
+                    // Pre-select the checkboxes
+                    selectedValues.forEach(function (value) {
+                        var item = comboBoxControl.findItemByValue(value.trim());
+                        if (item) {
+                            item.set_checked(true);
+                        }
+
+                        
+                    });
+                }
+            }
+        }
+    }
+    function onBatchEditClosed(sender, args) {
+        var columnName = args.get_column().get_uniqueName();
+        if (columnName === "ProgramOfStudy") {
+            var cell = args.get_cell(); // This gets the row object
+            var row = $(cell).closest("tr")[0]; // Get the unique ID of the row
+
+            // Find the RadComboBox in the cell
+            var label = row.querySelector("[id$='lblProgramOfStudy']");
+
+            if (label) {
+                var comboBoxControl = $find(cell.querySelector("[id$='rcbProgramOfStudy']").id);
+                if (comboBoxControl) {
+                    // Get the checked items from the RadComboBox
+                    var checkedItems = comboBoxControl.get_checkedItems();
+                    var selectedValues = checkedItems.map(item => item.get_value()).join(";");
+                    
+                    // Update the Label's text
+                    label.textContent = selectedValues;
+                }
+            }
         }
     }
 </script>
