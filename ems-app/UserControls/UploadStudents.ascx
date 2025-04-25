@@ -34,8 +34,6 @@
     </asp:Panel>
 </div>
 
-
-<%--<asp:SqlDataSource ID="sqlCollegeProgramOfStudy" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT DISTINCT CAST([description] AS VARCHAR(100)) AS ProgramOfStudy FROM Program_IssuedForm WHERE college_id = @CollegeID AND [status] IN (0, 1) AND ([description] IS NOT NULL OR CAST([description] AS varchar(100)) <> '') ORDER BY ProgramOfStudy">--%>
 <asp:SqlDataSource ID="sqlCollegeProgramOfStudy" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select CAST([description] AS VARCHAR(100)) AS ProgramOfStudy, program + ' - ' + cast(coalesce(tblLookupDegreeType.short_degree,'') as varchar(50))  + ' - ' + cast(coalesce(description,'') as varchar(50)) AS Program from Program_IssuedForm LEFT join tblLookupDegreeType ON Program_IssuedForm.degree_id = tblLookupDegreeType.degree_id where Program_IssuedForm.college_id=@CollegeId and Program_IssuedForm.status = 0 and program_id IS NOT NULL and CAST([description] AS VARCHAR(100)) <> '' order by program" >
     <SelectParameters>
         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" DbType="Int32" />
@@ -249,28 +247,6 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
             }
         }
     }
-    //function onBatchEditClosing(sender, args) {
-    //    var columnName = args.get_column().get_uniqueName();
-    //    if (columnName === "ProgramOfStudy") {
-    //        var cell = args.get_cell(); // This gets the row object
-    //        var row = $(cell).closest("tr")[0]; // Get the unique ID of the row
-
-    //        // Find the RadComboBox in the cell
-    //        var label = row.querySelector("[id$='lblProgramOfStudy']");
-
-    //        if (label) {
-    //            var comboBoxControl = $find(cell.querySelector("[id$='rcbProgramOfStudy']").id);
-    //            if (comboBoxControl) {
-    //                // Get the checked items from the RadComboBox
-    //                var checkedItems = comboBoxControl.get_checkedItems();
-    //                var selectedValues = checkedItems.map(item => item.get_value()).join(";");
-                    
-    //                // Update the Label's text
-    //                label.textContent = selectedValues;
-    //            }
-    //        }
-    //    }
-    //}
     function onBatchEditClosed(sender, args) {
         var columnName = args.get_column().get_uniqueName();
         if (columnName === "ProgramOfStudy") {
