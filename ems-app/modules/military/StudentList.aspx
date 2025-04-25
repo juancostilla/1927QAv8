@@ -288,7 +288,7 @@
             <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
         </div>
 							 
-        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
+        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:100%; margin:0 auto;">
 			  
             <div class="row">
                 <div class="col-12">
