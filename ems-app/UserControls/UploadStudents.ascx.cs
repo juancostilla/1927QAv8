@@ -18,8 +18,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.UI;
 using Telerik.Web.UI;
-using Telerik.Web.UI.Skins;
-//using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 using Telerik.Windows.Documents.Spreadsheet.Model;
 using static ems_app.modules.military.StudentList;
 
@@ -332,13 +330,13 @@ namespace ems_app.UserControls
                     errorInRow = true;
                 }
 
-                if (!dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.ToLower())) && !string.IsNullOrEmpty(dataBoundItem["MilitaryBranch"].Text) && dataBoundItem["MilitaryBranch"].Text != "&nbsp;")
+                if (!dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.Trim().ToLower())) && !string.IsNullOrEmpty(dataBoundItem["MilitaryBranch"].Text) && dataBoundItem["MilitaryBranch"].Text != "&nbsp;")
                 {
                     dataBoundItem["MilitaryBranch"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MilitaryBranch"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (!dataBoundItem["ProgramGoals"].Text.Split(';').All(element => _programGoalsAllowed.Contains(element.ToLower())) && !string.IsNullOrEmpty(dataBoundItem["ProgramGoals"].Text) && dataBoundItem["ProgramGoals"].Text != "&nbsp;")
+                if (!dataBoundItem["ProgramGoals"].Text.Split(';').All(element => _programGoalsAllowed.Contains(element.Trim().ToLower())) && !string.IsNullOrEmpty(dataBoundItem["ProgramGoals"].Text) && dataBoundItem["ProgramGoals"].Text != "&nbsp;")
                 {
                     dataBoundItem["ProgramGoals"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["ProgramGoals"].BackColor = System.Drawing.Color.LightSalmon;
@@ -349,6 +347,18 @@ namespace ems_app.UserControls
                     dataBoundItem["MAPExhibitID"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
+                }
+                var dataItem = dataBoundItem.DataItem as DataRowView;
+                if (dataItem != null)
+                {
+                    string programOfStudy = dataItem["ProgramOfStudy"].ToString().Trim();
+
+                    if (!programOfStudy.Split(';').All(element => element.Trim().All(char.IsDigit) || !string.IsNullOrEmpty(element) || element != "&nbsp;")) // Check if it's a string
+                    {
+                        dataBoundItem["ProgramOfStudy"].ForeColor = System.Drawing.Color.Red;
+                        dataBoundItem["ProgramOfStudy"].BackColor = System.Drawing.Color.LightSalmon;
+                        errorInRow = true;
+                    }
                 }
                 if (errorInRow)
                 {
@@ -365,7 +375,7 @@ namespace ems_app.UserControls
                     {
                         _rowNumError.RemoveAt(0);
                     }
-                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rows that contain errors: " + String.Join(", ", _rowNumError);
+                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Row(s) that contain errors: " + String.Join(", ", _rowNumError);
 
                     if (pnlStudentListError != null)
                         pnlStudentListError.Visible = true;
@@ -494,7 +504,7 @@ namespace ems_app.UserControls
                 SaveDataToDatabase(ViewState["LocalDataTable"] as DataTable);
                 pnlUpload.Visible = false;
                 pnlSuccess.Visible = true;
-                lblSuccessMessage.Text = "Successfully uploaded student data";
+                lblSuccessMessage.Text = "Successfully Uploaded Student Data";
 
                 ViewState["LocalDataTable"] = null;
                 ViewState["ErrorCount"] = 0;
@@ -539,6 +549,32 @@ namespace ems_app.UserControls
                         foreach (DictionaryEntry entry in command.NewValues)
                         {
                             row[entry.Key.ToString()] = entry.Value;
+                        }
+                    }
+
+                    if (command.NewValues.Contains("ProgramOfStudy") && command.NewValues["ProgramOfStudy"].ToString().Contains("-"))
+                    {
+                        string programOfStudy = command.NewValues["ProgramOfStudy"]?.ToString();
+                        string[] programOfStudyArray = programOfStudy.Split(',');
+
+                        List<string> processedValues = new List<string>();
+                        foreach (string value in programOfStudyArray)
+                        {
+                            string trimmedValue = value.Trim();
+                            if (!string.IsNullOrEmpty(trimmedValue))
+                            {
+                                processedValues.Add(trimmedValue.Split('-')[2].Trim());
+                            }
+                        }
+
+                        string joinedProgramOfStudy = string.Join(";", processedValues);
+
+                        // Update the DataTable
+                        rowNumber = command.OldValues["#"].ToString();
+                        rows = _studentsLocalTable.AsEnumerable().Where(row => row.Field<string>("#") == rowNumber).ToArray();
+                        if (rows.Length > 0)
+                        {
+                            rows[0]["ProgramOfStudy"] = joinedProgramOfStudy;
                         }
                     }
                 }
