@@ -1161,7 +1161,7 @@ namespace ems_app.modules.popups
                 System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmails = null;
                 if (!(bool)ViewState["WaitingForApproval"])
                 {
-                    if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
+                    if ((action == "Denied" || (bool)ViewState["DeniedByMajorityRule"]) && !(bool)ViewState["DeniedMoveForward"])
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
