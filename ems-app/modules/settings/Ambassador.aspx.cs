@@ -259,6 +259,7 @@ namespace ems_app.modules.settings
                     string isSentValue = ((DataRowView)item.DataItem)["IsSent"].ToString();
                     //string dateReceived = ((DataRowView)item.DataItem)["Received"].ToString();
                     string dateReceived = Convert.ToDateTime(((DataRowView)item.DataItem)["Received"]).ToString("MM/dd/yyyy");
+                    string dateEmailSentAt = DBNull.Value.Equals(((DataRowView)item.DataItem)["EmailSentAt"]) ? null : Convert.ToDateTime(((DataRowView)item.DataItem)["EmailSentAt"]).ToString("MM/dd/yyyy h:mm tt");
                     Image imgStatus = (Image)item.FindControl("imgStatus");
                     if (imgStatus != null) {
                         if (isSentValue == "True")
@@ -266,7 +267,7 @@ namespace ems_app.modules.settings
                             //item.BackColor = System.Drawing.Color.LightGreen;
                             imgStatus.ImageUrl = "~/Common/images/green_envelope.png";
                             imgStatus.AlternateText = "Sent";
-                            imgStatus.ToolTip = "Successfully sent on " + dateReceived;
+                            imgStatus.ToolTip = "Successfully sent on " + (dateEmailSentAt == null? dateReceived : dateEmailSentAt);
                         }
                         else if (isSentValue == "False")
                         {
@@ -280,6 +281,8 @@ namespace ems_app.modules.settings
                     string v_FromUserCollegeID = ((DataRowView)item.DataItem)["FromUserCollegeID"].ToString();
                     HyperLink linkViewDetails = (HyperLink)item.FindControl("linkViewDetails");
                     linkViewDetails.NavigateUrl = $"{((DataRowView)item.DataItem)["url"].ToString()}&ReadOnly=true";
+                    string tookAction = String.IsNullOrWhiteSpace(((DataRowView)item.DataItem)["TookAction"].ToString()) ? "" : ((DataRowView)item.DataItem)["TookAction"].ToString();
+                    linkViewDetails.ToolTip = tookAction == "False" ? "Action pending email" : "Action was taken email";
                 }
             }
          }
@@ -689,7 +692,7 @@ namespace ems_app.modules.settings
 
         //Added by Pedro B. 04/13/2023
         //Modified by Pedro B. /20/2023
-        protected void rbSend_Noti_Click(object sender, EventArgs e)
+        protected async void rbSend_Noti_Click(object sender, EventArgs e)
         {
             List<int> selectedMessageIDs = new List<int>();
 
@@ -703,7 +706,7 @@ namespace ems_app.modules.settings
                     selectedMessageIDs.Add(messageID);
                 }
             }
-            ProcessSelectedMessages(selectedMessageIDs);
+            await ProcessSelectedMessages(selectedMessageIDs);
 
             RadGrid2.Rebind();
 
@@ -725,7 +728,7 @@ namespace ems_app.modules.settings
             //    ShowNotification("Error message!", "It was not possible to send the email message. Please contact the system administrator.");
             //}
         }
-        private async void ProcessSelectedMessages(List<int> messageIDs)
+        private async Task ProcessSelectedMessages(List<int> messageIDs)
         {
             int emails = 0;
             int emailsSentCount = 0;

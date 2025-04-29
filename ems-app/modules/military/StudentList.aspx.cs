@@ -84,7 +84,7 @@ namespace ems_app.modules.military
                     ucUploadStudents.DeleteAndReplaceWarning = false;
                     pnlUpload.Style["display"] = "none";
                     pnlUploadCPLDoc.Style["display"] = "none";
-                    rbCloseUpload.Visible = false;
+                    //rbCloseUpload.Visible = false;
                     // populate filters to reflect session variables, which could be passed from other pages
                     if (Session["PotentialStudent"] != null && Session["PotentialStudent"].ToString() == "1")
                     {
@@ -860,7 +860,7 @@ namespace ems_app.modules.military
                     {
                         if (unreadable.Count == 1)
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted.</strong><br/>" +
+                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted because of formatting irregularities.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithUnreadablePDF)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
@@ -869,7 +869,7 @@ namespace ems_app.modules.military
                         }
                         else
                         {
-                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST file could not be redacted.</strong><br/>" +
+                            rnStudentIntake.Text += $" <br/><br/><strong> {unreadable.Count.ToString()} JST files could not be redacted because of formatting irregularities.</strong><br/>" +
                             $"{string.Join(";<br/> ", veteransWithUnreadablePDF)}" + $"<br/>";
                             rnStudentIntake.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The students were created and the credit recommendations were uploaded but the JST's were not uploaded.</span></li>";
                             rnStudentIntake.Text += $" <li><span style='font-weight:bold; font-style:italic;'>NOTE: MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
@@ -988,7 +988,12 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = {veteranID} AND AceID = '{aceID}' AND CreditRecommendation = '{creditRecommendation}'  AND MilitaryCourseNumber = '{courseNumber}'  AND Level = '{level}') THEN 1 ELSE 0 END AS Result;";
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = @VeteranID AND AceID = @AceID AND CreditRecommendation = @CreditRecommendation  AND MilitaryCourseNumber = @CourseNumber  AND Level = @Level) THEN 1 ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                    cmd.Parameters.AddWithValue("@AceID", aceID);
+                    cmd.Parameters.AddWithValue("@CreditRecommendation", creditRecommendation);
+                    cmd.Parameters.AddWithValue("@CourseNumber", courseNumber);
+                    cmd.Parameters.AddWithValue("@Level", level);
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1011,7 +1016,8 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.Parameters.AddWithValue("@ID", ID); 
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -1551,7 +1557,9 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = {veteran_id} AND ExhibitID = {exhibit_id}) THEN 1 ELSE 0 END AS Result;";
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = @Veteran_id AND ExhibitID = @Exhibit_id) THEN 1 ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@Veteran_id", veteran_id);
+                    cmd.Parameters.AddWithValue("@Exhibit_id", exhibit_id); 
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1705,7 +1713,7 @@ namespace ems_app.modules.military
         {
             pnlUpload.Style["display"] = "block";
             pnlUploadCPLDoc.Style["display"] = "none";
-            rbCloseUpload.Visible = true;
+            //rbCloseUpload.Visible = true;
             ucUploadStudents.ShowPanel = true;
             //string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -1714,7 +1722,6 @@ namespace ems_app.modules.military
         protected void rbCloseUpload_Click(object sender, EventArgs e)
         {
             pnlUpload.Style["display"] = "none";
-            rbCloseUpload.Visible = false;
         }
         //BATCH UPLOAD
 

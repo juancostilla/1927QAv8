@@ -606,6 +606,10 @@ namespace ems_app.modules.military
                             {
                                 ddlGoals.Items[6].Checked = true;
                             }
+                            if (dt.Rows[0].ItemArray[8].ToString() == "True")
+                            {
+                                ddlGoals.Items[7].Checked = true;
+                            }
                         }
                     }
                     //CPL Type
@@ -1467,7 +1471,7 @@ namespace ems_app.modules.military
                                                     }
                                                     else if (!readablePDF)
                                                     {
-                                                        rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted.</strong><br/>";
+                                                        rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted because of formatting irregularities.</strong><br/>";
                                                         rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
                                                         rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
                                                         rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
@@ -1707,7 +1711,12 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = {veteranID} AND AceID = '{aceID}' AND CreditRecommendation = '{creditRecommendation}'  AND MilitaryCourseNumber = '{courseNumber}'  AND Level = '{level}') THEN 1 ELSE 0 END AS Result;";
+                    cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE VeteranId = @VeteranID AND AceID = @AceID AND CreditRecommendation = @CreditRecommendation  AND MilitaryCourseNumber = @CourseNumber  AND Level = @Level) THEN 1 ELSE 0 END AS Result;";
+                    cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                    cmd.Parameters.AddWithValue("@AceID", aceID);
+                    cmd.Parameters.AddWithValue("@CreditRecommendation", creditRecommendation);
+                    cmd.Parameters.AddWithValue("@CourseNumber", courseNumber);
+                    cmd.Parameters.AddWithValue("@Level", level);
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1728,7 +1737,8 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = {ID} AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
+                    cmd.Parameters.AddWithValue("@ID", ID); 
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -2843,7 +2853,8 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] ('{credit_recommendation}');";
+                    cmd.CommandText = $"select [dbo].[CheckCreditRecommendationExists] (@CreditRecommendation);";
+                    cmd.Parameters.AddWithValue("@CreditRecommendation", credit_recommendation);
                     result = ((int)cmd.ExecuteScalar());
                 }
                 finally
