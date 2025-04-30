@@ -228,7 +228,6 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
             if (comboBox) {
                 var comboBoxControl = $find(comboBox.id); // Get the RadComboBox control
                 if (comboBoxControl) {
-                    console.log("Batch!");
                     // Clear previous selections
                     var checkedItems = comboBoxControl.get_checkedItems();
                     for (var i = 0; i < checkedItems.length; i++) {
@@ -242,7 +241,6 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
                             item.set_checked(true);
                         }
                     });
-                    //comboBoxControl.repaint(); // Refresh the UI
                 }
             }
         }
