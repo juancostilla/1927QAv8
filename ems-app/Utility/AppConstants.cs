@@ -22,6 +22,7 @@ namespace ems_app.Utility
             public const int ApproveArticulation = 11;
             public const int DenyArticulation = 12;
             public const int UploadMultipleStudents = 13;
+            public const int InsertManuallyStudent = 14;
         }
     }
 }
