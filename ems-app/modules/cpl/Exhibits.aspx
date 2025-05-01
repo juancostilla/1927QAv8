@@ -848,8 +848,8 @@
                                                 <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
                                                 </telerik:GridBoundColumn>
                                                 <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
-                                                    <ColumnValidationSettings EnableRequiredFieldValidation="false">
-                                                        <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
+                                                    <ColumnValidationSettings EnableRequiredFieldValidation="true">
+                                                        <RequiredFieldValidator ForeColor="Red" Text="*required" Display="Dynamic" />
                                                     </ColumnValidationSettings>
                                                 </telerik:GridDropDownColumn>
                                                 <telerik:GridBoundColumn DataField="Notes" HeaderText="Public Notes" UniqueName="Notes" EmptyDataText="Please add notes">
