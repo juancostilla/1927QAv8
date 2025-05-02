@@ -240,8 +240,6 @@ Use semicolons for multiple entries(e.g., Local AA/AS;Certificate)">
                         if (item) {
                             item.set_checked(true);
                         }
-
-                        
                     });
                 }
             }

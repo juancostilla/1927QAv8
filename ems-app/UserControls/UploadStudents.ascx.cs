@@ -188,91 +188,119 @@ namespace ems_app.UserControls
             ViewState["RowNumError"] = null;
             _rowNumError = new List<string>();
 
-            // Read uploaded file and write it to DataTable
-            StreamReader sr = new StreamReader(e.File.InputStream);
-            // Get Coloumns and initialize row number column
-            string[] rowNumberArray = new string[1];
-            rowNumberArray[0] = "#";
-            string line = sr.ReadLine();
-
-            // Check if first linke is the key
-            while (string.IsNullOrEmpty(line))
+            using (StreamReader sr = new StreamReader(e.File.InputStream))
             {
-                line = sr.ReadLine();
-            }
+                StringBuilder currentLine = new StringBuilder();
+                bool insideQuotes = false;
 
-            string[] csvArray = rowNumberArray.Concat(line.Split(',')).ToArray(); // Header array with number column
+                // Read uploaded file and write it to DataTable
+                //StreamReader sr = new StreamReader(e.File.InputStream);
+                // Get Coloumns and initialize row number column
+                string[] rowNumberArray = new string[1];
+                rowNumberArray[0] = "#";
+                string line = sr.ReadLine();
 
-            DataTable dt = new DataTable();
-            DataRow row;
-
-            for (int i = 0; i < csvArray.Length; i++)
-            {
-                csvArray[i] = csvArray[i].Replace("*", "").Replace("ProgramControlNumber", "ProgramOfStudy");
-            }
-            foreach (string dc in csvArray)
-            {
-                dt.Columns.Add(new DataColumn(dc));
-            }
-
-            string[] requiredColumns = new string[] {
-                "#",
-                "LastName",
-                "FirstName",
-                "StudentID",
-                "Email",
-                "Phone",
-                "CPLType",
-                "LearningMode",
-                "MilitaryBranch",
-                "ProgramOfStudy",
-                "ProgramGoals",
-                "TransferDestination",
-                "Notes",
-                "MAPExhibitID",
-                "CPLPlanYear" };
-
-            // Check if upload doc matches columns
-            if (!ValidateHeaders(csvArray, requiredColumns))
-            {
-                ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
-                return;
-            }
-
-            // Iterate file and add row number column count
-            int j = 1;
-            while (!sr.EndOfStream)
-            {
-                rowNumberArray[0] = j.ToString();
-                csvArray = rowNumberArray.Concat(sr.ReadLine().Split(',')).ToArray();
-                if (csvArray.Length == dt.Columns.Count && !csvArray[1].ToString().Contains("Key:") && !csvArray.Skip(1).All(string.IsNullOrEmpty))
+                // Check if first line is the key
+                while (string.IsNullOrEmpty(line))
                 {
-                    row = dt.NewRow();
-                    row.ItemArray = csvArray;
-                    dt.Rows.Add(row);
-                    j++;
+                    line = sr.ReadLine();
                 }
-            }
 
-            sr.Close();
+                // Remove line breaks from the header
+                line = line.Replace("\r", "").Replace("\n", "");
+                string[] csvArray = rowNumberArray.Concat(line.Split(',')).ToArray(); // Header array with number column
 
-            // Add leading zeros to ProgramControlNumber
-            foreach (DataRow dtRow in dt.Rows)
-            {
-                if (dtRow["ProgramOfStudy"] != DBNull.Value && !string.IsNullOrEmpty(dtRow["ProgramOfStudy"].ToString()))
+                DataTable dt = new DataTable();
+                DataRow row;
+
+                for (int i = 0; i < csvArray.Length; i++)
                 {
-                    dtRow["ProgramOfStudy"] = dtRow["ProgramOfStudy"].ToString().PadLeft(5, '0');
+                    csvArray[i] = csvArray[i].Replace("*", "").Replace("ProgramControlNumber", "ProgramOfStudy");
                 }
+                foreach (string dc in csvArray)
+                {
+                    dt.Columns.Add(new DataColumn(dc));
+                }
+
+                string[] requiredColumns = new string[] {
+                    "#",
+                    "LastName",
+                    "FirstName",
+                    "StudentID",
+                    "Email",
+                    "Phone",
+                    "CPLType",
+                    "LearningMode",
+                    "MilitaryBranch",
+                    "ProgramOfStudy",
+                    "ProgramGoals",
+                    "TransferDestination",
+                    "Notes",
+                    "MAPExhibitID",
+                    "CPLPlanYear" };
+
+                // Check if upload doc matches columns
+                if (!ValidateHeaders(csvArray, requiredColumns))
+                {
+                    ErrorMessage = "The file provided does not match the sample file format, please check the format and try again.";
+                    return;
+                }
+
+                // Iterate file and add row number column count
+                int j = 1;
+                while (!sr.EndOfStream)
+                {
+                    line = sr.ReadLine();
+                    line = Regex.Replace(line, @"\r\n|\r|\n", "");
+
+                    // Check if the line contains an opening or closing quote
+                    if (line.Contains("\""))
+                    {
+                        insideQuotes = !insideQuotes;
+                    }
+
+                    currentLine.Append(line);
+
+                    if (!insideQuotes)
+                    {
+                        string processedLine = currentLine.ToString();
+                        processedLine = processedLine.Replace("\"", "");
+                        currentLine.Clear();
+
+                        rowNumberArray[0] = j.ToString();
+                        csvArray = rowNumberArray.Concat(processedLine.Split(',')).ToArray();
+                        if (csvArray.Length == dt.Columns.Count && !csvArray[1].ToString().Contains("Key:") && !csvArray.Skip(1).All(string.IsNullOrEmpty))
+                        {
+                            row = dt.NewRow();
+                            row.ItemArray = csvArray;
+                            dt.Rows.Add(row);
+                            j++;
+                        }
+                    }
+                }
+
+                sr.Close();
+
+                // Add leading zeros to ProgramControlNumber
+                foreach (DataRow dtRow in dt.Rows)
+                {
+                    if (dtRow["ProgramOfStudy"] != DBNull.Value && !string.IsNullOrEmpty(dtRow["ProgramOfStudy"].ToString()))
+                    {
+                        dtRow["ProgramOfStudy"] = dtRow["ProgramOfStudy"].ToString().PadLeft(5, '0');
+                    }
+                }
+
+                // Save the DataTable to the ViewState for later use
+                ViewState["LocalDataTable"] = dt;
+
+                // Bind the DataTable to the grid
+                pnlStudentList.Visible = true;
+
+                rgStudentUpload.DataSource = dt;
+                rgStudentUpload.DataBind();
             }
 
-            // Save the DataTable to the ViewState for later use
-            ViewState["LocalDataTable"] = dt;
-
-            // Bind the DataTable to the grid
-            pnlStudentList.Visible = true;
-
-            rgStudentUpload.DataSource = dt;
-            rgStudentUpload.DataBind();
+            
         }
 
         protected void btnSubmitUpload_Click(object sender, EventArgs e)
@@ -310,13 +338,13 @@ namespace ems_app.UserControls
                     dataBoundItem["Email"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (string.IsNullOrEmpty(dataBoundItem["CPLType"].Text) || dataBoundItem["CPLType"].Text == "&nbsp;" || !dataBoundItem["CPLType"].Text.Split(';').All(element => _cplTypeAllowed.Contains(element.ToLower())))
+                if (string.IsNullOrEmpty(dataBoundItem["CPLType"].Text) || dataBoundItem["CPLType"].Text == "&nbsp;" || !dataBoundItem["CPLType"].Text.Split(';').All(element => _cplTypeAllowed.Contains(element.Trim().ToLower())))
                 {
                     dataBoundItem["CPLType"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["CPLType"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (string.IsNullOrEmpty(dataBoundItem["LearningMode"].Text) || dataBoundItem["LearningMode"].Text == "&nbsp;" || !dataBoundItem["LearningMode"].Text.Split(';').All(element => _learningModeAllowed.Contains(element.ToLower())))
+                if (string.IsNullOrEmpty(dataBoundItem["LearningMode"].Text) || dataBoundItem["LearningMode"].Text == "&nbsp;" || !dataBoundItem["LearningMode"].Text.Split(';').All(element => _learningModeAllowed.Contains(element.Trim().ToLower())))
                 {
                     dataBoundItem["LearningMode"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["LearningMode"].BackColor = System.Drawing.Color.LightSalmon;
@@ -341,7 +369,7 @@ namespace ems_app.UserControls
                     dataBoundItem["ProgramGoals"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Substring(0, 3).ToLower().Contains("map") || element.Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && dataBoundItem["MAPExhibitID"].Text != "&nbsp;") // check if each element contains "map"
+                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Trim().Substring(0, 3).ToLower().Contains("map") || element.Trim().Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && dataBoundItem["MAPExhibitID"].Text != "&nbsp;") // check if each element contains "map"
                 {
                     dataBoundItem["MAPExhibitID"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
@@ -562,7 +590,8 @@ namespace ems_app.UserControls
                             string trimmedValue = value.Trim();
                             if (!string.IsNullOrEmpty(trimmedValue))
                             {
-                                processedValues.Add(trimmedValue.Split('-')[2].Trim());
+                                string[] programControlNumber = trimmedValue.Split('-');
+                                processedValues.Add(programControlNumber[programControlNumber.Length - 1]);
                             }
                         }
 
