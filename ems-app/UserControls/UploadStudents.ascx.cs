@@ -20,6 +20,7 @@ using System.Web.UI;
 using Telerik.Web.UI;
 using Telerik.Windows.Documents.Spreadsheet.Model;
 using static ems_app.modules.military.StudentList;
+using static ems_app.Utility.AppConstants;
 
 namespace ems_app.UserControls
 {
@@ -496,6 +497,14 @@ namespace ems_app.UserControls
                         cmd.ExecuteNonQuery();
                     }
                 }
+
+                Logger.LogTrackingEvent(null,
+                                     "Upload Multiple Students",
+                                     $"# Student= {dt.Rows.Count}",
+                                     ApplicationLogType.UploadMultipleStudents,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Upload Students");
             }
             catch (SqlException ex)
             {
@@ -509,6 +518,13 @@ namespace ems_app.UserControls
                 // Log the exception details
                 ErrorMessage = $"General Error: {ex.Message}";
                 // Optionally, rethrow or handle the exception as needed
+                Logger.LogException(ex,
+                           $"Error Upload Multiple Students",
+                           "",
+                           ApplicationLogType.Error,
+                           _MenuID,
+                           Int32.Parse(Session["UserID"].ToString()),
+                           "Upload CPL Docs Button", null);
                 throw;
             }
 
