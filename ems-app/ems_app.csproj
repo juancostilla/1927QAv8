@@ -5793,6 +5793,7 @@
     <Compile Include="UserControls\VeteranArticulations.ascx.designer.cs">
       <DependentUpon>VeteranArticulations.ascx</DependentUpon>
     </Compile>
+    <Compile Include="Utility\AppConstants.cs" />
     <Compile Include="Utility\AsyncHelper.cs" />
     <Compile Include="Utility\PasswordGenerator.cs" />
     <Compile Include="Utility\TelerikPDF.cs" />
