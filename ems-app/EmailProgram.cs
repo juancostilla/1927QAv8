@@ -252,7 +252,7 @@ namespace ems_app
                 {
                     while (readerMain1.Read())
                     {
-                        string ArticulationItems = (string)readerMain1["Articulations"];
+                        string ArticulationItems = readerMain1["Articulations"].ToString();
                         var articulations = ArticulationItems.Split(',');
                         int larts = articulations.Length;
                         foreach (string articulation in articulations)

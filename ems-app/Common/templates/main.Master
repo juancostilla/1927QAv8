@@ -277,6 +277,13 @@
           }
         }
 
+        /* Hide text on screens smaller than 750px */
+        /*@media (max-width: 850px) {
+            .role-container, .collegeName {
+                display: none;
+            }
+        }*/
+
     </style>
     <script type="text/javascript">
         function showNotifications() {
@@ -345,7 +352,7 @@
             <header>
                 <nav class="navbar navbar-light bg-light d-flex align-items-center w-100">
                     <asp:HiddenField ID="hfUserStageOrder" runat="server" ClientIDMode="Static" />
-                    <div class="d-flex w-25 align-items-center">
+                    <div class="d-flex col-md-3 align-items-center">
                         <button id="mainMenu"
                             title="Main Menu"
                             class="navbar-toggler"
@@ -366,7 +373,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="d-flex w-75 align-items-center justify-content-around">
+                    <div class="d-flex col-md-9 align-items-center justify-content-around">
                         <uc4:TopNavBar ID="TopNavBarMenu" runat="server" />
                     </div>
                     <div

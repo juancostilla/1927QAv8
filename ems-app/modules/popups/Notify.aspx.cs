@@ -38,6 +38,7 @@ namespace ems_app.modules.popups
                     var articulationStageID = 0;
                     var isAreaCredit = false;
                     var articulationStageOrder = 0;
+                    var articulationIsDenied = false;
 
                     foreach (var p in articulations)
                     {
@@ -76,6 +77,10 @@ namespace ems_app.modules.popups
                                 course_title = course.course_title;
                                 course_list.Add(string.Format("{0}|{1}", subject, course_number));
                             }
+                            if (item.Articulate == false)
+                            {
+                                articulationIsDenied = true;
+                            }
                         }
                     }
                     sqlCriteria.SelectParameters["Articulations"].DefaultValue = articulation_list;
@@ -113,7 +118,7 @@ namespace ems_app.modules.popups
                         nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
                     }
 
-                    var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
+                    var stageData = norco_db.GetStageDataByID(college_id, nextStageID).FirstOrDefault();
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
                     var tmpCourseListString = string.Join(" - ", course_list.Distinct());
@@ -124,6 +129,7 @@ namespace ems_app.modules.popups
                     ViewState["WaitingForApproval"] = false;
                     ViewState["DistrictWorkflow"] = false;
                     ViewState["DeniedMoveForward"] = false;
+                    ViewState["DeniedByMajorityRule"] = false;
 
                     foreach (var p in articulations)
                     {
@@ -151,7 +157,7 @@ namespace ems_app.modules.popups
                         }
 
                         // #1562 - do not allow denied articulations to move forward
-                        if (action == "MoveForward" && totalApproved == 0 && totalDenied > 0)
+                        if (action == "MoveForward" && articulationIsDenied)
                         {
                             rwmNotify.RadAlert("Denied articulations cannot be moved forward. Please create a new articulation for the same credit recommendation.", 330, 180, "Denied Articulation", "CloseModalNoRefresh");
                             return;
@@ -181,7 +187,7 @@ namespace ems_app.modules.popups
                         orderVal = order;
                         if (order < 4)
                         {
-                            ViewState["NextOrder"] = order + 1;
+                            ViewState["NextOrder"] = stageData.Order;
                         }
                         if (totalCourses > 1)
                         {
@@ -206,12 +212,19 @@ namespace ems_app.modules.popups
                             }
                         }
 
-                        if (action == "Denied")
+                        // #1747 - modify logic to check for denied by majority rule even if this college approved
+                        if (!(bool)ViewState["WaitingForApproval"])
                         {
-                            if (!(bool)ViewState["WaitingForApproval"])
+                            // if at least 50% of the colleges denied, it needs to be denied
+                            if (((double)totalDenied / (double)totalCourses) >= 0.50 & (bool)ViewState["DistrictWorkflow"])
                             {
-                                // if the majority denied, or it's a single college workflow, it needs to go back to the first stage
-                                if (totalDenied > totalApproved || !(bool)ViewState["DistrictWorkflow"])
+                                ViewState["NextStageID"] = firstStage ?? 0;
+                                ViewState["NextOrder"] = 1;
+                                ViewState["DeniedByMajorityRule"] = true;
+                            }
+                            else if (action == "Denied")
+                            {
+                                if (!(bool)ViewState["DistrictWorkflow"])
                                 {
                                     ViewState["NextStageID"] = firstStage ?? 0;
                                     ViewState["NextOrder"] = 1;
@@ -221,9 +234,11 @@ namespace ems_app.modules.popups
                                     ViewState["DeniedMoveForward"] = true;
                                 }
                             }
-
                         }
                     }
+
+                    // #1747 - reinitialize variables with values that could have changed in the logic above
+                    nextStageID = (int)ViewState["NextStageID"];
 
                     if (Request["AutoAdopt"] == "True" && Convert.ToInt32(Request["TotalCoursesInDistrict"]) > 1)
                     {
@@ -358,19 +373,13 @@ namespace ems_app.modules.popups
 
                             if ((bool)ViewState["DeniedMoveForward"])
                             {
-                                //headerAction.InnerText = "The articulation package(s) was successfully denied, but will move forward to the next stage due to majority rule.";
                                 headerAction.InnerText = "The articulation package(s) will be denied, but will move forward to the next stage due to majority rule.";
                                 rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
                             }
                             else
                             {
-                                //headerAction.InnerText = "The articulation package(s) was successfully denied. Please add notes or justifications for this choice/action.";
                                 headerAction.InnerText = "The articulation package(s) will be denied. Please add notes or justifications for this choice/action.";
                                 rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
-                                //if (Request["Subject"] != null)
-                                //{
-                                //    rtbSubject.Text = $"DENIED {Request["Subject"]} ";
-                                //}
 
                                 if (Request["Action"] == "CriteriaPackage")
                                 {
@@ -403,17 +412,19 @@ namespace ems_app.modules.popups
                                     rlStage.Text = norco_db.GetRoleNameByStageId(nextStageID);
                                 }
                             }
-                            headerAction.InnerText = "Thank you for approving these articulations. Please forward to the next stage approver and check recipients to notify.";
+                            if ((bool)ViewState["DeniedByMajorityRule"])
+                            {
+                                headerAction.InnerText = "The articulation package(s) will be DENIED due to majority rule.";
+                                reComments.Content = $"The Articulation Package has been DENIED - Course : {courseListString} - Credit Recommendation : {String.Join(",", creditList)}";
+                                rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
+                            }
+                            else
+                            { 
+                                headerAction.InnerText = "Thank you for approving these articulations. Please forward to the next stage approver and check recipients to notify.";
+                                rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
+                            }
                             hvStageIDToNotify.Value = nextStageID.ToString();
-                            //if (Request["CriteriaPackageID"]!=null && Request["CriteriaPackageID"].ToString() != "0")
-                            //{
-                            //    rtbSubject.Text = GetMessageSubject(Convert.ToInt32(Request["CriteriaPackageID"]));
-                            //} 
-                            //else
-                            //{
-                            //    rtbSubject.Text = string.Format("Approve articulation(s) {0}", String.Join(" - ", course_list.Distinct()));
-                            //}
-                            rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
+                            
                             // when approving in initiator stage
                             if (Session["RoleName"].ToString() == "Initiator")
                             {
@@ -885,7 +896,7 @@ namespace ems_app.modules.popups
 
                         if (Request["CreatePackage"] == null)
                         {
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false, false);
                         }
                         //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
 
@@ -893,7 +904,14 @@ namespace ems_app.modules.popups
                     switch (action)
                     {
                         case "MoveForward":
-                            stage_notify = nextStageID;
+                            if ((bool)ViewState["DeniedByMajorityRule"])
+                            {
+                                stage_notify = firstStage ?? 0;
+                            }
+                            else
+                            {
+                                stage_notify = nextStageID;
+                            }
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, 0, outline_id, 1, articulation_id, articulation_type, ace_id, team_revd, title);
                             //TODO : ONLY IF EXISTS IN MORE THAN ONE COLLEGE
                             //SharedCurriculumMessages(message, user_id, from, mailSubject, action, Convert.ToInt32(package_criteria_id), package_courses, rcbCreditRecs.SelectedValue == "" ? "" : rcbCreditRecs.SelectedValue, id);
@@ -901,11 +919,11 @@ namespace ems_app.modules.popups
                             Controllers.Articulation.UpdateArticulationNotes(id, notes, rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), user_id);
                             if (rtbSignature.Text != "")
                             {
-                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false);
+                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
                             }
                             else
                             {
-                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
+                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
                             }
 
                             break;
@@ -913,7 +931,7 @@ namespace ems_app.modules.popups
                             stage_notify = previousStageID;
                             //previousStageID = Convert.ToInt32(norco_db.GetPreviousNextStageId(college_id, articulation_stage, -1));
                             //GlobalUtil.SubmitArticulation(id, user_id, "", college_id, previousStageID, outline_id, -1, articulation_id, articulation_type, ace_id, team_revd, title);
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, -1, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, -1, user_id, "", Convert.ToInt32(Session["RoleID"]), false, false);
                             break;
                         case "Denied":
                             if ((bool)ViewState["DeniedMoveForward"])
@@ -934,11 +952,11 @@ namespace ems_app.modules.popups
                             //ls DenyArticulation(id, Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["RoleID"]));
                             if (rtbSignature.Text != "")
                             {
-                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
+                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
                             }
                             else
                             {
-                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
+                                Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
                             }
                             //Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
                             break;
@@ -953,7 +971,7 @@ namespace ems_app.modules.popups
                             //norco_db.CloneOtherCollegeArticulation(id, other_college_id, college_id, user_id, subject, course_number);
                             break;
                         case "Revise":
-                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 3, user_id, "", Convert.ToInt32(Session["RoleID"]), false);
+                            Controllers.Articulation.ApprovalArticulationWorkflow(id, 3, user_id, "", Convert.ToInt32(Session["RoleID"]), false, false);
                             user = $"{Session["RoleName"].ToString()} from {Session["College"].ToString()}";
                             message += $"</br></br>{user} has proposed the following Credit Recommendation : <strong>{rcbCreditRecs.SelectedItem.Text}</strong></br>";
                             break;
@@ -1143,7 +1161,7 @@ namespace ems_app.modules.popups
                 System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmails = null;
                 if (!(bool)ViewState["WaitingForApproval"])
                 {
-                    if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
+                    if ((action == "Denied" || (bool)ViewState["DeniedByMajorityRule"]) && !(bool)ViewState["DeniedMoveForward"])
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
@@ -1203,7 +1221,8 @@ namespace ems_app.modules.popups
                             {
                                 notify_articulation_list = GetAutoAdoptedArticulationsList(articulation_list, (int)item.userid);
                             }
-                            else {
+                            else
+                            {
                                 notify_articulation_list = (string)item.articulation_list;
                             }
                             var messageAction = action;
