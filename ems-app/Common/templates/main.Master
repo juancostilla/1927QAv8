@@ -463,7 +463,7 @@
     </noscript>--%>
     <!-- End of LiveChat code -->
      <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
-    <script>
+     <!-- <script>
   function initFreshChat() {
     window.fcWidget.init({
       	 token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
@@ -501,7 +501,10 @@
                 }, 1000);
             }
         }
-    </script>
+    </script>-->
     <!-- End of FreshDesk code -->
+    <!-- Start of HubSpot Embed Code -->
+    <script type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/242161468.js"></script>
+    <!-- End of HubSpot Embed Code -->
 </body>
 </html>
