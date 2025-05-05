@@ -501,7 +501,7 @@ namespace ems_app.UserControls
                 Logger.LogTrackingEvent(null,
                                      "Upload Multiple Students",
                                      $"# Student= {dt.Rows.Count}",
-                                     ApplicationLogType.UploadMultipleStudents,
+                                     (int)ApplicationLogType.UploadMultipleStudents,
                                      _MenuID,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Upload Students");
@@ -521,7 +521,7 @@ namespace ems_app.UserControls
                 Logger.LogException(ex,
                            $"Error Upload Multiple Students",
                            "",
-                           ApplicationLogType.Error,
+                           (int)ApplicationLogType.Error,
                            _MenuID,
                            Int32.Parse(Session["UserID"].ToString()),
                            "Upload CPL Docs Button", null);

@@ -272,7 +272,7 @@ namespace ems_app
                             Logger.LogTrackingEvent(null,
                                  "Delete Articulations",
                                  null,
-                                 ApplicationLogType.DeleteArticulation,
+                                 (int) ApplicationLogType.DeleteArticulation,
                                  _MenuID,
                                  Int32.Parse(Session["UserID"].ToString()),
                                  "Delete Articulations");
@@ -290,7 +290,7 @@ namespace ems_app
                                 Logger.LogTrackingEvent(null,
                                      "Approve Articulations",
                                      null,
-                                     ApplicationLogType.ApproveArticulation,
+                                     (int) ApplicationLogType.ApproveArticulation,
                                      _MenuID,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Approve Articulations");
@@ -303,7 +303,7 @@ namespace ems_app
                                 Logger.LogTrackingEvent(null,
                                      "Denied Articulations",
                                      null,
-                                     ApplicationLogType.DenyArticulation,
+                                     (int) ApplicationLogType.DenyArticulation,
                                      _MenuID,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Deny Articulations");
@@ -445,7 +445,7 @@ namespace ems_app
                     Logger.LogTrackingEvent(null,
                              "ViewDetails Articulation",
                              $"ArticulationID= {itemDetail["id"].Text}, ExhibitID= {itemDetail["ExhibitID"].Text}",
-                             ApplicationLogType.ViewDetailsArticulation,
+                             (int)ApplicationLogType.ViewDetailsArticulation,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              "ViewDetails Articulation");
@@ -517,7 +517,7 @@ namespace ems_app
                 Logger.LogTrackingEvent(null,
                              "Print Articulations",
                              null,
-                             ApplicationLogType.PrintArticulation,
+                             (int)ApplicationLogType.PrintArticulation,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              "Print Articulations");

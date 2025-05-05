@@ -274,7 +274,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                                      "Approve Articulations",
                                      $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                                     ApplicationLogType.ApproveArticulation,
+                                     (int)ApplicationLogType.ApproveArticulation,
                                      0,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Approve Articulations");
@@ -285,7 +285,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                                      "Denied Articulations",
                                      $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                                     ApplicationLogType.DenyArticulation,
+                                     (int)ApplicationLogType.DenyArticulation,
                                      0,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Deny Articulations");
@@ -294,7 +294,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                              "ViewDetails Articulation",
                              $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                             ApplicationLogType.ViewDetailsArticulation,
+                             (int)ApplicationLogType.ViewDetailsArticulation,
                              0,
                              Int32.Parse(Session["UserID"].ToString()),
                              "ViewDetails Articulation");
