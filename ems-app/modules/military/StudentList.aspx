@@ -290,12 +290,16 @@
             <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>
         </div>
 							 
-        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:50%; margin:0 auto;">
+        <div id="pnlUploadCPLDoc" runat="server" style="display:flex; margin-top: 20px !important; padding-left: 15px !important; width:100%; margin:0 auto;">
 			  
             <div class="row">
                 <div class="col-12">
-                    <p style="font-weight:bold; width:100%; text-align:center;" >MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a><br />
-                        To load Joint Services Transcripts (JSTs) into MAP, click the upload button and select the file(s).</p>
+                    <p style="font-weight:bold; width:100%; text-align:center;">
+                        MAP makes every effort to redact some PII (SSN and DOB) from JSTs specifically, but due to variable JST formats uploaded, redactions cannot be guaranteed.<br />
+                        All files are encrypted in transit and at rest, and are only available within your institution's instance of MAP.<br />
+                        It is the responsibility of your institution to verify that files uploaded and saved to a student record follow your institutions data usage guidelines.<br />
+                        Original JSTs can be downloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a>
+                    </p>
                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >

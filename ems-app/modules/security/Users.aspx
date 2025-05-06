@@ -103,7 +103,7 @@
             <asp:ControlParameter Name="ShowDisabled" ControlID="hvShowDisabled" PropertyName="Value" Type="Boolean" DefaultValue="False" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT 0 as RoleID, '' as RoleName UNION ALL SELECT R.RoleID, RoleName FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 ))" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
