@@ -16,7 +16,6 @@ using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
 using System.Diagnostics;
 using System.Text;
-using static ems_app.Utility.AppConstants;
 
 namespace ems_app.modules.military
 {
@@ -721,7 +720,7 @@ namespace ems_app.modules.military
                         Logger.LogException(null,
                              "Manually add Student",
                              "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
-                             ApplicationLogType.InsertManuallyStudent,
+                             Logger.ApplicationLogType.InsertManuallyStudent,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              null);

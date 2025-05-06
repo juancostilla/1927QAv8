@@ -5793,7 +5793,6 @@
     <Compile Include="UserControls\VeteranArticulations.ascx.designer.cs">
       <DependentUpon>VeteranArticulations.ascx</DependentUpon>
     </Compile>
-    <Compile Include="Utility\AppConstants.cs" />
     <Compile Include="Utility\AsyncHelper.cs" />
     <Compile Include="Utility\PasswordGenerator.cs" />
     <Compile Include="Utility\TelerikPDF.cs" />
@@ -7041,7 +7040,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
