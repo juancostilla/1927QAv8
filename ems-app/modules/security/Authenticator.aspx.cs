@@ -5,6 +5,7 @@ using ems_app.Controllers;
 using System.Web.UI;
 using static ems_app.Controllers.User;
 using System.Web;
+using System.Diagnostics;
 
 namespace ems_app.modules.users
 {
@@ -79,6 +80,11 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
+            // Check for TOS Flag
+            if (userData.AcceptedTOS == false)
+            {
+                Debug.WriteLine("NoTOS");
+            }
             SessionManager.InitializeUserSession(userData);
             Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
             Session["TempUserData"] = null;

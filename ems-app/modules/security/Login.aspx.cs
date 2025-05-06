@@ -12,6 +12,7 @@ using System.Data.SqlClient;
 using System.Data;
 using System.Text;
 using DocumentFormat.OpenXml.Wordprocessing;
+using System.Diagnostics;
 
 namespace ems_app.modules.users
 {
@@ -271,24 +272,33 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            Session["TempUserData"] = null;
-            SessionManager.InitializeUserSession(userData);
-            Logger.LogException(null,
-                $"The User {userData.UserName} has been logged into the System successfully.",
-                "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
-                2,
-                0,
-                userData.UserID,
-                null);
-
-            if (userData.SuperUser || userData.DistrictAdministrator)
+            // Check for TOS Flag
+            if (userData.AcceptedTOS == false)
             {
-                FormsAuthentication.SetAuthCookie(userData.UserName, false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
+                Response.Redirect("~/modules/security/tos.aspx", false);
             }
             else
             {
-                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
+                Session["TempUserData"] = null;
+                SessionManager.InitializeUserSession(userData);
+                Logger.LogException(null,
+                    $"The User {userData.UserName} has been logged into the System successfully.",
+                    "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    userData.UserID,
+                    null);
+
+                if (userData.SuperUser || userData.DistrictAdministrator)
+                {
+                    FormsAuthentication.SetAuthCookie(userData.UserName, false);
+                    Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+                }
+                else
+                {
+                    FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
+                }
             }
         }
 
