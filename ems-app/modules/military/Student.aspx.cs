@@ -723,7 +723,7 @@ namespace ems_app.modules.military
                         Logger.LogException(null,
                              "Manually add Student",
                              "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
-                             6,
+                             Logger.ApplicationLogType.InsertManuallyStudent,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              null);

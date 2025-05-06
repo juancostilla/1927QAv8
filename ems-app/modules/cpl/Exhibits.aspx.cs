@@ -634,13 +634,13 @@ namespace ems_app.modules.cpl
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try { 
+            //try { 
                 SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Save button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
+            //}
+            //catch (Exception ex)
+            //{
+            //    Logger.LogException_Page(ex, "Save button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            //}
         }
 
         protected void rgCreditRecommendations_ItemDeleted(object sender, GridDeletedEventArgs e)
