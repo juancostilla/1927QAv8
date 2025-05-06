@@ -17,7 +17,6 @@ using System.Web.DynamicData;
 using System.Web.Security;
 using ems_app.Controllers;
 using ems_app.Common.infrastructure;
-using static ems_app.Utility.AppConstants;
 
 
 
@@ -272,7 +271,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                                      "Approve Articulations",
                                      $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                                     ApplicationLogType.ApproveArticulation,
+                                     Logger.ApplicationLogType.ApproveArticulation,
                                      0,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Approve Articulations");
@@ -283,7 +282,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                                      "Denied Articulations",
                                      $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                                     ApplicationLogType.DenyArticulation,
+                                     Logger.ApplicationLogType.DenyArticulation,
                                      0,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Deny Articulations");
@@ -292,7 +291,7 @@ namespace ems_app.modules.notifications
                             Logger.LogTrackingEvent(null,
                              "ViewDetails Articulation",
                              $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
-                             ApplicationLogType.ViewDetailsArticulation,
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
                              0,
                              Int32.Parse(Session["UserID"].ToString()),
                              "ViewDetails Articulation");
