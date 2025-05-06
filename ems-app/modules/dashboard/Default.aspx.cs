@@ -12,7 +12,6 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
-using static ems_app.Utility.AppConstants;
 
 namespace ems_app
 {
@@ -272,7 +271,7 @@ namespace ems_app
                             Logger.LogTrackingEvent(null,
                                  "Delete Articulations",
                                  null,
-                                 ApplicationLogType.DeleteArticulation,
+                                 Logger.ApplicationLogType.DeleteArticulation,
                                  _MenuID,
                                  Int32.Parse(Session["UserID"].ToString()),
                                  "Delete Articulations");
@@ -290,7 +289,7 @@ namespace ems_app
                                 Logger.LogTrackingEvent(null,
                                      "Approve Articulations",
                                      null,
-                                     ApplicationLogType.ApproveArticulation,
+                                     Logger.ApplicationLogType.ApproveArticulation,
                                      _MenuID,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Approve Articulations");
@@ -303,7 +302,7 @@ namespace ems_app
                                 Logger.LogTrackingEvent(null,
                                      "Denied Articulations",
                                      null,
-                                     ApplicationLogType.DenyArticulation,
+                                     Logger.ApplicationLogType.DenyArticulation,
                                      _MenuID,
                                      Int32.Parse(Session["UserID"].ToString()),
                                      "Deny Articulations");
@@ -445,7 +444,7 @@ namespace ems_app
                     Logger.LogTrackingEvent(null,
                              "ViewDetails Articulation",
                              $"ArticulationID= {itemDetail["id"].Text}, ExhibitID= {itemDetail["ExhibitID"].Text}",
-                             ApplicationLogType.ViewDetailsArticulation,
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              "ViewDetails Articulation");
@@ -517,7 +516,7 @@ namespace ems_app
                 Logger.LogTrackingEvent(null,
                              "Print Articulations",
                              null,
-                             ApplicationLogType.PrintArticulation,
+                             Logger.ApplicationLogType.PrintArticulation,
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              "Print Articulations");
