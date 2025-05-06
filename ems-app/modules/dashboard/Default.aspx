@@ -359,7 +359,7 @@
                                                 <i class='fa fa-file-excel-o'></i> Export to Excel
                                             </ContentTemplate>
                                         </telerik:RadButton>
-                                        <telerik:RadButton ID="btnPrint" runat="server" Text="Print" ButtonType="StandardButton" CausesValidation="false" OnClientClicked="showArticulationsReport" AutoPostBack="false">
+                                        <telerik:RadButton ID="btnPrint" runat="server" Text="Print" ButtonType="StandardButton" CommandName="PrintExport" CausesValidation="false" OnClientClicked="showArticulationsReport" AutoPostBack="true">
                                             <ContentTemplate>
                                                 <i class='fa fa-print'></i> Print / Export
                                             </ContentTemplate>

@@ -119,7 +119,7 @@ namespace ems_app.modules.popups
                         nextStageID = Convert.ToInt32(norco_db.GetStageToBeNotified(college_id, articulationStageID));
                     }
 
-                    var stageData = norco_db.GetStageDataByID(college_id, user_stage_id);
+                    var stageData = norco_db.GetStageDataByID(college_id, nextStageID).FirstOrDefault();
                     var minimum_stage_id = norco_db.GetMinimumStageId(college_id);
                     var action = Request.QueryString["Action"].ToString();
                     var tmpCourseListString = string.Join(" - ", course_list.Distinct());
@@ -188,7 +188,7 @@ namespace ems_app.modules.popups
                         orderVal = order;
                         if (order < 4)
                         {
-                            ViewState["NextOrder"] = order + 1;
+                            ViewState["NextOrder"] = stageData.Order;
                         }
                         if (totalCourses > 1)
                         {
@@ -1164,7 +1164,7 @@ namespace ems_app.modules.popups
                 System.Data.Linq.ISingleResult<FacultyReviewGetEmailsResult> reviewEmails = null;
                 if (!(bool)ViewState["WaitingForApproval"])
                 {
-                    if (action == "Denied" && !(bool)ViewState["DeniedMoveForward"])
+                    if ((action == "Denied" || (bool)ViewState["DeniedByMajorityRule"]) && !(bool)ViewState["DeniedMoveForward"])
                     {
                         if ((bool)ViewState["DistrictWorkflow"])
                         {
@@ -1224,7 +1224,8 @@ namespace ems_app.modules.popups
                             {
                                 notify_articulation_list = GetAutoAdoptedArticulationsList(articulation_list, (int)item.userid);
                             }
-                            else {
+                            else
+                            {
                                 notify_articulation_list = (string)item.articulation_list;
                             }
                             var messageAction = action;

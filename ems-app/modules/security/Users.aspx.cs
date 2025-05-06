@@ -146,7 +146,8 @@ namespace ems_app.modules.security
                     rtUserName.Text = p.UserName;
                     rtbEmail.Text = p.Email;
                     rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                    rcbRoles.SelectedValue = p.RoleID.ToString();
+
+                    rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
                     isFaculty = Convert.ToBoolean(p.ReviewArticulations);
                     rchkAutomaticNotification.Checked = p.AutomaticNotify;
                     rchkWelcome.Checked = p.Welcome;
@@ -242,6 +243,12 @@ namespace ems_app.modules.security
         {
             try
             {
+
+                if (unselectedMailRole())
+                {
+                    return;
+                }
+
                 String oldPassword = userOldPassword;
                 userPasswordValue = rtPassword.Text;
 
@@ -412,6 +419,11 @@ namespace ems_app.modules.security
 
             try
             {
+                if (unselectedMailRole())
+                {
+                    return;
+                }
+
                 if (Session["CollegeID"] == null)
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
@@ -458,6 +470,22 @@ namespace ems_app.modules.security
 
         }
 
+        private bool unselectedMailRole()
+        {
+            if (rcbRoles.SelectedValue.Trim() == "")
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                return true;
+            }
+            if (Convert.ToInt32(rcbRoles.SelectedValue) == 0)
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                return true;
+            }
+            return false;
+        }
         protected void rbNewUser_Click(object sender, EventArgs e)
         {
             setNewUser();

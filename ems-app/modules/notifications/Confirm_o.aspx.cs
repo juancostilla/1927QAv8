@@ -270,12 +270,33 @@ namespace ems_app.modules.notifications
                         case "Approve":
                             lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
                             setPopupValues("Approved");
+                            Logger.LogTrackingEvent(null,
+                                     "Approve Articulations",
+                                     $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                                     Logger.ApplicationLogType.ApproveArticulation,
+                                     0,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Approve Articulations");
                             break;
                         case "Deny":
                             lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
                             setPopupValues("Denied");
+                            Logger.LogTrackingEvent(null,
+                                     "Denied Articulations",
+                                     $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                                     Logger.ApplicationLogType.DenyArticulation,
+                                     0,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Deny Articulations");
                             break;
                         default:
+                            Logger.LogTrackingEvent(null,
+                             "ViewDetails Articulation",
+                             $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
+                             0,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "ViewDetails Articulation");
                             break;
                     }
                     //rtbNotes.Visible = true;
