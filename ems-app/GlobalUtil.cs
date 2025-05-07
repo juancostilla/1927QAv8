@@ -5,10 +5,11 @@ using System.Data;
 using System.Configuration;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
-using System.Net.Mail;
-using System.Net;
 using System.Data.SqlClient;
 using ems_app.Common.infrastructure;
+using System.Threading.Tasks;
+using SendGrid.Helpers.Mail;
+using SendGrid;
 
 namespace ems_app
 {
@@ -445,42 +446,50 @@ namespace ems_app
             return settingValue;
         }
 
-        public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml)
+        public static bool SendEmail(string subject, string body, string from, string to, string cc, bool isBodyHtml)
         {
-            return SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml, null);
+            return SendEmail(subject, body, from, to, cc, isBodyHtml, null);
         }
 
-        public static bool SendEmail(string _subject, string _body, string _from, string _to, string _cc, bool _isBodyHtml, Attachment attachment)
+        public static bool SendEmail(string subject, string body, string from, string to, string cc, bool isBodyHtml, Attachment attachment)
         {
             try
             {
-                MailMessage msg = new MailMessage();
-                msg.From = new MailAddress(_from);
-                msg.To.Add(_to.Replace(';', ','));
-                if (!string.IsNullOrWhiteSpace(_cc))
+                var apiKey = ReadSetting("SendGridApiKey");
+                var client = new SendGridClient(apiKey);
+                var fromEmailAddress = new EmailAddress(from);
+                var toEmailAddress = new EmailAddress(to);
+                string htmlContent = null;
+                string plainTextContent = null;
+                if (isBodyHtml)
                 {
-                    msg.CC.Add(_cc);
+                    htmlContent = body;
                 }
-                msg.Subject = _subject;
-                msg.Body = _body;
-                msg.IsBodyHtml = _isBodyHtml;
+                else
+                {
+                    plainTextContent = body;
+                }
+                var msg = MailHelper.CreateSingleEmail(fromEmailAddress, toEmailAddress, subject, plainTextContent, htmlContent);
                 if (attachment != null)
                 {
-                    msg.Attachments.Add(attachment);
+                    msg.AddAttachment(attachment);
                 }
 
-                using (var smtpClient = new SmtpClient(ReadSetting("EmailHost")))
+                var task = Task.Run(async () => await client.SendEmailAsync(msg));
+                var response = task.Result;
+                if (response.IsSuccessStatusCode)
                 {
-                    smtpClient.Port = Convert.ToInt32(GlobalUtil.ReadSetting("EmailPort"));
-                    smtpClient.Credentials = new NetworkCredential(ReadSetting("NetworkCredentialUser"), ReadSetting("NetworkCredentialPassword"));
-                    smtpClient.EnableSsl = false;
-                    smtpClient.Send(msg);
                     return true;
+                }
+                else
+                {
+                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", Logger.ApplicationLogType.Error, 0, 0);
+                    return false;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogException(ex, "Error sending email", $"To: {_to}, Subject: {_subject}", 1, 0, 0);
+                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", Logger.ApplicationLogType.Error, 0, 0);
                 return false;
             }
         }
