@@ -492,13 +492,13 @@ namespace ems_app
                 }
                 else
                 {
-                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", 1, 0, 0);
+                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", Logger.ApplicationLogType.Error, 0, 0);
                     return false;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", 1, 0, 0);
+                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", Logger.ApplicationLogType.Error, 0, 0);
                 return false;
             }
         }
