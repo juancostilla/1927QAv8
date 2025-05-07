@@ -459,6 +459,7 @@ namespace ems_app
                 var client = new SendGridClient(apiKey);
                 var fromEmailAddress = new EmailAddress(from);
                 var toEmailAddress = new EmailAddress(to);
+                
                 string htmlContent = null;
                 string plainTextContent = null;
                 if (isBodyHtml)
@@ -469,7 +470,15 @@ namespace ems_app
                 {
                     plainTextContent = body;
                 }
+
                 var msg = MailHelper.CreateSingleEmail(fromEmailAddress, toEmailAddress, subject, plainTextContent, htmlContent);
+
+                if (!string.IsNullOrEmpty(cc))
+                {
+                    var ccEmailAddress = new EmailAddress(cc);
+                    msg.AddCc(ccEmailAddress);
+                }
+
                 if (attachment != null)
                 {
                     msg.AddAttachment(attachment);
@@ -483,13 +492,13 @@ namespace ems_app
                 }
                 else
                 {
-                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", Logger.ApplicationLogType.Error, 0, 0);
+                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", 1, 0, 0);
                     return false;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", Logger.ApplicationLogType.Error, 0, 0);
+                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", 1, 0, 0);
                 return false;
             }
         }
