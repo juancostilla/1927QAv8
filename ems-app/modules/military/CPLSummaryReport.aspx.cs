@@ -1,18 +1,14 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.Mail;
-using System.Web;
-using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using SendGrid.Helpers.Mail;
 
 namespace ems_app.modules.military
 {
@@ -340,7 +336,14 @@ namespace ems_app.modules.military
                 string fileAttachedName = rlname.Text + "_" + rlLastName.Text + "_CPLReport.pdf";
                 string studentName = rlname.Text + " " + rlLastName.Text;
 
-                Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), fileAttachedName);
+                var att = new Attachment
+                {
+                    Content = Convert.ToBase64String(result.DocumentBytes),
+                    Filename = fileAttachedName,
+                    Type = "application/pdf",
+                    Disposition = "attachment"
+                };
+
                 if (GlobalUtil.SendEmail("Credit For Prior Learning Report", $@"<p>Greetings,</p><br/>
                    <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
                    <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p><br/>

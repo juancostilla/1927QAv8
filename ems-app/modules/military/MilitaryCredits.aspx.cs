@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections;
+﻿using SendGrid.Helpers.Mail;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.Mail;
-using System.Web;
-using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -334,7 +330,14 @@ namespace ems_app.modules.military
 
             if (!result.HasErrors)
             {
-                Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), "MilitaryCredits.pdf");
+                var att = new Attachment
+                {
+                    Content = Convert.ToBase64String(result.DocumentBytes),
+                    Filename = "MilitaryCredits.pdf",
+                    Type = "application/pdf",
+                    Disposition = "attachment"
+                };
+
                 if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";
