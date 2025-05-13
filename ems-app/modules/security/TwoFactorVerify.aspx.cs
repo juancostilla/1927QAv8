@@ -172,8 +172,6 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            Session["TempUserData"] = userData;
-            FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
             Response.Redirect("~/modules/security/TOS.aspx", false);
         }
 
