@@ -688,6 +688,7 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "getting Student information", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+      
 
         protected void btnNewStudent_Click(object sender, EventArgs e)
         {

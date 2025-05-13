@@ -407,6 +407,7 @@
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
+    <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
@@ -4889,6 +4890,13 @@
     <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.designer.cs">
       <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.designer.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\EditSystemNotification.aspx.cs">
       <DependentUpon>EditSystemNotification.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -7025,7 +7033,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

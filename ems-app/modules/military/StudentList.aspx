@@ -238,6 +238,16 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
+  
+    <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="CPL Process Work Flow" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false"  CenterIfModal="true" KeepInScreenBounds="true">
+    </telerik:RadWindow>
+    
+
+    <telerik:RadButton ID="RadButton2" runat="server" Text="Test CPL Process" CssClass="btn" Width="200px" OnClick="btnCPLProcess_Click" ValidationGroup="StudentInformation" BackColor="#203864" ForeColor="White" BorderStyle="Solid"  BorderColor="White" ClientIDMode="Static" />
+
+
+
+ 
     <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
         <Windows>
             <telerik:RadWindow ID="selectedNoJstWindow" runat="server" VisibleOnPageLoad="false" Modal="true" Width="300px" Height="150px">
@@ -259,6 +269,7 @@
         <div class="row text-center">
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
+
         <div class="row">
             <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
@@ -285,6 +296,8 @@
         <%--<div class="row text-center" style="padding-top:10px !important;">
             <p style="margin-bottom: 0px;">MAP redacts students PII (SSN and DOB) from original JST PDF files. Original JSTs can be dowloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a></p>	
         </div>--%>
+       
+
         <div id="divCompleteUpload" class="row col-md-12 complete" style="display: none;" runat="server">
             <asp:Label ID="lblUploadDisclosure" CssClass="red bold" runat="server"></asp:Label>
             <telerik:RadButton ID="btnComple" runat="server" OnClick="btnCompleteUpload_Click" Text="Complete Upload" Skin="Material" Width="180px" Font-Bold="true" BackColor="#203864" ForeColor="White" Font-Size="15px" CssClass="btnHiden" ClientIDMode="Static"></telerik:RadButton>

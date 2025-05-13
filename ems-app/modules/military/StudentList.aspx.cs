@@ -19,6 +19,9 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Drawing.Charts;
 
 namespace ems_app.modules.military
 {
@@ -67,6 +70,14 @@ namespace ems_app.modules.military
         {
             Details,
             Totals
+        }
+
+        protected void btnCPLProcess_Click(object sender, EventArgs e)
+        {
+            string script = string.Empty;
+            modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx?VeteranID={hfVeteranID.Value}";
+            script = "function f(){$find(\"" + modalCPLProcess.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -227,7 +238,20 @@ namespace ems_app.modules.military
                         break;
                 }
 
-                rgStudents.Rebind();
+                //string scriptProcess = string.Empty;
+                //modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx?VeteranID={hfVeteranID.Value}&Status={e.CommandArgument}&Name={itemDetail["FirstName"].Text}";
+                //modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx";
+                //scriptProcess = "function f(){$find(\"" + modalCPLProcess.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptProcess, true);
+
+                var url = String.Format("../popups/CheckCPLProcessWorkFlow.aspx");
+                RadWindowManager11.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 600, 500));
+
+                //var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
+
+                //rgStudents.Rebind();
             }
 
             if (e.CommandName == "Delete")
