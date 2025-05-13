@@ -85,7 +85,7 @@ namespace ems_app.modules.users
             {
                 Session["TempUserData"] = userData;
                 FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
-                Response.Redirect("~/modules/security/tos.aspx", false);
+                Response.Redirect("~/modules/security/TOS.aspx", false);
             }
             else
             {

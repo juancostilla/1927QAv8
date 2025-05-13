@@ -23,6 +23,12 @@ namespace ems_app.modules.users
         {
             if (!IsPostBack)
             {
+                if (Session["UserName"] == null || Session["TempUserData"] == null)
+                {
+                    Response.Redirect("~/modules/security/Login.aspx");
+                    return;
+                }
+
                 var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
                 var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
@@ -111,6 +117,7 @@ namespace ems_app.modules.users
                             }
                         }
                     }
+                    userData.AcceptedTOS = true;
 
                     CompleteLogin(userData);
                 }

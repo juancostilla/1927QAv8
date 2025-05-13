@@ -44,6 +44,7 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
+            HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
         }
 
         public static void ClearUserSession()

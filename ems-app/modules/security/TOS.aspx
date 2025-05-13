@@ -42,6 +42,7 @@
             <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
             <div class="d-flex flex-column" style="height:100vh; padding:50px !important">
                 <telerik:RadPdfViewer runat="server" ID="RadPdfViewer1" RenderMode="Lightweight" Height="100%" Width="100%" Scale="Fit to Width">
+                    <ToolBarSettings Items="pager, spacer, zoom, toggleSelection, spacer, search, download, print"></ToolBarSettings>
                 </telerik:RadPdfViewer>
 
                 <telerik:RadButton ID="btmCheckBox" runat="server" ButtonType="ToggleButton" ToggleType="CheckBox" Text="I agree to the Terms of Service" AutoPostBack="false" OnClientClicked="onCheckboxClick" CssClass="CheckboxStyle"/>
@@ -63,5 +64,17 @@
     function onCheckboxClick(sender, args) {
         var btn = $find("<%= btnConfirm.ClientID %>");
         btn.set_enabled(sender.get_checked());
+    }
+
+    document.onreadystatechange = function () {
+        var state = document.readyState;
+        console.log('Execuite onreadystatechange');
+        if (state == 'complete') {
+            setTimeout(function () {
+                document.getElementById('interactive');
+                document.getElementById('load').style.visibility = "hidden";
+                console.log('Finished onreadystatechange');
+            }, 1000);
+        }
     }
 </script>
