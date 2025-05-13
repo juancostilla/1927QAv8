@@ -24,18 +24,27 @@
     <!-- Custom Theme Style -->
     <link href="/Common/build/css/custom.css" rel="stylesheet">
     <style type="text/css">
-
+        .CheckboxStyle .rbText {
+            color: white !important;
+            font-size: 18px !important;
+        }
+        .CheckboxStyle .rbToggleCheckbox {
+            color: white !important;
+        }
+        .CheckboxStyle .rbToggleCheckboxChecked {
+            color: white !important;
+        }
     </style>
     </head>
     
     <body class="login d-flex justify-content-center align-items-start">
         <form id="form1" runat="server">
             <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
-            <div class="d-flex flex-column" style="height:90vh !important">
+            <div class="d-flex flex-column" style="height:100vh; padding:50px !important">
                 <telerik:RadPdfViewer runat="server" ID="RadPdfViewer1" RenderMode="Lightweight" Height="100%" Width="100%" Scale="Fit to Width">
                 </telerik:RadPdfViewer>
 
-                <telerik:RadButton ID="btmCheckBox" runat="server" ButtonType="ToggleButton" ToggleType="CheckBox" Text="I agree to the Terms of Service" AutoPostBack="false" OnClientClicked="onCheckboxClick" />
+                <telerik:RadButton ID="btmCheckBox" runat="server" ButtonType="ToggleButton" ToggleType="CheckBox" Text="I agree to the Terms of Service" AutoPostBack="false" OnClientClicked="onCheckboxClick" CssClass="CheckboxStyle"/>
                 <telerik:RadButton ID="btnConfirm" runat="server" Text="Confirm" Enabled="false" CssClass="btn" OnClick="btnConfirm_Click"/>
             </div>
         </form>

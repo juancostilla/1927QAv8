@@ -27,8 +27,14 @@ namespace ems_app.modules.security
             if (!IsPostBack)
             {
                 var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
+                var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
-                if (!File.Exists(AppDomain.CurrentDomain.BaseDirectory + TOSVersionNumber + ".pdf"))
+                if (!Directory.Exists(currDir))
+                {
+                    Directory.CreateDirectory(currDir);
+                }
+
+                if (!File.Exists(currDir + TOSVersionNumber + ".pdf"))
                 {
                     using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                     {
@@ -42,7 +48,7 @@ namespace ems_app.modules.security
                                 if (reader.Read())
                                 {
                                     var filedata = (byte[])reader["Document"];
-                                    File.WriteAllBytes(AppDomain.CurrentDomain.BaseDirectory + TOSVersionNumber + ".pdf", filedata);
+                                    File.WriteAllBytes(currDir + TOSVersionNumber + ".pdf", filedata);
                                 }
                                 reader.Close();
                             }
@@ -50,7 +56,7 @@ namespace ems_app.modules.security
                     }
                 }
 
-                RadPdfViewer1.PdfjsProcessingSettings.File = @"../../" + TOSVersionNumber + ".pdf";
+                RadPdfViewer1.PdfjsProcessingSettings.File = @"../../Common/TOS/" + TOSVersionNumber + ".pdf";
             }
         }
     }

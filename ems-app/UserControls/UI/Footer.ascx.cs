@@ -17,6 +17,7 @@ namespace ems_app.UserControls.UI
                 if (HttpContext.Current.Session["SuperUser"].ToString() == "False")
                 {
                     dvEventLog.Visible = false;
+                    dvTOSLog.Visible = false;
                 }
             }
         }

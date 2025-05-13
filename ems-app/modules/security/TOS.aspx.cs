@@ -24,8 +24,14 @@ namespace ems_app.modules.users
             if (!IsPostBack)
             {
                 var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
+                var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
-                if (!File.Exists(AppDomain.CurrentDomain.BaseDirectory + TOSVersionNumber + ".pdf"))
+                if(!Directory.Exists(currDir))
+                {
+                    Directory.CreateDirectory(currDir);
+                }
+
+                if (!File.Exists(currDir + TOSVersionNumber + ".pdf"))
                 {
                     using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                     {
@@ -39,7 +45,7 @@ namespace ems_app.modules.users
                                 if (reader.Read())
                                 {
                                     var filedata = (byte[])reader["Document"];
-                                    File.WriteAllBytes(AppDomain.CurrentDomain.BaseDirectory + TOSVersionNumber + ".pdf", filedata);
+                                    File.WriteAllBytes(currDir + TOSVersionNumber + ".pdf", filedata);
                                 }
                                 reader.Close();
                             }
@@ -47,24 +53,30 @@ namespace ems_app.modules.users
                     }
                 }
 
-                RadPdfViewer1.PdfjsProcessingSettings.File = @"../../" + TOSVersionNumber + ".pdf";
+                RadPdfViewer1.PdfjsProcessingSettings.File = @"../../Common/TOS/" + TOSVersionNumber + ".pdf";
             }
         }
 
         private void CompleteLogin(UserData userData)
         {
             SessionManager.InitializeUserSession(userData);
-            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
             Session["TempUserData"] = null;
+            Logger.LogException(null,
+                    $"The User {userData.UserName} has been logged into the System successfully.",
+                    "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    userData.UserID,
+                    null);
 
-            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+            if (userData.SuperUser || userData.DistrictAdministrator)
             {
-                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                FormsAuthentication.SetAuthCookie(userData.UserName, false);
                 Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {
-                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
             }
         }
 
@@ -75,7 +87,31 @@ namespace ems_app.modules.users
                 if (Session["TempUserData"] != null)
                 {
                     var userData = Session["TempUserData"] as UserData;
-                    // sql stuff to change the value of the user
+                    var ip = Security.IPAddressHelper.GetClientIPAddress();
+                    var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
+                    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        using (SqlCommand cmd = new SqlCommand("UpdateUserTOSFlag", connection))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.AddWithValue("@UserID", userData.UserID);
+                            cmd.Parameters.AddWithValue("@AcceptedTOS", 1);
+                            cmd.Parameters.AddWithValue("@TOSVersion", TOSVersionNumber);
+                            cmd.Parameters.AddWithValue("@IPAddress", ip);
+
+                            try
+                            {
+                                connection.Open();
+                                cmd.ExecuteNonQuery();
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error in UpdateUserTOSFlag: {ex.Message}");
+                                throw;
+                            }
+                        }
+                    }
+
                     CompleteLogin(userData);
                 }
             }
