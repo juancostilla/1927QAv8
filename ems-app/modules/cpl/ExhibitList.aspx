@@ -169,6 +169,11 @@
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
                                 <i class='fa fa-file-excel-o'></i> Export to Excel
+                              </ContentTemplate>
+                        </telerik:RadButton>
+                        <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
+                            <ContentTemplate>
+                                <i class='fa fa-refresh'></i>CLEAR FILTERS
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
