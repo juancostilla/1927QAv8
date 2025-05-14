@@ -23,8 +23,6 @@ namespace ems_app.modules.cpl
         static int _MenuID = 67;
         protected void Page_Load(object sender, EventArgs e)
         {
-            try
-            {
                 if (!IsPostBack)
                 {
                     hfCollegeID.Value = Session["CollegeID"].ToString();
