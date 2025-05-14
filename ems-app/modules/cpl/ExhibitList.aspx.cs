@@ -37,6 +37,13 @@ namespace ems_app.modules.cpl
                     {
                         rcbColleges.SelectedValue = "";
                     }
+
+                    // Restore filter if exists
+                    if (Session["ExhibitFilter"] != null)
+                    {
+                        rtbKeyword.Text = Session["ExhibitFilter"].ToString();
+                    }
+                    
                     BindExhibits(true);
 
                     Logger.LogException(null,
@@ -144,49 +151,48 @@ namespace ems_app.modules.cpl
 
                 if (e.CommandName == RadGrid.FilterCommandName)
                 {
-                    string filterValue = string.Empty;
-
-                    GridBoundColumn titleCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("Title");
-                    GridBoundColumn AceIDCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("AceID");
-                    if (titleCol != null && !string.IsNullOrEmpty(titleCol.CurrentFilterValue))
+                    try
                     {
-                        filterValue = titleCol.CurrentFilterValue.ToLower().Replace("-", "").Replace(" ", "");
+                        string filterValue = string.Empty;
+                        bool hasFilter = false;
 
-                        // Redirect this to the keyword search logic
-                        rtbKeyword.Text = filterValue;
+                        GridBoundColumn titleCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("Title");
+                        GridBoundColumn AceIDCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("AceID");
+                        
+                        // Handle Title filter
+                        if (titleCol != null && !string.IsNullOrEmpty(titleCol.CurrentFilterValue))
+                        {
+                            filterValue = titleCol.CurrentFilterValue;
+                            hasFilter = true;
+                        }
 
-                        // Schedule keyword clear in 5 seconds
-                        string clearScript = @"
-                        setTimeout(function() {
-                            var rtb = document.getElementById('" + rtbKeyword.ClientID + @"');
-                            if (rtb) {
-                                rtb.value = '';
-                            }
-                        }, 2000);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "ClearKeywordDelayed", clearScript, true);
+                        // Handle AceID filter
+                        if (AceIDCol != null && !string.IsNullOrEmpty(AceIDCol.CurrentFilterValue))
+                        {
+                            filterValue = AceIDCol.CurrentFilterValue;
+                            hasFilter = true;
+                        }
+
+                        // Store filter state
+                        if (hasFilter)
+                        {
+                            rtbKeyword.Text = filterValue;
+                            Session["ExhibitFilter"] = filterValue;
+                            
+                            // Let the default filter behavior work
+                            e.Canceled = false;
+                        }
+                        else 
+                        {
+                            // Clear filters if no value
+                            ClearAllFilters();
+                        }
                     }
-
-                    if (AceIDCol != null && !string.IsNullOrEmpty(AceIDCol.CurrentFilterValue))
+                    catch (Exception ex)
                     {
-                        filterValue = AceIDCol.CurrentFilterValue.ToLower().Replace("-", "").Replace(" ", "");
-
-                        // Redirect this to the keyword search logic
-                        rtbKeyword.Text = filterValue;
-
-                        // Schedule keyword clear in 5 seconds
-                        string clearScript = @"
-                        setTimeout(function() {
-                            var rtb = document.getElementById('" + rtbKeyword.ClientID + @"');
-                            if (rtb) {
-                                rtb.value = '';
-                            }
-                        }, 2000);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "ClearKeywordDelayed", clearScript, true);
-
+                        Logger.LogException_Page(ex, "Filter command", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                        e.Canceled = true;
                     }
-
-                    BindExhibits(true);
-                    e.Canceled = true; // Prevent Telerik's default filtering
                 }
             }
             catch (Exception msg)
@@ -543,10 +549,36 @@ namespace ems_app.modules.cpl
 
         private void ClearAllFilters()
         {
-            rgCPLExhibits.MasterTableView.SortExpressions.Clear();
-            rgCPLExhibits.DataBind();
-            rgCPLExhibits.MasterTableView.ClearSelectedItems();
-
+            try
+            {
+                // Clear session storage
+                Session["ExhibitFilter"] = null;
+                
+                // Clear UI elements
+                rtbKeyword.Text = string.Empty;
+                
+                // Clear grid filters
+                foreach (GridColumn column in rgCPLExhibits.MasterTableView.RenderColumns)
+                {
+                    if (column is GridBoundColumn)
+                    {
+                        ((GridBoundColumn)column).CurrentFilterValue = string.Empty;
+                        ((GridBoundColumn)column).CurrentFilterFunction = GridKnownFunction.NoFilter;
+                    }
+                }
+                
+                // Clear filter expression and sorting
+                rgCPLExhibits.MasterTableView.FilterExpression = string.Empty;
+                rgCPLExhibits.MasterTableView.SortExpressions.Clear();
+                rgCPLExhibits.MasterTableView.ClearSelectedItems();
+                
+                // Rebind grid with paging enabled
+                BindExhibits(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Clear filters", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         
