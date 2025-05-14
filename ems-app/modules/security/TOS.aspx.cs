@@ -29,7 +29,7 @@ namespace ems_app.modules.users
                     return;
                 }
 
-                var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
+                var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
                 var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
                 if(!Directory.Exists(currDir))
@@ -37,29 +37,42 @@ namespace ems_app.modules.users
                     Directory.CreateDirectory(currDir);
                 }
 
-                if (!File.Exists(currDir + TOSVersionNumber + ".pdf"))
+                try
                 {
-                    using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    if (!File.Exists(currDir + TOSVersionNumber + ".pdf"))
                     {
-                        connection.Open();
-                        using (SqlCommand cmd = new SqlCommand("SELECT Document FROM TOSVersions WHERE VersionID = @id", connection))
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                         {
-                            cmd.Parameters.AddWithValue("@id", TOSVersionNumber);
-
-                            using (var reader = cmd.ExecuteReader())
+                            connection.Open();
+                            using (SqlCommand cmd = new SqlCommand("SELECT Document FROM TOSVersions WHERE VersionID = @id", connection))
                             {
-                                if (reader.Read())
+                                cmd.Parameters.AddWithValue("@id", TOSVersionNumber);
+
+                                using (var reader = cmd.ExecuteReader())
                                 {
-                                    var filedata = (byte[])reader["Document"];
-                                    File.WriteAllBytes(currDir + TOSVersionNumber + ".pdf", filedata);
+                                    if (reader.Read())
+                                    {
+                                        var filedata = (byte[])reader["Document"];
+                                        File.WriteAllBytes(currDir + TOSVersionNumber + ".pdf", filedata);
+                                    }
+                                    reader.Close();
                                 }
-                                reader.Close();
                             }
                         }
                     }
-                }
 
-                RadPdfViewer1.PdfjsProcessingSettings.File = @"../../Common/TOS/" + TOSVersionNumber + ".pdf";
+                    RadPdfViewer1.PdfjsProcessingSettings.File = @"../../Common/TOS/" + TOSVersionNumber + ".pdf";
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogException(null,
+                    $"The Terms of service could not be displayed.",
+                    "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    0,
+                    null);
+                }
             }
         }
 
@@ -94,7 +107,7 @@ namespace ems_app.modules.users
                 {
                     var userData = Session["TempUserData"] as UserData;
                     var ip = Security.IPAddressHelper.GetClientIPAddress();
-                    var TOSVersionNumber = ConfigurationManager.AppSettings["TOSVersionNumber"];
+                    var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
                     using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                     {
                         using (SqlCommand cmd = new SqlCommand("UpdateUserTOSFlag", connection))
