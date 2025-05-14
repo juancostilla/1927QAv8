@@ -99,6 +99,10 @@ namespace ems_app.modules.cpl
                         }
                     }
                 }
+                if (e.CommandName == "Clear")
+                {
+                    ClearAllFilters();
+                }
                 //if (e.CommandName == RadGrid.ExpandCollapseCommandName)
                 //{
                 //    ExhibitArticulations uc = (ExhibitArticulations)((GridDataItem)e.Item).ChildItem.FindControl("ExhibitArticulations");
