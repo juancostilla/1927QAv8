@@ -41,10 +41,43 @@
             margin: 0 !important;
         }
 
-        .RadCheckBox {
+        /*.RadCheckBox {
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
+        }*/
+
+        /* screen smaller than 992px */
+        @media (max-width: 991.98px) {
+            .RadCheckBox {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+            }
+
+            .user-checkbox {
+                justify-content: center !important;
+                text-align: center;
+            }
+        }
+
+        /* screen larger than 992px */
+        @media (min-width: 992px) {
+            .RadCheckBox {
+                display: inline-flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+            }
+
+            .RadCheckBox label {
+                display: inline !important;
+                margin-left: 6px;
+            }
+
+            .user-checkbox {
+                justify-content: flex-start !important;
+                text-align: left;                
+            }
         }
 
     </style>
@@ -103,7 +136,7 @@
             <asp:ControlParameter Name="ShowDisabled" ControlID="hvShowDisabled" PropertyName="Value" Type="Boolean" DefaultValue="False" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT 0 as RoleID, '' as RoleName UNION ALL SELECT R.RoleID, RoleName FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 ))" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
@@ -309,57 +342,31 @@
                                             <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
                                         </div>
                                     </div>
-                                    <%--<div class="row">
-                                        <div class="col-sm-6">
-                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications" ToolTip="" />
                                         </div>
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page" />
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help" />
+                                        </div>
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district" />
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..." />
+                                        </div>
+                                        <div class="col-6 col-lg-6 d-flex align-items-start user-checkbox" style="justify-content: center;">
+                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip="" />
+                                        </div>
+                                    </div>
 
-                                        <div class="col-sm-4">
-                                            <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page"></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help"></telerik:RadCheckBox>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district"></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
-                                        </div>
-                                    </div>--%>
-                                    <div class="row">
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Allow Email Notifications"></telerik:RadCheckBox>
-                                        </div>
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Super User" ToolTip="When this option is checked, the user will gain access to the SuperUser page"></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Show Self-Guided Training " ToolTip="When this option is checked, MAP will automatically show onboarding help"></telerik:RadCheckBox>
-                                        </div>
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text=" District Administrator" ToolTip="When this option is checked, the user's access to the SuperUser page is limited to colleges within the user's district"></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text=" Active User " ToolTip="When this option is checked..."></telerik:RadCheckBox>
-                                        </div>
-                                        <div class="col-6 col-lg-6 d-flex align-items-start" style="justify-content: center;">
-                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text=" Enable 2FA for Testing" ToolTip=""></telerik:RadCheckBox>
-                                        </div>
-                                    </div>
                                     <div class="row">
                                         <div class="col-sm-12" style="text-align: center">
                                             <telerik:RadButton ID="rbSave" CssClass="btn btn-default" runat="server" OnClick="rbSave_Click" Text="Save" ValidationGroup="UserData" Primary="true"></telerik:RadButton>

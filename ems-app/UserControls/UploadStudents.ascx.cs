@@ -473,6 +473,8 @@ namespace ems_app.UserControls
                     using (SqlCommand cmd = new SqlCommand("spBatchStudentUpload", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 900;
+
                         SqlParameter param = new SqlParameter();
                         param.ParameterName = "@StudentData";
                         param.SqlDbType = SqlDbType.Structured;
