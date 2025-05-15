@@ -52,22 +52,6 @@
             max-width: 30px !important;
             overflow: hidden;
         }
-
-        .alert {
-            border: none;
-        }
-        .iframe {
-            border: 0;
-            /* width: 100px; */
-            width: 100% !important;
-        }
-
-        .col-7 {
-            display: flex;
-	        flex: 1 1 auto !important;
-	        width: auto !important;
-        }
-
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
