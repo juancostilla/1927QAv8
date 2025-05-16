@@ -1,4 +1,5 @@
 ﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 using ems_app.Utility;
 using System;
 using System.Collections.Generic;
@@ -75,5 +76,73 @@ namespace ems_app.modules.security
         {
             Logger.LogException_Popup(e.Exception, "An error occurred in StudentList. ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager11, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
+
+        protected void RadTabStrip1_TabClick(object sender, RadTabStripEventArgs e)
+        {
+            if (e.Tab.Value == "Tab3")
+            {
+                if (Session["CollegeID"] == null) return;
+
+                int collegeID = Convert.ToInt32(Session["CollegeID"]);
+
+                LoadMapSummaryMetrics(collegeID);
+                LoadMapDetailedMetrics(collegeID);
+            }
+        }
+
+        private void LoadMapSummaryMetrics(int collegeID)
+        {
+            var summaryMetrics = MAPReportMetrics.GetMAPReportSummaryMetrics(collegeID);
+
+            if (summaryMetrics != null)
+            {
+                // AVERAGE TIME TO APPLIED CREDITS
+                //lblTotalStudentUploadedToMap.Text = summaryMetrics.TotalStudentUploadedToMap.ToString();
+                lblAvgAppliedCreditsDays.Text = summaryMetrics.AvgAppliedCreditsDays + " days";
+
+                // ARTICULATION IN PROCESS
+                lblTotalApprovedArticulationsSingleCollege.Text = summaryMetrics.TotalApprovedArticulationsSingleCollege.ToString();
+                lblTotalDeniedArticulationsSingleCollege.Text = summaryMetrics.TotalDeniedArticulationsSingleCollege.ToString();
+                lblTotalPendingArticulationsSingleCollege.Text = summaryMetrics.TotalPendingArticulationsSingleCollege.ToString();
+                lblTotalImplementedArticulationsSingleCollege.Text = summaryMetrics.TotalImplementedArticulationsSingleCollege.ToString();
+                lblTotalApprovedArticulationsSisterCollege.Text = summaryMetrics.TotalApprovedArticulationsSisterCollege.ToString();
+                lblTotalDeniedArticulationsSisterCollege.Text = summaryMetrics.TotalDeniedArticulationsSisterCollege.ToString();
+                lblTotalPendingArticulationsSisterCollege.Text = summaryMetrics.TotalPendingArticulationsSisterCollege.ToString();
+                lblTotalImplementedArticulationsSisterCollege.Text = summaryMetrics.TotalImplementedArticulationsSisterCollege.ToString();
+                lblTotalArticulations.Text = summaryMetrics.TotalArticulations.ToString();
+
+                // STUDENT INTAKE MODULE
+                lblTotalStudentsMAPFilterableMilitaryCPL.Text = summaryMetrics.TotalStudentsMAPFilterableMilitaryCPL.ToString();
+                lblCollegeWithHighestStudent.Text = summaryMetrics.CollegeWithHighestStudent;
+                lblTotalAppliedCredits.Text = summaryMetrics.TotalAppliedCredits.ToString();
+
+                lblTotalStudentUploadedbyManually.Text = summaryMetrics.TotalStudentUploadedbyManually.ToString();
+                lblTotalStudentUploadedbyBatch.Text = summaryMetrics.TotalStudentUploadedbyBatch.ToString();
+                lblTotalStudentUploadedbyPublic.Text = summaryMetrics.TotalStudentUploadedbyPublic.ToString();
+
+                // EMAIL METRICS
+                lblTotalemailsSent.Text = summaryMetrics.TotalemailsSent.ToString();
+                lblTotalFailedEmails.Text = summaryMetrics.TotalFailedEmails.ToString();
+            }
+        }
+
+        private void LoadMapDetailedMetrics(int collegeID)
+        {
+            var detailedMetrics = MAPReportMetrics.GetMAPReportDetailedMetrics(collegeID);
+
+            if (detailedMetrics != null)
+            {
+                rptCPLStatusLifecycle.DataSource = detailedMetrics.CPLStatusLifecycles;
+                rptCPLStatusLifecycle.DataBind();
+
+                rptStudentsAddedByPeriod.DataSource = detailedMetrics.StudentsAddedByPeriod;
+                rptStudentsAddedByPeriod.DataBind();
+
+                rptEmailsSentByUsers.DataSource = detailedMetrics.EmailsSentByUsers;
+                rptEmailsSentByUsers.DataBind();
+            }
+        }
+
+
     }
 }

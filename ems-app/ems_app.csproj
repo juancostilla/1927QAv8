@@ -4432,6 +4432,7 @@
     <Compile Include="Controllers\Role.cs" />
     <Compile Include="Controllers\SessionManager.cs" />
     <Compile Include="Controllers\Setting.cs" />
+    <Compile Include="Controllers\MAPReportMetrics.cs" />
     <Compile Include="Controllers\User.cs" />
     <Compile Include="Controllers\Veteran.cs" />
     <Compile Include="Controllers\VeteranEligibleCredits.cs" />
