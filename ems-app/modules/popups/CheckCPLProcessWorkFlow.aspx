@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CheckCPLProcessWorkFlow.aspx.cs" Inherits="CheckCPLProcessWorkFlow" %>
+﻿<%@ Page Language="C#" Async="true" AutoEventWireup="true" CodeBehind="CheckCPLProcessWorkFlow.aspx.cs" Inherits="CheckCPLProcessWorkFlow" %>
 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
@@ -38,12 +38,6 @@
         <asp:HiddenField ID="hfHideImplementation" runat="server" ClientIDMode="Static" />
 
         <div class="row" style="margin-bottom: 10px;">
-            <telerik:RadLabel ID="RadLabel1" runat="server" Text="Workflow Step Completion" Font-Bold="true" Font-Size="12" Style="display: inline;" />
-            <br />
-            <telerik:RadLabel ID="RadLabel2" runat="server" Text="You're completing the Student step for " Style="display: inline;" />
-        </div>
-
-        <div class="row" style="margin-bottom: 10px;">
             <telerik:RadLabel ID="RadLabel3" runat="server" Text="Who should handle the next step ()" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
 
@@ -54,7 +48,7 @@
                 </SelectParameters>
             </asp:SqlDataSource>
 
-            <telerik:RadComboBox ID="rcbUser" runat="server" Width="92%" Culture="es-ES" EmptyMessage="Select a user" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px;"></telerik:RadComboBox>
+            <telerik:RadComboBox ID="rcbUser" runat="server" Width="92%" Culture="es-ES" EmptyMessage="Select a user" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px;" AutoPostBack="true"  OnSelectedIndexChanged="rcbUser_SelectedIndexChanged"></telerik:RadComboBox>
 
             <telerik:RadButton runat="server" ID="rbAddUser" AutoPostBack="false" Font-Size="Larger" Height="38px" Width="38px" OnClientClicked="toggleNewUserPanel">
                 <ContentTemplate><i class='fa fa-plus-circle'></i></ContentTemplate>
@@ -113,6 +107,8 @@
                 Columns="50"
                 Width="103%"
                 Height="200px"
+                Font-Size="10pt" 
+                Font-Names="Arial"
                 EmptyMessage="Write your message here.."
                 BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: -10px;" />
         </div>
@@ -144,7 +140,8 @@
                     AutoPostBack="true"
                     BackColor="#203864"
                     ForeColor="White"
-                    Style="text-transform: none;" />
+                    Style="text-transform: none;"
+                    OnClick="rbConfirmSending_Click" />
             </div>
         </div>
     </form>

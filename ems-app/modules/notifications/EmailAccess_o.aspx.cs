@@ -29,14 +29,28 @@ namespace ems_app.modules.notifications
                 string TeamRevd = DecryptDB(Request["TeamRevd"]);
                 string ActionTaken = DecryptDB(Request["ActionTaken"]);
                 string ReadOnly = Request["ReadOnly"];
+                string VeteranID = Request["VeteranID"];
+                
 
                 Session["actionTaken"] = "";
                 string url = "";
                 string href = "";
                 string url_parameters = "";                   
                 string Criteria2 = "";
-                //string host = "http://localhost:49573";
-                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                string host = "http://localhost:49573";
+                //string host = GlobalUtil.GetDatabaseSetting("SiteName");
+
+                if (ActionTaken == "CPLReport")
+                {
+                    HttpCookie cookie = new HttpCookie("VeteranID");
+                    cookie.Value = VeteranID;
+                    cookie.Expires = DateTime.Now.AddHours(0.5);
+                    Response.Cookies.Add(cookie);
+                    url = $"{host}/modules/security/Login.aspx";
+                    href = $"{url}";
+                    Response.Redirect(href);
+                }
+
 
                 if (ReadOnly == "true")
                 {
@@ -84,6 +98,19 @@ namespace ems_app.modules.notifications
 
 
                     FormsAuthentication.SetAuthCookie(user, false);
+
+
+
+                    //if (ActionTaken == "CPLReport")
+                    //{
+                    //    Session["VeteranID"] = VeteranID;
+                    //    Session["CPLMessageRedirect"] = true;
+                    //    //url = $"{host}/modules/security/Login.aspx";
+                    //    url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                    //    href = $"{url}";
+                    //    Response.Redirect(href);
+                    //}
+
                     if (Action == "ViewExhi")
                     {
                         //string Criteria = Decrypt(Request["Criteria"]);
@@ -110,6 +137,8 @@ namespace ems_app.modules.notifications
                         url_parameters = $"&MessageID={Request["MessageID"]}&AceID={Request["AceID"]}&TeamRevd={Request["TeamRevd"]}&ActionTaken={Request["ActionTaken"]}&Criteria={Request["Criteria"]}";
                         href = $"{url}?Action=" + Request["Action"] + $"{url_parameters}";
                     }
+
+
 
                     Response.Redirect(href);
 

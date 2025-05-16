@@ -76,24 +76,6 @@ public partial class CheckCPLProcessWorkFlow
     protected global::System.Web.UI.WebControls.HiddenField hfHideImplementation;
 
     /// <summary>
-    /// Control RadLabel1.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel RadLabel1;
-
-    /// <summary>
-    /// Control RadLabel2.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel RadLabel2;
-
-    /// <summary>
     /// Control RadLabel3.
     /// </summary>
     /// <remarks>

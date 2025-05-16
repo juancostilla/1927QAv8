@@ -16,6 +16,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using System.Threading.Tasks;
+using System.Windows.Interop;
 
 namespace ems_app
 {
@@ -45,6 +46,22 @@ namespace ems_app
             var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent, htmlContent);
 
             var response = await client.SendEmailAsync(msg);
+        }
+
+        public static async Task<int> Send_Email_CPL_ProcessAsync(string userEmail, string subject, string msg) 
+        {
+            try
+            {
+                var EmailProgram = new EmailProgram();
+                await EmailProgram.SendEmailAsync(userEmail, subject, msg);
+                emails++;
+            }
+            catch (SmtpException ex)
+            {
+                Logger.LogException(ex, "Error sending email", $"To: pedro.bernal@theinfotechpartners.com, Subject: subsubject", 1, 0, 0);
+                emails = -1;
+            }
+            return emails;
         }
 
         public static async Task<int> Send_Email_NotifAsync(int college_ID)

@@ -75,9 +75,11 @@ namespace ems_app.modules.military
         protected void btnCPLProcess_Click(object sender, EventArgs e)
         {
             string script = string.Empty;
-            modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx?VeteranID={hfVeteranID.Value}";
+            //modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx?VeteranID={hfVeteranID.Value}";
+            modalCPLProcess.NavigateUrl = "~/modules/popups/CheckCPLProcessWorkFlow.aspx";
             script = "function f(){$find(\"" + modalCPLProcess.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+            
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -109,6 +111,18 @@ namespace ems_app.modules.military
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
+
+
+                    //modalCPLProcess.Visible= false;
+                    //string script = string.Empty;
+                    //modalCPLProcess.NavigateUrl = $"~/modules/popups/CheckCPLProcessWorkFlow.aspx";
+                    //script = "function f(){$find(\"" + modalCPLProcess.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
+                    //btnCPLProcess_Click(RadButton2, EventArgs.Empty);
+
+
+
 
                     Logger.LogException(null,
                              "Access detected",
@@ -177,6 +191,7 @@ namespace ems_app.modules.military
 
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", string.Format("window.open('../military/Student.aspx?VeteranID={0}')", EncryptVetID_SI(itemDetail["id"].Text)), true);
             }
+
             if (e.CommandName == "ViewMilitarCredits")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
@@ -192,6 +207,7 @@ namespace ems_app.modules.military
             if (e.CommandName == "UpdateStatus")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
+                Session["StepOrder"] = e.CommandArgument.ToString();
                 switch (e.CommandArgument)
                 {
                     case "CPLDoc":
@@ -244,14 +260,23 @@ namespace ems_app.modules.military
                 //scriptProcess = "function f(){$find(\"" + modalCPLProcess.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                 //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptProcess, true);
 
-                var url = String.Format("../popups/CheckCPLProcessWorkFlow.aspx");
-                RadWindowManager11.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 600, 500));
+                //var url = String.Format("../popups/CheckCPLProcessWorkFlow.aspx");
+                //RadWindowManager11.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 600, 500));
 
                 //var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                 //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
 
 
                 //rgStudents.Rebind();
+
+                string veteranId = itemDetail["id"].Text;
+                Session["VeteranID"] = veteranId;
+                Session["EditStudent"] = "True";
+
+                //string script2 = $"openCPLWindow('{veteranId}');";
+                //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "openCPLWindowScript", script2, true);
+
+
             }
 
             if (e.CommandName == "Delete")
