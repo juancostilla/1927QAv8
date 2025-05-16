@@ -169,22 +169,8 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <%--<div class="card shadow-sm border-0 h-100">
-                                        <div class="card-body">
-                                            <small class="text-muted">Student Upload Tracking</small>
-                                            <h3 class="mt-2">247</h3>
-                                            <p class="text-muted small">Students uploaded this month<br>Average time in system: 32 days</p>
-                                        </div>
-                                    </div>--%>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <%--<div class="card shadow-sm border-0 h-100">
-                                        <div class="card-body">
-                                            <small class="text-muted">Applied Credits Tracking</small>
-                                            <h3 class="mt-2">1,842</h3>
-                                            <p class="text-muted small">Credits applied this month<br>Avg credits per student: 7.4</p>
-                                        </div>
-                                    </div>--%>
                                 </div>
                             </div>
 
@@ -313,12 +299,6 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <%--<div class="card shadow-sm border-0 h-100">
-                                        <div class="card-body">
-                                            <small class="text-muted">Deleted Students</small>
-                                            <h3>42</h3>
-                                        </div>
-                                    </div>--%>
                                 </div>
                             </div>
 
