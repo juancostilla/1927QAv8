@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Data;
 using System.Diagnostics;
 using System.Web;
 using System.Web.Security;
@@ -172,6 +175,38 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
+            try
+            {
+                if (Session["TempUserData"] != null && userData.AcceptedTOS)
+                {
+                    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        using (SqlCommand cmd = new SqlCommand("UPDATE TBLUsers SET AcceptedTOS = @AcceptedTOS WHERE UserID = @UserID", connection))
+                        {
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("@UserID", userData.UserID);
+                            cmd.Parameters.AddWithValue("@AcceptedTOS", 0);
+
+                            try
+                            {
+                                connection.Open();
+                                cmd.ExecuteNonQuery();
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error in updating user flag to 0: {ex.Message}");
+                                throw;
+                            }
+                        }
+                    }
+                    userData.AcceptedTOS = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                var userMessage = $"TOS.An error occurred while accepting the TOS for the user {Session["UserName"].ToString()}. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex, userMessage, null, 1, 0, 0);
+            }
             Response.Redirect("~/modules/security/TOS.aspx", false);
         }
 
