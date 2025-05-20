@@ -81,6 +81,10 @@ namespace ems_app.modules.security
         {
             if (e.Tab.Value == "Tab3")
             {
+
+                rcbColleges.DataBind();
+                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+
                 if (Session["CollegeID"] == null) return;
 
                 int collegeID = Convert.ToInt32(Session["CollegeID"]);
@@ -143,6 +147,13 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void rcbColleges_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            string selectedValue = rcbColleges.SelectedValue;
+            if (selectedValue == null) return;
 
+            int.TryParse(selectedValue, out int collegeID);
+            LoadMapSummaryMetrics(collegeID);
+        }
     }
 }

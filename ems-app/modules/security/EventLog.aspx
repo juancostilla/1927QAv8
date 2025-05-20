@@ -20,6 +20,19 @@
             color: darkblue;
             font-size: 11px !important;
         }
+
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -149,8 +162,37 @@
                         </telerik:RadGrid>
                     </telerik:RadPageView>
                     <telerik:RadPageView ID="rpvTab3" runat="server">
+                        <asp:SqlDataSource ID="sqlCollegeList" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommandType="StoredProcedure" SelectCommand="GetSuperUserCollegeList">
+                            <SelectParameters>
+                                <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
                         <div class="container-fluid px-4 py-3 bg-light">
-                            <h2 class="mb-4 fw-bold">MAP Success Metrics</h2>
+                            <h1 class="sr-only">MAP Dashboard</h1>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-between">
+                                        <h2 class="mb-4 fw-bold">MAP Success Metrics</h2>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-end">
+                                        <div class="form-group">
+                                        <label for="ctl00_ContentPlaceHolder1_rcbColleges_Input" class="mt-1 mb-1">Select College:</label>
+                                        <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlCollegeList" 
+                                            DataTextField="College" DataValueField="CollegeID" 
+                                            Height="400px" Width="190px" DropDownAutoWidth="Enabled" 
+                                            runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" 
+                                            Filter="Contains"
+                                            MarkFirstMatch="true"
+                                            HighlightTemplatedItems="false"
+                                            ClearButton="true"
+                                            AppendDataBoundItems="true" OnSelectedIndexChanged="rcbColleges_SelectedIndexChanged">
+                                        </telerik:RadComboBox>
+                                            </div>
+                                    </div>
+                                </div>
+                            </div>
 
                             <!-- Module Metrics -->
                             <div class="row mb-4">
@@ -292,9 +334,15 @@
                                         <div class="card-body">
                                             <small class="text-muted mb-4">Student Upload Methods</small>
                                             <br />
-                                            <p class="mb-1"><b>Manual Upload:</b> <asp:Label ID="lblTotalStudentUploadedbyManually" runat="server" Text="-" /></p>
-                                            <p class="mb-1"><b>Batch Upload:</b> <asp:Label ID="lblTotalStudentUploadedbyBatch" runat="server" Text="-" /></p>
-                                            <p class="mb-1"><b>Public Upload:</b> <asp:Label ID="lblTotalStudentUploadedbyPublic" runat="server" Text="-" /></p>
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Manual Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyManually" runat="server" Text="-" />
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Batch Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyBatch" runat="server" Text="-" />
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Public Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyPublic" runat="server" Text="-" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
