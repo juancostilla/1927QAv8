@@ -20,6 +20,19 @@
             color: darkblue;
             font-size: 11px !important;
         }
+
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -58,10 +71,11 @@
         <input type="hidden" id="hvShowDisabled" name="hvShowDenied" runat="server" />
         <div class="row">
             <div class="col-12">
-                <telerik:RadTabStrip ID="RadTabStrip1" runat="server" SelectedIndex="0" MultiPageID="RadMultiPage2" CausesValidation="false">
+                <telerik:RadTabStrip ID="RadTabStrip1" runat="server" SelectedIndex="0" MultiPageID="RadMultiPage2" CausesValidation="false" OnTabClick="RadTabStrip1_TabClick">
                     <Tabs>
                         <telerik:RadTab Text="Error Tracking" Value="Tab1" PageViewID="rpvTab1"></telerik:RadTab>
                         <telerik:RadTab Text="metric Tracking" Value="Tab2" PageViewID="rpvTab2"></telerik:RadTab>
+                        <telerik:RadTab Text="Map Reports" Value="Tab3" PageViewID="rpvTab3"></telerik:RadTab>
                     </Tabs>
                 </telerik:RadTabStrip>
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
@@ -146,6 +160,325 @@
                                 </Columns>
                             </MasterTableView>
                         </telerik:RadGrid>
+                    </telerik:RadPageView>
+                    <telerik:RadPageView ID="rpvTab3" runat="server">
+                        <asp:SqlDataSource ID="sqlCollegeList" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommandType="StoredProcedure" SelectCommand="GetSuperUserCollegeList">
+                            <SelectParameters>
+                                <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                        <div class="container-fluid px-4 py-3 bg-light">
+                            <h1 class="sr-only">MAP Dashboard</h1>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-between">
+                                        <h2 class="mb-4 fw-bold">MAP Success Metrics</h2>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-end">
+                                        <div class="form-group">
+                                        <label for="ctl00_ContentPlaceHolder1_rcbColleges_Input" class="mt-1 mb-1">Select College:</label>
+                                        <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlCollegeList" 
+                                            DataTextField="College" DataValueField="CollegeID" 
+                                            Height="400px" Width="190px" DropDownAutoWidth="Enabled" 
+                                            runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" 
+                                            Filter="Contains"
+                                            MarkFirstMatch="true"
+                                            HighlightTemplatedItems="false"
+                                            ClearButton="true"
+                                            AppendDataBoundItems="true" OnSelectedIndexChanged="rcbColleges_SelectedIndexChanged">
+                                        </telerik:RadComboBox>
+                                            </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Module Metrics -->
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <h3 class="fw-bold">Module Metrics</h3>
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted fw-bold">Avg. Time to Applied Credits</small>
+                                            <h3 class="mt-2"><asp:Label ID="lblAvgAppliedCreditsDays" runat="server" Text="-" /></h3>
+                                            <p class="text-muted small">Key velocity metric</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                </div>
+                            </div>
+
+                            <!-- Articulations in Process -->
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <h3 class="fw-bold">Articulation in Process</h3>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <h3 class="fw-bold mb-2">Single College: Articulations in Process</h3>
+                                            <div class="row">
+                                                <div class="col-5">
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Approved</small><div class="fw-bold"><asp:Label ID="lblTotalApprovedArticulationsSingleCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Pending</small><div class="fw-bold"><asp:Label ID="lblTotalPendingArticulationsSingleCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2"></div>
+                                                <div class="col-5">
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Denied</small><div class="fw-bold"><asp:Label ID="lblTotalDeniedArticulationsSingleCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Implemented</small><div class="fw-bold"><asp:Label ID="lblTotalImplementedArticulationsSingleCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <h3 class="fw-bold mb-2">Shared Curriculum: Articulations in Process</h3>
+                                            <div class="row">
+                                                <div class="col-5">
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Approved</small><div class="fw-bold"><asp:Label ID="lblTotalApprovedArticulationsSisterCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Pending</small><div class="fw-bold"><asp:Label ID="lblTotalPendingArticulationsSisterCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2"></div>
+                                                <div class="col-5">
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Denied</small><div class="fw-bold"><asp:Label ID="lblTotalDeniedArticulationsSisterCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between">
+                                                        <small class="text-muted">Implemented</small><div class="fw-bold"><asp:Label ID="lblTotalImplementedArticulationsSisterCollege" runat="server" Text="-" /></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted fw-bold">Total Articulations</small>
+                                            <h3 class="mt-2"><asp:Label ID="lblTotalArticulations" runat="server" Text="-" /></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                </div>
+                            </div>
+
+                            <!-- Student Intake -->
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <h3 class="fw-bold">Student Intake Module</h3>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted">Total Students in MAP</small>
+                                            <h3><asp:Label ID="lblTotalStudentsMAPFilterableMilitaryCPL" runat="server" Text="-" /></h3>
+                                            <%--<p class="small text-muted">Military: 876<br>CPL: 371</p>--%>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted">College with Highest Count</small>
+                                            <div class="fw-bold"><asp:Label ID="lblCollegeWithHighestStudent" runat="server" Text="-" /></div>
+                                            <%--<h3>Norco College</h3>--%>
+                                            <%--<p class="small text-muted">Student Count: 412</p>--%>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted">Total Applied Credit</small>
+                                            <h3><asp:Label ID="lblTotalAppliedCredits" runat="server" Text="-" /></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Upload Methods + Deleted/Updates -->
+                            <div class="row mb-2">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted mb-4">Student Upload Methods</small>
+                                            <br />
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Manual Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyManually" runat="server" Text="-" />
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Batch Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyBatch" runat="server" Text="-" />
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-1"><b>Public Upload:</b></p><asp:Label ID="lblTotalStudentUploadedbyPublic" runat="server" Text="-" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                </div>
+                            </div>
+
+                            <!-- CPL Status Lifecycle -->
+                            <div class="row mb-2">
+                                <div class="col-12">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body">
+                                            <h3 class="mb-3 fw-bold">CPL Status Lifecycle</h3>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-striped align-middle text-center">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Status</th>
+                                                            <th>Student Count</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <asp:Repeater ID="rptCPLStatusLifecycle" runat="server">
+                                                            <ItemTemplate>
+                                                                <tr>
+                                                                    <td><%# Eval("StatusLifecycleProcess") %></td>
+                                                                    <td><%# Eval("StudentCount") %></td>
+                                                                </tr>
+                                                            </ItemTemplate>
+                                                        </asp:Repeater>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Student Trends -->
+                            <div class="row mb-2">
+                                <div class="col-12">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body">
+                                            <h3 class="mb-3 fw-bold">Colleges by how many students were added by day, week, month and year</h3>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-striped align-middle text-center">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Period</th>
+                                                            <th>Value</th>
+                                                            <th>New Students</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <asp:Repeater ID="rptStudentsAddedByPeriod" runat="server">
+                                                            <ItemTemplate>
+                                                                <tr>
+                                                                    <td><%# Eval("PeriodType") %></td>
+                                                                    <td><%# Eval("PeriodValue") %></td>
+                                                                    <td><%# Eval("StudentCount") %></td>
+                                                                </tr>
+                                                            </ItemTemplate>
+                                                        </asp:Repeater>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Email Metrics -->
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <h3 class="fw-bold">Email Metrics</h3>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted">Total emails sent</small>
+                                            <h3><asp:Label ID="lblTotalemailsSent" runat="server" Text="-" /></h3>
+                                            <%--<p class="small text-muted">Military: 876<br>CPL: 371</p>--%>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        <div class="card-body">
+                                            <small class="text-muted">Total emails that fail to send</small>
+                                            <h3><asp:Label ID="lblTotalFailedEmails" runat="server" Text="-" /></h3>
+                                            <%--<h3>Norco College</h3>--%>
+                                            <%--<p class="small text-muted">Student Count: 412</p>--%>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Emails Sent By Users -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-body">
+                                            <h3 class="mb-3 fw-bold">Emails Sent By Users</h3>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-striped align-middle text-center">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>User</th>
+                                                            <th>Email</th>
+                                                            <th>Role</th>
+                                                            <th>Total Sent</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <asp:Repeater ID="rptEmailsSentByUsers" runat="server">
+                                                            <ItemTemplate>
+                                                                <tr>
+                                                                    <td><%# Eval("FirstName") %> <%# Eval("LastName") %> (<%# Eval("UserName") %>)</td>
+                                                                    <td><%# Eval("Email") %></td>
+                                                                    <td><%# Eval("RoleName") %></td>
+                                                                    <td><%# Eval("TotalEmailSent") %></td>
+                                                                </tr>
+                                                            </ItemTemplate>
+                                                        </asp:Repeater>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
 
