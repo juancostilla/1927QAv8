@@ -134,26 +134,27 @@ namespace ems_app.modules.security
                 UserData p = Controllers.User.GetUserDataById(userID);
                 bool isFaculty = false;
 
-                //tbUserID.Text = p.UserID.ToString();
-                rtFirstName.Text = p.FirstName;
-                rtLastName.Text = p.LastName;
-                rtUserName.Text = p.UserName;
-                rtbEmail.Text = p.Email;
-                rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-                rcbRoles.SelectedValue = p.RoleID.ToString();
-                isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                rchkWelcome.Checked = p.Welcome;
-                rchkSuperUser.Checked = p.SuperUser;
-                rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                rchkActive.Visible = true;
-                rchkActive.Checked = GetActive(p.UserID);
-                if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
-                {
-                    sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                }
-                rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+                    //tbUserID.Text = p.UserID.ToString();
+                    rtFirstName.Text = p.FirstName;
+                    rtLastName.Text = p.LastName;
+                    rtUserName.Text = p.UserName;
+                    rtbEmail.Text = p.Email;
+                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+
+                    rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
+                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                    rchkWelcome.Checked = p.Welcome;
+                    rchkSuperUser.Checked = p.SuperUser;
+                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                    rchkActive.Visible = true;
+                    rchkActive.Checked = GetActive(p.UserID);
+                    if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
+                    {
+                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                    }
+                    rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
                 pnlUserSubjects.Visible = false;
                 if (isFaculty)
@@ -223,6 +224,12 @@ namespace ems_app.modules.security
         {
             try
             {
+
+                if (unselectedMailRole())
+                {
+                    return;
+                }
+
                 String oldPassword = userOldPassword;
                 userPasswordValue = rtPassword.Text;
 
@@ -393,6 +400,11 @@ namespace ems_app.modules.security
 
             try
             {
+                if (unselectedMailRole())
+                {
+                    return;
+                }
+
                 if (Session["CollegeID"] == null)
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
@@ -437,6 +449,22 @@ namespace ems_app.modules.security
 
         }
 
+        private bool unselectedMailRole()
+        {
+            if (rcbRoles.SelectedValue.Trim() == "")
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                return true;
+            }
+            if (Convert.ToInt32(rcbRoles.SelectedValue) == 0)
+            {
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                return true;
+            }
+            return false;
+        }
         protected void rbNewUser_Click(object sender, EventArgs e)
         {
             setNewUser();
