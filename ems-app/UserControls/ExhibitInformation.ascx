@@ -41,7 +41,7 @@
             <asp:Label ID="lblRelatedOutcomes" runat="server" />
         </div>
         <div id="creditRecommendations" runat="server">
-            <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END CRType, aec.CriteriaID, aec.Criteria, DBO.Get_Value_IssuedFromProperties(CIF.IssuedFormID, 'CIDNumber') AS CIDNumber, aec.Notes FROM [ACEExhibitCriteria] aec INNER JOIN course_issuedform CIF ON CIF.outline_id = aec.OutlineID LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE aec.ExhibitID = @ExhibitID" DeleteCommand="DELETE FROM [ACEExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ACEExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
+            <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END CRType, ec.CriteriaID, ec.Criteria, DBO.Get_Value_IssuedFromProperties(CIF.IssuedFormID, 'CIDNumber') AS CIDNumber, ec.Notes FROM [ExhibitCriteria] ec INNER JOIN course_issuedform CIF ON CIF.outline_id = ec.OutlineID LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE ec.ExhibitID = @ExhibitID" DeleteCommand="DELETE FROM [ExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
                 <SelectParameters>
                    <asp:Parameter Name="ExhibitID" Type="Int32" />
                 </SelectParameters>
@@ -97,24 +97,24 @@
         </div>
         <div id="evidenceCompetency" runat="server">
             <h2>Evidence of Competency</h2>
-            <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLExhibitEvidence] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-            <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLEvidenceCompetency] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[CPLEvidenceCompetency] ([ExhibitID] ,[CollegeID] ,[ExhibitEvidenceID], [Notes], [ActiveCurrent], [CreatedBy] ,[CreatedOn]) VALUES (@ExhibitID ,@CollegeID ,@ExhibitEvidenceID , @Notes, @ActiveCurrent, @CreatedBy ,GETDATE())" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[CPLEvidenceCompetency]  SET [ExhibitEvidenceID] = @ExhibitEvidenceID, [Notes] = @Notes, ActiveCurrent = @ActiveCurrent, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ID = @ID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [CPLEvidenceCompetency] WHERE ID = @ID" DeleteCommandType="Text">
+            <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [EvidenceType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+            <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ExhibitEvidence] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[ExhibitEvidence] ([ExhibitID], [EvidenceTypeID], [Description], [SubmissionGuidelines], [CreatedBy] ,[CreatedOn], [Active]) VALUES (@ExhibitID, @EvidenceTypeID, (SELECT [Description] FROM EvidenceType WHERE EvidenceTypeID = @EvidenceTypeID), @SubmissionGuidelines, @CreatedBy ,GETDATE(), @Active)" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[ExhibitEvidence]  SET [EvidenceTypeID] = @EvidenceTypeID, [Description] = (SELECT [Description] FROM EvidenceType WHERE EvidenceTypeID = @EvidenceTypeID), [SubmissionGuidelines] = @SubmissionGuidelines, Active = @Active, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ExhibitEvidenceID = @ExhibitEvidenceID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [ExhibitEvidence] WHERE ExhibitEvidenceID = @ExhibitEvidenceID" DeleteCommandType="Text">
                 <SelectParameters>
                     <asp:Parameter Name="ExhibitID" Type="Int32" />
                 </SelectParameters>
                 <UpdateParameters>
-                    <asp:Parameter Name="ID" Type="Int32" />
                     <asp:Parameter Name="ExhibitEvidenceID" Type="Int32" />
-                    <asp:Parameter Name="Notes" Type="String" />
-                    <asp:Parameter Name="ActiveCurrent" Type="Boolean" />
+                    <asp:Parameter Name="EvidenceTypeID" Type="Int32" />
+                    <asp:Parameter Name="SubmissionGuidelines" Type="String" />
+                    <asp:Parameter Name="Active" Type="Boolean" />
                     <asp:SessionParameter SessionField="UserID" Name="UpdatedBy" Type="Int32" />
                 </UpdateParameters>
                 <InsertParameters>
                     <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" Type="Int32" />
                     <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
-                    <asp:Parameter Name="ExhibitEvidenceID" Type="Int32" />
-                    <asp:Parameter Name="Notes" Type="String" />
-                    <asp:Parameter Name="ActiveCurrent" Type="Boolean" />
+                    <asp:Parameter Name="EvidenceTypeID" Type="Int32" />
+                    <asp:Parameter Name="SubmissionGuidelines" Type="String" />
+                    <asp:Parameter Name="Active" Type="Boolean" />
                     <asp:SessionParameter SessionField="UserID" Name="CreatedBy" Type="Int32" />
                 </InsertParameters>
                 <DeleteParameters>
@@ -130,23 +130,23 @@
                     <ClientEvents OnRowClick="OnRowClickEvidence" />
                 </ClientSettings>
                             
-                <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
+                <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ExhibitEvidenceID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
                     <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true"  ShowRefreshButton="false" />
                     <NoRecordsTemplate>
                         <p>No records to display</p>
                     </NoRecordsTemplate>
                     <BatchEditingSettings EditType="Row" />
                     <Columns>
-                        <telerik:GridBoundColumn DataField="ID" UniqueName="ID" Display="false" ReadOnly="true">
+                        <telerik:GridBoundColumn DataField="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" Display="false" ReadOnly="true">
                         </telerik:GridBoundColumn>
-                        <telerik:GridDropDownColumn DataField="ExhibitEvidenceID" FilterControlAltText="Filter ExhibitEvidenceID column" HeaderText="Evidence of Competency" SortExpression="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="id" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
+                        <telerik:GridDropDownColumn DataField="EvidenceTypeID" FilterControlAltText="Filter EvidenceTypeID column" HeaderText="Evidence of Competency" SortExpression="EvidenceTypeID" UniqueName="EvidenceTypeID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="EvidenceTypeID" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
                             <ColumnValidationSettings EnableRequiredFieldValidation="false">
                                 <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                             </ColumnValidationSettings>
                         </telerik:GridDropDownColumn>
-                        <telerik:GridBoundColumn DataField="Notes" HeaderText="Public Notes" UniqueName="Notes" EmptyDataText="Please add notes">
+                        <telerik:GridBoundColumn DataField="SubmissionGuidelines" HeaderText="Submission Guidelines" UniqueName="SubmissionGuidelines" EmptyDataText="Please add notes">
                         </telerik:GridBoundColumn>
-                        <telerik:GridCheckBoxColumn UniqueName="ActiveCurrent" DataField="ActiveCurrent" HeaderText="Current / Active">
+                        <telerik:GridCheckBoxColumn UniqueName="Active" DataField="Active" HeaderText="Current / Active">
                         </telerik:GridCheckBoxColumn>
                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="70px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                             <HeaderStyle Width="70px" />
@@ -214,15 +214,15 @@
         </div>
         <div id="documents" runat="server">
             <h2>Documents</h2>
-            <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [CPLExhibitDocuments] WHERE id = @id" DeleteCommandType="Text" SelectCommand="SELECT ad.id, ad.filename, ad.filedescription, ad.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ad.CreatedBy FROM [CPLExhibitDocuments] ad left outer join tblusers u on ad.CreatedBy = u.userid  where (ad.CPLExhibitID = @ExhibitID)">
+            <asp:SqlDataSource ID="sqlDocuments" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" DeleteCommand="DELETE FROM [ExhibitDocument] WHERE ExhibitDocumentID = @ExhibitDocumentID" DeleteCommandType="Text" SelectCommand="SELECT ed.ExhibitDocumentID, ed.FileName, ed.FileName AS filedescription, ed.binarydata, concat(u.firstname , ', ' , u.lastname ) as 'FullName', ed.CreatedBy FROM [ExhibitDocument] ed left outer join tblusers u on ed.CreatedBy = u.userid  where ed.ExhibitID = @ExhibitID">
                 <SelectParameters>
                     <asp:Parameter Name="ExhibitID" Type="Int32" />
                 </SelectParameters>
             </asp:SqlDataSource>
             <asp:SqlDataSource ID="SqlDataSource1" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                SelectCommand="SELECT [id], [BinaryData] FROM [CPLExhibitDocuments] WHERE [CPLExhibitID] = @id">
+                SelectCommand="SELECT [ExhibitDocumentID], [BinaryData] FROM [ExhibitDocument] WHERE [ExhibitDocumentID] = @ExhibitDocumentID">
                 <SelectParameters>
-                    <asp:Parameter Name="id" Type="Int32"></asp:Parameter>
+                    <asp:Parameter Name="ExhibitDocumentID" Type="Int32"></asp:Parameter>
                 </SelectParameters>
             </asp:SqlDataSource>
             <div class="row mb-5" id="divUpload" runat="server">
@@ -237,9 +237,9 @@
                 <ClientSettings AllowDragToGroup="false">
                     <Selecting AllowRowSelect="True" EnableDragToSelectRows="false" />
                 </ClientSettings>
-                <MasterTableView DataKeyNames="id" AutoGenerateColumns="false" CommandItemDisplay="None">
+                <MasterTableView DataKeyNames="ExhibitDocumentID" AutoGenerateColumns="false" CommandItemDisplay="None">
                     <Columns>
-                        <telerik:GridBoundColumn DataField="id" FilterControlAltText="Filter id column" HeaderText="id" SortExpression="id" UniqueName="id" Display="false">
+                        <telerik:GridBoundColumn DataField="ExhibitDocumentID" UniqueName="ExhibitDocumentID" Display="false">
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn DataField="CreatedBy" FilterControlAltText="Filter CreatedBy column" HeaderText="CreatedBy" SortExpression="CreatedBy" UniqueName="CreatedBy" Display="false" ReadOnly="true">
                         </telerik:GridBoundColumn>
@@ -253,9 +253,9 @@
                                 <RequiredFieldValidator SetFocusOnError="true" ForeColor="Red" Text="Please enter a file description." ToolTip="Please enter a file description."><span>Please enter a file description.</span>  </RequiredFieldValidator>
                             </ColumnValidationSettings>
                         </telerik:GridBoundColumn>
-                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10485760" EditFormHeaderTextFormat="Upload File:" HeaderText="" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumnIcon" ButtonType="ImageButton" ImageUrl="~/Common/images/icons/baseline_attachment_black_18dp.png" ReadOnly="true" Display="false">
+                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10485760" EditFormHeaderTextFormat="Upload File:" HeaderText="" AttachmentDataField="BinaryData" AttachmentKeyFields="ExhibitDocumentID" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumnIcon" ButtonType="ImageButton" ImageUrl="~/Common/images/icons/baseline_attachment_black_18dp.png" ReadOnly="true" Display="false">
                         </telerik:GridAttachmentColumn>
-                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10048576" EditFormHeaderTextFormat="Upload File:" HeaderText="Attachment" AttachmentDataField="BinaryData" AttachmentKeyFields="id" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumn" Display="false">
+                        <telerik:GridAttachmentColumn SortExpression="FileName" UploadControlType="RadAsyncUpload" DataSourceID="SqlDataSource1" MaxFileSize="10048576" EditFormHeaderTextFormat="Upload File:" HeaderText="Attachment" AttachmentDataField="BinaryData" AttachmentKeyFields="ExhibitDocumentID" ForceExtractValue="Always" FileNameTextField="FileName" DataTextField="FileName" UniqueName="AttachmentColumn" Display="false">
                         </telerik:GridAttachmentColumn>
                         <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Uploaded by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" ItemStyle-Wrap="false">
                         </telerik:GridBoundColumn>
