@@ -153,7 +153,7 @@
         </asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlExhibitSource" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from [ACEExhibitSource] where CPLSource = 1"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlCPLType" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT * FROM [CPLType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
-        <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [Status] WHERE StatusTypeID = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+        <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ViewExhibitStatus WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <div class="row" style="width: 100%;">

@@ -276,7 +276,7 @@
                     <div class="col-4 col-lg-2" style="display: flex; justify-content: end;">
                         <div id="divCPLStatus" runat="server">
                             <telerik:RadLabel ID="RadLabel17" runat="server" Text="Status : " Width="70px" Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
-                            <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [Status] WHERE StatusTypeID = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+                            <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ViewExhibitStatus WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                             <telerik:RadComboBox ID="rcbStatus" DataSourceID="sqlStatus" CssClass="mb-3" DataTextField="Description" DataValueField="Status" runat="server" Width="150px" DefaultMessage="" DropDownAutoWidth="Enabled" AppendDataBoundItems="true" EmptyMessage="Select a Status">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
