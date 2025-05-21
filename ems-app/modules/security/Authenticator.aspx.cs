@@ -84,7 +84,6 @@ namespace ems_app.modules.users
             if (userData.AcceptedTOS == false)
             {
                 Session["TempUserData"] = userData;
-                FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
                 Response.Redirect("~/modules/security/TOS.aspx", false);
             }
             else

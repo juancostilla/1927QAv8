@@ -159,9 +159,8 @@ public partial class CreateFacultyUserWithSubject : System.Web.UI.Page
         var _body = GetEmailBody_Password(generatedPassword);
         var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
         var _to = rtbEmail.Text;
-        var _cc = rtbEmail.Text; // GlobalUtil.ReadSetting("SystemNotificationEmail");
         var _isBodyHtml = true;
-        GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
+        GlobalUtil.SendEmail(_subject, _body, _from, _to, "", _isBodyHtml);
     }
     private string GetEmailBody_Password(string generatedPassword)
     {

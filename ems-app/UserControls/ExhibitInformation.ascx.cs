@@ -108,14 +108,14 @@ namespace ems_app.UserControls
             if (e.Item is GridEditableItem && e.Item.IsInEditMode)
             {
                 GridEditableItem item = (GridEditableItem)e.Item;
-                TextBox txt = (TextBox)item["Notes"].Controls[0];
+                TextBox txt = (TextBox)item["SubmissionGuidelines"].Controls[0];
                 txt.Width = Unit.Pixel(500);
                 txt.Attributes.Add("placeholder", "Add notes here");
                 txt.BackColor = System.Drawing.Color.LightYellow;
-                RadComboBox combo = (RadComboBox)item["ExhibitEvidenceID"].Controls[0];
+                RadComboBox combo = (RadComboBox)item["EvidenceTypeID"].Controls[0];
                 combo.Width = Unit.Pixel(525);
                 combo.BackColor = System.Drawing.Color.LightYellow;
-                CheckBox check = (CheckBox)item["ActiveCurrent"].Controls[0];
+                CheckBox check = (CheckBox)item["Active"].Controls[0];
                 check.LabelAttributes.Add("background-color", "yellow");
                 check.BackColor = System.Drawing.Color.LightYellow;
             }
@@ -188,9 +188,9 @@ namespace ems_app.UserControls
             {
                 using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    SqlCommand cmd = new SqlCommand("DELETE FROM [CPLExhibitDocuments] WHERE id = @id", conn);
+                    SqlCommand cmd = new SqlCommand("DELETE FROM [ExhibitDocument] WHERE ExhibitDocumentID = @ExhibitDocumentID", conn);
                     conn.Open();
-                    cmd.Parameters.AddWithValue("@id", viewItem["id"].Text);
+                    cmd.Parameters.AddWithValue("@ExhibitDocumentID", viewItem["id"].Text);
                     try
                     {
                         if (conn.State == ConnectionState.Open)
@@ -212,7 +212,7 @@ namespace ems_app.UserControls
             }
             if (e.CommandName == "Download")
             {
-                var id = viewItem["id"].Text;
+                var id = viewItem["ExhibitDocumentID"].Text;
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", $"window.open('/modules/popups/ConfirmDownloadExhibit.aspx?ID={id}');", true);
             }
         }
@@ -231,12 +231,12 @@ namespace ems_app.UserControls
 
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
-                                SqlCommand cmd = new SqlCommand("INSERT INTO [CPLExhibitDocuments] ([FileName], [FileDescription],  [BinaryData], [CPLExhibitID], [CreatedBy]) VALUES (@FileName, @FileDescription, @BinaryData, @CPLExhibitID, @UserID)", conn);
+                                SqlCommand cmd = new SqlCommand("INSERT INTO [ExhibitDocument] ([ExhibitID], [FileName], [DocumentTypeID], [BinaryData], [CreatedBy], [CreatedDate]) VALUES (@ExhibitID, @FileName, @DocumentTypeID, @BinaryData, @UserID, GETDATE())", conn);
                                 conn.Open();
+                                cmd.Parameters.AddWithValue("@ExhibitID", ExhibitID);
                                 cmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
-                                cmd.Parameters.AddWithValue("@FileDescription", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                                cmd.Parameters.AddWithValue("@DocumentTypeID", GetDocumentType(uploadedFile.FileName));
                                 cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileBytes.Length).Value = fileBytes;
-                                cmd.Parameters.AddWithValue("@CPLExhibitID", ExhibitID);
                                 cmd.Parameters.AddWithValue("@UserID", Session["UserID"].ToString());
                                 try
                                 {
@@ -299,6 +299,28 @@ namespace ems_app.UserControls
                     }
                 }
             }
+        }
+
+        private int GetDocumentType(string fileName)
+        {
+            var documentTypeId = 0;
+            if (fileName.ToLower().Contains("rubric"))
+            {
+                documentTypeId = 8;    // evaluation form
+            }
+            else if (fileName.ToLower().Contains("cert"))
+            {
+                documentTypeId = 5;    // cert
+            }
+            else if (fileName.ToLower().Contains("license"))
+            {
+                documentTypeId = 7;   // license
+            }
+            else
+            {
+                documentTypeId = 10;   // supporting document
+            }
+            return documentTypeId;
         }
     }
 }

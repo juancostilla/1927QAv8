@@ -4107,5 +4107,10 @@ namespace ems_app.modules.military
             }
         }
 
+        protected void btnHiddenPostback_Click(object sender, EventArgs e)
+        {
+            GetStatusStudent();
+        }
+
     }
 }

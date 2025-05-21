@@ -20,9 +20,9 @@ namespace ems_app.modules.document
             context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
             var parameters = new SqlParameter[]
                     {
-                        new SqlParameter("@ID", context.Request.QueryString["ID"])
+                        new SqlParameter("@ExhibitDocumentID", context.Request.QueryString["ID"])
                     };
-            var dt = GlobalUtil.GetDataTableWithParameters("SELECT *, RIGHT(FileName, CHARINDEX('.', REVERSE(FileName)) - 1) AS Extension FROM CPLExhibitDocuments WHERE id = @ID", CommandType.Text, parameters);
+            var dt = GlobalUtil.GetDataTableWithParameters("SELECT *, RIGHT(FileName, CHARINDEX('.', REVERSE(FileName)) - 1) AS Extension FROM ExhibitDocument WHERE ExhibitDocumentID = @ExhibitDocumentID", CommandType.Text, parameters);
             Byte[] bytes = null;
             if (dt.Rows.Count > 0)
             {

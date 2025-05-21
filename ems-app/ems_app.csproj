@@ -397,6 +397,7 @@
     <Content Include="Common\js\Auth.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="cpl_email.html" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\military\MostCommonRecommendationsTable.aspx" />
     <Content Include="modules\military\StudentListOcupationExhibit.aspx" />
@@ -407,6 +408,7 @@
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
+    <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
@@ -4877,6 +4879,13 @@
     </Compile>
     <Compile Include="modules\popups\CreditRecommendations.aspx.designer.cs">
       <DependentUpon>CreditRecommendations.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.designer.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CreditRecommendationsMultiple.aspx.cs">
       <DependentUpon>CreditRecommendationsMultiple.aspx</DependentUpon>
