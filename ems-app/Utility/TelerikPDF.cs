@@ -389,28 +389,28 @@ namespace TelerikPDF
 
         private void DrawRectagle(RadFixedPage page, TextFragment fragment)
         {
-            //var editor = new FixedContentEditor(page);
-            //var xPos = fragment.Position.Matrix.OffsetX;
-            //var yPos = fragment.Position.Matrix.OffsetY;
+            var editor = new FixedContentEditor(page);
+            var xPos = fragment.Position.Matrix.OffsetX;
+            var yPos = fragment.Position.Matrix.OffsetY;
 
-            //var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos, 150, 20); 
-            //// var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos - fragment.FontSize, 150, 20);
-            //editor.DrawRectangle(rect);
+            var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos, 150, 20); 
+            // var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos - fragment.FontSize, 150, 20);
+            editor.DrawRectangle(rect);
         }
 
         private void DrawBullet(RadFixedPage page, TextFragment fragment)
         {
-            //var editor = new FixedContentEditor(page);
-            //var xPos = fragment.Position.Matrix.OffsetX - 5;
-            //var yPos = fragment.Position.Matrix.OffsetY - 5;
+            var editor = new FixedContentEditor(page);
+            var xPos = fragment.Position.Matrix.OffsetX - 5;
+            var yPos = fragment.Position.Matrix.OffsetY - 5;
 
-            //editor.SaveGraphicProperties();
-            //editor.GraphicProperties.IsFilled = true;
-            //editor.GraphicProperties.FillColor = new RgbColor(0, 255, 100);
-            //editor.GraphicProperties.IsStroked = false;
-            //var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos, 150, 20);
-            //editor.DrawCircle(new Telerik.Documents.Primitives.Point(xPos, yPos), 4);
-            //editor.RestoreGraphicProperties();
+            editor.SaveGraphicProperties();
+            editor.GraphicProperties.IsFilled = true;
+            editor.GraphicProperties.FillColor = new RgbColor(0, 255, 100);
+            editor.GraphicProperties.IsStroked = false;
+            var rect = new Telerik.Documents.Primitives.Rect(xPos, yPos, 150, 20);
+            editor.DrawCircle(new Telerik.Documents.Primitives.Point(xPos, yPos), 4);
+            editor.RestoreGraphicProperties();
         }
 
         private void MarkCreditRec(RadFixedPage page, TextFragment fragment, List<string> creditRecommendations)
