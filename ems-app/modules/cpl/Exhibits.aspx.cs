@@ -175,7 +175,7 @@ namespace ems_app.modules.cpl
             rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
 
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.White;
-            rgEvidenceCompetency.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgEvidenceCompetency.MasterTableView.GetColumn("SubmissionGuidelines").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
             rgEvidenceCompetency.MasterTableView.GetColumn("EvidenceTypeID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
 
             rgRubricItems.MasterTableView.GetColumn("Rubric").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
