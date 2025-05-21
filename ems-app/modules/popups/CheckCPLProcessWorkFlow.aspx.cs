@@ -1,0 +1,501 @@
+﻿using System;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Data;
+using System.Configuration;
+using System.Web.Security;
+using System.Web.UI.WebControls.WebParts;
+using System.Web.UI.HtmlControls;
+using Telerik.Web.UI;
+using System.Diagnostics;
+using ems_app.Common.models;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Telerik.Windows.Documents.Spreadsheet.Model;
+using ems_app.Controllers;
+using ems_app;
+using System.Data.SqlClient;
+using System.Threading.Tasks;
+using System.Net.PeerToPeer;
+using static ems_app.Controllers.User;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using System.Collections.Generic;
+using System.IO;
+using ems_app.modules.military;
+using DocumentFormat.OpenXml.Presentation;
+using ems_app.Common.infrastructure;
+using System.Linq;
+using ems_app.Utility;
+
+
+public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
+{
+    static int _MenuID = 64;
+
+
+
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+        hfCollegeID.Value = Session["CollegeID"].ToString();
+        hfUserID.Value = Session["UserID"].ToString();
+        hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
+        hfHideImplementation.Value = "false";
+
+        string nroStatus = "";
+        string processValidate = "";
+        string NextStep = "";
+
+        if (!IsPostBack)
+        {
+            string veteranIDStep = Request.QueryString["veteranIDStep"];
+            string CompletedStep = Request.QueryString["CompletedStep"];
+            string processValidateColumn = Request.QueryString["processValidateColumn"];
+            processValidate = processValidateColumn == "True" ? "0" : "1";
+
+            switch (CompletedStep)
+            {
+                case "CPLDoc":
+                    NextStep = "EdPlan";
+                    nroStatus = "1";
+                    break;
+                case "EdPlan":
+                    NextStep = "Analysis";
+                    nroStatus = "2";
+                    break;
+                case "Analysis":
+                    NextStep = "Counselor";
+                    nroStatus = "4";
+                    break;
+                case "Counselor":
+                    NextStep = "Student";
+                    nroStatus = "6";
+                    break;
+                case "Student":
+                    NextStep = "Transcribed";
+                    nroStatus = "7";
+                    break;
+                case "Transcribed":
+                    NextStep = "GlobalCR";
+                    nroStatus = "8";
+                    break;
+                case "GlobalCR":
+                    NextStep = "Applied";
+                    nroStatus = "3";
+                    break;
+                case "Applied":
+                    nroStatus = "5";
+                    break;
+                default:
+                    break;
+            }
+
+            Session["nroStatus"] = nroStatus;
+            Session["processValidate"] = processValidate;
+            Session["veteranIDStep"] = veteranIDStep;
+
+            rlNextStep.Text = $"Who should handle the next step ({NextStep})?";
+            SetTemplateText("0");
+            int ambassadorVal = GetAmbasadorValidator(Convert.ToInt32(Session["UserID"]));
+
+            if (ambassadorVal == 0)
+            {
+                rbAddUser.Enabled = false;
+            }
+        }
+    }
+
+    private void UpdateVeteranStatusbyStep(string nextUserID, string flagNewUser, string message, string flagSent)
+    {
+        UpdateStudentStatusWorkFlow(Session["CollegeID"].ToString(), Session["UserID"].ToString(), Session["nroStatus"].ToString(), Session["processValidate"].ToString(), Session["veteranIDStep"].ToString(), nextUserID, flagNewUser, message, flagSent);
+
+    }
+
+    protected void rcbUser_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+    {
+        SetTemplateText(rcbUser.SelectedValue);
+    }
+
+    private void SetTemplateText(string selectedUserId)
+    {
+        int userID = Convert.ToInt32(Session["UserID"]);
+        string userData = GetUserData(userID);
+        string[] userInfo = GetUserEmail(selectedUserId);
+
+        string userNameCB = "";
+        if (rcbUser.Enabled)
+        {
+            userNameCB = userInfo[1];
+        }
+        else
+        {
+            string fullName = txtName.Text.Trim();
+            if (!string.IsNullOrEmpty(fullName))
+            {
+                string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                userNameCB = parts.Length > 0 ? parts[0] : fullName;
+            }
+        }
+
+        txtMultiline.Text = $"Hi {userNameCB},\r\n\r\nI have analyzed the student's potential CPL credits. The next step is for you to review.\r\n\r\nYou can view the student profile here: StudentProfileLink \r\n\r\nThanks! \r\n\r\n{userData}";
+    }
+
+    private string[] GetUserEmail(string selectedUserId)
+    {
+        string[] userInfo = new string[4];
+
+        using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            string query = "SELECT Email, FirstName as UserFName, UserName, Password FROM TBLUSERS WHERE UserID = @UserID";
+            using (var cmd = new SqlCommand(query, conn))
+            {
+                cmd.Parameters.AddWithValue("@UserID", selectedUserId);
+                conn.Open();
+                //var result = cmd.ExecuteScalar();
+                //if (result != null) email = result.ToString();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.HasRows)
+                    {
+                        if (reader.Read())
+                        {
+                            userInfo[0] = reader["Email"]?.ToString();
+                            userInfo[1] = reader["UserFName"]?.ToString();
+                            userInfo[2] = reader["UserName"]?.ToString();
+                            userInfo[3] = reader["Password"]?.ToString();
+                        }
+                    }
+                }
+
+            }
+        }
+
+        return userInfo;
+    }
+
+    private static string CreateStudentProfileLink(string userNamme, string userPass, int veteranID)
+    {
+        string url = string.Empty;
+        string MessageID = EncryptDB("CPLMMessage");
+        string Action = EncryptDB("Send");
+        string AceID = EncryptDB(userNamme);
+        string TeamRevd = EncryptDB(userPass);
+        string ActionTaken = EncryptDB("CPLReport");
+
+        string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+        //string val_domain = "http://localhost:49573";
+
+        url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
+
+        return url;
+    }
+
+
+    private static string GetUserData(int userID)
+    {
+        string userName = "";
+        string queryString = "select CONCAT(FirstName, LastName) as userFLnamme from tblusers where userID = @userID";
+
+        using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            SqlCommand cmd = new SqlCommand(queryString, conn);
+            conn.Open();
+            cmd.Parameters.Add(new SqlParameter("@userID", userID));
+            var userNameString = cmd.ExecuteScalar();
+            if (userNameString != null)
+                userName = (string)userNameString;
+        }
+        return userName;
+    }
+
+    private static string EncryptDB(string encText)
+    {
+        string cipherText = "";
+        using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            SqlCommand cmd = connection.CreateCommand();
+            connection.Open();
+            try
+            {
+                SqlCommand command = new SqlCommand("Encryt_DB_Email", connection);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("inputText", encText);
+                SqlDataReader reader = command.ExecuteReader();
+                reader.Read();
+                cipherText = (string)reader["Encrypted"];
+            }
+            finally
+            {
+                connection.Close();
+            }
+        }
+        return cipherText;
+    }
+
+    protected async void rbConfirmCPLProcess_Click(object sender, EventArgs e)
+    {
+        settingCplProcess("1");
+    }
+
+    protected async void rbConfirmCPLProcessWSending_Click(object sender, EventArgs e)
+    {
+        settingCplProcess("0");
+    }
+
+    private async void settingCplProcess(string flagSentMesage)
+    {
+        string nextUserID = "0";
+        string flagNewUser = "0";
+        if (rcbUser.Enabled)
+        {
+            nextUserID = rcbUser.SelectedValue.ToString();
+        }
+        else
+        {
+            nextUserID = createNewUser().ToString();
+            flagNewUser = "1";
+        }
+        if (nextUserID != "-1")
+        {
+            string message = txtMultiline.Text;
+            string flagSent = flagSentMesage;
+
+
+            if (flagSentMesage == "1")
+            {
+                string[] userInfo = GetUserEmail(nextUserID);
+                string userEmail = userInfo[0];
+                string userNameCB = userInfo[1];
+                string UserName = userInfo[2];
+                string UserPass = userInfo[3];
+                string subject = "Action Required: Review of CPL for Student";
+                string body = txtMultiline.Text.Trim();
+                string StudentProfileLink = string.Empty;
+
+                if (!string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(UserPass))
+                {
+                    StudentProfileLink = CreateStudentProfileLink(UserName, UserPass, Convert.ToInt32(Session["VeteranID"]));
+                }
+                string htmlBody = body.Replace("\r\n", "<br>");
+                htmlBody = htmlBody.Replace("StudentProfileLink", StudentProfileLink);
+
+                string htmlWithTemplate = GetMessage(htmlBody);
+
+                if (!string.IsNullOrWhiteSpace(userEmail) && !string.IsNullOrWhiteSpace(body))
+                {
+                    Task<int> emailsTask = EmailProgram.Send_Email_CPL_ProcessAsync(userEmail, subject, htmlWithTemplate);
+                    int emails = await emailsTask;
+                }
+            }
+
+            UpdateVeteranStatusbyStep(nextUserID, flagNewUser, message, flagSent);
+
+            string script = "function f(){ closeWindow(); } window.onload = f;";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
+
+
+        }
+        else
+        {
+            string message = "The user already exists.";
+            string script = $"showMessage('{message}');";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowToast", script, true);
+        }
+    }
+
+    private string GetMessage(string emailContent)
+    {
+        string htmlTemplatePath = Server.MapPath("~/cpl_email.html");
+        string msg = File.ReadAllText(htmlTemplatePath);
+        msg = msg.Replace("{Email_content}", emailContent);
+        return msg;
+    }
+
+
+
+    private void UpdateStudentStatusWorkFlow(string college_id, string user_id, string nroStatus, string swStatus, string veteran_id, string nextUserID, string flagNewUser, string message, string flagSent)
+    {
+        try
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateStudentStatusWorkFlow", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@collegeid", college_id);
+                    cmd.Parameters.AddWithValue("@nroStatus", nroStatus);
+                    cmd.Parameters.AddWithValue("@swStatus", swStatus);
+                    cmd.Parameters.AddWithValue("@upd_user", user_id);
+                    cmd.Parameters.AddWithValue("@ID", veteran_id);
+                    cmd.Parameters.AddWithValue("@nextUserID", nextUserID);
+                    cmd.Parameters.AddWithValue("@flagNewUser", flagNewUser);
+                    cmd.Parameters.AddWithValue("@message", message);
+                    cmd.Parameters.AddWithValue("@flagSent", flagSent);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+            Logger.LogException_Page(ex, "Updating Student Status", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+        }
+    }
+
+    private int createNewUser()
+    {
+        var insertUser = 0;
+        try
+        {
+            string email = txtEmail.Text.Trim();
+            string fullName = txtName.Text.Trim();
+            string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+            string firstName = "";
+            string lastnames = "";
+            string userName = "";
+
+            if (parts.Length >= 3)
+            {
+                // "Juan Carlos" (todo menos los últimos 2)
+                firstName = string.Join(" ", parts.Take(parts.Length - 2));
+                // "Ramírez Soto" (los últimos 2)
+                lastnames = string.Join(" ", parts.Skip(parts.Length - 2));
+
+                // Username: primera letra del primer nombre + primer apellido
+                string firstInitial = parts[0].Substring(0, 1).ToLower();
+                string firstLastName = parts[parts.Length - 2].ToLower();
+                userName = firstInitial + firstLastName;
+            }
+            else if (parts.Length == 2)
+            {
+                // Ejemplo: "Juan Soto"
+                firstName = parts[0];
+                lastnames = parts[1];
+
+                userName = parts[0].Substring(0, 1).ToLower() + parts[1].ToLower();
+            }
+            else if (parts.Length == 1)
+            {
+                // Solo un nombre
+                firstName = parts[0];
+                lastnames = "";
+                userName = parts[0].Substring(0, 1).ToLower();
+            }
+            string userPasswordValue = autoGeneratePassword();
+            string roleName = rcbRoles.Text.Trim();
+
+            insertUser = ems_app.Controllers.User.InsertUser(userName, GlobalUtil.Encrypt(userPasswordValue), firstName, lastnames, email, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), true, true, false, false, true);
+
+            if (insertUser > 0)
+            {
+                hfUserID.Value = insertUser.ToString();
+                sendCredentialsEmail("User Credentials", insertUser.ToString(), userName, firstName, lastnames, userPasswordValue, email, roleName);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+        }
+        return insertUser;
+    }
+    private string autoGeneratePassword()
+    {
+        PasswordGenerator passwordGenerator = new PasswordGenerator();
+        return passwordGenerator.getNewAutoGeneratedPassword();
+    }
+    private void sendCredentialsEmail(string subject, string userID, string userName, string firstName, string lastName, string password, string email, string roleName)
+    {
+        string userToken = "";
+        if (roleName == "Ambassador")
+        {
+            userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
+        }
+        var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
+        var decryptedPwd = password;
+        var _subject = subject;
+        var _body = String.Empty;
+        if (subject == "User Credentials")
+        {
+            _body = GetEmailBody_Password(userName, firstName, lastName, password, userToken);
+            _subject = "Your MAP Account Information";
+        }
+        else
+        {
+            _body = ems_app.Controllers.User.GetUser(email);
+        }
+        var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
+        var _to = email;
+        var _cc = systemNotificationEmail;
+        var _isBodyHtml = true;
+        GlobalUtil.SendEmail(_subject, _body, _from, _to, _cc, _isBodyHtml);
+    }
+
+    private string GetEmailBody_Password(string userName, string firstName, string lastName, string decryptedPwd, string userToken)
+    {
+        var _body = "";
+        var siteName = HttpContext.Current.Request.Url.Host;
+        var college = Session["College"].ToString().Trim();
+        var roleName = rcbRoles.Text.Trim();
+        _body += $"<p>Dear {firstName + " " + lastName},</p>";
+        _body += "<p>Here's your account information for the Mapping Articulated Pathways (MAP) Platform:</p>";
+        _body += $"<p>College: {college}</p>";
+        _body += $"<p>Role: {roleName}</p>";
+        _body += $"<p>Username: {userName}</p>";
+        _body += $"<p>Temporary password: {decryptedPwd}</p>";
+        _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
+        return _body;
+    }
+
+    private string GenerateToken(int userId)
+    {
+        string generatedToken = "";
+        try
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (SqlCommand command = new SqlCommand("InsertUserTokenAndReturn", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int)).Value = userId;
+                    SqlParameter outputParam = new SqlParameter("@GeneratedToken", SqlDbType.VarChar, 30)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    command.Parameters.Add(outputParam);
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                    generatedToken = outputParam.Value.ToString();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Error generating token", ex);
+        }
+        return generatedToken;
+    }
+
+    private static int GetAmbasadorValidator(int userID)
+    {
+        int roleCount = 0;
+        string queryString = "SELECT COUNT(*) AS TotalRoles FROM (SELECT A.RoleID FROM TBLUSERS A INNER JOIN ROLES B ON B.RoleID = A.RoleID WHERE A.UserID = @userID AND B.rolename = 'Ambassador' UNION ALL SELECT RU.RoleID FROM ROLES_USER RU LEFT OUTER JOIN Stages S ON RU.RoleID = S.RoleId LEFT JOIN ROLES ROL ON ROL.RoleID = RU.RoleID WHERE RU.UserID = @userID AND ROL.rolename = 'Ambassador') AS CombinedRoles;";
+
+        using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+        {
+            SqlCommand cmd = new SqlCommand(queryString, conn);
+            conn.Open();
+            cmd.Parameters.Add(new SqlParameter("@userID", userID));
+            var roleCountExecuted = cmd.ExecuteScalar();
+            if (roleCountExecuted != null)
+                roleCount = (int)roleCountExecuted;
+        }
+        return roleCount;
+    }
+
+
+}
