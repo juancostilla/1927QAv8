@@ -181,53 +181,19 @@ namespace ems_app.modules.military
             if (e.CommandName == "UpdateStatus")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
-                switch (e.CommandArgument)
+                if (e.CommandArgument.ToString() == "CPLDoc")
                 {
-                    case "CPLDoc":
-                        if (itemDetail["CPLDoc"].Text == "True")
+                    if (itemDetail["CPLDoc"].Text == "False")
+                    {
+                        if (itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False")
                         {
-                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            hfStudentID.Value = itemDetail["id"].Text;
+                            var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            return;
                         }
-                        else
-                        {
-                            if (itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False")
-                            {
-                                hfStudentID.Value = itemDetail["id"].Text;
-                                var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            }
-                            else
-                            {
-                                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                            }
-                        }
-                        break;
-                    case "EdPlan":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "2", itemDetail["EdPlan"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "Analysis":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "4", itemDetail["Analysis"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "Counselor":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "6", itemDetail["Counselor"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "Student":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "7", itemDetail["Student"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "Transcribed":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "8", itemDetail["Transcribed"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "GlobalCR":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "3", itemDetail["GlobalCR"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    case "Applied":
-                        UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "5", itemDetail["Applied"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-                        break;
-                    default:
-                        break;
+                    }
                 }
-
-                rgStudents.Rebind();
             }
 
             if (e.CommandName == "Delete")
@@ -2508,6 +2474,12 @@ namespace ems_app.modules.military
             rgStudents.Rebind();
         }
 
-        
+       
+        protected void btnHiddenPostback_Click(object sender, EventArgs e)
+        {
+            RebindStudentList();
+        }
+       
+
     }
 }
