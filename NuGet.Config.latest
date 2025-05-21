@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="Telerik" value="https://nuget.telerik.com/nuget" />
+    <add key="Telerik_v3" value="https://nuget.telerik.com/v3/index.json" />
+    <add key="LocalFeed" value="local-nuget-feed" />
+  </packageSources>
+  <packageSourceCredentials>
+    <Telerik>
+      <add key="Username" value="api-key" />
+      <add key="ClearTextPassword" value="k1aKEcGkE06KXdHyvsRcEA==.HSCvMyc8miRvm1xd9CsmSyBmpxZDgwWUouTTYcNyaVOCQ0ajbiPVsIXKCgTRkjNIA2SMr/nRAQCNQ0RVFNutTw==" />
+      <add key="ValidAuthenticationTypes" value="basic" />
+    </Telerik>
+    <Telerik_v3>
+      <add key="Username" value="api-key" />
+      <add key="ClearTextPassword" value="k1aKEcGkE06KXdHyvsRcEA==.HSCvMyc8miRvm1xd9CsmSyBmpxZDgwWUouTTYcNyaVOCQ0ajbiPVsIXKCgTRkjNIA2SMr/nRAQCNQ0RVFNutTw==" />
+      <add key="ValidAuthenticationTypes" value="basic" />
+    </Telerik_v3>
+  </packageSourceCredentials>
+  <config>
+    <add key="http_proxy" value="" />
+    <add key="https_proxy" value="" />
+  </config>
+  <packageRestore>
+    <add key="enabled" value="True" />
+    <add key="automatic" value="True" />
+  </packageRestore>
+</configuration>

@@ -8,7 +8,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Threading;
 using System.Linq;
-//https://docs.microsoft.com/en-us/azure/cognitive-services/computer-vision/quickstarts-sdk/client-library?tabs=visual-studio&pivots=programming-language-csharp#read-printed-and-handwritten-text
 
 namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 {
@@ -122,7 +121,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     // Personal Info
                     if (!militaryCoursesStarted && !summaryStarted)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)  // Continue on the same line
                         {
@@ -157,7 +156,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     //
                     if (militaryCoursesStarted && !militaryCoursesEnded)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)
                         {
@@ -180,7 +179,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     //
                     if (summaryStarted)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)
                         {

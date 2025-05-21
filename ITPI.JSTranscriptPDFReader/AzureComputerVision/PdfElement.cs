@@ -15,6 +15,11 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
         public IList<double?> BoundingBox { get; set; }
 
+        public double PdfPosition
+        {
+            get { return (double) this.BoundingBox[0]; }
+        }
+
         public double LeftPosition
         {
             get { return (double) this.BoundingBox[0]; }
@@ -37,8 +42,14 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 
         public PdfElement(IList<double?> box, string pdfTxt)
         {
+            if (box == null)
+                throw new ArgumentNullException(nameof(box), "BoundingBox cannot be null");
+            
+            if (box.Count < 8)
+                throw new ArgumentException("BoundingBox must contain at least 8 coordinates", nameof(box));
+
             this.BoundingBox = box;
-            this.PdfText = pdfTxt;
+            this.PdfText = pdfTxt ?? string.Empty;
         }
     }
 }

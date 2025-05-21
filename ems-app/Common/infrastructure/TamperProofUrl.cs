@@ -1,4 +1,4 @@
-﻿using ems_app.Controllers;
+using ems_app.Controllers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web;
@@ -37,7 +37,7 @@ public class TamperProofUrl
             return false;
         }
 
-        var queryString = uri.ParseQueryString();
+        var queryString = HttpUtility.ParseQueryString(uri.Query);
         var inputDigest = queryString["digest"];
         // if the digest is missing, fail
         if (string.IsNullOrEmpty(inputDigest))

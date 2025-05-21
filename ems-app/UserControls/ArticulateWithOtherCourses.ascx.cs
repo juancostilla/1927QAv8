@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using Resources;
 
 namespace ems_app.UserControls
 {
@@ -144,7 +145,7 @@ namespace ems_app.UserControls
             {
                 if (grid.SelectedItems.Count <= 0)
                 {
-                    DisplayMessagesControl.DisplayMessage(false, Resources.Messages.SelectCourse);
+                    DisplayMessagesControl.DisplayMessage(false, (string)HttpContext.Current.GetGlobalResourceObject("Messages", "SelectCourse"));
                 }
                 else
                 {
@@ -215,7 +216,7 @@ namespace ems_app.UserControls
             {
                 if (grid.SelectedItems.Count <= 0)
                 {
-                    DisplayMessagesControl.DisplayMessage(false, Resources.Messages.SelectCourse);
+                    DisplayMessagesControl.DisplayMessage(false, (string)HttpContext.Current.GetGlobalResourceObject("Messages", "SelectCourse"));
                 }
                 else
                 {

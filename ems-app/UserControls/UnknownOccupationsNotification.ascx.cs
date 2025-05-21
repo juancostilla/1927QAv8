@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -9,7 +9,7 @@ namespace ems_app.UserControls
 {
     public partial class UnknownOccupationsNotification : System.Web.UI.UserControl
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        ems_app.NORCODataContext norco_db = new ems_app.NORCODataContext();
         private bool is_administrator = false;
 
         public bool isAdministrator

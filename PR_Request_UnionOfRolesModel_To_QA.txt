@@ -1,0 +1,49 @@
+Pull Request: Union-of-Roles Model for Permissions Management
+
+Summary:
+This pull request implements the transition from a contextual role switching model to a union-of-roles model. Users with multiple roles now automatically have the combined permissions of all assigned roles without manual switching, except for future superuser exceptions.
+
+Changes:
+- Backend:
+  - Created UserRoles table and stored procedures for multiple role assignments
+  - Updated User.cs and UserRole.cs to support multiple roles and permission union
+  - Added RoleValidation.cs for role assignment validation and security checks
+  - Added RoleAuditLogger.cs for comprehensive auditing and logging
+  - Updated AuthController.cs for seamless session refresh and role context switching
+- Frontend:
+  - Removed manual role switching UI including "Initiator Switch" from articulation workflow
+  - Added _UserRoles.cshtml and updated _Header.cshtml for role visibility and context display
+  - Updated Articulation/Index.cshtml to remove role switching prompts
+- Database:
+  - Added migration scripts for role data migration, constraints, and indexes
+  - Created validation functions and constraints to prevent redundant role assignments
+- Testing:
+  - Added RolePermissionTests.cs for performance and correctness of permission checks
+- Documentation:
+  - Added UI/UX design review and role system help documentation
+
+Testing Instructions:
+- Run RolePermissionTests.cs to verify permission aggregation and performance
+- Verify UI role displays in header and profile menu
+- Confirm articulation workflow no longer shows role switching
+- Test session refresh and role context switching
+- Validate audit logs for role-based actions
+- Apply migration scripts to database and verify constraints and indexes
+
+Deployment Instructions:
+- Apply database migration scripts in order:
+  1. 001_Create_UserRoles_Table.sql
+  2. 002_Create_UserRole_Procedures.sql
+  3. 004_Migration_And_Cleanup_Fixed.sql
+- Deploy updated backend and frontend code to QA environment
+- Verify all functionality as per testing instructions
+- Update system settings to enable union-of-roles model and disable role switching prompts
+
+Effort (For Developers):
+- Activity: Deployment
+- Percent Completed: 100%
+- Actual Work Effort: [Enter hours]
+
+Please review and merge into QA branch.
+
+Reviewer: [Enter code reviewer name]

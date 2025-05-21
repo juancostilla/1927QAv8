@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing;
+﻿﻿using DocumentFormat.OpenXml.Drawing;
 using ems_app.Controllers;
 using System;
 using System.Collections;
@@ -11,12 +11,14 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web;
 using Telerik.Web.UI;
+using ems_app.UserControls;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.modules.faculty
 {
     public partial class FacultyReview : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        ems_app.NORCODataContext norco_db = new ems_app.NORCODataContext();
         Dictionary<int, int> articulations = new Dictionary<int, int>();
 
         protected void Page_Load(object sender, EventArgs e)
@@ -131,9 +133,8 @@ namespace ems_app.modules.faculty
                 rgArchivedArticulations.DataBind();
 
                 // Loar Adopt Articulations control
-                
+
                 AdoptArticulationsViewer.AceID = "";
-                AdoptArticulationsViewer.TeamRevd = "";
                 AdoptArticulationsViewer.CollegeID = Convert.ToInt32(Session["CollegeID"]);
                 AdoptArticulationsViewer.Subject = "";
                 AdoptArticulationsViewer.CourseNumber = "";
@@ -498,4 +499,3 @@ else
 
     }
 }
- 

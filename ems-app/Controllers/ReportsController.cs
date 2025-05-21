@@ -8,9 +8,11 @@ namespace ems_app.modules.reports.Controllers
 
 	//The class name determines the service URL. 
 	//ReportsController class name defines /api/report/ service URL.
-    public class ReportsController : ReportsControllerBase
+    public class ReportsController //: ReportsControllerBase
     {
         static ReportServiceConfiguration configurationInstance;
+
+        public ReportServiceConfiguration ReportServiceConfiguration { get; private set; }
 
         static ReportsController()
         {

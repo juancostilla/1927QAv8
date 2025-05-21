@@ -1,4 +1,5 @@
-﻿using System;
+﻿﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -7,13 +8,37 @@ using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using ems_app.Common.infrastructure;
+using ems_app.Controllers;
+using Resources;
+using ems_app.UserControls;
 
 namespace ems_app.modules.faculty
 {
     public partial class ArticulationsPendingToReview : System.Web.UI.Page
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        ems_app.NORCODataContext norco_db = new ems_app.NORCODataContext();
         Dictionary<int, int> articulations = new Dictionary<int, int>();
+
+        private UserRoles.RolePermissions GetUserRolePermissions()
+        {
+            int userId = Convert.ToInt32(Session["UserID"]);
+            return UserRoles.GetCombinedPermissions(userId);
+        }
+
+        private string GetActiveRole()
+        {
+            int userId = Convert.ToInt32(Session["UserID"]);
+            string currentPage = HttpContext.Current.Request.Url.AbsolutePath;
+            return UserRoles.GetMostPermissiveRole(userId, currentPage);
+        }
+
+        private string GetAllRoles()
+        {
+            int userId = Convert.ToInt32(Session["UserID"]);
+            var roles = UserRoles.GetUserRolesWithPermissions(userId);
+            return string.Join(", ", roles.Select(r => r.RoleName));
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -31,10 +56,11 @@ namespace ems_app.modules.faculty
                     hvUserName.Value = Session["UserName"].ToString();
                     hvCollegeID.Value = Session["CollegeID"].ToString();
                     hvUserID.Value = Session["UserID"].ToString();
-                    hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
+                    // Remove manual role switching, update to use combined permissions or active role logic if needed
+                    hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), 0).ToString();
                     hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
                     hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])).ToString();
-                    hvUserStageOrder.Value = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])).ToString();
+                    hvUserStageOrder.Value = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), 0).ToString();
 
                     LoadFacultyReview();
 
@@ -77,7 +103,8 @@ namespace ems_app.modules.faculty
                 AdoptArticulationsViewer.ExcludeAdopted = true;
                 AdoptArticulationsViewer.ExcludeDenied = true;
                 AdoptArticulationsViewer.ExcludeArticulationOverYears = Convert.ToInt32(GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
-                AdoptArticulationsViewer.RoleID = Convert.ToInt32(Session["RoleID"]);
+                // AdoptArticulationsViewer.CollegeID is already set above with Convert.ToInt32
+                AdoptArticulationsViewer.RoleID = 0; 
                 AdoptArticulationsViewer.UserName = Session["UserName"].ToString();
                 AdoptArticulationsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 AdoptArticulationsViewer.OnlyImplemented = false;
@@ -136,9 +163,11 @@ namespace ems_app.modules.faculty
                         switch (e.CommandName)
                         {
                             case "MoveForward":
+                                RoleAuditLogger.LogUserAction(user_id, "MoveForward articulation(s)", GetActiveRole(), GetAllRoles(), "ArticulationsPendingToReview");
                                 NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Return":
+                                RoleAuditLogger.LogUserAction(user_id, "Return articulation(s)", GetActiveRole(), GetAllRoles(), "ArticulationsPendingToReview");
                                 NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Delete":
@@ -153,9 +182,11 @@ namespace ems_app.modules.faculty
                                         }
                                     }
                                 }
+                                RoleAuditLogger.LogUserAction(user_id, "Delete articulation(s)", GetActiveRole(), GetAllRoles(), "ArticulationsPendingToReview");
                                 rgFacultyReviewArticulations.DataBind();
                                 break;
                             case "Archive":
+                                RoleAuditLogger.LogUserAction(user_id, "Archive articulation(s)", GetActiveRole(), GetAllRoles(), "ArticulationsPendingToReview");
                                 NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "ShowAcePopup":
@@ -177,11 +208,6 @@ namespace ems_app.modules.faculty
                 }
 
                 if (e.CommandName == "ViewAdoptedArticulation" && grid.ID == "rgOtherCollegeArticulations")
-                {
-                    showArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["ArticulationType"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), true, Convert.ToInt32(itemDetail["CollegeID"].Text), true, itemDetail["College"].Text, "NewTab", 0, 0, Convert.ToInt32(itemDetail["ExhibitID"].Text));
-                }
-
-                if (e.CommandName == "AdoptArticulations")
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
@@ -343,13 +369,13 @@ namespace ems_app.modules.faculty
                     //grid.MasterTableView.GetColumn("CreatedOn").Display = false;
                     //grid.MasterTableView.GetColumn("LastSubmitted").Display = false;
                     //if (hvUserStage.Value == hvFirstStage.Value)
-                    //{
-                    //    grid.MasterTableView.GetColumn("CreatedOn").Display = true;
-                    //}
-                    //else
-                    //{
-                    //    grid.MasterTableView.GetColumn("LastSubmitted").Display = true;
-                    //}
+                    // {
+                    //     grid.MasterTableView.GetColumn("CreatedOn").Display = true;
+                    // }
+                    // else
+                    // {
+                    //     grid.MasterTableView.GetColumn("LastSubmitted").Display = true;
+                    // }
                     int haveDeniedArticulations = Convert.ToInt32(dataBoundItem["HaveDeniedArticulations"].Text);
                     int ArticulationsInOtherColleges = Convert.ToInt32(dataBoundItem["ArticulationsInOtherColleges"].Text);
                     LinkButton btnHaveDeniedArticulations = e.Item.FindControl("btnHaveDeniedArticulations") as LinkButton;

@@ -1,16 +1,19 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using System.Web.DynamicData;
+using System.Web.SessionState;
+using Resources;
 
-namespace ems_app.UserControls
+namespace ems_app.UserControls.students
 {
     public partial class AdoptArticulations : System.Web.UI.UserControl
     {
-        NORCODataContext norco_db = new NORCODataContext();
+        ems_app.NORCODataContext norco_db = new ems_app.NORCODataContext();
         Dictionary<int, int> articulations = new Dictionary<int, int>();
 
         private string ace_id = "";
@@ -177,7 +180,7 @@ namespace ems_app.UserControls
             }
             catch (Exception ex)
             {
-                DisplayMessagesControl.DisplayMessage(true, ex.ToString());
+                DisplayMessages.ShowMessage("Error: " + ex.ToString());
             }
         }
 
@@ -235,7 +238,7 @@ namespace ems_app.UserControls
             }
             catch (Exception ex)
             {
-                DisplayMessagesControl.DisplayMessage(true, ex.ToString());
+                DisplayMessages.ShowMessage("Error: " + ex.ToString());
             }
 
         }
@@ -252,7 +255,7 @@ namespace ems_app.UserControls
             {
                 if (rgOtherCollegeArticulations.SelectedItems.Count <= 0)
                 {
-                    DisplayMessagesControl.DisplayMessage(false, "Select an Articulation.");
+                    DisplayMessagesControl.ShowInfoMessage("Select an Articulation.");
                 }
                 else
                 {
@@ -266,10 +269,10 @@ namespace ems_app.UserControls
                                     articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                                     break;
                                 case "View":
-                                    DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
+                                    DisplayMessagesControl.ShowInfoMessage("You can review only one articulation");
                                     break;
                                 case "ViewDocuments":
-                                    DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
+                                    DisplayMessagesControl.ShowInfoMessage("You can review only one articulation");
                                     break;
                                 default:
                                     break;
@@ -306,7 +309,7 @@ namespace ems_app.UserControls
             }
             catch (Exception ex)
             {
-                DisplayMessagesControl.DisplayMessage(true, ex.ToString());
+                DisplayMessages.ShowMessage("Error: " + ex.ToString());
             }
         }
 
@@ -373,4 +376,3 @@ namespace ems_app.UserControls
         }
     }
 }
- 

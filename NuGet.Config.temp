@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="Telerik" value="https://nuget.telerik.com/v3/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <Telerik>
+      <add key="Username" value="patrick.roraff@theinfotechpartners.com" />
+      <add key="ClearTextPassword" value="Jq406492@" />
+    </Telerik>
+  </packageSourceCredentials>
+  <config>
+    <add key="dependencyVersion" value="Highest" />
+    <add key="globalPackagesFolder" value="packages" />
+    <add key="signatureValidationMode" value="accept" />
+  </config>
+</configuration>

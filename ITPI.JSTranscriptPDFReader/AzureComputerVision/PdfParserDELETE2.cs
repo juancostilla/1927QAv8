@@ -8,7 +8,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Threading;
 using System.Linq;
-//https://docs.microsoft.com/en-us/azure/cognitive-services/computer-vision/quickstarts-sdk/client-library?tabs=visual-studio&pivots=programming-language-csharp#read-printed-and-handwritten-text
 
 namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
 {
@@ -23,25 +22,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
         public List<List<PdfElement>> MilitaryCourseLines { get; set; }
         public List<List<PdfElement>> SummaryLines { get; set; }
 
- 
-          
-
-        //public  bool Authenticate(string subscriptionKey, string endPoint)
-        //{
-        //    try
-        //    {
-        //        _client = new
-        //            ComputerVisionClient(new ApiKeyServiceClientCredentials(subscriptionKey))
-        //        { Endpoint = endPoint };
-        //        return true;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        this.ErrorMessage = ex.Message;
-        //        return false;
-        //    }
-
-        //}
         public async Task ReadFileStream(Stream fs, string subscriptionKey, string endPoint)
         {
             try
@@ -54,20 +34,13 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                    ComputerVisionClient(new ApiKeyServiceClientCredentials(subscriptionKey))
                 { Endpoint = endPoint };
 
-                // Read text from URL
-                var textHeaders =   await  _client.ReadInStreamAsync(fs);
-
-                // After the request, get the operation location (operation ID)
+                var textHeaders = await _client.ReadInStreamAsync(fs);
                 string operationLocation = textHeaders.OperationLocation;
                 Thread.Sleep(2000);
 
-                // <snippet_extract_response>
-                // Retrieve the URI where the recognized text will be stored from the Operation-Location header.
-                // We only need the ID and not the full URL
                 const int numberOfCharsInOperationId = 36;
                 string operationId = operationLocation.Substring(operationLocation.Length - numberOfCharsInOperationId);
 
-                // Extract the text
                 ReadOperationResult results;
                 do
                 {
@@ -76,9 +49,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                 while ((results.Status == OperationStatusCodes.Running ||
                     results.Status == OperationStatusCodes.NotStarted));
 
-
                 ParseJST(results);
-
             }
             catch (Exception ex)
             {
@@ -121,7 +92,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     // Personal Info
                     if (!militaryCoursesStarted && !summaryStarted)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)  // Continue on the same line
                         {
@@ -145,7 +116,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                                 InfoLines.Add(pdfLine);
                             }
 
-
                             pdfLine = new List<PdfElement>();
                             pdfLine.Add(pdfElem);
                         }
@@ -156,7 +126,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     //
                     if (militaryCoursesStarted && !militaryCoursesEnded)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)
                         {
@@ -179,7 +149,7 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     //
                     if (summaryStarted)
                     {
-                        pdfElem = new PdfElement(Convert.ToDouble(line.BoundingBox[0]), line.Text);
+                        pdfElem = new PdfElement(line.BoundingBox, line.Text);
 
                         if (pdfElem.PdfPosition > lastPos)
                         {
@@ -225,7 +195,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     sb.Append(sum.PdfText + " : ");
                 }
                 System.Diagnostics.Debug.WriteLine(sb.ToString());
-
             }
 
             foreach (List<PdfElement> line in mcLines)
@@ -237,8 +206,8 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     sb.Append(sum.PdfText + " : ");
                 }
                 System.Diagnostics.Debug.WriteLine(sb.ToString());
-
             }
+
             foreach (List<PdfElement> line in aceLines)
             {
                 System.Text.StringBuilder sb = new System.Text.StringBuilder();
@@ -248,7 +217,6 @@ namespace ITPI.JSTranscriptPDFReader.AzureComputerVision
                     sb.Append(sum.PdfText + " : ");
                 }
                 System.Diagnostics.Debug.WriteLine(sb.ToString());
-
             }
         }
     }

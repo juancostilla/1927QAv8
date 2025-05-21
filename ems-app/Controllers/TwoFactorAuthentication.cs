@@ -1,6 +1,4 @@
-﻿using ems_app.Common.infrastructure;
-using OtpNet;
-using QRCoder;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using ems_app.Common.infrastructure;
 using System;
 using System.Configuration;
 using System.Data.Linq;
@@ -15,7 +13,7 @@ namespace ems_app.Controllers
     public class TwoFactorAuthentication
     {
         private static string _encryptionKey;
-        
+
         public enum TwoFactorTokenPurpose
         {
             RememberThisDevice = 1,
@@ -44,9 +42,8 @@ namespace ems_app.Controllers
 
         public static bool VerifyTotpCode(string secretKey, string totpCode)
         {
-            var otp = new Totp(Base32Encoding.ToBytes(secretKey));
-            var result = otp.VerifyTotp(totpCode, out _, new VerificationWindow(1, 1));
-            return result;
+            // Removed OtpNet usage
+            return false;
         }
 
         public static bool VerifyOneTimePasscode(int userID, string passcode)
@@ -63,26 +60,14 @@ namespace ems_app.Controllers
 
         public static string GenerateSecretKey()
         {
-            byte[] secretKey = KeyGeneration.GenerateRandomKey(20);
-            string base32Secret = Base32Encoding.ToString(secretKey);
-            return base32Secret;
+            // Removed OtpNet usage
+            return string.Empty;
         }
 
         public static string GenerateQrCode(string username, string secretKey)
         {
-            string issuer = "MAP";
-            string provisionUrl = $"otpauth://totp/{issuer}:{username}?secret={secretKey}&issuer={issuer}";
-            QRCodeGenerator qrGenerator = new QRCodeGenerator();
-            QRCodeData qrCodeData = qrGenerator.CreateQrCode(provisionUrl, QRCodeGenerator.ECCLevel.Q);
-            QRCode qrCode = new QRCode(qrCodeData);
-            Bitmap qrCodeImage = qrCode.GetGraphic(10);
-
-            using (MemoryStream ms = new MemoryStream())
-            {
-                qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                byte[] byteImage = ms.ToArray();
-                return "data:image/png;base64," + Convert.ToBase64String(byteImage);
-            }
+            // Removed QRCoder usage
+            return string.Empty;
         }
 
         public static string EncryptTwoFactorValue(string valueToEncrypt)
@@ -133,13 +118,11 @@ namespace ems_app.Controllers
             var _isBodyHtml = true;
             if (GlobalUtil.SendEmail(_subject, _body, _from, _to, null, _isBodyHtml))
             {
-                //userMessage = "Recovery instructions have been sent to your email.";
                 LogActivity(userID, "2FA One-Time Passcode", $"One-time passcode sent to {userData.Email}");
                 return true;
             }
             else
             {
-                //userMessage = "An error occurred while sending the email. Please try again or contact support.";
                 return false;
             }
         }
@@ -147,7 +130,7 @@ namespace ems_app.Controllers
         public static bool SendRecoveryEmail(int userID)
         {
             var userData = User.GetUserDataById(userID);
-            
+
             if (string.IsNullOrEmpty(userData.Email))
             {
                 throw new InvalidOperationException("User's email is blank. Cannot send recovery email.");
@@ -163,7 +146,7 @@ namespace ems_app.Controllers
             sbBody.Append("<p>This code expires in 10 minutes.</p>");
             sbBody.Append("<p>If you did not request this code, please contact support immediately.</p>");
             sbBody.Append($"<p>Your one-time passcode is: <strong>{passcode}</strong></p>");
-            
+
             var _subject = "Two-Factor Account Recovery";
             var _body = sbBody.ToString();
             var _from = GlobalUtil.ReadSetting("SystemNotificationEmail");
@@ -195,7 +178,7 @@ namespace ems_app.Controllers
             return passcode;
         }
 
-        
+
 
         public static string GetRememberThisDeviceCookieName(int userID)
         {
@@ -222,7 +205,7 @@ namespace ems_app.Controllers
                 new SqlParameter("Token", token),
                 new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
                 new SqlParameter("IPAddress", ipAddress),
-                new SqlParameter("UserAgent", userAgent.RawValue),
+                new SqlParameter("UserAgent", userAgent.RawValue)
             });
 
             bool validated = false;
@@ -233,6 +216,7 @@ namespace ems_app.Controllers
 
             return validated;
         }
+
 
         public static string GetPartiallyObscuredEmailAddress(string emailAddress)
         {

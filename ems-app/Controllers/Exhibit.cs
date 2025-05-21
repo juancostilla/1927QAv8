@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Bibliography;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -8,8 +8,6 @@ using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
 using System.Security.AccessControl;
 using System.Web;
-using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
-
 namespace ems_app.Controllers
 {
     public class Exhibit

@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
@@ -37,64 +35,46 @@ namespace ems_app.UserControls.UI
             set { college = value; }
         }
         public int UserID { get { return user_id; } set { user_id = value; } }
+        
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
-                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
-                lblRoleName.Text = Session["RoleName"].ToString();
 
-                
-                Session["RoleID"] = GetRoleByCollege(Int32.Parse(Session["CollegeID"].ToString()), Session["RoleName"].ToString());
-               
-                //Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
+                var roleInfo = RoleDisplayManager.GetUserRoleDisplay(Convert.ToInt32(Session["UserID"]));
+                RoleDisplayManager.UpdateSessionWithCombinedPermissions(Session, roleInfo);
 
-                Session["rcRoleID"] = string.IsNullOrEmpty(Session["rcRoleID"]?.ToString()) || Session["rcCollegeID"]?.ToString() != Session["CollegeID"]?.ToString() ? Session["RoleID"]?.ToString() : Session["rcRoleID"]?.ToString();
+                lblUserName.Text = $"{hfUsername.Value} - {roleInfo.ActiveRole}";
+                lblRoleName.Text = $"Assigned Roles: {roleInfo.AllRoles}";
 
-
-                Session["rcCollegeID"] = Session["CollegeID"].ToString();
-                HtmlGenericControl spanPopup = new HtmlGenericControl("span");
-                spanPopup.InnerText = "Logout";
-
-                HtmlGenericControl i = new HtmlGenericControl("i");
-                i.Attributes.Add("class", "fa fa-sign-out pull-right");
-
-                linkMenuLogout.Controls.Add(i);
-                linkMenuLogout.Controls.Add(spanPopup);
-
+                // Hide role switching panel as union-of-roles model is used
                 pnlAvailableRoles.Visible = false;
-                if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
-                {
-                    pnlAvailableRoles.Visible = true;
-                }
+
 
                 if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
                 {
                     litSuperUserMenuItem.Text = "<li><a class=\"dropdown-item\" href=\"../../modules/dashboard/SuperUser.aspx\">Choose Another College</a></li>";
                     litSuperUserMenuItem.Visible = true;
                 }
+
                 PotentialBlurb.Visible = false;
-                if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
+                if ((roleInfo.ActiveRole == "Ambassador" || roleInfo.ActiveRole == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
                 {
                     PotentialBlurb.Visible = true;
                     PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
                     lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
                 }
 
-                if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
+                if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")
                 {
                     litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
-                    //hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
                     hlkTickets.Target = "_blank";
                     hlkTickets.Visible = true;
                 }
-                else          // PRODUCTION
+                else
                 {
-                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
-                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i>";
-                    //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
                     hlkTickets.Target = "_blank";
                 }
             }
@@ -135,62 +115,10 @@ namespace ems_app.UserControls.UI
             return total;
         }
 
-        protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
-        {
-            Session["RoleName"] = rcbRoles.SelectedItem.Text;
-            Session["RoleID"] = rcbRoles.SelectedValue;
-            Session["rcRoleID"] = rcbRoles.SelectedValue;
-            //lblUserName.Text = string.Format("<strong>{0}</strong> - {1}", hfUsername.Value, rcbRoles.SelectedItem.Text);
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
-            {
-                Session["reviewArticulations"] = "true";
-            }
-            else
-            {
-                Session["reviewArticulations"] = "false";
-            }
-            //commented by card 1199 requirement
-            //===================================
-            //if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") 
-            //{
-            //    Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
-            //} else
-            //{
-            Response.Redirect(Request.RawUrl);
-            //}
-        }
-
         protected void lnkPublicUpload_Click(object sender, EventArgs e)
         {
             Session["PotentialStudent"] = 1;
             Response.Redirect("/modules/military/StudentList.aspx");
-        }
-
-        public int GetRoleByCollege(int collegeID, string roleName)
-        {
-            int retRoleID = 0;
-            DataTable myDataTable = new DataTable();
-            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
-            conn.Open();
-            try
-            {
-                SqlCommand cmd = new SqlCommand("GetRoleByCollege", conn);
-                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
-                cmd.Parameters.Add("@RoleName", SqlDbType.VarChar).Value = roleName;
-                cmd.CommandType = CommandType.StoredProcedure;
-                SqlDataAdapter adp = new SqlDataAdapter(cmd);
-                adp.Fill(myDataTable);
-                if (myDataTable.Rows.Count > 0)
-                {
-                    DataRow row = myDataTable.Rows[0];
-                    retRoleID = (int)row["RoleID"];
-                }
-            }
-            finally
-            {
-                conn.Close();
-            }
-            return retRoleID;
         }
     }
 }

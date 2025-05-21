@@ -1,4 +1,4 @@
-﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="AdoptArticulations.ascx.cs" Inherits="ems_app.UserControls.AdoptArticulations" %>
+﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="AdoptArticulations.ascx.cs" Inherits="ems_app.UserControls.students.AdoptArticulations" %>
 <%@ Register Src="~/UserControls/DisplayMessages.ascx" TagPrefix="uc" TagName="DisplayMessages" %>
 
 <asp:HiddenField ID="hvUserName" runat="server" />

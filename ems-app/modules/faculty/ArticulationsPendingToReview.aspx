@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ArticulationsPendingToReview.aspx.cs" Inherits="ems_app.modules.faculty.ArticulationsPendingToReview" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ArticulationsPendingToReview.aspx.cs" Inherits="ems_app.modules.faculty.ArticulationsPendingToReview" %>
 <%@ Register src="../../UserControls/AdoptArticulations.ascx" tagname="AdoptArticulations" tagprefix="uc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
 </asp:Content>
@@ -49,17 +49,17 @@
                             <asp:ControlParameter ControlID="hvUserName" DefaultValue="0" Name="Username" PropertyName="Value" />
                             <asp:ControlParameter Name="Years" ControlID="hvExcludeArticulationOverYears" PropertyName="Value" Type="Int32" />
                             <asp:Parameter Name="ShowDenied" Type="Byte" DefaultValue="1" />
-                            <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
-                        </SelectParameters>
-                    </asp:SqlDataSource>
-                    <asp:SqlDataSource ID="sqlDeniedArticulations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetFacultyReviewArticulations" SelectCommandType="StoredProcedure">
-                        <SelectParameters>
-                            <asp:ControlParameter ControlID="hvUserName" DefaultValue="0" Name="Username" PropertyName="Value" />
-                            <asp:ControlParameter Name="Years" ControlID="hvExcludeArticulationOverYears" PropertyName="Value" Type="Int32" />
-                            <asp:Parameter Name="ShowDenied" Type="Byte" DefaultValue="0" />
-                            <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
-                        </SelectParameters>
-                    </asp:SqlDataSource>                   
+                    <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                <asp:SqlDataSource ID="sqlDeniedArticulations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetFacultyReviewArticulations" SelectCommandType="StoredProcedure">
+                    <SelectParameters>
+                        <asp:ControlParameter ControlID="hvUserName" DefaultValue="0" Name="Username" PropertyName="Value" />
+                        <asp:ControlParameter Name="Years" ControlID="hvExcludeArticulationOverYears" PropertyName="Value" Type="Int32" />
+                        <asp:Parameter Name="ShowDenied" Type="Byte" DefaultValue="0" />
+                        <!-- Removed RoleID SessionParameter for union-of-roles model -->
+                    </SelectParameters>
+                </asp:SqlDataSource>                   
                     <asp:SqlDataSource ID="sqlArchivedArticulations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArchiveArticulations" SelectCommandType="StoredProcedure">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="hvUserName" DefaultValue="0" Name="Username" PropertyName="Value" />
@@ -534,31 +534,7 @@
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
         }
-        window.addEventListener('load',
-            function () {
-                var user_stage = document.getElementById('<%= hvUserStage.ClientID %>').value;
-                var first_stage = document.getElementById('<%= hvFirstStage.ClientID %>').value;
-                if (user_stage == first_stage) {
-                    //hideInitiatorMenuItems();
-                }
-            }, false);
-        function hideInitiatorMenuItems() {
-            var radGrid = $get('rgFacultyReviewArticulations');
-            var rbtDenied = $telerik.findControl(radGrid, 'btnDenied');
-            var rbtMoveForward = $telerik.findControl(radGrid, 'btnMoveForward');
-
-            rbtDenied.set_visible(false);
-            rbtMoveForward.set_text("Move Forward");
-            document.getElementsByClassName('txtMoveForward')[0].style.visibility = 'hidden';
-            document.getElementsByClassName('txtMoveForward')[0].style.display = 'none';
-
-            var menu = $find("<%= RadMenu1.ClientID %>");
-            var item = menu.findItemByText("Deny");
-            var items = item.get_parent().get_items();
-            var index = items.indexOf(item);
-            items.removeAt(index); 
-            menu.get_items().getItem(0).set_text("Move Forward");
-        } 
+        // Role switching removed as part of union-of-roles model
     </script>
     <script>
         function OnClientTabSelected(sender, eventArgs) {
@@ -663,7 +639,7 @@
                 buttons: [{ name: "EXIT", onclick: guiders.hideAll },
                 { name: "BACK" },
                 { name: "NEXT", classString: "guiders_primary_button", onclick: guiders.next }],
-                description: "Once you selected the articulation(s) to approve:<br><br><ul style='list-style:none;'><li>1. You can click the APPROVE button, OR</li><li>2. You can right-click on your mouse, and select APPROVE.</li></ul>Whatever method you choose, a pop- up window will appear where you can enter your notes.<br/> <img src=\"../../Common/images/onboarding/ApproveContextMenuVideo.gif\" style=\"border: none;\" width='470' height='400' border=0 />",
+                description: "Once you selected the articulation(s) to approve:<br><br><ul style='list-style:none;'><li>1. You can click the APPROVE button, OR</li><li>2. You can right-click on your mouse, and select APPROVE.</li></ul>Whatever method you choose, a pop-up window will appear where you can enter your notes.<br/> <img src=\"../../Common/images/onboarding/ApproveContextMenuVideo.gif\" style=\"border: none;\" width='470' height='400' border=0 />",
                 id: "guiderApprove4",
                 next: "guiderApprove5",
                 title: "Approve Articulations",

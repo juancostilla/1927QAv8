@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="AdoptArticulations.aspx.cs" Inherits="ems_app.modules.popups.AdoptArticulatons" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="AdoptArticulations.aspx.cs" Inherits="ems_app.modules.popups.AdoptArticulations" %>
 
 <%@ Register Src="../../UserControls/AdoptArticulations.ascx" TagName="AdoptArticulations" TagPrefix="uc1" %>
 <%@ Register Src="~/UserControls/AdoptCreditRecommendation.ascx" TagPrefix="uc1" TagName="AdoptCreditRecommendation" %>

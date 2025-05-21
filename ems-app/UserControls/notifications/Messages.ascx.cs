@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -21,7 +21,7 @@ namespace ems_app.UserControls.notifications
         public int LastStage { get; set; }
         public bool IsFaculty { get; set; }
 
-        NORCODataContext norco_db = new NORCODataContext();
+        ems_app.NORCODataContext norco_db = new ems_app.NORCODataContext();
         Dictionary<int, int> articulations = new Dictionary<int, int>();
         protected void Page_Load(object sender, EventArgs e)
         {

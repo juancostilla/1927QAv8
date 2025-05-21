@@ -474,3 +474,11 @@ namespace ems_app.modules.faculty
         protected global::Telerik.Web.UI.RadAjaxLoadingPanel RadAjaxLoadingPanel1;
     }
 }
+
+namespace ems_app.UserControls
+{
+    public partial class AdoptArticulations : System.Web.UI.UserControl
+    {
+        // Add your control's logic here
+    }
+}
