@@ -3885,6 +3885,9 @@ namespace ems_app.modules.military
                 Logger.LogException_Popup(ex, "updating Credit Recommendations", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
-
+        protected void btnHiddenPostback_Click(object sender, EventArgs e)
+        {
+            GetStatusStudent();
+        }
     }
 }

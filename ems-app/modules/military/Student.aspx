@@ -120,6 +120,19 @@
             font-size: 11px !important;
         }
     </style>
+  <%--CPLPROCESS CODE===============================================================--%>
+  <div id="cplLoader" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; background-color:white; padding:20px;">
+      <img src="/Common/build/images/loading.gif" alt="loading..." style="width:70px; height:70px;" />
+  </div>
+
+ 
+ <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"     OnClientBeforeShow="showLoader" OnClientPageLoad="hideLoader"  OnClientClose="onModalClose">
+ </telerik:RadWindow>
+
+ <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
+ <%--CPLPROCESS CODE===============================================================--%>
+
+ 
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
         <AjaxSettings>
         <telerik:AjaxSetting>
@@ -699,7 +712,7 @@
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
         </div>
     </div>
-    <!-- STUDENT STATUS INFORMATION -->
+       <!-- STUDENT STATUS INFORMATION -->
     <div id="student_status_section" runat="server">
         <h2 class="section-header p-2 text-center">Student CPL Status</h2>
         <div class="row" style="white-space: nowrap">
@@ -707,8 +720,8 @@
                  <p>1. CPL Docs Verified</p>
                 <asp:Button runat="server" ID="btnCPLDoc" ClientIDMode="Static" Style="display: none" OnClick="btnCPLDoc_Click" />
                 <div id="divCPLDoc" runat="server">
-                    <asp:HiddenField ID="hfCPLDoc" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" id="CPLIcon" runat="server" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCPLDoc').click()"></i>
+                    <asp:HiddenField ID="hfCPLDoc" runat="server" Value="0" ClientIDMode="Static"/>
+                    <i class="fa fa-check-circle" aria-hidden="true" id="CPLIcon" runat="server" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'CPLDoc',document.getElementById('hfCPLDoc').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlDocUpload" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -716,8 +729,8 @@
                 <p>2. ED. Plan Created</p>
                 <asp:Button runat="server" ID="btnEdPlan" ClientIDMode="Static" Style="display: none" OnClick="btnEdPlan_Click" />
                 <div id="divEdPlan" runat="server">
-                    <asp:HiddenField ID="hEdPlan" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnEdPlan').click()"></i>
+                    <asp:HiddenField ID="hEdPlan" runat="server" Value="0" ClientIDMode="Static" />
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;"  onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'EdPlan',document.getElementById('hEdPlan').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlEdPlan" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -725,7 +738,7 @@
                 <p>3. Global Credits Verified</p>
                 <asp:Button runat="server" ID="btnGlobalCR" ClientIDMode="Static" Style="display: none" OnClick="btnGlobalCR_Click" />
                 <div id="divGlobalCR" runat="server">
-                    <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" />
+                    <asp:HiddenField ID="hGlobalCR" runat="server" Value="0" ClientIDMode="Static" />
                     <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnGlobalCR').click()"></i>
                 </div>
                 <div style="display:block;">
@@ -736,8 +749,8 @@
                 <p>3. Analysis Completed</p>
                 <asp:Button runat="server" ID="btnAnalysis" ClientIDMode="Static" Style="display: none" OnClick="btnAnalysis_Click" />
                 <div id="divAnalysis" runat="server">
-                    <asp:HiddenField ID="hAnalysis" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnAnalysis').click()"></i>
+                    <asp:HiddenField ID="hAnalysis" runat="server" Value="0" ClientIDMode="Static" />
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Analysis',document.getElementById('hAnalysis').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlAnalysis" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -745,8 +758,8 @@
                 <p>5. Credits Applied to CPL Plan</p>
                 <asp:Button runat="server" ID="btnApplied" ClientIDMode="Static" Style="display: none" OnClick="btnApplied_Click" />
                 <div id="divApplied" runat="server">
-                    <asp:HiddenField ID="hApplied" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnApplied').click()"></i>
+                    <asp:HiddenField ID="hApplied" runat="server" Value="0" ClientIDMode="Static" />
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Applied',document.getElementById('hApplied').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlApplied" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -754,8 +767,8 @@
                 <p>4. Counselor Verified</p>
                 <asp:Button runat="server" ID="btnCounselor" ClientIDMode="Static" Style="display: none" OnClick="btnCounselor_Click" />
                 <div id="divCounselor" runat="server">
-                    <asp:HiddenField ID="hCounselor" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnCounselor').click()"></i>
+                    <asp:HiddenField ID="hCounselor" runat="server" Value="0" ClientIDMode="Static" />
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;"  onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Counselor',document.getElementById('hCounselor').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlCounselor" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -763,8 +776,8 @@
                 <p>5. Student Verified</p>
                 <asp:Button runat="server" ID="btnStudent" ClientIDMode="Static" Style="display: none" OnClick="btnStudent_Click" />
                 <div id="divStudent" runat="server">
-                    <asp:HiddenField ID="hStudent" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnStudent').click()"></i>
+                    <asp:HiddenField ID="hStudent" runat="server" Value="0" ClientIDMode="Static"/>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Student',document.getElementById('hStudent').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlStudent" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -772,8 +785,8 @@
                 <p>6. Transcribed</p>
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
-                    <asp:HiddenField ID="hTranscribed" runat="server" Value="0" />
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnTranscribed').click()"></i>
+                    <asp:HiddenField ID="hTranscribed" runat="server" Value="0" ClientIDMode="Static"/>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Transcribed',document.getElementById('hTranscribed').value)"></i>
                 </div>
                 <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -1943,6 +1956,47 @@
         function validateInput(inputElement) {
             inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9 ]/g, '');
         }
+
+        //CPLPROCESS CODE===============================================================
+
+        function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
+
+            var processValidate = processValidateColumn == "1" ? "True" : "False";
+            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+            oWnd.setSize(600, 550);
+            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
+            oWnd.show();
+            return false;
+        }
+
+        function showLoader(sender, args) {
+            document.getElementById("cplLoader").style.display = "block";
+        }
+
+        function hideLoader(sender, args) {
+            document.getElementById("cplLoader").style.display = "none";
+        }
+
+        function onModalClose(sender, args) {
+            document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+        }
+
+         function centerModalAndShowLoader(sender, args) {
+             sender.center(); 
+             showLoader();   
+         }
+
+     function centerRadWindow() {
+            var wnd = $find("<%= modalCPLProcess.ClientID %>");
+            if (wnd && wnd.isVisible()) {
+                wnd.center();
+            }
+        }
+
+        window.addEventListener("resize", centerRadWindow);
+        window.addEventListener("scroll", centerRadWindow);
+
+        //CPLPROCESS CODE===============================================================
 
     </script>
 </asp:Content>
