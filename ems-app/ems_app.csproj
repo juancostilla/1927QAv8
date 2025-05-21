@@ -397,6 +397,7 @@
     <Content Include="Common\js\Auth.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="cpl_email.html" />
     <Content Include="modules\military\CPLSummaryReport.aspx" />
     <Content Include="modules\military\MostCommonRecommendationsTable.aspx" />
     <Content Include="modules\military\StudentListOcupationExhibit.aspx" />
@@ -7050,7 +7051,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
