@@ -29,17 +29,20 @@ namespace ems_app.UserControls
 
         protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            Session["RoleName"] = rcbRoles.SelectedItem.Text;
-            Session["RoleID"] = rcbRoles.SelectedValue;
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+            if ((bool)Session["SuperUser"])
             {
-                Session["reviewArticulations"] = "true";
+                Session["RoleName"] = rcbRoles.SelectedItem.Text;
+                Session["RoleID"] = rcbRoles.SelectedValue;
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+                {
+                    Session["reviewArticulations"] = "true";
+                }
+                else
+                {
+                    Session["reviewArticulations"] = "false";
+                }
+                Response.Redirect(Request.RawUrl);
             }
-            else
-            {
-                Session["reviewArticulations"] = "false";
-            }
-            Response.Redirect(Request.RawUrl);
         }
     }
 }
