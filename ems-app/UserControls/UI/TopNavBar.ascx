@@ -20,7 +20,7 @@
 <div class="d-flex justify-content-space-between">
     <asp:HiddenField ID="hfUsername" runat="server" />
     <asp:HiddenField ID="hfApplicationID" runat="server" />
-    <asp:Panel ID="pnlAvailableRoles" runat="server" Visible='<%# (bool)Session["SuperUser"] %>'>
+    <asp:Panel ID="pnlAvailableRoles" runat="server">
         <asp:SqlDataSource ID="sqlUserAvailableRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommandType="StoredProcedure" SelectCommand="spROLES_USER_GetAvailableRolesByUserID">
             <SelectParameters>
                 <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
