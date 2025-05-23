@@ -1379,6 +1379,7 @@ namespace ems_app.modules.military
                 if (dataItem["PotentialStudentStatus"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
                     lk.Visible = true;
+                    lk.Enabled = true;
                     lk.Style.Add("color", "#0000FF !important;");
                 }
                 else
@@ -1386,6 +1387,7 @@ namespace ems_app.modules.military
                     if (dataItem["StudentIDUpdated"].Text.Equals("True", StringComparison.OrdinalIgnoreCase))
                     {
                         lk.Visible = true;
+                        lk.Enabled = false;
                         lk.Style.Add("color", "#c1c1c1 !important;");
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }

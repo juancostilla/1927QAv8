@@ -18,6 +18,10 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
+                // Disable manual role switching UI as per new requirements
+                this.Visible = false;
+
+                // Still bind roles for backend support if needed
                 sqlUserAvailableRoles.SelectParameters["UserID"].DefaultValue = UserID.ToString();
                 sqlUserAvailableRoles.SelectParameters["RoleID"].DefaultValue = RoleID.ToString();
                 sqlUserAvailableRoles.SelectParameters["ApplicationID"].DefaultValue = ApplicationID.ToString();
@@ -29,17 +33,8 @@ namespace ems_app.UserControls
 
         protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            Session["RoleName"] = rcbRoles.SelectedItem.Text;
-            Session["RoleID"] = rcbRoles.SelectedValue;
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
-            {
-                Session["reviewArticulations"] = "true";
-            }
-            else
-            {
-                Session["reviewArticulations"] = "false";
-            }
-            Response.Redirect(Request.RawUrl);
+            // Disable manual switching of roles under normal usage as per spec
+            // So this event handler will be left empty or can be removed if no longer needed
         }
     }
 }
