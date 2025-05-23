@@ -45,6 +45,10 @@ namespace ems_app
                 url = $"{host}/modules/military/CPLSummaryReport.aspx";
                 href = $"{url}";
                 Response.Redirect(href);
+
+                HttpCookie cookie = new HttpCookie("VeteranID");
+                cookie.Expires = DateTime.Now.AddDays(-1); 
+                Response.Cookies.Add(cookie);
             }
 
 

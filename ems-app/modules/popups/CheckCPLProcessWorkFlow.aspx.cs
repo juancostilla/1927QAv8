@@ -46,7 +46,16 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string nroStatus = "";
         string processValidate = "";
         string NextStep = "";
+        if (IsPostBack && Request["__EVENTTARGET"] == txtName.UniqueID)
+        {
+            SetTemplateText(txtName.Text.Trim());
+       
 
+            string script = "function f(){ toggleNewUserPanelNewUser(); } window.onload = f;";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "changesize", script, true);
+
+            return;
+        }
         if (!IsPostBack)
         {
             string veteranIDStep = Request.QueryString["veteranIDStep"];
@@ -96,12 +105,20 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             Session["veteranIDStep"] = veteranIDStep;
 
             rlNextStep.Text = $"Who should handle the next step ({NextStep})?";
+      
             SetTemplateText("0");
             int ambassadorVal = GetAmbasadorValidator(Convert.ToInt32(Session["UserID"]));
 
             if (ambassadorVal == 0)
             {
                 rbAddUser.Enabled = false;
+            }
+        }
+        else
+        {
+            if (hfToggleIndicator.Value == "0") 
+            {
+                rcbUser.Enabled = true;
             }
         }
     }
