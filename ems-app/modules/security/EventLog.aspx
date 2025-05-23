@@ -176,7 +176,7 @@
                                     </div>
                                 </div>
                                 <div class="col-6">
-                                    <div class="d-flex justify-content-end">
+                                    <div id="divSelectCollege" runat="server" class="d-flex justify-content-end">
                                         <div class="form-group">
                                         <label for="ctl00_ContentPlaceHolder1_rcbColleges_Input" class="mt-1 mb-1">Select College:</label>
                                         <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlCollegeList" 
