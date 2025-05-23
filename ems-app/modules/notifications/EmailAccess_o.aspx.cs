@@ -29,6 +29,7 @@ namespace ems_app.modules.notifications
                 string TeamRevd = DecryptDB(Request["TeamRevd"]);
                 string ActionTaken = DecryptDB(Request["ActionTaken"]);
                 string ReadOnly = Request["ReadOnly"];
+                string VeteranID = Request["VeteranID"];
 
                 Session["actionTaken"] = "";
                 string url = "";
@@ -37,6 +38,17 @@ namespace ems_app.modules.notifications
                 string Criteria2 = "";
                 //string host = "http://localhost:49573";
                 string host = GlobalUtil.GetDatabaseSetting("SiteName");
+
+                if (ActionTaken == "CPLReport")
+                {
+                    HttpCookie cookie = new HttpCookie("VeteranID");
+                    cookie.Value = VeteranID;
+                    cookie.Expires = DateTime.Now.AddHours(0.5);
+                    Response.Cookies.Add(cookie);
+                    url = $"{host}/modules/security/Login.aspx";
+                    href = $"{url}";
+                    Response.Redirect(href);
+                }
 
                 if (ReadOnly == "true")
                 {
