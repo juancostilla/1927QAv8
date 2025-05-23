@@ -154,6 +154,7 @@ namespace ems_app.modules.security
 
             int.TryParse(selectedValue, out int collegeID);
             LoadMapSummaryMetrics(collegeID);
+            LoadMapDetailedMetrics(collegeID);
         }
     }
 }
