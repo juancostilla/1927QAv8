@@ -56,6 +56,7 @@
         <asp:HiddenField ID="hfUserID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfApplicationID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfHideImplementation" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hfToggleIndicator" runat="server" ClientIDMode="Static" />
 
         <div class="row" style="margin-bottom: 10px;">
             <telerik:RadLabel ID="rlNextStep" runat="server" Text="Who should handle the next step ()" Font-Bold="true" Font-Size="12" Style="display: inline;"></telerik:RadLabel>
@@ -76,13 +77,13 @@
 
         </div>
         <br />
-        <div id="pnlNewUser" class="row" style="width: 535px; margin-left: 2px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; padding: 10px; display: none;">
+        <div id="pnlNewUser" class="row" runat="server" style="width: 535px; margin-left: 2px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; padding: 10px; display: none;">
             <br />
             <telerik:RadLabel ID="RadLabel5" runat="server" Text="Add New User" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadLabel ID="RadLabel7" runat="server" Text="Name" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtName" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" OnLostFocus=""/><br />
+            <telerik:RadTextBox runat="server" ID="txtName" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()"/><br />
             <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtEmail" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" /><br />
@@ -191,9 +192,9 @@
         }
     }
 
+
+      
     function toggleNewUserPanel() {
-
-
         var wnd = GetRadWindow();
         var heightDelta = 280;
         var currentHeight = wnd.get_height();
@@ -209,14 +210,35 @@
             wnd.set_top(currentTop - (heightDelta / 2));
             iconContainer.className = "fa fa-minus-circle";
             comboBox.set_enabled(false);
+            document.getElementById("hfToggleIndicator").value = "1";
         } else {
             panel.style.display = "none";
             wnd.set_height(currentHeight - heightDelta);
             wnd.set_top(currentTop + (heightDelta / 2));
             iconContainer.className = "fa fa-plus-circle";
             comboBox.set_enabled(true);
+            document.getElementById("hfToggleIndicator").value = "0";
         }
     }
+
+    function toggleNewUserPanelNewUser() {
+        var wnd = GetRadWindow();
+        var heightDelta = 280;
+        var currentHeight =550;
+        var currentTop = wnd.get_top();
+        var button = $find("<%= rbAddUser.ClientID %>");
+        var iconContainer = button.get_element().querySelector("i");
+     
+
+        var panel = document.getElementById("pnlNewUser");
+     
+        panel.style.display = "block";
+        wnd.set_height(currentHeight + heightDelta);
+        wnd.set_top(currentTop - (heightDelta / 2));
+        iconContainer.className = "fa fa-minus-circle";
+    
+      
+     }
 
     function CancelConfirmModalCplProcess() {
         var wnd = $find("<%= modalConfirmCPLProcess.ClientID %>");
@@ -301,6 +323,10 @@
             return pattern.test(email);
         }
     }
+
+    function triggerLostFocus() {
+        __doPostBack('<%= txtName.UniqueID %>', '');
+      }
 </script>
 
 

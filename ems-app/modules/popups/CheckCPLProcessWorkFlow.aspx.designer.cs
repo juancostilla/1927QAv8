@@ -76,6 +76,15 @@ public partial class CheckCPLProcessWorkFlow
     protected global::System.Web.UI.WebControls.HiddenField hfHideImplementation;
 
     /// <summary>
+    /// Control hfToggleIndicator.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.HiddenField hfToggleIndicator;
+
+    /// <summary>
     /// Control rlNextStep.
     /// </summary>
     /// <remarks>
@@ -110,6 +119,15 @@ public partial class CheckCPLProcessWorkFlow
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
     protected global::Telerik.Web.UI.RadButton rbAddUser;
+
+    /// <summary>
+    /// Control pnlNewUser.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlNewUser;
 
     /// <summary>
     /// Control RadLabel5.
