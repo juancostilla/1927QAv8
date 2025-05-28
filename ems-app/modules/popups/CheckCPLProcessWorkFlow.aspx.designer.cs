@@ -148,13 +148,13 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadLabel RadLabel7;
 
     /// <summary>
-    /// Control txtName.
+    /// Control txtdata1.
     /// </summary>
     /// <remarks>
     /// Campo generado automáticamente.
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadTextBox txtName;
+    protected global::Telerik.Web.UI.RadTextBox txtdata1;
 
     /// <summary>
     /// Control RadLabel8.
@@ -166,13 +166,13 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadLabel RadLabel8;
 
     /// <summary>
-    /// Control txtEmail.
+    /// Control txtdata2.
     /// </summary>
     /// <remarks>
     /// Campo generado automáticamente.
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadTextBox txtEmail;
+    protected global::Telerik.Web.UI.RadTextBox txtdata2;
 
     /// <summary>
     /// Control RadLabel9.
