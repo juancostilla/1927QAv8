@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -39,66 +39,56 @@ namespace ems_app.UserControls.UI
         }
         public int UserID { get { return user_id; } set { user_id = value; } }
 
+        public List<RoleInfo> UserRoles
+        {
+            get
+            {
+                // Defensive check for session null or invalid cast
+                if (Session["Roles"] != null && Session["Roles"] is List<RoleInfo>)
+                {
+                    return Session["Roles"] as List<RoleInfo>;
+                }
+                else
+                {
+                    // Return empty list if no roles found in session
+                    return new List<RoleInfo>();
+                }
+            }
+        }
+
+        protected List<RoleInfo> GetUserRoles()
+        {
+            return UserRoles;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
-                hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
+                var roles = Roles;
 
-                var roles = Session["Roles"] as List<dynamic>;
                 if (roles != null && roles.Count > 0)
                 {
-                    // Display all assigned roles in a non-intrusive way (profile menu)
-                    string allRoles = string.Join(", ", roles.Select(r => r.RoleName));
-                    lblRoles.Text = "You are assigned: " + allRoles;
+                    // The role badges are rendered in the ascx markup, so no need to set lblRoles.Text here
+                    lblRoles.Text = "";
 
-                    // Determine active role based on current page context
-                    string currentPage = HttpContext.Current.Request.Url.AbsolutePath.ToLower();
+                    // Bind the Repeater to UserRoles
+                    rptUserRoles.DataSource = UserRoles;
+                    rptUserRoles.DataBind();
 
-                    // Define pages where Initiator is most permissive
-                    var initiatorPages = new List<string>
-                    {
-                        "/modules/cpl/eligiblecredits.aspx",
-                        "/modules/cpl/articulationrelatedpage.aspx"
-                        // Add other pages as needed
-                    };
+                    // Show help icon for combined permissions explanation
+                    helpIcon.Visible = true;
 
-                    // Define pages where Ambassador is most permissive
-                    var ambassadorPages = new List<string>
-                    {
-                        "/modules/ambassador/somepage.aspx"
-                        // Add other pages as needed
-                    };
+                    // Determine active role based on page context
+                    string activeRoleName = DetermineActiveRole(roles);
+                    lblActiveRole.Text = "Active Role: " + activeRoleName;
+                    lblActiveRole.Visible = true;
 
-                    // Default active role is first role
-                    dynamic activeRole = roles[0];
-
-                    // Check if user has both Initiator and Ambassador roles
-                    bool hasInitiator = roles.Any(r => r.RoleName.ToLower() == "initiator");
-                    bool hasAmbassador = roles.Any(r => r.RoleName.ToLower() == "ambassador");
-
-                    if (hasInitiator && hasAmbassador)
-                    {
-                        if (initiatorPages.Contains(currentPage))
-                        {
-                            activeRole = roles.First(r => r.RoleName.ToLower() == "initiator");
-                        }
-                        else if (ambassadorPages.Contains(currentPage))
-                        {
-                            activeRole = roles.First(r => r.RoleName.ToLower() == "ambassador");
-                        }
-                    }
-
-                    // Set active role in session and display in header
-                    Session["ActiveRoleID"] = activeRole.RoleID;
-                    Session["ActiveRoleName"] = activeRole.RoleName;
-                    lblRoleName.Text = "Active Role: " + activeRole.RoleName;
-                    lblRoleName.Visible = true;
-
-                    // Set primary role ID for backward compatibility
-                    Session["RoleID"] = activeRole.RoleID;
-                    Session["RoleName"] = activeRole.RoleName;
+                    // Removed manual role switching UI as per union-of-roles model
+                    // Hide rcbRoles and lblRoleName
+                    lblRoleName.Text = "";
+                    lblRoleName.Visible = false;
+                    // rcbRoles.Visible = false; // Removed as rcbRoles control is removed from markup and designer
                 }
                 else
                 {
@@ -109,15 +99,65 @@ namespace ems_app.UserControls.UI
                     lblRoles.Text = "";
                     lblRoleName.Text = "";
                     lblRoleName.Visible = false;
+                    lblActiveRole.Text = "";
+                    lblActiveRole.Visible = false;
+                    helpIcon.Visible = false;
                 }
             }
         }
 
-        protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+
+        private string DetermineActiveRole(List<dynamic> roles)
         {
-            // Disable manual switching of roles under normal usage as per spec
-            // So this event handler will be left empty or can be removed if no longer needed
+            // Get current page path
+            string currentPage = HttpContext.Current.Request.Url.AbsolutePath.ToLower();
+
+            // Define pages where Initiator role is most permissive
+            string[] initiatorPages = new string[]
+            {
+                "/modules/military/eligiblecredits.aspx",
+                "/modules/military/articulation.aspx",
+                "/modules/military/articulationreport.aspx"
+                // Add other articulation related pages as needed
+            };
+
+            // Define pages where Ambassador role is most permissive
+            string[] ambassadorPages = new string[]
+            {
+                "/modules/ambassador/dashboard.aspx",
+                "/modules/ambassador/profile.aspx"
+                // Add other ambassador related pages as needed
+            };
+
+            // Check if user has Initiator role
+            bool hasInitiator = roles.Any(r => r.RoleName.Equals("Initiator", StringComparison.OrdinalIgnoreCase));
+            // Check if user has Ambassador role
+            bool hasAmbassador = roles.Any(r => r.RoleName.Equals("Ambassador", StringComparison.OrdinalIgnoreCase));
+
+            if (initiatorPages.Contains(currentPage) && hasInitiator)
+            {
+                return "Initiator";
+            }
+            else if (ambassadorPages.Contains(currentPage) && hasAmbassador)
+            {
+                return "Ambassador";
+            }
+            else if (roles.Count > 0)
+            {
+                // Default to primary role (lowest stage order)
+                return roles[0].RoleName;
+            }
+            else
+            {
+                return "No Active Role";
+            }
         }
+
+        // Removed manual role switching event handler as per union-of-roles model
+        // protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+        // {
+        //     // No manual role switching allowed
+        // }
 
         protected void lnkPublicUpload_Click(object sender, EventArgs e)
         {
@@ -142,8 +182,12 @@ namespace ems_app.UserControls.UI
             Response.Redirect(GlobalUtil.ReadSetting("RedirectLoginPage"));
         }
 
-        protected Label lblRoles;
-        // Removed duplicate declaration of rcbRoles to fix CS0102 error
-        // protected Telerik.Web.UI.RadComboBox rcbRoles;
+        // Removed server-side HelpIcon_Click event handler to prevent postback and session loss
+        // protected void HelpIcon_Click(object sender, EventArgs e)
+        // {
+        //     // Show a simple alert or modal with explanation of combined permissions
+        //     string message = "All permissions from your assigned roles are combined. This means you have access to all features allowed by any of your roles.";
+        //     ScriptManager.RegisterStartupScript(this, this.GetType(), "helpMessage", $"alert('{message}');", true);
+        // }
     }
 }

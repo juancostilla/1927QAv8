@@ -1,4 +1,4 @@
-﻿﻿using SendGrid;
+using SendGrid;
 using System;
 using System.Web;
 using System.Web.Configuration;
@@ -8,6 +8,8 @@ using System.Linq;
 using System.Collections.Generic;
 using ems_app.Controllers;
 using static ems_app.Controllers.User;
+using System.Diagnostics; // Added for Trace
+using Common.Logging;
 
 namespace ems_app.Controllers
 {
@@ -53,17 +55,78 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["RoleID"] = primaryRoleID;
             HttpContext.Current.Session["RoleName"] = primaryRoleName;
 
-            // Aggregate permissions from all roles to form a union of permissions
-            var allPermissions = new HashSet<string>();
+            // Aggregate permissions from all roles to form a union of permissions with conflict resolution
+            var allPermissions = new Dictionary<string, string>(); // permission -> level (e.g. view, edit)
             foreach (var role in roles)
             {
-                var permissions = new List<string>(); // Placeholder until the actual implementation is provided
+                List<string> permissions;
+                try
+                {
+                    permissions = Role.GetPermissionsForRole(role.RoleID);
+                }
+                catch (Exception ex)
+                {
+                    // Log the error or handle gracefully
+                    permissions = new List<string>(); // fallback to empty list if error occurs
+                }
                 foreach (var perm in permissions)
                 {
-                    allPermissions.Add(perm);
+                    // Assuming permission string format "PermissionName:Level" e.g. "EditDocument:edit"
+                    var parts = perm.Split(':');
+                    var permName = parts[0];
+                    var permLevel = parts.Length > 1 ? parts[1] : "view";
+
+                    if (allPermissions.ContainsKey(permName))
+                    {
+                        // Conflict resolution: permit always wins, or higher level wins
+                        if (IsHigherPermissionLevel(permLevel, allPermissions[permName]))
+                        {
+                            allPermissions[permName] = permLevel;
+                        }
+                    }
+                    else
+                    {
+                        allPermissions[permName] = permLevel;
+                    }
                 }
             }
-            HttpContext.Current.Session["Permissions"] = allPermissions.ToList();
+            // Store permissions as list of "PermissionName:Level"
+            HttpContext.Current.Session["Permissions"] = allPermissions.Select(kvp => $"{kvp.Key}:{kvp.Value}").ToList();
+
+            // Add auditing/logging for permission union and superuser status
+            try
+            {
+                var userId = userData.UserID;
+                var userName = userData.UserName;
+                var rolesList = string.Join(", ", roles.Select(r => r.RoleName));
+                var permissionsList = string.Join(", ", allPermissions);
+                var isSuperUser = userData.SuperUser;
+
+                // Use ActionLogger for consistent logging
+                ems_app.Controllers.ActionLogger.LogUserAction(userId, userName, $"Logged in with permissions: {permissionsList}. SuperUser: {isSuperUser}", rolesList);
+            }
+            catch (Exception ex)
+            {
+                // Log error in auditing but do not block login
+                Trace.TraceError($"Error logging user permissions and roles during session initialization: {ex}");
+            }
+
+            // Log the roles contributing to permissions for auditing
+            var rolePermissionMap = new Dictionary<string, List<string>>();
+            foreach (var r in roles)
+            {
+                try
+                {
+                    rolePermissionMap[r.RoleName] = Role.GetPermissionsForRole(r.RoleID);
+                }
+                catch (Exception ex)
+                {
+                    // Log the error or handle gracefully
+                    rolePermissionMap[r.RoleName] = new List<string>();
+                }
+            }
+            HttpContext.Current.Session["RolePermissionMap"] = rolePermissionMap;
+
 
             HttpContext.Current.Session["StyleSheet"] = userData.StyleSheet;
             HttpContext.Current.Session["isAdministrator"] = userData.IsAdministrator;
@@ -137,6 +200,14 @@ namespace ems_app.Controllers
                 httpResponse.End();
             }
         }
+
+        private static bool IsHigherPermissionLevel(string newLevel, string existingLevel)
+        {
+            // Define the hierarchy of permission levels
+            var levels = new List<string> { "view", "edit", "admin" };
+
+            // Compare the indices of the levels in the hierarchy
+            return levels.IndexOf(newLevel) > levels.IndexOf(existingLevel);
+        }
     }
 }
-
