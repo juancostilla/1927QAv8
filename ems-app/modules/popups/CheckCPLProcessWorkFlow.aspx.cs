@@ -46,9 +46,9 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string nroStatus = "";
         string processValidate = "";
         string NextStep = "";
-        if (IsPostBack && Request["__EVENTTARGET"] == txtdata1.UniqueID)
+        if (IsPostBack && Request["__EVENTTARGET"] == txtName.UniqueID)
         {
-            SetTemplateText(txtdata1.Text.Trim());
+            SetTemplateText(txtName.Text.Trim());
        
 
             string script = "function f(){ toggleNewUserPanelNewUser(); } window.onload = f;";
@@ -58,9 +58,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         if (!IsPostBack)
         {
-            txtdata1.Attributes["autocomplete"] = "off";
-            txtdata2.Attributes["autocomplete"] = "off";
-
             string veteranIDStep = Request.QueryString["veteranIDStep"];
             string CompletedStep = Request.QueryString["CompletedStep"];
             string processValidateColumn = Request.QueryString["processValidateColumn"];
@@ -150,7 +147,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         else
         {
-            string fullName = txtdata1.Text.Trim();
+            string fullName = txtName.Text.Trim();
             if (!string.IsNullOrEmpty(fullName))
             {
                 string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -204,7 +201,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string ActionTaken = EncryptDB("CPLReport");
 
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-       // string val_domain = "http://localhost:49573";
+        //string val_domain = "http://localhost:49573";
 
         url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
 
@@ -370,8 +367,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         var insertUser = 0;
         try
         {
-            string email = txtdata2.Text.Trim();
-            string fullName = txtdata1.Text.Trim();
+            string email = txtEmail.Text.Trim();
+            string fullName = txtName.Text.Trim();
             string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
             string firstName = "";

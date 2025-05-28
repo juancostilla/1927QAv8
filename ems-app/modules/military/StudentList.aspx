@@ -552,39 +552,6 @@ SA:  Standarized Assessment	">
                             </telerik:RadComboBox>
                         </FilterTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="HighestPotentialCredits" UniqueName="HighestPotentialCredits" HeaderText="Highest Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="100px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
-                    </telerik:GridNumericColumn>
-                    <telerik:GridTemplateColumn 
-                        DataField="CollegeCount" 
-                        UniqueName="CollegeCount" 
-                        HeaderText="Articulating Colleges" 
-                        HeaderStyle-Font-Bold="true"
-                        HeaderStyle-HorizontalAlign="Center" 
-                        ItemStyle-HorizontalAlign="Center" 
-                        HeaderStyle-Width="80px"
-                        SortExpression=""
-                        FilterControlWidth="40px"
-                        AutoPostBackOnFilter="true"
-                        CurrentFilterFunction="EqualTo"
-                        HeaderTooltip="Number of articulating colleges"
-                        EnableHeaderContextMenu="true"
-                        HeaderStyle-Font-Underline="true"
-                        Aggregate="Sum"
-                        FooterAggregateFormatString="{0:###,##0}"
-                        FooterStyle-HorizontalAlign="Center"
-                        AllowSorting="false"
-                        >
-    
-                        <ItemTemplate>
-                            <asp:Label 
-                                runat="server" 
-                                Text='<%# Eval("CollegeCount", "{0:###,##0}") %>' 
-                                ToolTip='<%# Convert.ToInt32(Eval("CollegeCount")) == 0 
-                                            ? "No articulating colleges found" 
-                                            : "Implemented by " + Eval("PotentialColleges") %>' />
-                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>
-
                     <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
