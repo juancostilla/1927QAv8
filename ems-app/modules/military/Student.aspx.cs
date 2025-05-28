@@ -1863,6 +1863,19 @@ namespace ems_app.modules.military
                     rtbCreditRec.Visible = false;
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
+
+                    object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
+
+                    if (tooltipValue != null && !string.IsNullOrWhiteSpace(tooltipValue.ToString()))
+                    {
+                        dataBoundItem["CollegeCount"].ToolTip = "Implemented by "+tooltipValue.ToString();
+                    }
+                    else
+                    {
+                        dataBoundItem["CollegeCount"].ToolTip = "No articulating colleges found";
+                    }
+
+
                     if (dataBoundItem["AceID"].Text != "")
                     {
                         System.Web.UI.WebControls.Literal literal = (System.Web.UI.WebControls.Literal)dataBoundItem.FindControl("lExhibit");
@@ -2279,6 +2292,45 @@ namespace ems_app.modules.military
                     }
                 }
             }
+
+            //  Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            int collegeId = Convert.ToInt32(Session["CollegeID"]);
+            string creditCollegeType = null;
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+
+                conn.Open();
+                var result = cmd.ExecuteScalar();
+                creditCollegeType = result != null ? result.ToString() : null;
+            }
+
+            bool isNonCredit = creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
+            // Show/Hide columns based on Credit Type
+            var grid = rgMilitaryCredits.MasterTableView;
+
+            // Show these only for Non-Credit colleges
+            grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
+            grid.GetColumn("CollegeCount").Visible = isNonCredit;
+
+            // Hide these coulmns for Non-Credit colleges
+            bool isCredit = !isNonCredit;
+            grid.GetColumn("EligibleCredits").Visible = isCredit;
+            grid.GetColumn("CreditsInReview").Visible = isCredit;
+            grid.GetColumn("Units").Visible = isCredit;
+            grid.GetColumn("Transcribed").Visible = isCredit;
+            grid.GetColumn("Actions").Visible = isCredit;
+            grid.GetColumn("RoleName").Visible = isCredit;
+            grid.GetColumn("Course").Visible = isCredit;
+            grid.GetColumn("Notes").Visible = isCredit;
+            grid.GetColumn("CourseType").Visible = isCredit;
+
+
+
         }
 
         protected void rgMilitaryCredits_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
