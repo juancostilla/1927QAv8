@@ -67,37 +67,46 @@ namespace ems_app.UserControls.UI
                 pnlAvailableRoles.Visible = false;
                 if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
                 {
-                    pnlAvailableRoles.Visible = true;
-                }
-
-                if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
-                {
-                    litSuperUserMenuItem.Text = "<li><a class=\"dropdown-item\" href=\"../../modules/dashboard/SuperUser.aspx\">Choose Another College</a></li>";
-                    litSuperUserMenuItem.Visible = true;
-                }
-                PotentialBlurb.Visible = false;
-                if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
-                {
-                    PotentialBlurb.Visible = true;
-                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
-                    lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
-                }
-
-                if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
-                {
-                    litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
-                    //hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
-                    hlkTickets.Target = "_blank";
-                    hlkTickets.Visible = true;
-                }
-                else          // PRODUCTION
-                {
-                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
-                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i>";
-                    //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
-                    hlkTickets.Target = "_blank";
-                }
+                pnlAvailableRoles.Visible = true;
             }
+
+            if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
+            {
+                litSuperUserMenuItem.Text = "<li><a class=\"dropdown-item\" href=\"../../modules/dashboard/SuperUser.aspx\">Choose Another College</a></li>";
+                litSuperUserMenuItem.Visible = true;
+            }
+            PotentialBlurb.Visible = false;
+            if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
+            {
+                PotentialBlurb.Visible = true;
+                PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
+                lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
+            }
+            else
+            {
+                PotentialBlurb.Visible = true;
+                PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
+                lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
+                Session["RoleID"] = 0;
+                Session["RoleName"] = "";
+                Session["ActiveRoleID"] = 0;
+            }
+
+            if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
+            {
+                litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
+                //hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                hlkTickets.Target = "_blank";
+                hlkTickets.Visible = true;
+            }
+            else          // PRODUCTION
+            {
+                //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
+                //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i>";
+                //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
+                hlkTickets.Target = "_blank";
+            }
+        }
         }
 
         protected void linkTopLogout_Click(object sender, EventArgs e)

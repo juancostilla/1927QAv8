@@ -124,7 +124,7 @@ namespace ems_app.UserControls
                     }
                     else
                     {
-                        Session["CreditRecommendationsCount"] = 1 ;
+                        Session["CreditRecommendationsCount"] = 1;
                         Session["SelectedCondition"] = "1";
                     }
                     modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=3";

@@ -67,16 +67,25 @@ namespace ems_app.modules.popups
                         Session["FirstName"] = p.FirstName;
                         Session["UserName"] = p.UserName;
                         Session["CollegeID"] = p.CollegeID;
-                        Session["College"] = p.College;
-                        Session["RoleID"] = p.RoleID;
-                        Session["RoleName"] = p.RoleName;
-                        Session["StyleSheet"] = p.StyleSheet;
-                        Session["isAdministrator"] = p.isAdministrator;
-                        Session["reviewArticulations"] = p.reviewArticulations;
-                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                        Session["PendingDataIntake"] = p.PendingDataIntake;
-                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                    Session["College"] = p.College;
+
+                    // Update to handle multiple roles
+                    var roles = Role.GetAllRolesForUser(p.UserID.ToString());
+                    Session["Roles"] = roles;
+                    if (roles != null && roles.Count > 0)
+                    {
+                        // Additional logic if needed for roles
                     }
+
+                    Session["RoleID"] = p.RoleID;
+                    Session["RoleName"] = p.RoleName;
+                    Session["StyleSheet"] = p.StyleSheet;
+                    Session["isAdministrator"] = p.isAdministrator;
+                    Session["reviewArticulations"] = p.reviewArticulations;
+                    Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                    Session["PendingDataIntake"] = p.PendingDataIntake;
+                    Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
+                }
                     
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                 }
