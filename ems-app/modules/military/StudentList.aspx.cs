@@ -1392,6 +1392,8 @@ namespace ems_app.modules.military
                         lk.ToolTip = "A student ID was added to this publically uploaded student. This action confirms they attend your college.";
                     }
                 }
+
+
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
                 if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
                 {
@@ -2004,6 +2006,59 @@ namespace ems_app.modules.military
                     footerItem["AppliedCredits"].Text = "Loading";
                     footerItem["TranscribedCredits"].Text = "Loading";
                 }
+            }
+
+            // Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            try
+            {
+                int collegeId = Convert.ToInt32(Session["CollegeID"]);
+                string creditCollegeType = null;
+
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+
+                    conn.Open();
+                    var result = cmd.ExecuteScalar();
+                    creditCollegeType = result != null ? result.ToString() : null;
+                }
+
+                bool isNonCredit = creditCollegeType != null &&
+                                   creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
+                var grid = rgStudents.MasterTableView;
+
+                // Show these columns only for NON-CREDIT colleges
+                var highPotCol = grid.GetColumn("HighestPotentialCredits");
+                if (highPotCol != null)
+                    highPotCol.Visible = isNonCredit;
+
+                var collegeCountCol = grid.GetColumn("CollegeCount");
+                if (collegeCountCol != null)
+                    collegeCountCol.Visible = isNonCredit;
+
+                // Show these columns only for CREDIT colleges
+                string[] creditOnlyColumns = new[]
+                {
+                    "EligibleCredits",
+                    "CreditsInReview",
+                    "AppliedCredits",
+                    "TranscribedCredits"
+                };
+
+                foreach (var colName in creditOnlyColumns)
+                {
+                    var col = grid.GetColumn(colName);
+                    if (col != null)
+                        col.Visible = !isNonCredit;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Optional: log the error or fallback to default visibility
+                // e.g., Logger.Log(ex); or EventLog.WriteEntry(...);
             }
         }
 
