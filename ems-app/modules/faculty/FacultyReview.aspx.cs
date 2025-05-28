@@ -1,4 +1,4 @@
-﻿﻿using DocumentFormat.OpenXml.Drawing;
+﻿using DocumentFormat.OpenXml.Drawing;
 using ems_app.Controllers;
 using System;
 using System.Collections;
@@ -107,52 +107,23 @@ namespace ems_app.modules.faculty
                     hvCollegeID.Value = p.CollegeID.ToString();
                     hvUserID.Value = p.UserID.ToString();
                     rlUser.Text = string.Format("{0} {1} - {2}", p.FirstName.ToString(), p.LastName.ToString(), p.College.ToString());
-                    // Update to handle multiple roles
-                    var roles = Role.GetAllRolesForUser(p.UserID.ToString());
-                    Session["Roles"] = roles;
-                    Session["RoleIDs"] = roles.Select(r => r.RoleID).ToList();
-                    Session["RoleNames"] = roles.Select(r => r.RoleName).ToList();
-
-                    // Determine primary role
-                    int primaryRoleID = 0;
-                    string primaryRoleName = "";
-                    if (roles.Count > 0)
-                    {
-                        var roleOrders = roles.Select(r => new
-                        {
-                            RoleID = r.RoleID,
-                            RoleName = r.RoleName,
-                            StageOrder = norco_db.GetStageOrderByRoleId(p.CollegeID, r.RoleID) ?? int.MaxValue
-                        }).OrderBy(r => r.StageOrder).ToList();
-
-                        primaryRoleID = roleOrders[0].RoleID;
-                        primaryRoleName = roleOrders[0].RoleName;
-                    }
-
-                    hvUserStage.Value = norco_db.GetStageIDByRoleId(p.CollegeID, primaryRoleID).ToString();
+                    hvUserStage.Value = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID).ToString();
                     hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(p.CollegeID)).ToString();
                     hvLastStage.Value = norco_db.GetMaximumStageId(Convert.ToInt32(p.CollegeID)).ToString();
-                    hvUserStageOrder.Value = norco_db.GetStageOrderByRoleId(p.CollegeID, primaryRoleID).ToString();
+                    hvUserStageOrder.Value = norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID).ToString();
                     Session["UserID"] = p.UserID;
                     Session["LastName"] = p.LastName;
                     Session["FirstName"] = p.FirstName;
                     Session["UserName"] = p.UserName;
                     Session["CollegeID"] = p.CollegeID;
                     Session["College"] = p.College;
-                    Session["RoleID"] = primaryRoleID;
-                    Session["RoleName"] = primaryRoleName;
+                    Session["RoleID"] = p.RoleID;
+                    Session["RoleName"] = p.RoleName;
                     Session["StyleSheet"] = p.StyleSheet;
                     Session["isAdministrator"] = p.isAdministrator;
                     Session["reviewArticulations"] = p.reviewArticulations;
                     Session["isArticulationOfficer"] = p.isArticulationOfficer;
                     Session["PendingDataIntake"] = p.PendingDataIntake;
-
-                    // Remove initiator switch from articulation workflow by ignoring role switching prompts
-                    Session["InitiatorSwitchEnabled"] = false;
-
-                    // Additional code to remove any UI or backend logic related to Initiator Switch if present
-                    // For example, disable or hide any controls or flags related to Initiator Switch in this workflow
-
                 }
                 rgFacultyReviewArticulations.DataBind();
                 rgDeniedArticulations.DataBind();
@@ -527,3 +498,4 @@ else
 
     }
 }
+ 
