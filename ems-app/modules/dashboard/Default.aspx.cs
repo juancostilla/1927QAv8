@@ -46,9 +46,6 @@ namespace ems_app
                 href = $"{url}";
                 Response.Redirect(href);
 
-                HttpCookie cookie = new HttpCookie("VeteranID");
-                cookie.Expires = DateTime.Now.AddDays(-1); 
-                Response.Cookies.Add(cookie);
             }
 
 
