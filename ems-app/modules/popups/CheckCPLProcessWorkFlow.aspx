@@ -83,10 +83,10 @@
             <br />
             <telerik:RadLabel ID="RadLabel7" runat="server" Text="Name" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtName" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()"/><br />
+            <telerik:RadTextBox runat="server" ID="txtdata1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
             <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtEmail" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" /><br />
+            <telerik:RadTextBox runat="server" ID="txtdata2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None" /><br />
             <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role" Font-Size="12" Style="display: inline;" />
             <br />
             <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID and (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
@@ -275,8 +275,8 @@
         const rbUser = $find("<%= rcbUser.ClientID %>");
 
         if (rbUser.get_enabled() == false) {
-            const email = $find("<%= txtEmail.ClientID %>").get_value();
-            const name = $find("<%= txtName.ClientID %>").get_value();
+            const email = $find("<%= txtdata2.ClientID %>").get_value();
+            const name = $find("<%= txtdata1.ClientID %>").get_value();
             const role = $find("<%= rcbRoles.ClientID %>").get_value();
 
             const parts = name.split(' ').filter(p => p !== "");
@@ -325,7 +325,7 @@
     }
 
     function triggerLostFocus() {
-        __doPostBack('<%= txtName.UniqueID %>', '');
+        __doPostBack('<%= txtdata1.UniqueID %>', '');
       }
 </script>
 
