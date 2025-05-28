@@ -35,6 +35,23 @@ namespace ems_app
             MyMessages.IsFaculty = Convert.ToBoolean(Session["reviewArticulations"].ToString());
             lblMyNotifications.Text = string.Format("{0} Notifications", Session["RoleName"].ToString());
 
+            if (Request.Cookies["VeteranID"] != null)
+            {
+                string vetId = Request.Cookies["VeteranID"].Value;
+                Session["VeteranID"] = DecryptDB(vetId);
+                string url = "";
+                string href = "";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                href = $"{url}";
+                Response.Redirect(href);
+
+                HttpCookie cookie = new HttpCookie("VeteranID");
+                cookie.Expires = DateTime.Now.AddDays(-1); 
+                Response.Cookies.Add(cookie);
+            }
+
+
             if (!IsPostBack)
             {
                 //User Information
@@ -1001,6 +1018,30 @@ namespace ems_app
         private bool IsFacultyOrAO()
         {
             return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
+        }
+
+        private static string DecryptDB(string encText)
+        {
+            string cipherText = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_DB_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encText);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherText = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherText;
         }
     }
 }

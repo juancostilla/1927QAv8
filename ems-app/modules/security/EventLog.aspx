@@ -94,7 +94,7 @@
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College where happened the event" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy HH:mm:ss}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
+                                    <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy hh:mm:ss tt}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserMessage" FilterControlAltText="Filter UserMessage column" HeaderText="User Message" SortExpression="UserMessage" UniqueName="UserMessage" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
@@ -136,7 +136,7 @@
                                 <Columns>
                                      <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College where happened the event" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date/Time column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy HH:mm:ss}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
+                                    <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date/Time column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy hh:mm:ss tt}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserMessage" FilterControlAltText="Filter UserMessage column" HeaderText="User Message" SortExpression="UserMessage" UniqueName="UserMessage" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
@@ -303,7 +303,6 @@
                                         <div class="card-body">
                                             <small class="text-muted">Total Students in MAP</small>
                                             <h3><asp:Label ID="lblTotalStudentsMAPFilterableMilitaryCPL" runat="server" Text="-" /></h3>
-                                            <%--<p class="small text-muted">Military: 876<br>CPL: 371</p>--%>
                                         </div>
                                     </div>
                                 </div>
@@ -312,8 +311,6 @@
                                         <div class="card-body">
                                             <small class="text-muted">College with Highest Count</small>
                                             <div class="fw-bold"><asp:Label ID="lblCollegeWithHighestStudent" runat="server" Text="-" /></div>
-                                            <%--<h3>Norco College</h3>--%>
-                                            <%--<p class="small text-muted">Student Count: 412</p>--%>
                                         </div>
                                     </div>
                                 </div>
@@ -426,7 +423,6 @@
                                         <div class="card-body">
                                             <small class="text-muted">Total emails sent</small>
                                             <h3><asp:Label ID="lblTotalemailsSent" runat="server" Text="-" /></h3>
-                                            <%--<p class="small text-muted">Military: 876<br>CPL: 371</p>--%>
                                         </div>
                                     </div>
                                 </div>
@@ -435,8 +431,6 @@
                                         <div class="card-body">
                                             <small class="text-muted">Total emails that fail to send</small>
                                             <h3><asp:Label ID="lblTotalFailedEmails" runat="server" Text="-" /></h3>
-                                            <%--<h3>Norco College</h3>--%>
-                                            <%--<p class="small text-muted">Student Count: 412</p>--%>
                                         </div>
                                     </div>
                                 </div>
