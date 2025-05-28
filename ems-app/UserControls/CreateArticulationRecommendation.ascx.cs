@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -78,8 +78,20 @@ namespace ems_app.UserControls
             Session["VeteranEligibleCredits"] = null;
             if (db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"].ToString()),Convert.ToInt32(Session["RoleID"].ToString())) > 1)
             {
-                rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Initiator or contact your MAP Ambassador to further adjust your assigned role(s).",Session["RoleName"].ToString());
-                rnCreateCreditRecommendation.Show();
+            // Update to handle multiple roles
+            var roles = Session["Roles"] as List<(int RoleID, string RoleName)>;
+            string roleDisplay = "";
+            if (roles != null && roles.Count > 0)
+            {
+                roleDisplay = string.Join(", ", roles.Select(r => r.RoleName));
+            }
+            else if (Session["RoleName"] != null)
+            {
+                roleDisplay = Session["RoleName"].ToString();
+            }
+            rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Initiator or contact your MAP Ambassador to further adjust your assigned role(s).", roleDisplay);
+            rnCreateCreditRecommendation.Show();
+
             }
             else
             {

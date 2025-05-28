@@ -46,9 +46,21 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string nroStatus = "";
         string processValidate = "";
         string NextStep = "";
+        if (IsPostBack && Request["__EVENTTARGET"] == txtdata1.UniqueID)
+        {
+            SetTemplateText(txtdata1.Text.Trim());
+       
 
+            string script = "function f(){ toggleNewUserPanelNewUser(); } window.onload = f;";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "changesize", script, true);
+
+            return;
+        }
         if (!IsPostBack)
         {
+            txtdata1.Attributes["autocomplete"] = "off";
+            txtdata2.Attributes["autocomplete"] = "off";
+
             string veteranIDStep = Request.QueryString["veteranIDStep"];
             string CompletedStep = Request.QueryString["CompletedStep"];
             string processValidateColumn = Request.QueryString["processValidateColumn"];
@@ -96,12 +108,20 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             Session["veteranIDStep"] = veteranIDStep;
 
             rlNextStep.Text = $"Who should handle the next step ({NextStep})?";
+      
             SetTemplateText("0");
             int ambassadorVal = GetAmbasadorValidator(Convert.ToInt32(Session["UserID"]));
 
             if (ambassadorVal == 0)
             {
                 rbAddUser.Enabled = false;
+            }
+        }
+        else
+        {
+            if (hfToggleIndicator.Value == "0") 
+            {
+                rcbUser.Enabled = true;
             }
         }
     }
@@ -130,7 +150,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         else
         {
-            string fullName = txtName.Text.Trim();
+            string fullName = txtdata1.Text.Trim();
             if (!string.IsNullOrEmpty(fullName))
             {
                 string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -184,7 +204,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string ActionTaken = EncryptDB("CPLReport");
 
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-        //string val_domain = "http://localhost:49573";
+       // string val_domain = "http://localhost:49573";
 
         url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
 
@@ -350,8 +370,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         var insertUser = 0;
         try
         {
-            string email = txtEmail.Text.Trim();
-            string fullName = txtName.Text.Trim();
+            string email = txtdata2.Text.Trim();
+            string fullName = txtdata1.Text.Trim();
             string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
             string firstName = "";

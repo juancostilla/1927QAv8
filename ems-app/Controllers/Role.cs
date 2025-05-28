@@ -1,16 +1,14 @@
-﻿using System;
+﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
-using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace ems_app.Controllers
 {
     public class Role
     {
-        public static (int RolelID, string RoleName) GetRoleData(int college_id)
+        public static (int RoleID, string RoleName) GetRoleData(int college_id)
         {
             NORCODataContext db = new NORCODataContext();
             var minStageID = db.GetMinimumStageId(college_id);
@@ -25,7 +23,7 @@ namespace ems_app.Controllers
             return (roleID, roleName);
         }
 
-        public static (int RolelID, string RoleName) GetInitiatorRoleData(int college_id)
+        public static (int RoleID, string RoleName) GetInitiatorRoleData(int college_id)
         {
             var lookup = new Common.models.GenericLookup();
             var minStageID = lookup.GetMinimumStageId_NoBypassCheck(college_id);
@@ -65,7 +63,7 @@ namespace ems_app.Controllers
             return result;
         }
 
-        public static (int RolelID, string RoleName) GetInitiatorRole(string userID)
+        internal static string GetRoleNameById(int roleId)
         {
             const string connectionString = "NORCOConnectionString";
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
@@ -74,27 +72,126 @@ namespace ems_app.Controllers
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = "SELECT RU.RoleID, RoleName FROM ROLES_USER RU JOIN ROLES R ON RU.RoleID = R.RoleID JOIN Stages S ON R.RoleID = S.RoleId WHERE RU.UserID = @UserID AND S.[Order] = 1;";
-                    cmd.Parameters.AddWithValue("@UserID", userID);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    cmd.CommandText = "SELECT RoleName FROM ROLES WHERE RoleID = @RoleID";
+                    cmd.Parameters.AddWithValue("@RoleID", roleId);
+                    var result = cmd.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
                     {
-                        if (reader.Read())
+                        return result.ToString();
+                    }
+                    return string.Empty;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("Database error in GetRoleNameById: " + ex.Message, ex);
+                }
+            }
+        }
+
+        // Added missing method: GetAllRolesForUser
+        public static List<RoleInfo> GetAllRolesForUser(string userID)
+        {
+            var roles = new List<RoleInfo>();
+            const string connectionString = "NORCOConnectionString";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = @"
+                        SELECT R.RoleID, R.RoleName
+                        FROM ROLES_USER RU
+                        JOIN ROLES R ON RU.RoleID = R.RoleID
+                        WHERE RU.UserID = @UserID";
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
                         {
-                            int roleID = reader.GetInt32(0); // Get the RoleID from the first column
-                            string roleName = reader.GetString(1); // Get the RoleName from the second column
-                            return (roleID, roleName);
-                        }
-                        else
-                        {
-                            throw new Exception("No data found");
+                            roles.Add(new RoleInfo
+                            {
+                                RoleID = reader.GetInt32(0),
+                                RoleName = reader.GetString(1)
+                            });
                         }
                     }
                 }
                 catch (SqlException ex)
                 {
-                    throw ex;
+                    throw new Exception("Database error in GetAllRolesForUser: " + ex.Message, ex);
                 }
             }
+            return roles;
+        }
+
+
+        // Added missing method: GetPermissionsForRole
+        public static List<string> GetPermissionsForRole(int roleID)
+        {
+            var permissions = new List<string>();
+            const string connectionString = "NORCOConnectionString";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = @"
+                        SELECT PermissionName + ':' + PermissionLevel AS Permission
+                        FROM ROLE_PERMISSIONS
+                        WHERE RoleID = @RoleID";
+                    cmd.Parameters.AddWithValue("@RoleID", roleID);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            permissions.Add(reader.GetString(0));
+                        }
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("Database error in GetPermissionsForRole: " + ex.Message, ex);
+                }
+            }
+            return permissions;
+        }
+
+        // Added missing method: GetInitiatorRole
+        public static (int RoleID, string RoleName) GetInitiatorRole(string userID)
+        {
+            const string connectionString = "NORCOConnectionString";
+            int roleID = 0;
+            string roleName = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = @"
+                        SELECT TOP 1 R.RoleID, R.RoleName
+                        FROM ROLES_USER RU
+                        JOIN ROLES R ON RU.RoleID = R.RoleID
+                        JOIN Stages S ON R.RoleID = S.RoleId
+                        WHERE RU.UserID = @UserID AND S.[Order] = 1";
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            roleID = reader.GetInt32(0);
+                            roleName = reader.GetString(1);
+                        }
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("Database error in GetInitiatorRole: " + ex.Message, ex);
+                }
+            }
+            return (roleID, roleName);
         }
     }
 }

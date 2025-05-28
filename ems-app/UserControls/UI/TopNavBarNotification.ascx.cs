@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -42,7 +42,18 @@ namespace ems_app.UserControls.UI
             {
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
-                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
+            // Update to handle multiple roles
+            var roles = Session["Roles"] as List<(int RoleID, string RoleName)>;
+            if (roles != null && roles.Count > 0)
+            {
+                string allRoles = string.Join(", ", roles.Select(r => r.RoleName));
+                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, allRoles);
+            }
+            else
+            {
+                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, "");
+            }
+
                 lblRole.Text = Session["RoleName"].ToString();
                 if (Session["ViewMessageDetails"] != null)
                 {

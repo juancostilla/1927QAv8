@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web;
 using ems_app.Common.infrastructure;
 using static ems_app.Controllers.User.UserData;
+
 
 namespace ems_app.Controllers
 {
@@ -238,6 +240,20 @@ namespace ems_app.Controllers
               int? roleID, int? collegeID, bool? automaticNotify, bool? welcome, bool? superUser,
               bool? districtAdministrator, bool? enable2FAForTesting)
         {
+            // Define conflicting roles by name
+            var conflictingRolePairs = new List<(string, string)>
+            {
+                ("Initiator", "Student Intake Aide"),
+                ("Student Intake Aide", "Initiator")
+            };
+
+            // Check for conflicting roles if roleID is provided
+            if (roleID.HasValue)
+            {
+                // Since this is a new user, no existing roles, so no conflict check needed here
+                // But if needed, could add logic here for other constraints
+            }
+
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -282,6 +298,33 @@ namespace ems_app.Controllers
                               int? roleID, int userID, bool? automaticNotify, bool? welcome, bool? superUser,
                               bool? districtAdministrator, bool? Enable2FAForTesting)
         {
+            // Define conflicting roles by name
+            var conflictingRolePairs = new List<(string, string)>
+            {
+                ("Initiator", "Student Intake Aide"),
+                ("Student Intake Aide", "Initiator")
+            };
+
+            // Check for conflicting roles
+            if (roleID.HasValue)
+            {
+                var existingRoles = Role.GetAllRolesForUser(userID.ToString());
+                string newRoleName = Role.GetRoleNameById(roleID.Value);
+
+                foreach (var existingRole in existingRoles)
+                {
+                    foreach (var conflictPair in conflictingRolePairs)
+                    {
+                        if ((existingRole.RoleName == conflictPair.Item1 && newRoleName == conflictPair.Item2) ||
+                            (existingRole.RoleName == conflictPair.Item2 && newRoleName == conflictPair.Item1))
+                        {
+                            // Conflict detected, return -1 as error code
+                            return -1;
+                        }
+                    }
+                }
+            }
+
             var userData = new UserData
             {
                 UserName = userName,

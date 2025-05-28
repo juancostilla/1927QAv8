@@ -1,10 +1,11 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using ems_app.Controllers;
 
 namespace ems_app.modules.popups
 {
@@ -68,17 +69,38 @@ namespace ems_app.modules.popups
                         Session["UserName"] = p.UserName;
                         Session["CollegeID"] = p.CollegeID;
                         Session["College"] = p.College;
+                    // Update to handle multiple roles
+                    var roles = Role.GetAllRolesForUser(p.UserID.ToString());
+                    Session["Roles"] = roles;
+                    if (roles != null && roles.Count > 0)
+                    {
+                        // Set primary role for backward compatibility
+                        var roleOrders = roles.Select(r => new
+                        {
+                            RoleID = r.RoleID,
+                            RoleName = r.RoleName,
+                            StageOrder = norco_db.GetStageOrderByRoleId(p.CollegeID, r.RoleID) ?? int.MaxValue
+                        }).OrderBy(r => r.StageOrder).ToList();
+
+                        Session["RoleID"] = roleOrders[0].RoleID;
+                        Session["RoleName"] = roleOrders[0].RoleName;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, roleOrders[0].RoleID);
+                    }
+                    else
+                    {
                         Session["RoleID"] = p.RoleID;
                         Session["RoleName"] = p.RoleName;
-                        Session["StyleSheet"] = p.StyleSheet;
-                        Session["isAdministrator"] = p.isAdministrator;
-                        Session["reviewArticulations"] = p.reviewArticulations;
-                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                        Session["PendingDataIntake"] = p.PendingDataIntake;
                         Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
                     }
-                    
-                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
+                    Session["StyleSheet"] = p.StyleSheet;
+                    Session["isAdministrator"] = p.isAdministrator;
+                    Session["reviewArticulations"] = p.reviewArticulations;
+                    Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                    Session["PendingDataIntake"] = p.PendingDataIntake;
+                }
+                
+                ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
+
                 }
                 else
                 {
