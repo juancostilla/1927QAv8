@@ -810,7 +810,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Transcribed\", \"{1}\");return false;", Eval("ID"), Eval("Transcribed")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
