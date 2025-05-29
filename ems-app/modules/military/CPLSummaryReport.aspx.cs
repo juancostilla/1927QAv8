@@ -9,6 +9,8 @@ using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using SendGrid.Helpers.Mail;
+using System.Net;
+using System.Web;
 
 namespace ems_app.modules.military
 {
@@ -19,23 +21,36 @@ namespace ems_app.modules.military
         {
             if (!IsPostBack)
             {
-                hfCollege.Value = Session["CollegeID"].ToString();
-                hfVeteranID.Value = Session["VeteranID"].ToString();
-                hCollegeName.Text += Session["College"].ToString();
-                GetStudent(hfVeteranID.Value);
-                total = 0;
+                if (Session["VeteranID"]!=null)
+                {
+                    hfCollege.Value = Session["CollegeID"].ToString();
+                    hfVeteranID.Value = Session["VeteranID"].ToString();
+                    hCollegeName.Text += Session["College"].ToString();
+                    GetStudent(hfVeteranID.Value);
+                    total = 0;
 
-                hfCourse.Value = GetDataCourse();
-                hfOccupational.Value = GetDataOccupational();
-                hfOccupationalElectives.Value = GetDataOccupationalElectives();
-                hfTotal.Value = total.ToString();
-                GetMAPCohortInformation();
-                var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={rlCounselorEmail.Text.Trim()}'";
-                btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
+                    hfCourse.Value = GetDataCourse();
+                    hfOccupational.Value = GetDataOccupational();
+                    hfOccupationalElectives.Value = GetDataOccupationalElectives();
+                    hfTotal.Value = total.ToString();
+                    GetMAPCohortInformation();
+                    var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={rlCounselorEmail.Text.Trim()}'";
+                    btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
 
-                GetStudentCredits();
-                GetStatusStudent();
-                GetMAPCohortInformation();
+                    GetStudentCredits();
+                    GetStatusStudent();
+                    GetMAPCohortInformation();
+
+                    Session.Remove("VeteranID");
+                    HttpCookie cookie = new HttpCookie("VeteranID");
+                    cookie.Expires = DateTime.Now.AddDays(-1);
+                    Response.Cookies.Add(cookie);
+                }
+                else
+                {
+                    Response.Redirect("~/modules/dashboard/Default.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                }
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
