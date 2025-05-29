@@ -32,6 +32,8 @@ namespace ems_app.modules.security
 
                 SqlMetrics.DataBind();
                 SqlMetrics.DataBind();
+
+                ConfigureAmbassadorView();
             }
 
         }
@@ -156,5 +158,39 @@ namespace ems_app.modules.security
             LoadMapSummaryMetrics(collegeID);
             LoadMapDetailedMetrics(collegeID);
         }
+
+        private void ConfigureAmbassadorView()
+        {
+            // Check if the user is an Ambassador and not a SuperUser
+            if (HttpContext.Current.Session["SuperUser"].ToString() == "False" && Session["RoleName"].ToString().Equals("Ambassador"))
+            {
+                // Hide the RadPageView controls
+                rpvTab1.Visible = false;
+                rpvTab2.Visible = false;
+
+                // Hide the corresponding RadTabs
+                RadTabStrip1.Tabs.FindTabByValue("Tab1").Visible = false; // Hides the tab for rpvTab1
+                RadTabStrip1.Tabs.FindTabByValue("Tab2").Visible = false; // Hides the tab for rpvTab2
+
+                // Set rpvTab3 as the default active tab
+                RadTabStrip1.SelectedIndex = 2; // Selects the third tab (index 2)
+                RadMultiPage2.SelectedIndex = 2; // Selects the third RadPageView (index 2)
+
+                // Hide the "Select College" div
+                divSelectCollege.Visible = false;
+
+                // Simulate the logic of the RadTabStrip1_TabClick event for Tab3
+                if (Session["CollegeID"] != null)
+                {
+                    int collegeID = Convert.ToInt32(Session["CollegeID"]);
+                    rcbColleges.DataBind();
+                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+
+                    LoadMapSummaryMetrics(collegeID);
+                    LoadMapDetailedMetrics(collegeID);
+                }
+            }
+        }
+
     }
 }
