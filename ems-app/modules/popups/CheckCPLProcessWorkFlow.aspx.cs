@@ -46,7 +46,9 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string nroStatus = "";
         string processValidate = "";
         string NextStep = "";
-        if (IsPostBack && Request["__EVENTTARGET"] == txtdata1.UniqueID)
+      
+
+        if ((IsPostBack && Request["__EVENTTARGET"] == txtdata1.UniqueID) || hfToggleIndicator.Value.ToString()=="1")
         {
             SetTemplateText(txtdata1.Text.Trim());
        
@@ -172,8 +174,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             {
                 cmd.Parameters.AddWithValue("@UserID", selectedUserId);
                 conn.Open();
-                //var result = cmd.ExecuteScalar();
-                //if (result != null) email = result.ToString();
                 using (var reader = cmd.ExecuteReader())
                 {
                     if (reader.HasRows)
@@ -204,7 +204,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string ActionTaken = EncryptDB("CPLReport");
 
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-       // string val_domain = "http://localhost:49573";
+        //string val_domain = "http://localhost:49573";
 
         url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
 
@@ -281,7 +281,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             string message = txtMultiline.Text;
             string flagSent = flagSentMesage;
 
-
             if (flagSentMesage == "1")
             {
                 string[] userInfo = GetUserEmail(nextUserID);
@@ -295,7 +294,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
                 if (!string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(UserPass))
                 {
-                    StudentProfileLink = CreateStudentProfileLink(UserName, UserPass, Convert.ToInt32(Session["VeteranID"]));
+                    StudentProfileLink = CreateStudentProfileLink(UserName, UserPass, Convert.ToInt32(Session["veteranIDStep"]));
                 }
                 string htmlBody = body.Replace("\r\n", "<br>");
                 htmlBody = htmlBody.Replace("StudentProfileLink", StudentProfileLink);
@@ -311,6 +310,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
             UpdateVeteranStatusbyStep(nextUserID, flagNewUser, message, flagSent);
 
+         
             string script = "function f(){ closeWindow(); } window.onload = f;";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
 
@@ -318,9 +318,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         else
         {
-            string message = "The user already exists.";
-            string script = $"showMessage('{message}');";
-            ScriptManager.RegisterStartupScript(this, this.GetType(), "ShowToast", script, true);
+             hfUserExists.Value= "true";
         }
     }
 

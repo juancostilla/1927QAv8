@@ -14,6 +14,20 @@ namespace ems_app.modules.dashboard
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Request.Cookies["VeteranID"] != null)
+            {
+                string vetId = Request.Cookies["VeteranID"].Value;
+                Session["VeteranID"] = DecryptDB(vetId);
+                string url = "";
+                string href = "";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+               // string host = "http://localhost:49573";
+                url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                href = $"{url}";
+                Response.Redirect(href);
+            
+            }
+
             if (!Page.IsPostBack)
             {
                 lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
@@ -29,6 +43,30 @@ namespace ems_app.modules.dashboard
                 Session["CollegeLogo"] = userData.CollegeLogo;
 
             }
+        }
+
+        private static string DecryptDB(string encText)
+        {
+            string cipherText = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_DB_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encText);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherText = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherText;
         }
         protected string FormatContactInfo(object name, object email)
         {
