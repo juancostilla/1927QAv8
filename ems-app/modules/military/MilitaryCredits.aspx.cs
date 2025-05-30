@@ -327,15 +327,15 @@ namespace ems_app.modules.military
 
         protected void btnSendMail_Click(object sender, EventArgs e)
         {
-            //foreach (var item in txtSendEmail.Text.Split(';'))
-            //{
-            //    if (!IsValidEmail(item))
-            //    {
-            //        rnMessages.Text = "Invalid email : " + item;
-            //        rnMessages.Show();
-            //        return;
-            //    }
-            //}
+            foreach (var item in txtSendEmail.Text.Split(';'))
+            {
+                if (!IsValidEmail(item))
+                {
+                    rnMessages.Text = "Invalid email : " + item;
+                    rnMessages.Show();
+                    return;
+                }
+            }
 
             //  Determine if college is Non-Credit
             string creditCollegeType = "";
