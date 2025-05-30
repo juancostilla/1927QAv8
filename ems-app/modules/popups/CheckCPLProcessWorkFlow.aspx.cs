@@ -390,7 +390,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             }
             else if (parts.Length == 2)
             {
-                // Ejemplo: "Juan Soto"
                 firstName = parts[0];
                 lastnames = parts[1];
 
@@ -398,7 +397,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             }
             else if (parts.Length == 1)
             {
-                // Solo un nombre
                 firstName = parts[0];
                 lastnames = "";
                 userName = parts[0].Substring(0, 1).ToLower();
@@ -410,6 +408,31 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
             if (insertUser > 0)
             {
+
+
+                if (roleName == "Faculty")
+                {
+                    string ids = string.Empty;
+                    using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        connection.Open();
+                        foreach (RadComboBoxItem item in rcbSubjects.CheckedItems)
+                        {
+                          
+                            using (SqlCommand cmd = new SqlCommand("INSERT INTO [UserSubjects] ([UserID], [SubjectID]) VALUES (@UserID, @SubjectID)", connection))
+                            {
+                                cmd.CommandType = CommandType.Text;
+
+                                cmd.Parameters.AddWithValue("@UserID", insertUser);
+                                cmd.Parameters.AddWithValue("@SubjectID", item.Value);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        connection.Close();
+                    }
+                }
+
+
                 hfUserID.Value = insertUser.ToString();
                 sendCredentialsEmail("User Credentials", insertUser.ToString(), userName, firstName, lastnames, userPasswordValue, email, roleName);
             }
