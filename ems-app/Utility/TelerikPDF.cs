@@ -9,6 +9,8 @@ using Telerik.Windows.Documents.Fixed.Model.Annotations;
 using Telerik.Windows.Documents.Fixed.Model.ColorSpaces;
 using Telerik.Windows.Documents.Fixed.Model.Editing;
 using Telerik.Windows.Documents.Fixed.Model.Text;
+using ems_app.Common.infrastructure;
+
 
 namespace TelerikPDF
 {
@@ -70,8 +72,15 @@ namespace TelerikPDF
             this.ErrorMessage = "";
             this.InputStream = fileStream;
             var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
-
-            OpenDocumentFromStream();
+            try
+            {
+                OpenDocumentFromStream();
+            }
+            catch (Exception ex)
+            {
+                this.ErrorMessage = string.Format("Error opening document: {0}", ex.Message);
+                return -1;
+            }
 
             foreach (var page in this.PdfDocument.Pages)
             {
