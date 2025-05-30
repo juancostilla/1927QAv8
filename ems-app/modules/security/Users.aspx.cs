@@ -262,13 +262,6 @@ namespace ems_app.modules.security
                 else
                 {
                      updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
-
-                     if (updUser == -1)
-                     {
-                         lblUserMessage.CssClass = "alert alert-warning";
-                         lblUserMessage.Text = "Error: Conflicting roles assigned. Please review the user's roles.";
-                         return;
-                     }
                        
                      Logger.LogException(null,
                       "User Data update",
@@ -449,12 +442,7 @@ namespace ems_app.modules.security
                     }
                     var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
 
-                    if (insertUser == -1)
-                    {
-                        lblUserMessage.CssClass = "alert alert-warning";
-                        lblUserMessage.Text = "Error: Conflicting roles assigned. Please review the user's roles.";
-                    }
-                    else if (insertUser > 0)
+                    if (insertUser > 0)
                     {
                         hfUserID.Value = insertUser.ToString();
                         sendCredentialsEmail("User Credentials");

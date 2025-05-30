@@ -57,6 +57,7 @@
         <asp:HiddenField ID="hfApplicationID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfHideImplementation" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfToggleIndicator" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hfUserExists" runat="server" ClientIDMode="Static" />
 
         <div class="row" style="margin-bottom: 10px;">
             <telerik:RadLabel ID="rlNextStep" runat="server" Text="Who should handle the next step ()" Font-Bold="true" Font-Size="12" Style="display: inline;"></telerik:RadLabel>
@@ -236,9 +237,26 @@
         wnd.set_height(currentHeight + heightDelta);
         wnd.set_top(currentTop - (heightDelta / 2));
         iconContainer.className = "fa fa-minus-circle";
-    
-      
-     }
+
+        var NewUserExists = document.getElementById("hfUserExists").value;
+        if (NewUserExists == "true") {
+            showMessageAlter("The user already exists.");
+            document.getElementById("hfUserExists").value = "false";
+        }
+    }
+
+    function showMessageAlter(message) {
+
+        Toastify({
+            text: message,
+            duration: 2000,
+            gravity: "top",
+            position: "left",
+            backgroundColor: "#4CAF50",
+            className: "toast-big"
+        }).showToast();
+
+    }
 
     function CancelConfirmModalCplProcess() {
         var wnd = $find("<%= modalConfirmCPLProcess.ClientID %>");

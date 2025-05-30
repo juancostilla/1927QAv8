@@ -363,8 +363,6 @@ namespace ems_app.Controllers
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("PackageId", package_id);
             cmd.Parameters.AddWithValue("UserID", user_id);
-            // For union-of-roles model, role_id parameter is deprecated for normal users
-            // Use primary role or most permissive role logic if needed
             cmd.Parameters.AddWithValue("RoleID", role_id);
             cmd.Parameters.AddWithValue("CombinedCourse", CombinedCourse);
             cmd.ExecuteReader();
@@ -388,8 +386,6 @@ namespace ems_app.Controllers
                 }
                 if (package_id != 0)
                 {
-                    // For union-of-roles model, role_id parameter is deprecated for normal users
-                    // Use primary role or most permissive role logic if needed
                     AutoAdoptCriteriaPackage(package_id, user_id, role_id, 0);
                 }
             }

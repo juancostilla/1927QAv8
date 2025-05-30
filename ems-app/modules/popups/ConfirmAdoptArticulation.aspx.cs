@@ -1,4 +1,4 @@
-﻿﻿using ems_app.Controllers;
+﻿using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,34 +20,19 @@ namespace ems_app.modules.popups
             {
                 hvCollegeID.Value = Request.QueryString["CollegeID"].ToString();
                 hvUserID.Value = Request.QueryString["UserID"].ToString();
-                // Update to handle multiple roles
-                var roles = Session["Roles"] as List<(int RoleID, string RoleName)>;
-                int primaryRoleID = 0;
-                if (roles != null && roles.Count > 0)
-                {
-                    var roleOrders = roles.Select(r => new
-                    {
-                        RoleID = r.RoleID,
-                        StageOrder = norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), r.RoleID) ?? int.MaxValue
-                    }).OrderBy(r => r.StageOrder).ToList();
-                    primaryRoleID = roleOrders[0].RoleID;
-                }
-                hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), primaryRoleID).ToString();
-
+                hvUserStage.Value = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"].ToString()), Convert.ToInt32(Session["RoleID"].ToString())).ToString();
                 var articulation_list = Request.QueryString["ArticulationList"].ToString();
                 List<int> articulations = articulation_list.Split(',').Select(x => int.Parse(x.Trim())).ToList();
                 if (articulations.Count() > 1)
                 {
                     rlMsg.Text = string.Format("Which stage would you like to adopt these articulations.");
-                }
-                else
+                } else
                 {
                     rlMsg.Text = string.Format("Which stage would you like to adopt this articulation.");
                 }
                 sqlArticulations.SelectParameters["Articulations"].DefaultValue = articulation_list;
                 sqlArticulations.DataBind();
                 rgArticulations.DataBind();
-
             }
         }
 
