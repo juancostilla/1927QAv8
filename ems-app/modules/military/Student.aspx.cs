@@ -1581,6 +1581,7 @@ namespace ems_app.modules.military
                                                     else
                                                     {
                                                         rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
+                                                        rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
                                                         rnStudent.Text += $" <br/>There are two options for this student:";
                                                         rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                                         rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
@@ -1588,17 +1589,18 @@ namespace ems_app.modules.military
                                                 }
                                             }
                                         }
-                                        else
-                                        {
-                                            rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
-                                            rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                        }
+                                        //else
+                                        //{
+                                        //    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
+                                        //    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                        //}
                                         vetIndex++;
                                     }
 
                                     if (!vetFound)
                                     {
-                                        rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
+                                        rnStudent.Text += $" <br/><br/><strong>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the JST file and not uploaded.</strong><br/>";
+                                        rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
                                         rnStudent.Text += $" <br/>There are two possibilities:";
                                         rnStudent.Text += $" <br/> 1.	The file is not an original JST. Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                         rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type..";
@@ -1621,7 +1623,8 @@ namespace ems_app.modules.military
                                                         "Upload into document section of student profile",
                                                         null);
                                 string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
-                                rnStudent.Text = $"<br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The file had an error and was not uploaded. <br/>";
+                                rnStudent.Text = $"<br/><br/><strong>The JST file had an error and was not uploaded.</strong> <br/>";
+                                rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
                                 rnStudent.Text += $" <br/>There are two possibilities:";
                                 rnStudent.Text += $" <br/> 1.	The file is not an original JST. Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
                                 rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type..";

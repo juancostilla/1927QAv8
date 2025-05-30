@@ -75,76 +75,81 @@ namespace TelerikPDF
             try
             {
                 OpenDocumentFromStream();
-            }
+
+                if (this.ErrorMessage.Length > 0) {
+                    return -1;
+                }
+            
+
+                foreach (var page in this.PdfDocument.Pages)
+                {
+                    if (page.Content.Count == 1)
+                    {
+                        foundImagePage = true;
+                    }
+
+                    if (page.Content.Count > maxPageContent)
+                    {
+                        maxPageContent = page.Content.Count;
+                    }
+
+                    foreach (var item in page.Content.ToList())
+                    {
+                        TextFragment fragment = item as TextFragment;
+                        if (fragment != null)
+                        {
+                            //if name found, then not an image and redactable
+                            if (fragment.Text.ToString().ToLower() == "name:")
+                            {
+                                foundName = true;
+                            }
+
+                            //check for redacted SSN, if found then redactable
+                            if (fragment.Text.ToString() == "XXXXXXXXXXX" | fragment.Text.ToString() == "XXX-XX-XXXX")
+                            {
+                                foundRedactedSSL = true;
+                                redactedSSLCount++;
+                            }
+
+                            // check for SSN, if found then SSL not redacted
+                            var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                            if (matchSSN != "")
+                            {
+                                foundSSL = true;
+                            }
+
+                            //scan for multi JST's instead of SSL
+                            if (fragment.Text.ToString().ToLower() == "military courses")
+                            {
+                                transcriptCount++;
+                            }
+                        }
+                    }
+                }
+                //reset pointer to beginning
+                fileStream.Seek(0, SeekOrigin.Begin);
+
+                if (foundName & !foundImagePage)
+                {
+                    if (foundRedactedSSL)
+                        return 3;
+                    else if (foundSSL)
+                        return 2;
+                    else
+                    {
+                        return 1;   // found name but can't find SSL/redactedSSL so can't be redacted
+                    }
+                }
+                else if (maxPageContent > 5)
+                    return 1;
+                else
+                    return 0;
+                }
             catch (Exception ex)
             {
                 this.ErrorMessage = string.Format("Error opening document: {0}", ex.Message);
                 return -1;
             }
-
-            foreach (var page in this.PdfDocument.Pages)
-            {
-                if (page.Content.Count == 1)
-                {
-                    foundImagePage = true;
-                }
-
-                if (page.Content.Count > maxPageContent)
-                {
-                    maxPageContent = page.Content.Count;
-                }
-
-                foreach (var item in page.Content.ToList())
-                {
-                    TextFragment fragment = item as TextFragment;
-                    if (fragment != null)
-                    {
-                        //if name found, then not an image and redactable
-                        if (fragment.Text.ToString().ToLower() == "name:")
-                        {
-                            foundName = true;
-                        }
-
-                        //check for redacted SSN, if found then redactable
-                        if (fragment.Text.ToString() == "XXXXXXXXXXX" | fragment.Text.ToString() == "XXX-XX-XXXX")
-                        {
-                            foundRedactedSSL = true;
-                            redactedSSLCount++;
-                        }
-
-                        // check for SSN, if found then SSL not redacted
-                        var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
-                        if (matchSSN != "")
-                        {
-                            foundSSL = true;
-                        }
-
-                        //scan for multi JST's instead of SSL
-                        if (fragment.Text.ToString().ToLower() == "military courses")
-                        {
-                            transcriptCount++;
-                        }
-                    }
-                }
-            }
-            //reset pointer to beginning
-            fileStream.Seek(0, SeekOrigin.Begin);
-
-            if (foundName & !foundImagePage)
-            {
-                if (foundRedactedSSL)
-                    return 3;
-                else if (foundSSL)
-                    return 2;
-                else
-                {
-                    return 1;   // found name but can't find SSL/redactedSSL so can't be redacted
-                }
-            }
-            else if (maxPageContent > 5)
-                return 1;
-            else
-                return 0;
         }
 
         public bool ProcessStreamAndSave(Stream fileStream, List<string> creditRecommendations)

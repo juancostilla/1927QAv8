@@ -205,7 +205,8 @@
                     </div>
                     <div class="col-3">
                         <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
-                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
+                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions=".doc,.docx,.xls,.xlsx,.pdf,.jpeg,.jpg,.png" OnClientAdded="OnClientAdded"
+                            TargetFolder="" MultipleFileSelection="Disabled"
                             OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Make sure to select the checkbox to upload a file">
                         </telerik:RadAsyncUpload>
                         <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
@@ -1641,6 +1642,11 @@
         function OnClientSelectedFileIndexChanged(sender, eventArgs) {
             $('#htypeDocto').val(eventArgs.get_item().get_value());
         }
+
+        function OnClientAdded(sender, args) {
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", sender.get_allowedFileExtensions());
+        }
+
         function OnClientFileUploaded(sender, args) {
             $('#btnUploadFire').trigger('click');
         }
