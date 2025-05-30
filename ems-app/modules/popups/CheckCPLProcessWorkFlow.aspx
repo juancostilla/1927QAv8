@@ -98,11 +98,21 @@
                 </SelectParameters>
             </asp:SqlDataSource>
 
-            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="91%" Culture="es-ES" EmptyMessage="Select a Role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;"></telerik:RadComboBox>
+            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="91%" Culture="es-ES" EmptyMessage="Select a Role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;" OnClientSelectedIndexChanged="onFacultySelected"></telerik:RadComboBox>
             <br />
-            <br />
-
-            <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
+            <div id="divSubject" name="divSubject" style="display:none;">
+                 <telerik:RadLabel ID="rlSubject" runat="server" Text="Subject" Font-Size="12" Style="display: inline;" />
+                 <br />
+                <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from tblSubjects where college_id = @CollegeID order by subject" >
+                     <SelectParameters>
+                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                     </SelectParameters>
+                 </asp:SqlDataSource>
+     
+                 <telerik:RadComboBox ID="rcbSubjects"  Width="91%" Culture="es-ES" EmptyMessage="Select Subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" runat="server" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;" CheckBoxes="true">
+                 </telerik:RadComboBox>
+             </div>
+             <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
             <telerik:RadButton runat="server" ID="btnbConfirmSending" Text="" OnClick="rbConfirmCPLProcess_Click" AutoPostBack="true" Style="display: none;" />
         </div>
 
@@ -163,6 +173,7 @@
             </ContentTemplate>
         </telerik:RadWindow>
     </form>
+
 
 </body>
 
@@ -344,7 +355,22 @@
 
     function triggerLostFocus() {
         __doPostBack('<%= txtdata1.UniqueID %>', '');
-      }
+    }
+
+    function onFacultySelected() {
+     
+        const role = $find("<%= rcbRoles.ClientID %>").get_text();
+
+         var subject = document.getElementById("divSubject");
+
+        if (role == "Faculty") {
+            subject.style.display = "block";
+        } else {
+          
+            subject.style.display = "none";
+        }
+    }
+
 </script>
 
 
