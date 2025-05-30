@@ -29,11 +29,31 @@ namespace ems_app.modules.military
                 hfOccupational.Value = GetDataOccupational();
                 hfOccupationalElectives.Value = GetDataOccupationalElectives();
                 hfTotal.Value = total.ToString();
-                var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={GetMAPCohortInformation()}'";
-                btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
+      
+                
 
                 GetStudentCredits();
                 GetStatusStudent();
+
+                string collegeType = null;
+
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(hfCollege.Value));
+
+                    conn.Open();
+                    var result = cmd.ExecuteScalar();
+                    collegeType = result != null ? result.ToString() : null;
+                }
+
+                bool isNonCredit = collegeType != null && collegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
+                string reportName = isNonCredit ? "NonCreditCPL" : "MilitaryCredits";
+
+                var url = $"'../reports/{reportName}.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={GetMAPCohortInformation()}'";
+                btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
@@ -307,21 +327,40 @@ namespace ems_app.modules.military
 
         protected void btnSendMail_Click(object sender, EventArgs e)
         {
-            foreach (var item in txtSendEmail.Text.Split(';'))
+            //foreach (var item in txtSendEmail.Text.Split(';'))
+            //{
+            //    if (!IsValidEmail(item))
+            //    {
+            //        rnMessages.Text = "Invalid email : " + item;
+            //        rnMessages.Show();
+            //        return;
+            //    }
+            //}
+
+            //  Determine if college is Non-Credit
+            string creditCollegeType = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                if (!IsValidEmail(item))
+                connection.Open();
+                using (var cmd = new SqlCommand("SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID", connection))
                 {
-                    rnMessages.Text = "Invalid email : " + item;
-                    rnMessages.Show();
-                    return;
+                    cmd.Parameters.AddWithValue("@CollegeID", hfCollege.Value);
+                    var typeResult = cmd.ExecuteScalar();
+                    creditCollegeType = typeResult != null ? typeResult.ToString() : "";
                 }
             }
 
+            // 📄 Choose report file path
+            string reportPath = creditCollegeType != null && creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase)
+                ? "reports\\NonCreditCPL.trdp"
+                : "reports\\MilitaryCredits.trdp";
+
             var reportProcessor = new Telerik.Reporting.Processing.ReportProcessor();
             var deviceInfo = new System.Collections.Hashtable();
-            var reportSource = new Telerik.Reporting.UriReportSource();
-
-            reportSource.Uri = "reports\\MilitaryCredits.trdp";
+            var reportSource = new Telerik.Reporting.UriReportSource
+            {
+                Uri = reportPath
+            };
             reportSource.Parameters.Add("CollegeID", hfCollege.Value);
             reportSource.Parameters.Add("VeteranID", hfVeteranID.Value);
             reportSource.Parameters.Add("CounselorEmail", GetMAPCohortInformation());

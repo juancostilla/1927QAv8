@@ -411,6 +411,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadLabel rlTranscribed;
 
         /// <summary>
+        /// pnlAppliedMapCredits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlAppliedMapCredits;
+
+        /// <summary>
         /// sqlSelected control.
         /// </summary>
         /// <remarks>
@@ -429,6 +438,15 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgSelected;
 
         /// <summary>
+        /// pnlAppliedCreditsLabel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlAppliedCreditsLabel;
+
+        /// <summary>
         /// rlAppliedCredits control.
         /// </summary>
         /// <remarks>
@@ -436,6 +454,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadLabel rlAppliedCredits;
+
+        /// <summary>
+        /// pnlTranscriptionNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlTranscriptionNote;
 
         /// <summary>
         /// rlCounselorEmail control.
