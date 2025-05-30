@@ -34,12 +34,43 @@ namespace ems_app.modules.military
                     hfOccupationalElectives.Value = GetDataOccupationalElectives();
                     hfTotal.Value = total.ToString();
                     GetMAPCohortInformation();
-                    var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={rlCounselorEmail.Text.Trim()}'";
-                    btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
+
+                
 
                     GetStudentCredits();
                     GetStatusStudent();
                     GetMAPCohortInformation();
+                    bool isNonCredit = false;
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    {
+                        string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                        SqlCommand cmd = new SqlCommand(sql, conn);
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollege.Value);
+
+                        conn.Open();
+                        var result = cmd.ExecuteScalar();
+                        string creditCollegeType = result != null ? result.ToString() : null;
+                        isNonCredit = creditCollegeType != null && creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+                    }
+
+                    var grid = rgApprovedCredits.MasterTableView;
+
+                    grid.GetColumn("VersionNumber").Visible = !isNonCredit;
+                    grid.GetColumn("Level").Visible = !isNonCredit;
+
+                    grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
+                    grid.GetColumn("PotentialColleges").Visible = isNonCredit;
+                    grid.GetColumn("Source").Visible = isNonCredit;
+
+                    pnlAppliedMapCredits.Visible = !isNonCredit;
+                    pnlTranscriptionNote.Visible = !isNonCredit;
+                    pnlAppliedCreditsLabel.Visible = !isNonCredit;
+
+                    string reportName = isNonCredit ? "NonCreditCPL" : "MilitaryCredits";
+
+                    var url = $"'../reports/{reportName}.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={rlCounselorEmail.Text.Trim()}'";
+
+                    btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
 
                     Session.Remove("VeteranID");
                     HttpCookie cookie = new HttpCookie("VeteranID");
@@ -52,7 +83,9 @@ namespace ems_app.modules.military
                     Context.ApplicationInstance.CompleteRequest();
                 }
             }
+                
         }
+
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
         {
             string currentClasses = control.Attributes["class"];
@@ -335,11 +368,30 @@ namespace ems_app.modules.military
                 }
             }
 
+            //  Determine if college is Non-Credit
+            string creditCollegeType = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (var cmd = new SqlCommand("SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID", connection))
+                {
+                    cmd.Parameters.AddWithValue("@CollegeID", hfCollege.Value);
+                    var typeResult = cmd.ExecuteScalar();
+                    creditCollegeType = typeResult != null ? typeResult.ToString() : "";
+                }
+            }
+
+            // 📄 Choose report file path
+            string reportPath = creditCollegeType != null && creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase)
+                ? "reports\\NonCreditCPL.trdp"
+                : "reports\\MilitaryCredits.trdp";
+
             var reportProcessor = new Telerik.Reporting.Processing.ReportProcessor();
             var deviceInfo = new System.Collections.Hashtable();
-            var reportSource = new Telerik.Reporting.UriReportSource();
-
-            reportSource.Uri = "reports\\MilitaryCredits.trdp";
+            var reportSource = new Telerik.Reporting.UriReportSource
+            {
+                Uri = reportPath
+            };
             reportSource.Parameters.Add("CollegeID", hfCollege.Value);
             reportSource.Parameters.Add("VeteranID", hfVeteranID.Value);
             reportSource.Parameters.Add("CounselorEmail", rlCounselorEmail.Text.Trim());

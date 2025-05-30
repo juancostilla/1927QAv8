@@ -417,6 +417,7 @@
     <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
+    <Content Include="modules\reports\NonCreditCPL.aspx" />
     <Content Include="modules\security\SetupTwoFactor.aspx" />
     <Content Include="modules\security\TokenVerify.aspx" />
     <Content Include="modules\security\TwoFactorVerify.aspx" />
@@ -5171,6 +5172,13 @@
     <Compile Include="modules\reports\DistrictArticulationReport.aspx.designer.cs">
       <DependentUpon>DistrictArticulationReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\reports\NonCreditCPL.aspx.cs">
+      <DependentUpon>NonCreditCPL.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\reports\NonCreditCPL.aspx.designer.cs">
+      <DependentUpon>NonCreditCPL.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\reports\MilitaryCredits.aspx.cs">
       <DependentUpon>MilitaryCredits.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6970,6 +6978,7 @@
     <None Include="Properties\PublishProfiles\militaryarticulationplatformweb - Web Deploy3.pubxml" />
     <Content Include="Reports\MilitaryCredits.trdp" />
     <Content Include="Reports\CPLExhibit.trdp" />
+    <Content Include="Reports\NonCreditCPL.trdp" />
     <None Include="web.Debug.config">
       <DependentUpon>web.config</DependentUpon>
     </None>
