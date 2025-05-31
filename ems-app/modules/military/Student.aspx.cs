@@ -1599,11 +1599,11 @@ namespace ems_app.modules.military
 
                                     if (!vetFound)
                                     {
-                                        rnStudent.Text += $" <br/><br/><strong>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the JST file and not uploaded.</strong><br/>";
+                                        rnStudent.Text += $" <br/><br/><strong>" + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the JST file and not uploaded.</strong><br/>";
                                         rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
                                         rnStudent.Text += $" <br/>There are two possibilities:";
-                                        rnStudent.Text += $" <br/> 1.	The file is not an original JST. Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
-                                        rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type..";
+                                        rnStudent.Text += $" <br/> 1.	This file is a modified version of the JST.";
+                                        rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type.";
                                         GetStatusStudent();
                                         rnStudent.Show();
                                     }
@@ -1626,8 +1626,8 @@ namespace ems_app.modules.military
                                 rnStudent.Text = $"<br/><br/><strong>The JST file had an error and was not uploaded.</strong> <br/>";
                                 rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
                                 rnStudent.Text += $" <br/>There are two possibilities:";
-                                rnStudent.Text += $" <br/> 1.	The file is not an original JST. Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
-                                rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type..";
+                                rnStudent.Text += $" <br/> 1.	This file is a modified version of the JST.";
+                                rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type.";
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
