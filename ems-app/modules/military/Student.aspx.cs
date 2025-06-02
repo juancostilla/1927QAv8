@@ -2009,12 +2009,14 @@ namespace ems_app.modules.military
 
                     if (tooltipValue != null && !string.IsNullOrWhiteSpace(tooltipValue.ToString()))
                     {
-                        dataBoundItem["CollegeCount"].ToolTip = "Implemented by "+tooltipValue.ToString();
+                        dataBoundItem["CollegeCount"].ToolTip = "";
                     }
                     else
                     {
                         dataBoundItem["CollegeCount"].ToolTip = "No articulating colleges found";
                     }
+
+
 
 
                     if (dataBoundItem["AceID"].Text != "")
