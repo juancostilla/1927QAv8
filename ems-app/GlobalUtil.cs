@@ -503,61 +503,6 @@ namespace ems_app
             }
         }
 
-        public static bool SendEmail2(string subject, string body, string from, string to, string cc, bool isBodyHtml, Attachment attachment)
-        {
-            try
-            {
-                var apiKey = ReadSetting("SendGridApiKey");
-                var client = new SendGridClient(apiKey);
-                var fromEmailAddress = new EmailAddress(from);
-
-                string htmlContent = isBodyHtml ? body : null;
-                string plainTextContent = !isBodyHtml ? body : null;
-
-                //var msg = MailHelper.CreateSingleEmail(fromEmailAddress, toEmailAddress, subject, plainTextContent, htmlContent);
-
-                var toAddresses = to.Split(';')
-                    .Select(email => email.Trim())
-                    .Where(email => !string.IsNullOrEmpty(email))
-                    .Select(email => new EmailAddress(email))
-                    .ToList();
-
-                var msg = MailHelper.CreateSingleEmailToMultipleRecipients(fromEmailAddress, toAddresses, subject, plainTextContent, htmlContent);
-
-                if (!string.IsNullOrEmpty(cc))
-                {
-                    var ccAddresses = cc.Split(';').Select(email => email.Trim()).Where(email => !string.IsNullOrEmpty(email)).Select(email => new EmailAddress(email)).ToList();
-
-                    foreach (var ccEmail in ccAddresses)
-                    {
-                        msg.AddCc(ccEmail);
-                    }
-                }
-
-                if (attachment != null)
-                {
-                    msg.AddAttachment(attachment);
-                }
-
-                var task = Task.Run(async () => await client.SendEmailAsync(msg));
-                var response = task.Result;
-                if (response.IsSuccessStatusCode)
-                {
-                    return true;
-                }
-                else
-                {
-                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", Logger.ApplicationLogType.Error, 0, 0);
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", Logger.ApplicationLogType.Error, 0, 0);
-                return false;
-            }
-        }
-
         public static string GetAppUrl()
         {
             var oRequest = System.Web.HttpContext.Current.Request;
