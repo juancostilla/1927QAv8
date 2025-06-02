@@ -344,7 +344,7 @@ namespace ems_app.modules.military
                     Disposition = "attachment"
                 };
 
-                if (GlobalUtil.SendEmail2("Credit For Prior Learning Report", $@"<p>Greetings,</p><br/>
+                if (GlobalUtil.SendEmail("Credit For Prior Learning Report", $@"<p>Greetings,</p><br/>
                    <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
                    <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p><br/>
                    <p>Best regards,<br/><br/>MAP Initiative Support Team</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
