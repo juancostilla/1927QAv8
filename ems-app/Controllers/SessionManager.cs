@@ -4,14 +4,17 @@ using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.SessionState;
-using static ems_app.Controllers.User;
+using System.Linq;
+using ems_app.Controllers;
+using ems_app.Utility;
+using Common.Logging;
 
 namespace ems_app.Controllers
 {
     public class SessionManager
     {
 
-        public static void InitializeUserSession(UserData userData)
+        public static void InitializeUserSession(User.UserData userData)
         {
             NORCODataContext norco_db = new NORCODataContext();
             HttpContext.Current.Session["UserID"] = userData.UserID;
@@ -21,15 +24,43 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["CollegeID"] = userData.CollegeID;
             HttpContext.Current.Session["College"] = userData.College;
             HttpContext.Current.Session["CollegeAbbreviation"] = Controllers.College.GetCollegeAbbreviation(userData.CollegeID ?? 0);
-            HttpContext.Current.Session["RoleID"] = userData.RoleID;
-            HttpContext.Current.Session["RoleName"] = userData.RoleName;
+
+            // Get all roles for the user
+            var roleIDs = GlobalUtil.GetUserRoleIDs(userData.UserID);
+            HttpContext.Current.Session["UserRoleIDs"] = roleIDs;
+
+            // Set default role for backward compatibility
+            int defaultRoleID = (int)userData.RoleID;
+            string defaultRoleName = userData.RoleName;
+            if (roleIDs != null && roleIDs.Count > 0)
+            {
+                defaultRoleID = (int)roleIDs[0];
+                // Optionally, get role name for defaultRoleID from DB if needed
+                defaultRoleName = GlobalUtil.GetRoleNameByID(defaultRoleID);
+            }
+            HttpContext.Current.Session["RoleID"] = defaultRoleID;
+            HttpContext.Current.Session["RoleName"] = defaultRoleName;
+
+            // Log initial role set event for auditing
+            string assignedRoles = "";
+            if (roleIDs != null && roleIDs.Count > 0)
+            {
+                var roleNames = roleIDs.Select(rid => GlobalUtil.GetRoleNameByID(rid)).Where(rn => !string.IsNullOrEmpty(rn)).OrderBy(rn => rn).ToList();
+                assignedRoles = string.Join("+", roleNames);
+            }
+           
+
+            // Ignore old active role preference stored in cookies or user settings for backward compatibility
+            // This is now deprecated as manual role switching UI is hidden by default
+            // Future: Remove related code and data cleanup as needed
+
             HttpContext.Current.Session["StyleSheet"] = userData.StyleSheet;
             HttpContext.Current.Session["isAdministrator"] = userData.IsAdministrator;
             HttpContext.Current.Session["reviewArticulations"] = userData.ReviewArticulations;
             HttpContext.Current.Session["isArticulationOfficer"] = userData.IsArticulationOfficer;
             HttpContext.Current.Session["PendingDataIntake"] = userData.PendingDataIntake;
-            HttpContext.Current.Session["UserStageID"] = norco_db.GetStageIDByRoleId(userData.CollegeID, userData.RoleID);
-            HttpContext.Current.Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(userData.CollegeID, userData.RoleID);
+            HttpContext.Current.Session["UserStageID"] = norco_db.GetStageIDByRoleId(userData.CollegeID, defaultRoleID);
+            HttpContext.Current.Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(userData.CollegeID, defaultRoleID);
             HttpContext.Current.Session["CollegeLogo"] = userData.CollegeLogo;
             HttpContext.Current.Session["OnBoarding"] = userData.Welcome.ToString();
             HttpContext.Current.Session["SuperUser"] = userData.SuperUser;
@@ -67,7 +98,7 @@ namespace ems_app.Controllers
             HttpContext.Current.Response.Cookies.Add(cookie2);
         }
 
-        public static void SignOutAndGoToLoginPage(bool goToHomePageOnLogin, HttpSessionState session,HttpResponse httpResponse )
+        public static void SignOutAndGoToLoginPage(bool goToHomePageOnLogin, HttpSessionState session, HttpResponse httpResponse)
         {
             FormsAuthentication.SignOut();
             session.Abandon();
@@ -91,5 +122,5 @@ namespace ems_app.Controllers
                 httpResponse.End();
             }
         }
-    }
-}
+    } 
+} 

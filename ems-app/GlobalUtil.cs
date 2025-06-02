@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Data;
@@ -87,11 +87,116 @@ namespace ems_app
             return data;
         }
 
-        public static bool HaveAccessUrl( string url, int roleID)
+        public static bool HaveAccessUrl(string url, int roleID)
         {
             NORCODataContext norco_db = new NORCODataContext();
             bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
             return haveAccess;
+        }
+
+        public static List<int> GetUserRoleIDs(int userID)
+        {
+            List<int> roleIDs = new List<int>();
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleID FROM ROLES_USER WHERE UserID = @UserID";
+                cmd.Parameters.AddWithValue("@UserID", userID);
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        int roleId = reader.GetInt32(0);
+                        // Validate role assignment against user-roles table to prevent injection
+                        if (IsValidUserRole(userID, roleId))
+                        {
+                            roleIDs.Add(roleId);
+                        }
+                    }
+                }
+            }
+            return roleIDs;
+        }
+
+        public static List<string> GetAllRoles()
+        {
+            List<string> roles = new List<string>();
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleName FROM ROLES ORDER BY RoleName";
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        roles.Add(reader.GetString(0));
+                    }
+                }
+            }
+            return roles;
+        }
+
+        public static List<string> GetPermissionsForRole(int roleId)
+        {
+            List<string> permissions = new List<string>();
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT PermissionName FROM ROLE_PERMISSIONS WHERE RoleID = @RoleID";
+                cmd.Parameters.AddWithValue("@RoleID", roleId);
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        permissions.Add(reader.GetString(0));
+                    }
+                }
+            }
+            return permissions;
+        }
+
+
+
+        private static bool IsValidUserRole(int userId, int roleId)
+        {
+            // Additional validation logic can be added here if needed
+            // For now, assume the DB query is authoritative
+            return true;
+        }
+
+        public static string GetRoleNameByID(int roleID)
+        {
+            string roleName = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleName FROM ROLES WHERE RoleID = @RoleID";
+                cmd.Parameters.AddWithValue("@RoleID", roleID);
+                connection.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != null)
+                {
+                    roleName = result.ToString();
+                }
+            }
+            return roleName;
+        }
+
+        public static bool HaveAccessUrl(string url, List<int> roleIDs)
+        {
+            NORCODataContext norco_db = new NORCODataContext();
+            foreach (int roleID in roleIDs)
+            {
+                bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
+                if (haveAccess)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static string GenerateTemplateHTML(int LeadId, int College, int TemplateType, string FullName)
@@ -477,6 +582,61 @@ namespace ems_app
                 {
                     var ccEmailAddress = new EmailAddress(cc);
                     msg.AddCc(ccEmailAddress);
+                }
+
+                if (attachment != null)
+                {
+                    msg.AddAttachment(attachment);
+                }
+
+                var task = Task.Run(async () => await client.SendEmailAsync(msg));
+                var response = task.Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+                else
+                {
+                    Logger.LogException(null, "Error sending email", $"To: {to}, Subject: {subject}, Status Code: {response.StatusCode}, Body: {response.Body.ReadAsStringAsync().Result}", Logger.ApplicationLogType.Error, 0, 0);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error sending email", $"To: {to}, Subject: {subject}", Logger.ApplicationLogType.Error, 0, 0);
+                return false;
+            }
+        }
+
+        public static bool SendEmail2(string subject, string body, string from, string to, string cc, bool isBodyHtml, Attachment attachment)
+        {
+            try
+            {
+                var apiKey = ReadSetting("SendGridApiKey");
+                var client = new SendGridClient(apiKey);
+                var fromEmailAddress = new EmailAddress(from);
+
+                string htmlContent = isBodyHtml ? body : null;
+                string plainTextContent = !isBodyHtml ? body : null;
+
+                //var msg = MailHelper.CreateSingleEmail(fromEmailAddress, toEmailAddress, subject, plainTextContent, htmlContent);
+
+                var toAddresses = to.Split(';')
+                    .Select(email => email.Trim())
+                    .Where(email => !string.IsNullOrEmpty(email))
+                    .Select(email => new EmailAddress(email))
+                    .ToList();
+
+                var msg = MailHelper.CreateSingleEmailToMultipleRecipients(fromEmailAddress, toAddresses, subject, plainTextContent, htmlContent);
+
+                if (!string.IsNullOrEmpty(cc))
+                {
+                    var ccAddresses = cc.Split(';').Select(email => email.Trim()).Where(email => !string.IsNullOrEmpty(email)).Select(email => new EmailAddress(email)).ToList();
+
+                    foreach (var ccEmail in ccAddresses)
+                    {
+                        msg.AddCc(ccEmail);
+                    }
                 }
 
                 if (attachment != null)

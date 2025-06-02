@@ -7,5 +7,5 @@
         <asp:Parameter Name="CollegeID" Type="Int32" />
     </SelectParameters>
 </asp:SqlDataSource>
-<telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true"  Width="150px" AppendDataBoundItems="true"  Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled"  OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" Font-Bold="true" EmptyMessage="Select a role">
+<telerik:RadComboBox ID="rcbRoles" Text="" runat="server" DataSourceID="sqlUserAvailableRoles" DataTextField="RoleName" DataValueField="RoleID" AutoPostBack="true"  Width="150px" AppendDataBoundItems="true"  Filter="Contains" RenderMode="Lightweight" ToolTip="Please select the Role you would like to use as Default" DropDownAutoWidth="Enabled"  OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged" Font-Bold="true" EmptyMessage="Select a role" Visible="false">
 </telerik:RadComboBox>

@@ -24,22 +24,35 @@ namespace ems_app.UserControls
                 sqlUserAvailableRoles.SelectParameters["CollegeID"].DefaultValue = CollegeID.ToString();
                 sqlUserAvailableRoles.DataBind();
                 rcbRoles.DataBind();
+
+                // Hide role switch UI unconditionally as per union-of-roles model
+                this.Visible = false;
+
+                // Enable manual role switching only for superusers or admins
+                if (HttpContext.Current.Session["SuperUser"] != null && (bool)HttpContext.Current.Session["SuperUser"] == true)
+                {
+                    this.Visible = true;
+                }
             }
         }
 
         protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            Session["RoleName"] = rcbRoles.SelectedItem.Text;
-            Session["RoleID"] = rcbRoles.SelectedValue;
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+            // Enable manual role switching only for superusers or admins
+            if (HttpContext.Current.Session["SuperUser"] != null && (bool)HttpContext.Current.Session["SuperUser"] == true)
             {
-                Session["reviewArticulations"] = "true";
+                Session["RoleName"] = rcbRoles.SelectedItem.Text;
+                Session["RoleID"] = rcbRoles.SelectedValue;
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+                {
+                    Session["reviewArticulations"] = "true";
+                }
+                else
+                {
+                    Session["reviewArticulations"] = "false";
+                }
+                Response.Redirect(Request.RawUrl);
             }
-            else
-            {
-                Session["reviewArticulations"] = "false";
-            }
-            Response.Redirect(Request.RawUrl);
         }
     }
 }

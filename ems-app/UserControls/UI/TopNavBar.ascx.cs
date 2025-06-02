@@ -11,6 +11,8 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using ems_app.Common.infrastructure;
+using ems_app.Controllers;
+using System.Collections;
 
 namespace ems_app.UserControls.UI
 {
@@ -43,18 +45,32 @@ namespace ems_app.UserControls.UI
             {
                 hfUsername.Value = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
-                lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
-                lblRoleName.Text = Session["RoleName"].ToString();
+                // lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
+                if (Session["RoleName"] != null)
+                {
+                    if (lblRoleName != null)
+                    {
+                        lblRoleName.Text = Session["RoleName"].ToString();
+                    }
+                }
+                else
+                {
+                    if (lblRoleName != null)
+                    {
+                        lblRoleName.Text = "";
+                    }
+                }
 
-                
-                Session["RoleID"] = GetRoleByCollege(Int32.Parse(Session["CollegeID"].ToString()), Session["RoleName"].ToString());
-               
-                //Session["rcRoleID"] = Session["rcRoleID"].ToString() == "" || Session["rcCollegeID"].ToString() != Session["CollegeID"].ToString()  ? Session["RoleID"].ToString() : Session["rcRoleID"].ToString();
+                Session["RoleID"] = GetRoleByCollege(Int32.Parse(Session["CollegeID"].ToString()), Session["RoleName"] != null ? Session["RoleName"].ToString() : "");
 
                 Session["rcRoleID"] = string.IsNullOrEmpty(Session["rcRoleID"]?.ToString()) || Session["rcCollegeID"]?.ToString() != Session["CollegeID"]?.ToString() ? Session["RoleID"]?.ToString() : Session["rcRoleID"]?.ToString();
 
-
                 Session["rcCollegeID"] = Session["CollegeID"].ToString();
+
+                // Set acting role label and assigned roles display
+                SetActingRoleLabel();
+                SetAssignedRolesDisplay();
+
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
 
@@ -65,9 +81,45 @@ namespace ems_app.UserControls.UI
                 linkMenuLogout.Controls.Add(spanPopup);
 
                 pnlAvailableRoles.Visible = false;
+<<<<<<< HEAD
+                // Hide role switch UI unconditionally as per union-of-roles model
+                // if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
+                // {
+                //     pnlAvailableRoles.Visible = true;
+                // }
+
+                if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
+                {
+                    litSuperUserMenuItem.Text = "<li><a class=\"dropdown-item\" href=\"../../modules/dashboard/SuperUser.aspx\">Choose Another College</a></li>";
+                    litSuperUserMenuItem.Visible = true;
+                }
+                PotentialBlurb.Visible = false;
+                if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && Convert.ToInt32(GetPotentialUsersCount(Session["CollegeID"].ToString())) > 0)
+                {
+                    PotentialBlurb.Visible = true;
+                    PotentialBlurb.Attributes.Add("title", $"You have {GetPotentialUsersCount(Session["CollegeID"].ToString())} new publicly uploaded students. Click here to view. Please enter student IDs on students that attend your college.");
+                    lnkPublicUpload.Text = GetPotentialUsersCount(Session["CollegeID"].ToString());
+                }
+
+                if (GlobalUtil.ReadSetting("IsTestEnvironment") == "1")     // QA or SANDBOX
+                {
+                    litTestEnvironmentDescription.Text = "<B>* " + GlobalUtil.ReadSetting("TestEnvironmentDescription") + " SITE *</B>&nbsp;&nbsp;&nbsp;&nbsp;";
+                    //hlkTickets.NavigateUrl = "../../modules/messages/Default.aspx"; // from existing code, not sure if needed
+                    hlkTickets.Target = "_blank";
+                    hlkTickets.Visible = true;
+                }
+                else          // PRODUCTION
+                {
+                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i> MAP Help Portal";
+                    //litTestEnvironmentDescription.Text = "<i class='fa fa-cog' aria-hidden='true'></i>";
+                    //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
+                    hlkTickets.Target = "_blank";
+                }
+=======
                 if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
                 {
                 pnlAvailableRoles.Visible = true;
+>>>>>>> origin/fix-rolepermissions-error
             }
 
             if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
@@ -107,6 +159,110 @@ namespace ems_app.UserControls.UI
                 hlkTickets.Target = "_blank";
             }
         }
+        }
+
+        private string GetMostPermissiveRoleForPage(IList assignedRoles)
+        {
+            // Example mapping of pages/modules to roles with highest access
+            // This should be customized as per actual business logic
+            var page = HttpContext.Current.Request.Url.AbsolutePath.ToLower();
+
+            // Define role priority per page/module
+            var rolePriority = new Dictionary<string, List<string>>()
+            {
+                { "/modules/articulation/dashboard.aspx", new List<string> { "Initiator", "Ambassador" } },
+                { "/modules/creditreview/default.aspx", new List<string> { "Credit Reviewer", "Ambassador" } },
+                // Add other pages/modules and their role priorities here
+            };
+
+            List<string> priorityRoles;
+            if (!rolePriority.TryGetValue(page, out priorityRoles))
+            {
+                // Default priority if page not found
+                priorityRoles = new List<string> { "Ambassador", "Initiator" };
+            }
+
+            // Get role names from assignedRoles
+            List<string> roleNames = new List<string>();
+            foreach (int rid in assignedRoles)
+            {
+                string rn = GlobalUtil.GetRoleNameByID(rid);
+                if (!string.IsNullOrEmpty(rn))
+                {
+                    roleNames.Add(rn);
+                }
+            }
+
+            // Find the highest priority role assigned to the user
+            foreach (var pr in priorityRoles)
+            {
+                if (roleNames.Contains(pr))
+                {
+                    return pr;
+                }
+            }
+
+            // If none matched, return first assigned role or empty
+            return roleNames.Count > 0 ? roleNames[0] : string.Empty;
+        }
+
+        private void SetActingRoleLabel()
+        {
+            var assignedRoles = Session["UserRoleIDs"] as IList;
+            if (assignedRoles == null || assignedRoles.Count == 0)
+            {
+                var lblActingRole = FindControl("lblActingRole") as Label;
+                if (lblActingRole != null)
+                {
+                    lblActingRole.Text = "";
+                }
+                return;
+            }
+
+            string actingRole = GetMostPermissiveRoleForPage(assignedRoles);
+
+            var lblActingRoleFinal = FindControl("lblActingRole") as Label;
+            if (lblActingRoleFinal != null)
+            {
+                lblActingRoleFinal.Text = $"Acting: {actingRole}";
+                lblActingRoleFinal.ToolTip = $"You have multiple roles. {actingRole} grants the key permissions needed for this page.";
+            }
+
+            // Set assigned roles info icon tooltip text
+            var lblAssignedRoles = FindControl("lblAssignedRoles") as Label;
+            var assignedRolesInfo = FindControl("assignedRolesInfo") as System.Web.UI.HtmlControls.HtmlGenericControl;
+            if (assignedRolesInfo != null && assignedRoles != null && assignedRoles.Count > 0)
+            {
+                List<string> roleNames = new List<string>();
+                foreach (int rid in assignedRoles)
+                {
+                    string rn = GlobalUtil.GetRoleNameByID(rid);
+                    if (!string.IsNullOrEmpty(rn))
+                    {
+                        roleNames.Add(rn);
+                    }
+                }
+                roleNames.Sort();
+                string tooltipText = "Assigned Roles: " + string.Join(", ", roleNames);
+                assignedRolesInfo.Attributes["title"] = tooltipText;
+
+                // Also set tooltip span text for client-side tooltip if needed
+                var tooltipSpan = assignedRolesInfo.FindControl("tooltip-text") as System.Web.UI.HtmlControls.HtmlGenericControl;
+                if (tooltipSpan != null)
+                {
+                    tooltipSpan.InnerText = tooltipText;
+                }
+            }
+            else if (assignedRolesInfo != null)
+            {
+                assignedRolesInfo.Attributes["title"] = "";
+            }
+        }
+
+        private void SetAssignedRolesDisplay()
+        {
+            // This method is no longer used since assigned roles are shown via info icon tooltip
+            // You can remove this method if not used elsewhere
         }
 
         protected void linkTopLogout_Click(object sender, EventArgs e)
@@ -161,7 +317,7 @@ namespace ems_app.UserControls.UI
             //commented by card 1199 requirement
             //===================================
             //if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") 
-            //{
+            //{ 
             //    Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
             //} else
             //{
