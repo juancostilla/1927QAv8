@@ -19,6 +19,7 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -459,6 +460,7 @@ namespace ems_app.modules.military
                             var valid = pdf.IsValidPDFFormatForScan(streamJST);
                             switch (valid)
                             {
+                                case -1:
                                 case 0:
                                     jstLooksGood = false;
                                     validPdfFormat = false;
@@ -485,105 +487,109 @@ namespace ems_app.modules.military
                                     break;
                             }
 
-                            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            if (string.IsNullOrEmpty(pdf.ErrorMessage))
                             {
-                                try
+                                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
-                                    int vetIndex = 0;
-
-                                    ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
-                                    ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
-
-                                    foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
+                                    try
                                     {
-                                        bool crSetToNA = false;
+                                        int vetIndex = 0;
 
-                                        // save records, parse images but collect names of veterans with image JST's
-                                        if (!validPdfFormat)
+                                        ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
+                                        ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(streamJST));
+
+                                        foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
                                         {
-                                            images.Add(uploadedFile.GetName());
-                                            veteransWithImages.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                        }
-                                        else if (!readablePDF)
-                                        {
-                                            unreadable.Add(uploadedFile.GetName());
-                                            veteransWithUnreadablePDF.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                        }
-                                        if (pdfreader.TranscriptCount > 1)
-                                        {
-                                            veteransWithMultipleJSTs.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-                                        }
-                                        if (pdfreader.ErrorMessage.Count > vetIndex)
-                                        {
-                                            if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
+                                            if (veteran.FirstName != null && veteran.LastName != null)
                                             {
-                                                if (pdfreader.SummaryCourseLists.Count > vetIndex)
+                                                bool crSetToNA = false;
+
+                                                // save records, parse images but collect names of veterans with image JST's
+                                                if (!validPdfFormat)
                                                 {
-                                                    crs = pdfreader.SummaryCourseLists[vetIndex];
-                                                    AddVeteran(veteran, jstLooksGood);
-                                                    LoadACECourses(crs);
-                                                    LoadCreditRecommendations(crs, ref crSetToNA);
-
-                                                    JstProcessCount += 1;
-                                                    veteransSuccessful.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
-
-                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                    images.Add(uploadedFile.GetName());
+                                                    veteransWithImages.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                                }
+                                                else if (!readablePDF)
+                                                {
+                                                    unreadable.Add(uploadedFile.GetName());
+                                                    veteransWithUnreadablePDF.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                                }
+                                                if (pdfreader.TranscriptCount > 1)
+                                                {
+                                                    veteransWithMultipleJSTs.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+                                                }
+                                                if (pdfreader.ErrorMessage.Count > vetIndex)
+                                                {
+                                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
                                                     {
-                                                        JstNoticeCount += 1;
-                                                        veteransWithNotices.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ALERT: " + pdfreader.NoticeMessage[vetIndex]);
-                                                    }
-                                                    string fileUploaded = "";
-                                                    string collegeIDfromJST = "";
-                                                    fileUploaded = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
+                                                        if (pdfreader.SummaryCourseLists.Count > vetIndex)
+                                                        {
+                                                            crs = pdfreader.SummaryCourseLists[vetIndex];
+                                                            AddVeteran(veteran, jstLooksGood);
+                                                            LoadACECourses(crs);
+                                                            LoadCreditRecommendations(crs, ref crSetToNA);
 
-                                                    if (crSetToNA)
-                                                    {
-                                                        JstSetToNACount += 1;
-                                                        veteransWithSetToNA.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $")");
-                                                    }
+                                                            JstProcessCount += 1;
+                                                            veteransSuccessful.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + ")");
+
+                                                            if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                            {
+                                                                JstNoticeCount += 1;
+                                                                veteransWithNotices.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ALERT: " + pdfreader.NoticeMessage[vetIndex]);
+                                                            }
+                                                            string fileUploaded = "";
+                                                            string collegeIDfromJST = "";
+                                                            fileUploaded = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
+
+                                                            if (crSetToNA)
+                                                            {
+                                                                JstSetToNACount += 1;
+                                                                veteransWithSetToNA.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $")");
+                                                            }
 
                                                     //if (jstLooksGood)   // save JST
                                                     //{
 
-                                                    string TranscriptCollegeName = veteran.TranscriptCollegeName;
-                                                    collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
+                                                                string TranscriptCollegeName = veteran.TranscriptCollegeName;
+                                                                collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
 
-                                                    using (Stream stream = uploadedFile.InputStream)
-                                                    {
-                                                        byte[] fileByes;
-                                                        Stream outStream;
-                                                        // Load the credit recs into a string List<> once for faster lookups
-                                                        // and to pass into TelerikPDF without needing a reference to our entities
-                                                        List<string> creditRecommendations = new List<string>();
+                                                                using (Stream stream = uploadedFile.InputStream)
+                                                                {
+                                                                    byte[] fileByes;
+                                                                    Stream outStream;
+                                                                    // Load the credit recs into a string List<> once for faster lookups
+                                                                    // and to pass into TelerikPDF without needing a reference to our entities
+                                                                    List<string> creditRecommendations = new List<string>();
 
-                                                        foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
-                                                        {
-                                                            foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
-                                                            {
-                                                                creditRecommendations.Add(rec.Criteria);
-                                                            }
-                                                        }
+                                                                    foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
+                                                                    {
+                                                                        foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
+                                                                        {
+                                                                            creditRecommendations.Add(rec.Criteria);
+                                                                        }
+                                                                    }
 
-                                                        if (pdf.ProcessStreamAndSave(stream, creditRecommendations, veteran.JSTFirstPage, veteran.JSTLastPage))
-                                                        {
-                                                            outStream = pdf.OutputStream;
-                                                            fileByes = new byte[outStream.Length];
-                                                        }
-                                                        else
-                                                        {
-                                                            outStream = stream;
-                                                            fileByes = new byte[stream.Length];
-                                                        }
+                                                                    if (pdf.ProcessStreamAndSave(stream, creditRecommendations, veteran.JSTFirstPage, veteran.JSTLastPage))
+                                                                    {
+                                                                        outStream = pdf.OutputStream;
+                                                                        fileByes = new byte[outStream.Length];
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        outStream = stream;
+                                                                        fileByes = new byte[stream.Length];
+                                                                    }
 
-                                                        string fileName;
-                                                        if (pdfreader.TranscriptCount > 1)
-                                                        {
-                                                            fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}{uploadedFile.GetExtension()}";
-                                                        }
-                                                        else
-                                                        {
-                                                            fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
-                                                        }
+                                                                    string fileName;
+                                                                    if (pdfreader.TranscriptCount > 1)
+                                                                    {
+                                                                        fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}{uploadedFile.GetExtension()}";
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        fileName = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
+                                                                    }
 
                                                         outStream.Position = 0;
                                                         outStream.Read(fileByes, 0, fileByes.Length);
@@ -606,47 +612,47 @@ namespace ems_app.modules.military
                                                             cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
                                                             cmd.Parameters.AddWithValue("@IsRedactable", readablePDF);
 
-                                                            try
-                                                            {
-                                                                if (conn.State == ConnectionState.Open)
-                                                                {
-                                                                    conn.Close();
+                                                                        try
+                                                                        {
+                                                                            if (conn.State == ConnectionState.Open)
+                                                                            {
+                                                                                conn.Close();
+                                                                            }
+                                                                            conn.Open();
+                                                                            if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
+                                                                            {
+                                                                                int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
+                                                                                JstUploadCount += 1;
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                exist = true;
+                                                                            }
+                                                                        }
+                                                                        catch (Exception ex)
+                                                                        {
+
+                                                                            Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                                                                        }
+                                                                        conn.Close();
+
+                                                                    }
                                                                 }
-                                                                conn.Open();
-                                                                if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
+                                                                //save Education pages
+                                                                if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
                                                                 {
-                                                                    int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-                                                                    JstUploadCount += 1;
-                                                                }
-                                                                else
-                                                                {
-                                                                    exist = true;
-                                                                }
-                                                            }
-                                                            catch (Exception ex)
-                                                            {
+                                                                    using (Stream stream = uploadedFile.InputStream)
+                                                                    {
+                                                                        byte[] fileByes;
+                                                                        Stream outStream;
 
-                                                                Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                                                                        pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                                        outStream = pdf.OutputStream;
+                                                                        fileByes = new byte[outStream.Length];
 
-                                                            }
-                                                            conn.Close();
-
-                                                        }
-                                                    }
-                                                    //save Education pages
-                                                    if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
-                                                    {
-                                                        using (Stream stream = uploadedFile.InputStream)
-                                                        {
-                                                            byte[] fileByes;
-                                                            Stream outStream;
-
-                                                            pdf.ProcessAndSaveNoRedaction(stream, veteran.EducationFirstPage, veteran.EducationLastPage);
-                                                            outStream = pdf.OutputStream;
-                                                            fileByes = new byte[outStream.Length];
-
-                                                            string fileName;
-                                                            fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
+                                                                        string fileName;
+                                                                        fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{uploadedFile.GetExtension()}";
 
                                                             outStream.Position = 0;
                                                             outStream.Read(fileByes, 0, fileByes.Length);
@@ -669,30 +675,30 @@ namespace ems_app.modules.military
                                                                 cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
                                                                 cmd.Parameters.AddWithValue("@IsRedactable", readablePDF);
 
-                                                                try
-                                                                {
-                                                                    if (conn.State == ConnectionState.Open)
-                                                                    {
-                                                                        conn.Close();
+                                                                            try
+                                                                            {
+                                                                                if (conn.State == ConnectionState.Open)
+                                                                                {
+                                                                                    conn.Close();
+                                                                                }
+                                                                                conn.Open();
+                                                                                if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
+                                                                                {
+                                                                                    cmd.ExecuteScalar();
+                                                                                }
+
+                                                                            }
+                                                                            catch (Exception ex)
+                                                                            {
+                                                                                Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                                                                            }
+                                                                            conn.Close();
+
+                                                                        }
                                                                     }
-                                                                    conn.Open();
-                                                                    if (Controllers.Veteran.CheckVeteranDocumentExists(_VeteranID, fileName, fileName) == 0)
-                                                                    {
-                                                                        cmd.ExecuteScalar();
-                                                                    }
-
                                                                 }
-                                                                catch (Exception ex)
-                                                                {
-                                                                    Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
-                                                                }
-                                                                conn.Close();
-
-                                                            }
-                                                        }
-                                                    }
-                                                    UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
+                                                                UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", "1", _VeteranID.ToString());
 
                                                     Logger.LogException(null,
                                                                         $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
@@ -719,34 +725,65 @@ namespace ems_app.modules.military
                                                 JstErrorCount += 1;
                                                 veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
 
-                                                Logger.LogException(null,
-                                                                    $"JST uploaded had errors being processed and was not saved.",
-                                                                    "",
-                                                                    3,
-                                                                    _MenuID,
-                                                                    Int32.Parse(Session["UserID"].ToString()),
-                                                                    "Upload CPL Docs Button", null);
-                                            }
+                                                        Logger.LogException(null,
+                                                                            $"JST uploaded had errors being processed and was not saved.",
+                                                                            "",
+                                                                            3,
+                                                                            _MenuID,
+                                                                            Int32.Parse(Session["UserID"].ToString()),
+                                                                            "Upload CPL Docs Button", null);
+                                                    }
 
-                                            vetIndex++;
+                                                    vetIndex++;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                JstErrorCount += 1;
+                                                veteransWithErrors.Add("Filename: " + uploadedFile.GetName());
+                                                Logger.LogException(null,
+                                                        $"JST uploaded had errors being processed and was not saved.",
+                                                        "",
+                                                        3,
+                                                        _MenuID,
+                                                        Int32.Parse(Session["UserID"].ToString()),
+                                                        "Upload CPL Docs Button", null);
+                                            }
                                         }
                                     }
-                                }
-                                catch (Exception ex)
-                                {
-                                    JstErrorCount += 1;
-                                    //2022-08-24 DISPLAY ERROR MESSAGE IF UPLOAD DID NOT WORK SUCCESSFULLY
-                                    //DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
-                                    Logger.LogException(null,
-                                                    $"JST uploaded had errors being processed and was not saved.",
-                                                    "",
-                                                    3,
-                                                    _MenuID,
-                                                    Int32.Parse(Session["UserID"].ToString()),
-                                                    "Upload CPL Docs Button", null);
 
+                                    catch (Exception ex)
+                                    {
+                                        JstErrorCount += 1;
+                                        veteransWithErrors.Add("Filename: " + uploadedFile.GetName());
+                                        //2022-08-24 DISPLAY ERROR MESSAGE IF UPLOAD DID NOT WORK SUCCESSFULLY
+                                        //DisplayMessage(false, string.Format("Oops! It looks as though the JST you are attempting to upload has no summary page. Please upload the summary page or manually load the exhibit IDs within the student record!", Jstcount.ToString()));
+                                        Logger.LogException(null,
+                                                        $"JST uploaded had errors being processed and was not saved.",
+                                                        "",
+                                                        3,
+                                                        _MenuID,
+                                                        Int32.Parse(Session["UserID"].ToString()),
+                                                        "Upload CPL Docs Button", null);
+
+                                    }
                                 }
+                                
                             }
+                            else
+                            {
+                                JstErrorCount += 1;
+                                veteransWithErrors.Add("Filename: " + uploadedFile.GetName());
+                                Logger.LogException(null,
+                                                        $"The file {uploadedFile.FileName} caused the following error {pdf.ErrorMessage}.",
+                                                        null,
+                                                        3,
+                                                        _MenuID,
+                                                        Int32.Parse(Session["UserID"].ToString()),
+                                                        "Upload into document section of student profile",
+                                                        null);
+                            }
+
                         }
                     }
 

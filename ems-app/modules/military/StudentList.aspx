@@ -314,7 +314,8 @@
                         It is the responsibility of your institution to verify that files uploaded and saved to a student record follow your institutions data usage guidelines.<br />
                         Original JSTs can be downloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a>
                     </p>
-                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
+                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true" 
+                        AllowedFileExtensions="pdf" data-clientFilter="application/pdf" OnClientAdded="OnClientAdded"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
                     </telerik:RadAsyncUpload>    
@@ -843,7 +844,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Transcribed\", \"{1}\");return false;", Eval("ID"), Eval("Transcribed")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -915,6 +916,12 @@ SA:  Standarized Assessment	">
                 div.style.display = 'block';
             }
         }
+
+        function OnClientAdded(sender, args) {
+            var allowedMimeTypes = $telerik.$(sender.get_element()).attr("data-clientFilter");
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", allowedMimeTypes);
+        }
+
         function onRequestStart(sender, args) {
             if (args.get_eventTarget().indexOf("btnExcel") >= 0) {
                 args.set_enableAjax(false);

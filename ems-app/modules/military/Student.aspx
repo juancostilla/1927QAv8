@@ -205,7 +205,8 @@
                     </div>
                     <div class="col-3">
                         <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
-                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
+                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions=".doc,.docx,.xls,.xlsx,.pdf,.jpeg,.jpg,.png" OnClientAdded="OnClientAdded"
+                            TargetFolder="" MultipleFileSelection="Disabled"
                             OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Make sure to select the checkbox to upload a file">
                         </telerik:RadAsyncUpload>
                         <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
@@ -1382,7 +1383,25 @@
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
-                    <telerik:GridBoundColumn DataField="CollegeCount" HeaderText="ARTICULATING COLLEGES" UniqueName="CollegeCount" DataFormatString="{0:N0}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Number of Articulating Colleges"/>
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                        <ItemTemplate>
+                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
+                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+        
+                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
+                                                RenderMode="Lightweight"
+                                                TargetControlID="lblCollegeCount"
+                                                RelativeTo="Element"
+                                                Position="MiddleRight"
+                                                RenderInPageRoot="true"
+                                                ShowEvent="OnMouseOver"
+                                                HideEvent="LeaveTargetAndToolTip"
+                                                AutoCloseDelay="0"
+                                                Html="true"
+                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+
 
                     <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
@@ -1641,6 +1660,11 @@
         function OnClientSelectedFileIndexChanged(sender, eventArgs) {
             $('#htypeDocto').val(eventArgs.get_item().get_value());
         }
+
+        function OnClientAdded(sender, args) {
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", sender.get_allowedFileExtensions());
+        }
+
         function OnClientFileUploaded(sender, args) {
             $('#btnUploadFire').trigger('click');
         }

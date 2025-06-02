@@ -85,6 +85,15 @@ public partial class CheckCPLProcessWorkFlow
     protected global::System.Web.UI.WebControls.HiddenField hfToggleIndicator;
 
     /// <summary>
+    /// Control hfUserExists.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.HiddenField hfUserExists;
+
+    /// <summary>
     /// Control rlNextStep.
     /// </summary>
     /// <remarks>
@@ -200,6 +209,33 @@ public partial class CheckCPLProcessWorkFlow
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
     protected global::Telerik.Web.UI.RadComboBox rcbRoles;
+
+    /// <summary>
+    /// Control rlSubject.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSubject;
+
+    /// <summary>
+    /// Control sqlSubjects.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sqlSubjects;
+
+    /// <summary>
+    /// Control rcbSubjects.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadComboBox rcbSubjects;
 
     /// <summary>
     /// Control btnbConfirmWSending.
